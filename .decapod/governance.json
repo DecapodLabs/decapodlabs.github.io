@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "925f7c6d5fccb4aa1c3c5120b5591775fe6670f1",
+    "accepted_commit": "0376b2e46cba1496ca74fa85752adc7e763a42eb",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -143,46 +143,36 @@
     }
   },
   "change": {
-    "id": "change_01MAD2J5TJGH0BK9FMX7F5SHER",
-    "base_commit": "925f7c6d5fccb4aa1c3c5120b5591775fe6670f1",
+    "id": "pr-site-297-298-publish",
+    "base_commit": "0376b2e46cba1496ca74fa85752adc7e763a42eb",
     "target_base": "origin/main"
   },
   "checkpoints": [
     {
-      "id": "browser-init",
-      "summary": "Prepare the verified browser session release",
-      "input_digest": "sha256:3b81a272c85fe216d7a5ddf8621d0b9f4eab9b00eb4a12f56f34fd047bb2853a"
-    },
-    {
-      "id": "site-session-checked",
-      "summary": "Verify the browser release against the existing public routes",
-      "input_digest": "sha256:bf3463fb9d8133049f36714791dd9f95631a69e84907132969521fcaeb30eb8e"
-    },
-    {
-      "id": "site-session-integrated",
-      "summary": "Verify the browser release against the existing public routes",
-      "input_digest": "sha256:a69f7057914669d6cb1da9632adab868a9abb27cbd63a4bdefe7ce411bc2b5a0"
+      "id": "chk-site-20261221-commercial-readiness-980",
+      "summary": "Published 20261221-commercial-readiness-980 bundle, verified 60/60 site tests (#297, #298, #272), bound living spec reviews and trajectory",
+      "input_digest": "sha256:05162b4f8712251bdd006fdd293e34d0fc792c7f535b853d73775e4524376252"
     }
   ],
   "intents": {
-    "intent:change_01MAD2J5TJGH0BK9FMX7F5SHER": {
+    "intent:run_site_297_298_publish": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Public static site only; zero private references, zero telemetry, zero em-dashes"
       ],
       "constraints": [
-        "root"
+        "darkmatter/,admin/,pricing/,signup/,metrics/,cloud-app-manifest.json,tests/,llms.txt,products.html,assurance/,contact/,.decapod/managed/specs/"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAD2J5TJGH0BK9FMX7F5SHER",
+      "id": "intent:run_site_297_298_publish",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish verified browser snapshot session refresh with the existing signed-out guide",
-      "refined_intent": "Publish verified browser snapshot session refresh with the existing signed-out guide",
+      "raw_intent": "Publish 20261221-commercial-readiness-980 Darkmatter bundle and resolve #297, #298, and #272",
+      "refined_intent": "Export verified 81-file bundle, align public navigation, add #297/#298 regression tests, update living specs, and validate",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -195,185 +185,140 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish verified browser snapshot session refresh with the existing signed-out guide",
+      "intent": "Publish the 20261221-commercial-readiness-980 Cloud web bundle, fix signed-out onboarding access popover and Popover API fallback (#297), verify live investigation evidence (#298), and align public commercial navigation (#272).",
       "phases": [],
-      "proof_hooks": [
-        "decapod validate"
-      ],
+      "proof_hooks": [],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Rechecked after source revision update. The browser adapter now fences snapshots and conflicting pages.",
-          "reviewed_code_fingerprint": "03091caa3c7ce5ba1864fad9b86a35ee51101f7245d55a0c5edcf3540171bdfc",
-          "reviewed_diff_fingerprint": "0ebda112c27fef6a4cfc68653feb7e1a16169594e724d44f8f7596b6847cb099",
-          "spec_material_hash": "59534e1e3e36fdc96cfc27ce13d5574c37918119415ca3e225568260668d75a1"
+          "reason": "Documented 20261221-commercial-readiness-980 bundle publication and Popover API fallback (#297, #298)",
+          "reviewed_code_fingerprint": "0e0e9bae36aee13556d8afedac7f03acc85fecf0063cffacd013ca202d3f6269",
+          "reviewed_diff_fingerprint": "f456b3014d54e8cb65d65975bf7c23ccea62b31f9ec3f19580a519c50c830d3b",
+          "spec_material_hash": "9a41a669afe63a097086394b52f0a258cfc5332ad5ff3b20dfefed7e9cd132d0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Rechecked after source revision update. Release keeps the public paths and version 1 browser contract.",
-          "reviewed_code_fingerprint": "03091caa3c7ce5ba1864fad9b86a35ee51101f7245d55a0c5edcf3540171bdfc",
-          "reviewed_diff_fingerprint": "0ebda112c27fef6a4cfc68653feb7e1a16169594e724d44f8f7596b6847cb099",
-          "spec_material_hash": "591d20f0dd48da38cb1e422d35c19a38ee3481c840a5a6d96c63544619887105"
+          "reason": "Documented /darkmatter/ onboarding controls and evidence verification contract (#297, #298, #272)",
+          "reviewed_code_fingerprint": "0e0e9bae36aee13556d8afedac7f03acc85fecf0063cffacd013ca202d3f6269",
+          "reviewed_diff_fingerprint": "f456b3014d54e8cb65d65975bf7c23ccea62b31f9ec3f19580a519c50c830d3b",
+          "spec_material_hash": "43a588c43ba1d840446739bedcc7e867cc297a3eb13e0606a08cde69e573e5c4"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Static GitHub Pages delivery and verification commands remain unchanged",
+          "reviewed_code_fingerprint": "0e0e9bae36aee13556d8afedac7f03acc85fecf0063cffacd013ca202d3f6269",
+          "reviewed_diff_fingerprint": "f456b3014d54e8cb65d65975bf7c23ccea62b31f9ec3f19580a519c50c830d3b",
+          "spec_material_hash": "70f47e10f0f9134d7217eb20459c031608b0b3e16b2e89f9c57ebfed84af9629"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Rechecked after source revision update. The site serves verified static assets with the same origin and credential boundaries.",
-          "reviewed_code_fingerprint": "03091caa3c7ce5ba1864fad9b86a35ee51101f7245d55a0c5edcf3540171bdfc",
-          "reviewed_diff_fingerprint": "0ebda112c27fef6a4cfc68653feb7e1a16169594e724d44f8f7596b6847cb099",
+          "reason": "Static site privacy, CSP, and confidentiality invariants remain satisfied across 20261221-commercial-readiness-980 publication",
+          "reviewed_code_fingerprint": "0e0e9bae36aee13556d8afedac7f03acc85fecf0063cffacd013ca202d3f6269",
+          "reviewed_diff_fingerprint": "f456b3014d54e8cb65d65975bf7c23ccea62b31f9ec3f19580a519c50c830d3b",
           "spec_material_hash": "b53e74deabadfc3d373e48332d96eb12a4cf479afb20739b99b5b27db7325b88"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish verified browser snapshot session refresh with the existing signed-out guide",
+      "title": "Publish 20261221-commercial-readiness-980 Darkmatter bundle and fix onboarding/evidence/nav (#297, #298, #272)",
       "todo_ids": [
-        "fend_01mad2g7w6ke43hw"
+        "cicd_01macse9k0np2537"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797884490Z"
+      "updated_at": "1797895276Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Public static site only; zero private references, zero telemetry, zero em-dashes"
       ],
-      "artifact_hash": "sha256:3d9539a7a7b195bdc51ca0b7204fca8cc5fbca7a8c119b960b2ab7694ace7aa0",
+      "artifact_hash": "sha256:dc85d177dd26d30ced2c1dfd9c2ecfaa6a2b33ec1e24db46c4c6a35805c6a9b8",
       "checks": [
+        {
+          "name": "deno-tests-60-60",
+          "status": "passed"
+        },
         {
           "name": "static-source",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAD2J5TJGH0BK9FMX7F5SHER",
+            "intent_id": "intent:run_site_297_298_publish",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAD2J5TJGH0BK9FMX7F5SHER",
+            "intent_id": "intent:run_site_297_298_publish",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAD2J5YXRJGAX4FMTYPTMR4M",
+            "detail": "trajectory:run_site_297_298_publish",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAD2J5TJGH0BK9FMX7F5SHER",
+            "intent_id": "intent:run_site_297_298_publish",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MAD2J5YXRJGAX4FMTYPTMR4M",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MAD2J5TJGH0BK9FMX7F5SHER",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAD2J5YXRJGAX4FMTYPTMR4M": {
+          "run_site_297_298_publish": {
             "evidence_only": true,
-            "id": "branch_01MAD2J5YXRJGAX4FMTYPTMR4M",
-            "intent_id": "intent:change_01MAD2J5TJGH0BK9FMX7F5SHER",
+            "id": "run_site_297_298_publish",
+            "intent_id": "intent:run_site_297_298_publish",
             "steps": [
               {
                 "action": "trajectory.record",
-                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "cloud-flow.js",
-                  "cloud/index.html",
-                  "pricing.html",
-                  "pricing/index.html",
-                  "pricing.js",
-                  "signup/index.html",
-                  "cloud/admin/index.html",
-                  "admin/index.html",
                   "darkmatter/index.html",
-                  "admin/darkmatter-superstructure-adapter.js",
-                  "admin/darkmatter-repository.js",
-                  "metrics/index.html",
-                  "404.html",
                   "cloud-app-manifest.json",
-                  "All 81 public assets match the accepted release. The prior manifest has the same paths."
+                  "tests/darkmatter_onboarding_297_298_test.ts",
+                  "tests/publication_provenance_test.ts"
                 ],
                 "proof_refs": [
-                  "static-source"
+                  "static-source",
+                  "deno-tests-60-60"
                 ],
                 "scope": [
-                  "root"
+                  "darkmatter/,admin/,pricing/,signup/,metrics/,cloud-app-manifest.json,tests/,llms.txt,products.html,assurance/,contact/,.decapod/managed/specs/"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "cloud-app-manifest.json",
-                  "No asset digest changed after source integration. The release manifest now records the integrated source revision."
-                ],
-                "proof_refs": [
-                  "static-source"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
                 "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts"
-      ],
-      "destination": "pull request",
-      "evidence": [
-        "All 81 public assets match the accepted release. The prior manifest has the same paths.",
-        "No asset digest changed after source integration. The release manifest now records the integrated source revision."
-      ],
-      "inspected_files": [],
-      "intent_id": "intent:change_01MAD2J5TJGH0BK9FMX7F5SHER",
-      "modified_files": [
-        "404.html",
-        "admin/darkmatter-repository.js",
-        "admin/darkmatter-superstructure-adapter.js",
-        "admin/index.html",
+      "declared_commands": [],
+      "evidence": [],
+      "inspected_files": [
         "cloud-app-manifest.json",
-        "cloud-flow.js",
-        "cloud/admin/index.html",
-        "cloud/index.html",
         "darkmatter/index.html",
-        "metrics/index.html",
-        "pricing.html",
-        "pricing.js",
-        "pricing/index.html",
-        "signup/index.html"
+        "tests/darkmatter_onboarding_297_298_test.ts",
+        "tests/publication_provenance_test.ts"
       ],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks"
-      ],
+      "intent_id": "intent:run_site_297_298_publish",
+      "modified_files": [],
       "repo_scope": [
-        "root"
+        "darkmatter/,admin/,pricing/,signup/,metrics/,cloud-app-manifest.json,tests/,llms.txt,products.html,assurance/,contact/,.decapod/managed/specs/"
       ],
-      "run_id": "branch_01MAD2J5YXRJGAX4FMTYPTMR4M",
+      "run_id": "run_site_297_298_publish",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "fend_01mad2g7w6ke43hw",
+      "task_id": "cicd_01macse9k0np2537",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

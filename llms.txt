@@ -14,7 +14,10 @@ This index covers public product information, research, and documentation. Authe
 - [Products](https://decapodlabs.ai/products.html): Hub for Darkmatter (spatial computational intelligence workspace and unified Cloud entry), Decapod (open-source local-first governance kernel), and Clack (native macOS multi-agent workspace).
 - [Decapod](https://decapodlabs.ai/decapod.html): Dedicated Decapod product page consolidating Thesis, observed autonomous Proof & v0.173.0 causal execution assurance matrix, verified cross-task Evolving Context (`#evolving-context`, Decapod v0.183.0), and Research & founder essays.
 - [Cross-task evolving context](https://decapodlabs.ai/decapod.html#evolving-context): Verified three-agent Decapod v0.183.0 CLI/RPC example showing source-bound knowledge, supersession, isolated task custody, and explicit separation of advisory links from decisions, obligations, and commit-bound proof (`local verified`; shared cross-machine Cloud context `not demonstrated` / `planned`).
-- [Documentation](https://decapodlabs.ai/docs/): Guides for Decapod, Memoria, and Darkmatter.
+- [Documentation](https://decapodlabs.ai/docs/): Unified Docs Hub covering Decapod, Memoria, and Darkmatter guides with scoped offline search.
+- [Pricing](https://decapodlabs.ai/#pricing): Free local use for Decapod and Darkmatter versus Darkmatter Pro team seats (Contributor $50/mo or $552/yr; Observer / Operator $20/mo or $220.80/yr, per person per repository) with free bounded guided setup for your first shared repository.
+- [Assurance & release scope](https://decapodlabs.ai/assurance/): Release scopes, standalone CLI vs. released embedded Rust API qualification status, host execution and credential boundaries, public engineering proposals, and the 14 Decapod kernel capabilities.
+- [Contact & guided setup](https://decapodlabs.ai/contact/): Free bounded guided setup for your first Darkmatter Pro shared repository plus verified public engineering, billing, and private security channels (no tracking forms).
 - [Decapod documentation](https://decapodlabs.ai/docs/decapod/): Setup, workflows, concepts, and command references.
 - [Decapod chapter index](https://decapodlabs.ai/docs/decapod/llms.txt): All guides and references for agent navigation.
 - [Quickstart](https://decapodlabs.ai/docs/decapod/quickstart/): Install Decapod and initialize a repository.

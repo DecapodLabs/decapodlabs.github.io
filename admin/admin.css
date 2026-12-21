@@ -2850,7 +2850,9 @@ body.dm-unified-app .dm-overlay-layer .admin-shell {
 .dm-overlay-layer .dm-settings-drawer-backdrop,
 .dm-overlay-layer .admin-gov-panel,
 .dm-overlay-layer .dm-seat-helper-bar,
-.dm-overlay-layer .ds-modal-backdrop {
+.dm-overlay-layer .ds-modal-backdrop,
+.dm-overlay-layer .dm-account-dock,
+.dm-overlay-layer .dm-account-popover {
   pointer-events: auto;
 }
 
@@ -3359,11 +3361,32 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
   box-shadow: 0 22px 60px rgb(0 0 0 / 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.11);
 }
 
-#dm-preview-access-popover:not(:popover-open),
-.dm-preview-film-player:not(:popover-open),
-.dm-preview-demo-panel:not(:popover-open),
-.dm-preview-investigation-panel:not(:popover-open) {
+#dm-preview-access-popover:not(:popover-open):not([data-fallback-open="true"]),
+.dm-preview-film-player:not(:popover-open):not([data-fallback-open="true"]),
+.dm-preview-demo-panel:not(:popover-open):not([data-fallback-open="true"]),
+.dm-preview-investigation-panel:not(:popover-open):not([data-fallback-open="true"]) {
   display: none;
+}
+
+#dm-preview-access-popover[data-fallback-open="true"] {
+  display: grid;
+  z-index: 42;
+}
+
+.dm-preview-film-player[data-fallback-open="true"],
+.dm-preview-demo-panel[data-fallback-open="true"],
+.dm-preview-investigation-panel[data-fallback-open="true"] {
+  display: block;
+  z-index: 42;
+}
+
+@supports not selector(:popover-open) {
+  #dm-preview-access-popover:not([data-fallback-open="true"]),
+  .dm-preview-film-player:not([data-fallback-open="true"]),
+  .dm-preview-demo-panel:not([data-fallback-open="true"]),
+  .dm-preview-investigation-panel:not([data-fallback-open="true"]) {
+    display: none;
+  }
 }
 
 .dm-preview-demo-dock {
@@ -3883,7 +3906,8 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
   color: color-mix(in srgb, var(--dm-preview-ink) 64%, transparent);
 }
 
-.dm-landing:has(:is(#dm-preview-access-popover, #dm-preview-film-popover, #dm-preview-demo-popover, #dm-preview-investigation-popover):popover-open) .dm-preview-orientation {
+.dm-landing:has(:is(#dm-preview-access-popover, #dm-preview-film-popover, #dm-preview-demo-popover, #dm-preview-investigation-popover):popover-open) .dm-preview-orientation,
+.dm-landing:has(:is(#dm-preview-access-popover, #dm-preview-film-popover, #dm-preview-demo-popover, #dm-preview-investigation-popover)[data-fallback-open="true"]) .dm-preview-orientation {
   opacity: 0;
   pointer-events: none;
 }
@@ -3892,7 +3916,8 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
   top: calc(var(--dm-preview-film-top, 0.75rem) + 5rem);
 }
 
-.dm-landing:has(:is(#dm-preview-access-popover, #dm-preview-film-popover, #dm-preview-investigation-popover):popover-open) .dm-preview-demo-dock {
+.dm-landing:has(:is(#dm-preview-access-popover, #dm-preview-film-popover, #dm-preview-investigation-popover):popover-open) .dm-preview-demo-dock,
+.dm-landing:has(:is(#dm-preview-access-popover, #dm-preview-film-popover, #dm-preview-investigation-popover)[data-fallback-open="true"]) .dm-preview-demo-dock {
   opacity: 0;
   pointer-events: none;
 }
@@ -3909,6 +3934,29 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
     padding: 0.42rem 0.65rem;
     text-align: center;
   }
+}
+
+.admin-support-receipt-pre {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--ds-border);
+  background: var(--ds-surface-subtle, rgba(255, 255, 255, 0.03));
+  font: 400 0.75rem/1.45 var(--ds-font-mono);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.repo-telemetry-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--ds-border);
 }
 
 #dm-preview-access-popover {
@@ -4715,6 +4763,7 @@ body.dm-unified-app:has(.dm-account-dock:not([hidden])) .workspace-app #popover-
   z-index: 44;
   display: inline-flex;
   align-items: center;
+  pointer-events: auto;
 }
 .dm-account-dock[hidden] {
   display: none;
@@ -4785,6 +4834,7 @@ body.dm-unified-app[data-theme="light"] .dm-account-tier-dot {
   margin: 0;
   width: 280px;
   padding: 14px;
+  pointer-events: auto;
   border-radius: 14px;
   border: 1px solid rgba(255, 245, 232, 0.14);
   background: rgba(16, 18, 28, 0.96);

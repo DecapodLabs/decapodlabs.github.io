@@ -1,0 +1,115 @@
+{
+  "schema_version": "darkmatter.shared_frontend.manifest.v1",
+  "darkmatter_version": "5.0.0",
+  "source_commit": "d6d064a02d7ab9a16b2845af2701d7da8556c7bb",
+  "engine_contract": {
+    "schema_version": "darkmatter.superstructure.engine.v1",
+    "engine_id": "darkmatter.superstructure.webgl2.pbr.v1",
+    "renderer_family": "cook_torrance_ggx_pbr_superstructure",
+    "min_version": "4.4.0",
+    "capabilities": [
+      "cook_torrance_ggx_pbr",
+      "wendland_c2_topography",
+      "focal_aperture",
+      "colocated_governance",
+      "spatial_reasoning_algebra",
+      "architectural_spacetime",
+      "durable_investigations",
+      "persistent_single_canvas",
+      "design_space_pareto_prism",
+      "structural_sensitivity_lens",
+      "counterfactual_sandbox",
+      "analytical_program_dag",
+      "dual_scissor_split_comparator"
+    ]
+  },
+  "allowlist": [
+    "topology_layout.js",
+    "spatial_query.js",
+    "reasoning_algebra.js",
+    "reasoning_program.js",
+    "design_space.js",
+    "split_comparator.js",
+    "morphogenesis.js",
+    "webgl2_engine.js",
+    "superstructure_controller.js",
+    "preview_adapter.js",
+    "superstructure.css",
+    "workspace_substrate.js",
+    "workspace_mesh3d.js",
+    "workspace_planar.js",
+    "workspace_amnion.js",
+    "workspace_shell.js",
+    "workspace.css"
+  ],
+  "files": {
+    "topology_layout.js": {
+      "sha256": "729dfd912dbe1512a34a4157fc79eb20690082ca27c788c8b4e8bf990e52467a",
+      "bytes": 75259
+    },
+    "spatial_query.js": {
+      "sha256": "4a1f2048e7e58891fb705172366950e78f4eff64bb9190c2486f014e8a1f5df9",
+      "bytes": 18623
+    },
+    "reasoning_algebra.js": {
+      "sha256": "f979c07b1ae1059980b1e759654bd5a0bf2d55bce0a33b6f48c7105ded6f92fe",
+      "bytes": 77248
+    },
+    "reasoning_program.js": {
+      "sha256": "ca99d37f48138e65292292b4369db8e63357e46871640940e182dda8270a26f6",
+      "bytes": 26875
+    },
+    "design_space.js": {
+      "sha256": "8772bd07dd0ad7edbc9525a40e14fc97b848bd1c6240ce6b463d8798c47b09aa",
+      "bytes": 92314
+    },
+    "split_comparator.js": {
+      "sha256": "2ef0c20c273e11896569925990c6ed96e694bf2f643e87f8de2a9f6e93b10857",
+      "bytes": 5155
+    },
+    "morphogenesis.js": {
+      "sha256": "04c1f437d34ef0bfade17e6e92e5035eb480c8ccce8283fb3627fc07dacd9e57",
+      "bytes": 60391
+    },
+    "webgl2_engine.js": {
+      "sha256": "57a718cf2d7060520b74f6ac38b78504f3a2f9dbb873b6adcf02f5031f2a1e33",
+      "bytes": 492648
+    },
+    "superstructure_controller.js": {
+      "sha256": "140f334b0677cbc1ada991a338fd61934e5177c3bb665b810b30d53e964b8d3c",
+      "bytes": 278324
+    },
+    "preview_adapter.js": {
+      "sha256": "391434c9749fb7e93ef0d8b14db12e02abde55f21cbf4fed5187a372a7fdbd6e",
+      "bytes": 216214
+    },
+    "superstructure.css": {
+      "sha256": "8b5f348285ac1c01ae3b2b12241a8d0fcf0f928c36c103c828643359d6eab728",
+      "bytes": 52381
+    },
+    "workspace_substrate.js": {
+      "sha256": "8d8b4d38f9b44827da578c1a9e7c31f9b73ce69d5112f5b1d6a9389c2876110e",
+      "bytes": 436159
+    },
+    "workspace_mesh3d.js": {
+      "sha256": "787bc37825b58d9412c960014057c9de1ef8c919c8974285059669261d935a8f",
+      "bytes": 378748
+    },
+    "workspace_planar.js": {
+      "sha256": "c3288752552b2837dbba729ca9f26f9dee55b9928813ab27a074ebd9b1c4ab11",
+      "bytes": 172467
+    },
+    "workspace_amnion.js": {
+      "sha256": "e0900b8586ee8fdc05af225a3dd001f2025c5e705180bb014094f0a680505c3d",
+      "bytes": 71609
+    },
+    "workspace_shell.js": {
+      "sha256": "aebf6c2f83f7d17fc0babdcc7c76d011d033fbf778cfc571c2411914d1fec16d",
+      "bytes": 661888
+    },
+    "workspace.css": {
+      "sha256": "cf03a7d920ba7b92deeb518f3dc773c60c5c0d6d440c8270e3c67b84d56d5f24",
+      "bytes": 148912
+    }
+  }
+}

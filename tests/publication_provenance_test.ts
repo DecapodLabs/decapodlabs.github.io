@@ -15,7 +15,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   assert(manifest.version === 1, 'manifest version === 1');
   assert(manifest.product === 'decapod-cloud-web', 'manifest product === decapod-cloud-web');
   assert(manifest.contract_version === 1, 'manifest contract_version === 1');
-  assert(manifest.asset_release === '20261218-seat-relinquish-735', 'manifest asset_release');
+  assert(manifest.asset_release === '20261221-commercial-readiness-980', 'manifest asset_release');
   assert(typeof manifest.source_revision === 'string' && /^[a-f0-9]{40}$/.test(manifest.source_revision), 'source_revision 40-char git SHA');
   assert(manifest.source_clean === true, 'source_clean === true');
   assert(manifest.files && typeof manifest.files === 'object', 'manifest.files object present');
@@ -395,8 +395,10 @@ Deno.test('Zero em-dashes across all published website HTML, JS, CSS, and llms.t
 
 function containsRendererSourceLocator(text: string): boolean {
   const withoutAllowedPublicRefs = text
-    .replace(/https:\/\/decapodlabs\.ai\/darkmatter(?=$|[\s'"\x60/.?#])/gi, '')
-    .replace(/\bdecapodlabs\/tap\/darkmatter(?=$|[\s'"\x60/.?#])/gi, '');
+    .replace(/(?<![\w./-])(?:https:\/\/)?decapodlabs\.ai\/darkmatter(?=$|[\s'"\x60/.?#])/gi, '')
+    .replace(/(?<![\w./-])(?:https:\/\/decapodlabs\.ai)?\/?docs\/darkmatter(?=$|[\s'"\x60/.?#])/gi, '')
+    .replace(/(?<![\w./-])(?:https:\/\/github\.com\/)?DecapodLabs\/darkmatter(?=$|[\s'"\x60/.?#])/gi, '')
+    .replace(/(?<![\w./-])decapodlabs\/tap\/darkmatter(?=$|[\s'"\x60/.?#])/gi, '');
   return /\b[\w.-]+\\?\/darkmatter(?=$|[\s'"\x60/.?#])/i.test(withoutAllowedPublicRefs);
 }
 
@@ -404,8 +406,19 @@ Deno.test('The Cloud renderer name is portable and source locators remain privat
   const syntheticNamespace = 'sample-private-team';
   assert(containsRendererSourceLocator([syntheticNamespace, 'darkmatter'].join('/')), 'reject repository locator');
   assert(containsRendererSourceLocator([syntheticNamespace, 'Darkmatter'].join('\\/')), 'reject escaped repository locator');
+  assert(containsRendererSourceLocator(['portal', 'app', 'darkmatter'].join('/')), 'reject internal portal subpath locator');
+  assert(containsRendererSourceLocator([syntheticNamespace, 'docs', 'darkmatter'].join('/')), 'reject prefixed private docs locator');
+  assert(containsRendererSourceLocator(['evil-decapodlabs.ai', 'darkmatter'].join('/')), 'reject spoofed domain locator');
+  assert(containsRendererSourceLocator(['evil-DecapodLabs', 'darkmatter'].join('/')), 'reject spoofed org locator');
+  assert(containsRendererSourceLocator(['DecapodLabs', 'darkmatter'].join('\\/')), 'reject escaped org locator');
   assert(!containsRendererSourceLocator('Darkmatter'), 'allow the product label');
   assert(!containsRendererSourceLocator('https://decapodlabs.ai/darkmatter/'), 'allow first-party Darkmatter product route');
+  assert(!containsRendererSourceLocator('decapodlabs.ai/darkmatter/'), 'allow first-party Darkmatter domain link text');
+  assert(!containsRendererSourceLocator('/docs/darkmatter/'), 'allow first-party Darkmatter docs route');
+  assert(!containsRendererSourceLocator('https://decapodlabs.ai/docs/darkmatter/'), 'allow canonical Darkmatter docs URL');
+  assert(!containsRendererSourceLocator('docs/darkmatter/'), 'allow repo-local public docs directory path');
+  assert(!containsRendererSourceLocator('https://github.com/DecapodLabs/darkmatter/edit/main/docs/index.md'), 'allow public open-source DecapodLabs/darkmatter repo URL');
+  assert(!containsRendererSourceLocator('DecapodLabs/darkmatter'), 'allow public open-source DecapodLabs/darkmatter repo label');
   assert(!containsRendererSourceLocator('brew install decapodlabs/tap/darkmatter && darkmatter'), 'allow public Homebrew tap install command');
   assert(!containsRendererSourceLocator('/admin/darkmatter-ui.js'), 'allow versioned browser assets');
 

@@ -115,6 +115,26 @@ Deno.test('#201 Legacy compatibility, redirect stubs, preview fixtures, sitemap,
     assert(html.includes(`<link rel="canonical" href="${stub.canonical}">`), `${stub.path} canonical must point to ${stub.canonical}`);
   }
 
+  // Unified Docs Hub at /docs/ is now an indexable canonical page (not a noindex redirect stub).
+  const docsHub = await Deno.readTextFile('docs/index.html');
+  assert(!/<meta\s+name="robots"\s+content="[^"]*noindex/i.test(docsHub), 'docs/index.html must remain indexable as the Unified Docs Hub');
+  assert(docsHub.includes('<link rel="canonical" href="https://decapodlabs.ai/docs/">'), 'docs/index.html canonical must point to https://decapodlabs.ai/docs/');
+  const docsTitle = docsHub.match(/<title>([^<]+)<\/title>/i)?.[1]?.trim() ?? '';
+  const docsDesc = docsHub.match(/<meta\s+name="description"\s+content="([^"]+)"/i)?.[1]?.trim() ?? '';
+  assert(docsTitle.length >= 10 && docsDesc.length >= 30, 'docs/index.html requires meaningful title and description');
+  for (const socialMeta of ['property="og:title"', 'property="og:description"', 'property="og:image"', 'property="og:url" content="https://decapodlabs.ai/docs/"', 'name="twitter:card"']) {
+    assert(docsHub.includes(socialMeta), `docs/index.html missing social metadata ${socialMeta}`);
+  }
+  const docsOgImg = docsHub.match(/property="og:image"\s+content="https:\/\/decapodlabs\.ai\/([^"]+)"/)?.[1]?.split('?')[0];
+  assert(docsOgImg, 'docs/index.html og:image must resolve on decapodlabs.ai');
+  const docsOgStat = await Deno.stat(docsOgImg!);
+  assert(docsOgStat.isFile && docsOgStat.size > 0, `docs/index.html og:image asset missing: ${docsOgImg}`);
+  const docsLd = JSON.parse(docsHub.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]);
+  assert(docsLd['@type'] === 'CollectionPage' && docsLd.url === 'https://decapodlabs.ai/docs/', 'docs/index.html JSON-LD must describe the CollectionPage at https://decapodlabs.ai/docs/');
+  for (const docsRoute of ['/docs/memoria/', '/docs/decapod/', '/docs/darkmatter/']) {
+    assert(docsHub.includes(`href="${docsRoute}"`), `docs/index.html must link to ${docsRoute}`);
+  }
+
   const [sitemap, robots, llms] = await Promise.all([
     Deno.readTextFile('sitemap.xml'),
     Deno.readTextFile('robots.txt'),
@@ -123,6 +143,9 @@ Deno.test('#201 Legacy compatibility, redirect stubs, preview fixtures, sitemap,
   for (const requiredUrl of [
     'https://decapodlabs.ai/',
     'https://decapodlabs.ai/products.html',
+    'https://decapodlabs.ai/assurance/',
+    'https://decapodlabs.ai/contact/',
+    'https://decapodlabs.ai/docs/',
     'https://decapodlabs.ai/research/',
     'https://decapodlabs.ai/darkmatter/',
     'https://decapodlabs.ai/decapod.html',
@@ -142,6 +165,25 @@ Deno.test('#201 Legacy compatibility, redirect stubs, preview fixtures, sitemap,
   assert(!llms.includes('#explore-change'), 'llms.txt omits removed #explore-change walkthrough');
   assert(llms.includes('/#darkmatter-film') && llms.includes('/#architecture') && llms.includes('/#features'), 'llms.txt indexes Darkmatter film, architecture, and features');
   assert(llms.includes('Hub for Darkmatter') && llms.includes('Decapod') && llms.includes('Clack'), 'llms.txt Products hub reconciles Darkmatter, Decapod, and Clack');
+  assert(!llms.includes('Redirects to the public Decapod documentation'), 'llms.txt must describe /docs/ as the Unified Docs Hub rather than a redirect');
+  assert(llms.includes('https://decapodlabs.ai/docs/') && llms.includes('Unified Docs Hub'), 'llms.txt indexes Unified Docs Hub at /docs/');
+  assert(llms.includes('https://decapodlabs.ai/assurance/'), 'llms.txt indexes /assurance/');
+  assert(llms.includes('https://decapodlabs.ai/contact/'), 'llms.txt indexes /contact/');
+  assert(llms.includes('https://decapodlabs.ai/#pricing'), 'llms.txt indexes /#pricing');
+
+  // #272: Commercial subpages align top-nav Products dropdown with index.html (Memoria, Darkmatter, Decapod, Clack).
+  for (const commercialPath of ['products.html', 'assurance/index.html', 'contact/index.html']) {
+    const html = await Deno.readTextFile(commercialPath);
+    const dropdown = html.match(/<div class="nav-dropdown-menu"[\s\S]*?<\/div>/)?.[0] ?? '';
+    const memPos = dropdown.indexOf('/#memoria');
+    const dmPos = dropdown.indexOf('https://decapodlabs.ai/darkmatter/');
+    const decPos = dropdown.indexOf('/decapod.html');
+    const clackPos = dropdown.indexOf('/clack/index.html');
+    assert(
+      memPos > 0 && dmPos > memPos && decPos > dmPos && clackPos > decPos,
+      `${commercialPath} Products dropdown must align with index.html (Memoria, Darkmatter, Decapod, Clack)`,
+    );
+  }
 });
 
 Deno.test('#141 Strict edge search-discovery HTML transform accepts only the exact 4-tag block before first <link> and rejects arbitrary mutation', async () => {

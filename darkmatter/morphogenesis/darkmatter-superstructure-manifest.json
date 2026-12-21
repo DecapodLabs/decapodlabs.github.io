@@ -1,7 +1,7 @@
 {
   "schema_version": "darkmatter.shared_frontend.manifest.v1",
   "darkmatter_version": "5.0.0",
-  "source_commit": "147ceba7be48e36568bd92708ca7dab5c64e5dca",
+  "source_commit": "d6d064a02d7ab9a16b2845af2701d7da8556c7bb",
   "engine_contract": {
     "schema_version": "darkmatter.superstructure.engine.v1",
     "engine_id": "darkmatter.superstructure.webgl2.pbr.v1",
@@ -76,8 +76,8 @@
       "bytes": 492648
     },
     "superstructure_controller.js": {
-      "sha256": "970fffe5661dd5a569a756801d9442c70fd807f7910e3ec72033d89ec74b8885",
-      "bytes": 272108
+      "sha256": "140f334b0677cbc1ada991a338fd61934e5177c3bb665b810b30d53e964b8d3c",
+      "bytes": 278324
     },
     "preview_adapter.js": {
       "sha256": "391434c9749fb7e93ef0d8b14db12e02abde55f21cbf4fed5187a372a7fdbd6e",
@@ -88,8 +88,8 @@
       "bytes": 52381
     },
     "workspace_substrate.js": {
-      "sha256": "3642b88b072236f075dc4d80d142e013cabd8a7a09420d0073a0353852b30d4f",
-      "bytes": 432638
+      "sha256": "8d8b4d38f9b44827da578c1a9e7c31f9b73ce69d5112f5b1d6a9389c2876110e",
+      "bytes": 436159
     },
     "workspace_mesh3d.js": {
       "sha256": "787bc37825b58d9412c960014057c9de1ef8c919c8974285059669261d935a8f",
@@ -104,8 +104,8 @@
       "bytes": 71609
     },
     "workspace_shell.js": {
-      "sha256": "766b242923eb0cac3ddb1beed6255c17d131ed7d9aaecba2ba48fe89c39104fd",
-      "bytes": 645788
+      "sha256": "aebf6c2f83f7d17fc0babdcc7c76d011d033fbf778cfc571c2411914d1fec16d",
+      "bytes": 661888
     },
     "workspace.css": {
       "sha256": "cf03a7d920ba7b92deeb518f3dc773c60c5c0d6d440c8270e3c67b84d56d5f24",

@@ -462,8 +462,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `03091caa3c7ce5ba1864fad9b86a35ee51101f7245d55a0c5edcf3540171bdfc`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `tests/` (13 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `0e0e9bae36aee13556d8afedac7f03acc85fecf0063cffacd013ca202d3f6269`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `tests/` (14 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -588,3 +588,8 @@ The hosted replay accepts a fragment with exactly `experiment=last-rollback`, `r
 - **Published Memoria docs (`docs/memoria/`, `docs/search-index.json`):** Rebuilt `/docs/memoria/` (14 pages, including `/docs/memoria/xkcd-quickstart/`) from pinned `DecapodLabs/memoria` `main` (`bf2998c9b55b7aba93139169f40d3db79891c6ce`, PRs `#140`, `#141`, `#145` — covering `#129`–`#133`).
 - **Placeholder & search preservation:** `scripts/build-docs.ts` HTML-escapes literal angle-bracket placeholders (`<github-org>/memoria`) so both DOM rendering and `docs.js` clipboard copy preserve literal `<github-org>/memoria`.
 - **Direct landing link:** `/docs/memoria/index.html` links directly to `/docs/memoria/xkcd-quickstart/` in the hero/body, sidebar, and next-page pager, with zero links to `.decapod/managed/specs`.
+
+## Public `/darkmatter/` Onboarding & Evidence Verification Contracts (`#297`, `#298`, `#272`)
+- **Signed-out onboarding controls (`darkmatter/index.html`, `admin/admin.js`)**: `#dm-preview-investigation-own-btn` targets `#dm-preview-access-popover`; `#dm-preview-access-return-demo-btn` closes the access popover and returns focus to the demo preview; `data-fallback-open="true"` mirrors open state when native Popover API is absent.
+- **Evidence verification contract (`#298`)**: `verifyInvestigationEvidenceOnce` validates `schema === "decapod.two-agents-film.evidence.v1"` and exact required proof fields before displaying verified status, never caching transient network failures as verified.
+- **Regression tests**: `tests/darkmatter_onboarding_297_298_test.ts` (5 tests) and `tests/publication_provenance_test.ts` (6 tests, including commercial confidentiality and zero-em-dash gates) guard these contracts.

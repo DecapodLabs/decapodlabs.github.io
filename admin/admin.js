@@ -120,6 +120,597 @@
     return out;
   }
 
+  // Canonical customer-facing seat role glossary (#972).
+  // Persisted API/wire identifiers remain "contributor" and "overseer" for 100% backend compatibility.
+  var SEAT_ROLE_GLOSSARY = Object.freeze({
+    contributor: Object.freeze({
+      id: "contributor",
+      label: "Contributor",
+      plural: "Contributors",
+      seatLabel: "Contributor seat",
+      seatsLabel: "Contributor seats",
+      badgeLabel: "Contributor",
+      accessLabel: "Contributor access",
+      summary: "Contributor: agent and team write and execution access in Darkmatter and Decapod. Each seat adds shared organization capacity."
+    }),
+    overseer: Object.freeze({
+      id: "overseer",
+      label: "Observer",
+      plural: "Observers",
+      seatLabel: "Observer seat",
+      seatsLabel: "Observer seats",
+      badgeLabel: "Observer",
+      accessLabel: "Observer access",
+      summary: "Observer: read-only shared inspection in Darkmatter. Explore architecture, trace history, and investigate governance without agent execution or repository writes."
+    })
+  });
+
+  function normalizeSeatRoleKey(rawRole) {
+    var val = String(rawRole || "").trim().toLowerCase();
+    if (val === "overseer" || val === "observer" || val.indexOf("overseer") !== -1 || val.indexOf("observer") !== -1) {
+      return "overseer";
+    }
+    return "contributor";
+  }
+
+  function formatSeatRoleLabel(rawRole, variant) {
+    var entry = SEAT_ROLE_GLOSSARY[normalizeSeatRoleKey(rawRole)];
+    if (variant === "plural") return entry.plural;
+    if (variant === "seat") return entry.seatLabel;
+    if (variant === "seats") return entry.seatsLabel;
+    if (variant === "badge") return entry.badgeLabel;
+    if (variant === "access") return entry.accessLabel;
+    if (variant === "summary") return entry.summary;
+    return entry.label;
+  }
+
+  // Pre-quote purchase matrix resolver aligned 1:1 with backend billing policy (#974).
+  function resolveSupportedPurchaseMatrix(options) {
+    var opts = options && typeof options === "object" ? options : {};
+    var billingState = opts.billingState && typeof opts.billingState === "object" ? opts.billingState : null;
+    var capacities = Array.isArray(opts.capacities) ? opts.capacities : [];
+    var repos = Array.isArray(opts.repos) ? opts.repos : [];
+    var requestedCadence = opts.cadence === "2_year" ? "24_month" : String(opts.cadence || "month");
+    var isAdmin = opts.isAdmin !== false;
+    var actionKind = String(opts.actionKind || "purchase");
+
+    var rawStatus = billingState && typeof billingState.status === "string" ? billingState.status.trim().toLowerCase() : "";
+    var activeCadence = null;
+    if (billingState && !["canceled", "expired", "incomplete_expired", "unconfigured", "none", ""].includes(rawStatus)) {
+      var cRaw = billingState.cadence;
+      if (cRaw === "month" || cRaw === "year" || cRaw === "24_month" || cRaw === "2_year") {
+        activeCadence = cRaw === "2_year" ? "24_month" : cRaw;
+      }
+    }
+    var hasActiveSub = Boolean(activeCadence && (Number(billingState.quantity || 0) > 0 || Number(billingState.overseer_quantity || 0) > 0));
+    var segment = (billingState && typeof billingState.segment === "string" && billingState.segment) ? billingState.segment : "standard";
+    var volumePoints = billingState && Number.isSafeInteger(billingState.volume_points) ? billingState.volume_points : 0;
+    var prepaid24mFlag = billingState && typeof billingState.prepaid_24m_enabled === "boolean"
+      ? billingState.prepaid_24m_enabled
+      : Boolean(opts.prepaid24mEnabled === true);
+    var prepaid24mSupported = Boolean(prepaid24mFlag && segment === "standard" && volumePoints === 0);
+    var monthlyUpgradeSupported = Boolean(
+      hasActiveSub &&
+      activeCadence === "month" &&
+      ((billingState && billingState.monthly_seat_upgrade_available === true) ||
+        (billingState && billingState.monthly_seat_upgrade_available !== false && opts.monthlyUpgradeEnabled === true))
+    );
+
+    var supportedCadences = ["month", "year"];
+    if (prepaid24mSupported) supportedCadences.push("24_month");
+
+    if (actionKind === "monthly_upgrade") {
+      if (!hasActiveSub || activeCadence !== "month" || !monthlyUpgradeSupported) {
+        return {
+          valid: false,
+          code: "seat_upgrade_unavailable",
+          kind: "monthly_upgrade",
+          legs: [],
+          adminOnlyAllowed: isAdmin,
+          supportedCadences: supportedCadences,
+          prepaid24mSupported: prepaid24mSupported,
+          monthlyUpgradeSupported: monthlyUpgradeSupported,
+          reason: !hasActiveSub || activeCadence !== "month"
+            ? "The $30 mid-cycle Observer-to-Contributor upgrade is only available on active Monthly subscriptions. Add a Contributor seat or reassign an open Contributor seat instead."
+            : "The $30 mid-cycle Observer-to-Contributor upgrade is not enabled for this organization."
+        };
+      }
+      return {
+        valid: true,
+        code: "ok",
+        kind: "monthly_upgrade",
+        legs: ["monthly_upgrade"],
+        adminOnlyAllowed: isAdmin,
+        supportedCadences: supportedCadences,
+        prepaid24mSupported: prepaid24mSupported,
+        monthlyUpgradeSupported: true,
+        reason: null
+      };
+    }
+
+    if (actionKind === "admin_only") {
+      return {
+        valid: true,
+        code: "admin_only_no_seats_required",
+        kind: "admin_only",
+        legs: [],
+        adminOnlyAllowed: true,
+        supportedCadences: supportedCadences,
+        prepaid24mSupported: prepaid24mSupported,
+        monthlyUpgradeSupported: monthlyUpgradeSupported,
+        reason: "Organization administrators require 0 paid seats for console administration."
+      };
+    }
+
+    if (requestedCadence === "24_month") {
+      if (!prepaid24mFlag) {
+        return {
+          valid: false,
+          code: "prepaid_24m_unavailable",
+          kind: hasActiveSub ? "expansion" : "initial",
+          legs: [],
+          adminOnlyAllowed: isAdmin,
+          supportedCadences: supportedCadences,
+          prepaid24mSupported: false,
+          monthlyUpgradeSupported: monthlyUpgradeSupported,
+          reason: "24-Month Prepaid is not enabled for this organization. Select Monthly or Annual billing."
+        };
+      }
+      if (segment !== "standard" || volumePoints !== 0) {
+        return {
+          valid: false,
+          code: "prepaid_24m_discount_ineligible",
+          kind: hasActiveSub ? "expansion" : "initial",
+          legs: [],
+          adminOnlyAllowed: isAdmin,
+          supportedCadences: supportedCadences,
+          prepaid24mSupported: false,
+          monthlyUpgradeSupported: monthlyUpgradeSupported,
+          reason: "24-Month Prepaid is only available on base standard pricing without volume discounts."
+        };
+      }
+    } else if (requestedCadence !== "month" && requestedCadence !== "year") {
+      return {
+        valid: false,
+        code: "unsupported_cadence",
+        kind: hasActiveSub ? "expansion" : "initial",
+        legs: [],
+        adminOnlyAllowed: isAdmin,
+        supportedCadences: supportedCadences,
+        prepaid24mSupported: prepaid24mSupported,
+        monthlyUpgradeSupported: monthlyUpgradeSupported,
+        reason: "Unsupported billing cadence. Choose Monthly or Annual."
+      };
+    }
+
+    var capByProject = new Map();
+    for (var ci = 0; ci < capacities.length; ci++) {
+      var capItem = capacities[ci];
+      if (capItem && capItem.project_id) capByProject.set(capItem.project_id, capItem);
+    }
+
+    var totalContrib = 0;
+    var totalObserver = 0;
+    var contribIncreased = false;
+    var contribDecreased = false;
+    var observerIncreased = false;
+    var observerDecreased = false;
+    var assignedViolation = null;
+
+    for (var ri = 0; ri < repos.length; ri++) {
+      var r = repos[ri];
+      if (!r) continue;
+      var reqContrib = Number.isSafeInteger(r.capacity) ? r.capacity : 0;
+      var reqObs = Number.isSafeInteger(r.overseer_capacity) ? r.overseer_capacity : 0;
+      if (reqContrib < 0 || reqObs < 0 || reqContrib > 1000 || reqObs > 1000) {
+        return {
+          valid: false,
+          code: "invalid_seat_count",
+          kind: hasActiveSub ? "expansion" : "initial",
+          legs: [],
+          adminOnlyAllowed: isAdmin,
+          supportedCadences: supportedCadences,
+          prepaid24mSupported: prepaid24mSupported,
+          monthlyUpgradeSupported: monthlyUpgradeSupported,
+          reason: "Seat counts must be whole numbers between 0 and 1000."
+        };
+      }
+      totalContrib += reqContrib;
+      totalObserver += reqObs;
+      var existingCap = r.project_id ? capByProject.get(r.project_id) : null;
+      var currContrib = Number.isSafeInteger(r.currentCapacity) ? r.currentCapacity : Number(existingCap && existingCap.capacity || 0);
+      var currObs = Number.isSafeInteger(r.currentOverseerCapacity) ? r.currentOverseerCapacity : Number(existingCap && existingCap.overseer_capacity || 0);
+      var assignedContrib = Number.isSafeInteger(r.assigned) ? r.assigned : Number(existingCap && existingCap.assigned || 0);
+      var assignedObs = Number.isSafeInteger(r.overseer_assigned) ? r.overseer_assigned : Number(existingCap && existingCap.overseer_assigned || 0);
+      if (reqContrib > currContrib) contribIncreased = true;
+      if (reqContrib < currContrib) contribDecreased = true;
+      if (reqObs > currObs) observerIncreased = true;
+      if (reqObs < currObs) observerDecreased = true;
+      if (hasActiveSub && reqContrib < assignedContrib) {
+        assignedViolation = "Unassign excess Contributor users on " + (r.slug || r.project_id) + " before reducing capacity below " + assignedContrib + ".";
+      }
+      if (hasActiveSub && reqObs < assignedObs) {
+        assignedViolation = "Unassign excess Observer users on " + (r.slug || r.project_id) + " before reducing capacity below " + assignedObs + ".";
+      }
+    }
+
+    if (totalContrib + totalObserver === 0) {
+      return {
+        valid: false,
+        code: "zero_seats_selected",
+        kind: hasActiveSub ? "expansion" : "initial",
+        legs: [],
+        adminOnlyAllowed: isAdmin,
+        supportedCadences: supportedCadences,
+        prepaid24mSupported: prepaid24mSupported,
+        monthlyUpgradeSupported: monthlyUpgradeSupported,
+        reason: "Select at least 1 Contributor or Observer seat before starting checkout. Organization administrators require 0 seats for admin-only access."
+      };
+    }
+
+    if (!hasActiveSub) {
+      var initLegs = [];
+      if (totalContrib > 0) initLegs.push("contributor");
+      if (totalObserver > 0) initLegs.push("overseer");
+      return {
+        valid: true,
+        code: "ok",
+        kind: "initial",
+        purchaseShape: totalContrib > 0 && totalObserver > 0 ? "mixed" : (totalContrib > 0 ? "contributor_only" : "observer_only"),
+        legs: initLegs,
+        effectiveCadence: requestedCadence,
+        totalContributorSeats: totalContrib,
+        totalObserverSeats: totalObserver,
+        adminOnlyAllowed: isAdmin,
+        supportedCadences: supportedCadences,
+        prepaid24mSupported: prepaid24mSupported,
+        monthlyUpgradeSupported: monthlyUpgradeSupported,
+        reason: null
+      };
+    }
+
+    var cadenceChanged = requestedCadence !== activeCadence;
+    if (assignedViolation) {
+      return {
+        valid: false,
+        code: "active_assignments_exceed_capacity",
+        kind: "renewal",
+        legs: [],
+        adminOnlyAllowed: isAdmin,
+        supportedCadences: supportedCadences,
+        prepaid24mSupported: prepaid24mSupported,
+        monthlyUpgradeSupported: monthlyUpgradeSupported,
+        reason: assignedViolation
+      };
+    }
+
+    if (cadenceChanged || contribDecreased || observerDecreased) {
+      var renewLegs = [];
+      if (contribIncreased || contribDecreased || (cadenceChanged && totalContrib > 0)) renewLegs.push("contributor");
+      if (observerIncreased || observerDecreased || (cadenceChanged && totalObserver > 0)) renewLegs.push("overseer");
+      return {
+        valid: true,
+        code: "scheduled_on_renewal",
+        kind: "renewal",
+        purchaseShape: renewLegs.length > 1 ? "mixed" : (renewLegs[0] === "overseer" ? "observer_only" : "contributor_only"),
+        legs: renewLegs,
+        effectiveCadence: requestedCadence,
+        totalContributorSeats: totalContrib,
+        totalObserverSeats: totalObserver,
+        adminOnlyAllowed: isAdmin,
+        supportedCadences: supportedCadences,
+        prepaid24mSupported: prepaid24mSupported,
+        monthlyUpgradeSupported: monthlyUpgradeSupported,
+        reason: "Cadence changes or seat reductions schedule at next renewal with no mid-cycle charge."
+      };
+    }
+
+    var expLegs = [];
+    if (contribIncreased) expLegs.push("contributor");
+    if (observerIncreased) expLegs.push("overseer");
+    if (expLegs.length === 0) {
+      return {
+        valid: false,
+        code: "no_seat_change",
+        kind: "expansion",
+        legs: [],
+        adminOnlyAllowed: isAdmin,
+        supportedCadences: supportedCadences,
+        prepaid24mSupported: prepaid24mSupported,
+        monthlyUpgradeSupported: monthlyUpgradeSupported,
+        reason: "Increase Contributor or Observer seats on at least one repository to quote an expansion."
+      };
+    }
+
+    return {
+      valid: true,
+      code: "ok",
+      kind: "increase",
+      purchaseShape: expLegs.length > 1 ? "mixed" : (expLegs[0] === "overseer" ? "observer_only" : "contributor_only"),
+      legs: expLegs,
+      effectiveCadence: activeCadence,
+      totalContributorSeats: totalContrib,
+      totalObserverSeats: totalObserver,
+      adminOnlyAllowed: isAdmin,
+      supportedCadences: supportedCadences,
+      prepaid24mSupported: prepaid24mSupported,
+      monthlyUpgradeSupported: monthlyUpgradeSupported,
+      reason: null
+    };
+  }
+
+  // Cancellation, post-expiry retention, undo, and resubscription view helper (#978).
+  function deriveBillingLifecycleView(state, nowMsInput) {
+    var nowMs = typeof nowMsInput === "number" && Number.isFinite(nowMsInput) ? nowMsInput : Date.now();
+    var s = state && typeof state === "object" ? state : null;
+    if (!s) {
+      return {
+        visible: false,
+        state: "unconfigured",
+        badge: "No plan",
+        heading: "No active subscription",
+        summary: "",
+        nextInvoiceNote: "",
+        retentionNote: "Local Git checkouts and local .decapod/ SQLite data always stay on your machine.",
+        effectiveEndDate: null,
+        canUndoCancellation: false,
+        canResubscribe: false,
+        resubscribeReusesOrg: true
+      };
+    }
+    var rawStatus = String(s.status || "").trim().toLowerCase();
+    var paidUntilMs = typeof s.paid_until === "string" ? Date.parse(s.paid_until) : NaN;
+    var endDate = Number.isFinite(paidUntilMs) ? new Date(paidUntilMs).toISOString().slice(0, 10) + " (UTC)" : null;
+    var hasSeats = Number(s.quantity || 0) > 0 || Number(s.overseer_quantity || 0) > 0;
+    var inv = s.renewal_inventory && typeof s.renewal_inventory === "object" ? s.renewal_inventory : null;
+    var invItems = inv && Array.isArray(inv.items) ? inv.items : [];
+    var invAutoRenewOff = invItems.length > 0 && invItems.every(function (it) { return it && (it.state === "auto_renew_off" || it.state === "canceled"); });
+    var cancelAtPeriodEnd = Boolean(s.cancel_at_period_end === true || invAutoRenewOff);
+    var cancelPending = Boolean(
+      s.cancel_pending === true ||
+      s.cancellation_pending === true ||
+      (s.pending_order && String(s.pending_order.kind || "").toLowerCase() === "cancel") ||
+      (cancelAtPeriodEnd && inv && (inv.status === "stale" || inv.status === "unavailable"))
+    );
+    var isExpired = rawStatus === "canceled" || rawStatus === "expired" || rawStatus === "incomplete_expired" ||
+      (Number.isFinite(paidUntilMs) && paidUntilMs <= nowMs && hasSeats);
+
+    var retentionBase = "What survives: your local Git checkout and local .decapod/ SQLite store stay on your machine and remain readable offline. Hosted cloud paid reads stop when the current paid period expires; export or pull any needed records beforehand.";
+
+    if (isExpired) {
+      return {
+        visible: true,
+        state: "expired",
+        badge: "Subscription ended",
+        heading: "Hosted subscription expired",
+        summary: "Hosted cloud paid reads stopped" + (endDate ? (" on " + endDate) : " at period expiry") + ". Existing organization membership and enrolled repository records remain intact.",
+        nextInvoiceNote: "Next invoice: $0 (no renewal scheduled).",
+        retentionNote: retentionBase + " Resubscribing reuses this same organization with zero duplicate workspace creation and honors your current membership.",
+        effectiveEndDate: endDate,
+        canUndoCancellation: false,
+        canResubscribe: true,
+        resubscribeReusesOrg: true
+      };
+    }
+
+    if (cancelPending) {
+      return {
+        visible: true,
+        state: "cancellation_pending",
+        badge: "Cancellation syncing",
+        heading: "Cancellation update awaiting provider confirmation",
+        summary: "A subscription cancellation or renewal update is still reconciling with billing. Refresh status before making another change" + (endDate ? (" (current paid period ends " + endDate + ")") : "") + ".",
+        nextInvoiceNote: "Next invoice: pending reconciliation.",
+        retentionNote: retentionBase,
+        effectiveEndDate: endDate,
+        canUndoCancellation: false,
+        canResubscribe: false,
+        resubscribeReusesOrg: true
+      };
+    }
+
+    if (cancelAtPeriodEnd) {
+      return {
+        visible: true,
+        state: "scheduled_cancellation",
+        badge: "Cancels at period end",
+        heading: "Cancellation scheduled",
+        summary: "Hosted team access continues through " + (endDate || "the end of your current paid period") + ", then paid cloud reads stop automatically.",
+        nextInvoiceNote: "Next invoice: $0 (no renewal scheduled).",
+        retentionNote: retentionBase + " You can undo cancellation anytime before " + (endDate || "period end") + ".",
+        effectiveEndDate: endDate,
+        canUndoCancellation: true,
+        canResubscribe: false,
+        resubscribeReusesOrg: true
+      };
+    }
+
+    if (hasSeats && rawStatus === "active") {
+      var nextInv = inv && inv.next_invoice && typeof inv.next_invoice === "object" ? inv.next_invoice : null;
+      var nextInvText = "Next invoice: active renewal scheduled" + (endDate ? (" on " + endDate) : "") + ".";
+      if (nextInv && Number.isSafeInteger(nextInv.amount_cents) && nextInv.amount_cents >= 0) {
+        var amtStr = "$" + (nextInv.amount_cents / 100).toFixed(2);
+        nextInvText = "Next invoice: " + amtStr + (nextInv.amount_basis === "estimate_before_tax" ? " before applicable tax" : "") + (endDate ? (" on " + endDate) : "") + ".";
+      }
+      return {
+        visible: true,
+        state: "active_renewing",
+        badge: "Active - auto-renew on",
+        heading: "Subscription active and renewing",
+        summary: "Hosted team access renews automatically" + (endDate ? (" after " + endDate) : "") + ".",
+        nextInvoiceNote: nextInvText,
+        retentionNote: retentionBase,
+        effectiveEndDate: endDate,
+        canUndoCancellation: false,
+        canResubscribe: false,
+        resubscribeReusesOrg: true
+      };
+    }
+
+    return {
+      visible: false,
+      state: rawStatus || "unconfigured",
+      badge: "No plan",
+      heading: "No active subscription",
+      summary: "",
+      nextInvoiceNote: "",
+      retentionNote: retentionBase,
+      effectiveEndDate: endDate,
+      canUndoCancellation: false,
+      canResubscribe: false,
+      resubscribeReusesOrg: true
+    };
+  }
+
+  // Strictly redacted support diagnostic receipt builder (#979).
+  // Allowlist-only fields: never emits URLs, query params, emails, tokens, handles, repo slugs, code, or Stripe/payment IDs.
+  var SUPPORT_REF_RX = /^dm_ref_[a-f0-9]{16}$/;
+  var ASSET_RELEASE_SAFE_RX = /^[0-9]{8}-[A-Za-z0-9._-]{1,64}$/;
+  var SUPPORT_CATEGORIES = new Set(["payment_pending", "capacity_unassigned", "identity_mismatch", "sync_failure", "healthy"]);
+  var SUPPORT_STAGES = new Set(["pending_activation", "checkout_return", "seat_assignment", "account_settings", "billing_settings", "workspace_sync", "identity_check"]);
+  var SUPPORT_STATUSES = new Set([
+    "active", "admin_approval_required", "canceled", "capacity_blocked", "checkout",
+    "checkout_canceled", "checkout_expired", "code_host_link_required", "confirmed",
+    "entitlement_required", "error", "healthy", "incomplete", "incomplete_expired",
+    "not_found", "ok", "order_closed", "overseer_read_only", "paid", "past_due",
+    "paused", "payment_pending", "pending", "prepared", "provider_link_stepup_required",
+    "quoted", "ready", "registered", "registration_required", "review_required",
+    "scheduled", "unavailable", "unconfigured", "unknown", "unpaid", "unpaid_subscription"
+  ]);
+  var SUPPORT_RECOVERY_ACTIONS = Object.freeze({
+    payment_pending: "Wait for payment settlement and select Refresh status. Do not start a duplicate checkout.",
+    capacity_unassigned: "Open Settings -> Seats & Access and assign an available paid seat to your account on the repository.",
+    identity_mismatch: "Sign out and sign in with the verified GitHub account linked to your invitation or organization.",
+    sync_failure: "Select Refresh status to recheck synchronization. If access remains blocked, share this redacted receipt with support.",
+    healthy: "Account and billing state look healthy. Select Refresh if a recent update is still propagating."
+  });
+
+  function buildClientSupportReceipt(input) {
+    var inp = input && typeof input === "object" ? input : {};
+    var srv = inp.serverReceipt && typeof inp.serverReceipt === "object" && !Array.isArray(inp.serverReceipt) ? inp.serverReceipt : null;
+    var rawRef = (srv && typeof srv.reference_id === "string" && srv.reference_id.trim()) ||
+      (typeof inp.serverReference === "string" && inp.serverReference.trim()) ||
+      "";
+    var referenceId = SUPPORT_REF_RX.test(rawRef) ? rawRef : "dm_ref_unavailable";
+
+    var rawCategory = String((srv && srv.category) || inp.category || "").trim().toLowerCase();
+    var category = SUPPORT_CATEGORIES.has(rawCategory) ? rawCategory : "sync_failure";
+
+    var rawStatus = String((srv && srv.status) || inp.status || "unknown").trim().toLowerCase();
+    var status = SUPPORT_STATUSES.has(rawStatus) ? rawStatus : "unknown";
+
+    var rawStage = String(inp.stage || "billing_settings").trim().toLowerCase();
+    var stage = SUPPORT_STAGES.has(rawStage) ? rawStage : "billing_settings";
+
+    var rawRelease = String(inp.assetRelease || (root.DecapodCloudFlow && root.DecapodCloudFlow.ASSET_RELEASE) || "").trim();
+    var assetRelease = ASSET_RELEASE_SAFE_RX.test(rawRelease) ? rawRelease : "unknown";
+
+    var rawTs = typeof inp.timestamp === "string" ? inp.timestamp.trim() : "";
+    var tsMs = rawTs ? Date.parse(rawTs) : Date.now();
+    var timestamp = Number.isFinite(tsMs) ? new Date(tsMs).toISOString() : new Date().toISOString();
+
+    var recoveryAction = SUPPORT_RECOVERY_ACTIONS[category] || SUPPORT_RECOVERY_ACTIONS.sync_failure;
+
+    var lines = [
+      "Decapod Darkmatter Support Receipt (Redacted)",
+      "support_reference: " + referenceId,
+      "category: " + category,
+      "stage: " + stage,
+      "status: " + status,
+      "asset_release: " + assetRelease,
+      "timestamp: " + timestamp,
+      "recovery_action: " + recoveryAction
+    ];
+    var copyableText = lines.join("\n");
+
+    return {
+      version: 1,
+      redacted: true,
+      reference_id: referenceId,
+      category: category,
+      stage: stage,
+      status: status,
+      asset_release: assetRelease,
+      timestamp: timestamp,
+      recovery_action: recoveryAction,
+      copyable_text: copyableText
+    };
+  }
+
+  // Full field-by-field verification for the published Signal fixture evidence JSON (#298).
+  function validateInvestigationEvidenceRecord(data) {
+    var mismatches = [];
+    var missing = [];
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      return { valid: false, schemaMatch: false, mismatches: ["root"], missing: ["root"] };
+    }
+    if (data.schema !== "decapod.two-agents-film.evidence.v1") {
+      return { valid: false, schemaMatch: false, mismatches: ["schema"], missing: data.schema ? [] : ["schema"] };
+    }
+    function checkField(path, actual, predicate) {
+      if (actual === undefined || actual === null) {
+        missing.push(path);
+        return;
+      }
+      if (!predicate(actual)) {
+        mismatches.push(path);
+      }
+    }
+    checkField("provenance", data.provenance, function (v) { return typeof v === "string" && v.indexOf("Signal fixture") !== -1; });
+    var know = data.remember && data.remember.knowledge;
+    checkField("remember.knowledge.provenance", know && know.provenance, function (v) { return v === "file:app/health.cjs"; });
+    checkField("remember.knowledge.id", know && know.id, function (v) { return v === "signal-health-cache"; });
+    checkField("remember.knowledge.status", know && know.status, function (v) { return v === "active"; });
+    checkField("remember.knowledge.content", know && know.content, function (v) { return typeof v === "string" && v.indexOf("Cache-Control: no-store") !== -1; });
+
+    var testRec = data.remember && data.remember.test;
+    checkField("remember.test.file", testRec && testRec.file, function (v) { return v === "test/health-contract.test.cjs"; });
+    checkField("remember.test.sha256", testRec && testRec.sha256, function (v) { return v === "2557175728e5234e9b76537a6530059d92de184e4cc99e248729e39633cfa0bb"; });
+    checkField("remember.test.assertion", testRec && testRec.assertion, function (v) {
+      return typeof v === "string" && v.toLowerCase().indexOf("cache-control") !== -1 && v.indexOf("no-store") !== -1;
+    });
+
+    var red = data.prove && data.prove.red;
+    checkField("prove.red.commit", red && red.commit, function (v) { return v === "4b74e39282f05eab17871f33211137a158d3fefb"; });
+    checkField("prove.red.status", red && red.status, function (v) { return v === "fail"; });
+    checkField("prove.red.publication_ready", red && red.publication_ready, function (v) { return v === false; });
+    checkField("prove.red.test_excerpt", red && red.test_excerpt, function (v) {
+      var joined = Array.isArray(v) ? v.join("\n") : (typeof v === "string" ? v : "");
+      return joined.indexOf("no-store") !== -1;
+    });
+
+    var green = data.prove && data.prove.green;
+    checkField("prove.green.commit", green && green.commit, function (v) { return v === "cf8a1c575227deb1d4fb721e9695c63045bf66fa"; });
+    checkField("prove.green.status", green && green.status, function (v) { return v === "ok"; });
+    checkField("prove.green.publication_ready", green && green.publication_ready, function (v) { return v === true; });
+    checkField("prove.green.checks", green && green.checks, function (v) { return v === 196; });
+
+    var ship = data.ship;
+    checkField("ship.verified_head", ship && ship.verified_head, function (v) { return v === "cf8a1c575227deb1d4fb721e9695c63045bf66fa"; });
+    checkField("ship.merge_commit", ship && ship.merge_commit, function (v) { return v === "0183b1e8cf1615a8785455470d60f2e045cebe6c"; });
+    if (ship && ship.merge_commit && ship.verified_head && ship.merge_commit === ship.verified_head) {
+      mismatches.push("ship.merge_commit_distinct_from_verified_head");
+    }
+    checkField("ship.merged_state", ship && ship.merged_state, function (v) { return v === "MERGED"; });
+    var comp = ship && ship.completion;
+    checkField("ship.completion.status", comp && comp.status, function (v) { return v === "ok"; });
+    checkField("ship.completion.basis", comp && comp.basis, function (v) { return v === "historical_validation"; });
+    checkField("ship.completion.candidate", comp && comp.candidate, function (v) { return ship && v === ship.verified_head; });
+    if (data.deployment !== undefined && data.deployment !== null) {
+      mismatches.push("deployment");
+    }
+    if (ship && ship.deployment !== undefined && ship.deployment !== null) {
+      mismatches.push("ship.deployment");
+    }
+
+    return {
+      valid: mismatches.length === 0 && missing.length === 0,
+      schemaMatch: true,
+      mismatches: mismatches,
+      missing: missing
+    };
+  }
+
   function hostedProfileSyncDue(record, accountId, nowMs) {
     if (typeof accountId !== "string" || !accountId) return false;
     if (!record || typeof record !== "object" || record.account_id !== accountId) return true;
@@ -679,6 +1270,25 @@
     var billingReady = false;
     var billingSectionLoaded = false;
     var pendingBillingOrder = null;
+    var billingGenerationByOrg = new Map();
+    var billingCommittedGenerationByOrg = new Map();
+    var billingSnapshotVersionByOrg = new Map();
+    var billingGlobalGeneration = 0;
+    var cloudAdapterCapabilityKey = null;
+    var orgProjectsLoading = false;
+    var overagePolicyState = { status: "unknown", orgId: null, policy: null };
+    var observerRequestInFlight = false;
+    var observerRequestGen = 0;
+    var observerRequestStatusByTarget = new Map();
+    var inFlightSeatUpgrades = new Set();
+    var confirmedUpgradeOrders = new Set();
+    var settledOverseerOrders = new Set();
+    var overseerCheckoutReqIdByOrder = new Map();
+    var activeMixedOrderSummary = null;
+    var activePendingBatchState = null;
+    var lastSupportReceipt = null;
+    var lastSupportReference = null;
+    var repoSnapshotCacheByProject = new Map();
     var orgMembersCache = [];
     var orgAdminsCache = [];
 
@@ -730,6 +1340,7 @@
       quoteRequestId: null,
       quoteKey: null,
       quoteGen: 0,
+      quoteBillingGen: 0,
       overseerQuote: null,
       overseerQuoteRequestId: null,
       overseerBusy: false,
@@ -740,6 +1351,9 @@
       continuation: null,
       checkCanceledSession: false,
       verifiedReturnTarget: null,
+      reconcileState: null,
+      reconcileCheckoutHint: null,
+      mixedOrderStep: null,
       source: null
     };
     var lifecycle = {
@@ -818,13 +1432,26 @@
       renderAccountAvatarDock();
     }
 
+    function clearPendingRepoConsentDrafts() {
+      storeRemove("pending_repo_consent_draft");
+      storeRemove("pending_onboarding");
+      storeRemove("pending_add_repos");
+      storeRemove("onboarding_draft_selection");
+    }
+
     function performSignOut() {
       requestedOrgLocator = null;
       storeRemove("flow");
       storeRemove("session");
       storeRemove("onboarding_checkout_target");
+      storeRemove("onboarding_checkout_targets");
       storeRemove("pending_pro_overseer_step");
-      storeRemove("onboarding_draft_selection");
+      storeRemove("deferred_pro_overseer_step");
+      clearPendingRepoConsentDrafts();
+      storeRemove("pending_user_approvals");
+      lastSupportReceipt = null;
+      lastSupportReference = null;
+      repoSnapshotCacheByProject.clear();
       session = null;
       clearAllSessionState(true, "user_sign_out");
       transitionBootState("unauthenticated_preview");
@@ -934,10 +1561,12 @@
       quoteRequestId: null,
       quoteKey: null,
       quoteGen: 0,
+      quoteBillingGen: 0,
       quoteBusy: false,
       verifyBusy: false,
       submitBusy: false,
-      reconcileRequired: false
+      reconcileRequired: false,
+      partialBatch: null
     };
     var lastTransitionState = null;
     var limitsCooldownUntilSec = 0;
@@ -2006,12 +2635,50 @@
     }
 
     function isPopoverOpen(el) {
-      return Boolean(el && typeof el.matches === "function" && el.matches(":popover-open"));
+      if (!el) return false;
+      if (typeof el.getAttribute === "function" && el.getAttribute("data-fallback-open") === "true") {
+        return true;
+      }
+      if (typeof el.matches === "function") {
+        try {
+          if (el.matches(":popover-open")) return true;
+        } catch (_) {}
+      }
+      return false;
+    }
+
+    function openPreviewPopover(el, onFallbackOpen) {
+      if (!el) return false;
+      if (typeof el.showPopover === "function") {
+        try {
+          el.showPopover();
+          return true;
+        } catch (_) {}
+      }
+      if (typeof el.setAttribute === "function") {
+        el.setAttribute("data-fallback-open", "true");
+      }
+      el.hidden = false;
+      if (typeof onFallbackOpen === "function") onFallbackOpen(el);
+      return true;
+    }
+
+    function closePreviewPopover(el, onFallbackClose) {
+      if (!el) return false;
+      var wasFallback = typeof el.getAttribute === "function" && el.getAttribute("data-fallback-open") === "true";
+      if (typeof el.hidePopover === "function" && isPopoverOpen(el) && !wasFallback) {
+        try { el.hidePopover(); } catch (_) {}
+      }
+      if (wasFallback && typeof el.removeAttribute === "function") {
+        el.removeAttribute("data-fallback-open");
+      }
+      if (wasFallback && typeof onFallbackClose === "function") onFallbackClose(el);
+      return true;
     }
 
     function hidePopoverIfOpen(el) {
-      if (el && typeof el.hidePopover === "function" && isPopoverOpen(el)) {
-        try { el.hidePopover(); } catch (_) {}
+      if (el && isPopoverOpen(el)) {
+        closePreviewPopover(el);
       }
     }
 
@@ -2161,15 +2828,267 @@
           slugStr = String(ownerSlug).trim() + "/" + slugStr;
         }
         var githubSlug = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(slugStr) ? slugStr : "";
+        var resolvedOrgId = (st && st.organization_id) || p.organization_id || (activeOrg ? activeOrg.id : "");
+        var resolvedCloudOrgId = (st && st.cloud_org_id) || p.cloud_org_id || (activeOrg ? activeOrg.cloud_org_id : "") || resolvedOrgId;
         list.push({
           id: p.project_id,
+          project_id: p.project_id,
           label: p.name || p.project_id,
           name: p.name || p.project_id,
           github_slug: githubSlug,
+          organization_id: resolvedOrgId,
+          cloud_org_id: resolvedCloudOrgId,
+          backend_authorized: Boolean(st && st.backend_authorized === true),
+          darkmatter_authorized: Boolean(st && (st.darkmatter_authorized === true || st.backend_authorized === true)),
           seat_role: (st && st.seat_role) || (st && st.backend_authorized === true ? "contributor" : "overseer")
         });
       }
       return list;
+    }
+
+    function resolveSelectedRepositoryCapabilities(repoIdOverride) {
+      var targetId = repoIdOverride !== undefined ? repoIdOverride : selectedRepoProjectId;
+      var hasResolvedStateForTarget = Boolean(
+        targetId && (
+          projectStates.has(targetId) ||
+          (accountSnapshot && Array.isArray(accountSnapshot.project_details) &&
+            accountSnapshot.project_details.some(function (entry) { return entry && entry.project_id === targetId; }))
+        )
+      );
+      var isBootPending = Boolean(
+        orgProjectsLoading ||
+        (!hasResolvedStateForTarget && (
+          !accountSnapshot ||
+          lifecycle.bootState === "unresolved_session" ||
+          lifecycle.bootState === "resolving_session" ||
+          lifecycle.bootState === "resolving_repo_context"
+        ))
+      );
+      if (isBootPending) {
+        return {
+          state: "pending",
+          repoId: targetId || null,
+          role: "unknown",
+          viewerRole: "pending",
+          enableBrowserGitHubSource: false,
+          canWrite: false,
+          canRequestContributor: false,
+          canBrowseFreeGitHub: false,
+          source: "none"
+        };
+      }
+      if (targetId && browserRepositoryId(targetId) && browserWorkspaceEnabled()) {
+        return {
+          state: "free_github",
+          repoId: targetId,
+          role: "free",
+          viewerRole: "free",
+          enableBrowserGitHubSource: true,
+          canWrite: false,
+          canRequestContributor: false,
+          canBrowseFreeGitHub: true,
+          source: "browser_github"
+        };
+      }
+      var authRepos = buildAuthorizedDarkmatterRepositories();
+      if (!targetId) {
+        return {
+          state: "unauthorized",
+          repoId: null,
+          role: "none",
+          viewerRole: "none",
+          enableBrowserGitHubSource: false,
+          canWrite: false,
+          canRequestContributor: false,
+          canBrowseFreeGitHub: false,
+          source: "none"
+        };
+      }
+      var st = projectStates.get(targetId) || null;
+      if (!st && accountSnapshot && Array.isArray(accountSnapshot.project_details)) {
+        st = accountSnapshot.project_details.find(function (entry) {
+          return entry && entry.project_id === targetId;
+        }) || null;
+      }
+      var authMatch = authRepos.find(function (r) { return r && (r.id === targetId || r.project_id === targetId); }) || null;
+      var isBackendAuth = Boolean((st && st.backend_authorized === true) || (authMatch && authMatch.backend_authorized === true));
+      var isDmAuth = Boolean(
+        (st && (st.darkmatter_authorized === true || st.backend_authorized === true)) ||
+        (authMatch && (authMatch.darkmatter_authorized === true || authMatch.backend_authorized === true))
+      );
+      if (!isDmAuth) {
+        return {
+          state: "unauthorized",
+          repoId: targetId,
+          role: "none",
+          viewerRole: "none",
+          enableBrowserGitHubSource: false,
+          canWrite: false,
+          canRequestContributor: false,
+          canBrowseFreeGitHub: false,
+          source: "none"
+        };
+      }
+      var roleRaw = String((st && st.seat_role) || (authMatch && authMatch.seat_role) || (isBackendAuth ? "contributor" : "overseer")).toLowerCase();
+      if (isBackendAuth && roleRaw === "contributor") {
+        return {
+          state: "contributor",
+          repoId: targetId,
+          role: "contributor",
+          viewerRole: "contributor",
+          enableBrowserGitHubSource: true,
+          canWrite: true,
+          canRequestContributor: false,
+          canBrowseFreeGitHub: false,
+          source: "cloud"
+        };
+      }
+      return {
+        state: "observer",
+        repoId: targetId,
+        role: "observer",
+        viewerRole: "overseer",
+        enableBrowserGitHubSource: false,
+        canWrite: false,
+        canRequestContributor: true,
+        canBrowseFreeGitHub: false,
+        source: "cloud"
+      };
+    }
+
+    function resolveSelectedObserverRequestTarget() {
+      if (!selectedRepoProjectId || typeof selectedRepoProjectId !== "string") {
+        return { ok: false, reason: "none_selected", message: "Select a repository where you hold an Observer seat before requesting Contributor access." };
+      }
+      if (browserRepositoryId(selectedRepoProjectId)) {
+        return { ok: false, reason: "not_eligible", message: "Free GitHub repositories do not use organization Contributor approval requests." };
+      }
+      var targetId = selectedRepoProjectId;
+      var candidates = [];
+      var detailList = Array.isArray(accountSnapshot && accountSnapshot.project_details)
+        ? accountSnapshot.project_details
+        : [];
+      for (var dIdx = 0; dIdx < detailList.length; dIdx++) {
+        var det = detailList[dIdx];
+        if (det && det.project_id === targetId) candidates.push(det);
+      }
+      var st = projectStates.get(targetId) || null;
+      var orgProj = orgProjects.find(function (p) { return p && p.project_id === targetId; }) || null;
+      if (st) {
+        var alreadyCovered = candidates.some(function (c) {
+          return c && c.project_id === targetId &&
+            (c.organization_id || "") === (st.organization_id || "") &&
+            (c.cloud_org_id || "") === (st.cloud_org_id || "");
+        });
+        if (!alreadyCovered) {
+          candidates.push(Object.assign({}, orgProj || {}, st, { project_id: targetId }));
+        }
+      }
+      if (!candidates.length) {
+        return { ok: false, reason: "stale_target", message: "The selected repository could not be verified in your current session. Select an authorized Observer repository and try again." };
+      }
+      var distinctOrgs = new Set();
+      for (var cIdx = 0; cIdx < candidates.length; cIdx++) {
+        var cand = candidates[cIdx];
+        var candOrgKey = String(cand.organization_id || cand.cloud_org_id || "").trim();
+        if (candOrgKey) distinctOrgs.add(candOrgKey);
+      }
+      if (distinctOrgs.size > 1) {
+        return { ok: false, reason: "ambiguous_target", message: "Multiple organizations match this repository target. Switch to the target organization before requesting Contributor access." };
+      }
+      var matched = candidates[0];
+      var resolvedOrgId = String(matched.organization_id || (orgProj && orgProj.organization_id) || "").trim();
+      var resolvedCloudOrgId = String(matched.cloud_org_id || (activeOrg && activeOrg.cloud_org_id) || resolvedOrgId).trim();
+      if (!resolvedOrgId) {
+        return { ok: false, reason: "ambiguous_target", message: "The selected repository is missing an authoritative organization binding." };
+      }
+      if (!contributorOnlyMode && activeOrg) {
+        var orgMatchesActive = resolvedOrgId === activeOrg.id ||
+          resolvedOrgId === activeOrg.cloud_org_id ||
+          resolvedCloudOrgId === activeOrg.cloud_org_id;
+        if (!orgMatchesActive) {
+          return { ok: false, reason: "stale_target", message: "Selected repository belongs to a different organization. Switch organizations or select a repository in " + orgDisplayName(activeOrg) + "." };
+        }
+      }
+      var isBackendAuth = matched.backend_authorized === true || (st && st.backend_authorized === true);
+      var isDmAuth = matched.darkmatter_authorized === true || isBackendAuth || (st && st.darkmatter_authorized === true);
+      var roleRaw = String(matched.seat_role || (st && st.seat_role) || (isBackendAuth ? "contributor" : "")).toLowerCase();
+      if (!isDmAuth) {
+        return { ok: false, reason: "not_eligible", message: "You do not hold an active Observer seat on the selected repository." };
+      }
+      if (isBackendAuth || roleRaw === "contributor") {
+        return { ok: false, reason: "already_contributor", message: "You already hold Contributor access on " + resolveProjectLabel(targetId) + "." };
+      }
+      if (roleRaw !== "overseer") {
+        return { ok: false, reason: "not_eligible", message: "Contributor requests are only available for repositories where you hold an Observer seat." };
+      }
+      var rawSlug = matched.github_slug || matched.scm_slug || matched.repository ||
+        (orgProj && (orgProj.github_slug || orgProj.scm_slug || orgProj.name)) || matched.name || targetId;
+      var repoSlug = String(rawSlug || targetId).replace(/^github:/i, "").trim() || targetId;
+      return {
+        ok: true,
+        projectId: targetId,
+        organizationId: resolvedOrgId,
+        cloudOrgId: resolvedCloudOrgId,
+        repoSlug: repoSlug,
+        role: "overseer"
+      };
+    }
+
+    function syncObserverRequestUi() {
+      var btn = byId("admin-observer-request-btn");
+      var summaryEl = byId("admin-observer-role-summary");
+      var statusEl = byId("admin-observer-request-status");
+      var target = resolveSelectedObserverRequestTarget();
+      if (target.ok) {
+        if (summaryEl) {
+          summaryEl.textContent = "Selected repository: " + target.repoSlug + " · Current role: Observer. Request Contributor access from your organization administrators.";
+        }
+        if (btn) {
+          btn.hidden = false;
+          btn.disabled = observerRequestInFlight;
+          btn.textContent = "Request Contributor access for " + target.repoSlug;
+          if (typeof btn.setAttribute === "function") {
+            btn.setAttribute("data-target-project-id", target.projectId);
+            btn.setAttribute("data-target-org-id", target.organizationId);
+            btn.setAttribute("data-target-repo-slug", target.repoSlug);
+            btn.setAttribute("aria-label", "Request Contributor access for " + target.repoSlug + " (currently Observer)");
+          }
+        }
+        if (statusEl && !observerRequestInFlight) {
+          var targetKey = target.organizationId + "::" + target.projectId;
+          statusEl.textContent = observerRequestStatusByTarget.get(targetKey) || "";
+        }
+      } else {
+        if (summaryEl) {
+          if (selectedRepoProjectId) {
+            var selCap = resolveSelectedRepositoryCapabilities(selectedRepoProjectId);
+            var selLabel = resolveProjectLabel(selectedRepoProjectId);
+            if (selCap.state === "contributor") {
+              summaryEl.textContent = "Selected repository: " + selLabel + " · Current role: Contributor.";
+            } else if (selCap.state === "free_github") {
+              summaryEl.textContent = "Selected repository: " + selLabel + " · Current role: Free GitHub explorer.";
+            } else {
+              summaryEl.textContent = "Inspect Contributor and Observer seat assignments or select an Observer repository to request Contributor access.";
+            }
+          } else {
+            summaryEl.textContent = "Inspect Contributor and Observer seat assignments or select an Observer repository to request Contributor access.";
+          }
+        }
+        if (btn) {
+          btn.hidden = true;
+          btn.disabled = false;
+          btn.textContent = "Request Contributor access";
+          if (typeof btn.removeAttribute === "function") {
+            btn.removeAttribute("data-target-project-id");
+            btn.removeAttribute("data-target-org-id");
+            btn.removeAttribute("data-target-repo-slug");
+          }
+        }
+        if (statusEl && !observerRequestInFlight) {
+          statusEl.textContent = "";
+        }
+      }
     }
 
     function buildAllAccessibleConstellationCatalog() {
@@ -2374,12 +3293,18 @@
       return buildAuthorizedDarkmatterRepositories().length > 0;
     }
 
-    function deriveHorizonEntryFromSnapshot(repo, rawSnap) {
+    function deriveHorizonEntryFromSnapshot(repo, rawSnap, opts) {
+      if (darkmatterApi && typeof darkmatterApi.deriveHorizonEntry === "function") {
+        return darkmatterApi.deriveHorizonEntry(repo, rawSnap, opts);
+      }
       var snap = (darkmatterApi && typeof darkmatterApi.normalizeSnapshot === "function")
         ? darkmatterApi.normalizeSnapshot(rawSnap)
         : (rawSnap || {});
       var sum = snap.summary || {};
       var src = snap.source || {};
+      var freshness = typeof src.freshness === "string" && src.freshness.trim() ? src.freshness.trim() : "unavailable";
+      var tStatus = snap.telemetry_status || (freshness === "live" ? "live" : "unavailable");
+      var isUnavail = tStatus === "unavailable";
       var wells = Array.isArray(snap.gravity_wells) ? snap.gravity_wells : [];
       var attention = Array.isArray(snap.attention) ? snap.attention : [];
       var entry = {
@@ -2387,46 +3312,73 @@
         label: repo.label || repo.name || repo.id,
         name: repo.name || repo.label || repo.id,
         mode: src.mode || "cloud",
-        freshness: src.freshness || "live",
-        active_agents: Number(sum.active_agents || 0),
-        tasks_open: Number(sum.tasks_open || 0),
-        tasks_in_progress: Number(sum.tasks_in_progress || 0),
-        tasks_blocked: Number(sum.tasks_blocked || 0),
-        tasks_done: Number(sum.tasks_done || 0),
+        freshness: freshness,
+        telemetry_status: tStatus,
+        telemetry_label: (darkmatterApi && typeof darkmatterApi.formatTelemetryLabel === "function")
+          ? darkmatterApi.formatTelemetryLabel(tStatus, freshness)
+          : (isUnavail ? "Telemetry unavailable" : "Live"),
+        last_verified_at: snap.last_verified_at || (opts && opts.lastVerifiedAt) || null,
+        refresh_available: true,
+        unavailable_surfaces: Array.isArray(snap.unavailable_surfaces) ? snap.unavailable_surfaces.slice() : [],
+        degraded_reads: Array.isArray(snap.degraded_reads) ? snap.degraded_reads.slice() : [],
+        active_agents: sum.active_agents ?? null,
+        tasks_open: sum.tasks_open ?? null,
+        tasks_in_progress: sum.tasks_in_progress ?? null,
+        tasks_blocked: sum.tasks_blocked ?? null,
+        tasks_done: sum.tasks_done ?? null,
         tasks_verified_done: sum.tasks_verified_done ?? null,
         tasks_claimed_done: sum.tasks_claimed_done ?? null,
-        tasks_active_leased: sum.tasks_active_leased ?? (sum.tasks_active_lease ?? 0),
-        tasks_stale_leased: sum.tasks_stale_leased ?? (sum.tasks_stale_lease ?? 0),
-        gravity_mass: wells.length,
-        attention_count: attention.length,
-        human_attention_count: attention.filter(function (a) {
-          return a && a.requires_human_action && a.category !== "claimed_unverified_gap";
-        }).length,
-        event_count: Number(sum.event_count || 0),
-        watermark: src.watermark || "0"
+        tasks_active_leased: sum.tasks_active_leased ?? (sum.tasks_active_lease ?? null),
+        tasks_stale_leased: sum.tasks_stale_leased ?? (sum.tasks_stale_lease ?? null),
+        gravity_mass: isUnavail ? null : wells.length,
+        attention_count: isUnavail ? null : attention.length,
+        human_attention_count: isUnavail
+          ? null
+          : attention.filter(function (a) {
+              return a && a.requires_human_action && a.category !== "claimed_unverified_gap";
+            }).length,
+        event_count: sum.event_count ?? null,
+        watermark: src.watermark ?? null
       };
       entry.posture = (darkmatterApi && typeof darkmatterApi.classifyRepoPosture === "function")
         ? darkmatterApi.classifyRepoPosture(entry)
-        : "quiet_verified";
+        : (isUnavail ? "telemetry_unavailable" : "quiet_verified");
       return entry;
     }
 
     function computeHorizonTotals(entries) {
+      if (darkmatterApi && typeof darkmatterApi.computeHorizonTotals === "function") {
+        return darkmatterApi.computeHorizonTotals(entries);
+      }
+      var list = Array.isArray(entries) ? entries.filter(Boolean) : [];
+      function sumOrNull(field) {
+        if (list.length === 0) return 0;
+        if (list.some(function (r) { return r[field] == null; })) return null;
+        return list.reduce(function (acc, r) { return acc + Number(r[field] || 0); }, 0);
+      }
       return {
-        repositories_total: entries.length,
-        quiet_verified_count: entries.filter(function (r) { return r.posture === "quiet_verified"; }).length,
-        active_verified_count: entries.filter(function (r) { return r.posture === "active_verified"; }).length,
-        busy_unproven_count: entries.filter(function (r) { return r.posture === "busy_unproven"; }).length,
-        attention_required_count: entries.filter(function (r) { return r.posture === "attention_required"; }).length,
-        total_verified_done: entries.some(function (r) { return r.tasks_verified_done == null; })
-          ? null
-          : entries.reduce(function (acc, r) { return acc + (r.tasks_verified_done || 0); }, 0),
-        total_claimed_unverified: entries.some(function (r) { return r.tasks_claimed_done == null; })
-          ? null
-          : entries.reduce(function (acc, r) { return acc + (r.tasks_claimed_done || 0); }, 0),
-        total_active_leases: entries.reduce(function (acc, r) { return acc + (r.tasks_active_leased || 0); }, 0),
-        total_stale_leases: entries.reduce(function (acc, r) { return acc + (r.tasks_stale_leased || 0); }, 0),
-        total_human_attention: entries.reduce(function (acc, r) { return acc + (r.human_attention_count || 0); }, 0)
+        repositories_total: list.length,
+        telemetry_live_count: list.filter(function (r) { return r.telemetry_status === "live"; }).length,
+        telemetry_partial_count: list.filter(function (r) { return r.telemetry_status === "partial"; }).length,
+        telemetry_stale_count: list.filter(function (r) { return r.telemetry_status === "stale"; }).length,
+        telemetry_unavailable_count: list.filter(function (r) { return r.telemetry_status === "unavailable"; }).length,
+        has_unknown_telemetry: list.some(function (r) { return r.telemetry_status && r.telemetry_status !== "live"; }),
+        last_verified_at: null,
+        refresh_available: true,
+        quiet_verified_count: list.filter(function (r) { return r.posture === "quiet_verified"; }).length,
+        active_verified_count: list.filter(function (r) { return r.posture === "active_verified"; }).length,
+        busy_unproven_count: list.filter(function (r) { return r.posture === "busy_unproven"; }).length,
+        attention_required_count: list.filter(function (r) { return r.posture === "attention_required"; }).length,
+        total_active_agents: sumOrNull("active_agents"),
+        total_tasks_open: sumOrNull("tasks_open"),
+        total_tasks_in_progress: sumOrNull("tasks_in_progress"),
+        total_tasks_blocked: sumOrNull("tasks_blocked"),
+        total_tasks_done: sumOrNull("tasks_done"),
+        total_verified_done: sumOrNull("tasks_verified_done"),
+        total_claimed_unverified: sumOrNull("tasks_claimed_done"),
+        total_active_leases: sumOrNull("tasks_active_leased"),
+        total_stale_leases: sumOrNull("tasks_stale_leased"),
+        total_human_attention: sumOrNull("human_attention_count")
       };
     }
 
@@ -2542,7 +3494,24 @@
         if (!previewAdapter && typeof runtime.createPreviewAdapter === "function") {
           previewAdapter = runtime.createPreviewAdapter({ hostMenuActions: buildHostMenuActions() });
         }
+        var selectedCap = wantPreview ? null : resolveSelectedRepositoryCapabilities(chosenRepoId);
+        var nextAdapterCapKey = wantPreview
+          ? "preview"
+          : [
+              chosenRepoId || "",
+              selectedCap ? selectedCap.state : "none",
+              selectedCap ? selectedCap.viewerRole : "none",
+              selectedCap && selectedCap.enableBrowserGitHubSource ? "1" : "0",
+              activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : ""
+            ].join("|");
+        if (cloudAdapter && cloudAdapterCapabilityKey !== nextAdapterCapKey) {
+          if (typeof cloudAdapter.resetProtectedState === "function") {
+            try { cloudAdapter.resetProtectedState("capability_changed"); } catch (_) {}
+          }
+          cloudAdapter = null;
+        }
         if (!cloudAdapter && typeof runtime.createCloudSourceFreeAdapter === "function") {
+          cloudAdapterCapabilityKey = nextAdapterCapKey;
           cloudAdapter = runtime.createCloudSourceFreeAdapter({
             getAuthContext: function () {
               var fullCatalog = buildAllAccessibleConstellationCatalog();
@@ -2575,7 +3544,7 @@
                     ? accountSnapshot.project_details
                     : [];
                   var matched = details.find(function (p) {
-                    return p && (p.project_id === targetRepo || p.scm_slug === targetRepo);
+                    return p && (p.project_id === targetRepo || p.scm_slug === targetRepo || p.repository === targetRepo || p.name === targetRepo);
                   }) || null;
                   var isContributor = Boolean(matched && matched.seat_role === "contributor" && matched.backend_authorized === true);
                   var isObserver = Boolean(matched && matched.seat_role === "overseer");
@@ -2592,7 +3561,7 @@
                   }
                   return {
                     ok: true,
-                    repository: (matched && (matched.scm_slug || matched.project_id)) || targetRepo,
+                    repository: (matched && (matched.scm_slug || matched.repository || matched.name || matched.project_id)) || targetRepo,
                     organization: (matched && matched.organization_id) || targetOrgId,
                     account: currentUser ? currentUser.id : "",
                     role: isContributor ? "contributor" : (isObserver ? "observer" : "free"),
@@ -2611,23 +3580,42 @@
                 requestContributorAccess: async function (opts) {
                   var targetRepo = String((opts && (opts.repository || opts.repoId)) || "").trim();
                   var targetOrgId = String((opts && opts.organization) || (activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : "")).trim();
+                  if (!targetRepo) {
+                    return { ok: false, status: "error", message: "Repository could not be resolved." };
+                  }
                   var details = Array.isArray(accountSnapshot && accountSnapshot.project_details)
                     ? accountSnapshot.project_details
                     : [];
-                  var matched = details.find(function (p) {
-                    return p && (p.project_id === targetRepo || p.scm_slug === targetRepo);
-                  }) || null;
-                  var projectId = (matched && matched.project_id) || targetRepo;
-                  var orgId = (matched && matched.organization_id) || targetOrgId;
-                  if (!projectId) {
-                    return { ok: false, status: "error", message: "Repository could not be resolved." };
+                  var matches = details.filter(function (p) {
+                    return p && (p.project_id === targetRepo || p.scm_slug === targetRepo || p.repository === targetRepo || p.name === targetRepo);
+                  });
+                  if (matches.length > 1) {
+                    var distinctMatchOrgs = new Set(matches.map(function (m) { return String(m.organization_id || m.cloud_org_id || ""); }).filter(Boolean));
+                    if (distinctMatchOrgs.size > 1 && !targetOrgId) {
+                      return { ok: false, status: "error", message: "Ambiguous repository target across multiple organizations." };
+                    }
+                    matches = matches.filter(function (m) {
+                      return m.organization_id === targetOrgId || m.cloud_org_id === targetOrgId;
+                    });
+                  }
+                  var matched = matches.length === 1 ? matches[0] : null;
+                  if (!matched || matched.seat_role !== "overseer" || matched.backend_authorized === true) {
+                    return { ok: false, status: "error", message: "Contributor request is only available for an eligible Observer repository." };
+                  }
+                  var projectId = matched.project_id;
+                  var orgId = matched.organization_id || targetOrgId;
+                  if (!projectId || !orgId) {
+                    return { ok: false, status: "error", message: "Repository organization could not be resolved." };
+                  }
+                  if (targetOrgId && matched.organization_id && targetOrgId !== matched.organization_id && targetOrgId !== matched.cloud_org_id) {
+                    return { ok: false, status: "error", message: "Repository does not belong to the targeted organization." };
                   }
                   var payload = {
                     operation: "request",
                     project_id: projectId,
+                    organization_id: orgId,
                     requested_role: "contributor"
                   };
-                  if (orgId) payload.organization_id = orgId;
                   return edgePost("contributor-approvals", payload, {
                     sessionEpoch: sessionEpoch,
                     signal: opts && opts.signal ? opts.signal : null
@@ -2647,7 +3635,12 @@
               if (ev && ev.status === 401) {
                 handleExpiredOrRevokedSession("Your session expired. Sign in again to continue.", true);
               } else {
+                var actorId = currentUser && currentUser.id;
+                var pendingConsentRestore = Boolean(onboardingDrawerOpen || (actorId && readRepoConsentDraft(actorId)));
                 clearProtectedCanvasState((ev && ev.code) || "authorization_denied");
+                if (pendingConsentRestore) {
+                  return;
+                }
                 transitionBootState("denied_revoked");
                 showDeniedPanel(
                   "Access restricted",
@@ -2662,20 +3655,8 @@
             parityApi: cloudParityApi,
             normalizeManifold: normalizeCloudManifoldPayloadPure,
             resolveOrganizationId: resolveDarkmatterOrganizationId,
-            viewerRole: (function () {
-              var authRepos = buildAuthorizedDarkmatterRepositories();
-              var hasContrib = authRepos.some(function (r) {
-                return r && String(r.seat_role || "overseer").toLowerCase() === "contributor";
-              });
-              return (authRepos.length > 0 && !hasContrib) ? "overseer" : "contributor";
-            })(),
-            enableBrowserGitHubSource: (function () {
-              var authRepos = buildAuthorizedDarkmatterRepositories();
-              var hasContrib = authRepos.some(function (r) {
-                return r && String(r.seat_role || "overseer").toLowerCase() === "contributor";
-              });
-              return !(authRepos.length > 0 && !hasContrib);
-            })(),
+            viewerRole: selectedCap ? selectedCap.viewerRole : "none",
+            enableBrowserGitHubSource: Boolean(selectedCap && selectedCap.enableBrowserGitHubSource === true),
             getProviderToken: function () { return inMemoryProviderToken; },
             hasRepoScope: function () { return inMemoryProviderTokenHasRepoScope; },
             getGitScope: selectedGitScope,
@@ -2711,6 +3692,9 @@
               hostMenuActions: hostMenuActions,
               onAddRepositories: function () { openOnboardingDrawer({ step: "verify" }); },
               mode: nextMode,
+              viewerRole: selectedCap ? selectedCap.viewerRole : "none",
+              enableBrowserGitHubSource: Boolean(selectedCap && selectedCap.enableBrowserGitHubSource === true),
+              capabilities: selectedCap,
               repositories: repos,
               constellation: wantPreview ? undefined : constellationCatalog,
               initialView: shouldLandInConstellation ? "galaxy" : undefined,
@@ -2722,6 +3706,9 @@
             darkmatterHandle.setOptions({
               adapter: nextAdapter,
               mode: nextMode,
+              viewerRole: selectedCap ? selectedCap.viewerRole : "none",
+              enableBrowserGitHubSource: Boolean(selectedCap && selectedCap.enableBrowserGitHubSource === true),
+              capabilities: selectedCap,
               theme: currentTheme,
               repositories: repos,
               selectedRepoId: shouldLandInConstellation ? null : chosenRepoId,
@@ -2774,8 +3761,11 @@
             onSelectRepo: function (repoId, repoMeta) {
               var previous = selectedRepoProjectId;
               selectedRepoProjectId = repoId || null;
-              if (previous !== selectedRepoProjectId &&
-                  browserRepositoryId(previous) !== browserRepositoryId(selectedRepoProjectId)) {
+              var switchedBrowserBoundary = previous !== selectedRepoProjectId &&
+                browserRepositoryId(previous) !== browserRepositoryId(selectedRepoProjectId);
+              if (switchedBrowserBoundary) {
+                syncObserverRequestUi();
+                renderAccountAvatarDock();
                 syncDarkmatterMount();
                 return true;
               }
@@ -2791,6 +3781,7 @@
                   return o && (o.cloud_org_id === targetOrgId || o.id === targetOrgId);
                 });
                 if (matchedOrg && (!activeOrg || activeOrg.cloud_org_id !== matchedOrg.cloud_org_id)) {
+                  invalidateOrgBillingState(activeOrg ? activeOrg.id : null, "org_switch");
                   activeOrg = matchedOrg;
                   loadedAdminPanels.clear();
                   billingSectionLoaded = false;
@@ -2816,6 +3807,11 @@
                 }
               }
               persistLastAuthorizedContext();
+              syncObserverRequestUi();
+              renderAccountAvatarDock();
+              if (previous !== selectedRepoProjectId) {
+                syncDarkmatterMount();
+              }
             }
           }
         });
@@ -3304,12 +4300,16 @@
                   var repo = authRepos[idx];
                   try {
                     var snap = await requestRepositorySnapshot(repo.id, combined.signal);
+                    repoSnapshotCacheByProject.set(repo.id, snap);
                     results[idx] = deriveHorizonEntryFromSnapshot(repo, snap);
                   } catch (err) {
                     if (err && err.name === "AbortError") throw err;
+                    var priorCached = repoSnapshotCacheByProject.get(repo.id);
+                    var priorTs = priorCached && (priorCached.last_verified_at || priorCached.generated_at) ? (priorCached.last_verified_at || priorCached.generated_at) : null;
                     results[idx] = deriveHorizonEntryFromSnapshot(repo, {
-                      source: { mode: "cloud", repository: repo.label, freshness: "disconnected", read_only: true }
-                    });
+                      unavailable: true,
+                      source: { mode: "cloud", repository: repo.label, freshness: "unavailable", read_only: true }
+                    }, { lastVerifiedAt: priorTs });
                   }
                 }
               }
@@ -3630,6 +4630,11 @@
       billingReady = false;
       billingSectionLoaded = false;
       pendingBillingOrder = null;
+      cloudAdapterCapabilityKey = null;
+      activeMixedOrderSummary = null;
+      activePendingBatchState = null;
+      observerRequestGen++;
+      observerRequestInFlight = false;
       orgMembersCache = [];
       orgAdminsCache = [];
       memberCursor = null;
@@ -3678,7 +4683,7 @@
         "admin-members-status", "admin-invitations-status", "admin-delegation-meta",
         "admin-delegation-status", "admin-template-status", "admin-overage-receipt",
         "admin-overage-save-status", "admin-limit-save-status", "admin-billing-detail",
-        "admin-devices-status", "admin-recovery-status"
+        "admin-devices-status", "admin-recovery-status", "admin-observer-request-status"
       ];
       for (var i = 0; i < clearTextIds.length; i++) {
         var el = byId(clearTextIds[i]);
@@ -3732,9 +4737,15 @@
       if (pendingOrderBox) pendingOrderBox.hidden = true;
       var revokeWrap = byId("admin-overage-revoke-wrap");
       if (revokeWrap) revokeWrap.hidden = true;
+      var overageResumeCard = byId("admin-billing-overseer-resume-card");
+      if (overageResumeCard) overageResumeCard.hidden = true;
+      var batchBanner = byId("admin-pending-batch-banner");
+      if (batchBanner) batchBanner.hidden = true;
+      resetOveragePolicyToUnknown("loading");
       var billingMeta = byId("admin-billing-meta-list");
       if (billingMeta) billingMeta.hidden = true;
       renderRenewalInventory(null);
+      syncObserverRequestUi();
     }
 
     function hideAllProtectedPanels() {
@@ -3781,6 +4792,17 @@
       abortAllInFlight();
       storeRemove("last_authorized_context");
       busy = false;
+      billingGlobalGeneration++;
+      billingGenerationByOrg.clear();
+      billingCommittedGenerationByOrg.clear();
+      billingSnapshotVersionByOrg.clear();
+      observerRequestGen++;
+      observerRequestInFlight = false;
+      observerRequestStatusByTarget.clear();
+      inFlightSeatUpgrades.clear();
+      confirmedUpgradeOrders.clear();
+      settledOverseerOrders.clear();
+      overseerCheckoutReqIdByOrder.clear();
       pendingActions.clear();
       clearProviderToken();
       pendingStepupProvider = null;
@@ -3938,6 +4960,9 @@
       if (mySessionEpoch !== sessionEpoch || (opts.signal && opts.signal.aborted)) {
         throw createAbortError();
       }
+      var supportRefHeader = res.headers && typeof res.headers.get === "function"
+        ? res.headers.get("decapod-support-reference")
+        : null;
       if (!res.ok) {
         var errBody = await res.json().catch(function () { return {}; });
         var code = (errBody.error && errBody.error.code) || errBody.error_code || errBody.msg || ("http_" + res.status);
@@ -3947,6 +4972,16 @@
           ? errBody.error.recovery
           : null;
         e.correlationId = flow.extractCorrelationRef(res, errBody, body && body.request_id ? body.request_id : null);
+        var errSupportRef = (errBody.support_reference) || (errBody.error && errBody.error.support_reference) || supportRefHeader || null;
+        var errSupportReceipt = (errBody.support_receipt) || (errBody.error && errBody.error.support_receipt) || null;
+        if (errSupportRef && SUPPORT_REF_RX.test(String(errSupportRef).trim())) {
+          e.supportReference = String(errSupportRef).trim();
+          lastSupportReference = e.supportReference;
+        }
+        if (errSupportReceipt && typeof errSupportReceipt === "object") {
+          e.supportReceipt = errSupportReceipt;
+          lastSupportReceipt = errSupportReceipt;
+        }
         if (res.status === 429 || res.status === 503 || res.status === 409) {
           var retrySec = flow.parseRetryAfterSeconds(res.headers && res.headers.get ? res.headers.get("retry-after") : null);
           if (!retrySec && e.recovery && Number.isSafeInteger(e.recovery.retry_after_seconds) && e.recovery.retry_after_seconds > 0) {
@@ -3973,6 +5008,15 @@
         skewBlocked = true;
         skewReason = "api_contract_payload_mismatch";
         throw new Error("contract_version_mismatch");
+      }
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        var okRef = parsed.support_reference || supportRefHeader || null;
+        if (okRef && SUPPORT_REF_RX.test(String(okRef).trim())) {
+          lastSupportReference = String(okRef).trim();
+        }
+        if (parsed.support_receipt && typeof parsed.support_receipt === "object" && !Array.isArray(parsed.support_receipt)) {
+          lastSupportReceipt = parsed.support_receipt;
+        }
       }
       return parsed;
     }
@@ -4378,12 +5422,27 @@
       if (!contributorOnlyMode && (adminOrgs.length > 0 || (activeOrg && activeOrg.admin === true))) {
         return { key: "admin", label: "Admin" };
       }
-      var authRepos = buildAuthorizedDarkmatterRepositories();
-      if (authRepos.some(function (r) { return r && (String(r.seat_role || "").toLowerCase() === "contributor" || r.backend_authorized === true); })) {
-        return { key: "contributor", label: "Contributor" };
+      if (selectedRepoProjectId) {
+        var cap = resolveSelectedRepositoryCapabilities(selectedRepoProjectId);
+        if (cap.state === "contributor") return { key: "contributor", label: "Contributor" };
+        if (cap.state === "observer") return { key: "observer", label: "Observer" };
+        if (cap.state === "free_github") return { key: "free", label: "Free" };
+        if (cap.state === "pending") return { key: "pending", label: "Checking…" };
+        return { key: "free", label: "Free" };
       }
-      if (authRepos.length > 0) {
+      var authRepos = buildAuthorizedDarkmatterRepositories();
+      if (authRepos.length === 1) {
+        var only = authRepos[0];
+        if (only && (String(only.seat_role || "").toLowerCase() === "contributor" || only.backend_authorized === true)) {
+          return { key: "contributor", label: "Contributor" };
+        }
         return { key: "observer", label: "Observer" };
+      }
+      if (authRepos.length > 1) {
+        var allContrib = authRepos.every(function (r) { return r && (String(r.seat_role || "").toLowerCase() === "contributor" || r.backend_authorized === true); });
+        if (allContrib) return { key: "contributor", label: "Contributor" };
+        var allObserver = authRepos.every(function (r) { return r && String(r.seat_role || "").toLowerCase() === "overseer" && r.backend_authorized !== true; });
+        if (allObserver) return { key: "observer", label: "Observer" };
       }
       return { key: "free", label: "Free" };
     }
@@ -4450,8 +5509,7 @@
       }
       var seatsTierEl = byId("admin-seats-your-tier");
       if (seatsTierEl) seatsTierEl.textContent = tier.label;
-      var obsReqBtn = byId("admin-observer-request-btn");
-      if (obsReqBtn) obsReqBtn.hidden = tier.key !== "observer";
+      syncObserverRequestUi();
       var tierDot = byId("dm-account-tier-dot");
       if (tierDot && typeof tierDot.setAttribute === "function") {
         tierDot.setAttribute("data-access-tier", tier.key);
@@ -4992,7 +6050,7 @@
             var seatBadge = doc.createElement("span");
             seatBadge.className = "repo-sidebar-seats ds-tabular";
             seatBadge.textContent = contributorOnlyMode
-              ? (stItem.backend_authorized === true ? "Contributor" : (itemActive ? "Overseer" : "Pending"))
+              ? (stItem.backend_authorized === true ? formatSeatRoleLabel("contributor") : (itemActive ? formatSeatRoleLabel("overseer") : "Pending"))
               : (capNum >= 1 ? (assignedNum + " / " + capNum) : "No seats");
 
             btn.appendChild(mainSpan);
@@ -5042,17 +6100,17 @@
       var statusBadge = byId("admin-repo-detail-status");
       if (statusBadge) {
         statusBadge.className = "ds-badge " + ((isActive || isOverseerViewer || overseerCap >= 1) ? "ds-badge-success" : "ds-badge-warning");
-        statusBadge.textContent = isOverseerViewer ? "Overseer · Explore" : (isActive ? "Active" : (overseerCap >= 1 ? "Overseer only" : "No seats"));
+        statusBadge.textContent = isOverseerViewer ? "Observer · Read-only" : (isActive ? "Active" : (overseerCap >= 1 ? "Observer only" : "No seats"));
       }
 
       var seatsEl = byId("admin-repo-detail-seats");
       if (seatsEl) {
         if (contributorOnlyMode) {
-          seatsEl.textContent = granted ? "Contributor seat active" : (isOverseerViewer ? "Overseer seat active" : "Seat pending");
+          seatsEl.textContent = granted ? "Contributor seat active" : (isOverseerViewer ? "Observer seat active" : "Seat pending");
         } else if (billingReady && capEntry) {
           var unusedSeats = Math.max(0, capacity - assigned);
           seatsEl.textContent = overseerCap > 0
-            ? (assigned + " / " + capacity + " contributor · " + overseerAssigned + " / " + overseerCap + " overseer")
+            ? (assigned + " / " + capacity + " Contributor · " + overseerAssigned + " / " + overseerCap + " Observer")
             : (unusedSeats > 0
               ? (assigned + " / " + capacity + " seats (" + unusedSeats + " unused)")
               : (assigned + " / " + capacity + " seats"));
@@ -5068,12 +6126,14 @@
           accessEl.textContent = "Contributor access";
         } else if (isOverseerViewer) {
           accessEl.className = "access-pill is-overseer";
-          accessEl.textContent = "Overseer · Explore";
+          accessEl.textContent = "Observer access";
         } else {
           accessEl.className = "access-pill is-admin-only";
           accessEl.textContent = "Admin only (no seat)";
         }
       }
+
+      renderRepositoryTelemetryAndFirstSync(selectedProj, st, capEntry);
 
       var capacityStrip = byId("admin-repo-detail-capacity");
       if (capacityStrip) {
@@ -5131,22 +6191,45 @@
             var isOverseerSeat = assignment.seat_role === "overseer";
             var pill = doc.createElement("span");
             pill.className = "access-pill " + (isOverseerSeat ? "is-overseer" : "is-granted");
-            pill.textContent = isOverseerSeat ? "Overseer · Explore" : "Contributor seat";
+            pill.textContent = formatSeatRoleLabel(isOverseerSeat ? "overseer" : "contributor", "seat");
             li.appendChild(label);
             li.appendChild(pill);
             if (!contributorOnlyMode && activeOrg) {
               var actionsWrap = doc.createElement("div");
               actionsWrap.className = "list-item-actions";
-              if (isOverseerSeat && (billingStateSnapshot?.monthly_seat_upgrade_available || billingStateSnapshot?.operator_seat_conversion_available)) {
+              var hasPooledConversion = Boolean(
+                billingStateSnapshot && (
+                  billingStateSnapshot.operator_seat_conversion_available === true ||
+                  billingStateSnapshot.pooled_seat_conversion_available === true
+                )
+              );
+              var hasMonthlyUpgrade = Boolean(billingStateSnapshot && billingStateSnapshot.monthly_seat_upgrade_available === true);
+              var activeCadence = billingStateSnapshot ? resolveActiveBillingCadence(billingStateSnapshot) : null;
+              if (isOverseerSeat && (hasPooledConversion || hasMonthlyUpgrade)) {
                 var upgradeBtn = doc.createElement("button");
                 upgradeBtn.type = "button";
                 upgradeBtn.className = "admin-btn-sm ds-btn-primary";
-                upgradeBtn.textContent = billingStateSnapshot.operator_seat_conversion_available ? "Assign Contributor access" : "Upgrade to Contributor";
+                var upgMode = hasPooledConversion ? "pooled" : "paid";
+                upgradeBtn.textContent = hasPooledConversion ? "Reassign Contributor seat ($0)" : "Upgrade to Contributor";
                 upgradeBtn.setAttribute("data-upgrade-account-id", assignment.account_id);
+                upgradeBtn.setAttribute("data-upgrade-mode", upgMode);
+                upgradeBtn.setAttribute("aria-label", hasPooledConversion
+                  ? ("Reassign unused Contributor seat to " + whoLabel + " on " + (selectedProj.name || selectedProj.project_id) + " at $0 charge")
+                  : ("Upgrade " + whoLabel + " to Contributor on " + (selectedProj.name || selectedProj.project_id) + " (chargeable monthly upgrade)"));
                 upgradeBtn.onclick = withOrgLock(async function (ctx) {
-                  await upgradeOverseerSeat(ctx, selectedProj.project_id, assignment.account_id, whoLabel);
+                  await upgradeOverseerSeat(ctx, selectedProj.project_id, assignment.account_id, whoLabel, { expectedMode: upgMode });
                 });
                 actionsWrap.appendChild(upgradeBtn);
+              } else if (isOverseerSeat && (activeCadence === "year" || activeCadence === "24_month")) {
+                var cadenceInfoBtn = doc.createElement("button");
+                cadenceInfoBtn.type = "button";
+                cadenceInfoBtn.className = "admin-btn-sm ds-btn-ghost";
+                cadenceInfoBtn.textContent = "Upgrade options";
+                cadenceInfoBtn.setAttribute("data-upgrade-unavailable-account-id", assignment.account_id);
+                cadenceInfoBtn.onclick = withOrgLock(async function (ctx) {
+                  await upgradeOverseerSeat(ctx, selectedProj.project_id, assignment.account_id, whoLabel, { expectedMode: "unsupported" });
+                });
+                actionsWrap.appendChild(cadenceInfoBtn);
               }
               var revokeBtn = doc.createElement("button");
               revokeBtn.type = "button";
@@ -5155,7 +6238,7 @@
               revokeBtn.onclick = withOrgLock(async function (ctx) {
                 var ok = await requestConfirm(
                   "Remove user from repository",
-                  "Remove " + (isOverseerSeat ? "Overseer" : "Contributor") + " access for " + whoLabel + " on " + (selectedProj.name || selectedProj.project_id) + "? Active-month billing continues through the end of your current period with no mid-cycle refund."
+                  "Remove " + formatSeatRoleLabel(isOverseerSeat ? "overseer" : "contributor") + " access for " + whoLabel + " on " + (selectedProj.name || selectedProj.project_id) + "? Active-month billing continues through the end of your current period with no mid-cycle refund."
                 );
                 if (!ok) return;
                 await edgePost("billing-manage", {
@@ -5165,6 +6248,7 @@
                   account_id: assignment.account_id
                 }, orgReqOpts(ctx));
                 if (!isActiveContext(ctx)) return;
+                invalidateOrgBillingState(ctx.orgId, "revoke");
                 await loadBillingSection(ctx);
                 await loadOrganizationProjects(ctx);
               });
@@ -5186,6 +6270,7 @@
                     account_id: assignment.account_id
                   }, orgReqOpts(ctx));
                   if (!isActiveContext(ctx)) return;
+                  invalidateOrgBillingState(ctx.orgId, "drop_user");
                   await loadBillingSection(ctx);
                   await loadOrganizationProjects(ctx);
                   await loadMembers(ctx);
@@ -5229,6 +6314,11 @@
       var dropStatus = byId("admin-drop-repo-status");
       if (dropStatus) dropStatus.textContent = "";
       renderRepositoryDetailPane();
+      syncObserverRequestUi();
+      renderAccountAvatarDock();
+      if (activeTab === "darkmatter") {
+        syncDarkmatterMount();
+      }
       if (triggerReload && activeOrg && !contributorOnlyMode && currentUser && session) {
         var ctx = {
           sessionEpoch: sessionEpoch,
@@ -5324,7 +6414,7 @@
         var pill = doc.createElement("span");
         var exploring = st.darkmatter_authorized === true;
         pill.className = "access-pill " + (granted ? "is-granted" : (exploring ? "is-overseer" : "is-admin-only"));
-        pill.textContent = granted ? "Contributor access" : (exploring ? "Overseer · Explore" : "Admin only (no seat)");
+        pill.textContent = granted ? "Contributor access" : (exploring ? "Observer access" : "Admin only (no seat)");
         tdAccess.appendChild(pill);
         tr.appendChild(tdName);
         tr.appendChild(tdCap);
@@ -5385,13 +6475,21 @@
       var alwaysAdminIds = [
         "admin-enroll-repo-btn", "admin-invite-btn", "admin-grant-admin-btn",
         "admin-invite-admin-btn", "admin-revoke-admin-btn", "admin-transfer-owner-btn",
-        "admin-overages-revoke-btn", "admin-save-limit-btn", "admin-reset-limit-btn",
+        "admin-save-limit-btn", "admin-reset-limit-btn",
         "admin-set-recovery-contact-btn", "admin-clear-recovery-contact-btn"
       ];
       for (var i = 0; i < alwaysAdminIds.length; i++) {
         var el = byId(alwaysAdminIds[i]);
         if (el) el.disabled = !allowed || isBusy;
       }
+      var overagePolicyVerified = Boolean(
+        allowed &&
+        !isBusy &&
+        overagePolicyState.status === "verified" &&
+        activeOrg &&
+        overagePolicyState.orgId === activeOrg.cloud_org_id
+      );
+      setOverageControlsEnabled(overagePolicyVerified);
 
       ["admin-contributor-project", "admin-contributor-login", "admin-approve-contributor", "admin-more-contributors"].forEach(function (id) {
         var control = byId(id);
@@ -5602,14 +6700,104 @@
         var writeVolLabel = writeVolMiB >= 1024 ? (writeVolMiB / 1024).toFixed(1) + " GiB" : writeVolMiB + " MiB";
         summaryEl.textContent =
           contribSeats + " Contributor " + (contribSeats === 1 ? "seat" : "seats") +
-          (overseerSeats > 0 ? (" + " + overseerSeats + " Overseer " + (overseerSeats === 1 ? "seat" : "seats")) : "") +
+          (overseerSeats > 0 ? (" + " + overseerSeats + " Observer " + (overseerSeats === 1 ? "seat" : "seats")) : "") +
           " active · " + storageLabel + " storage · " + transferGiB + " GiB/mo transfer · " +
           writesLabel + " writes/mo · " + writeVolLabel + "/mo write volume pooled across " + orgName + ".";
       } else {
         summaryEl.textContent =
           "Each Contributor seat ($50/mo) adds 400 MiB storage · 4 GiB/mo transfer · 400k writes/mo · 800 MiB/mo write volume pooled across " +
-          orgName + ". Overseer seats ($20/mo) share your pool.";
+          orgName + ". Observer seats ($20/mo) share your pool.";
       }
+    }
+
+    function setOverageControlsEnabled(enabled) {
+      var controlIds = [
+        "admin-overage-cap-usd",
+        "admin-overage-terms-accept",
+        "admin-overages-enable-btn",
+        "admin-overages-update-cap-btn",
+        "admin-overages-revoke-btn"
+      ];
+      for (var i = 0; i < controlIds.length; i++) {
+        var ctrl = byId(controlIds[i]);
+        if (!ctrl) continue;
+        ctrl.disabled = !enabled;
+        if (typeof ctrl.setAttribute === "function") {
+          ctrl.setAttribute("aria-disabled", enabled ? "false" : "true");
+        }
+      }
+    }
+
+    function syncOverageBadgeAndMeta(stateKind, active, capCents) {
+      var badge = byId("admin-billing-overage-badge");
+      var metaEl = byId("admin-billing-overages-meta");
+      if (stateKind === "verified") {
+        if (badge) {
+          if (badge.classList) badge.classList.toggle("ds-badge-success", !active);
+          badge.textContent = active
+            ? ("Paid overages · " + formatCents(capCents) + " cap")
+            : "$0 paid overages (verified)";
+          if (typeof badge.setAttribute === "function") {
+            badge.setAttribute("aria-label", active
+              ? ("Spend protection verified: paid overages active with " + formatCents(capCents) + " monthly cap")
+              : "Spend protection verified: paid overages disabled, $0 exposure");
+          }
+        }
+        if (metaEl) {
+          metaEl.textContent = active
+            ? ("Active · " + formatCents(capCents) + " monthly cap")
+            : "Disabled ($0 exposure)";
+        }
+        return;
+      }
+      if (badge) {
+        if (badge.classList) badge.classList.remove("ds-badge-success");
+        badge.textContent = stateKind === "error" ? "Spend protection unknown" : "Checking spend protection…";
+        if (typeof badge.setAttribute === "function") {
+          badge.setAttribute("aria-label", stateKind === "error"
+            ? "Spend protection status: unknown (organization policy failed to load)"
+            : "Spend protection status: unknown while checking organization policy");
+        }
+      }
+      if (metaEl) {
+        metaEl.textContent = stateKind === "error" ? "Unknown (policy unavailable)" : "Checking organization policy…";
+      }
+    }
+
+    function resetOveragePolicyToUnknown(stateKind, customMessage) {
+      var kind = stateKind || "unknown";
+      overagePolicyState = {
+        status: kind,
+        orgId: activeOrg ? activeOrg.cloud_org_id : null,
+        policy: null
+      };
+      var statusEl = byId("admin-overage-status");
+      var msg = customMessage || (kind === "error"
+        ? "Spend protection status unknown · Organization overage policy could not be verified."
+        : "Spend protection status unknown · Checking organization policy…");
+      if (statusEl) {
+        statusEl.textContent = msg;
+        if (typeof statusEl.setAttribute === "function") {
+          statusEl.setAttribute("data-overage-state", kind);
+          statusEl.setAttribute("aria-label", "Spend protection status: " + kind + ". " + msg);
+        }
+      }
+      var revokeWrap = byId("admin-overage-revoke-wrap");
+      if (revokeWrap) revokeWrap.hidden = true;
+      var enableBtn = byId("admin-overages-enable-btn");
+      if (enableBtn) enableBtn.hidden = false;
+      var updateBtn = byId("admin-overages-update-cap-btn");
+      if (updateBtn) updateBtn.hidden = true;
+      var receiptEl = byId("admin-overage-receipt");
+      if (receiptEl) receiptEl.textContent = "";
+      if (kind === "loading") {
+        var capEl = byId("admin-overage-cap-usd");
+        if (capEl) capEl.value = "";
+        var termsEl = byId("admin-overage-terms-accept");
+        if (termsEl) termsEl.checked = false;
+      }
+      syncOverageBadgeAndMeta(kind, false, 0);
+      setOverageControlsEnabled(false);
     }
 
     function renderResourceLimits(ctx, snap, obsOverride) {
@@ -5622,8 +6810,7 @@
         if (cardsInvalid) cardsInvalid.replaceChildren();
         var alertsInvalid = byId("admin-resource-alerts");
         if (alertsInvalid) alertsInvalid.replaceChildren();
-        var statusInvalid = byId("admin-overage-status");
-        if (statusInvalid) statusInvalid.textContent = "Usage observation invalid: metrics could not be verified.";
+        resetOveragePolicyToUnknown("error", "Spend protection status unknown · Usage observation invalid: metrics could not be verified.");
         renderUsageStateIndicators(obs);
         renderOverviewSection();
         return;
@@ -5632,39 +6819,64 @@
       usageObservation = obs;
       renderUsageStateIndicators(obs);
 
-      var ovg = snap.paid_overages || {};
-      var active = ovg.opted_in === true || ovg.enabled === true;
+      var ovg = snap && snap.paid_overages && typeof snap.paid_overages === "object" && !Array.isArray(snap.paid_overages)
+        ? snap.paid_overages
+        : null;
+      var policyVerified = Boolean(ovg && (typeof ovg.opted_in === "boolean" || typeof ovg.enabled === "boolean"));
       var statusEl = byId("admin-overage-status");
-      var capCents = ovg.monthly_spend_cap_cents !== undefined ? ovg.monthly_spend_cap_cents : ovg.spending_ceiling_cents;
-      var spentCents = Number(ovg.spent_cents || 0);
-      var capStatus = ovg.spend_cap_status || (active ? "within_cap" : "disabled");
       var revokeWrap = byId("admin-overage-revoke-wrap");
       var receiptEl = byId("admin-overage-receipt");
-
-      if (statusEl) {
-        if (!active) {
-          statusEl.textContent = "Included capacity protection active · Paid overages disabled ($0 exposure)";
-        } else if (capStatus === "overage_cap_exhausted") {
-          statusEl.textContent = "Paid overages active: monthly cap reached (" + formatCents(spentCents) + " / " + formatCents(capCents) + ")";
-        } else if (capStatus === "warning") {
-          statusEl.textContent = "Paid overages active: 80%+ cap warning (" + formatCents(spentCents) + " / " + formatCents(capCents) + ")";
-        } else {
-          statusEl.textContent = "Paid overages active · Monthly cap " + formatCents(capCents) + " (" + formatCents(spentCents) + " used)";
-        }
-      }
-      if (revokeWrap) revokeWrap.hidden = !active;
       var enableOverageBtn = byId("admin-overages-enable-btn");
       var updateOverageBtn = byId("admin-overages-update-cap-btn");
       var overageCapInput = byId("admin-overage-cap-usd");
-      if (enableOverageBtn) enableOverageBtn.hidden = active;
-      if (updateOverageBtn) updateOverageBtn.hidden = !active;
-      if (overageCapInput && active && Number.isSafeInteger(capCents) && capCents > 0 && !overageCapInput.value) {
-        overageCapInput.value = String(Math.round(capCents / 100));
-      }
-      if (receiptEl) {
-        receiptEl.textContent = active && ovg.consent_receipt_id
-          ? "Consent receipt: " + ovg.consent_receipt_id
-          : "";
+
+      if (!policyVerified) {
+        resetOveragePolicyToUnknown("unknown", "Spend protection status unknown · Active organization overage policy was not returned.");
+      } else {
+        var active = ovg.opted_in === true || ovg.enabled === true;
+        var capCents = ovg.monthly_spend_cap_cents !== undefined ? ovg.monthly_spend_cap_cents : ovg.spending_ceiling_cents;
+        var spentCents = Number(ovg.spent_cents || 0);
+        var capStatus = ovg.spend_cap_status || (active ? "within_cap" : "disabled");
+        overagePolicyState = {
+          status: "verified",
+          orgId: ctx.cloudOrgId,
+          policy: ovg
+        };
+        if (statusEl) {
+          var statusText;
+          var ariaText;
+          if (!active) {
+            statusText = "Included capacity protection active · Paid overages disabled ($0 exposure)";
+            ariaText = "Spend protection verified: paid overages disabled, $0 exposure.";
+          } else if (capStatus === "overage_cap_exhausted") {
+            statusText = "Paid overages active: monthly cap reached (" + formatCents(spentCents) + " / " + formatCents(capCents) + ")";
+            ariaText = "Spend protection verified: " + statusText;
+          } else if (capStatus === "warning") {
+            statusText = "Paid overages active: 80%+ cap warning (" + formatCents(spentCents) + " / " + formatCents(capCents) + ")";
+            ariaText = "Spend protection verified: " + statusText;
+          } else {
+            statusText = "Paid overages active · Monthly cap " + formatCents(capCents) + " (" + formatCents(spentCents) + " used)";
+            ariaText = "Spend protection verified: " + statusText;
+          }
+          statusEl.textContent = statusText;
+          if (typeof statusEl.setAttribute === "function") {
+            statusEl.setAttribute("data-overage-state", active ? "enabled" : "disabled");
+            statusEl.setAttribute("aria-label", ariaText);
+          }
+        }
+        if (revokeWrap) revokeWrap.hidden = !active;
+        if (enableOverageBtn) enableOverageBtn.hidden = active;
+        if (updateOverageBtn) updateOverageBtn.hidden = !active;
+        if (overageCapInput && active && Number.isSafeInteger(capCents) && capCents > 0 && !overageCapInput.value) {
+          overageCapInput.value = String(Math.round(capCents / 100));
+        }
+        if (receiptEl) {
+          receiptEl.textContent = active && ovg.consent_receipt_id
+            ? "Consent receipt: " + ovg.consent_receipt_id
+            : "";
+        }
+        syncOverageBadgeAndMeta("verified", active, capCents);
+        syncActionStates();
       }
 
       var METRIC_LABELS = {
@@ -5896,6 +7108,7 @@
         ? { snap: limitsSnapshot, obs: usageObservation }
         : null;
       if (!priorSnapshot) {
+        resetOveragePolicyToUnknown("loading");
         usageObservation = createLoadingUsageObservation(ctx);
         renderUsageStateIndicators(usageObservation);
         renderOverviewSection();
@@ -5939,10 +7152,17 @@
             measuredCount: priorSnapshot.obs.measuredCount
           });
           var maintStatusEl = byId("admin-overage-status");
+          var maintMsg = "Service maintenance in progress. Showing last verified usage while your workspace transition completes." +
+            (usageObservation.correlationId ? " Ref: " + usageObservation.correlationId : "");
           if (maintStatusEl) {
-            maintStatusEl.textContent = "Service maintenance in progress. Showing last verified usage while your workspace transition completes." +
-              (usageObservation.correlationId ? " Ref: " + usageObservation.correlationId : "");
+            maintStatusEl.textContent = maintMsg;
+            if (typeof maintStatusEl.setAttribute === "function") {
+              maintStatusEl.setAttribute("data-overage-state", "unknown");
+              maintStatusEl.setAttribute("aria-label", "Spend protection status: unknown during maintenance. " + maintMsg);
+            }
           }
+          overagePolicyState = { status: "unknown", orgId: ctx.cloudOrgId, policy: null };
+          setOverageControlsEnabled(false);
           renderUsageStateIndicators(usageObservation);
           renderOverviewSection();
           return;
@@ -5956,14 +7176,13 @@
         if (alertsEl) alertsEl.replaceChildren();
         var alertsEmptyEl = byId("admin-alerts-empty");
         if (alertsEmptyEl) alertsEmptyEl.hidden = false;
-        var statusEl = byId("admin-overage-status");
-        if (statusEl) {
-          var unavailableMessage = usageObservation.reason === "organization_unavailable"
-            ? "Usage is temporarily unavailable for this organization."
-            : (transition.kind === "temporarily_unavailable" ? transition.message : "Usage telemetry unavailable right now.");
-          statusEl.textContent = unavailableMessage +
-            (usageObservation.correlationId ? " Ref: " + usageObservation.correlationId : "");
-        }
+        var unavailableMessage = usageObservation.reason === "organization_unavailable"
+          ? "Spend protection status unknown · Usage is temporarily unavailable for this organization."
+          : (transition.kind === "temporarily_unavailable"
+            ? ("Spend protection status unknown · " + transition.message)
+            : "Spend protection status unknown · Usage telemetry unavailable right now.");
+        resetOveragePolicyToUnknown("error", unavailableMessage +
+          (usageObservation.correlationId ? " Ref: " + usageObservation.correlationId : ""));
         renderUsageStateIndicators(usageObservation);
         renderOverviewSection();
       }
@@ -6036,6 +7255,7 @@
                     account_id: entry.account_id
                   }, orgReqOpts(activeCtx));
                   if (!isActiveContext(activeCtx)) return;
+                  invalidateOrgBillingState(activeCtx.orgId, "drop_user");
                   await refreshActiveOrganization();
                 });
                 actionsWrap.appendChild(revokeMemBtn);
@@ -6077,7 +7297,7 @@
           var item = allRevoked[r];
           var li = doc.createElement("li");
           var span = doc.createElement("span");
-          var roleText = item.entry.seat_role === "overseer" ? "Overseer" : "Contributor";
+          var roleText = formatSeatRoleLabel(item.entry.seat_role);
           span.textContent = "@" + item.entry.github_login + " · " + item.projectLabel + " · " + roleText + " · Revoked";
           li.appendChild(span);
           approvalsList.appendChild(li);
@@ -6192,19 +7412,29 @@
           var row = doc.createElement("li");
           var label = doc.createElement("span");
           label.textContent = entry.seat_role === "overseer"
-            ? ("@" + entry.github_login + " · Overseer · " + labels[entry.status])
+            ? ("@" + entry.github_login + " · Observer · " + labels[entry.status])
             : ("@" + entry.github_login + " · " + labels[entry.status]);
           row.appendChild(label);
-          if (entry.seat_role === "overseer" && (entry.status === "pending" || billingStateSnapshot?.monthly_seat_upgrade_available || billingStateSnapshot?.operator_seat_conversion_available)) {
+          var hasPooledApprovalUpgrade = Boolean(
+            billingStateSnapshot && (
+              billingStateSnapshot.operator_seat_conversion_available === true ||
+              billingStateSnapshot.pooled_seat_conversion_available === true
+            )
+          );
+          if (entry.seat_role === "overseer" && (entry.status === "pending" || billingStateSnapshot?.monthly_seat_upgrade_available || hasPooledApprovalUpgrade)) {
             var upgApprovalBtn = doc.createElement("button");
             upgApprovalBtn.type = "button";
             upgApprovalBtn.className = "ds-btn ds-btn-primary ds-btn-sm";
-            upgApprovalBtn.textContent = entry.status === "pending" ? "Reserve Contributor seat" : "Upgrade to Contributor";
+            var apprMode = hasPooledApprovalUpgrade ? "pooled" : "paid";
+            upgApprovalBtn.textContent = entry.status === "pending"
+              ? "Reserve Contributor seat"
+              : (hasPooledApprovalUpgrade ? "Reassign Contributor seat ($0)" : "Upgrade to Contributor");
             upgApprovalBtn.setAttribute("data-upgrade-approval-id", entry.approval_id);
+            upgApprovalBtn.setAttribute("data-upgrade-mode", entry.status === "pending" ? "reserve" : apprMode);
             upgApprovalBtn.onclick = withOrgLock(async function (activeCtx) {
               if (select.value !== projectId) return;
               if (entry.status === "assigned" && entry.account_id) {
-                return upgradeOverseerSeat(activeCtx, projectId, entry.account_id, "@" + entry.github_login);
+                return upgradeOverseerSeat(activeCtx, projectId, entry.account_id, "@" + entry.github_login, { expectedMode: apprMode });
               }
               var confirmed = await requestConfirm(
                 "Reserve a Contributor seat",
@@ -6223,6 +7453,7 @@
               if (upgRes && upgRes.status === "capacity_blocked") {
                 if (status) status.textContent = "No open Contributor seat available. Add a Contributor seat to complete the upgrade.";
               } else {
+                invalidateOrgBillingState(activeCtx.orgId, "reserve_contributor");
                 if (status) status.textContent = "Upgraded @" + entry.github_login + " to Contributor.";
                 await Promise.all([loadBillingSection(activeCtx), loadContributorApprovals(activeCtx)]);
               }
@@ -6372,7 +7603,7 @@
             var capText = assignedNum + " assigned · " + reservedNum + " reserved · " + openNum + " available" +
               (capNum > 0 ? (" (of " + capNum + " paid)") : "");
             if (ovCapNum > 0) {
-              capText += " | Overseer: " + ovAssignedNum + " assigned · " + ovReservedNum + " reserved · " + Math.max(0, ovCapNum - ovAssignedNum - ovReservedNum) + " available";
+              capText += " | Observer: " + ovAssignedNum + " assigned · " + ovReservedNum + " reserved · " + Math.max(0, ovCapNum - ovAssignedNum - ovReservedNum) + " available";
             }
             capacity.textContent = capText;
           } else {
@@ -6710,7 +7941,7 @@
       }
 
       for (var item of inventory.items) {
-        var role = item?.role === "contributor" ? "Contributor" : item?.role === "overseer" ? "Overseer" : null;
+        var role = item?.role === "contributor" ? formatSeatRoleLabel("contributor") : item?.role === "overseer" ? formatSeatRoleLabel("overseer") : null;
         var cadence = item?.cadence === "month" ? "Monthly"
           : item?.cadence === "year" ? "Annual"
           : (item?.cadence === "24_month" || item?.cadence === "2_year") ? "24-Month Prepaid" : null;
@@ -6776,7 +8007,7 @@
           var amendDate = renewalTime(amend.effective_renewal_at);
           var amendSuffix = amendDate && amendDate > observedAt
             ? " · Effective renewal " + amendDate.slice(0, 10) + " (UTC)" : "";
-          amendRow.textContent = "Pending upgrade · Overseer to Contributor (" + amend.quantity
+          amendRow.textContent = "Pending upgrade · Observer to Contributor (" + amend.quantity
             + (amend.quantity === 1 ? " seat" : " seats") + ") · " + formatCents(amend.one_time_amount_cents)
             + " one-time · " + amendStateLabel + amendSuffix;
           itemsEl.appendChild(amendRow);
@@ -6800,6 +8031,235 @@
         + observedAt.slice(0, 16).replace("T", " ") + " UTC.";
     }
 
+    function renderRepositoryTelemetryAndFirstSync(selectedProj, st, capEntry) {
+      var teleBar = byId("admin-repo-telemetry-bar");
+      var teleBadge = byId("admin-repo-telemetry-badge");
+      var teleVerified = byId("admin-repo-telemetry-verified");
+      var syncPanel = byId("admin-repo-first-sync-panel");
+      var syncBadge = byId("dm-first-sync-badge");
+      var syncHeading = byId("dm-first-sync-heading");
+      var syncMsg = byId("dm-first-sync-message");
+      var syncCli = byId("dm-first-sync-cli-cmd");
+      var syncEvidence = byId("dm-first-sync-evidence");
+      var syncRefreshBtn = byId("dm-first-sync-refresh-btn");
+      if (!selectedProj) {
+        if (teleBar) teleBar.hidden = true;
+        if (syncPanel) syncPanel.hidden = true;
+        return;
+      }
+      var rawSnap = repoSnapshotCacheByProject.get(selectedProj.project_id) || null;
+      var hzEntry = deriveHorizonEntryFromSnapshot({
+        id: selectedProj.project_id,
+        name: selectedProj.name || selectedProj.project_id,
+        label: selectedProj.name || selectedProj.project_id
+      }, rawSnap);
+      if (teleBar) {
+        teleBar.hidden = false;
+        if (typeof teleBar.setAttribute === "function") {
+          teleBar.setAttribute("data-telemetry-status", hzEntry.telemetry_status);
+        }
+      }
+      if (teleBadge) {
+        teleBadge.className = "ds-badge " + (hzEntry.telemetry_status === "live" ? "ds-badge-success" : "ds-badge-warning");
+        teleBadge.textContent = hzEntry.telemetry_label || "Telemetry unavailable";
+      }
+      if (teleVerified) {
+        teleVerified.textContent = hzEntry.last_verified_at
+          ? ("Last verified: " + hzEntry.last_verified_at)
+          : "Last verified: unavailable";
+      }
+      var granted = Boolean(st && st.backend_authorized === true);
+      var observerAuth = Boolean(st && st.darkmatter_authorized === true);
+      var paidCap = Number(capEntry && capEntry.capacity || 0) + Number(capEntry && capEntry.overseer_capacity || 0);
+      var paidAssigned = granted || observerAuth;
+      if (paidAssigned || paidCap > 0) {
+        var upsellCard = byId("dm-pro-upsell-settings");
+        if (upsellCard) upsellCard.hidden = true;
+      }
+      if (!syncPanel || !darkmatterApi || typeof darkmatterApi.classifyWorkspaceEmptyState !== "function") return;
+      var wsState = darkmatterApi.classifyWorkspaceEmptyState({
+        snapshot: rawSnap,
+        repositorySlug: selectedProj.name || selectedProj.project_id,
+        paidAssigned: paidAssigned,
+        backendAuthorized: granted,
+        darkmatterAuthorized: observerAuth,
+        enrolled: true,
+        hasGitHistory: Boolean(selectedProj.head_sha || selectedProj.default_branch || selectedProj.name),
+        gitHeadSha: selectedProj.head_sha || "",
+        defaultBranch: selectedProj.default_branch || "",
+        errorCode: (st && st.error_code) || (rawSnap && rawSnap.error_code) || "",
+        identityState: accountSnapshot && accountSnapshot.identity_state ? accountSnapshot.identity_state : "",
+        authorizationState: st && st.authorization_state ? st.authorization_state : "",
+        wrongAccount: Boolean(st && st.wrong_account === true),
+        permissionDenied: Boolean((st && st.permission_denied === true) || (!paidAssigned && contributorOnlyMode)),
+        firstSyncCompleted: Boolean(st && st.first_sync_completed === true),
+        lastSyncedAt: (st && st.last_synced_at) || ""
+      });
+      syncPanel.hidden = false;
+      if (typeof syncPanel.setAttribute === "function") {
+        syncPanel.setAttribute("data-workspace-sync-state", wsState.state);
+      }
+      if (syncBadge) {
+        syncBadge.className = "ds-badge " + (wsState.state === "synced_active" ? "ds-badge-success" : "ds-badge-warning");
+        syncBadge.textContent = wsState.badge;
+      }
+      if (syncHeading) syncHeading.textContent = wsState.heading;
+      if (syncMsg) {
+        syncMsg.textContent = wsState.nextAction
+          ? (wsState.summary + " " + wsState.nextAction)
+          : wsState.summary;
+      }
+      if (syncCli) {
+        syncCli.hidden = !wsState.cliCommand;
+        syncCli.textContent = wsState.cliCommand || "";
+      }
+      if (syncRefreshBtn) syncRefreshBtn.textContent = wsState.verifyActionLabel || "Verify / Refresh";
+      if (syncEvidence) {
+        if (wsState.hasRevisionEvidence && wsState.latestRevision) {
+          syncEvidence.hidden = false;
+          syncEvidence.textContent = "Latest synced revision: " +
+            (wsState.latestRevision.revision || "recorded") +
+            " · " + wsState.latestRevision.eventCount + " " + (wsState.latestRevision.eventCount === 1 ? "event" : "events") +
+            " · " + wsState.latestRevision.summary;
+        } else {
+          syncEvidence.hidden = true;
+          syncEvidence.textContent = "";
+        }
+      }
+    }
+
+    async function refreshWorkspaceSyncState(projectId) {
+      var targetId = projectId || selectedRepoProjectId || (orgProjects[0] && orgProjects[0].project_id);
+      if (!targetId || !session) return null;
+      var orgId = activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : await resolveDarkmatterOrganizationId(targetId, {
+        sessionEpoch: sessionEpoch,
+        signal: sessionAbortController ? sessionAbortController.signal : null
+      });
+      if (!orgId) return null;
+      try {
+        var snap = await edgePost("repo-snapshot", {
+          version: 1,
+          organization_id: orgId,
+          project_id: targetId
+        }, {
+          sessionEpoch: sessionEpoch,
+          signal: sessionAbortController ? sessionAbortController.signal : null
+        });
+        repoSnapshotCacheByProject.set(targetId, snap);
+        renderRepositoryDetailPane();
+        return snap;
+      } catch (err) {
+        if (err && err.name === "AbortError") throw err;
+        var errSnap = {
+          unavailable: true,
+          error_code: (err && (err.code || err.message)) || "sync_failure",
+          source: { mode: "cloud", repository: resolveProjectLabel(targetId), freshness: "unavailable", read_only: true }
+        };
+        repoSnapshotCacheByProject.set(targetId, errSnap);
+        renderRepositoryDetailPane();
+        renderSupportReceiptPanels({ stage: "workspace_sync", category: err && err.supportReceipt ? err.supportReceipt.category : "sync_failure", status: "unavailable" });
+        return errSnap;
+      }
+    }
+
+    function renderBillingLifecycleCard(state) {
+      var card = byId("admin-billing-lifecycle-card");
+      if (!card) return null;
+      var view = deriveBillingLifecycleView(state, d.nowSec ? nowSec() * 1000 : Date.now());
+      card.hidden = !view.visible;
+      if (typeof card.setAttribute === "function") {
+        card.setAttribute("data-lifecycle-state", view.state);
+      }
+      var badge = byId("admin-billing-lifecycle-badge");
+      if (badge) {
+        badge.className = "ds-badge " + (view.state === "active_renewing" ? "ds-badge-success" : "ds-badge-warning");
+        badge.textContent = view.badge;
+      }
+      var heading = byId("admin-billing-lifecycle-heading");
+      if (heading) heading.textContent = view.heading;
+      var summary = byId("admin-billing-lifecycle-summary");
+      if (summary) summary.textContent = view.summary;
+      var nextInv = byId("admin-billing-next-invoice-note");
+      if (nextInv) nextInv.textContent = view.nextInvoiceNote;
+      var retention = byId("admin-billing-retention-note");
+      if (retention) retention.textContent = view.retentionNote;
+      var undoBtn = byId("admin-billing-undo-cancel-btn");
+      if (undoBtn) undoBtn.hidden = !view.canUndoCancellation;
+      var resubBtn = byId("admin-billing-resubscribe-btn");
+      if (resubBtn) resubBtn.hidden = !view.canResubscribe;
+      return view;
+    }
+
+    function computeCurrentSupportReceipt(overrides) {
+      var ov = overrides && typeof overrides === "object" ? overrides : {};
+      var inferredCategory = ov.category || (lastSupportReceipt && lastSupportReceipt.category) || null;
+      var inferredStatus = ov.status || (lastSupportReceipt && lastSupportReceipt.status) ||
+        (billingStateSnapshot && billingStateSnapshot.status) ||
+        (accountSnapshot && accountSnapshot.status) || "unknown";
+      if (!inferredCategory) {
+        if (accountSnapshot && accountSnapshot.identity_state === "stepup_required") {
+          inferredCategory = "identity_mismatch";
+        } else if (pendingBillingOrder || onboardingState.reconcileState === "pending") {
+          inferredCategory = "payment_pending";
+        } else if (billingStateSnapshot && (
+          (Number(billingStateSnapshot.available_contributor_capacity || 0) > 0 && Number(billingStateSnapshot.assigned_contributor_capacity || 0) === 0) ||
+          (Number(billingStateSnapshot.available_overseer_capacity || 0) > 0 && Number(billingStateSnapshot.assigned_overseer_capacity || 0) === 0)
+        )) {
+          inferredCategory = "capacity_unassigned";
+        } else if (onboardingState.reconcileState === "failed" || onboardingState.reconcileState === "unknown") {
+          inferredCategory = "sync_failure";
+        } else {
+          inferredCategory = "healthy";
+        }
+      }
+      return buildClientSupportReceipt({
+        serverReceipt: ov.serverReceipt || lastSupportReceipt,
+        serverReference: ov.serverReference || lastSupportReference,
+        stage: ov.stage || "billing_settings",
+        category: inferredCategory,
+        status: inferredStatus,
+        assetRelease: flow && flow.ASSET_RELEASE ? flow.ASSET_RELEASE : "unknown",
+        timestamp: new Date(d.nowSec ? nowSec() * 1000 : Date.now()).toISOString()
+      });
+    }
+
+    function renderSupportReceiptPanels(overrides) {
+      var billReceipt = computeCurrentSupportReceipt(Object.assign({ stage: "billing_settings" }, overrides || {}));
+      var acctReceipt = computeCurrentSupportReceipt(Object.assign({ stage: "account_settings" }, overrides || {}));
+
+      var billSummary = byId("admin-support-receipt-summary");
+      var billAction = byId("admin-support-receipt-action");
+      var billText = byId("admin-support-receipt-text");
+      if (billSummary) billSummary.textContent = "Category: " + billReceipt.category + " · Ref: " + billReceipt.reference_id;
+      if (billAction) billAction.textContent = billReceipt.recovery_action;
+      if (billText) billText.textContent = billReceipt.copyable_text;
+
+      var acctSummary = byId("admin-account-support-receipt-summary");
+      var acctAction = byId("admin-account-support-receipt-action");
+      var acctText = byId("admin-account-support-receipt-text");
+      if (acctSummary) acctSummary.textContent = "Category: " + acctReceipt.category + " · Ref: " + acctReceipt.reference_id;
+      if (acctAction) acctAction.textContent = acctReceipt.recovery_action;
+      if (acctText) acctText.textContent = acctReceipt.copyable_text;
+      return billReceipt;
+    }
+
+    function renderPollingSupportReceipt(overrides) {
+      var box = byId("dm-onboard-poll-support-box");
+      if (!box) return null;
+      var receipt = computeCurrentSupportReceipt(Object.assign({ stage: "pending_activation" }, overrides || {}));
+      box.hidden = false;
+      var catEl = byId("dm-onboard-poll-support-category");
+      var refEl = byId("dm-onboard-poll-support-ref");
+      var actEl = byId("dm-onboard-poll-support-action");
+      var txtEl = byId("dm-onboard-poll-support-text");
+      if (catEl) catEl.textContent = "Diagnostic stage: " + receipt.category;
+      if (refEl) refEl.textContent = "Support reference: " + receipt.reference_id;
+      if (actEl) actEl.textContent = receipt.recovery_action;
+      if (txtEl) txtEl.textContent = receipt.copyable_text;
+      renderSupportReceiptPanels({ stage: "billing_settings", serverReceipt: overrides && overrides.serverReceipt, serverReference: overrides && overrides.serverReference, category: receipt.category, status: receipt.status });
+      return receipt;
+    }
+
     async function loadBillingSection(ctx) {
       if (!isActiveContext(ctx)) return;
       var statusEl = byId("admin-billing-status");
@@ -6812,18 +8272,14 @@
       var pendingSummary = byId("admin-pending-order-summary");
       var memberSelect = byId("admin-assign-member-select");
       var moreMembersBtn = byId("admin-more-billing-members-btn");
+      var fetchToken = beginBillingFetch(ctx.orgId);
 
       try {
         var state = await edgePost("billing-manage", {
           action: "status",
           organization_id: ctx.orgId
         }, orgReqOpts(ctx));
-        if (!isActiveContext(ctx)) return;
-        billingStateSnapshot = state;
-        billingStateOrgId = ctx.orgId;
-        billingReady = true;
-        lastCapacities = Array.isArray(state.capacities) ? state.capacities : [];
-        pendingBillingOrder = state.pending_order || null;
+        if (!isActiveContext(ctx) || !commitBillingSnapshot(fetchToken, state)) return;
 
         var cadenceLabel = (state.cadence === "24_month" || state.cadence === "2_year") ? "24-Month Prepaid"
           : state.cadence === "year" ? "Annual" : state.cadence === "month" ? "Monthly" : "None";
@@ -6841,10 +8297,17 @@
         }
         if (metaList) metaList.hidden = !hasSeats;
         if (cadenceEl) cadenceEl.textContent = cadenceLabel;
-        if (seatsEl) seatsEl.textContent = (state.quantity || 0) + " Contributor · " + (state.overseer_quantity || 0) + " Overseer";
+        if (seatsEl) seatsEl.textContent = (state.quantity || 0) + " Contributor · " + (state.overseer_quantity || 0) + " Observer";
         if (renewalEl) renewalEl.textContent = untilLabel;
         renderCapacityPlanBox(state);
         renderRenewalInventory(state.renewal_inventory);
+        renderBillingLifecycleCard(state);
+        renderSupportReceiptPanels({
+          stage: "billing_settings",
+          serverReceipt: state.support_receipt || null,
+          serverReference: state.support_reference || null,
+          status: state.status || "unknown"
+        });
 
         var capWrap = byId("admin-billing-capacities-wrap");
         var capTbody = byId("admin-billing-capacities");
@@ -6864,8 +8327,8 @@
               cTdCap.className = "ds-tabular";
               cTdCap.textContent = String(capItem.capacity || 0) + (capItem.capacity === 1 ? " seat" : " seats");
               if (capItem.overseer_capacity) {
-                cTdAssigned.textContent += " Contributor · " + (capItem.overseer_assigned || 0) + " Overseer";
-                cTdCap.textContent = (capItem.capacity || 0) + " Contributor · " + capItem.overseer_capacity + " Overseer";
+                cTdAssigned.textContent += " Contributor · " + (capItem.overseer_assigned || 0) + " Observer";
+                cTdCap.textContent = (capItem.capacity || 0) + " Contributor · " + capItem.overseer_capacity + " Observer";
               }
               cTr.appendChild(cTdRepo);
               cTr.appendChild(cTdAssigned);
@@ -6923,6 +8386,7 @@
           }
         }
         if (detailEl) detailEl.textContent = "";
+        syncBillingOverseerResumeCard(state);
 
         if (memberSelect) {
           memberSelect.replaceChildren();
@@ -6945,6 +8409,10 @@
         if ((error && error.name === "AbortError") || !isActiveContext(ctx)) return;
         if (isAdminRevocationError(error)) {
           handleOrgAccessRevoked(ctx, error.message);
+          return;
+        }
+        if (fetchToken.requestGeneration < (billingGenerationByOrg.get(ctx.orgId) || 0) ||
+            (billingCommittedGenerationByOrg.get(ctx.orgId) || 0) >= fetchToken.requestGeneration) {
           return;
         }
         billingStateSnapshot = null;
@@ -7843,6 +9311,8 @@
 
     async function loadOrganizationProjects(ctx) {
       if (!isActiveContext(ctx)) return;
+      orgProjectsLoading = true;
+      try {
       var allProjects = Array.isArray(accountSnapshot && accountSnapshot.projects)
         ? accountSnapshot.projects
         : [];
@@ -7929,13 +9399,19 @@
       }
 
       if (!isActiveContext(ctx)) return;
+      orgProjectsLoading = false;
       orgProjects = filtered;
       renderRepositoriesSection();
+      syncObserverRequestUi();
+      renderAccountAvatarDock();
       updateDarkmatterSeatHelperBar();
       if (activeTab === "darkmatter") {
         syncDarkmatterMount();
       }
       publishLifecycleTelemetry();
+      } finally {
+        orgProjectsLoading = false;
+      }
     }
 
     function setConsoleRoleVisibility(isContributorOnly) {
@@ -7952,6 +9428,10 @@
       }
       var orgNav = byId("admin-settings-org-nav");
       if (orgNav) orgNav.hidden = isContributorOnly;
+      var seatsApprovalsCard = byId("admin-seats-approvals-card");
+      if (seatsApprovalsCard) seatsApprovalsCard.hidden = isContributorOnly;
+      var seatsOpenReposBtn = byId("admin-seats-open-repos-btn");
+      if (seatsOpenReposBtn) seatsOpenReposBtn.hidden = isContributorOnly;
       var dmBrandBtn = byId("tab-btn-darkmatter");
       if (dmBrandBtn) dmBrandBtn.hidden = !hasDarkmatterSurface;
       var addRepoLink = byId("add-repo-link");
@@ -8816,6 +10296,7 @@
     }
 
     function activateContributorView(accountData, preferredProjectId) {
+      var previousSelectedRepo = selectedRepoProjectId;
       resetOrgAbortController();
       renderGeneration++;
       userSelectedTab = false;
@@ -8839,12 +10320,16 @@
           scm_slug: p.scm_slug || null,
           repository: p.repository || null,
           scm_owner_slug: p.scm_owner_slug || null,
-          organization_id: p.organization_id || null
+          organization_id: p.organization_id || null,
+          cloud_org_id: p.cloud_org_id || null
         };
       });
       var savedContributorCtx = storeGet("last_authorized_context", 2048);
       if (preferredProjectId) {
         selectedRepoProjectId = preferredProjectId;
+      } else if (previousSelectedRepo && (browserRepositoryId(previousSelectedRepo) ||
+          orgProjects.some(function (p) { return p && p.project_id === previousSelectedRepo; }))) {
+        selectedRepoProjectId = previousSelectedRepo;
       } else if (savedContributorCtx && currentUser && savedContributorCtx.user_id === currentUser.id &&
           typeof savedContributorCtx.project_id === "string" &&
           orgProjects.some(function (p) { return p && p.project_id === savedContributorCtx.project_id; })) {
@@ -8872,7 +10357,12 @@
       if (workspace) workspace.hidden = false;
       transitionBootState("ready");
       renderRepositoriesSection();
+      renderAccountAvatarDock();
+      syncObserverRequestUi();
       selectTab(hasDarkmatterSurface ? "darkmatter" : "repositories");
+      if (hasDarkmatterSurface) {
+        syncDarkmatterMount();
+      }
       setStatus("", false);
       if (pendingGovernanceDeepLink) {
         loadPendingGovernanceDecisions({
@@ -8900,10 +10390,19 @@
       expState.quoteRequestId = null;
       expState.quoteKey = null;
       expState.quoteGen++;
+      expState.quoteBillingGen = 0;
       expState.quoteBusy = false;
       expState.verifyBusy = false;
       expState.submitBusy = false;
       expState.reconcileRequired = false;
+      expState.partialBatch = null;
+      var batchResultsEl = byId("admin-exp-batch-results");
+      if (batchResultsEl) {
+        batchResultsEl.replaceChildren();
+        batchResultsEl.hidden = true;
+      }
+      var batchRetryWrap = byId("admin-exp-batch-retry-wrap");
+      if (batchRetryWrap) batchRetryWrap.hidden = true;
       var modal = byId("admin-expansion-modal");
       if (modal) modal.hidden = true;
       if (embeddedSettingsSubview && embeddedSettingsSubview.kind === "expansion") {
@@ -9006,11 +10505,81 @@
       return rawCadence;
     }
 
+    function invalidateOrgBillingState(orgId, _reason) {
+      billingGlobalGeneration++;
+      if (orgId) {
+        billingGenerationByOrg.set(orgId, (billingGenerationByOrg.get(orgId) || 0) + 1);
+      }
+      if (!orgId || billingStateOrgId === orgId) {
+        billingReady = false;
+      }
+    }
+
+    function beginBillingFetch(orgId) {
+      var nextGen = (billingGenerationByOrg.get(orgId) || 0) + 1;
+      billingGenerationByOrg.set(orgId, nextGen);
+      return {
+        sessionEpoch: sessionEpoch,
+        renderGeneration: renderGeneration,
+        orgId: orgId,
+        requestGeneration: nextGen,
+        globalGeneration: ++billingGlobalGeneration
+      };
+    }
+
+    function extractBillingSnapshotVersion(state) {
+      if (!state || typeof state !== "object" || Array.isArray(state)) return null;
+      var rev = Number.isSafeInteger(state.snapshot_version)
+        ? state.snapshot_version
+        : (Number.isSafeInteger(state.revision) ? state.revision : null);
+      var rawTs = state.observed_at || state.updated_at || null;
+      var tsMs = typeof rawTs === "string" && Number.isFinite(Date.parse(rawTs)) ? Date.parse(rawTs) : null;
+      if (rev === null && tsMs === null) return null;
+      return { rev: rev, tsMs: tsMs };
+    }
+
+    function isOlderBillingVersion(incoming, current) {
+      if (!incoming || !current) return false;
+      if (incoming.rev !== null && current.rev !== null) return incoming.rev < current.rev;
+      if (incoming.tsMs !== null && current.tsMs !== null) return incoming.tsMs < current.tsMs;
+      return false;
+    }
+
+    function canCommitBillingSnapshot(token, state) {
+      if (!token || !token.orgId) return false;
+      if (token.sessionEpoch !== sessionEpoch) return false;
+      if (token.renderGeneration !== renderGeneration) return false;
+      if (!activeOrg || activeOrg.id !== token.orgId) return false;
+      var latestReqGen = billingGenerationByOrg.get(token.orgId) || 0;
+      var committedGen = billingCommittedGenerationByOrg.get(token.orgId) || 0;
+      if (token.requestGeneration < latestReqGen) return false;
+      if (token.requestGeneration <= committedGen) return false;
+      var incomingVer = extractBillingSnapshotVersion(state);
+      var prevVer = billingSnapshotVersionByOrg.get(token.orgId) || null;
+      if (incomingVer && prevVer && isOlderBillingVersion(incomingVer, prevVer)) return false;
+      return true;
+    }
+
+    function commitBillingSnapshot(token, state) {
+      if (!canCommitBillingSnapshot(token, state)) return false;
+      var caps = state && Array.isArray(state.capacities) ? state.capacities : [];
+      billingCommittedGenerationByOrg.set(token.orgId, token.requestGeneration);
+      var incomingVer = extractBillingSnapshotVersion(state);
+      if (incomingVer) billingSnapshotVersionByOrg.set(token.orgId, incomingVer);
+      billingStateSnapshot = state;
+      billingStateOrgId = token.orgId;
+      billingReady = true;
+      lastCapacities = caps;
+      pendingBillingOrder = (state && state.pending_order) || null;
+      return true;
+    }
+
     async function ensureOrgBillingState(orgId, reqOpts, forceRefresh) {
       if (!orgId) return { state: null, capacities: [] };
       if (!forceRefresh && billingReady && billingStateSnapshot && billingStateOrgId === orgId) {
         return { state: billingStateSnapshot, capacities: lastCapacities };
       }
+      var token = beginBillingFetch(orgId);
       var state = await edgePost("billing-manage", {
         action: "status",
         organization_id: orgId
@@ -9020,11 +10589,14 @@
       });
       var caps = state && Array.isArray(state.capacities) ? state.capacities : [];
       if (activeOrg && activeOrg.id === orgId) {
-        billingStateSnapshot = state;
-        billingStateOrgId = orgId;
-        billingReady = true;
-        lastCapacities = caps;
-        pendingBillingOrder = (state && state.pending_order) || null;
+        if (!commitBillingSnapshot(token, state)) {
+          if (billingReady && billingStateSnapshot && billingStateOrgId === orgId) {
+            return { state: billingStateSnapshot, capacities: lastCapacities, staleDiscarded: true };
+          }
+          return { state: null, capacities: [], staleDiscarded: true };
+        }
+      } else if (token.sessionEpoch !== sessionEpoch || token.requestGeneration < (billingGenerationByOrg.get(orgId) || 0)) {
+        return { state: null, capacities: [], staleDiscarded: true };
       }
       return { state: state, capacities: caps };
     }
@@ -9150,6 +10722,14 @@
       return "the end of your current billing period";
     }
 
+    function quotedRoleQuantity(q, role) {
+      if (!q || typeof q !== "object") return 0;
+      if (role === "overseer" || q.seat_role === "overseer") {
+        return Number(q.overseer_quantity > 0 ? q.overseer_quantity : (q.quantity || 0));
+      }
+      return Number(q.quantity || 0);
+    }
+
     function validateSeatQuote(quote, cadence, role) {
       if (!quote || !quote.order_id || !quote.quote_id || quote.cadence !== cadence ||
           (quote.seat_role || "contributor") !== role || (quote.currency && quote.currency !== "usd") ||
@@ -9163,8 +10743,14 @@
       overseer: Object.freeze({ unitCents: 39744, monthlyEquivalentCents: 1656, savingsPct: "17.2%" })
     });
 
-    function isPrepaid24mEnabled() {
-      return Boolean(profile && profile.prepaid24mEnabled === true);
+    function isPrepaid24mEnabled(billingStateOverride) {
+      var st = billingStateOverride || billingStateSnapshot || onboardingState.billingState || null;
+      if (st && st.prepaid_24m_enabled === false) return false;
+      var enabled = Boolean((st && st.prepaid_24m_enabled === true) || (profile && profile.prepaid24mEnabled === true));
+      if (!enabled) return false;
+      if (st && st.segment && st.segment !== "standard") return false;
+      if (st && Number.isSafeInteger(st.volume_points) && st.volume_points > 0) return false;
+      return true;
     }
 
     function syncPrepaid24mSelectOption(selectEl) {
@@ -9223,7 +10809,7 @@
 
     function formatPrepaid24mDisclosure(seatRole, quantity) {
       var roleKey = seatRole === "overseer" ? "overseer" : "contributor";
-      var roleLabel = roleKey === "overseer" ? "Observer / Operator" : "Contributor";
+      var roleLabel = formatSeatRoleLabel(roleKey);
       var base = PREPAID_24M_BASE_TERMS[roleKey];
       var qty = Number.isSafeInteger(quantity) && quantity > 0 ? quantity : 1;
       var totalUpfront = formatModalMoney(base.unitCents * qty);
@@ -9265,54 +10851,224 @@
       return formatModalMoney(quote.unit_cents) + (quote.cadence === "year" ? " / year" : " / month");
     }
 
-    async function upgradeOverseerSeat(ctx, projectId, accountId, whoLabel) {
+    function validateUpgradeQuote(quoted, ctx, projectId, accountId) {
+      if (!quoted || typeof quoted !== "object") return { ok: false, reason: "malformed" };
+      if (quoted.status !== "quoted" || quoted.currency !== "usd") return { ok: false, reason: "status_or_currency" };
+      if (!flow.UUID_PATTERN.test(quoted.order_id || "") || !flow.UUID_PATTERN.test(quoted.quote_id || "")) {
+        return { ok: false, reason: "missing_ids" };
+      }
+      if (!Number.isSafeInteger(quoted.upgrade_amount_cents) || quoted.upgrade_amount_cents <= 0) {
+        return { ok: false, reason: "invalid_amount" };
+      }
+      if (!Number.isSafeInteger(quoted.renewal_at) || quoted.renewal_at <= 0 ||
+          !Number.isSafeInteger(quoted.next_amount_cents) || quoted.next_amount_cents < 0 ||
+          !Number.isSafeInteger(quoted.next_contributor_unit_cents) || quoted.next_contributor_unit_cents <= 0) {
+        return { ok: false, reason: "invalid_renewal_fields" };
+      }
+      if (quoted.next_amount_cents < quoted.next_contributor_unit_cents) {
+        return { ok: false, reason: "inconsistent_next_total" };
+      }
+      if (quoted.project_id !== undefined && quoted.project_id !== projectId) {
+        return { ok: false, reason: "project_mismatch" };
+      }
+      if (quoted.account_id !== undefined && quoted.account_id !== accountId) {
+        return { ok: false, reason: "account_mismatch" };
+      }
+      if (quoted.organization_id !== undefined &&
+          quoted.organization_id !== ctx.orgId &&
+          quoted.organization_id !== ctx.cloudOrgId) {
+        return { ok: false, reason: "org_mismatch" };
+      }
+      if (quoted.cadence !== undefined && quoted.cadence !== "month") {
+        return { ok: false, reason: "cadence_mismatch" };
+      }
+      if (quoted.renewal_delta_cents !== undefined &&
+          (!Number.isSafeInteger(quoted.renewal_delta_cents) || quoted.renewal_delta_cents < 0)) {
+        return { ok: false, reason: "invalid_renewal_delta" };
+      }
+      if (quoted.quote_expires_at && !(Date.parse(quoted.quote_expires_at) > nowSec() * 1000)) {
+        return { ok: false, reason: "expired" };
+      }
+      return { ok: true };
+    }
+
+    async function upgradeOverseerSeat(ctx, projectId, accountId, whoLabel, upgradeOpts) {
+      var opts = upgradeOpts || {};
       var repoLabel = resolveProjectLabel(projectId);
-      if (billingStateSnapshot?.operator_seat_conversion_available === true) {
-        var allowed = await requestConfirm("Assign Contributor access",
-          "Assign Contributor access to " + whoLabel + " on " + repoLabel + "? This enables CLI access and agent execution.",
-          "Assign Contributor access");
-        if (!allowed || !isActiveContext(ctx)) return;
-        await edgePost("billing-manage", { action: "upgrade_seat", organization_id: ctx.orgId,
-          project_id: projectId, account_id: accountId }, orgReqOpts(ctx));
-        if (isActiveContext(ctx)) await Promise.all([loadBillingSection(ctx), loadOrganizationProjects(ctx), loadContributorApprovals(ctx)]);
+      var upgradeKey = [ctx.orgId, projectId, accountId].join("::");
+      if (inFlightSeatUpgrades.has(upgradeKey)) {
         return;
       }
-      if (billingStateSnapshot?.monthly_seat_upgrade_available !== true) return;
-      var quoted = await edgePost("billing-manage", { action: "upgrade_quote", organization_id: ctx.orgId,
-        project_id: projectId, account_id: accountId, request_id: makeRequestId() }, orgReqOpts(ctx));
-      if (!isActiveContext(ctx)) return;
-      if (quoted.status !== "quoted" || quoted.currency !== "usd" || quoted.upgrade_amount_cents !== 3000
-        || !flow.UUID_PATTERN.test(quoted.order_id || "") || !flow.UUID_PATTERN.test(quoted.quote_id || "")
-        || !Number.isSafeInteger(quoted.renewal_at) || !Number.isSafeInteger(quoted.next_amount_cents)
-        || !Number.isSafeInteger(quoted.next_contributor_unit_cents)) throw new Error("invalid_response");
-      var accepted = await requestConfirm("Upgrade to Contributor",
-        whoLabel + " on " + repoLabel + " gets Contributor access for the rest of this billing period after payment clears."
-        + "\n\n$30 today before applicable tax. Next renewal on " + new Date(quoted.renewal_at * 1000).toLocaleDateString()
-        + ": " + formatModalMoney(quoted.next_contributor_unit_cents) + " per month before tax for this seat."
-        + "\nNext subscription charge: " + formatModalMoney(quoted.next_amount_cents) + " including estimated tax.",
-        "Continue to payment");
-      if (!isActiveContext(ctx)) return;
-      if (!accepted) {
-        await edgePost("billing-manage", { action: "upgrade_cancel", organization_id: ctx.orgId, order_id: quoted.order_id }, orgReqOpts(ctx));
-        return;
+      inFlightSeatUpgrades.add(upgradeKey);
+      var upgradeReqId = makeRequestId();
+      try {
+        var freshBilling = await ensureOrgBillingState(ctx.orgId, orgReqOpts(ctx), true);
+        if (!isActiveContext(ctx)) return;
+        var snap = (freshBilling && freshBilling.state) || billingStateSnapshot || {};
+        var caps = (freshBilling && Array.isArray(freshBilling.capacities)) ? freshBilling.capacities : lastCapacities;
+        var capEntry = caps.find(function (c) { return c && c.project_id === projectId; }) || null;
+        var hasExplicitAvailable = Boolean(capEntry && Number.isFinite(Number(capEntry.available)));
+        var openContribSeats = hasExplicitAvailable ? Math.max(0, Number(capEntry.available)) : null;
+        var pooledFlagEnabled = snap.operator_seat_conversion_available === true || snap.pooled_seat_conversion_available === true;
+        var hasPooledCapacity = pooledFlagEnabled && (openContribSeats === null || openContribSeats > 0);
+        var cadence = resolveActiveBillingCadence(snap) || snap.cadence || null;
+
+        if (opts.expectedMode === "pooled" && !hasPooledCapacity) {
+          setStatus("Pooled Contributor capacity changed for " + repoLabel + " (no unused Contributor seat is available). Refresh billing to review current upgrade options for " + whoLabel + ".", true);
+          await loadBillingSection(ctx);
+          return;
+        }
+
+        if (hasPooledCapacity && opts.expectedMode !== "paid") {
+          var allowed = await requestConfirm(
+            "Reassign Contributor seat ($0 today)",
+            "Reassign an existing unused Contributor seat on " + repoLabel + " to " + whoLabel + "?"
+            + "\n\n$0 immediate charge today · consumes 1 existing unused Contributor seat from this repository's capacity pool with no change to your recurring subscription."
+            + "\nThis enables CLI access and agent execution.",
+            "Assign Contributor access ($0)"
+          );
+          if (!isActiveContext(ctx)) return;
+          if (!allowed) {
+            setStatus("Contributor seat reassignment canceled for " + whoLabel + " on " + repoLabel + ". No change was made.", false);
+            return;
+          }
+          try {
+            await edgePost("billing-manage", {
+              action: "upgrade_seat",
+              organization_id: ctx.orgId,
+              project_id: projectId,
+              account_id: accountId,
+              request_id: upgradeReqId
+            }, orgReqOpts(ctx));
+          } catch (seatErr) {
+            if (!isActiveContext(ctx) || (seatErr && seatErr.name === "AbortError") || isAdminRevocationError(seatErr)) throw seatErr;
+            if (seatErr && (seatErr.status === 409 || seatErr.message === "capacity_blocked" || seatErr.message === "no_available_capacity")) {
+              setStatus("Pooled Contributor capacity changed on " + repoLabel + ". Refresh billing before retrying reassignment for " + whoLabel + ".", true);
+              await loadBillingSection(ctx);
+              return;
+            }
+            throw seatErr;
+          }
+          invalidateOrgBillingState(ctx.orgId, "upgrade_seat");
+          if (isActiveContext(ctx)) {
+            await Promise.all([loadBillingSection(ctx), loadOrganizationProjects(ctx), loadContributorApprovals(ctx)]);
+            if (isActiveContext(ctx)) {
+              setStatus("Assigned an existing unused Contributor seat to " + whoLabel + " on " + repoLabel + " ($0 charge).", false);
+            }
+          }
+          return;
+        }
+
+        if (snap.monthly_seat_upgrade_available === true) {
+          var billingGenAtQuote = billingGenerationByOrg.get(ctx.orgId) || 0;
+          var quoted = await edgePost("billing-manage", {
+            action: "upgrade_quote",
+            organization_id: ctx.orgId,
+            project_id: projectId,
+            account_id: accountId,
+            request_id: upgradeReqId
+          }, orgReqOpts(ctx));
+          if (!isActiveContext(ctx)) return;
+          var quoteCheck = validateUpgradeQuote(quoted, ctx, projectId, accountId);
+          if (!quoteCheck.ok) {
+            setStatus("The upgrade quote for " + whoLabel + " on " + repoLabel + " was inconsistent or expired. Refresh billing and request a fresh quote before paying.", true);
+            return;
+          }
+          var todayText = formatModalMoney(quoted.upgrade_amount_cents);
+          var unitText = formatModalMoney(quoted.next_contributor_unit_cents);
+          var nextTotalText = formatModalMoney(quoted.next_amount_cents);
+          var deltaLine = Number.isSafeInteger(quoted.renewal_delta_cents)
+            ? ("Renewal delta: +" + formatModalMoney(quoted.renewal_delta_cents) + " per month. ")
+            : "";
+          var accepted = await requestConfirm(
+            "Upgrade to Contributor (chargeable monthly upgrade)",
+            whoLabel + " on " + repoLabel + " gets Contributor access for the rest of this monthly billing period after payment clears."
+            + "\n\n" + todayText + " today before applicable tax (chargeable monthly role upgrade, not pooled seat reassignment)."
+            + "\nBilling cadence: Monthly. " + deltaLine + "Next renewal on " + new Date(quoted.renewal_at * 1000).toLocaleDateString()
+            + ": " + unitText + " per month before tax for this seat."
+            + "\nNext subscription charge: " + nextTotalText + " including estimated tax.",
+            "Continue to payment"
+          );
+          if (!isActiveContext(ctx)) return;
+          if (!accepted) {
+            await edgePost("billing-manage", {
+              action: "upgrade_cancel",
+              organization_id: ctx.orgId,
+              order_id: quoted.order_id
+            }, orgReqOpts(ctx));
+            if (isActiveContext(ctx)) {
+              setStatus("Upgrade canceled for " + whoLabel + " on " + repoLabel + ". No charge was submitted.", false);
+            }
+            return;
+          }
+          if ((billingGenerationByOrg.get(ctx.orgId) || 0) !== billingGenAtQuote ||
+              (quoted.quote_expires_at && !(Date.parse(quoted.quote_expires_at) > nowSec() * 1000))) {
+            setStatus("Billing state changed while reviewing the upgrade for " + whoLabel + ". Refresh billing and request a fresh quote before paying.", true);
+            return;
+          }
+          if (confirmedUpgradeOrders.has(quoted.order_id)) {
+            setStatus("This upgrade order was already submitted. Refresh billing to verify status without paying again.", false);
+            return;
+          }
+          confirmedUpgradeOrders.add(quoted.order_id);
+          var result = await edgePost("billing-manage", {
+            action: "upgrade_confirm",
+            organization_id: ctx.orgId,
+            order_id: quoted.order_id,
+            quote_id: quoted.quote_id,
+            request_id: upgradeReqId
+          }, orgReqOpts(ctx));
+          if (!isActiveContext(ctx)) return;
+          invalidateOrgBillingState(ctx.orgId, "upgrade_confirm");
+          if (result && result.checkout_url) {
+            if (!flow.isAllowedCheckoutUrl(result.checkout_url)) throw new Error("invalid_response");
+            navigateFn(result.checkout_url);
+            return;
+          }
+          await loadBillingSection(ctx);
+          if (isActiveContext(ctx)) setStatus(monthlyUpgradeStatus(result || {}), Boolean(result && result.status === "review_required"));
+          return;
+        }
+
+        if (cadence === "year" || cadence === "24_month" || cadence === "2_year") {
+          var cadenceText = cadence === "year" ? "annual" : "24-month prepaid";
+          setStatus("Immediate mid-cycle role upgrades are not available on " + cadenceText + " plans when no unused Contributor seat is available on " + repoLabel + ". Add a Contributor seat or wait until renewal to upgrade " + whoLabel + ".", true);
+          return;
+        }
+
+        setStatus("Contributor upgrade is currently unavailable for " + whoLabel + " on " + repoLabel + ". Refresh billing status to check current seat capacity and plan options.", true);
+      } finally {
+        inFlightSeatUpgrades.delete(upgradeKey);
       }
-      var result = await edgePost("billing-manage", { action: "upgrade_confirm", organization_id: ctx.orgId,
-        order_id: quoted.order_id, quote_id: quoted.quote_id }, orgReqOpts(ctx));
-      if (!isActiveContext(ctx)) return;
-      if (result.checkout_url) {
-        if (!flow.isAllowedCheckoutUrl(result.checkout_url)) throw new Error("invalid_response");
-        navigateFn(result.checkout_url);
-        return;
-      }
-      await loadBillingSection(ctx);
-      if (isActiveContext(ctx)) setStatus(monthlyUpgradeStatus(result), result.status === "review_required");
     }
 
     function monthlyUpgradeStatus(result) {
       if (result.status === "applied") return "Contributor access is active.";
       if (result.status === "review_required") return "The upgrade needs billing review. Contact support before paying again.";
       if (result.status === "closed") return "The upgrade was closed.";
-      return "The upgrade is awaiting payment verification. Overseer access remains available.";
+      return "The upgrade is awaiting payment verification. Observer access remains available.";
+    }
+
+    async function cancelStaleUnconfirmedOrderOnConflict(orgId, alreadyCanceledId, reqOpts) {
+      if (!orgId) return null;
+      try {
+        var fresh = await edgePost("billing-manage", {
+          version: 1,
+          action: "status",
+          organization_id: orgId
+        }, reqOpts);
+        var po = fresh && fresh.pending_order;
+        if (po && po.order_id && (po.status === "quoted" || po.status === "prepared") && po.order_id !== alreadyCanceledId) {
+          await edgePost("billing-manage", {
+            version: 1,
+            action: "order_cancel",
+            organization_id: orgId,
+            order_id: po.order_id
+          }, reqOpts);
+          return po.order_id;
+        }
+      } catch (_) {}
+      return null;
     }
 
     async function requestExpansionQuote(overridesMap, deltaSeats, deltaSummary, quoteOpts) {
@@ -9321,6 +11077,10 @@
       var myQuoteGen = ++expState.quoteGen;
       var mySessionEpoch = sessionEpoch;
       var myRenderGen = renderGeneration;
+      var prevExpQuoteOrderId = (expState.quote && expState.quote.order_id &&
+        (expState.quote.status === "quoted" || expState.quote.status === "prepared"))
+        ? expState.quote.order_id
+        : (expState.lastQuotedOrderId || null);
       expState.quoteBusy = true;
       expState.quote = null;
 
@@ -9391,20 +11151,51 @@
           expState.quoteKey = key;
           expState.quoteRequestId = makeRequestId();
         }
+        var expCanceledId = null;
+        if (prevExpQuoteOrderId) {
+          try {
+            await edgePost("billing-manage", {
+              version: 1,
+              action: "order_cancel",
+              organization_id: activeOrg.id,
+              order_id: prevExpQuoteOrderId
+            }, reqOpts);
+            expCanceledId = prevExpQuoteOrderId;
+            expState.lastQuotedOrderId = null;
+            expState.quoteRequestId = makeRequestId();
+          } catch (_) {}
+          if (!expState.open || myQuoteGen !== expState.quoteGen || mySessionEpoch !== sessionEpoch || myRenderGen !== renderGeneration) {
+            return null;
+          }
+        }
         var quoted;
         try {
           quoted = await edgePost("billing-quote", Object.assign({ request_id: expState.quoteRequestId }, payload), reqOpts);
         } catch (err) {
-          if (err && (err.message === "order_pending" || err.message === "order_conflict") &&
-              pendingBillingOrder && pendingBillingOrder.order_id &&
-              (pendingBillingOrder.status === "quoted" || pendingBillingOrder.status === "prepared")) {
-            await edgePost("billing-manage", {
-              action: "order_cancel",
-              organization_id: activeOrg.id,
-              order_id: pendingBillingOrder.order_id
-            }, reqOpts);
-            expState.quoteRequestId = makeRequestId();
-            quoted = await edgePost("billing-quote", Object.assign({ request_id: expState.quoteRequestId }, payload), reqOpts);
+          if (err && (err.message === "order_pending" || err.message === "order_conflict")) {
+            var cancelableOrder = (pendingBillingOrder && pendingBillingOrder.order_id &&
+              (pendingBillingOrder.status === "quoted" || pendingBillingOrder.status === "prepared") &&
+              pendingBillingOrder.order_id !== expCanceledId)
+              ? pendingBillingOrder
+              : null;
+            var cancelledId = null;
+            if (cancelableOrder) {
+              await edgePost("billing-manage", {
+                version: 1,
+                action: "order_cancel",
+                organization_id: activeOrg.id,
+                order_id: cancelableOrder.order_id
+              }, reqOpts);
+              cancelledId = cancelableOrder.order_id;
+            } else {
+              cancelledId = await cancelStaleUnconfirmedOrderOnConflict(activeOrg.id, expCanceledId, reqOpts);
+            }
+            if (cancelledId) {
+              expState.quoteRequestId = makeRequestId();
+              quoted = await edgePost("billing-quote", Object.assign({ request_id: expState.quoteRequestId }, payload), reqOpts);
+            } else {
+              throw err;
+            }
           } else {
             throw err;
           }
@@ -9414,16 +11205,20 @@
         }
         validateSeatQuote(quoted, cadence, seatRole);
         expState.quote = quoted;
+        if (quoted && quoted.order_id && (quoted.status === "quoted" || quoted.status === "prepared")) {
+          expState.lastQuotedOrderId = quoted.order_id;
+        }
+        expState.quoteBillingGen = billingGenerationByOrg.get(activeOrg.id) || 0;
         if (totalEl) totalEl.textContent = formatModalMoney(quoted.amount) + " due now";
         var renewal = byId("admin-exp-renewal");
-        if (renewal) renewal.textContent = (seatRole === "overseer" ? "Overseer" : "Contributor") +
+        if (renewal) renewal.textContent = formatSeatRoleLabel(seatRole) +
           " at renewal · " + renewalPrice(quoted) + " per seat, before applicable tax.";
         if (submitBtn) {
           var isZero = Number.isSafeInteger(quoted.amount) && quoted.amount === 0;
           submitBtn.textContent = expState.mode === "add_user"
             ? (isZero ? "Confirm & add users" : "Confirm & pay")
             : (isZero ? "Activate repositories" : "Confirm & pay");
-          syncPrepaid24mConsentUI("admin-exp", cadence, seatRole, quoted.quantity || deltaSeats || 1, submitBtn, Boolean(quoted.quote_id && !expState.submitBusy));
+          syncPrepaid24mConsentUI("admin-exp", cadence, seatRole, quotedRoleQuantity(quoted, seatRole) || deltaSeats || 1, submitBtn, Boolean(quoted.quote_id && !expState.submitBusy));
         } else {
           syncPrepaid24mConsentUI("admin-exp", cadence, seatRole, quoted.quantity || deltaSeats || 1, null, false);
         }
@@ -9435,7 +11230,7 @@
         lastTransitionState = quoteTransition;
         if (totalEl) totalEl.textContent = "Unavailable";
         if (errCode === "overseer_price_not_configured") {
-          setExpStatus("Overseer purchases are currently unavailable. No payment was taken.", true);
+          setExpStatus("Observer purchases are currently unavailable. No payment was taken.", true);
         } else {
           setExpStatus(
             quoteTransition.kind !== "action_failed"
@@ -9461,11 +11256,9 @@
       var seatRole = (roleSel && roleSel.value === "overseer") ? "overseer" : "contributor";
       expState.seatRole = seatRole;
       var title = byId("admin-exp-title");
-      if (title) title.textContent = seatRole === "overseer" ? "Add Observer / Operator" : "Add Contributor";
+      if (title) title.textContent = seatRole === "overseer" ? "Add Observer" : "Add Contributor";
       if (roleHint) {
-        roleHint.textContent = seatRole === "overseer"
-          ? "Explore architecture, trace history and investigate governance in Darkmatter. No agent execution or repository changes."
-          : "Explore Darkmatter, collaborate on changes and run agents. Each seat adds shared capacity.";
+        roleHint.textContent = formatSeatRoleLabel(seatRole, "summary");
       }
       // A response for the previous role or handle list cannot enable payment.
       expState.quoteGen++;
@@ -9510,12 +11303,12 @@
       var freeSeats = Math.max(0, currentCap - (assigned + reserved));
       var needed = Math.max(0, parsed.handles.length - freeSeats);
       expState.neededSeats = needed;
-      var roleWord = isOverseer ? "overseer seat" : "seat";
-      var rolePlural = isOverseer ? "overseer seats" : "seats";
+      var roleWord = isOverseer ? "Observer seat" : "Contributor seat";
+      var rolePlural = isOverseer ? "Observer seats" : "Contributor seats";
 
       if (needed === 0) {
         if (mathEl) {
-          mathEl.textContent = "Covered by your existing " + rolePlural + " (" + freeSeats + " open on " + expState.repoLabel + ").";
+          mathEl.textContent = "Covered by your existing seats (" + freeSeats + " open " + (freeSeats === 1 ? roleWord : rolePlural) + " on " + expState.repoLabel + ").";
           if (mathEl.classList) mathEl.classList.add("is-covered");
         }
         if (quoteBox) quoteBox.hidden = true;
@@ -9620,6 +11413,115 @@
         err.recovery && err.recovery.authority_freshness === "stale");
     }
 
+    function repositoryAccessRevokedError(err) {
+      if (!err || repositoryConsentIsStale(err)) return false;
+      var code = String((err.code || err.message || "")).toLowerCase();
+      return err.status === 403 || err.status === 404 ||
+        code === "repository_not_found" ||
+        code === "repository_access_denied" ||
+        code === "repository_verification_required" ||
+        code === "permission_denied" ||
+        code === "authorization_denied" ||
+        code === "access_denied" ||
+        code === "forbidden" ||
+        code === "not_found";
+    }
+
+    function saveRepoConsentDraft(intentKind, opts) {
+      var actor = currentUser && currentUser.id;
+      if (!actor) return null;
+      var o = opts || {};
+      var rawRepos = Array.isArray(o.repos) ? o.repos : [];
+      var normalizedRepos = [];
+      var seen = new Set();
+      for (var i = 0; i < rawRepos.length; i++) {
+        var r = rawRepos[i];
+        if (!r || typeof r.slug !== "string" || !r.slug.trim()) continue;
+        var key = r.slug.trim().toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        normalizedRepos.push({
+          project_id: typeof r.project_id === "string" ? r.project_id : null,
+          slug: r.slug.trim(),
+          capacity: Number.isSafeInteger(r.capacity) && r.capacity >= 0 ? Math.min(1000, r.capacity) : 0,
+          overseer_capacity: Number.isSafeInteger(r.overseer_capacity) && r.overseer_capacity >= 0 ? Math.min(1000, r.overseer_capacity) : 0
+        });
+      }
+      var cadence = (o.cadence === "year" || o.cadence === "24_month" || o.cadence === "month") ? o.cadence : "month";
+      var rawSlugs = typeof o.rawSlugs === "string" && o.rawSlugs.trim()
+        ? o.rawSlugs.trim()
+        : normalizedRepos.map(function (r) { return r.slug; }).join("\n");
+      var draft = {
+        version: 1,
+        actor: actor,
+        githubSubject: githubSubject(currentUser) || null,
+        intentKind: intentKind === "add_repo" ? "add_repo" : "onboarding",
+        organizationId: o.organizationId || (activeOrg ? activeOrg.id : null),
+        cloudOrgId: o.cloudOrgId || (activeOrg ? activeOrg.cloud_org_id : null),
+        cadence: cadence,
+        rawSlugs: rawSlugs,
+        source: o.source || null,
+        repos: normalizedRepos,
+        savedAt: nowSec()
+      };
+      storeSet("pending_repo_consent_draft", draft);
+      return draft;
+    }
+
+    function readRepoConsentDraft(actor) {
+      var draft = storeGet("pending_repo_consent_draft", 16384);
+      if (!draft || typeof draft !== "object") return null;
+      var expired = !Number.isSafeInteger(draft.savedAt) || (nowSec() - draft.savedAt) < 0 || (nowSec() - draft.savedAt) >= 1800;
+      if (expired || !draft.actor) {
+        clearPendingRepoConsentDrafts();
+        return null;
+      }
+      if (!actor || draft.actor !== actor) {
+        clearPendingRepoConsentDrafts();
+        return null;
+      }
+      return draft;
+    }
+
+    function mergeDraftReposWithSlugs(parsedSlugs, existingVerified, savedDraft, fallbackContrib, fallbackObs) {
+      var bySlug = new Map();
+      if (savedDraft && Array.isArray(savedDraft.repos)) {
+        for (var i = 0; i < savedDraft.repos.length; i++) {
+          var dr = savedDraft.repos[i];
+          if (dr && typeof dr.slug === "string" && dr.slug) bySlug.set(dr.slug.toLowerCase(), dr);
+        }
+      }
+      if (Array.isArray(existingVerified)) {
+        for (var j = 0; j < existingVerified.length; j++) {
+          var ev = existingVerified[j];
+          if (ev && typeof ev.slug === "string" && ev.slug) bySlug.set(ev.slug.toLowerCase(), ev);
+        }
+      }
+      return parsedSlugs.map(function (item) {
+        var prev = bySlug.get(item.slug.toLowerCase()) || null;
+        return {
+          project_id: prev && prev.project_id ? prev.project_id : null,
+          slug: item.slug,
+          capacity: prev && Number.isSafeInteger(prev.capacity) && prev.capacity >= 0 ? prev.capacity : fallbackContrib,
+          overseer_capacity: prev && Number.isSafeInteger(prev.overseer_capacity) && prev.overseer_capacity >= 0 ? prev.overseer_capacity : fallbackObs
+        };
+      });
+    }
+
+    function renderReauthRemovedReposNotice(elementId, removedSlugs) {
+      var el = byId(elementId);
+      if (!el) return;
+      if (!Array.isArray(removedSlugs) || !removedSlugs.length) {
+        el.hidden = true;
+        el.textContent = "";
+        return;
+      }
+      el.hidden = false;
+      el.textContent = "Removed or inaccessible repositories omitted after GitHub reauthorization: " +
+        removedSlugs.join(", ") +
+        ". Review your remaining per-repository seat counts and fresh server quote before confirming.";
+    }
+
     function repositoryVerificationMessage(err) {
       if (err && (err.status === 429 || err.status >= 500)) {
         return "Repository verification is temporarily unavailable. Try again shortly.";
@@ -9632,6 +11534,7 @@
       var input = byId("admin-exp-repos-input");
       var verifyBtn = byId("admin-exp-verify-btn");
       var ghAuthBtn = byId("admin-exp-gh-auth-btn");
+      var cadenceEl = byId("admin-exp-cadence");
       var parsed = parseModalRepoSlugs(input ? input.value : "");
       if (parsed.invalid || !parsed.slugs.length) {
         setExpStatus("Enter one or more valid GitHub repositories as owner/repo.", true);
@@ -9642,14 +11545,28 @@
           return String(p.name || p.project_id || "").toLowerCase() === s.slug.toLowerCase();
         });
       });
+      var actorId = currentUser && currentUser.id;
+      var activeConsentDraft = readRepoConsentDraft(actorId);
       function requestRepoConsent() {
+        var draftRepos = mergeDraftReposWithSlugs(parsed.slugs, expState.verifiedRepos, activeConsentDraft, 1, 0);
+        var chosenCadence = selectedPurchaseCadence(cadenceEl);
+        saveRepoConsentDraft("add_repo", {
+          organizationId: activeOrg.id,
+          cloudOrgId: activeOrg.cloud_org_id,
+          cadence: chosenCadence,
+          rawSlugs: input ? input.value : "",
+          repos: draftRepos
+        });
         storeSet("pending_add_repos", {
+          actor: actorId,
           cloudOrgId: activeOrg.cloud_org_id,
           rawSlugs: input ? input.value : "",
+          cadence: chosenCadence,
+          repos: draftRepos,
           savedAt: nowSec()
         });
         if (ghAuthBtn) ghAuthBtn.hidden = false;
-        setExpStatus("Authorize GitHub repository access to continue.", false);
+        setExpStatus("Authorize GitHub repository access to continue. Your per-repository seat choices and cadence were preserved for this account.", false);
       }
       if (needsToken && !inMemoryProviderToken) {
         requestRepoConsent();
@@ -9659,6 +11576,7 @@
       expState.verifyBusy = true;
       if (verifyBtn) verifyBtn.disabled = true;
       if (ghAuthBtn) ghAuthBtn.hidden = true;
+      renderReauthRemovedReposNotice("admin-exp-reauth-notice", []);
       setExpStatus("Verifying repositories…", false);
       var reqOpts = {
         sessionEpoch: sessionEpoch,
@@ -9666,6 +11584,12 @@
       };
       try {
         var verified = [];
+        var removedSlugs = [];
+        var preservedBySlug = new Map();
+        var mergedBeforeVerify = mergeDraftReposWithSlugs(parsed.slugs, expState.verifiedRepos, activeConsentDraft, 1, 0);
+        for (var mIdx = 0; mIdx < mergedBeforeVerify.length; mIdx++) {
+          preservedBySlug.set(mergedBeforeVerify[mIdx].slug.toLowerCase(), mergedBeforeVerify[mIdx]);
+        }
         for (var i = 0; i < parsed.slugs.length; i++) {
           var item = parsed.slugs[i];
           var existingProj = orgProjects.find(function (p) {
@@ -9675,13 +11599,28 @@
           if (existingProj) {
             projId = existingProj.project_id;
           } else {
-            var enrolled = await edgePost("repository-enroll", {
-              request_id: makeRequestId(),
-              provider: "github",
-              repository: item.slug,
-              organization_id: activeOrg.id,
-              provider_token: inMemoryProviderToken
-            }, reqOpts);
+            var enrolled;
+            try {
+              enrolled = await edgePost("repository-enroll", {
+                request_id: makeRequestId(),
+                provider: "github",
+                repository: item.slug,
+                organization_id: activeOrg.id,
+                provider_token: inMemoryProviderToken
+              }, reqOpts);
+            } catch (enrollErr) {
+              if (!expState.open || !activeOrg || (enrollErr && enrollErr.name === "AbortError")) return;
+              if (repositoryConsentIsStale(enrollErr)) {
+                clearProviderToken();
+                requestRepoConsent();
+                return;
+              }
+              if (repositoryAccessRevokedError(enrollErr) && parsed.slugs.length > 1) {
+                removedSlugs.push(item.slug);
+                continue;
+              }
+              throw enrollErr;
+            }
             if (!expState.open) return;
             projId = (enrolled && enrolled.project_id) || item.slug;
           }
@@ -9689,15 +11628,44 @@
           if (!expState.open) return;
           var existingCapEntry = orgBilling.capacities.find(function (c) { return c.project_id === projId; });
           var currCap = Number(existingCapEntry && existingCapEntry.capacity || 0);
+          var currObsCap = Number(existingCapEntry && existingCapEntry.overseer_capacity || 0);
+          var prevDraftRow = preservedBySlug.get(item.slug.toLowerCase()) || null;
+          var targetContrib = prevDraftRow && Number.isSafeInteger(prevDraftRow.capacity) && prevDraftRow.capacity >= currCap
+            ? prevDraftRow.capacity
+            : (currCap > 0 ? currCap + 1 : 1);
+          var targetObs = prevDraftRow && Number.isSafeInteger(prevDraftRow.overseer_capacity) && prevDraftRow.overseer_capacity >= currObsCap
+            ? prevDraftRow.overseer_capacity
+            : currObsCap;
           verified.push({
             project_id: projId,
             slug: item.slug,
-            capacity: currCap > 0 ? currCap + 1 : 1,
-            currentCapacity: currCap
+            capacity: targetContrib,
+            overseer_capacity: targetObs,
+            currentCapacity: currCap,
+            currentOverseerCapacity: currObsCap
           });
         }
+        if (!verified.length) {
+          if (removedSlugs.length) {
+            renderReauthRemovedReposNotice("admin-exp-reauth-notice", removedSlugs);
+            setExpStatus("None of the requested repositories could be verified after reauthorization.", true);
+          }
+          return;
+        }
         expState.verifiedRepos = verified;
-        setExpStatus("Verified " + verified.length + (verified.length === 1 ? " repository." : " repositories."), false);
+        if (activeConsentDraft && activeConsentDraft.intentKind === "add_repo") {
+          if (cadenceEl && (activeConsentDraft.cadence === "month" || activeConsentDraft.cadence === "year" || activeConsentDraft.cadence === "24_month")) {
+            cadenceEl.value = activeConsentDraft.cadence;
+          }
+          storeRemove("pending_repo_consent_draft");
+        }
+        renderReauthRemovedReposNotice("admin-exp-reauth-notice", removedSlugs);
+        setExpStatus(
+          removedSlugs.length
+            ? ("Verified " + verified.length + (verified.length === 1 ? " repository" : " repositories") + ". Omitted unavailable: " + removedSlugs.join(", ") + ". Review fresh quote before confirming.")
+            : ("Verified " + verified.length + (verified.length === 1 ? " repository." : " repositories.")),
+          false
+        );
         renderModalVerifiedRepos();
         await quoteModalVerifiedRepos();
       } catch (err) {
@@ -9742,7 +11710,7 @@
       if (relinquishPane) relinquishPane.hidden = true;
       if (modal) {
         if (settingsDrawerOpen) {
-          var roleTitle = seatRole === "overseer" ? "Add Observer / Operator" : "Add Contributor";
+          var roleTitle = seatRole === "overseer" ? "Add Observer" : "Add Contributor";
           embedInSettingsSubview("expansion", modal, (expState.repoLabel ? expState.repoLabel + " / " : "") + roleTitle);
         }
         modal.hidden = false;
@@ -9829,7 +11797,7 @@
       expState.quoteBusy = true;
       expState.quote = null;
 
-      var roleLabel = seatRole === "overseer" ? "Observer / Operator" : "Contributor";
+      var roleLabel = formatSeatRoleLabel(seatRole);
       var repoLabel = resolveProjectLabel(projectId);
       var seatWord = targetCap === 1 ? "seat" : "seats";
       var deltaSummary = currentCap + " -> " + targetCap + " " + roleLabel + " " + seatWord + " on " + repoLabel;
@@ -9915,6 +11883,7 @@
         }
         validateSeatQuote(quoted, cadence, seatRole);
         expState.quote = quoted;
+        expState.quoteBillingGen = billingGenerationByOrg.get(activeOrg.id) || 0;
         var droppedCount = Math.max(1, currentCap - targetCap);
         var savingsCents = droppedCount * Number(quoted.unit_cents || 0);
         if (totalEl) totalEl.textContent = "$0 due today";
@@ -9987,7 +11956,7 @@
       }
 
       var m = relinquishRepoMetrics(projectId, seatRole);
-      var roleLabel = m.isOverseer ? "Observer / Operator" : "Contributor";
+      var roleLabel = formatSeatRoleLabel(m.isOverseer ? "overseer" : "contributor");
       var rawTarget = targetInput ? String(targetInput.value || "").trim() : "";
       var parsedTarget = rawTarget === "" ? NaN : Number(rawTarget);
       expState.currentSeats = m.currentCap;
@@ -9996,7 +11965,7 @@
       if (m.currentCap <= m.minRoleFloor) {
         if (mathEl) {
           mathEl.textContent = m.isOverseer
-            ? ("No paid Observer / Operator seats to relinquish on " + expState.repoLabel + ".")
+            ? ("No paid Observer seats to relinquish on " + expState.repoLabel + ".")
             : ("This repository has " + m.currentCap + " paid Contributor seat. Keep at least 1 Contributor seat on an active repository, or drop the repository from Repositories.");
           if (mathEl.classList) {
             mathEl.classList.remove("is-covered");
@@ -10202,22 +12171,287 @@
       }
     }
 
-    async function approveHandlesBatch(ctx, projectId, handles, seatRole) {
-      var results = [];
-      for (var i = 0; i < handles.length; i++) {
+    function normalizeBatchItems(handles, existingItems) {
+      var byKey = new Map();
+      if (Array.isArray(existingItems)) {
+        for (var eIdx = 0; eIdx < existingItems.length; eIdx++) {
+          var ex = existingItems[eIdx];
+          if (!ex || typeof ex.login !== "string" || !ex.login.trim()) continue;
+          var cleanEx = ex.login.trim().replace(/^@/, "");
+          byKey.set(cleanEx.toLowerCase(), {
+            login: cleanEx,
+            requestId: (typeof ex.requestId === "string" && ex.requestId) ? ex.requestId : makeRequestId(),
+            status: (ex.status === "assigned" || ex.status === "already_assigned" || ex.status === "failed" || ex.status === "timeout_unknown") ? ex.status : "pending",
+            detail: typeof ex.detail === "string" ? ex.detail : ""
+          });
+        }
+      }
+      var ordered = [];
+      var seen = new Set();
+      var src = Array.isArray(handles) ? handles : [];
+      for (var i = 0; i < src.length; i++) {
+        var raw = typeof src[i] === "string" ? src[i] : (src[i] && src[i].login ? src[i].login : "");
+        var clean = String(raw || "").trim().replace(/^@/, "");
+        if (!clean) continue;
+        var key = clean.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        if (byKey.has(key)) {
+          ordered.push(byKey.get(key));
+        } else {
+          ordered.push({
+            login: clean,
+            requestId: (src[i] && typeof src[i].requestId === "string" && src[i].requestId) ? src[i].requestId : makeRequestId(),
+            status: (src[i] && (src[i].status === "assigned" || src[i].status === "already_assigned" || src[i].status === "failed" || src[i].status === "timeout_unknown")) ? src[i].status : "pending",
+            detail: (src[i] && typeof src[i].detail === "string") ? src[i].detail : ""
+          });
+        }
+      }
+      return ordered;
+    }
+
+    function isBatchTimeoutError(err) {
+      if (!err) return false;
+      if (err.status === 408 || err.status === 504) return true;
+      var code = String(err.code || err.message || "").toLowerCase();
+      return err.name === "TimeoutError" || code.indexOf("timeout") !== -1 || code.indexOf("timed_out") !== -1 || code.indexOf("network") !== -1;
+    }
+
+    async function reconcileBatchMembership(ctx, projectId, items, seatRole) {
+      var confirmedHandles = new Set();
+      try {
+        var after = undefined;
+        for (var page = 0; page < 5; page++) {
+          var req = { operation: "list", organization_id: ctx.orgId, project_id: projectId };
+          if (after) req.after = after;
+          var body = await edgePost("contributor-approvals", req, orgReqOpts(ctx));
+          if (!isActiveContext(ctx)) return { ok: false, confirmedHandles: confirmedHandles };
+          var rows = body && Array.isArray(body.approvals) ? body.approvals : [];
+          for (var r = 0; r < rows.length; r++) {
+            var entry = rows[r];
+            if (!entry || typeof entry.github_login !== "string") continue;
+            if (entry.status === "revoked") continue;
+            var entryRole = entry.seat_role === "overseer" ? "overseer" : "contributor";
+            var targetRole = seatRole === "overseer" ? "overseer" : "contributor";
+            if (entryRole !== targetRole && entry.seat_role !== undefined) continue;
+            if (entry.status === "assigned" || entry.status === "pending") {
+              confirmedHandles.add(entry.github_login.trim().replace(/^@/, "").toLowerCase());
+            }
+          }
+          if (!body || !body.next) break;
+          after = body.next;
+        }
+        for (var i = 0; i < items.length; i++) {
+          var it = items[i];
+          if (it.status === "assigned" || it.status === "already_assigned") continue;
+          if (confirmedHandles.has(it.login.toLowerCase())) {
+            it.status = "already_assigned";
+            it.detail = "Confirmed on server";
+          }
+        }
+        return { ok: true, confirmedHandles: confirmedHandles };
+      } catch (_) {
+        return { ok: false, confirmedHandles: confirmedHandles };
+      }
+    }
+
+    function renderBatchResultsList(listEl, items) {
+      if (!listEl) return;
+      listEl.replaceChildren();
+      var labels = {
+        assigned: "Assigned",
+        already_assigned: "Already assigned (verified on server)",
+        failed: "Failed",
+        timeout_unknown: "Timed out (status unconfirmed)",
+        pending: "Pending"
+      };
+      for (var i = 0; i < items.length; i++) {
+        var item = items[i];
+        var li = doc.createElement("li");
+        li.setAttribute("data-handle", item.login);
+        li.setAttribute("data-batch-status", item.status);
+        var txt = "@" + item.login + " · " + (labels[item.status] || item.status) + (item.detail ? (" (" + item.detail + ")") : "");
+        li.textContent = txt;
+        listEl.appendChild(li);
+      }
+      listEl.hidden = items.length === 0;
+    }
+
+    function formatBatchOutcomeSummary(items, repoLabel) {
+      var assigned = items.filter(function (x) { return x.status === "assigned"; });
+      var already = items.filter(function (x) { return x.status === "already_assigned"; });
+      var unresolved = items.filter(function (x) { return x.status === "failed" || x.status === "timeout_unknown" || x.status === "pending"; });
+      if (!unresolved.length) {
+        return "Assigned " + items.map(function (x) { return "@" + x.login; }).join(", ") + " on " + repoLabel + ".";
+      }
+      return "Partial assignment on " + repoLabel + ": " +
+        (assigned.length + already.length) + " confirmed (" + assigned.length + " assigned, " + already.length + " already assigned), " +
+        unresolved.length + " unresolved (" + unresolved.map(function (x) { return "@" + x.login; }).join(", ") + "). Retry unresolved handles without changing seat capacity or payment.";
+    }
+
+    async function approveHandlesBatch(ctx, projectId, handlesOrItems, seatRole, batchOpts) {
+      var opts = batchOpts || {};
+      var items = normalizeBatchItems(handlesOrItems, opts.existingItems);
+      if (opts.reconcileFirst === true) {
+        await reconcileBatchMembership(ctx, projectId, items, seatRole);
+        if (!isActiveContext(ctx)) return { items: items, allResolved: false, unresolvedCount: items.length };
+      }
+      var hadFailureOrTimeout = false;
+      for (var i = 0; i < items.length; i++) {
+        var item = items[i];
+        if (item.status === "assigned" || item.status === "already_assigned") continue;
         var req = {
           operation: "approve",
           organization_id: ctx.orgId,
           project_id: projectId,
-          github_login: handles[i],
-          request_id: makeRequestId()
+          github_login: item.login,
+          request_id: item.requestId
         };
         if (seatRole === "overseer") req.seat_role = "overseer";
         if (inMemoryProviderToken) req.provider_token = inMemoryProviderToken;
-        var res = await edgePost("contributor-approvals", req, orgReqOpts(ctx));
-        results.push({ login: handles[i], status: res && res.status ? res.status : "pending" });
+        try {
+          var res = await edgePost("contributor-approvals", req, orgReqOpts(ctx));
+          if (!isActiveContext(ctx)) return { items: items, allResolved: false, unresolvedCount: items.length };
+          if (res && (res.status === "already_assigned" || res.status === "already_approved")) {
+            item.status = "already_assigned";
+            item.detail = "Already assigned";
+          } else if (res && res.status === "capacity_blocked") {
+            item.status = "failed";
+            item.detail = "capacity_blocked";
+            hadFailureOrTimeout = true;
+          } else {
+            item.status = "assigned";
+            item.detail = res && res.status ? String(res.status) : "assigned";
+          }
+        } catch (err) {
+          if ((err && err.name === "AbortError") || !isActiveContext(ctx) || isAdminRevocationError(err) || (err && err.status === 401)) {
+            throw err;
+          }
+          hadFailureOrTimeout = true;
+          if (isBatchTimeoutError(err)) {
+            item.status = "timeout_unknown";
+            item.detail = "timeout";
+          } else {
+            item.status = "failed";
+            item.detail = (err && err.message) ? String(err.message) : "request_failed";
+          }
+        }
       }
-      return results;
+      if (hadFailureOrTimeout && isActiveContext(ctx)) {
+        await reconcileBatchMembership(ctx, projectId, items, seatRole);
+      }
+      var unresolvedCount = items.filter(function (x) {
+        return x.status !== "assigned" && x.status !== "already_assigned";
+      }).length;
+      return {
+        items: items,
+        allResolved: unresolvedCount === 0,
+        unresolvedCount: unresolvedCount
+      };
+    }
+
+    async function retryExpansionBatchUnresolved() {
+      if (!expState.open || !expState.partialBatch || !activeOrg || expState.submitBusy) return;
+      var ctx = {
+        sessionEpoch: sessionEpoch,
+        generation: renderGeneration,
+        signal: orgAbortController ? orgAbortController.signal : null,
+        cloudOrgId: activeOrg.cloud_org_id,
+        orgId: activeOrg.id,
+        actor: currentUser ? currentUser.id : "",
+        bearer: session ? session.access_token : ""
+      };
+      var batch = expState.partialBatch;
+      var retryBtn = byId("admin-exp-retry-unresolved-btn");
+      expState.submitBusy = true;
+      if (retryBtn) retryBtn.disabled = true;
+      setExpStatus("Reconciling server membership and retrying unresolved handles…", false);
+      try {
+        var res = await approveHandlesBatch(ctx, batch.projectId, batch.items, batch.seatRole, {
+          existingItems: batch.items,
+          reconcileFirst: true
+        });
+        if (!isActiveContext(ctx)) return;
+        batch.items = res.items;
+        renderBatchResultsList(byId("admin-exp-batch-results"), res.items);
+        if (res.allResolved) {
+          var summaryDone = formatBatchOutcomeSummary(res.items, batch.repoLabel);
+          closeExpansionModal();
+          await Promise.all([loadBillingSection(ctx), loadOrganizationProjects(ctx), loadContributorApprovals(ctx)]);
+          if (isActiveContext(ctx)) setStatus(summaryDone, false);
+        } else {
+          setExpStatus(formatBatchOutcomeSummary(res.items, batch.repoLabel), true);
+        }
+      } catch (err) {
+        if ((err && err.name === "AbortError") || !isActiveContext(ctx)) return;
+        if (isAdminRevocationError(err)) {
+          handleOrgAccessRevoked(ctx, err.message);
+          return;
+        }
+        setExpStatus("Could not finish retrying unresolved handles. Refresh repository access before trying again.", true);
+      } finally {
+        expState.submitBusy = false;
+        if (retryBtn) retryBtn.disabled = false;
+      }
+    }
+
+    function renderPendingPostCheckoutBatchBanner(pendingRecord) {
+      var banner = byId("admin-pending-batch-banner");
+      var summaryEl = byId("admin-pending-batch-summary");
+      var resultsEl = byId("admin-pending-batch-results");
+      if (!banner) return;
+      if (!pendingRecord || !Array.isArray(pendingRecord.handleItems) || !pendingRecord.handleItems.length) {
+        banner.hidden = true;
+        activePendingBatchState = null;
+        return;
+      }
+      activePendingBatchState = pendingRecord;
+      banner.hidden = false;
+      if (summaryEl) {
+        summaryEl.textContent = formatBatchOutcomeSummary(pendingRecord.handleItems, resolveProjectLabel(pendingRecord.projectId));
+      }
+      renderBatchResultsList(resultsEl, pendingRecord.handleItems);
+    }
+
+    async function retryPendingPostCheckoutBatch() {
+      if (!activePendingBatchState || !activeOrg || !currentUser || !session) return;
+      var ctx = {
+        sessionEpoch: sessionEpoch,
+        generation: renderGeneration,
+        signal: orgAbortController ? orgAbortController.signal : null,
+        cloudOrgId: activeOrg.cloud_org_id,
+        orgId: activeOrg.id,
+        actor: currentUser.id,
+        bearer: session.access_token
+      };
+      var retryBtn = byId("admin-pending-batch-retry-btn");
+      if (retryBtn) retryBtn.disabled = true;
+      try {
+        var rec = activePendingBatchState;
+        var res = await approveHandlesBatch(ctx, rec.projectId, rec.handleItems, rec.seatRole, {
+          existingItems: rec.handleItems,
+          reconcileFirst: true
+        });
+        if (!isActiveContext(ctx)) return;
+        rec.handleItems = res.items;
+        if (res.allResolved) {
+          storeRemove("pending_user_approvals");
+          renderPendingPostCheckoutBatchBanner(null);
+          await Promise.all([loadBillingSection(ctx), loadContributorApprovals(ctx)]);
+          if (isActiveContext(ctx)) setStatus(formatBatchOutcomeSummary(res.items, resolveProjectLabel(rec.projectId)), false);
+        } else {
+          storeSet("pending_user_approvals", Object.assign({}, rec, {
+            handleItems: res.items,
+            handles: res.items.map(function (x) { return x.login; }),
+            paidConfirmed: true,
+            savedAt: nowSec()
+          }));
+          renderPendingPostCheckoutBatchBanner(rec);
+          setStatus(formatBatchOutcomeSummary(res.items, resolveProjectLabel(rec.projectId)), true);
+        }
+      } finally {
+        if (retryBtn) retryBtn.disabled = false;
+      }
     }
 
     async function submitExpansionModal() {
@@ -10244,8 +12478,24 @@
           var targetProj = expState.projectId;
           var targetLabel = expState.repoLabel;
           var targetRole = expState.seatRole === "overseer" ? "overseer" : "contributor";
-          await approveHandlesBatch(ctx, targetProj, handlesCopy, targetRole);
+          var existingBatchRes = await approveHandlesBatch(ctx, targetProj, handlesCopy, targetRole, { reconcileFirst: false });
           if (!isActiveContext(ctx)) return;
+          if (!existingBatchRes.allResolved) {
+            expState.partialBatch = {
+              projectId: targetProj,
+              repoLabel: targetLabel,
+              seatRole: targetRole,
+              items: existingBatchRes.items,
+              paymentSettled: false
+            };
+            expState.reconcileRequired = true;
+            renderBatchResultsList(byId("admin-exp-batch-results"), existingBatchRes.items);
+            var retryWrap = byId("admin-exp-batch-retry-wrap");
+            if (retryWrap) retryWrap.hidden = false;
+            setExpStatus(formatBatchOutcomeSummary(existingBatchRes.items, targetLabel), true);
+            await Promise.all([loadBillingSection(ctx), loadContributorApprovals(ctx)]);
+            return;
+          }
           closeExpansionModal();
           await Promise.all([loadBillingSection(ctx), loadContributorApprovals(ctx)]);
           setStatus("Added " + handlesCopy.map(function (h) { return "@" + h; }).join(", ") + " to " + targetLabel + ".", false);
@@ -10254,6 +12504,22 @@
 
         if (!expState.quote || !expState.quote.quote_id || !expState.quote.order_id) {
           setExpStatus("Waiting for price confirmation.", true);
+          return;
+        }
+        var currentBillingGen = billingGenerationByOrg.get(ctx.orgId) || 0;
+        var quoteExpired = Boolean(expState.quote.quote_expires_at && !(Date.parse(expState.quote.quote_expires_at) > nowSec() * 1000));
+        if (quoteExpired || expState.quoteBillingGen !== currentBillingGen) {
+          expState.quote = null;
+          expState.quoteRequestId = null;
+          var staleMsg = "Billing state changed or this quote expired. Refreshing quote: review the updated total before confirming.";
+          setExpStatus(staleMsg, true);
+          var refreshP = expState.mode === "add_user"
+            ? recomputeAddUserPlan(true)
+            : (expState.mode === "add_repo" ? quoteModalVerifiedRepos() : Promise.resolve());
+          await refreshP.catch(function () {});
+          if (expState.open && isActiveContext(ctx)) {
+            setExpStatus("Billing state changed since your previous quote. Quote refreshed: review the updated total before confirming.", true);
+          }
           return;
         }
         if (!hasPrepaid24mConsent("admin-exp", expState.quote.cadence)) {
@@ -10276,6 +12542,7 @@
         }
         if (checkoutRes && checkoutRes.status !== "paid" && checkoutRes.continuation) {
           if (expState.mode === "add_user" && expState.handles.length) {
+            var pendingItems = normalizeBatchItems(expState.handles, null);
             storeSet("pending_user_approvals", {
               continuation: checkoutRes.continuation,
               orderId: expState.quote.order_id,
@@ -10284,7 +12551,9 @@
               cloudOrgId: ctx.cloudOrgId,
               projectId: expState.projectId,
               handles: expState.handles.slice(),
+              handleItems: pendingItems,
               seatRole: expState.seatRole === "overseer" ? "overseer" : "contributor",
+              paidConfirmed: false,
               savedAt: nowSec()
             });
           } else if (expState.mode === "add_repo" && expState.verifiedRepos.length) {
@@ -10298,7 +12567,7 @@
         if (checkoutRes && checkoutRes.checkout_url) {
           if (checkoutRes.status !== "paid" && checkoutRes.continuation && submittedQuote.seat_role === "overseer" &&
               expState.mode === "add_user" && expState.seatRole === "overseer" && expState.projectId) {
-            storeSet("onboarding_checkout_target", {
+            saveCheckoutTarget({
               actor: ctx.actor, orderId: submittedQuote.order_id, projectId: expState.projectId,
               organizationId: ctx.cloudOrgId, seatRole: "overseer",
               continuation: checkoutRes.continuation, savedAt: nowSec()
@@ -10309,7 +12578,8 @@
         }
 
         if (expState.mode === "relinquish_seats" && checkoutRes && (checkoutRes.status === "scheduled" || checkoutRes.status === "paid" || checkoutRes.status === "bound") && !checkoutRes.checkout_url) {
-          var relRoleLabel = expState.seatRole === "overseer" ? "Observer / Operator" : "Contributor";
+          invalidateOrgBillingState(ctx.orgId, "relinquish_seats");
+          var relRoleLabel = formatSeatRoleLabel(expState.seatRole);
           var relCurrent = expState.currentSeats;
           var relTarget = expState.targetSeats;
           var relRepoLabel = expState.repoLabel;
@@ -10334,14 +12604,36 @@
           return;
         }
 
+        invalidateOrgBillingState(ctx.orgId, "checkout_paid");
+
         // Only a settled order can be followed by an assignment.
         if (expState.mode === "add_user") {
           var usersToAdd = expState.handles.slice();
           var userProjId = expState.projectId;
           var userRepoLabel = expState.repoLabel;
           var userSeatRole = expState.seatRole === "overseer" ? "overseer" : "contributor";
-          await approveHandlesBatch(ctx, userProjId, usersToAdd, userSeatRole);
+          var paidBatchRes = await approveHandlesBatch(ctx, userProjId, usersToAdd, userSeatRole, { reconcileFirst: false });
           if (!isActiveContext(ctx)) return;
+          if (!paidBatchRes.allResolved) {
+            expState.partialBatch = {
+              projectId: userProjId,
+              repoLabel: userRepoLabel,
+              seatRole: userSeatRole,
+              items: paidBatchRes.items,
+              paymentSettled: true
+            };
+            expState.reconcileRequired = true;
+            renderBatchResultsList(byId("admin-exp-batch-results"), paidBatchRes.items);
+            var paidRetryWrap = byId("admin-exp-batch-retry-wrap");
+            if (paidRetryWrap) paidRetryWrap.hidden = false;
+            setExpStatus(formatBatchOutcomeSummary(paidBatchRes.items, userRepoLabel), true);
+            await Promise.all([
+              loadBillingSection(ctx),
+              loadOrganizationProjects(ctx),
+              loadContributorApprovals(ctx)
+            ]);
+            return;
+          }
           closeExpansionModal();
           await Promise.all([
             loadBillingSection(ctx),
@@ -10404,28 +12696,53 @@
 
     async function processPendingPostCheckoutActions(ctx) {
       if (requestedTeamOptions || !isActiveContext(ctx)) return;
-      var pendingUsers = storeGet("pending_user_approvals", 4096);
+      var pendingUsers = storeGet("pending_user_approvals", 8192);
       if (pendingUsers && pendingUsers.cloudOrgId === ctx.cloudOrgId && pendingUsers.actor === ctx.actor &&
           pendingUsers.orderId && pendingUsers.continuation && Number.isSafeInteger(pendingUsers.savedAt) && (nowSec() - pendingUsers.savedAt) < 1800 &&
           Array.isArray(pendingUsers.handles) && pendingUsers.handles.length && pendingUsers.projectId) {
         try {
-          var receipt = await edgePost("billing-manage", {
-            action: "continuation", continuation: pendingUsers.continuation,
-            organization_id: ctx.orgId, project_id: pendingUsers.projectId
-          }, orgReqOpts(ctx));
-          if (!isActiveContext(ctx) || receipt.order_id !== pendingUsers.orderId ||
-              receipt.seat_role !== pendingUsers.seatRole || receipt.project_id !== pendingUsers.projectId) return;
-          if (receipt.order_state !== "paid") {
-            if (receipt.order_state === "closed") storeRemove("pending_user_approvals");
-            else setStatus("Waiting for payment confirmation. Refresh to check your seats.", false);
-            return;
+          var alreadyPaid = pendingUsers.paidConfirmed === true;
+          if (!alreadyPaid) {
+            var receipt = await edgePost("billing-manage", {
+              action: "continuation", continuation: pendingUsers.continuation,
+              organization_id: ctx.orgId, project_id: pendingUsers.projectId
+            }, orgReqOpts(ctx));
+            if (!isActiveContext(ctx) || receipt.order_id !== pendingUsers.orderId ||
+                receipt.seat_role !== pendingUsers.seatRole || receipt.project_id !== pendingUsers.projectId) return;
+            if (receipt.order_state !== "paid") {
+              if (receipt.order_state === "closed") storeRemove("pending_user_approvals");
+              else setStatus("Waiting for payment confirmation. Refresh to check your seats.", false);
+              return;
+            }
           }
-          storeRemove("pending_user_approvals");
           if (pendingUsers.seatRole !== "overseer") selectedRepoProjectId = pendingUsers.projectId;
-          await approveHandlesBatch(ctx, pendingUsers.projectId, pendingUsers.handles, pendingUsers.seatRole);
+          var initialItems = normalizeBatchItems(pendingUsers.handles, pendingUsers.handleItems);
+          var batchResult = await approveHandlesBatch(ctx, pendingUsers.projectId, initialItems, pendingUsers.seatRole, {
+            existingItems: initialItems,
+            reconcileFirst: true
+          });
           if (!isActiveContext(ctx)) return;
-          await Promise.all([loadBillingSection(ctx), loadContributorApprovals(ctx)]);
-          setStatus("Added " + pendingUsers.handles.map(function (h) { return "@" + h; }).join(", ") + " to " + resolveProjectLabel(pendingUsers.projectId) + ".", false);
+          if (batchResult.allResolved) {
+            storeRemove("pending_user_approvals");
+            renderPendingPostCheckoutBatchBanner(null);
+            await Promise.all([loadBillingSection(ctx), loadContributorApprovals(ctx)]);
+            if (isActiveContext(ctx)) {
+              setStatus("Added " + pendingUsers.handles.map(function (h) { return "@" + h; }).join(", ") + " to " + resolveProjectLabel(pendingUsers.projectId) + ".", false);
+            }
+          } else {
+            var updatedPending = Object.assign({}, pendingUsers, {
+              handleItems: batchResult.items,
+              handles: batchResult.items.map(function (x) { return x.login; }),
+              paidConfirmed: true,
+              savedAt: nowSec()
+            });
+            storeSet("pending_user_approvals", updatedPending);
+            renderPendingPostCheckoutBatchBanner(updatedPending);
+            await Promise.all([loadBillingSection(ctx), loadContributorApprovals(ctx)]);
+            if (isActiveContext(ctx)) {
+              setStatus(formatBatchOutcomeSummary(batchResult.items, resolveProjectLabel(pendingUsers.projectId)), true);
+            }
+          }
         } catch (_) {
           if (isActiveContext(ctx)) setStatus("We couldn’t confirm these assignments. Check repository access before trying again.", true);
         }
@@ -10439,12 +12756,32 @@
         selectTab("repositories");
         renderRepositoryDetailPane();
       }
-      var pendingAddRepos = storeGet("pending_add_repos", 2048);
-      if (pendingAddRepos && pendingAddRepos.cloudOrgId === ctx.cloudOrgId &&
-          Number.isSafeInteger(pendingAddRepos.savedAt) && (nowSec() - pendingAddRepos.savedAt) < 1800 &&
-          inMemoryProviderToken) {
-        storeRemove("pending_add_repos");
-        openAddRepoModal(pendingAddRepos.rawSlugs || "");
+      var pendingAddRepos = storeGet("pending_add_repos", 8192);
+      var consentDraftForOrg = readRepoConsentDraft(ctx.actor);
+      if (pendingAddRepos) {
+        if (pendingAddRepos.actor && pendingAddRepos.actor !== ctx.actor) {
+          storeRemove("pending_add_repos");
+        } else if (pendingAddRepos.cloudOrgId === ctx.cloudOrgId &&
+            Number.isSafeInteger(pendingAddRepos.savedAt) && (nowSec() - pendingAddRepos.savedAt) < 1800 &&
+            inMemoryProviderToken) {
+          storeRemove("pending_add_repos");
+          openAddRepoModal(pendingAddRepos.rawSlugs || "");
+          if (Array.isArray(pendingAddRepos.repos) && pendingAddRepos.repos.length) {
+            expState.verifiedRepos = pendingAddRepos.repos.slice();
+          }
+          var expCadenceEl = byId("admin-exp-cadence");
+          if (expCadenceEl && (pendingAddRepos.cadence === "month" || pendingAddRepos.cadence === "year" || pendingAddRepos.cadence === "24_month")) {
+            expCadenceEl.value = pendingAddRepos.cadence;
+          }
+          verifyModalRepos().catch(function () {});
+        }
+      } else if (consentDraftForOrg && consentDraftForOrg.intentKind === "add_repo" &&
+          consentDraftForOrg.cloudOrgId === ctx.cloudOrgId && inMemoryProviderToken) {
+        openAddRepoModal(consentDraftForOrg.rawSlugs || "");
+        if (Array.isArray(consentDraftForOrg.repos) && consentDraftForOrg.repos.length) {
+          expState.verifiedRepos = consentDraftForOrg.repos.slice();
+        }
+        verifyModalRepos().catch(function () {});
       }
     }
 
@@ -10543,6 +12880,156 @@
       return pending;
     }
 
+    function readDeferredOverseerStep(actor, orgId) {
+      if (!actor) return null;
+      var deferred = storeGet("deferred_pro_overseer_step", 4096);
+      if (!deferred || deferred.actor !== actor ||
+          typeof deferred.organizationId !== "string" || !deferred.organizationId ||
+          !Array.isArray(deferred.overseerAllocations) || !deferred.overseerAllocations.length) return null;
+      if (orgId && deferred.organizationId !== orgId &&
+          (!activeOrg || (activeOrg.id !== deferred.organizationId && activeOrg.cloud_org_id !== deferred.organizationId))) return null;
+      return deferred;
+    }
+
+    function extractServerPendingOverseerStep(billingState, orgId) {
+      if (!billingState || typeof billingState !== "object") return null;
+      var raw = billingState.pending_overseer_step || billingState.mixed_order_overseer_step || null;
+      var allocs = null;
+      var cadence = resolveActiveBillingCadence(billingState) || billingState.cadence || "month";
+      var targetOrgId = orgId || (activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : null);
+      var projectId = null;
+      var contribOrderId = null;
+      var contribAmountCents = null;
+      if (raw && typeof raw === "object") {
+        allocs = Array.isArray(raw.overseer_allocations) ? raw.overseer_allocations
+          : (Array.isArray(raw.outstanding_overseer_allocations) ? raw.outstanding_overseer_allocations : null);
+        if (raw.cadence === "month" || raw.cadence === "year" || raw.cadence === "24_month") cadence = raw.cadence;
+        if (typeof raw.organization_id === "string" && raw.organization_id) targetOrgId = raw.organization_id;
+        if (typeof raw.project_id === "string" && raw.project_id) projectId = raw.project_id;
+        if (typeof raw.contributor_order_id === "string") contribOrderId = raw.contributor_order_id;
+        if (Number.isSafeInteger(raw.contributor_amount_cents)) contribAmountCents = raw.contributor_amount_cents;
+      } else if (Array.isArray(billingState.outstanding_overseer_allocations) && billingState.outstanding_overseer_allocations.length) {
+        allocs = billingState.outstanding_overseer_allocations;
+      }
+      if (!Array.isArray(allocs) || !allocs.length || !targetOrgId) return null;
+      var normalized = [];
+      for (var i = 0; i < allocs.length; i++) {
+        var row = allocs[i];
+        if (!row || typeof row.project_id !== "string" || !row.project_id || !Number.isSafeInteger(row.capacity) || row.capacity <= 0) continue;
+        normalized.push({ project_id: row.project_id, capacity: row.capacity });
+      }
+      if (!normalized.length) return null;
+      return {
+        actor: currentUser ? currentUser.id : "",
+        organizationId: targetOrgId,
+        projectId: projectId || normalized[0].project_id,
+        cadence: cadence,
+        contributorSettled: true,
+        contributorOrderId: contribOrderId,
+        contributorAmountCents: contribAmountCents,
+        overseerAllocations: normalized,
+        fromServer: true
+      };
+    }
+
+    function computeOutstandingOverseerPlan(pending, billingState) {
+      var caps = billingState && Array.isArray(billingState.capacities) ? billingState.capacities : [];
+      var hasServerCaps = Boolean(billingState && Array.isArray(billingState.capacities));
+      var rows = [];
+      var outstandingAllocations = [];
+      var totalPurchasedContributors = 0;
+      var totalPurchasedObservers = 0;
+      var totalOutstandingObservers = 0;
+      var allocs = pending && Array.isArray(pending.overseerAllocations) ? pending.overseerAllocations : [];
+      for (var i = 0; i < allocs.length; i++) {
+        var reqRow = allocs[i];
+        if (!reqRow || !reqRow.project_id || !Number.isSafeInteger(reqRow.capacity) || reqRow.capacity <= 0) continue;
+        var capMatch = caps.find(function (c) { return c && c.project_id === reqRow.project_id; }) || null;
+        var purchasedContrib = capMatch && Number.isFinite(Number(capMatch.capacity)) ? Math.max(0, Number(capMatch.capacity)) : 0;
+        var purchasedObs = capMatch && Number.isFinite(Number(capMatch.overseer_capacity)) ? Math.max(0, Number(capMatch.overseer_capacity)) : 0;
+        var desiredObs = reqRow.capacity;
+        var outstandingObs = hasServerCaps ? Math.max(0, desiredObs - purchasedObs) : desiredObs;
+        totalPurchasedContributors += purchasedContrib;
+        totalPurchasedObservers += purchasedObs;
+        totalOutstandingObservers += outstandingObs;
+        var repoLabel = (capMatch && (capMatch.repository || capMatch.name)) || resolveProjectLabel(reqRow.project_id);
+        rows.push({
+          project_id: reqRow.project_id,
+          repoLabel: repoLabel,
+          purchasedContributors: purchasedContrib,
+          purchasedObservers: purchasedObs,
+          desiredObservers: desiredObs,
+          outstandingObservers: outstandingObs
+        });
+        if (outstandingObs > 0) {
+          outstandingAllocations.push({ project_id: reqRow.project_id, capacity: outstandingObs });
+        }
+      }
+      return {
+        rows: rows,
+        outstandingAllocations: outstandingAllocations,
+        allSettled: rows.length > 0 && totalOutstandingObservers === 0,
+        hasServerCaps: hasServerCaps,
+        totalPurchasedContributors: totalPurchasedContributors,
+        totalPurchasedObservers: totalPurchasedObservers,
+        totalOutstandingObservers: totalOutstandingObservers
+      };
+    }
+
+    function resolveActiveMixedOrderStep(orgId, billingState) {
+      var actor = currentUser && currentUser.id;
+      var fromServer = extractServerPendingOverseerStep(billingState, orgId);
+      if (fromServer) return fromServer;
+      var localPending = readPendingOverseerStep(actor, orgId, null);
+      if (localPending) return localPending;
+      var localDeferred = readDeferredOverseerStep(actor, orgId);
+      if (localDeferred) return localDeferred;
+      return null;
+    }
+
+    function syncBillingOverseerResumeCard(billingStateOverride) {
+      var card = byId("admin-billing-overseer-resume-card");
+      if (!card) return;
+      var state = billingStateOverride || billingStateSnapshot;
+      var orgKey = activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : null;
+      var step = resolveActiveMixedOrderStep(orgKey, state);
+      if (!step) {
+        card.hidden = true;
+        activeMixedOrderSummary = null;
+        return;
+      }
+      var plan = computeOutstandingOverseerPlan(step, state);
+      if (plan.allSettled || !plan.outstandingAllocations.length) {
+        storeRemove("pending_pro_overseer_step");
+        storeRemove("deferred_pro_overseer_step");
+        card.hidden = true;
+        activeMixedOrderSummary = null;
+        return;
+      }
+      activeMixedOrderSummary = { step: step, plan: plan };
+      card.hidden = false;
+      var summaryEl = byId("admin-billing-overseer-resume-summary");
+      if (summaryEl) {
+        summaryEl.textContent = "Contributor seats are settled (" + plan.totalPurchasedContributors + " active) and will not be charged again. " +
+          plan.totalOutstandingObservers + " Observer " + (plan.totalOutstandingObservers === 1 ? "seat remains" : "seats remain") + " to finish checkout.";
+      }
+      var listEl = byId("admin-billing-overseer-resume-list");
+      if (listEl) {
+        listEl.replaceChildren();
+        for (var i = 0; i < plan.rows.length; i++) {
+          var r = plan.rows[i];
+          var li = doc.createElement("li");
+          li.textContent = r.repoLabel + " · Purchased: " + r.purchasedContributors + " Contributor, " + r.purchasedObservers +
+            " Observer · Outstanding: " + r.outstandingObservers + " Observer";
+          listEl.appendChild(li);
+        }
+      }
+      var resumeBtn = byId("admin-billing-resume-overseer-btn");
+      if (resumeBtn) {
+        resumeBtn.disabled = false;
+      }
+    }
+
     function totalOnboardingOverseerSeats() {
       return onboardingState.verifiedRepos.reduce(function (sum, r) {
         var n = Number.isSafeInteger(r.overseer_capacity) && r.overseer_capacity > 0 ? r.overseer_capacity : 0;
@@ -10550,10 +13037,15 @@
       }, 0);
     }
 
+    function totalOnboardingContributorSeats() {
+      return onboardingState.verifiedRepos.reduce(function (sum, r) {
+        var n = Number.isSafeInteger(r.capacity) && r.capacity > 0 ? r.capacity : 0;
+        return sum + n;
+      }, 0);
+    }
+
     function hasInvalidContributorSeats() {
-      return onboardingState.verifiedRepos.some(function (r) {
-        return !Number.isSafeInteger(r.capacity) || r.capacity < 1;
-      });
+      return totalOnboardingContributorSeats() === 0 && totalOnboardingOverseerSeats() === 0;
     }
 
     function setOnboardingStatus(msg, isError) {
@@ -10704,7 +13196,7 @@
         capSummary.textContent = (seatsCount * 400).toLocaleString("en-US") + " MiB storage · " +
           (seatsCount * 4).toLocaleString("en-US") + " GiB transfer · " +
           (seatsCount * 400000).toLocaleString("en-US") + " writes · " +
-          (seatsCount * 800).toLocaleString("en-US") + " MiB write volume. Paid overages disabled.";
+          (seatsCount * 800).toLocaleString("en-US") + " MiB write volume. Plan default: paid overages off until enabled in Billing.";
       }
     }
 
@@ -10721,12 +13213,31 @@
       return { state: null, capacities: [] };
     }
 
-    function onboardingPayload(cadence) {
+    function onboardingPayload(cadence, seatRoleOverride) {
       var snap = onboardingBillingSnapshot();
+      var role = seatRoleOverride || (totalOnboardingContributorSeats() > 0 ? "contributor" : "overseer");
+      if (role === "overseer") {
+        var obsOverrides = new Map();
+        for (var obsIdx = 0; obsIdx < onboardingState.verifiedRepos.length; obsIdx++) {
+          var ovr = onboardingState.verifiedRepos[obsIdx];
+          if (Number.isSafeInteger(ovr.overseer_capacity) && ovr.overseer_capacity > 0) {
+            obsOverrides.set(ovr.project_id, ovr.overseer_capacity);
+          }
+        }
+        var builtObs = buildOrgOverseerAllocationsWithOverrides(obsOverrides, snap.capacities);
+        return {
+          organization_id: onboardingState.organizationId,
+          cadence: cadence,
+          seat_role: "overseer",
+          overseer_allocations: builtObs
+        };
+      }
       var onboardOverrides = new Map();
       for (var ovIdx = 0; ovIdx < onboardingState.verifiedRepos.length; ovIdx++) {
         var vr = onboardingState.verifiedRepos[ovIdx];
-        onboardOverrides.set(vr.project_id, vr.capacity);
+        if (Number.isSafeInteger(vr.capacity) && vr.capacity > 0) {
+          onboardOverrides.set(vr.project_id, vr.capacity);
+        }
       }
       var builtOnboard = buildOrgAllocationsWithOverrides(onboardOverrides, snap.state, snap.capacities);
       return Object.assign({
@@ -10740,13 +13251,14 @@
       return JSON.stringify([sessionEpoch, currentUser && currentUser.id, activeOrg && activeOrg.id, payload]);
     }
 
-    function quoteRows(rows, id) {
+    function quoteRows(rows, id, expectedRole) {
       if (!Array.isArray(rows)) throw new Error("invalid_response");
+      var roleCheck = expectedRole || "contributor";
       var seen = new Set();
       return JSON.stringify(rows.map(function (row) {
         if (!row || typeof row[id] !== "string" || !row[id] || seen.has(row[id]) ||
             !Number.isSafeInteger(row.capacity) || row.capacity < 1 ||
-            (row.seat_role !== undefined && row.seat_role !== "contributor")) throw new Error("invalid_response");
+            (row.seat_role !== undefined && row.seat_role !== roleCheck)) throw new Error("invalid_response");
         seen.add(row[id]);
         return JSON.stringify([row[id], row.capacity]);
       }).sort());
@@ -10759,7 +13271,32 @@
     }
 
     function validateOnboardingQuote(q, payload) {
-      validateSeatQuote(q, payload.cadence, "contributor");
+      var role = payload && payload.seat_role === "overseer" ? "overseer" : "contributor";
+      validateSeatQuote(q, payload.cadence, role);
+      if (role === "overseer") {
+        if (q.status !== "quoted" || q.currency !== "usd" || q.seat_role !== "overseer" ||
+            q.cancel_requested || q.upgrade_target_account_id || q.upgrade_target_project_id ||
+            (q.request_id !== undefined && q.request_id !== onboardingState.quoteRequestId) ||
+            (q.organization_id !== undefined && q.organization_id !== payload.organization_id) ||
+            (!q.request_id && !q.organization_id) ||
+            !(quoteRemainingMs(q) > 0) ||
+            (q.pricing_version !== undefined && q.pricing_version !== "2026_11_18_v6") ||
+            quoteRows(q.overseer_allocations, "project_id", "overseer") !== quoteRows(payload.overseer_allocations, "project_id", "overseer")) {
+          throw new Error("quote_stale");
+        }
+        var obsQty = payload.overseer_allocations.reduce(function (n, r) { return n + r.capacity; }, 0);
+        var obsPrepaid = q.cadence === "24_month";
+        var obsUnit = obsPrepaid
+          ? PREPAID_24M_BASE_TERMS.overseer.unitCents
+          : (q.cadence === "year" ? 22080 : 2000);
+        var orgSnapObs = onboardingBillingSnapshot().state;
+        if (!Number.isSafeInteger(obsQty) || quotedRoleQuantity(q, "overseer") !== obsQty || q.unit_cents !== obsUnit ||
+            (q.kind !== undefined && !["initial", "renewal", "increase"].includes(q.kind)) ||
+            (q.kind === "increase" ? !orgSnapObs || !(Number(orgSnapObs.overseer_quantity || 0) < obsQty) : q.amount !== obsQty * obsUnit)) {
+          throw new Error("quote_stale");
+        }
+        return obsPrepaid ? "17.2" : (q.cadence === "year" ? "8" : "0");
+      }
       // billing_order_view echoes the org-scoped request ID. Some responses also identify the payer.
       if (q.status !== "quoted" || q.currency !== "usd" || q.seat_role !== "contributor" ||
           q.cancel_requested || q.upgrade_target_account_id || q.upgrade_target_project_id ||
@@ -10769,8 +13306,8 @@
           !(quoteRemainingMs(q) > 0) ||
           (q.overseer_quantity !== undefined && q.overseer_quantity !== 0) ||
           (q.pricing_version !== undefined && q.pricing_version !== "2026_11_18_v6") ||
-          quoteRows(q.allocations, "project_id") !== quoteRows(payload.allocations, "project_id") ||
-          quoteRows(q.reservations || [], "reservation_id") !== quoteRows(payload.reservations || [], "reservation_id") ||
+          quoteRows(q.allocations, "project_id", "contributor") !== quoteRows(payload.allocations, "project_id", "contributor") ||
+          quoteRows(q.reservations || [], "reservation_id", "contributor") !== quoteRows(payload.reservations || [], "reservation_id", "contributor") ||
           (q.overseer_allocations && q.overseer_allocations.length)) throw new Error("quote_stale");
       var quantity = payload.allocations.concat(payload.reservations || []).reduce(function (n, r) { return n + r.capacity; }, 0);
       var orgSnap = onboardingBillingSnapshot().state;
@@ -10807,7 +13344,8 @@
       if (!onboardingDrawerOpen || onboardingState.step !== "quote" || !onboardingState.quote) return false;
       var activeCadence = resolveActiveBillingCadence(onboardingBillingSnapshot().state);
       var cadence = activeCadence || selectedPurchaseCadence(byId("dm-onboard-cadence"));
-      var payload = onboardingPayload(cadence);
+      var quoteRole = onboardingState.quote.seat_role === "overseer" ? "overseer" : "contributor";
+      var payload = onboardingPayload(cadence, quoteRole);
       try {
         if (onboardingKey(payload) !== onboardingState.quoteKey) return false;
         validateOnboardingQuote(onboardingState.quote, payload);
@@ -10826,17 +13364,34 @@
       var checkoutBtn = byId("dm-onboard-checkout-btn");
       var selfServeWrap = byId("dm-onboard-selfserve-wrap");
       if (onboardingState.step !== "quote") return null;
+      var prevQuoteOrderId = onboardingState.quote &&
+        (onboardingState.quote.status === "quoted" || onboardingState.quote.status === "prepared") &&
+        onboardingState.quote.order_id
+        ? onboardingState.quote.order_id
+        : (onboardingState.lastQuotedOrderId || null);
       invalidateOnboardingQuote();
       if (breakdownEl) breakdownEl.textContent = "";
       if (detailsEl) detailsEl.textContent = "";
       if (overseerNoteEl) { overseerNoteEl.hidden = true; overseerNoteEl.textContent = ""; }
-      if (hasInvalidContributorSeats()) {
+
+      var snapPre = onboardingBillingSnapshot();
+      var rawCadencePre = cadenceEl ? cadenceEl.value : "month";
+      var preMatrix = resolveSupportedPurchaseMatrix({
+        billingState: snapPre.state,
+        capacities: snapPre.capacities,
+        repos: onboardingState.verifiedRepos,
+        cadence: rawCadencePre,
+        isAdmin: !contributorOnlyMode,
+        prepaid24mEnabled: isPrepaid24mEnabled(snapPre.state)
+      });
+      if (!preMatrix.valid) {
         if (totalEl) totalEl.textContent = "Invalid";
-        if (detailsEl) detailsEl.textContent = "At least 1 Contributor seat is required per repository.";
+        if (detailsEl) detailsEl.textContent = preMatrix.reason || "Unsupported seat or billing combination.";
         if (checkoutBtn) checkoutBtn.disabled = true;
-        setOnboardingStatus("At least 1 Contributor seat is required per repository before checkout.", true);
+        setOnboardingStatus(preMatrix.reason || "Select at least 1 Contributor or Observer seat before checkout.", true);
         return null;
       }
+
       var myGen = onboardingState.quoteGen;
       if (totalEl) totalEl.textContent = "Calculating…";
       if (checkoutBtn) checkoutBtn.disabled = true;
@@ -10863,26 +13418,101 @@
           onboardingState.billingState = fetchedBilling.state;
           onboardingState.capacities = fetchedBilling.capacities;
         }
+        syncPrepaid24mSelectOption(cadenceEl);
         var activeCadence = resolveActiveBillingCadence(onboardingState.billingState);
         if (cadenceEl) {
           if (activeCadence) cadenceEl.value = activeCadence;
           cadenceEl.disabled = Boolean(activeCadence);
         }
-        var cadence = activeCadence || selectedPurchaseCadence(cadenceEl);
-        var payload = onboardingPayload(cadence);
-        var totalRequestedSeats = payload.allocations.concat(payload.reservations || []).reduce(function (n, r) { return n + r.capacity; }, 0);
-        syncPrepaid24mConsentUI("dm-onboard", cadence, "contributor", totalRequestedSeats, checkoutBtn, false);
+        var cadence = activeCadence || (cadenceEl ? cadenceEl.value : "month");
+        var matrix = resolveSupportedPurchaseMatrix({
+          billingState: onboardingState.billingState,
+          capacities: onboardingState.capacities,
+          repos: onboardingState.verifiedRepos,
+          cadence: cadence,
+          isAdmin: !contributorOnlyMode,
+          prepaid24mEnabled: isPrepaid24mEnabled(onboardingState.billingState)
+        });
+        if (!matrix.valid) {
+          if (totalEl) totalEl.textContent = "Invalid";
+          if (detailsEl) detailsEl.textContent = matrix.reason || "Unsupported seat or billing combination.";
+          if (checkoutBtn) checkoutBtn.disabled = true;
+          setOnboardingStatus(matrix.reason || "Unsupported seat or billing combination.", true);
+          return null;
+        }
+        var primaryRole = matrix.legs[0] === "overseer" ? "overseer" : "contributor";
+        var payload = onboardingPayload(matrix.effectiveCadence || cadence, primaryRole);
+        var totalRequestedSeats = primaryRole === "overseer"
+          ? payload.overseer_allocations.reduce(function (n, r) { return n + r.capacity; }, 0)
+          : payload.allocations.concat(payload.reservations || []).reduce(function (n, r) { return n + r.capacity; }, 0);
+        syncPrepaid24mConsentUI("dm-onboard", matrix.effectiveCadence || cadence, primaryRole, totalRequestedSeats, checkoutBtn, false);
         var key = onboardingKey(payload);
         if (onboardingState.quoteKey !== key || !onboardingState.quoteRequestId) {
           onboardingState.quoteKey = key;
           onboardingState.quoteRequestId = makeRequestId();
         }
-        var quoted = await edgePost("billing-quote", Object.assign({ request_id: onboardingState.quoteRequestId }, payload), onboardReqOpts);
+        var canceledOrderId = null;
+        if (prevQuoteOrderId) {
+          try {
+            await edgePost("billing-manage", {
+              version: 1,
+              action: "order_cancel",
+              organization_id: onboardingState.organizationId,
+              order_id: prevQuoteOrderId
+            }, onboardReqOpts);
+            canceledOrderId = prevQuoteOrderId;
+            onboardingState.lastQuotedOrderId = null;
+            onboardingState.quoteRequestId = makeRequestId();
+          } catch (_) {}
+          if (!onboardingDrawerOpen || myGen !== onboardingState.quoteGen) return null;
+        }
+        var quoted;
+        try {
+          quoted = await edgePost("billing-quote", Object.assign({ request_id: onboardingState.quoteRequestId }, payload), onboardReqOpts);
+        } catch (quoteErr) {
+          if (quoteErr && (quoteErr.message === "order_pending" || quoteErr.message === "order_conflict")) {
+            var pendingOrd = (onboardingState.billingState && onboardingState.billingState.pending_order) ||
+              (pendingBillingOrder && (!pendingBillingOrder.organization_id || pendingBillingOrder.organization_id === onboardingState.organizationId) ? pendingBillingOrder : null);
+            var fallbackCancelId = (pendingOrd && pendingOrd.order_id &&
+              (pendingOrd.status === "quoted" || pendingOrd.status === "prepared") &&
+              pendingOrd.order_id !== canceledOrderId)
+              ? pendingOrd.order_id
+              : (prevQuoteOrderId && prevQuoteOrderId !== canceledOrderId ? prevQuoteOrderId : null);
+            if (fallbackCancelId) {
+              await edgePost("billing-manage", {
+                version: 1,
+                action: "order_cancel",
+                organization_id: onboardingState.organizationId,
+                order_id: fallbackCancelId
+              }, onboardReqOpts);
+              if (!onboardingDrawerOpen || myGen !== onboardingState.quoteGen) return null;
+              onboardingState.lastQuotedOrderId = null;
+              onboardingState.quoteRequestId = makeRequestId();
+              quoted = await edgePost("billing-quote", Object.assign({ request_id: onboardingState.quoteRequestId }, payload), onboardReqOpts);
+            } else {
+              var discoveredId = await cancelStaleUnconfirmedOrderOnConflict(onboardingState.organizationId, canceledOrderId, onboardReqOpts);
+              if (!onboardingDrawerOpen || myGen !== onboardingState.quoteGen) return null;
+              if (discoveredId) {
+                onboardingState.lastQuotedOrderId = null;
+                onboardingState.quoteRequestId = makeRequestId();
+                quoted = await edgePost("billing-quote", Object.assign({ request_id: onboardingState.quoteRequestId }, payload), onboardReqOpts);
+              } else {
+                throw quoteErr;
+              }
+            }
+          } else {
+            throw quoteErr;
+          }
+        }
         if (!onboardingDrawerOpen || myGen !== onboardingState.quoteGen) return null;
         var postCadence = resolveActiveBillingCadence(onboardingBillingSnapshot().state) || selectedPurchaseCadence(cadenceEl);
-        if (onboardingKey(onboardingPayload(postCadence)) !== key) throw new Error("quote_stale");
+        if (onboardingKey(onboardingPayload(postCadence, primaryRole)) !== key) throw new Error("quote_stale");
         var discount = validateOnboardingQuote(quoted, payload);
         onboardingState.quote = quoted;
+        if (quoted && quoted.order_id && (quoted.status === "quoted" || quoted.status === "prepared")) {
+          onboardingState.lastQuotedOrderId = quoted.order_id;
+        }
+        onboardingState.quoteBillingGen = billingGenerationByOrg.get(onboardingState.organizationId) || 0;
         setOnboardingStatus("Review the payer, repositories and total before confirming.", false);
         onboardingState.expiryTimer = setTimeoutFn(function () {
           if (myGen !== onboardingState.quoteGen || onboardingState.quote !== quoted) return;
@@ -10893,20 +13523,22 @@
         }, quoteRemainingMs(quoted));
         var qCadence = quoted.cadence;
         var isZero = quoted.amount === 0;
+        var displayQty = quotedRoleQuantity(quoted, primaryRole);
+        var roleLabel = formatSeatRoleLabel(primaryRole);
         var suffix = qCadence === "24_month" ? " / 24 months" : (qCadence === "year" ? " / year" : " / month");
         var renewalLabel = qCadence === "24_month"
           ? "Single upfront 24-Month Prepaid charge; renews every 24 months unless canceled"
           : (qCadence === "year" ? "Renews annually until canceled" : "Renews monthly until canceled");
         if (totalEl) totalEl.textContent = formatModalMoney(quoted.amount) + (quoted.kind === "increase" ? " today" : suffix);
         if (breakdownEl) {
-          breakdownEl.textContent = formatModalMoney(quoted.unit_cents) + " x " + quoted.quantity + " Contributor " +
-            (quoted.quantity === 1 ? "seat" : "seats") + " = " + formatModalMoney(quoted.amount) + suffix +
+          breakdownEl.textContent = formatModalMoney(quoted.unit_cents) + " x " + displayQty + " " + roleLabel + " " +
+            (displayQty === 1 ? "seat" : "seats") + " = " + formatModalMoney(quoted.amount) + suffix +
             " · " + renewalLabel + " · Applicable taxes calculated at Stripe Checkout.";
         }
         if (detailsEl) {
-          var recurring = quoted.quantity * quoted.unit_cents;
+          var recurring = displayQty * quoted.unit_cents;
           var months = qCadence === "year" ? 12 : (qCadence === "24_month" ? 24 : 1);
-          detailsEl.textContent = quoted.quantity + " contributor " + (quoted.quantity === 1 ? "seat" : "seats") +
+          detailsEl.textContent = displayQty + " " + roleLabel.toLowerCase() + " " + (displayQty === 1 ? "seat" : "seats") +
             " · One seat per person per repository. Payer " + payload.organization_id +
             " · USD " + formatModalMoney(quoted.unit_cents) + " per seat for the term" +
             (discount !== "0" ? " (" + discount + "% off)" : "") +
@@ -10914,7 +13546,7 @@
             (months > 1 ? " · " + formatModalMoney(recurring / months) + " monthly equivalent" : "") +
             " · Applicable taxes calculated at checkout.";
         }
-        var queuedObservers = totalOnboardingOverseerSeats();
+        var queuedObservers = primaryRole === "contributor" ? totalOnboardingOverseerSeats() : 0;
         if (overseerNoteEl) {
           if (queuedObservers > 0) {
             overseerNoteEl.textContent = "Step 2 queued: +" + queuedObservers + " Observer " +
@@ -10929,7 +13561,7 @@
         if (checkoutBtn) {
           checkoutBtn.textContent = isZero ? "Activate workspace" : "Confirm & pay";
         }
-        syncPrepaid24mConsentUI("dm-onboard", qCadence, "contributor", quoted.quantity, checkoutBtn, true);
+        syncPrepaid24mConsentUI("dm-onboard", qCadence, primaryRole, displayQty, checkoutBtn, true);
         return quoted;
       } catch (err) {
         if (myGen !== onboardingState.quoteGen || !onboardingDrawerOpen || (err && err.name === "AbortError")) return null;
@@ -10951,21 +13583,49 @@
       var input = byId("dm-onboard-repo-input");
       var verifyBtn = byId("dm-onboard-verify-btn");
       var ghAuthBtn = byId("dm-onboard-gh-auth-btn");
+      var cadenceEl = byId("dm-onboard-cadence");
       var parsed = parseModalRepoSlugs(input ? input.value : "");
       if (parsed.invalid || !parsed.slugs.length) {
         setOnboardingStatus("Enter one or more valid GitHub repositories as owner/repo.", true);
         return;
       }
+      var actorId = currentUser && currentUser.id;
+      var savedConsentDraft = readRepoConsentDraft(actorId);
+      var savedOnboardingDraft = readOnboardingDraft(actorId);
+      var effectivePriorDraft = savedConsentDraft || savedOnboardingDraft;
+      var defaultContribSeats = onboardingState.initialSeats || (incomingOnboardingIntent && incomingOnboardingIntent.seats) || 1;
+      var defaultObsSeats = Number.isSafeInteger(onboardingState.initialOverseerSeats) && onboardingState.initialOverseerSeats >= 0
+        ? onboardingState.initialOverseerSeats
+        : ((incomingOnboardingIntent && Number.isSafeInteger(incomingOnboardingIntent.overseerSeats) && incomingOnboardingIntent.overseerSeats >= 0)
+          ? incomingOnboardingIntent.overseerSeats : 0);
+
       function requestRepoConsent() {
-        storeSet("pending_onboarding", {
+        var draftRepos = mergeDraftReposWithSlugs(parsed.slugs, onboardingState.verifiedRepos, effectivePriorDraft, defaultContribSeats, defaultObsSeats);
+        var chosenCadence = (cadenceEl && (cadenceEl.value === "year" || cadenceEl.value === "24_month" || cadenceEl.value === "month"))
+          ? cadenceEl.value
+          : ((onboardingState.initialBilling || (incomingOnboardingIntent && incomingOnboardingIntent.billing)) || "month");
+        saveRepoConsentDraft("onboarding", {
+          organizationId: onboardingState.organizationId || (activeOrg ? activeOrg.id : null),
+          cloudOrgId: activeOrg ? activeOrg.cloud_org_id : null,
+          cadence: chosenCadence,
           rawSlugs: input ? input.value : "",
-          seats: (incomingOnboardingIntent && incomingOnboardingIntent.seats) || 1,
-          billing: (incomingOnboardingIntent && incomingOnboardingIntent.billing) || "month",
           source: onboardingState.source || null,
+          repos: draftRepos
+        });
+        saveOnboardingDraft();
+        storeSet("pending_onboarding", {
+          actor: actorId,
+          rawSlugs: input ? input.value : "",
+          seats: defaultContribSeats,
+          overseerSeats: defaultObsSeats,
+          billing: chosenCadence,
+          cadence: chosenCadence,
+          source: onboardingState.source || null,
+          repos: draftRepos,
           savedAt: nowSec()
         });
         if (ghAuthBtn) ghAuthBtn.hidden = false;
-        setOnboardingStatus("Authorize GitHub repository access to continue.", false);
+        setOnboardingStatus("Authorize GitHub repository access to continue. Your per-repository seat counts and billing cycle were preserved for this account.", false);
       }
       if (!inMemoryProviderToken) {
         requestRepoConsent();
@@ -10988,45 +13648,79 @@
       onboardingState.busy = true;
       if (verifyBtn) verifyBtn.disabled = true;
       if (ghAuthBtn) ghAuthBtn.hidden = true;
+      renderReauthRemovedReposNotice("dm-onboard-reauth-notice", []);
       setOnboardingStatus("Verifying repositories…", false);
       try {
         var verified = [];
+        var removedSlugs = [];
         var resolvedOrgId = matchedExistingOrg
           ? matchedExistingOrg.id
           : (activeOrg && activeOrg.scm_owner_slug && activeOrg.scm_owner_slug.toLowerCase() === targetOwnerLower
             ? activeOrg.id
             : (activeOrg && !activeOrg.scm_owner_slug ? activeOrg.id : null));
-        var initialSeats = onboardingState.initialSeats || (incomingOnboardingIntent && incomingOnboardingIntent.seats) || 1;
-        var initialOverseerSeats = Number.isSafeInteger(onboardingState.initialOverseerSeats) && onboardingState.initialOverseerSeats >= 0
-          ? onboardingState.initialOverseerSeats
-          : ((incomingOnboardingIntent && Number.isSafeInteger(incomingOnboardingIntent.overseerSeats) && incomingOnboardingIntent.overseerSeats >= 0)
-            ? incomingOnboardingIntent.overseerSeats : 0);
-        var savedDraft = readOnboardingDraft(currentUser && currentUser.id);
+        var mergedDraftRows = mergeDraftReposWithSlugs(parsed.slugs, onboardingState.verifiedRepos, effectivePriorDraft, defaultContribSeats, defaultObsSeats);
+        var draftRowBySlug = new Map();
+        for (var dIdx = 0; dIdx < mergedDraftRows.length; dIdx++) {
+          draftRowBySlug.set(mergedDraftRows[dIdx].slug.toLowerCase(), mergedDraftRows[dIdx]);
+        }
+        var hasFreshGitHubList = accessibleGitHubReposLoadedEpoch === sessionEpoch && accessibleGitHubReposCache.length > 0;
+        var freshGitHubSlugs = hasFreshGitHubList
+          ? new Set(accessibleGitHubReposCache.map(function (item) { return String(item.full_name || "").toLowerCase(); }))
+          : null;
+
         for (var i = 0; i < parsed.slugs.length; i++) {
           var slugItem = parsed.slugs[i];
-          var enrolled = await edgePost("repository-enroll", Object.assign({
-            request_id: makeRequestId(),
-            provider: "github",
-            repository: slugItem.slug,
-            provider_token: inMemoryProviderToken
-          }, resolvedOrgId ? { organization_id: resolvedOrgId } : {}), {
-            sessionEpoch: sessionEpoch,
-            signal: sessionAbortController ? sessionAbortController.signal : null
-          });
+          if (freshGitHubSlugs && !freshGitHubSlugs.has(slugItem.slug.toLowerCase())) {
+            removedSlugs.push(slugItem.slug);
+            continue;
+          }
+          var enrolled;
+          try {
+            enrolled = await edgePost("repository-enroll", Object.assign({
+              request_id: makeRequestId(),
+              provider: "github",
+              repository: slugItem.slug,
+              provider_token: inMemoryProviderToken
+            }, resolvedOrgId ? { organization_id: resolvedOrgId } : {}), {
+              sessionEpoch: sessionEpoch,
+              signal: sessionAbortController ? sessionAbortController.signal : null
+            });
+          } catch (enrollErr) {
+            if (!onboardingDrawerOpen || (enrollErr && enrollErr.name === "AbortError")) return;
+            if (repositoryConsentIsStale(enrollErr)) {
+              clearProviderToken();
+              requestRepoConsent();
+              return;
+            }
+            if (repositoryAccessRevokedError(enrollErr) && parsed.slugs.length > 1) {
+              removedSlugs.push(slugItem.slug);
+              continue;
+            }
+            throw enrollErr;
+          }
           if (!onboardingDrawerOpen) return;
           if (!enrolled || !enrolled.organization_id || !enrolled.project_id ||
               (resolvedOrgId && enrolled.organization_id !== resolvedOrgId) ||
               verified.some(function (repo) { return repo.project_id === enrolled.project_id; })) throw new Error("invalid_response");
           resolvedOrgId = enrolled.organization_id;
-          var matchedDraftRepo = savedDraft && Array.isArray(savedDraft.repos)
-            ? savedDraft.repos.find(function (dr) { return dr && (dr.project_id === enrolled.project_id || (dr.slug && dr.slug.toLowerCase() === slugItem.slug.toLowerCase())); })
-            : null;
+          var matchedDraftRepo = draftRowBySlug.get(slugItem.slug.toLowerCase()) || null;
+          var hasPreservedDraftRow = Boolean(effectivePriorDraft && Array.isArray(effectivePriorDraft.repos) && effectivePriorDraft.repos.some(function (dr) {
+            return dr && dr.slug && dr.slug.toLowerCase() === slugItem.slug.toLowerCase();
+          }));
           verified.push({
             project_id: enrolled.project_id,
             slug: slugItem.slug,
-            capacity: matchedDraftRepo && Number.isSafeInteger(matchedDraftRepo.capacity) && matchedDraftRepo.capacity >= 1 ? matchedDraftRepo.capacity : initialSeats,
-            overseer_capacity: matchedDraftRepo && Number.isSafeInteger(matchedDraftRepo.overseer_capacity) && matchedDraftRepo.overseer_capacity >= 0 ? matchedDraftRepo.overseer_capacity : initialOverseerSeats
+            capacity: matchedDraftRepo && Number.isSafeInteger(matchedDraftRepo.capacity) && matchedDraftRepo.capacity >= 0 ? matchedDraftRepo.capacity : defaultContribSeats,
+            overseer_capacity: matchedDraftRepo && Number.isSafeInteger(matchedDraftRepo.overseer_capacity) && matchedDraftRepo.overseer_capacity >= 0 ? matchedDraftRepo.overseer_capacity : defaultObsSeats,
+            _fromSavedDraft: hasPreservedDraftRow
           });
+        }
+        if (!verified.length) {
+          if (removedSlugs.length) {
+            renderReauthRemovedReposNotice("dm-onboard-reauth-notice", removedSlugs);
+            setOnboardingStatus("None of the selected repositories remain accessible after GitHub reauthorization: " + removedSlugs.join(", ") + ".", true);
+          }
+          return;
         }
         var orgBilling = await ensureOrgBillingState(resolvedOrgId, {
           sessionEpoch: sessionEpoch,
@@ -11041,22 +13735,42 @@
           var vRepo = verified[vi];
           var capMatch = orgBilling.capacities.find(function (c) { return c && c.project_id === vRepo.project_id; });
           var currCap = Number(capMatch && capMatch.capacity || 0);
+          var currObsCap = Number(capMatch && capMatch.overseer_capacity || 0);
           vRepo.currentCapacity = currCap;
-          vRepo.capacity = currCap > 0 ? Math.min(1000, currCap + initialSeats) : initialSeats;
+          vRepo.currentOverseerCapacity = currObsCap;
+          if (vRepo._fromSavedDraft) {
+            vRepo.capacity = Math.max(currCap, Math.min(1000, vRepo.capacity));
+            vRepo.overseer_capacity = Math.max(currObsCap, Math.min(1000, vRepo.overseer_capacity));
+          } else {
+            vRepo.capacity = currCap > 0 ? Math.min(1000, currCap + defaultContribSeats) : defaultContribSeats;
+            vRepo.overseer_capacity = currObsCap > 0 ? Math.max(currObsCap, vRepo.overseer_capacity) : vRepo.overseer_capacity;
+          }
+          delete vRepo._fromSavedDraft;
         }
         onboardingState.verifiedRepos = verified;
+        storeRemove("pending_repo_consent_draft");
         saveOnboardingDraft();
-        setOnboardingStatus("Verified " + verified.length + (verified.length === 1 ? " repository." : " repositories."), false);
-        var cadenceEl = byId("dm-onboard-cadence");
+        renderReauthRemovedReposNotice("dm-onboard-reauth-notice", removedSlugs);
+        setOnboardingStatus(
+          removedSlugs.length
+            ? ("Verified " + verified.length + (verified.length === 1 ? " repository" : " repositories") + ". Omitted removed/inaccessible: " + removedSlugs.join(", ") + ". Review your fresh quote and confirm before checkout.")
+            : ("Verified " + verified.length + (verified.length === 1 ? " repository." : " repositories.")),
+          false
+        );
         var activeCadence = resolveActiveBillingCadence(orgBilling.state);
-        var preferredCadence = onboardingState.initialBilling || (incomingOnboardingIntent && incomingOnboardingIntent.billing) || null;
+        var preferredCadence = (savedConsentDraft && savedConsentDraft.cadence) ||
+          (savedOnboardingDraft && savedOnboardingDraft.cadence) ||
+          onboardingState.initialBilling ||
+          (incomingOnboardingIntent && incomingOnboardingIntent.billing) ||
+          null;
         if (cadenceEl) {
+          syncPrepaid24mSelectOption(cadenceEl);
           if (activeCadence) {
             cadenceEl.value = activeCadence;
             cadenceEl.disabled = true;
           } else {
             cadenceEl.disabled = false;
-            if (preferredCadence === "year" || preferredCadence === "month") {
+            if (preferredCadence === "year" || preferredCadence === "month" || (preferredCadence === "24_month" && isPrepaid24mEnabled(orgBilling.state))) {
               cadenceEl.value = preferredCadence;
             }
           }
@@ -11080,55 +13794,118 @@
 
     async function loadPendingOverseerQuote(pending) {
       var card = byId("dm-onboard-overseer-followup");
+      var breakdownEl = byId("dm-onboard-overseer-breakdown");
       var totalEl = byId("dm-onboard-overseer-quote-total");
       var detailsEl = byId("dm-onboard-overseer-quote-details");
       var statusEl = byId("dm-onboard-overseer-status");
       var btn = byId("dm-onboard-overseer-checkout-btn");
       if (!card || !pending) return null;
       card.hidden = false;
+      onboardingState.mixedOrderStep = pending;
       onboardingState.overseerQuote = null;
       onboardingState.overseerQuoteRequestId = makeRequestId();
       if (totalEl) totalEl.textContent = "Calculating…";
       if (detailsEl) detailsEl.textContent = "";
-      if (statusEl) statusEl.textContent = "";
       if (btn) btn.disabled = true;
       var myEpoch = sessionEpoch;
-      var expectedQty = pending.overseerAllocations.reduce(function (sum, row) { return sum + row.capacity; }, 0);
+      var billingSnapForPlan = null;
       try {
-        var quoted = await edgePost("billing-quote", {
-          request_id: onboardingState.overseerQuoteRequestId,
-          organization_id: pending.organizationId,
-          cadence: pending.cadence,
-          seat_role: "overseer",
-          overseer_allocations: pending.overseerAllocations
-        }, {
+        var orgLookupId = (activeOrg && (activeOrg.cloud_org_id === pending.organizationId || activeOrg.id === pending.organizationId))
+          ? activeOrg.id
+          : pending.organizationId;
+        var fetchedStatus = await ensureOrgBillingState(orgLookupId, {
           sessionEpoch: myEpoch,
           signal: sessionAbortController ? sessionAbortController.signal : null
-        });
+        }, true);
+        if (!onboardingDrawerOpen || myEpoch !== sessionEpoch) return null;
+        if (fetchedStatus && fetchedStatus.state && Array.isArray(fetchedStatus.state.capacities)) {
+          billingSnapForPlan = fetchedStatus.state;
+        }
+      } catch (_) {}
+      if (!billingSnapForPlan && billingReady && billingStateSnapshot && Array.isArray(billingStateSnapshot.capacities)) {
+        billingSnapForPlan = billingStateSnapshot;
+      }
+      var plan = computeOutstandingOverseerPlan(pending, billingSnapForPlan);
+      if (breakdownEl) {
+        breakdownEl.textContent = plan.rows.map(function (r) {
+          return r.repoLabel + ": " + r.purchasedContributors + " Contributor settled" +
+            (r.purchasedObservers > 0 ? (", " + r.purchasedObservers + " Observer settled") : "") +
+            " · " + r.outstandingObservers + " Observer outstanding (Contributor seats will not be charged again)";
+        }).join(" | ");
+      }
+      if (plan.allSettled || !plan.outstandingAllocations.length) {
+        storeRemove("pending_pro_overseer_step");
+        storeRemove("deferred_pro_overseer_step");
+        if (totalEl) totalEl.textContent = "$0 (Settled)";
+        if (statusEl) statusEl.textContent = "All Observer seats in this order are already active. No additional payment is needed.";
+        if (btn) btn.disabled = true;
+        syncBillingOverseerResumeCard(billingSnapForPlan);
+        return null;
+      }
+      var expectedQty = plan.outstandingAllocations.reduce(function (sum, row) { return sum + row.capacity; }, 0);
+      var obsReqOpts = {
+        sessionEpoch: myEpoch,
+        signal: sessionAbortController ? sessionAbortController.signal : null
+      };
+      try {
+        var quoted;
+        try {
+          quoted = await edgePost("billing-quote", {
+            request_id: onboardingState.overseerQuoteRequestId,
+            organization_id: pending.organizationId,
+            cadence: pending.cadence,
+            seat_role: "overseer",
+            overseer_allocations: plan.outstandingAllocations
+          }, obsReqOpts);
+        } catch (obsQuoteErr) {
+          if (obsQuoteErr && (obsQuoteErr.message === "order_pending" || obsQuoteErr.message === "order_conflict")) {
+            var obsCancelled = await cancelStaleUnconfirmedOrderOnConflict(pending.organizationId, null, obsReqOpts);
+            if (!onboardingDrawerOpen || myEpoch !== sessionEpoch) return null;
+            if (obsCancelled) {
+              onboardingState.overseerQuoteRequestId = makeRequestId();
+              quoted = await edgePost("billing-quote", {
+                request_id: onboardingState.overseerQuoteRequestId,
+                organization_id: pending.organizationId,
+                cadence: pending.cadence,
+                seat_role: "overseer",
+                overseer_allocations: plan.outstandingAllocations
+              }, obsReqOpts);
+            } else {
+              throw obsQuoteErr;
+            }
+          } else {
+            throw obsQuoteErr;
+          }
+        }
         if (!onboardingDrawerOpen || myEpoch !== sessionEpoch) return null;
         validateSeatQuote(quoted, pending.cadence, "overseer");
+        var obsQuotedQty = quotedRoleQuantity(quoted, "overseer");
         if ((quoted.pricing_version !== undefined && quoted.pricing_version !== "2026_11_18_v6") ||
             (quoted.organization_id !== undefined && quoted.organization_id !== pending.organizationId) ||
-            quoted.quantity !== expectedQty ||
-            (quoted.kind !== "increase" && quoted.amount !== quoted.quantity * quoted.unit_cents)) {
+            obsQuotedQty !== expectedQty ||
+            (quoted.kind === "increase" ? !(quoted.amount > 0) : quoted.amount !== expectedQty * quoted.unit_cents)) {
           throw new Error("quote_stale");
         }
-        onboardingState.overseerQuote = Object.assign({}, quoted, { organization_id: pending.organizationId, project_id: pending.projectId });
+        onboardingState.overseerQuote = Object.assign({}, quoted, {
+          organization_id: pending.organizationId,
+          project_id: pending.projectId,
+          outstandingAllocations: plan.outstandingAllocations
+        });
         var suffix = quoted.cadence === "24_month" ? " / 24 months" : (quoted.cadence === "year" ? " / year" : " / month");
         var renewalLabel = quoted.cadence === "year" ? "Renews annually until canceled" : "Renews monthly until canceled";
         if (totalEl) totalEl.textContent = formatModalMoney(quoted.amount) + suffix;
         if (detailsEl) {
-          detailsEl.textContent = formatModalMoney(quoted.unit_cents) + " x " + quoted.quantity + " Observer " +
-            (quoted.quantity === 1 ? "seat" : "seats") + " = " + formatModalMoney(quoted.amount) + suffix +
+          detailsEl.textContent = formatModalMoney(quoted.unit_cents) + " x " + obsQuotedQty + " outstanding Observer " +
+            (obsQuotedQty === 1 ? "seat" : "seats") + " = " + formatModalMoney(quoted.amount) + suffix +
             " · " + renewalLabel + " · Applicable taxes calculated at Stripe Checkout.";
         }
-        if (btn) btn.disabled = false;
+        if (btn) btn.disabled = settledOverseerOrders.has(quoted.order_id);
         return quoted;
       } catch (err) {
         if (!onboardingDrawerOpen || (err && err.name === "AbortError")) return null;
         onboardingState.overseerQuote = null;
         if (totalEl) totalEl.textContent = "Unavailable";
-        if (statusEl) statusEl.textContent = "Could not load the server-confirmed Observer quote. You can add Observer seats later in Billing.";
+        if (statusEl) statusEl.textContent = "Could not load the server-confirmed Observer quote. You can resume or add Observer seats later in Settings -> Billing.";
         if (btn) btn.disabled = true;
         return null;
       }
@@ -11136,17 +13913,27 @@
 
     async function submitPendingOverseerCheckout() {
       var q = onboardingState.overseerQuote;
+      var statusEl = byId("dm-onboard-overseer-status");
       if (!onboardingDrawerOpen || onboardingState.overseerBusy || !q || !q.quote_id || !q.order_id) return;
+      if (settledOverseerOrders.has(q.order_id)) {
+        if (statusEl) statusEl.textContent = "Observer seats for this order are already active. No duplicate payment was submitted.";
+        return;
+      }
       var actor = currentUser && currentUser.id;
       var myEpoch = sessionEpoch;
       var btn = byId("dm-onboard-overseer-checkout-btn");
-      var statusEl = byId("dm-onboard-overseer-status");
       onboardingState.overseerBusy = true;
       if (btn) btn.disabled = true;
       if (statusEl) statusEl.textContent = "Opening Observer checkout…";
+      var reqKey = q.organization_id + "::" + q.order_id + "::" + q.quote_id;
+      var stableReqId = overseerCheckoutReqIdByOrder.get(reqKey);
+      if (!stableReqId) {
+        stableReqId = makeRequestId();
+        overseerCheckoutReqIdByOrder.set(reqKey, stableReqId);
+      }
       try {
         var res = await edgePost("billing-checkout", {
-          request_id: makeRequestId(),
+          request_id: stableReqId,
           organization_id: q.organization_id,
           order_id: q.order_id,
           quote_id: q.quote_id
@@ -11159,7 +13946,7 @@
           throw new Error("invalid_response");
         }
         if (res && flow.CONTINUATION_PATTERN.test(res.continuation || "")) {
-          storeSet("onboarding_checkout_target", {
+          saveCheckoutTarget({
             actor: actor,
             orderId: q.order_id,
             projectId: q.project_id,
@@ -11174,9 +13961,16 @@
           return;
         }
         if (res && res.status === "paid") {
+          settledOverseerOrders.add(q.order_id);
+          onboardingState.overseerQuote = null;
+          onboardingState.mixedOrderStep = null;
           storeRemove("pending_pro_overseer_step");
+          storeRemove("deferred_pro_overseer_step");
+          invalidateOrgBillingState(activeOrg ? activeOrg.id : q.organization_id, "overseer_settled");
           var card = byId("dm-onboard-overseer-followup");
           if (card) card.hidden = true;
+          var resumeCard = byId("admin-billing-overseer-resume-card");
+          if (resumeCard) resumeCard.hidden = true;
           setOnboardingStatus("Observer seats activated.", false);
           return;
         }
@@ -11188,7 +13982,7 @@
         if (statusEl) statusEl.textContent = "Could not start Observer checkout right now. Please try again.";
       } finally {
         onboardingState.overseerBusy = false;
-        if (btn) btn.disabled = !onboardingState.overseerQuote;
+        if (btn) btn.disabled = !onboardingState.overseerQuote || settledOverseerOrders.has(q.order_id);
       }
     }
 
@@ -11214,9 +14008,11 @@
         var actor = currentUser && currentUser.id;
         var orgId = meta.organizationId || onboardingState.organizationId || null;
         var projectId = meta.projectId || null;
-        var pendingObs = readPendingOverseerStep(actor, orgId, projectId);
+        var pendingObs = meta.overseerStep || readPendingOverseerStep(actor, orgId, projectId) || readDeferredOverseerStep(actor, orgId);
         if (pendingObs) {
-          loadPendingOverseerQuote(pendingObs).catch(function () {});
+          var persistedObs = Object.assign({}, pendingObs, { contributorSettled: true, savedAt: nowSec() });
+          if (!meta.overseerStep) storeSet("pending_pro_overseer_step", persistedObs);
+          loadPendingOverseerQuote(persistedObs).catch(function () {});
         }
       }
     }
@@ -11347,7 +14143,8 @@
 
     async function submitOnboardingCheckout() {
       if (!onboardingDrawerOpen || onboardingState.busy || !onboardingState.quote || !onboardingState.quote.quote_id) return;
-      if (!onboardingQuoteCurrent()) {
+      if (!onboardingQuoteCurrent() ||
+          onboardingState.quoteBillingGen !== (billingGenerationByOrg.get(onboardingState.organizationId) || 0)) {
         invalidateOnboardingQuote();
         setOnboardingStatus("This quote has changed or expired. Review your selection again.", true);
         return;
@@ -11381,19 +14178,21 @@
         if (res && res.checkout_url && !flow.isAllowedCheckoutUrl(res.checkout_url)) {
           throw new Error("invalid_response");
         }
+        var isObserverOnlyQuote = onboardingState.quote.seat_role === "overseer";
         if (checkoutProject && checkoutProject.project_id && res &&
             flow.CONTINUATION_PATTERN.test(res.continuation || "")) {
-          storeSet("onboarding_checkout_target", {
+          saveCheckoutTarget({
             actor: checkoutActor,
             orderId: checkoutOrder,
             projectId: checkoutProject.project_id,
             organizationId: onboardingState.organizationId,
+            seatRole: isObserverOnlyQuote ? "overseer" : "contributor",
             continuation: res.continuation,
             savedAt: nowSec(),
           });
         }
         saveOnboardingDraft();
-        var queuedOverseerAllocs = onboardingState.verifiedRepos.filter(function (r) {
+        var queuedOverseerAllocs = isObserverOnlyQuote ? [] : onboardingState.verifiedRepos.filter(function (r) {
           return Number.isSafeInteger(r.overseer_capacity) && r.overseer_capacity > 0;
         }).map(function (r) {
           return { project_id: r.project_id, capacity: r.overseer_capacity };
@@ -11404,6 +14203,8 @@
             organizationId: onboardingState.organizationId,
             projectId: checkoutProject ? checkoutProject.project_id : queuedOverseerAllocs[0].project_id,
             cadence: onboardingState.quote.cadence,
+            contributorOrderId: checkoutOrder,
+            contributorSettled: Boolean(res && res.status === "paid"),
             overseerAllocations: queuedOverseerAllocs,
             savedAt: nowSec()
           });
@@ -11420,7 +14221,8 @@
           onboardingState.quote = null;
           return;
         }
-        showOnboardingReady("Activated " + onboardingState.verifiedRepos.map(function (r) { return r.slug; }).join(", ") + ".");
+        invalidateOrgBillingState(onboardingState.organizationId, "onboarding_paid");
+        showOnboardingReady("Activated " + onboardingState.verifiedRepos.map(function (r) { return r.slug; }).join(", ") + ".", isObserverOnlyQuote);
       } catch (err) {
         if (err && err.name === "AbortError") return;
         var ckTransition = classifyErr(err, { afterSubmit: true });
@@ -11436,29 +14238,242 @@
       }
     }
 
-    function readCheckoutTarget(actor) {
-      var target = storeGet("onboarding_checkout_target", 1024);
-      if (!target || target.actor !== actor || !Number.isSafeInteger(target.savedAt) ||
-          nowSec() - target.savedAt < 0 || nowSec() - target.savedAt >= 1800 ||
-          typeof target.projectId !== "string" || !target.projectId ||
-          typeof target.orderId !== "string" || !target.orderId) return null;
-      return target;
+    function isValidCheckoutTargetRecord(target, actor) {
+      return Boolean(
+        target &&
+        typeof target === "object" &&
+        target.actor === actor &&
+        Number.isSafeInteger(target.savedAt) &&
+        nowSec() - target.savedAt >= 0 &&
+        nowSec() - target.savedAt < 1800 &&
+        typeof target.projectId === "string" && target.projectId &&
+        typeof target.orderId === "string" && target.orderId
+      );
+    }
+
+    function saveCheckoutTarget(record) {
+      if (!record || typeof record.continuation !== "string" || !record.continuation) return;
+      var rawMap = storeGet("onboarding_checkout_targets", 16384);
+      var map = (rawMap && typeof rawMap === "object" && !Array.isArray(rawMap)) ? Object.assign({}, rawMap) : {};
+      var now = nowSec();
+      var keys = Object.keys(map);
+      for (var i = 0; i < keys.length; i++) {
+        var entry = map[keys[i]];
+        if (!entry || !Number.isSafeInteger(entry.savedAt) || (now - entry.savedAt) >= 1800 || (now - entry.savedAt) < 0) {
+          delete map[keys[i]];
+        }
+      }
+      var remainingKeys = Object.keys(map);
+      if (remainingKeys.length >= 16) {
+        remainingKeys.sort(function (a, b) { return (map[a].savedAt || 0) - (map[b].savedAt || 0); });
+        while (remainingKeys.length >= 16) {
+          delete map[remainingKeys.shift()];
+        }
+      }
+      map[record.continuation] = record;
+      storeSet("onboarding_checkout_targets", map);
+      storeSet("onboarding_checkout_target", record);
+    }
+
+    function removeCheckoutTarget(continuationRef, expectedOrderId) {
+      var rawMap = storeGet("onboarding_checkout_targets", 16384);
+      if (rawMap && typeof rawMap === "object" && !Array.isArray(rawMap) && continuationRef && rawMap[continuationRef]) {
+        if (!expectedOrderId || rawMap[continuationRef].orderId === expectedOrderId) {
+          delete rawMap[continuationRef];
+          if (Object.keys(rawMap).length) storeSet("onboarding_checkout_targets", rawMap);
+          else storeRemove("onboarding_checkout_targets");
+        }
+      }
+      var legacy = storeGet("onboarding_checkout_target", 1024);
+      if (legacy && (!continuationRef || legacy.continuation === continuationRef) &&
+          (!expectedOrderId || legacy.orderId === expectedOrderId)) {
+        storeRemove("onboarding_checkout_target");
+      }
+    }
+
+    function readCheckoutTarget(actor, continuationRef) {
+      var legacy = storeGet("onboarding_checkout_target", 1024);
+      var rawMap = storeGet("onboarding_checkout_targets", 16384);
+      if (continuationRef) {
+        if (legacy && legacy.continuation === continuationRef) {
+          return isValidCheckoutTargetRecord(legacy, actor) ? legacy : null;
+        }
+        if (rawMap && typeof rawMap === "object" && !Array.isArray(rawMap) && rawMap[continuationRef]) {
+          return isValidCheckoutTargetRecord(rawMap[continuationRef], actor) ? rawMap[continuationRef] : null;
+        }
+        return null;
+      }
+      if (isValidCheckoutTargetRecord(legacy, actor)) return legacy;
+      return null;
+    }
+
+    function setCheckoutReconcileState(stateName) {
+      onboardingState.reconcileState = stateName || null;
+      var pollStep = byId("dm-onboard-step-polling");
+      var readyStep = byId("dm-onboard-step-ready");
+      if (pollStep && typeof pollStep.setAttribute === "function") {
+        if (stateName && stateName !== "active") pollStep.setAttribute("data-checkout-reconcile-state", stateName);
+        else if (typeof pollStep.removeAttribute === "function") pollStep.removeAttribute("data-checkout-reconcile-state");
+      }
+      if (readyStep && typeof readyStep.setAttribute === "function") {
+        if (stateName === "active") readyStep.setAttribute("data-checkout-reconcile-state", "active");
+        else if (typeof readyStep.removeAttribute === "function") readyStep.removeAttribute("data-checkout-reconcile-state");
+      }
+    }
+
+    async function reconcileCheckoutWithoutContinuation(checkoutHint) {
+      var myPollGeneration = ++onboardingState.pollGeneration;
+      var mySessionEpoch = sessionEpoch;
+      var actor = currentUser && currentUser.id;
+      onboardingState.continuation = null;
+      onboardingState.reconcileCheckoutHint = checkoutHint || "returned";
+      onboardingState.verifiedReturnTarget = null;
+      setOnboardingStep("polling");
+      setCheckoutReconcileState("pending");
+      var headingEl = byId("dm-onboard-poll-heading");
+      var msgEl = byId("dm-onboard-poll-message");
+      var detailEl = byId("dm-onboard-poll-detail");
+      var retryBtn = byId("dm-onboard-poll-retry-btn");
+      var backBtn = byId("dm-onboard-poll-back-btn");
+      if (headingEl) headingEl.textContent = "Checking order status…";
+      if (msgEl) msgEl.textContent = "Verifying billing status directly with the server (browser checkout target was missing or expired).";
+      if (detailEl) detailEl.textContent = "Redirect parameters alone never grant access.";
+      if (retryBtn) {
+        retryBtn.textContent = "Refresh status";
+        retryBtn.hidden = false;
+        retryBtn.disabled = true;
+      }
+      if (backBtn) backBtn.hidden = false;
+
+      try {
+        var reqOpts = {
+          sessionEpoch: mySessionEpoch,
+          signal: sessionAbortController ? sessionAbortController.signal : null
+        };
+        var orgToCheck = activeOrg ? activeOrg.id : (adminOrgs[0] ? adminOrgs[0].id : null);
+        if (!orgToCheck) {
+          var acct = await edgePost("account-register", { operation: "account" }, reqOpts);
+          if (mySessionEpoch !== sessionEpoch || myPollGeneration !== onboardingState.pollGeneration || !onboardingDrawerOpen || !currentUser || currentUser.id !== actor) return;
+          if (acct && acct.account_id === actor) {
+            accountSnapshot = acct;
+            adminOrgs = flow.listAdminOrganizations(acct.organizations);
+            orgToCheck = adminOrgs[0] ? adminOrgs[0].id : null;
+          }
+        }
+        if (!orgToCheck) {
+          setCheckoutReconcileState("unknown");
+          if (headingEl) headingEl.textContent = "Order status unknown";
+          if (msgEl) msgEl.textContent = "No verified billing organization was found for this return. Refresh status or return to setup without paying again.";
+          if (detailEl) detailEl.textContent = "Status: unknown.";
+          return;
+        }
+        var billingStatus = await edgePost("billing-manage", {
+          action: "status",
+          organization_id: orgToCheck
+        }, reqOpts);
+        if (mySessionEpoch !== sessionEpoch || myPollGeneration !== onboardingState.pollGeneration || !onboardingDrawerOpen || !currentUser || currentUser.id !== actor) return;
+
+        var pendingOrder = billingStatus && billingStatus.pending_order ? billingStatus.pending_order : null;
+        var pendingStatus = pendingOrder && typeof pendingOrder.status === "string" ? pendingOrder.status.toLowerCase() : "";
+        var rawStatus = billingStatus && typeof billingStatus.status === "string" ? billingStatus.status.toLowerCase() : "";
+
+        if (pendingStatus === "failed" || pendingStatus === "checkout_canceled" || pendingStatus === "checkout_expired" || pendingStatus === "closed" ||
+            rawStatus === "failed" || rawStatus === "canceled" || rawStatus === "expired") {
+          setCheckoutReconcileState("failed");
+          if (headingEl) headingEl.textContent = "Payment did not complete";
+          if (msgEl) msgEl.textContent = "Server billing status shows the order did not settle. No access was granted from the redirect.";
+          if (detailEl) detailEl.textContent = "Status: failed. Use Refresh status to recheck or return to setup.";
+          renderPollingSupportReceipt({
+            stage: "pending_activation",
+            serverReceipt: billingStatus && billingStatus.support_receipt,
+            serverReference: billingStatus && billingStatus.support_reference,
+            category: (billingStatus && billingStatus.support_receipt && billingStatus.support_receipt.category) || "sync_failure",
+            status: rawStatus || "checkout_canceled"
+          });
+          return;
+        }
+        if (pendingOrder || rawStatus === "pending" || rawStatus === "payment_pending" || rawStatus === "checkout") {
+          setCheckoutReconcileState("pending");
+          if (headingEl) headingEl.textContent = "Payment confirmation pending";
+          if (msgEl) msgEl.textContent = "Your order is awaiting server payment confirmation. Do not start a duplicate checkout.";
+          if (detailEl) detailEl.textContent = "Status: pending. Select Refresh status to recheck.";
+          renderPollingSupportReceipt({
+            stage: "pending_activation",
+            serverReceipt: billingStatus && billingStatus.support_receipt,
+            serverReference: billingStatus && billingStatus.support_reference,
+            category: (billingStatus && billingStatus.support_receipt && billingStatus.support_receipt.category) || "payment_pending",
+            status: "payment_pending"
+          });
+          return;
+        }
+        var caps = billingStatus && Array.isArray(billingStatus.capacities) ? billingStatus.capacities : [];
+        var fundedCaps = caps.filter(function (c) { return c && c.project_id && Number(c.capacity) > 0; });
+        var detailList = Array.isArray(accountSnapshot && accountSnapshot.project_details) ? accountSnapshot.project_details : [];
+        if (rawStatus === "active" && fundedCaps.length === 1) {
+          var singleProjId = fundedCaps[0].project_id;
+          var authDet = detailList.find(function (d) { return d && d.project_id === singleProjId && d.backend_authorized === true; });
+          if (authDet) {
+            setCheckoutReconcileState("active");
+            onboardingState.verifiedReturnTarget = {
+              actor: actor,
+              epoch: mySessionEpoch,
+              readOnly: false,
+              orderId: (pendingOrder && pendingOrder.order_id) || "",
+              projectId: singleProjId,
+              organizationId: (activeOrg && activeOrg.cloud_org_id) || orgToCheck,
+              continuation: ""
+            };
+            showOnboardingReady("Repository " + resolveProjectLabel(singleProjId) + " is active and verified on the server.", false, {
+              organizationId: (activeOrg && activeOrg.cloud_org_id) || orgToCheck,
+              projectId: singleProjId
+            });
+            return;
+          }
+        }
+        setCheckoutReconcileState("unknown");
+        if (headingEl) headingEl.textContent = "Order status unknown";
+        if (msgEl) msgEl.textContent = "Could not unambiguously match a settled order from this redirect. Select Refresh status to recheck without starting a new checkout.";
+        if (detailEl) detailEl.textContent = "Status: unknown.";
+        renderPollingSupportReceipt({
+          stage: "pending_activation",
+          serverReceipt: billingStatus && billingStatus.support_receipt,
+          serverReference: billingStatus && billingStatus.support_reference,
+          category: (billingStatus && billingStatus.support_receipt && billingStatus.support_receipt.category) || "capacity_unassigned",
+          status: rawStatus || "unknown"
+        });
+      } catch (err) {
+        if ((err && err.name === "AbortError") || mySessionEpoch !== sessionEpoch || myPollGeneration !== onboardingState.pollGeneration || !onboardingDrawerOpen) return;
+        setCheckoutReconcileState("unknown");
+        if (headingEl) headingEl.textContent = "Order status unknown";
+        if (msgEl) msgEl.textContent = "Could not verify billing status with the server right now. Select Refresh status to retry safely without paying again.";
+        if (detailEl) detailEl.textContent = "Status: unknown.";
+        renderPollingSupportReceipt({
+          stage: "pending_activation",
+          serverReceipt: err && err.supportReceipt,
+          serverReference: err && err.supportReference,
+          category: (err && err.supportReceipt && err.supportReceipt.category) || "sync_failure",
+          status: "unavailable"
+        });
+      } finally {
+        if (retryBtn) retryBtn.disabled = false;
+      }
     }
 
     async function pollOnboardingContinuation(continuationRef, checkCanceledSession) {
       if (!continuationRef) return;
       onboardingState.continuation = continuationRef;
+      onboardingState.reconcileCheckoutHint = null;
       onboardingState.pollCancelled = false;
       onboardingState.checkCanceledSession = checkCanceledSession === true;
       onboardingState.verifiedReturnTarget = null;
       var myPollGeneration = ++onboardingState.pollGeneration;
       var mySessionEpoch = sessionEpoch;
       var actor = currentUser && currentUser.id;
-      var expectedTarget = readCheckoutTarget(actor);
+      var expectedTarget = readCheckoutTarget(actor, continuationRef);
       if (expectedTarget && expectedTarget.continuation !== continuationRef) expectedTarget = null;
       var expectsOverseer = expectedTarget && expectedTarget.seatRole === "overseer";
       function hasPairedOverseerTarget() {
-        var currentTarget = expectsOverseer && readCheckoutTarget(actor);
+        var currentTarget = expectsOverseer && readCheckoutTarget(actor, continuationRef);
         return currentTarget && currentTarget.seatRole === "overseer" &&
           currentTarget.continuation === continuationRef && currentTarget.orderId === expectedTarget.orderId &&
           currentTarget.projectId === expectedTarget.projectId && currentTarget.organizationId === expectedTarget.organizationId;
@@ -11480,7 +14495,7 @@
             !Number.isSafeInteger(receipt.amount) || receipt.amount <= 0 ||
             receipt.continuation !== continuationRef || !receipt.organization_id ||
             !receipt.order_id || !receipt.project_id || !expectedTarget) return;
-        var target = readCheckoutTarget(actor);
+        var target = readCheckoutTarget(actor, continuationRef);
         if (!target || target.continuation !== continuationRef || target.orderId !== receipt.order_id ||
             target.projectId !== receipt.project_id || (target.organizationId && target.organizationId !== receipt.organization_id) ||
             (target.seatRole || "contributor") !== receipt.seat_role) return;
@@ -11495,12 +14510,14 @@
       }
       var endedWithoutConfirmation = false;
       var targetMismatch = false;
+      var lastReceipt = null;
       function continuationIsCurrent() {
         return mySessionEpoch === sessionEpoch && !onboardingState.pollCancelled &&
           currentUser && currentUser.id === actor && onboardingDrawerOpen &&
           onboardingState.pollGeneration === myPollGeneration && onboardingState.continuation === continuationRef;
       }
       setOnboardingStep("polling");
+      setCheckoutReconcileState("pending");
       var headingEl = byId("dm-onboard-poll-heading");
       var msgEl = byId("dm-onboard-poll-message");
       var detailEl = byId("dm-onboard-poll-detail");
@@ -11509,7 +14526,10 @@
       if (headingEl) headingEl.textContent = "Confirming your workspace…";
       if (msgEl) msgEl.textContent = "Waiting for payment settlement and repository authorization.";
       if (detailEl) detailEl.textContent = "";
-      if (retryBtn) retryBtn.hidden = true;
+      if (retryBtn) {
+        retryBtn.textContent = "Refresh status";
+        retryBtn.hidden = true;
+      }
       if (backBtn) backBtn.hidden = true;
 
       lifecycle.activePollCount++;
@@ -11542,6 +14562,7 @@
               sessionEpoch: mySessionEpoch,
               signal: sessionAbortController ? sessionAbortController.signal : null
             });
+            lastReceipt = receipt;
             if (!continuationIsCurrent()) return receipt;
             var unpairedOverseer = receipt && receipt.seat_role === "overseer" && !hasPairedOverseerTarget();
             if (unpairedOverseer || (expectedTarget && receipt && (receipt.order_id !== expectedTarget.orderId ||
@@ -11555,7 +14576,7 @@
             observeCheckoutPayment(receipt);
             if (payload.check_session && receipt) {
               onboardingState.checkCanceledSession = false;
-              endedWithoutConfirmation = ["checkout_canceled", "checkout_expired", "order_closed"].includes(receipt.status);
+              endedWithoutConfirmation = ["checkout_canceled", "checkout_expired", "order_closed", "payment_failed"].includes(receipt.status);
             }
             return receipt;
           },
@@ -11569,7 +14590,28 @@
         });
         if (!continuationIsCurrent()) return;
         if (endedWithoutConfirmation) {
-          if (hasPairedOverseerTarget()) storeRemove("onboarding_checkout_target");
+          var canceledOrgId = (lastReceipt && lastReceipt.organization_id) || (expectedTarget && expectedTarget.organizationId) || onboardingState.organizationId;
+          var canceledProjId = (lastReceipt && lastReceipt.project_id) || (expectedTarget && expectedTarget.projectId) || null;
+          if (hasPairedOverseerTarget()) {
+            removeCheckoutTarget(continuationRef, expectedTarget.orderId);
+          }
+          var pendingMixedStep = !targetMismatch && (expectsOverseer || (lastReceipt && lastReceipt.seat_role === "overseer"))
+            ? readPendingOverseerStep(actor, canceledOrgId, null)
+            : null;
+          if (pendingMixedStep && pendingMixedStep.contributorSettled === true) {
+            setCheckoutReconcileState("failed");
+            showOnboardingReady(
+              "Your Contributor seats are active and will not be charged again. Observer checkout was canceled before settlement.",
+              false,
+              { organizationId: pendingMixedStep.organizationId, projectId: canceledProjId || pendingMixedStep.projectId, overseerStep: pendingMixedStep }
+            );
+            var obsCancelStatus = byId("dm-onboard-overseer-status");
+            if (obsCancelStatus) {
+              obsCancelStatus.textContent = "Observer checkout was canceled. Your Contributor seats remain active. Review the fresh Observer quote below or skip for now and resume anytime in Settings -> Billing.";
+            }
+            return;
+          }
+          setCheckoutReconcileState(targetMismatch ? "unknown" : "failed");
           restoreOnboardingDraft();
           setOnboardingStep("verify");
           setOnboardingStatus(targetMismatch
@@ -11582,13 +14624,17 @@
           var readOnly = readOnlyReceipt(res);
           if (readOnly) {
             storeRemove("pending_pro_overseer_step");
+            storeRemove("deferred_pro_overseer_step");
           }
-          if (expectedTarget && res.order_state === "paid" && (readOnly || res.backend_authorized === true) && res.organization_id) {
-            onboardingState.verifiedReturnTarget = {
-              actor: actor, epoch: mySessionEpoch, readOnly: readOnly, orderId: res.order_id,
-              projectId: res.project_id, organizationId: res.organization_id, continuation: continuationRef
-            };
+          if (res.order_state === "paid" && (readOnly || res.backend_authorized === true) && res.organization_id && res.project_id) {
+            if (expectedTarget || !readOnly) {
+              onboardingState.verifiedReturnTarget = {
+                actor: actor, epoch: mySessionEpoch, readOnly: readOnly, orderId: res.order_id,
+                projectId: res.project_id, organizationId: res.organization_id, continuation: continuationRef
+              };
+            }
           }
+          setCheckoutReconcileState("active");
           showOnboardingReady(readOnly ? "Read-only repository access is ready."
             : (res.project_id ? ("Repository " + res.project_id + " is active and ready.") : "Your workspace is active and ready."), readOnly, {
               organizationId: res.organization_id || (expectedTarget && expectedTarget.organizationId) || onboardingState.organizationId,
@@ -11596,16 +14642,33 @@
             });
           return;
         }
+        setCheckoutReconcileState("pending");
         if (headingEl) headingEl.textContent = "Confirmation still in progress";
         if (msgEl) msgEl.textContent = "Payment settlement is taking longer than usual. Check status again in a moment.";
         if (retryBtn) retryBtn.hidden = false;
         if (backBtn) backBtn.hidden = false;
+        renderPollingSupportReceipt({
+          stage: "pending_activation",
+          serverReceipt: lastReceipt && lastReceipt.support_receipt,
+          serverReference: lastReceipt && lastReceipt.support_reference,
+          category: (lastReceipt && lastReceipt.support_receipt && lastReceipt.support_receipt.category) ||
+            (lastReceipt && lastReceipt.order_state === "paid" && !lastReceipt.backend_authorized ? "capacity_unassigned" : "payment_pending"),
+          status: (lastReceipt && lastReceipt.status) || "payment_pending"
+        });
       } catch (err) {
         if ((err && err.name === "AbortError") || !continuationIsCurrent()) return;
+        setCheckoutReconcileState("unknown");
         if (headingEl) headingEl.textContent = "Could not confirm workspace";
-        if (msgEl) msgEl.textContent = "Check status again or return to repository setup.";
+        if (msgEl) msgEl.textContent = "Status unknown: check status again or return to repository setup without paying again.";
         if (retryBtn) retryBtn.hidden = false;
         if (backBtn) backBtn.hidden = false;
+        renderPollingSupportReceipt({
+          stage: "pending_activation",
+          serverReceipt: err && err.supportReceipt,
+          serverReference: err && err.supportReference,
+          category: (err && err.supportReceipt && err.supportReceipt.category) || "sync_failure",
+          status: "unavailable"
+        });
       } finally {
         lifecycle.activePollCount = Math.max(0, lifecycle.activePollCount - 1);
         publishLifecycleTelemetry();
@@ -11652,12 +14715,20 @@
         embedInSettingsSubview("onboarding", drawer, "Connect organization / repository");
       }
       drawer.hidden = false;
-      if ((opts.checkout === "returned" || opts.checkout === "canceled") && opts.continuation) {
+      if ((opts.checkout === "returned" || opts.checkout === "canceled" || opts.checkout === "success" || opts.checkout === "paid") && opts.continuation) {
         pollOnboardingContinuation(opts.continuation, opts.checkout === "canceled").catch(function () {});
+      } else if (opts.checkout === "returned" || opts.checkout === "success" || opts.checkout === "paid") {
+        reconcileCheckoutWithoutContinuation(opts.checkout).catch(function () {});
       } else if (opts.checkout === "canceled") {
         restoreOnboardingDraft();
         setOnboardingStep("verify");
         setOnboardingStatus("Checkout confirmation is unavailable. Review the order before trying again.", false);
+      } else if (opts.step === "ready" && opts.overseerStep) {
+        showOnboardingReady(
+          "Contributor seats are active and will not be charged again. Complete your remaining Observer seats below.",
+          false,
+          { organizationId: opts.overseerStep.organizationId, projectId: opts.overseerStep.projectId, overseerStep: opts.overseerStep }
+        );
       } else {
         setOnboardingStep(opts.step || "verify");
         setOnboardingStatus("", false);
@@ -11995,7 +15066,7 @@
           return org && org.cloud_org_id === target.organizationId;
         });
         var details = Array.isArray(result.project_details) ? result.project_details : [];
-        var scopedOrder = readCheckoutTarget(target.actor);
+        var scopedOrder = readCheckoutTarget(target.actor, target.continuation);
         var stillAuthorized = scopedOrder && scopedOrder.continuation === target.continuation &&
           scopedOrder.orderId === target.orderId && scopedOrder.seatRole === "overseer" &&
           scopedOrder.projectId === target.projectId && scopedOrder.organizationId === target.organizationId &&
@@ -12020,7 +15091,7 @@
         if (darkmatterHandle && typeof darkmatterHandle.setRepository === "function") {
           Promise.resolve(darkmatterHandle.setRepository(target.projectId)).catch(function () {});
         }
-        storeRemove("onboarding_checkout_target");
+        removeCheckoutTarget(target.continuation, target.orderId);
         return;
       }
 
@@ -12246,6 +15317,8 @@
 
       if (checkoutParam === "returned" && parsedContParam.valid) {
         incomingCheckoutReturn = { checkout: "returned", continuation: parsedContParam.continuation };
+      } else if (checkoutParam === "returned" || checkoutParam === "success" || checkoutParam === "paid") {
+        incomingCheckoutReturn = { checkout: checkoutParam, continuation: parsedContParam.valid ? parsedContParam.continuation : null };
       } else if (checkoutParam === "canceled") {
         incomingCheckoutReturn = { checkout: "canceled", continuation: parsedContParam.continuation };
       } else if (parsedRepoParam.valid || intentParam === "onboard" || parsedSourceParam.source === "cli") {
@@ -12564,20 +15637,107 @@
       syncAuthGateUi();
       var gateEl = byId("admin-auth-gate");
       if (gateEl) gateEl.hidden = true;
+      var resolvedPreActor = prefetchedUser && prefetchedUser.id ? prefetchedUser.id : null;
+      var savedConsentDraft = requestedTeamOptions ? null : storeGet("pending_repo_consent_draft", 16384);
       var savedPendingOnboarding = requestedTeamOptions ? null : storeGet("pending_onboarding", 4096);
-      if (savedPendingOnboarding && Number.isSafeInteger(savedPendingOnboarding.savedAt) && (nowSec() - savedPendingOnboarding.savedAt) < 1800) {
-        storeRemove("pending_onboarding");
-        if (!incomingOnboardingIntent) {
+      if (resolvedPreActor) {
+        if (savedConsentDraft && savedConsentDraft.actor && savedConsentDraft.actor !== resolvedPreActor) {
+          clearPendingRepoConsentDrafts();
+          savedConsentDraft = null;
+          savedPendingOnboarding = null;
+        } else if (savedPendingOnboarding && savedPendingOnboarding.actor && savedPendingOnboarding.actor !== resolvedPreActor) {
+          clearPendingRepoConsentDrafts();
+          savedConsentDraft = null;
+          savedPendingOnboarding = null;
+        }
+      }
+      var restoreConsentDraftAfterAccountLoad = null;
+      if (savedConsentDraft && savedConsentDraft.intentKind === "onboarding" &&
+          Number.isSafeInteger(savedConsentDraft.savedAt) && (nowSec() - savedConsentDraft.savedAt) < 1800) {
+        restoreConsentDraftAfterAccountLoad = savedConsentDraft;
+        // Only pre-populate incomingOnboardingIntent BEFORE loadAuthenticatedAccount when actor is ALREADY verified!
+        if (!incomingOnboardingIntent && resolvedPreActor && savedConsentDraft.actor === resolvedPreActor) {
           incomingOnboardingIntent = {
             step: "verify",
-            repo: savedPendingOnboarding.rawSlugs || "",
-            seats: savedPendingOnboarding.seats || 1,
-            billing: savedPendingOnboarding.billing || "month",
-            source: savedPendingOnboarding.source || null
+            repo: savedConsentDraft.rawSlugs || "",
+            seats: (savedConsentDraft.repos && savedConsentDraft.repos[0] && savedConsentDraft.repos[0].capacity) || 1,
+            overseerSeats: (savedConsentDraft.repos && savedConsentDraft.repos[0] && savedConsentDraft.repos[0].overseer_capacity) || 0,
+            billing: savedConsentDraft.cadence || "month",
+            source: savedConsentDraft.source || null,
+            fromConsentDraft: true,
+            draftActor: savedConsentDraft.actor
           };
+        }
+      } else if (savedPendingOnboarding && Number.isSafeInteger(savedPendingOnboarding.savedAt) && (nowSec() - savedPendingOnboarding.savedAt) < 1800) {
+        if (!savedPendingOnboarding.actor || (resolvedPreActor && savedPendingOnboarding.actor === resolvedPreActor)) {
+          storeRemove("pending_onboarding");
+          if (!incomingOnboardingIntent) {
+            incomingOnboardingIntent = {
+              step: "verify",
+              repo: savedPendingOnboarding.rawSlugs || "",
+              seats: savedPendingOnboarding.seats || 1,
+              overseerSeats: savedPendingOnboarding.overseerSeats || 0,
+              billing: savedPendingOnboarding.billing || "month",
+              source: savedPendingOnboarding.source || null,
+              draftActor: savedPendingOnboarding.actor || null
+            };
+          }
         }
       }
       await loadAuthenticatedAccount(mySessionEpoch, { prefetchedUser: prefetchedUser });
+      if (mySessionEpoch !== sessionEpoch) return;
+      var authenticatedActorId = currentUser && currentUser.id;
+      if (restoreConsentDraftAfterAccountLoad && authenticatedActorId) {
+        if (restoreConsentDraftAfterAccountLoad.actor && restoreConsentDraftAfterAccountLoad.actor !== authenticatedActorId) {
+          clearPendingRepoConsentDrafts();
+          var staleInput = byId("dm-onboard-repo-input");
+          if (staleInput) staleInput.value = "";
+          if (onboardingDrawerOpen) closeOnboardingDrawer();
+        } else if (inMemoryProviderToken && restoreConsentDraftAfterAccountLoad.intentKind === "onboarding") {
+          storeRemove("pending_onboarding");
+          if (!onboardingDrawerOpen) {
+            openOnboardingDrawer({
+              step: "verify",
+              repo: restoreConsentDraftAfterAccountLoad.rawSlugs || "",
+              billing: restoreConsentDraftAfterAccountLoad.cadence || "month",
+              source: restoreConsentDraftAfterAccountLoad.source || null
+            });
+          } else {
+            var obIn = byId("dm-onboard-repo-input");
+            if (obIn && restoreConsentDraftAfterAccountLoad.rawSlugs) obIn.value = restoreConsentDraftAfterAccountLoad.rawSlugs;
+          }
+          var obCadEl = byId("dm-onboard-cadence");
+          if (obCadEl && (restoreConsentDraftAfterAccountLoad.cadence === "month" || restoreConsentDraftAfterAccountLoad.cadence === "year" || restoreConsentDraftAfterAccountLoad.cadence === "24_month")) {
+            obCadEl.value = restoreConsentDraftAfterAccountLoad.cadence;
+          }
+          await loadAccessibleGitHubRepos();
+          if (mySessionEpoch === sessionEpoch && onboardingDrawerOpen) {
+            await verifyOnboardingRepos();
+          }
+        }
+      } else if (authenticatedActorId && !requestedTeamOptions) {
+        var leftoverDraft = storeGet("pending_repo_consent_draft", 16384);
+        if (leftoverDraft && leftoverDraft.actor && leftoverDraft.actor !== authenticatedActorId) {
+          clearPendingRepoConsentDrafts();
+        }
+        var leftoverPending = storeGet("pending_onboarding", 4096);
+        if (leftoverPending) {
+          if (leftoverPending.actor && leftoverPending.actor !== authenticatedActorId) {
+            clearPendingRepoConsentDrafts();
+          } else if (inMemoryProviderToken && (!leftoverPending.actor || leftoverPending.actor === authenticatedActorId)) {
+            storeRemove("pending_onboarding");
+            openOnboardingDrawer({
+              step: "verify",
+              repo: leftoverPending.rawSlugs || "",
+              seats: leftoverPending.seats || 1,
+              overseerSeats: leftoverPending.overseerSeats || 0,
+              billing: leftoverPending.billing || "month",
+              source: leftoverPending.source || null
+            });
+          }
+        }
+      }
+      renderSupportReceiptPanels({ stage: "account_settings" });
       if (requestedTeamOptions && mySessionEpoch === sessionEpoch) {
         requestedTeamOptions = false;
         if (!incomingCheckoutReturn && accountSnapshotBootEpoch === mySessionEpoch &&
@@ -12620,13 +15780,20 @@
       var investigationReturnBtn = byId("dm-preview-investigation-return-btn");
       var investigationOwnBtn = byId("dm-preview-investigation-own-btn");
       var demoInvestigateBtn = byId("dm-preview-demo-investigate-btn");
+      var accessReturnDemoBtn = byId("dm-preview-access-return-demo-btn");
       var investigationEvidenceLoaded = false;
 
+      function focusElementSafely(el) {
+        if (el && typeof el.focus === "function") {
+          try { el.focus(); } catch (_) {}
+        }
+      }
+
       function verifyInvestigationEvidenceOnce() {
-        if (investigationEvidenceLoaded || !investigationStatus || typeof fetchFn !== "function") return;
+        if (investigationEvidenceLoaded || !investigationStatus || typeof fetchFn !== "function") return Promise.resolve();
         investigationEvidenceLoaded = true;
         investigationStatus.textContent = "Verifying published evidence record...";
-        fetchFn("/assets/decapod-two-agents-studio-v2-evidence.json", {
+        return fetchFn("/assets/decapod-two-agents-studio-v2-evidence.json", {
           method: "GET",
           credentials: "omit",
           cache: "no-store"
@@ -12634,17 +15801,100 @@
           if (!res || !res.ok) throw new Error("http_" + (res ? res.status : "error"));
           return res.json();
         }).then(function (data) {
-          var schema = data && typeof data.schema === "string" ? data.schema : "";
-          if (schema === "decapod.two-agents-film.evidence.v1") {
+          var check = validateInvestigationEvidenceRecord(data);
+          if (check.valid) {
             investigationStatus.textContent = "Verified against published evidence JSON (decapod.two-agents-film.evidence.v1).";
-          } else {
+          } else if (!check.schemaMatch) {
             investigationStatus.textContent = "Published evidence JSON schema differed from expected record; showing static summary only.";
+          } else if (check.missing.length && !check.mismatches.length) {
+            investigationStatus.textContent = "Published evidence JSON is incomplete (missing: " + check.missing.slice(0, 3).join(", ") + "); showing static summary only.";
+          } else {
+            var issues = check.mismatches.concat(check.missing).slice(0, 3).join(", ");
+            investigationStatus.textContent = "Published evidence JSON claims did not match summary (" + issues + "); showing static summary only.";
           }
         }).catch(function () {
           investigationEvidenceLoaded = false;
           investigationStatus.textContent = "Published evidence JSON unavailable offline; showing static summary only.";
         });
       }
+
+      function onInvestigationOpened() {
+        clearAllHoverTimers();
+        resetPreviewHoverState();
+        hidePopoverIfOpen(filmPlayer);
+        hidePopoverIfOpen(demoPopover);
+        hidePopoverIfOpen(accessPanel);
+        verifyInvestigationEvidenceOnce();
+      }
+
+      function onAccessPanelOpened() {
+        clearAllHoverTimers();
+        resetPreviewHoverState();
+        hidePopoverIfOpen(filmPlayer);
+        hidePopoverIfOpen(demoPopover);
+        hidePopoverIfOpen(investigationPopover);
+      }
+
+      function onAccessPanelClosed() {
+        var localPop = byId("dm-local-install-popover");
+        var localTrig = byId("dm-local-install-trigger");
+        if (localPop) localPop.hidden = true;
+        if (localTrig && typeof localTrig.setAttribute === "function") {
+          localTrig.setAttribute("aria-expanded", "false");
+        }
+      }
+
+      function openAccessPanelDirectlyWithFocus() {
+        onAccessPanelOpened();
+        openPreviewPopover(accessPanel, onAccessPanelOpened);
+        var ghBtnFocus = byId("admin-auth-github");
+        if (ghBtnFocus && !ghBtnFocus.hidden && !ghBtnFocus.disabled) {
+          focusElementSafely(ghBtnFocus);
+        } else {
+          focusElementSafely(accessPanel);
+        }
+      }
+
+      function bindFallbackPopoverTriggers() {
+        var triggerMap = [
+          [investigationTrigger, investigationPopover, onInvestigationOpened],
+          [byId("dm-preview-demo-trigger"), demoPopover, null],
+          [doc && doc.querySelector ? doc.querySelector(".dm-preview-film-trigger") : null, filmPlayer, null],
+          [doc && doc.querySelector ? doc.querySelector(".dm-preview-access-trigger") : null, accessPanel, onAccessPanelOpened]
+        ];
+        for (var ti = 0; ti < triggerMap.length; ti++) {
+          (function (trig, target, onOpen) {
+            if (!trig || !target || typeof trig.addEventListener !== "function") return;
+            addManagedListener(trig, "click", function () {
+              if (typeof target.showPopover === "function") return;
+              if (isPopoverOpen(target)) {
+                closePreviewPopover(target, target === accessPanel ? onAccessPanelClosed : null);
+              } else {
+                openPreviewPopover(target, onOpen);
+              }
+            });
+          })(triggerMap[ti][0], triggerMap[ti][1], triggerMap[ti][2]);
+        }
+        var closePanels = [
+          [investigationPopover, null],
+          [demoPopover, null],
+          [filmPlayer, null],
+          [accessPanel, onAccessPanelClosed]
+        ];
+        for (var ci = 0; ci < closePanels.length; ci++) {
+          (function (panel, onClose) {
+            if (!panel || typeof panel.querySelectorAll !== "function") return;
+            var hideBtns = panel.querySelectorAll('[popovertargetaction="hide"]');
+            for (var hi = 0; hi < hideBtns.length; hi++) {
+              addManagedListener(hideBtns[hi], "click", function () {
+                if (typeof panel.hidePopover === "function" && panel.getAttribute && panel.getAttribute("data-fallback-open") !== "true") return;
+                closePreviewPopover(panel, onClose);
+              });
+            }
+          })(closePanels[ci][0], closePanels[ci][1]);
+        }
+      }
+      bindFallbackPopoverTriggers();
 
       if (orientationDismissBtn && orientationBar) {
         orientationDismissBtn.onclick = function () {
@@ -12656,33 +15906,35 @@
       if (investigationPopover) {
         addManagedListener(investigationPopover, "toggle", function (event) {
           if (event && event.newState === "open") {
-            clearAllHoverTimers();
-            resetPreviewHoverState();
-            hidePopoverIfOpen(filmPlayer);
-            hidePopoverIfOpen(demoPopover);
-            hidePopoverIfOpen(accessPanel);
-            verifyInvestigationEvidenceOnce();
+            onInvestigationOpened();
           }
         });
         if (investigationReturnBtn) {
           investigationReturnBtn.onclick = function () {
-            hidePopoverIfOpen(investigationPopover);
-            if (investigationTrigger && !orientationBar.hidden && typeof investigationTrigger.focus === "function") {
-              try { investigationTrigger.focus(); } catch (_) {}
+            closePreviewPopover(investigationPopover);
+            if (investigationTrigger && (!orientationBar || !orientationBar.hidden)) {
+              focusElementSafely(investigationTrigger);
             }
           };
         }
         if (investigationOwnBtn) {
           investigationOwnBtn.onclick = function () {
-            hidePopoverIfOpen(investigationPopover);
-            if (demoPopover && typeof demoPopover.showPopover === "function") {
-              demoPinnedByClick = true;
-              try { demoPopover.showPopover(); } catch (_) {}
-            } else if (accessPanel && typeof accessPanel.showPopover === "function") {
-              try { accessPanel.showPopover(); } catch (_) {}
-            }
+            closePreviewPopover(investigationPopover);
+            openAccessPanelDirectlyWithFocus();
           };
         }
+      }
+
+      if (accessReturnDemoBtn) {
+        accessReturnDemoBtn.onclick = function () {
+          closePreviewPopover(accessPanel, onAccessPanelClosed);
+          var demoTrig = byId("dm-preview-demo-trigger");
+          if (demoTrig && (!demoDock || !demoDock.hidden)) {
+            focusElementSafely(demoTrig);
+          } else if (investigationTrigger && (!orientationBar || !orientationBar.hidden)) {
+            focusElementSafely(investigationTrigger);
+          }
+        };
       }
 
       if (filmPlayer && filmFrame) {
@@ -12872,9 +16124,7 @@
             demoPinnedByClick = false;
             demoPointerInside = false;
             hidePopoverIfOpen(demoPopover);
-            if (accessPanel && typeof accessPanel.showPopover === "function") {
-              try { accessPanel.showPopover(); } catch (_) {}
-            }
+            openPreviewPopover(accessPanel, onAccessPanelOpened);
             var localPop = byId("dm-local-install-popover");
             var localTrig = byId("dm-local-install-trigger");
             if (localPop && localPop.hidden && localTrig) {
@@ -12888,9 +16138,7 @@
             demoPinnedByClick = false;
             demoPointerInside = false;
             hidePopoverIfOpen(demoPopover);
-            if (typeof investigationPopover.showPopover === "function") {
-              try { investigationPopover.showPopover(); } catch (_) {}
-            }
+            openPreviewPopover(investigationPopover, onInvestigationOpened);
           };
         }
       }
@@ -12898,18 +16146,9 @@
       if (accessPanel) {
         addManagedListener(accessPanel, "toggle", function (event) {
           if (event && event.newState === "closed") {
-            var localPop = byId("dm-local-install-popover");
-            var localTrig = byId("dm-local-install-trigger");
-            if (localPop) localPop.hidden = true;
-            if (localTrig && typeof localTrig.setAttribute === "function") {
-              localTrig.setAttribute("aria-expanded", "false");
-            }
+            onAccessPanelClosed();
           } else {
-            clearAllHoverTimers();
-            resetPreviewHoverState();
-            hidePopoverIfOpen(filmPlayer);
-            hidePopoverIfOpen(demoPopover);
-            hidePopoverIfOpen(investigationPopover);
+            onAccessPanelOpened();
           }
         });
       }
@@ -12927,6 +16166,18 @@
               isPopoverOpen(demoPopover) ||
               isPopoverOpen(investigationPopover)
           )) {
+            if (accessPanel && accessPanel.getAttribute && accessPanel.getAttribute("data-fallback-open") === "true") {
+              closePreviewPopover(accessPanel, onAccessPanelClosed);
+            }
+            if (filmPlayer && filmPlayer.getAttribute && filmPlayer.getAttribute("data-fallback-open") === "true") {
+              closePreviewPopover(filmPlayer);
+            }
+            if (demoPopover && demoPopover.getAttribute && demoPopover.getAttribute("data-fallback-open") === "true") {
+              closePreviewPopover(demoPopover);
+            }
+            if (investigationPopover && investigationPopover.getAttribute && investigationPopover.getAttribute("data-fallback-open") === "true") {
+              closePreviewPopover(investigationPopover);
+            }
             event.stopPropagation();
           }
         }, true);
@@ -13046,10 +16297,48 @@
       var onboardOverseerSkipBtn = byId("dm-onboard-overseer-skip-btn");
       if (onboardOverseerSkipBtn) {
         onboardOverseerSkipBtn.onclick = function () {
+          var actor = currentUser && currentUser.id;
+          var currentStep = onboardingState.mixedOrderStep || readPendingOverseerStep(actor, onboardingState.organizationId, null);
+          var openOverseerQuote = onboardingState.overseerQuote;
+          var skipOrgId = (openOverseerQuote && openOverseerQuote.organization_id) ||
+            (currentStep && currentStep.organizationId) ||
+            onboardingState.organizationId;
+          if (openOverseerQuote && openOverseerQuote.order_id &&
+              (openOverseerQuote.status === "quoted" || openOverseerQuote.status === "prepared") &&
+              skipOrgId) {
+            edgePost("billing-manage", {
+              version: 1,
+              action: "order_cancel",
+              organization_id: skipOrgId,
+              order_id: openOverseerQuote.order_id
+            }, {
+              sessionEpoch: sessionEpoch,
+              signal: sessionAbortController ? sessionAbortController.signal : null
+            }).catch(function () {});
+          }
+          if (currentStep && actor) {
+            storeSet("deferred_pro_overseer_step", Object.assign({}, currentStep, {
+              actor: actor,
+              skipped: true,
+              contributorSettled: true,
+              savedAt: nowSec()
+            }));
+          }
           storeRemove("pending_pro_overseer_step");
           onboardingState.overseerQuote = null;
           var card = byId("dm-onboard-overseer-followup");
           if (card) card.hidden = true;
+          setOnboardingStatus("Observer seats skipped for now. Your Contributor seats are active. You can resume Observer seats anytime in Settings -> Billing.", false);
+          syncBillingOverseerResumeCard();
+        };
+      }
+      var billingResumeOverseerBtn = byId("admin-billing-resume-overseer-btn");
+      if (billingResumeOverseerBtn) {
+        billingResumeOverseerBtn.onclick = function () {
+          var orgKey = activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : null;
+          var step = (activeMixedOrderSummary && activeMixedOrderSummary.step) || resolveActiveMixedOrderStep(orgKey, billingStateSnapshot);
+          if (!step) return;
+          openOnboardingDrawer({ step: "ready", overseerStep: step, embedInSettings: settingsDrawerOpen });
         };
       }
       var proUpsellSettingsBtn = byId("dm-pro-upsell-settings-btn");
@@ -13065,6 +16354,8 @@
       if (onboardPollRetry) onboardPollRetry.onclick = function () {
         if (onboardingState.continuation) {
           pollOnboardingContinuation(onboardingState.continuation, onboardingState.checkCanceledSession).catch(function () {});
+        } else {
+          reconcileCheckoutWithoutContinuation(onboardingState.reconcileCheckoutHint || "returned").catch(function () {});
         }
       };
       var onboardPollBack = byId("dm-onboard-poll-back-btn");
@@ -13097,8 +16388,7 @@
                 buildAuthorizedDarkmatterRepositories().some(function (repo) { return repo.id === verified.projectId; })) {
               selectRepository(verified.projectId, false);
               syncDarkmatterMount();
-              var savedCheckout = storeGet("onboarding_checkout_target", 1024);
-              if (savedCheckout && savedCheckout.continuation === verified.continuation) storeRemove("onboarding_checkout_target");
+              removeCheckoutTarget(verified.continuation, verified.orderId);
             }
           }).catch(function () {});
         };
@@ -13252,30 +16542,59 @@
       if (observerReqBtn) {
         observerReqBtn.onclick = async function () {
           var statusEl = byId("admin-observer-request-status");
-          var authRepos = buildAuthorizedDarkmatterRepositories();
-          var targetRepo = authRepos.find(function (r) { return r && String(r.seat_role || "").toLowerCase() === "overseer"; }) || authRepos[0];
-          if (!targetRepo || !targetRepo.project_id) {
-            if (statusEl) statusEl.textContent = "No Observer repository selected.";
+          if (observerRequestInFlight) return;
+          var target = resolveSelectedObserverRequestTarget();
+          if (!target.ok) {
+            if (statusEl) statusEl.textContent = target.message;
             return;
           }
+          var reqSessionEpoch = sessionEpoch;
+          var reqRenderGen = renderGeneration;
+          var reqOrgKey = activeOrg ? activeOrg.cloud_org_id : "";
+          var reqGen = ++observerRequestGen;
+          var targetKey = target.organizationId + "::" + target.projectId;
+          observerRequestInFlight = true;
           observerReqBtn.disabled = true;
-          if (statusEl) statusEl.textContent = "Submitting Contributor access request...";
+          if (statusEl) {
+            statusEl.textContent = "Submitting Contributor access request for " + target.repoSlug + " (Observer -> Contributor)…";
+          }
           try {
             var res = await edgePost("contributor-approvals", {
               operation: "request",
-              organization_id: targetRepo.organization_id || (activeOrg && (activeOrg.cloud_org_id || activeOrg.id)) || undefined,
-              project_id: targetRepo.project_id,
+              organization_id: target.organizationId,
+              project_id: target.projectId,
               requested_role: "contributor"
-            }, { sessionEpoch: sessionEpoch });
-            if (statusEl) {
-              statusEl.textContent = (res && res.status === "pending")
-                ? "Contributor access request submitted for organization admin review."
-                : ("Request status: " + String((res && res.status) || "submitted"));
+            }, {
+              sessionEpoch: reqSessionEpoch,
+              signal: orgAbortController ? orgAbortController.signal : (sessionAbortController ? sessionAbortController.signal : null)
+            });
+            var outcomeMsg = (res && res.status === "pending")
+              ? ("Contributor access request for " + target.repoSlug + " submitted for organization admin review.")
+              : ("Request status for " + target.repoSlug + ": " + String((res && res.status) || "submitted"));
+            observerRequestStatusByTarget.set(targetKey, outcomeMsg);
+            var stillOnExactTarget = reqSessionEpoch === sessionEpoch &&
+              reqRenderGen === renderGeneration &&
+              (activeOrg ? activeOrg.cloud_org_id : "") === reqOrgKey &&
+              selectedRepoProjectId === target.projectId &&
+              observerRequestGen === reqGen;
+            if (stillOnExactTarget && statusEl) {
+              statusEl.textContent = outcomeMsg;
             }
-          } catch (_) {
-            if (statusEl) statusEl.textContent = "Unable to submit Contributor access request right now.";
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+            var stillOnExactTargetErr = reqSessionEpoch === sessionEpoch &&
+              reqRenderGen === renderGeneration &&
+              (activeOrg ? activeOrg.cloud_org_id : "") === reqOrgKey &&
+              selectedRepoProjectId === target.projectId &&
+              observerRequestGen === reqGen;
+            if (stillOnExactTargetErr && statusEl) {
+              statusEl.textContent = "Unable to submit Contributor access request for " + target.repoSlug + " right now.";
+            }
           } finally {
-            observerReqBtn.disabled = false;
+            if (observerRequestGen === reqGen) {
+              observerRequestInFlight = false;
+              syncObserverRequestUi();
+            }
           }
         };
       }
@@ -13305,8 +16624,9 @@
       if (cancelBtn) cancelBtn.onclick = function () {
         requestedTeamOptions = false;
         storeRemove("flow");
+        clearPendingRepoConsentDrafts();
         syncAuthGateUi();
-        setStatus("Sign-in canceled.", false);
+        setStatus("Sign-in canceled. Draft selections were discarded.", false);
       };
 
       var signOutBtn = byId("admin-sign-out-btn");
@@ -14072,18 +17392,70 @@
         return usd * 100;
       }
 
+      function setOverageSaveFeedback(statusEl, msg, isError) {
+        if (!statusEl) return;
+        statusEl.textContent = msg || "";
+        if (statusEl.classList) statusEl.classList.toggle("is-error", Boolean(isError && msg));
+        if (typeof statusEl.setAttribute === "function") {
+          statusEl.setAttribute("role", isError ? "alert" : "status");
+        }
+      }
+
+      async function rereadAndVerifyOveragePolicy(ctx, expected, statusEl, successMessage) {
+        try {
+          var fresh = await edgePost("resource-limits", {
+            action: "status",
+            organization_id: ctx.orgId
+          }, orgReqOpts(ctx));
+          if (!isActiveContext(ctx)) return false;
+          renderResourceLimits(ctx, fresh);
+          var ovg = fresh && fresh.paid_overages && typeof fresh.paid_overages === "object" ? fresh.paid_overages : null;
+          if (!ovg || (typeof ovg.opted_in !== "boolean" && typeof ovg.enabled !== "boolean")) {
+            setOverageSaveFeedback(statusEl, "Spend protection policy could not be confirmed after save (server policy missing). Refresh usage to recheck.", true);
+            setStatus("Spend protection policy could not be confirmed after save. Refresh usage to recheck.", true);
+            return false;
+          }
+          var actualActive = ovg.opted_in === true || ovg.enabled === true;
+          var actualCap = ovg.monthly_spend_cap_cents !== undefined ? ovg.monthly_spend_cap_cents : ovg.spending_ceiling_cents;
+          var activeMismatch = actualActive !== expected.active;
+          var capMismatch = Boolean(expected.active && Number.isSafeInteger(expected.capCents) && actualCap !== expected.capCents);
+          if (activeMismatch || capMismatch) {
+            var expectedDesc = expected.active ? ("active with " + formatCents(expected.capCents) + " cap") : "disabled ($0 exposure)";
+            var actualDesc = actualActive ? ("active with " + formatCents(actualCap) + " cap") : "disabled ($0 exposure)";
+            var mismatchMsg = "Spend protection policy mismatch: could not be confirmed after save (server reported " + actualDesc + " instead of " + expectedDesc + "). Refresh usage before retrying.";
+            setOverageSaveFeedback(statusEl, mismatchMsg, true);
+            setStatus(mismatchMsg, true);
+            return false;
+          }
+          setOverageSaveFeedback(statusEl, successMessage, false);
+          return true;
+        } catch (rereadErr) {
+          if ((rereadErr && (rereadErr.name === "AbortError" || rereadErr.status === 401)) || isAdminRevocationError(rereadErr) || !isActiveContext(ctx)) {
+            throw rereadErr;
+          }
+          var failMsg = "Spend protection policy could not be confirmed after save because reloading policy failed. Refresh usage to verify before retrying.";
+          setOverageSaveFeedback(statusEl, failMsg, true);
+          setStatus(failMsg, true);
+          return false;
+        }
+      }
+
       var overagesEnableBtn = byId("admin-overages-enable-btn");
       if (overagesEnableBtn) {
         overagesEnableBtn.onclick = withOrgLock(async function (ctx) {
           var statusEl = byId("admin-overage-save-status");
+          if (overagePolicyState.status !== "verified" || overagePolicyState.orgId !== ctx.cloudOrgId) {
+            setOverageSaveFeedback(statusEl, "Spend protection policy must load cleanly before changing overage settings.", true);
+            return;
+          }
           var termsEl = byId("admin-overage-terms-accept");
           var capCents = parseAdminOverageCapCents();
           if (capCents === null) {
-            if (statusEl) statusEl.textContent = "Enter a valid monthly spend cap in whole USD ($1 to $100,000).";
+            setOverageSaveFeedback(statusEl, "Enter a valid monthly spend cap in whole USD ($1 to $100,000).", true);
             return;
           }
           if (!termsEl || termsEl.checked !== true) {
-            if (statusEl) statusEl.textContent = "Accept the V7 paid compute and storage overage terms before enabling.";
+            setOverageSaveFeedback(statusEl, "Accept the V7 paid compute and storage overage terms before enabling.", true);
             return;
           }
           var rev = limitsSnapshot && limitsSnapshot.paid_overages ? limitsSnapshot.paid_overages.revision : undefined;
@@ -14097,14 +17469,15 @@
             }, Number.isSafeInteger(rev) ? { expected_revision: rev } : {}), orgReqOpts(ctx));
             if (!isActiveContext(ctx)) return;
             renderResourceLimits(ctx, updated);
-            if (statusEl) statusEl.textContent = "Enabled paid overages with " + formatCents(capCents) + " monthly spend cap.";
+            await rereadAndVerifyOveragePolicy(ctx, { active: true, capCents: capCents }, statusEl,
+              "Enabled paid overages with " + formatCents(capCents) + " monthly spend cap.");
           } catch (error) {
             if ((error && (error.name === "AbortError" || error.status === 401)) || isAdminRevocationError(error) || !isActiveContext(ctx)) throw error;
             if (isRevisionConflictError(error)) {
               await loadResourceLimits(ctx);
               return;
             }
-            if (statusEl) statusEl.textContent = "Could not enable paid overages.";
+            setOverageSaveFeedback(statusEl, "Could not enable paid overages.", true);
           }
         });
       }
@@ -14113,9 +17486,13 @@
       if (overagesUpdateCapBtn) {
         overagesUpdateCapBtn.onclick = withOrgLock(async function (ctx) {
           var statusEl = byId("admin-overage-save-status");
+          if (overagePolicyState.status !== "verified" || overagePolicyState.orgId !== ctx.cloudOrgId) {
+            setOverageSaveFeedback(statusEl, "Spend protection policy must load cleanly before changing overage settings.", true);
+            return;
+          }
           var capCents = parseAdminOverageCapCents();
           if (capCents === null) {
-            if (statusEl) statusEl.textContent = "Enter a valid monthly spend cap in whole USD ($1 to $100,000).";
+            setOverageSaveFeedback(statusEl, "Enter a valid monthly spend cap in whole USD ($1 to $100,000).", true);
             return;
           }
           var rev = limitsSnapshot && limitsSnapshot.paid_overages ? limitsSnapshot.paid_overages.revision : undefined;
@@ -14127,14 +17504,15 @@
             }, Number.isSafeInteger(rev) ? { expected_revision: rev } : {}), orgReqOpts(ctx));
             if (!isActiveContext(ctx)) return;
             renderResourceLimits(ctx, updated);
-            if (statusEl) statusEl.textContent = "Updated monthly spend cap to " + formatCents(capCents) + ".";
+            await rereadAndVerifyOveragePolicy(ctx, { active: true, capCents: capCents }, statusEl,
+              "Updated monthly spend cap to " + formatCents(capCents) + ".");
           } catch (error) {
             if ((error && (error.name === "AbortError" || error.status === 401)) || isAdminRevocationError(error) || !isActiveContext(ctx)) throw error;
             if (isRevisionConflictError(error)) {
               await loadResourceLimits(ctx);
               return;
             }
-            if (statusEl) statusEl.textContent = "Could not update monthly spend cap.";
+            setOverageSaveFeedback(statusEl, "Could not update monthly spend cap.", true);
           }
         });
       }
@@ -14143,6 +17521,10 @@
       if (overagesRevokeBtn) {
         overagesRevokeBtn.onclick = withOrgLock(async function (ctx) {
           var statusEl = byId("admin-overage-save-status");
+          if (overagePolicyState.status !== "verified" || overagePolicyState.orgId !== ctx.cloudOrgId) {
+            setOverageSaveFeedback(statusEl, "Spend protection policy must load cleanly before changing overage settings.", true);
+            return;
+          }
           var ok = await requestConfirm("Disable paid overages", "Restore $0 paid-overage protection immediately?");
           if (!ok) return;
           var rev = limitsSnapshot && limitsSnapshot.paid_overages ? limitsSnapshot.paid_overages.revision : undefined;
@@ -14153,14 +17535,15 @@
             }, Number.isSafeInteger(rev) ? { expected_revision: rev } : {}), orgReqOpts(ctx));
             if (!isActiveContext(ctx)) return;
             renderResourceLimits(ctx, updated);
-            if (statusEl) statusEl.textContent = "Paid overages disabled ($0 exposure restored).";
+            await rereadAndVerifyOveragePolicy(ctx, { active: false }, statusEl,
+              "Paid overages disabled ($0 exposure restored).");
           } catch (error) {
             if ((error && (error.name === "AbortError" || error.status === 401)) || isAdminRevocationError(error) || !isActiveContext(ctx)) throw error;
             if (isRevisionConflictError(error)) {
               await loadResourceLimits(ctx);
               return;
             }
-            if (statusEl) statusEl.textContent = "Could not disable paid overages.";
+            setOverageSaveFeedback(statusEl, "Could not disable paid overages.", true);
           }
         });
       }
@@ -14203,6 +17586,7 @@
             order_id: pendingBillingOrder.order_id
           }, orgReqOpts(ctx));
           if (!isActiveContext(ctx)) return;
+          invalidateOrgBillingState(ctx.orgId, "order_cancel");
           await loadBillingSection(ctx);
         });
       }
@@ -14213,6 +17597,114 @@
           await loadResourceLimits(ctx);
         });
       }
+
+      var undoCancelBtn = byId("admin-billing-undo-cancel-btn");
+      if (undoCancelBtn) {
+        undoCancelBtn.onclick = withOrgLock(async function (ctx) {
+          var detailEl = byId("admin-billing-detail");
+          var res;
+          try {
+            res = await edgePost("billing-portal", { organization_id: ctx.orgId }, orgReqOpts(ctx));
+          } catch (error) {
+            var msg = "Could not open Manage Subscription to undo cancellation right now.";
+            if (detailEl) detailEl.textContent = msg;
+            setStatus(msg, true);
+            return;
+          }
+          if (!isActiveContext(ctx)) return;
+          if (!res || !flow.isAllowedCheckoutUrl(res.portal_url)) {
+            if (detailEl) detailEl.textContent = "Rejected untrusted billing portal redirect.";
+            throw new Error("invalid_response");
+          }
+          navigateFn(res.portal_url);
+        });
+      }
+
+      var resubscribeBtn = byId("admin-billing-resubscribe-btn");
+      if (resubscribeBtn) {
+        resubscribeBtn.onclick = function () {
+          if (!activeOrg) return;
+          var activeOrgId = activeOrg.id || null;
+          var activeCloudOrgId = typeof activeOrg.cloud_org_id === "string"
+            ? activeOrg.cloud_org_id.toLowerCase()
+            : (typeof activeOrgId === "string" ? activeOrgId.toLowerCase() : null);
+          var seenSlugs = new Set();
+          var existingSlugs = [];
+          function addCandidateProject(p, requireOrgMatch) {
+            if (!p || typeof p !== "object") return;
+            if (requireOrgMatch && activeOrgId) {
+              var pOrg = p.organization_id || null;
+              var pCloud = typeof p.cloud_org_id === "string" ? p.cloud_org_id.toLowerCase() : null;
+              var matches = (pOrg && pOrg === activeOrgId) ||
+                (pCloud && activeCloudOrgId && pCloud === activeCloudOrgId) ||
+                (typeof pOrg === "string" && activeCloudOrgId && pOrg.toLowerCase() === activeCloudOrgId);
+              if (!matches) return;
+            }
+            var raw = p.github_slug || p.scm_slug || p.repository || p.name || p.project_id || "";
+            if (typeof raw !== "string") return;
+            var cleaned = raw.trim().replace(/^(?:github|gitlab|bitbucket):/i, "");
+            if (cleaned.indexOf("/") === -1) return;
+            var key = cleaned.toLowerCase();
+            if (seenSlugs.has(key)) return;
+            seenSlugs.add(key);
+            existingSlugs.push(cleaned);
+          }
+          for (var rp = 0; rp < orgProjects.length; rp++) addCandidateProject(orgProjects[rp], false);
+          if (accountSnapshot && Array.isArray(accountSnapshot.project_details)) {
+            for (var pd = 0; pd < accountSnapshot.project_details.length; pd++) addCandidateProject(accountSnapshot.project_details[pd], true);
+          }
+          if (accountSnapshot && Array.isArray(accountSnapshot.projects)) {
+            for (var ap = 0; ap < accountSnapshot.projects.length; ap++) addCandidateProject(accountSnapshot.projects[ap], true);
+          }
+          openOnboardingDrawer({
+            step: "verify",
+            repo: existingSlugs.join("\n"),
+            embedInSettings: settingsDrawerOpen,
+            source: "admin"
+          });
+          onboardingState.organizationId = activeOrg.id;
+          setOnboardingStatus("Resubscribing organization " + orgDisplayName(activeOrg) + ". Your existing organization and membership are reused with zero duplicate workspace creation.", false);
+        };
+      }
+
+      var repoTeleRefreshBtn = byId("admin-repo-telemetry-refresh-btn");
+      if (repoTeleRefreshBtn) {
+        repoTeleRefreshBtn.onclick = function () {
+          refreshWorkspaceSyncState(selectedRepoProjectId).catch(function () {});
+        };
+      }
+      var firstSyncRefreshBtn = byId("dm-first-sync-refresh-btn");
+      if (firstSyncRefreshBtn) {
+        firstSyncRefreshBtn.onclick = function () {
+          refreshWorkspaceSyncState(selectedRepoProjectId).catch(function () {});
+        };
+      }
+
+      function bindReceiptCopyButton(btnId, textId, statusId) {
+        var btn = byId(btnId);
+        var txtEl = byId(textId);
+        var stEl = byId(statusId);
+        if (!btn || !txtEl) return;
+        if (flowOk && typeof flow.bindPromptCopy === "function") {
+          flow.bindPromptCopy(btn, txtEl, stEl, "Redacted diagnostic receipt copied.");
+        } else {
+          btn.onclick = function () {
+            var val = txtEl.textContent || "";
+            if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+              navigator.clipboard.writeText(val).then(function () {
+                if (stEl) stEl.textContent = "Redacted diagnostic receipt copied.";
+              }).catch(function () {
+                if (stEl) stEl.textContent = "Select and copy the receipt text above.";
+              });
+            } else if (stEl) {
+              stEl.textContent = "Redacted diagnostic receipt ready.";
+            }
+          };
+        }
+      }
+      bindReceiptCopyButton("dm-onboard-poll-support-copy-btn", "dm-onboard-poll-support-text", "dm-onboard-poll-support-copy-status");
+      bindReceiptCopyButton("admin-support-receipt-copy-btn", "admin-support-receipt-text", "admin-support-receipt-copy-status");
+      bindReceiptCopyButton("admin-account-support-copy-btn", "admin-account-support-receipt-text", "admin-account-support-copy-status");
 
       if (flowOk && typeof flow.bindPromptCopy === "function") {
         flow.bindPromptCopy(
@@ -14278,7 +17770,10 @@
       var expCloseBtn = byId("admin-exp-close-btn");
       if (expCloseBtn) expCloseBtn.onclick = function () { closeExpansionModal(); };
       var expCancelBtn = byId("admin-exp-cancel-btn");
-      if (expCancelBtn) expCancelBtn.onclick = function () { closeExpansionModal(); };
+      if (expCancelBtn) expCancelBtn.onclick = function () {
+        clearPendingRepoConsentDrafts();
+        closeExpansionModal();
+      };
       var expUsersInput = byId("admin-exp-users-input");
       if (expUsersInput) {
         expUsersInput.oninput = function () { recomputeAddUserPlan(false).catch(function () {}); };
@@ -14313,6 +17808,10 @@
       if (expGhAuthBtn) expGhAuthBtn.onclick = function () { beginAuth("github", "sign_in", true).catch(function () { setExpStatus("Could not open GitHub authorization.", true); }); };
       var expSubmitBtn = byId("admin-exp-submit-btn");
       if (expSubmitBtn) expSubmitBtn.onclick = function () { submitExpansionModal().catch(function () {}); };
+      var expRetryUnresolvedBtn = byId("admin-exp-retry-unresolved-btn");
+      if (expRetryUnresolvedBtn) expRetryUnresolvedBtn.onclick = function () { return retryExpansionBatchUnresolved(); };
+      var pendingBatchRetryBtn = byId("admin-pending-batch-retry-btn");
+      if (pendingBatchRetryBtn) pendingBatchRetryBtn.onclick = function () { return retryPendingPostCheckoutBatch(); };
 
       var dropRepoBtn = byId("admin-drop-repo-btn");
       if (dropRepoBtn) {
@@ -14352,6 +17851,7 @@
               project_id: targetId
             }, orgReqOpts(ctx));
             if (!isActiveContext(ctx)) return;
+            invalidateOrgBillingState(ctx.orgId, "drop_repository");
             if (panel) panel.hidden = true;
             selectedRepoProjectId = "";
             if (accountSnapshot && Array.isArray(accountSnapshot.projects)) {
@@ -14516,8 +18016,32 @@
       verifyModalRepos: verifyModalRepos,
       submitExpansionModal: submitExpansionModal,
       closeExpansionModal: closeExpansionModal,
+      upgradeOverseerSeat: function (projectId, accountId, whoLabel, opts) {
+        if (!activeOrg || !currentUser || !session) return Promise.resolve();
+        var ctx = {
+          sessionEpoch: sessionEpoch,
+          generation: renderGeneration,
+          signal: orgAbortController ? orgAbortController.signal : null,
+          cloudOrgId: activeOrg.cloud_org_id,
+          orgId: activeOrg.id,
+          actor: currentUser.id,
+          bearer: session.access_token
+        };
+        return upgradeOverseerSeat(ctx, projectId, accountId, whoLabel, opts);
+      },
+      invalidateBillingForTest: function (orgId) {
+        invalidateOrgBillingState(orgId || (activeOrg && activeOrg.id), "invalidation");
+      },
       loadPendingGovernanceDecisions: loadPendingGovernanceDecisions,
       refreshActiveOrganization: refreshActiveOrganization,
+      refreshWorkspaceSyncState: refreshWorkspaceSyncState,
+      getSupportReceipt: function (overrides) { return computeCurrentSupportReceipt(overrides); },
+      getBillingLifecycleView: function () {
+        return deriveBillingLifecycleView(billingStateSnapshot, d.nowSec ? nowSec() * 1000 : Date.now());
+      },
+      getOnboardingDraft: function () {
+        return readRepoConsentDraft(currentUser && currentUser.id) || readOnboardingDraft(currentUser && currentUser.id);
+      },
       getDarkmatterHandle: function () { return darkmatterHandle; },
       classifyTransition: classifyErr,
       getLifecycleTelemetry: function () {
@@ -14571,6 +18095,8 @@
           contributorOnlyMode: contributorOnlyMode,
           darkmatterMounted: Boolean(darkmatterHandle),
           authorizedRepoCount: buildAuthorizedDarkmatterRepositories().length,
+          selectedRepoCapabilities: resolveSelectedRepositoryCapabilities(),
+          overagePolicyState: Object.assign({}, overagePolicyState),
           theme: currentTheme,
           requestedOrgLocator: requestedOrgLocator,
           activeOrg: activeOrg ? Object.assign({}, activeOrg) : null,
@@ -14820,6 +18346,12 @@
 
   root.DecapodAdminApp = Object.freeze({
     LIFECYCLE_STATES: LIFECYCLE_STATES,
+    SEAT_ROLE_GLOSSARY: SEAT_ROLE_GLOSSARY,
+    formatSeatRoleLabel: formatSeatRoleLabel,
+    resolveSupportedPurchaseMatrix: resolveSupportedPurchaseMatrix,
+    deriveBillingLifecycleView: deriveBillingLifecycleView,
+    buildClientSupportReceipt: buildClientSupportReceipt,
+    validateInvestigationEvidenceRecord: validateInvestigationEvidenceRecord,
     computeLocalAuthHandoff: computeLocalAuthHandoff,
     runLocalAuthHandoff: runLocalAuthHandoff,
     collectHostedImportedRepositories: collectHostedImportedRepositories,

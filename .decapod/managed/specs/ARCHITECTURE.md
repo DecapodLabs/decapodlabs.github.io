@@ -402,8 +402,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `03091caa3c7ce5ba1864fad9b86a35ee51101f7245d55a0c5edcf3540171bdfc`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `tests/` (13 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `0e0e9bae36aee13556d8afedac7f03acc85fecf0063cffacd013ca202d3f6269`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `tests/` (14 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -510,3 +510,8 @@ The website serves the release-versioned, digest-bound Darkmatter package. Its g
 ## Synthetic rollback replay and media
 
 `research/index.html` links to the standalone rollback study. The article keeps its verified archive, replay and raw JSON beside the static findings and reproduction instructions. The same-origin illustration supplies the share card and poster. The quiet player uses native controls, no preload and a WebVTT caption track. The hosted replay links approved steps through a fragment. Its static fallback preserves the findings and offline links.
+
+## Published Darkmatter Cloud Web Bundle (`20261221-commercial-readiness-980`) & Popover Fallback Architecture (`#297`, `#298`)
+- **Manifest-bound publication**: `cloud-app-manifest.json` pins `asset_release: "20261221-commercial-readiness-980"` across all 81 published static assets under `/darkmatter/`, `/admin/`, `/pricing/`, `/signup/`, `/metrics/`, and `/shared/`, verified by `tests/publication_provenance_test.ts` and `tests/darkmatter_onboarding_297_298_test.ts`.
+- **Popover API graceful fallback (`#297`)**: When `HTMLElement.prototype.showPopover` / `hidePopover` are unavailable, `/darkmatter/` manages preview access and demo popovers via `data-fallback-open="true"` without throwing `SyntaxError` on `:popover-open` selectors.
+- **Unified Docs Hub & static sanitization**: `scripts/build-docs.ts` and published `/docs/` HTML preserve zero em-dash typography and zero third-party telemetry across all static pages.
