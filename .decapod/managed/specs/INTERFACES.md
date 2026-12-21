@@ -2,7 +2,7 @@
 
 ## Observed-Behavior Memoria Guide Refresh (`GET /docs/memoria/`, `#142`–`#144`, `#288`)
 
-- Rebuilt `docs/memoria/**` and `docs/search-index.json` (53 indexed pages across Memoria 14, Decapod 31, Darkmatter 8) from `DecapodLabs/memoria` observed clean-room standalone binary behavior (`--version`, `--store`, `init`, `setup`, `remember`, `recall`, `revise`, `provenance`, `recover-store`, `verify-append`), leading with one copyable request (`Set up Memoria for me and save the latest xkcd.`) and removing internal issue narration.
+- Rebuilt `docs/memoria/**` and `docs/search-index.json` (53 indexed pages across Memoria 14, Decapod 31, Darkmatter 8) from `DecapodLabs/memoria` `main`, reconciling `docs/memoria/installation/` and `docs/memoria/limitations-and-troubleshooting/` with the live verified `memoria-ai v0.1.0` crates.io package (`cargo install memoria-ai --locked` installing executable `memoria`), `v0.1.0` GitHub Release binaries, and live private-template end-to-end recall proof.
 
 ## Unified Product Documentation Portal (`GET /docs/`, `/docs/memoria/`, `/docs/decapod/`, `/docs/darkmatter/`, `#288`)
 
