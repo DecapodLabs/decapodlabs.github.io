@@ -154,6 +154,11 @@
       "id": "cp-web-darkmatter-ux-274",
       "summary": "Publish propodus@fe311628 signed-out Darkmatter orientation + optional #97 investigation route and add #274 regression tests.",
       "input_digest": "sha256:10b31728a2edb226514fce9bc7ffcd390ba4b5d7308889539fdc9858e17becc7"
+    },
+    {
+      "id": "cp-web-darkmatter-ux-274-spec-reviews",
+      "summary": "Bind current-content canonical spec reviews for #274 portal bundle publication.",
+      "input_digest": "sha256:67cf64b7efe516b7a326fa280984c7985356049198b230d94b42f8d42953ec73"
     }
   ],
   "intents": {
@@ -193,6 +198,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented propodus@fe311628 single-source 81-file bundle publication, non-blocking pointer-events orientation layer, and read-only evidence verification.",
+          "reviewed_code_fingerprint": "467d918c4659e2c7f24b66c9858d1383c746fce1319ded0939600f3f0a0cacf3",
+          "reviewed_diff_fingerprint": "c26b9996a829d890ba28b1a7539272564ab6ebc93bd61ec8a49cc9f925c97043",
+          "spec_material_hash": "aa5ada043115fb6fc58b26e6f98d43ad60714ecb51d492a047e184fa6134aa45"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented #dm-preview-orientation-bar, #dm-preview-investigation-popover, and updated cloud-app-manifest.json source_revision.",
+          "reviewed_code_fingerprint": "467d918c4659e2c7f24b66c9858d1383c746fce1319ded0939600f3f0a0cacf3",
+          "reviewed_diff_fingerprint": "c26b9996a829d890ba28b1a7539272564ab6ebc93bd61ec8a49cc9f925c97043",
+          "spec_material_hash": "54b2193e0faa43190d4988cf449dec9a79b905842b71be81783f50c9ef4fd1e4"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Static GitHub Pages delivery and portal build/publication workflow are unchanged.",
+          "reviewed_code_fingerprint": "467d918c4659e2c7f24b66c9858d1383c746fce1319ded0939600f3f0a0cacf3",
+          "reviewed_diff_fingerprint": "c26b9996a829d890ba28b1a7539272564ab6ebc93bd61ec8a49cc9f925c97043",
+          "spec_material_hash": "d1cc51c4d92157856f20b1a482087b4dccfa459b23f161da78438119bdbdf5f6"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Auth, PKCE, billing, enrollment, CSP, and zero-unsafe-DOM-sink boundaries are preserved unchanged.",
+          "reviewed_code_fingerprint": "467d918c4659e2c7f24b66c9858d1383c746fce1319ded0939600f3f0a0cacf3",
+          "reviewed_diff_fingerprint": "c26b9996a829d890ba28b1a7539272564ab6ebc93bd61ec8a49cc9f925c97043",
+          "spec_material_hash": "8fa87cc985c06c6a432942a097d1944178fd2be5645a7846009f58bd3cdc2ca1"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Darkmatter UX #274: Publish visitor orientation + #97 investigation route and real-browser desktop/mobile tests",
@@ -201,7 +240,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797820171Z"
+      "updated_at": "1797820275Z"
     },
     "trajectory": {
       "active_boundaries": [
