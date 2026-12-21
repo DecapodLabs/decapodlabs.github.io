@@ -173,6 +173,11 @@
       "proof_refs": [
         "tests/docs_portal_test.ts"
       ]
+    },
+    {
+      "id": "docs-inventory",
+      "summary": "Record reviewed documentation generator inventory and converged plan, retaining all proof commands and coverage",
+      "input_digest": "sha256:b20302be540f948e5b79066c5dae61e3cefbc9432afa2af23809b199c128a3c0"
     }
   ],
   "intents": {
@@ -212,7 +217,7 @@
         "deno test --allow-read=. tests/docs_portal_test.ts"
       ],
       "schema_version": "1.1.0",
-      "state": "DRAFT",
+      "state": "APPROVED",
       "stop_conditions": [],
       "title": "Carry Decapod book into unified docs and repair navigation and rendering",
       "todo_ids": [
@@ -220,13 +225,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797863347Z"
+      "updated_at": "1797865638Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:5237d9c898e27a2d8c707fca64d75d3c24fa93791f21c877716ead07c141f3c4",
+      "artifact_hash": "sha256:1f32f9cb642dbd079e30020fc84cbbbac0259654c38bc06931b3d222a27e23b4",
       "checks": [
         {
           "name": "11-deno-tests",
@@ -245,7 +250,15 @@
           "status": "passed"
         },
         {
+          "name": "initial-validation",
+          "status": "failed"
+        },
+        {
           "name": "portal-discovery-privacy",
+          "status": "passed"
+        },
+        {
+          "name": "source-inventory-review",
           "status": "passed"
         }
       ],
@@ -277,10 +290,17 @@
             "intent_id": "intent:change_01MACG0AZEHP4CQ0QCXQWSJSGR",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MACG0B5P0PYY3KZ6GVG4FWYP",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MACG0AZEHP4CQ0QCXQWSJSGR",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MACG0B5P0PYY3KZ6GVG4FWYP": {
@@ -326,6 +346,22 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  ".decapod/config.toml"
+                ],
+                "proof_refs": [
+                  "source-inventory-review",
+                  "initial-validation"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -341,6 +377,7 @@
       ],
       "intent_id": "intent:change_01MACG0AZEHP4CQ0QCXQWSJSGR",
       "modified_files": [
+        ".decapod/config.toml",
         "docs/search-index.json",
         "scripts/build-docs.ts",
         "scripts/decapod-book.json",
