@@ -152,6 +152,11 @@
       "id": "chk_web_file_01",
       "summary": "Update .decapod/managed/.manifest.json for Memoria Homebrew v0.1.0 docs portal publication",
       "input_digest": "sha256:112384ce77b99e08e45f03d49f539b547adb0579f1cd82801b743a2cf24b9025"
+    },
+    {
+      "id": "chk_web_file_02",
+      "summary": "Update .decapod/managed/Dockerfile.decapod for Memoria Homebrew v0.1.0 docs portal publication",
+      "input_digest": "sha256:b437ea607c28fbb5f39c8cb928813895cbf0ce58edcc6ee186f4baccad42a2a1"
     }
   ],
   "intents": {
