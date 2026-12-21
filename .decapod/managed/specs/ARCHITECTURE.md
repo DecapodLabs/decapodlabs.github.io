@@ -1,5 +1,12 @@
 # Architecture
 
+## Unified Documentation Publisher & Static Portal (`#288`)
+
+`scripts/build-docs.ts` is a zero-dependency Deno 2.9.8 static generator that reads `docs/sources.json` and product-owned `docs/docs.json` manifests (`--source <product>=<path>`) to emit static HTML under `docs/`, `docs/memoria/`, `docs/decapod/`, and `docs/darkmatter/`, along with `docs/search-index.json`.
+- **Shared Theme & Accessibility (`docs/docs.css`, `docs/docs.js`):** Builds directly on `/styles.css` tokens (`#07080a` Obsidian header, `#fafaf8` Gallery Paper body, `#e54826` Precision Vermilion accents, self-hosted Geist & Geist Mono fonts), adding a sticky product switcher subbar, 3-column desktop reading shell collapsing to an accessible mobile drawer, copyable code blocks, conversational dialogue blockquotes, heading deep-link anchors, and an offline scoped search modal.
+- **Automated Cross-Repository Publication (`.github/workflows/docs-publish.yml`):** Checks out `DecapodLabs/memoria`, `DecapodLabs/decapod`, and `DecapodLabs/darkmatter` via sparse checkout on `docs/`, rebuilds `/docs/`, runs `scripts/check-site.ts` and `tests/docs_portal_test.ts`, and commits updated generated output to `main`.
+- **Verification & Privacy Preservation (`tests/docs_portal_test.ts`, `tests/trust_privacy_contract_test.ts`, `scripts/check-site.ts`):** Enforces canonical metadata, `sitemap.xml` alignment, accessibility baselines, zero external CDNs/trackers, and zero references to `.decapod/managed/specs`.
+
 ## Signed-Out Darkmatter Orientation & Optional `#97` Investigation Bundle (`#274`, `propodus@fe311628`)
 
 `cloud-app-manifest.json` pins the 81 compiled static portal assets exported cleanly via `portal/build-cloud-web.mjs` from `DecapodLabs/propodus@fe311628b24c1ab2c75a66c8867cb89b680f6796` (`source_clean: true`, shared Morphogenesis frontend `147ceba7be48e36568bd92708ca7dab5c64e5dca`), preserving single-source hosted frontend ownership:

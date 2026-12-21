@@ -162,6 +162,11 @@
       "id": "docs-portal-288-reconciled",
       "summary": "Reconcile reviewed_sources_digest and reviewed_commands_digest for docs publisher (#288)",
       "input_digest": "sha256:57ab96cea682c84246476daaa45dad345a8eebc9f4dab55d44fb615de8158b08"
+    },
+    {
+      "id": "docs-portal-288-specs",
+      "summary": "Author INTENT.md and ARCHITECTURE.md updates for unified docs portal (#288)",
+      "input_digest": "sha256:f6dd826f3f754fab66080e857f517487d333eddcd76784fb23e8560432f4f4c1"
     }
   ],
   "intents": {
