@@ -167,6 +167,11 @@
       "id": "docs-portal-288-specs",
       "summary": "Author INTENT.md and ARCHITECTURE.md updates for unified docs portal (#288)",
       "input_digest": "sha256:f6dd826f3f754fab66080e857f517487d333eddcd76784fb23e8560432f4f4c1"
+    },
+    {
+      "id": "docs-portal-288-reviewed",
+      "summary": "Record explicit spec reviews for ARCHITECTURE and INTERFACES (#288)",
+      "input_digest": "sha256:9138d186f32baf4db80754ead5df52b2dcae5465c0a184c2c66feeda184fee1e"
     }
   ],
   "intents": {
@@ -206,6 +211,24 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated ARCHITECTURE.md with scripts/build-docs.ts, docs-publish.yml, and verification tests (#288)",
+          "reviewed_code_fingerprint": "1c97a96ced9a898ca05d7263dc6f9ea0fd8c72ece09cc294eb365487da395a17",
+          "reviewed_diff_fingerprint": "ffac8c759be6655aa0fdd54127f57e169cd1854175833ef1babc64b93cda98bf",
+          "spec_material_hash": "379981c7dc96475f31069f0e60651d807d9175bbc4e4cb9bd34ec6de127d357e"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated INTERFACES.md with /docs/, /docs/memoria/, /docs/decapod/, /docs/darkmatter/ routes and search-index.json (#288)",
+          "reviewed_code_fingerprint": "1c97a96ced9a898ca05d7263dc6f9ea0fd8c72ece09cc294eb365487da395a17",
+          "reviewed_diff_fingerprint": "ffac8c759be6655aa0fdd54127f57e169cd1854175833ef1babc64b93cda98bf",
+          "spec_material_hash": "01766fef34ad9c6d8180046369633015fa13cf68a2f49c5fbc931b52e6a8292c"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Build unified docs portal and publish Memoria (#288)",
@@ -214,7 +237,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797823306Z"
+      "updated_at": "1797823897Z"
     },
     "trajectory": {
       "active_boundaries": [
