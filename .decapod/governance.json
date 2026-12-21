@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "160ba47156a7083322680cb16d088d446fb671ca",
+    "accepted_commit": "925f7c6d5fccb4aa1c3c5120b5591775fe6670f1",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -143,68 +143,19 @@
     }
   },
   "change": {
-    "id": "change_01MACG0AZEHP4CQ0QCXQWSJSGR",
-    "base_commit": "160ba47156a7083322680cb16d088d446fb671ca",
+    "id": "change_01MAD2J5TJGH0BK9FMX7F5SHER",
+    "base_commit": "925f7c6d5fccb4aa1c3c5120b5591775fe6670f1",
     "target_base": "origin/main"
-  },
-  "claims": {
-    "docs-port": {
-      "statement": "Portal renders the Decapod book with working chapter links and a clean search index",
-      "falsifier": "Portal test finds escaped layout, missing pages or broken links",
-      "status": "supported",
-      "proof_refs": [
-        "tests/docs_portal_test.ts"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "docs-port",
-      "summary": "Migrate the Decapod book into the unified portal, repair rendering and discovery, preserve search across partial builds",
-      "input_digest": "sha256:34b26f0e32eb3ae2c7cbb7a3635ca96f38cd51abc6877193ce68f90078c8f794",
-      "proof_refs": [
-        "tests/docs_portal_test.ts"
-      ]
-    },
-    {
-      "id": "docs-portal-final",
-      "summary": "Check all rendered Decapod chapters, search coverage and clean generated HTML",
-      "input_digest": "sha256:75d2fc2955377c91a02550de39ea1fd13125c2b164bf0471ec744638190e39a2",
-      "proof_refs": [
-        "tests/docs_portal_test.ts"
-      ]
-    },
-    {
-      "id": "docs-inventory",
-      "summary": "Record reviewed documentation generator inventory and converged plan, retaining all proof commands and coverage",
-      "input_digest": "sha256:b20302be540f948e5b79066c5dae61e3cefbc9432afa2af23809b199c128a3c0"
-    },
-    {
-      "id": "docs-config-projection",
-      "summary": "Include validation-generated config fingerprint for reviewed docs inventory",
-      "input_digest": "sha256:83befe5a4279140c26549eafb248b6ea7d865d4425f93abf9e234c89ea73b5dd"
-    },
-    {
-      "id": "published-context",
-      "summary": "Retain legacy homepage context, all published heading IDs, examples, full chapter prose search and agent index after direct comparison to decapodlabs.ai/decapod/",
-      "input_digest": "sha256:7c73c804893a26c731865894f09134e3526a1caf5cb37c0cdb80f4c78e6a5994",
-      "proof_refs": [
-        "tests/docs_portal_test.ts"
-      ]
-    },
-    {
-      "id": "docs-main-sync",
-      "summary": "Retain upstream context governance copy alongside unified documentation links",
-      "input_digest": "sha256:8a1f4161e32e526171e905f5653efb393cf908fddb9dd3f5b7916e8f72be8dfd"
-    },
-    {
-      "id": "docs-review",
-      "summary": "Record current content reviews for the integrated documentation publisher and partial rebuild procedure",
-      "input_digest": "sha256:808b65965b85eab384e6564abfe101741b4e0b0e38c35b2539a42d430421b539"
+      "id": "browser-init",
+      "summary": "Prepare the verified browser session release",
+      "input_digest": "sha256:3b81a272c85fe216d7a5ddf8621d0b9f4eab9b00eb4a12f56f34fd047bb2853a"
     }
   ],
   "intents": {
-    "intent:change_01MACG0AZEHP4CQ0QCXQWSJSGR": {
+    "intent:change_01MAD2J5TJGH0BK9FMX7F5SHER": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -214,14 +165,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MACG0AZEHP4CQ0QCXQWSJSGR",
+      "id": "intent:change_01MAD2J5TJGH0BK9FMX7F5SHER",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Carry Decapod book into unified docs and repair navigation and rendering",
-      "refined_intent": "Carry Decapod book into unified docs and repair navigation and rendering",
+      "raw_intent": "Publish verified browser snapshot session refresh with the existing signed-out guide",
+      "refined_intent": "Publish verified browser snapshot session refresh with the existing signed-out guide",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -234,256 +185,65 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Use the unified portal for Decapod, preserve book chapters and other product search entries, verify links and rendering locally",
+      "intent": "Publish verified browser snapshot session refresh with the existing signed-out guide",
       "phases": [],
       "proof_hooks": [
-        "deno test --allow-read=. tests/docs_portal_test.ts"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed scripts/build-docs.ts and docs/sources.json against the book checkout. The fallback maps the existing Markdown to static routes without importing theme HTML and preserves sibling search results.",
-          "reviewed_code_fingerprint": "292a88394f82626ff708f7e9738a1fbde09e22e8d518ba15a622b5e0aa801610",
-          "reviewed_diff_fingerprint": "97f63d33dd1ba300f751161ad6263e3d06e2f7e756b76ed2f80e0031a04ed452",
-          "spec_material_hash": "cc5a639b57093e5f9d26b9ee9c7e4ae88f1fe3dfd2b921c1d72d3776f4dc8144"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Compared the 31 published pages and all 226 heading targets with docs/decapod. The unified routes also include Nix, the chapter index and working Quickstart fragments.",
-          "reviewed_code_fingerprint": "292a88394f82626ff708f7e9738a1fbde09e22e8d518ba15a622b5e0aa801610",
-          "reviewed_diff_fingerprint": "97f63d33dd1ba300f751161ad6263e3d06e2f7e756b76ed2f80e0031a04ed452",
-          "spec_material_hash": "a071fab5acf2f504c2cffdc9f18f2ab144fb5f6150c1e5e566e7b39508193909"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified partial regeneration from the sibling Decapod checkout, including the SUMMARY coverage guard. The reviewed source fingerprint covers the changed builder and both local inputs. The publisher and required command contract remain intact.",
-          "reviewed_code_fingerprint": "292a88394f82626ff708f7e9738a1fbde09e22e8d518ba15a622b5e0aa801610",
-          "reviewed_diff_fingerprint": "97f63d33dd1ba300f751161ad6263e3d06e2f7e756b76ed2f80e0031a04ed452",
-          "spec_material_hash": "70f47e10f0f9134d7217eb20459c031608b0b3e16b2e89f9c57ebfed84af9629"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The renderer in scripts/build-docs.ts escapes chapter markup and rebuilds only restricted anchor IDs. Search continues to read same-origin JSON. The privacy tests confirmed the existing static boundary and no third-party telemetry.",
-          "reviewed_code_fingerprint": "292a88394f82626ff708f7e9738a1fbde09e22e8d518ba15a622b5e0aa801610",
-          "reviewed_diff_fingerprint": "97f63d33dd1ba300f751161ad6263e3d06e2f7e756b76ed2f80e0031a04ed452",
-          "spec_material_hash": "b53e74deabadfc3d373e48332d96eb12a4cf479afb20739b99b5b27db7325b88"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Carry Decapod book into unified docs and repair navigation and rendering",
+      "title": "Publish verified browser snapshot session refresh with the existing signed-out guide",
       "todo_ids": [
-        "docs_01macehyp4pyzxb6"
+        "fend_01mad2g7w6ke43hw"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797871815Z"
+      "updated_at": "1797882750Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:75aff72a0253ed7610325703bca4eba862e5785086f41a16a805cd7b52fd34f3",
-      "checks": [
-        {
-          "name": "11-deno-tests",
-          "status": "passed"
-        },
-        {
-          "name": "12-deno-tests",
-          "status": "passed"
-        },
-        {
-          "name": "32-chapters-browser-390-1440",
-          "status": "passed"
-        },
-        {
-          "name": "book-inventory-and-search-preservation",
-          "status": "passed"
-        },
-        {
-          "name": "deno-check",
-          "status": "passed"
-        },
-        {
-          "name": "initial-validation",
-          "status": "failed"
-        },
-        {
-          "name": "portal-discovery-privacy",
-          "status": "passed"
-        },
-        {
-          "name": "published-31-pages-226-headings-55-examples",
-          "status": "passed"
-        },
-        {
-          "name": "source-inventory-review",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:871a85d7ac4466c69ea1652193e357cd77f777f210fad7fd3e08487726d3cf8e",
+      "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MACG0AZEHP4CQ0QCXQWSJSGR",
+            "intent_id": "intent:change_01MAD2J5TJGH0BK9FMX7F5SHER",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MACG0AZEHP4CQ0QCXQWSJSGR",
+            "intent_id": "intent:change_01MAD2J5TJGH0BK9FMX7F5SHER",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01MACG0B5P0PYY3KZ6GVG4FWYP",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01MACG0AZEHP4CQ0QCXQWSJSGR",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MACG0B5P0PYY3KZ6GVG4FWYP",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MACG0AZEHP4CQ0QCXQWSJSGR",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01MACG0B5P0PYY3KZ6GVG4FWYP",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01MACG0AZEHP4CQ0QCXQWSJSGR",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
-          },
-          {
-            "detail": "trajectory:branch_01MACG0B5P0PYY3KZ6GVG4FWYP",
-            "event_id": "event:7",
-            "intent_id": "intent:change_01MACG0AZEHP4CQ0QCXQWSJSGR",
-            "kind": "trajectory_step_recorded",
-            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01MACG0B5P0PYY3KZ6GVG4FWYP": {
-            "evidence_only": true,
-            "id": "branch_01MACG0B5P0PYY3KZ6GVG4FWYP",
-            "intent_id": "intent:change_01MACG0AZEHP4CQ0QCXQWSJSGR",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "scripts/build-docs.ts",
-                  "docs/decapod/index.html",
-                  "docs/sources.json",
-                  "tests/docs_portal_test.ts"
-                ],
-                "proof_refs": [
-                  "portal-discovery-privacy"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "scripts/build-docs.ts",
-                  "scripts/decapod-book.json",
-                  "scripts/decapod-overview.md",
-                  "docs/search-index.json"
-                ],
-                "proof_refs": [
-                  "deno-check",
-                  "32-chapters-browser-390-1440",
-                  "11-deno-tests",
-                  "book-inventory-and-search-preservation"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:6",
-                "observations": [
-                  ".decapod/config.toml"
-                ],
-                "proof_refs": [
-                  "source-inventory-review",
-                  "initial-validation"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 6,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:7",
-                "observations": [
-                  "scripts/decapod-overview.md",
-                  "docs/decapod/llms.txt"
-                ],
-                "proof_refs": [
-                  "published-31-pages-226-headings-55-examples",
-                  "12-deno-tests"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 7,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [
-        "docs/decapod/index.html",
-        "docs/sources.json",
-        "scripts/build-docs.ts"
-      ],
-      "intent_id": "intent:change_01MACG0AZEHP4CQ0QCXQWSJSGR",
-      "modified_files": [
-        ".decapod/config.toml",
-        "docs/decapod/llms.txt",
-        "docs/search-index.json",
-        "scripts/build-docs.ts",
-        "scripts/decapod-book.json",
-        "scripts/decapod-overview.md",
-        "tests/docs_portal_test.ts"
-      ],
+      "inspected_files": [],
+      "intent_id": "intent:change_01MAD2J5TJGH0BK9FMX7F5SHER",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MACG0B5P0PYY3KZ6GVG4FWYP",
+      "run_id": "branch_01MAD2J5YXRJGAX4FMTYPTMR4M",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01macehyp4pyzxb6",
+      "task_id": "fend_01mad2g7w6ke43hw",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
