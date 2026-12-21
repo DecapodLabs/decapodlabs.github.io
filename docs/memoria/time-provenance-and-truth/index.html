@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<meta name="referrer" content="no-referrer">
+<title>Time, Provenance &amp; Dependencies · Memoria Docs | Decapod Labs</title>
+<meta name="description" content="Track when you learned something, where it came from, how it changed, and what depends on it.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="Time, Provenance &amp; Dependencies · Memoria Docs | Decapod Labs">
+<meta property="og:description" content="Track when you learned something, where it came from, how it changed, and what depends on it.">
+<meta property="og:url" content="https://decapodlabs.ai/docs/memoria/time-provenance-and-truth/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Time, Provenance &amp; Dependencies · Memoria Docs | Decapod Labs">
+<meta name="twitter:description" content="Track when you learned something, where it came from, how it changed, and what depends on it.">
+<link rel="canonical" href="https://decapodlabs.ai/docs/memoria/time-provenance-and-truth/">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
+<link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Time, Provenance & Dependencies","description":"Track when you learned something, where it came from, how it changed, and what depends on it.","url":"https://decapodlabs.ai/docs/memoria/time-provenance-and-truth/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
+</head>
+<body class="docs-page" data-docs-product="memoria">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/docs/memoria/">
+            <strong>Memoria</strong>
+            <span>Git-native personal knowledge graph</span>
+          </a>
+          <a href="/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Metacognitive governance kernel</span>
+          </a>
+          <a href="/clack/">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="/research/">Research</a>
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/specs/">Specs</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<div class="docs-subbar" role="region" aria-label="Documentation product switcher">
+  <div class="docs-subbar-inner">
+    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab is-active" href="/docs/memoria/" aria-current="page">Memoria</a><a class="docs-switch-tab" href="/docs/decapod/">Decapod</a><a class="docs-switch-tab" href="/docs/darkmatter/">Darkmatter</a></nav>
+    <div class="docs-subbar-actions">
+      <button type="button" class="docs-search-btn" data-docs-search-open aria-label="Search documentation">
+        <span aria-hidden="true">⌕</span>
+        <span class="docs-search-label">Search docs…</span>
+        <kbd class="docs-search-kbd">/</kbd>
+      </button>
+      <button type="button" id="docs-mobile-menu-btn" class="docs-mobile-menu-btn" aria-expanded="false" aria-controls="docs-sidebar">Menu</button>
+    </div>
+  </div>
+</div>
+<main id="main" class="docs-shell">
+  <aside id="docs-sidebar" class="docs-sidebar" aria-label="Memoria navigation">
+  <div class="docs-sidebar-head">
+    <p class="docs-sidebar-title"><span>Memoria</span><span class="docs-badge docs-badge-accent">v0.1.0</span></p>
+    <p class="docs-sidebar-tagline">Your second brain. Operated by your agents.</p>
+  </div>
+  
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Start Here</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/">Overview</a></li><li><a href="/docs/memoria/getting-started/">5-Minute Getting Started</a></li><li><a href="/docs/memoria/installation/">Installation &amp; Setup</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Core Concepts</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/interchangeable-librarian/">The Interchangeable Librarian</a></li><li><a href="/docs/memoria/capturing-and-recalling/">Capturing, Searching &amp; Recalling</a></li><li><a href="/docs/memoria/time-provenance-and-truth/" aria-current="page">Time, Provenance &amp; Dependencies</a></li><li><a href="/docs/memoria/isolation-and-privacy/">Isolation, Privacy &amp; Git Repos</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Everyday Workflows</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/examples/">Practical Examples</a></li><li><a href="/docs/memoria/sync-backup-and-migration/">Sync, Backup, Recovery &amp; Migration</a></li><li><a href="/docs/memoria/decapod-integration/">Independent Operation &amp; Decapod</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Reference &amp; Engineering</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/cli-reference/">CLI Reference</a></li><li><a href="/docs/memoria/architecture-and-security/">Architecture &amp; Security</a></li><li><a href="/docs/memoria/limitations-and-troubleshooting/">Limitations &amp; Troubleshooting</a></li>
+    </ul>
+  </div>
+</aside>
+  <article class="docs-article">
+    <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a>
+      <span aria-hidden="true">/</span>
+      <a href="/docs/memoria/">Memoria</a>
+      <span aria-hidden="true">/</span><span>Core Concepts</span>
+    </nav>
+    <div class="docs-prose">
+      <h1 id="time-provenance-dependencies">Time, Provenance &amp; Dependencies</h1>
+<p>Real knowledge isn't static. What was true in January may be revised in April, contradicted in July, and depended on by three decisions you made in October.</p>
+<p>Memoria treats <strong>time</strong>, <strong>provenance</strong>, <strong>revision history</strong>, and <strong>dependencies</strong> as first-class structure in your graph.</p>
+<hr>
+<h2 id="temporal-relationships">Temporal Relationships<a class="docs-anchor" href="#temporal-relationships" aria-label="Link to Temporal Relationships">#</a></h2>
+<p>Every capture can record structured time anchors (<code>times</code>) and a <code>temporal_kind</code> dimension, while every Git commit anchors exact wall-clock history:</p>
+<ul><li><strong>Time-bounded queries:</strong> Pass <code>time_from</code> and <code>time_to</code> (Unix timestamps) to <code>memoria rank</code>, or filter by <code>time</code> ID in <code>memoria query</code>.</li><li><strong>Staleness awareness:</strong> <code>memoria evidence</code> and <code>memoria resurface-context</code> evaluate freshness against a configurable staleness window (default <strong>90 days</strong>), flagging aging assumptions before you act on them.</li><li><strong>Deferred resurfacing:</strong> <code>memoria resurface &lt;rev&gt; &lt;label&gt; &lt;unix_seconds&gt;</code> brings back deferred items when their target time arrives.</li></ul>
+<blockquote class="docs-dialogue"><p><strong>You:</strong> &quot;What did we believe about our mobile build pipeline last spring, and what changed since then?&quot;</p>
+<p><strong>Your Agent:</strong> Queries your graph with a spring time window, then runs <code>memoria evidence</code> to separate what is still <code>current</code> from what has since been superseded or disputed.</p></blockquote>
+<hr>
+<h2 id="provenance-knowing-where-a-claim-came-from">Provenance: Knowing Where a Claim Came From<a class="docs-anchor" href="#provenance-knowing-where-a-claim-came-from" aria-label="Link to Provenance: Knowing Where a Claim Came From">#</a></h2>
+<p>Every note can carry explicit provenance:</p>
+<ul><li><strong><code>sources</code>:</strong> Named people, papers, books, URLs, conversations, or meetings.</li><li><strong><code>source_kind</code> (8 variants) &amp; <code>source_value</code> (0–3):</strong> Distinguish primary research or direct experience from secondhand rumors.</li><li><strong><code>derivation_kind</code> (4 variants) &amp; <code>confidence</code> (0–3):</strong> Separate raw observations from inferred conclusions.</li></ul>
+<p>When your agent answers a question six months later, it doesn't just give you a disembodied summary—it tells you <em>who said it</em>, <em>which paper it came from</em>, and <em>how confident you were when you saved it</em>.</p>
+<hr>
+<h2 id="truth-resolution-contradictions-memoria-evidence-memoria-contradictions">Truth Resolution &amp; Contradictions (<code>memoria evidence</code> &amp; <code>memoria contradictions</code>)<a class="docs-anchor" href="#truth-resolution-contradictions-memoria-evidence-memoria-contradictions" aria-label="Link to Truth Resolution &amp; Contradictions (memoria evidence &amp; memoria contradictions)">#</a></h2>
+<p>Plain note apps happily return two contradictory notes side by side without noticing. Memoria's graph encodes explicit truth edges:</p>
+<ul><li><strong><code>supersedes</code> / <code>corrects</code>:</strong> A newer note replaces an older one.</li><li><strong><code>contradicts</code> / <code>disputes</code>:</strong> Two claims conflict and need human judgment.</li></ul>
+<p>Running <code>memoria evidence &lt;rev&gt; &quot;&lt;query&gt;&quot; &lt;unix_seconds&gt; [limit]</code> resolves these chains deterministically (without calling an LLM) and partitions results into three clear buckets:</p>
+<ul><li><strong><code>current</code></strong> — Active, uncontradicted evidence.</li><li><strong><code>disputed</code></strong> — Claims with active <code>contradicts</code> or <code>disputes</code> edges.</li><li><strong><code>uncertain</code></strong> — Stale or low-confidence claims.</li></ul>
+<p>To audit your entire library for unresolved conflicts or near-duplicates:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria contradictions HEAD
+memoria dedupe HEAD</code></pre></div>
+<hr>
+<h2 id="dependency-tracking-memoria-scale-deps">Dependency Tracking (<code>memoria scale-deps</code>)<a class="docs-anchor" href="#dependency-tracking-memoria-scale-deps" aria-label="Link to Dependency Tracking (memoria scale-deps)">#</a></h2>
+<p>Memoria's Glacier graph distinguishes three edge classes (<code>src/scale_store.rs</code>):</p>
+<div class="docs-table-wrap"><table><thead><tr><th>Edge Class</th><th>Relations</th><th>Meaning</th></tr></thead><tbody><tr><td><strong>Explicit Dependency</strong></td><td><code>depends_on</code>, <code>derived_from</code>, <code>supported_by</code>, <code>verified_by</code></td><td>Downstream decisions or claims rely on this note.</td></tr><tr><td><strong>Informational Citation</strong></td><td><code>informed_by</code>, <code>cites</code></td><td>Related background reference without hard dependency.</td></tr><tr><td><strong>Truth Relation</strong></td><td><code>supersedes</code>, <code>contradicts</code></td><td>Replaces or conflicts with an earlier claim.</td></tr></tbody></table></div>
+<p>When an underlying assumption changes, your agent can trace <strong>every downstream note that depended on it</strong> using reverse-dependency traversal:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria scale-deps HEAD &lt;node-id&gt; 3 100</code></pre></div>
+<ul><li>Traverses up to 3 hops (configurable up to 6) directly through Glacier's <code>.adj</code> adjacency shards (<code>blocks_inflated: 0</code>).</li><li><strong>Advisory by design:</strong> <code>auto_invalidated</code> is always <code>false</code>—Memoria surfaces impacted decisions for you and your agent to review rather than silently mutating them.</li></ul>
+<blockquote class="docs-dialogue"><p><strong>You:</strong> &quot;Turns out vendor X dropped their free tier. What decisions in my library depended on vendor X being free?&quot;</p>
+<p><strong>Your Agent:</strong> Runs <code>memoria scale-deps</code> from the vendor X pricing note and lists the two side-project architectures and one client estimate that linked <code>depends_on</code> to it.</p></blockquote>
+<hr>
+<h2 id="revision-history-memoria-scale-history-snapshot-recover">Revision History (<code>memoria scale-history</code>, <code>snapshot</code>, <code>recover</code>)<a class="docs-anchor" href="#revision-history-memoria-scale-history-snapshot-recover" aria-label="Link to Revision History (memoria scale-history, snapshot, recover)">#</a></h2>
+<p>Because every change is a Git commit, you have a complete, cryptographically verifiable revision history:</p>
+<ul><li><strong>Trace a single note across time:</strong></li></ul>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria scale-history &lt;node-id&gt; &lt;rev1&gt; &lt;rev2&gt; &lt;rev3&gt;</code></pre></div>
+<p>Traces how a note evolved across pinned revisions—even spanning migrations from v2 flat layout to Glacier (<code>active</code> and <code>sealed_archive</code> tiers)—and automatically detects content reversions.</p>
+<ul><li><strong>Named checkpoints:</strong> Create a Git tag at any point with <code>memoria snapshot HEAD before-q4-reorg</code>.</li><li><strong>Independent recovery verification:</strong> Verify any revision's <code>note-data</code> tree OID in a fresh clone with <code>memoria recover &lt;rev&gt; &lt;tree-oid&gt;</code>.</li></ul>
+    </div>
+    <div class="docs-article-meta">
+      <span>Owned by <code>DecapodLabs/memoria</code></span>
+      <a class="docs-edit-link" href="https://github.com/DecapodLabs/memoria/edit/main/docs/time-provenance-and-truth.md" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
+    </div>
+    <nav class="docs-pager" aria-label="Page navigation">
+  <a class="docs-pager-card" href="/docs/memoria/capturing-and-recalling/"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">Capturing, Searching &amp; Recalling</span></a>
+  <a class="docs-pager-card is-next" href="/docs/memoria/isolation-and-privacy/"><span class="docs-pager-label">Next →</span><span class="docs-pager-title">Isolation, Privacy &amp; Git Repos</span></a>
+</nav>
+  </article>
+  <aside class="docs-toc" aria-label="On this page">
+  <p class="docs-toc-title">On this page</p>
+  <ul class="docs-toc-list">
+    <li class="is-h2"><a href="#temporal-relationships">Temporal Relationships</a></li><li class="is-h2"><a href="#provenance-knowing-where-a-claim-came-from">Provenance: Knowing Where a Claim Came From</a></li><li class="is-h2"><a href="#truth-resolution-contradictions-memoria-evidence-memoria-contradictions">Truth Resolution &amp; Contradictions (memoria evidence &amp; memoria contradictions)</a></li><li class="is-h2"><a href="#dependency-tracking-memoria-scale-deps">Dependency Tracking (memoria scale-deps)</a></li><li class="is-h2"><a href="#revision-history-memoria-scale-history-snapshot-recover">Revision History (memoria scale-history, snapshot, recover)</a></li>
+  </ul>
+</aside>
+</main>
+<footer class="footer">
+  <div class="wrap footer-row">
+    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/docs/">Docs Hub</a>
+      <a href="/docs/memoria/">Memoria</a>
+      <a href="/docs/decapod/">Decapod</a>
+      <a href="/docs/darkmatter/">Darkmatter</a>
+      <a href="/specs/">Open Specs</a>
+      <a href="/trust/">Trust</a>
+    </nav>
+  </div>
+</footer>
+<div id="docs-search-modal" class="docs-search-modal" role="dialog" aria-modal="true" aria-label="Search Decapod Labs documentation" hidden>
+  <div class="docs-search-dialog">
+    <div class="docs-search-input-row">
+      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or Darkmatter docs…" autocomplete="off" aria-label="Search documentation">
+      <button type="button" id="docs-search-close" class="docs-search-close" aria-label="Close search">Esc</button>
+    </div>
+    <div class="docs-search-scopes" role="group" aria-label="Filter search by product">
+      <button type="button" class="docs-scope-pill" data-docs-scope="all" aria-pressed="true">All Docs</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="memoria" aria-pressed="false">Memoria</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="decapod" aria-pressed="false">Decapod</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">Darkmatter</button>
+    </div>
+    <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
+  </div>
+</div>
+<script src="/docs/docs.js?v=20261220-unified-docs-v1" defer></script>
+</body>
+</html>

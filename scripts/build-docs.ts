@@ -1,0 +1,822 @@
+#!/usr/bin/env -S deno run --no-remote --no-npm --allow-read --allow-write
+/**
+ * Decapod Labs Unified Documentation Builder
+ *
+ * Consumes repository-owned `docs/docs.json` manifests and Markdown sources
+ * from product repositories (Memoria, Decapod, Darkmatter) and renders a
+ * static, zero-CDN, accessible documentation portal under `/docs/`.
+ *
+ * Usage:
+ *   deno run --no-remote --no-npm --allow-read --allow-write scripts/build-docs.ts \
+ *     --source memoria=/path/to/memoria \
+ *     --source decapod=/path/to/decapod \
+ *     --source darkmatter=/path/to/darkmatter
+ */
+
+interface SourceProduct {
+  id: string;
+  repo: string;
+  branch: string;
+  manifest: string;
+  route: string;
+  status: string;
+  summary: string;
+  fallback_url: string;
+}
+
+interface SourcesConfig {
+  schema_version: string;
+  site_origin: string;
+  docs_base: string;
+  products: SourceProduct[];
+}
+
+interface ManifestPage {
+  slug: string;
+  title: string;
+  file: string;
+  description?: string;
+}
+
+interface ManifestSection {
+  title: string;
+  pages: ManifestPage[];
+}
+
+interface ProductManifest {
+  schema_version: string;
+  product: string;
+  title: string;
+  tagline: string;
+  description: string;
+  badge?: string;
+  repo: string;
+  default_branch: string;
+  docs_root: string;
+  route_base: string;
+  primary_cta?: { label: string; href: string };
+  sections: ManifestSection[];
+  legacy_redirects?: Array<{ from: string; to: string }>;
+}
+
+interface Heading {
+  level: number;
+  text: string;
+  id: string;
+}
+
+interface SearchEntry {
+  product: string;
+  product_label: string;
+  title: string;
+  description: string;
+  url: string;
+  headings: string[];
+  text: string;
+  snippet: string;
+}
+
+const CSS_VERSION = "20261220-unified-docs-v1";
+const SITE_ORIGIN = "https://decapodlabs.ai";
+
+function parseArgs(args: string[]): Map<string, string> {
+  const sources = new Map<string, string>();
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === "--source" && args[i + 1]) {
+      const pair = args[++i];
+      const eq = pair.indexOf("=");
+      if (eq > 0) {
+        sources.set(pair.slice(0, eq), pair.slice(eq + 1));
+      }
+    }
+  }
+  return sources;
+}
+
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/<[^>]+>/g, "")
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-") || "section";
+}
+
+function stripMarkdown(md: string): string {
+  return md
+    .replace(/```[\s\S]*?```/g, " ")
+    .replace(/`([^`]+)`/g, "$1")
+    .replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/^#+\s+/gm, "")
+    .replace(/[*_~>|]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function rewriteLink(
+  href: string,
+  routeBase: string,
+  fileToRoute: Map<string, string>,
+  currentFileDir: string,
+): string {
+  if (
+    href.startsWith("http://") ||
+    href.startsWith("https://") ||
+    href.startsWith("mailto:") ||
+    href.startsWith("#") ||
+    href.startsWith("/")
+  ) {
+    return href;
+  }
+  const [rawPath, hash] = href.split("#");
+  const normalized = normalizeRelativePath(currentFileDir, rawPath);
+  if (fileToRoute.has(normalized)) {
+    return fileToRoute.get(normalized)! + (hash ? `#${hash}` : "");
+  }
+  if (rawPath.endsWith("/")) {
+    const candidate = rawPath.replace(/\/$/, "");
+    if (candidate && !candidate.includes("..")) {
+      return `${routeBase}${candidate}/${hash ? `#${hash}` : ""}`;
+    }
+  }
+  return href;
+}
+
+function normalizeRelativePath(dir: string, rel: string): string {
+  const parts = (dir ? `${dir}/${rel}` : rel).split("/");
+  const out: string[] = [];
+  for (const part of parts) {
+    if (!part || part === ".") continue;
+    if (part === "..") out.pop();
+    else out.push(part);
+  }
+  return out.join("/");
+}
+
+function renderInline(
+  text: string,
+  routeBase: string,
+  fileToRoute: Map<string, string>,
+  currentFileDir: string,
+  imageMap: Map<string, string>,
+): string {
+  // Protect inline code spans first
+  const codeSpans: string[] = [];
+  let s = text.replace(/`([^`]+)`/g, (_, code) => {
+    const idx = codeSpans.length;
+    codeSpans.push(`<code>${escapeHtml(code)}</code>`);
+    return `\u0000CODE${idx}\u0000`;
+  });
+
+  s = escapeHtml(s);
+
+  // Images ![alt](src)
+  s = s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, src) => {
+    const resolved = imageMap.get(src) || src;
+    return `<img src="${escapeHtml(resolved)}" alt="${alt}" loading="lazy">`;
+  });
+
+  // Links [label](href)
+  s = s.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, rawHref) => {
+    const unescapedHref = rawHref.replace(/&amp;/g, "&");
+    const target = rewriteLink(unescapedHref, routeBase, fileToRoute, currentFileDir);
+    const external = target.startsWith("http://") || target.startsWith("https://");
+    const attrs = external ? ' target="_blank" rel="noopener noreferrer"' : "";
+    return `<a href="${escapeHtml(target)}"${attrs}>${label}</a>`;
+  });
+
+  // Bold & italic
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+  s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+
+  // Restore code spans
+  s = s.replace(/\u0000CODE(\d+)\u0000/g, (_, i) => codeSpans[Number(i)]);
+  return s;
+}
+
+function renderMarkdown(
+  md: string,
+  routeBase: string,
+  fileToRoute: Map<string, string>,
+  currentFileDir: string,
+  imageMap: Map<string, string>,
+): { html: string; headings: Heading[] } {
+  const lines = md.replace(/\r\n/g, "\n").split("\n");
+  const out: string[] = [];
+  const headings: Heading[] = [];
+  const usedIds = new Set<string>();
+
+  const uniqueId = (base: string): string => {
+    let id = base;
+    let n = 2;
+    while (usedIds.has(id)) {
+      id = `${base}-${n++}`;
+    }
+    usedIds.add(id);
+    return id;
+  };
+
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+
+    // Blank line
+    if (!line.trim()) {
+      i++;
+      continue;
+    }
+
+    // Fenced code block (supports optional indentation, e.g. under list items)
+    const fence = line.match(/^\s*```(\S*)\s*$/);
+    if (fence) {
+      const indentLen = line.indexOf("```");
+      const lang = fence[1] || "text";
+      const codeLines: string[] = [];
+      i++;
+      while (i < lines.length && !/^\s*```\s*$/.test(lines[i])) {
+        const rawCodeLine = lines[i];
+        codeLines.push(
+          indentLen > 0 && rawCodeLine.startsWith(" ".repeat(indentLen))
+            ? rawCodeLine.slice(indentLen)
+            : rawCodeLine,
+        );
+        i++;
+      }
+      i++; // skip closing fence
+      const codeBody = escapeHtml(codeLines.join("\n"));
+      out.push(
+        `<div class="docs-code-block"><div class="docs-code-head"><span>${escapeHtml(lang)}</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>${codeBody}</code></pre></div>`,
+      );
+      continue;
+    }
+
+    // Horizontal rule
+    if (/^(-{3,}|\*{3,}|_{3,})\s*$/.test(line.trim())) {
+      out.push("<hr>");
+      i++;
+      continue;
+    }
+
+    // Headings
+    const hMatch = line.match(/^(#{1,4})\s+(.+?)\s*#*$/);
+    if (hMatch) {
+      const level = hMatch[1].length;
+      const rawText = hMatch[2].trim();
+      const plain = stripMarkdown(rawText);
+      const id = uniqueId(slugify(plain));
+      if (level === 2 || level === 3) {
+        headings.push({ level, text: plain, id });
+      }
+      const rendered = renderInline(rawText, routeBase, fileToRoute, currentFileDir, imageMap);
+      const anchor = level >= 2 && level <= 3
+        ? `<a class="docs-anchor" href="#${id}" aria-label="Link to ${escapeHtml(plain)}">#</a>`
+        : "";
+      out.push(`<h${level} id="${id}">${rendered}${anchor}</h${level}>`);
+      i++;
+      continue;
+    }
+
+    // Table
+    if (
+      line.includes("|") &&
+      i + 1 < lines.length &&
+      /^\s*\|?[\s:-]+\|[\s|:-]*$/.test(lines[i + 1])
+    ) {
+      const splitRow = (r: string) =>
+        r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+      const headers = splitRow(line);
+      i += 2;
+      const rows: string[][] = [];
+      while (i < lines.length && lines[i].trim() && lines[i].includes("|")) {
+        rows.push(splitRow(lines[i]));
+        i++;
+      }
+      const thead = `<thead><tr>${
+        headers.map((h) => `<th>${renderInline(h, routeBase, fileToRoute, currentFileDir, imageMap)}</th>`).join("")
+      }</tr></thead>`;
+      const tbody = `<tbody>${
+        rows.map((r) =>
+          `<tr>${
+            r.map((c) => `<td>${renderInline(c, routeBase, fileToRoute, currentFileDir, imageMap)}</td>`).join("")
+          }</tr>`
+        ).join("")
+      }</tbody>`;
+      out.push(`<div class="docs-table-wrap"><table>${thead}${tbody}</table></div>`);
+      continue;
+    }
+
+    // Blockquote (with dialogue detection)
+    if (line.startsWith(">")) {
+      const bqLines: string[] = [];
+      while (i < lines.length && lines[i].startsWith(">")) {
+        bqLines.push(lines[i].replace(/^>\s?/, ""));
+        i++;
+      }
+      const joined = bqLines.join("\n");
+      const isDialogue = /\*\*(You|Your Agent|Agent)[^*]*:\*\*/.test(joined);
+      const inner = renderMarkdown(joined, routeBase, fileToRoute, currentFileDir, imageMap).html;
+      out.push(`<blockquote${isDialogue ? ' class="docs-dialogue"' : ""}>${inner}</blockquote>`);
+      continue;
+    }
+
+    // Unordered list
+    if (/^\s*[-*+]\s+/.test(line)) {
+      const items: string[] = [];
+      while (i < lines.length && /^\s*[-*+]\s+/.test(lines[i])) {
+        items.push(lines[i].replace(/^\s*[-*+]\s+/, ""));
+        i++;
+      }
+      out.push(
+        `<ul>${
+          items.map((it) => `<li>${renderInline(it, routeBase, fileToRoute, currentFileDir, imageMap)}</li>`).join("")
+        }</ul>`,
+      );
+      continue;
+    }
+
+    // Ordered list
+    if (/^\s*\d+\.\s+/.test(line)) {
+      const items: string[] = [];
+      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
+        items.push(lines[i].replace(/^\s*\d+\.\s+/, ""));
+        i++;
+      }
+      out.push(
+        `<ol>${
+          items.map((it) => `<li>${renderInline(it, routeBase, fileToRoute, currentFileDir, imageMap)}</li>`).join("")
+        }</ol>`,
+      );
+      continue;
+    }
+
+    // Paragraph
+    const paraLines: string[] = [];
+    while (
+      i < lines.length &&
+      lines[i].trim() &&
+      !lines[i].startsWith("#") &&
+      !lines[i].startsWith("```") &&
+      !lines[i].startsWith(">") &&
+      !/^\s*[-*+]\s+/.test(lines[i]) &&
+      !/^\s*\d+\.\s+/.test(lines[i]) &&
+      !/^(-{3,}|\*{3,}|_{3,})\s*$/.test(lines[i].trim())
+    ) {
+      paraLines.push(lines[i].trim());
+      i++;
+    }
+    out.push(`<p>${renderInline(paraLines.join(" "), routeBase, fileToRoute, currentFileDir, imageMap)}</p>`);
+  }
+
+  return { html: out.join("\n"), headings };
+}
+
+function siteHeader(): string {
+  return `<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/docs/memoria/">
+            <strong>Memoria</strong>
+            <span>Git-native personal knowledge graph</span>
+          </a>
+          <a href="/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Metacognitive governance kernel</span>
+          </a>
+          <a href="/clack/">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="/research/">Research</a>
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/specs/">Specs</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>`;
+}
+
+function docsSubbar(activeProduct: string, showMobileMenu: boolean): string {
+  const tabs = [
+    { id: "hub", label: "Docs Hub", href: "/docs/" },
+    { id: "memoria", label: "Memoria", href: "/docs/memoria/" },
+    { id: "decapod", label: "Decapod", href: "/docs/decapod/" },
+    { id: "darkmatter", label: "Darkmatter", href: "/docs/darkmatter/" },
+  ];
+  const tabHtml = tabs.map((t) => {
+    const active = t.id === activeProduct;
+    return `<a class="docs-switch-tab${active ? " is-active" : ""}" href="${t.href}"${active ? ' aria-current="page"' : ""}>${t.label}</a>`;
+  }).join("");
+
+  return `<div class="docs-subbar" role="region" aria-label="Documentation product switcher">
+  <div class="docs-subbar-inner">
+    <nav class="docs-switcher" aria-label="Product documentation">${tabHtml}</nav>
+    <div class="docs-subbar-actions">
+      <button type="button" class="docs-search-btn" data-docs-search-open aria-label="Search documentation">
+        <span aria-hidden="true">⌕</span>
+        <span class="docs-search-label">Search docs…</span>
+        <kbd class="docs-search-kbd">/</kbd>
+      </button>
+      ${showMobileMenu ? '<button type="button" id="docs-mobile-menu-btn" class="docs-mobile-menu-btn" aria-expanded="false" aria-controls="docs-sidebar">Menu</button>' : ""}
+    </div>
+  </div>
+</div>`;
+}
+
+function searchModalHtml(): string {
+  return `<div id="docs-search-modal" class="docs-search-modal" role="dialog" aria-modal="true" aria-label="Search Decapod Labs documentation" hidden>
+  <div class="docs-search-dialog">
+    <div class="docs-search-input-row">
+      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or Darkmatter docs…" autocomplete="off" aria-label="Search documentation">
+      <button type="button" id="docs-search-close" class="docs-search-close" aria-label="Close search">Esc</button>
+    </div>
+    <div class="docs-search-scopes" role="group" aria-label="Filter search by product">
+      <button type="button" class="docs-scope-pill" data-docs-scope="all" aria-pressed="true">All Docs</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="memoria" aria-pressed="false">Memoria</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="decapod" aria-pressed="false">Decapod</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">Darkmatter</button>
+    </div>
+    <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
+  </div>
+</div>`;
+}
+
+function siteFooter(): string {
+  return `<footer class="footer">
+  <div class="wrap footer-row">
+    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/docs/">Docs Hub</a>
+      <a href="/docs/memoria/">Memoria</a>
+      <a href="/docs/decapod/">Decapod</a>
+      <a href="/docs/darkmatter/">Darkmatter</a>
+      <a href="/specs/">Open Specs</a>
+      <a href="/trust/">Trust</a>
+    </nav>
+  </div>
+</footer>`;
+}
+
+function wrapHtml(opts: {
+  title: string;
+  description: string;
+  canonical: string;
+  activeProduct: string;
+  showMobileMenu: boolean;
+  body: string;
+  jsonLd: Record<string, unknown>;
+}): string {
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<meta name="referrer" content="no-referrer">
+<title>${escapeHtml(opts.title)}</title>
+<meta name="description" content="${escapeHtml(opts.description)}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="${escapeHtml(opts.title)}">
+<meta property="og:description" content="${escapeHtml(opts.description)}">
+<meta property="og:url" content="${escapeHtml(opts.canonical)}">
+<meta property="og:image" content="${SITE_ORIGIN}/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${escapeHtml(opts.title)}">
+<meta name="twitter:description" content="${escapeHtml(opts.description)}">
+<link rel="canonical" href="${escapeHtml(opts.canonical)}">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
+<link rel="stylesheet" href="/docs/docs.css?v=${CSS_VERSION}">
+<script type="application/ld+json">${JSON.stringify(opts.jsonLd)}</script>
+</head>
+<body class="docs-page" data-docs-product="${escapeHtml(opts.activeProduct === "hub" ? "all" : opts.activeProduct)}">
+<a class="skip" href="#main">Skip to content</a>
+${siteHeader()}
+${docsSubbar(opts.activeProduct, opts.showMobileMenu)}
+${opts.body}
+${siteFooter()}
+${searchModalHtml()}
+<script src="/docs/docs.js?v=${CSS_VERSION}" defer></script>
+</body>
+</html>
+`;
+}
+
+async function ensureDir(path: string): Promise<void> {
+  await Deno.mkdir(path, { recursive: true });
+}
+
+async function fileExists(path: string): Promise<boolean> {
+  try {
+    const stat = await Deno.stat(path);
+    return stat.isFile;
+  } catch {
+    return false;
+  }
+}
+
+async function buildProduct(
+  source: SourceProduct,
+  repoDir: string,
+  searchIndex: SearchEntry[],
+): Promise<{ manifest: ProductManifest; pageCount: number }> {
+  const manifestPath = `${repoDir}/${source.manifest}`;
+  const manifest: ProductManifest = JSON.parse(await Deno.readTextFile(manifestPath));
+  const flatPages: Array<{ section: string; page: ManifestPage; route: string }> = [];
+  const fileToRoute = new Map<string, string>();
+
+  for (const section of manifest.sections) {
+    for (const page of section.pages) {
+      const route = page.slug
+        ? `${manifest.route_base}${page.slug}/`
+        : manifest.route_base;
+      flatPages.push({ section: section.title, page, route });
+      fileToRoute.set(page.file, route);
+    }
+  }
+
+  // Copy any docs/images assets if present in the product repo
+  const imageMap = new Map<string, string>();
+  const imagesDir = `${repoDir}/${manifest.docs_root}/images`;
+  try {
+    const outAssetsDir = `docs/${manifest.product}/assets`;
+    for await (const entry of Deno.readDir(imagesDir)) {
+      if (entry.isFile) {
+        await ensureDir(outAssetsDir);
+        await Deno.copyFile(`${imagesDir}/${entry.name}`, `${outAssetsDir}/${entry.name}`);
+        imageMap.set(`images/${entry.name}`, `${manifest.route_base}assets/${entry.name}`);
+        imageMap.set(`./images/${entry.name}`, `${manifest.route_base}assets/${entry.name}`);
+        imageMap.set(`../images/${entry.name}`, `${manifest.route_base}assets/${entry.name}`);
+      }
+    }
+  } catch {
+    // No images directory
+  }
+
+  for (let idx = 0; idx < flatPages.length; idx++) {
+    const { section, page, route } = flatPages[idx];
+    const mdPath = `${repoDir}/${manifest.docs_root}/${page.file}`;
+    const rawMd = await Deno.readTextFile(mdPath);
+    const currentFileDir = page.file.includes("/") ? page.file.slice(0, page.file.lastIndexOf("/")) : "";
+    const { html: contentHtml, headings } = renderMarkdown(
+      rawMd,
+      manifest.route_base,
+      fileToRoute,
+      currentFileDir,
+      imageMap,
+    );
+
+    const prev = idx > 0 ? flatPages[idx - 1] : null;
+    const next = idx + 1 < flatPages.length ? flatPages[idx + 1] : null;
+    const editUrl = `${manifest.repo}/edit/${manifest.default_branch}/${manifest.docs_root}/${page.file}`;
+
+    const sidebarHtml = `<aside id="docs-sidebar" class="docs-sidebar" aria-label="${escapeHtml(manifest.title)} navigation">
+  <div class="docs-sidebar-head">
+    <p class="docs-sidebar-title"><span>${escapeHtml(manifest.title)}</span>${manifest.badge ? `<span class="docs-badge docs-badge-accent">${escapeHtml(manifest.badge)}</span>` : ""}</p>
+    <p class="docs-sidebar-tagline">${escapeHtml(manifest.tagline)}</p>
+  </div>
+  ${manifest.sections.map((sec) => `
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">${escapeHtml(sec.title)}</p>
+    <ul class="docs-nav-list">
+      ${sec.pages.map((p) => {
+        const pRoute = p.slug ? `${manifest.route_base}${p.slug}/` : manifest.route_base;
+        const isCurrent = pRoute === route;
+        return `<li><a href="${pRoute}"${isCurrent ? ' aria-current="page"' : ""}>${escapeHtml(p.title)}</a></li>`;
+      }).join("")}
+    </ul>
+  </div>`).join("")}
+</aside>`;
+
+    const tocHtml = headings.length > 0
+      ? `<aside class="docs-toc" aria-label="On this page">
+  <p class="docs-toc-title">On this page</p>
+  <ul class="docs-toc-list">
+    ${headings.map((h) => `<li class="is-h${h.level}"><a href="#${h.id}">${escapeHtml(h.text)}</a></li>`).join("")}
+  </ul>
+</aside>`
+      : `<aside class="docs-toc" aria-label="On this page"></aside>`;
+
+    const pagerHtml = (prev || next)
+      ? `<nav class="docs-pager" aria-label="Page navigation">
+  ${prev ? `<a class="docs-pager-card" href="${prev.route}"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">${escapeHtml(prev.page.title)}</span></a>` : ""}
+  ${next ? `<a class="docs-pager-card is-next" href="${next.route}"><span class="docs-pager-label">Next →</span><span class="docs-pager-title">${escapeHtml(next.page.title)}</span></a>` : ""}
+</nav>`
+      : "";
+
+    const body = `<main id="main" class="docs-shell">
+  ${sidebarHtml}
+  <article class="docs-article">
+    <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a>
+      <span aria-hidden="true">/</span>
+      <a href="${manifest.route_base}">${escapeHtml(manifest.title)}</a>
+      ${page.slug ? `<span aria-hidden="true">/</span><span>${escapeHtml(section)}</span>` : ""}
+    </nav>
+    <div class="docs-prose">
+      ${contentHtml}
+    </div>
+    <div class="docs-article-meta">
+      <span>Owned by <code>${escapeHtml(source.repo)}</code></span>
+      <a class="docs-edit-link" href="${escapeHtml(editUrl)}" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
+    </div>
+    ${pagerHtml}
+  </article>
+  ${tocHtml}
+</main>`;
+
+    const pageTitle = page.slug
+      ? `${page.title} · ${manifest.title} Docs | Decapod Labs`
+      : `${manifest.title} Documentation · ${manifest.tagline} | Decapod Labs`;
+    const description = page.description || manifest.description;
+    const canonical = `${SITE_ORIGIN}${route}`;
+    const outPath = page.slug
+      ? `docs/${manifest.product}/${page.slug}/index.html`
+      : `docs/${manifest.product}/index.html`;
+
+    await ensureDir(outPath.slice(0, outPath.lastIndexOf("/")));
+    await Deno.writeTextFile(
+      outPath,
+      wrapHtml({
+        title: pageTitle,
+        description,
+        canonical,
+        activeProduct: manifest.product,
+        showMobileMenu: true,
+        body,
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@type": "TechArticle",
+          headline: page.title,
+          description,
+          url: canonical,
+          isPartOf: {
+            "@type": "WebSite",
+            name: "Decapod Labs Documentation",
+            url: `${SITE_ORIGIN}/docs/`,
+          },
+        },
+      }),
+    );
+
+    const plainText = stripMarkdown(rawMd);
+    searchIndex.push({
+      product: manifest.product,
+      product_label: manifest.title,
+      title: page.title,
+      description,
+      url: route,
+      headings: headings.map((h) => h.text),
+      text: plainText.slice(0, 2800),
+      snippet: plainText.slice(0, 180),
+    });
+  }
+
+  return { manifest, pageCount: flatPages.length };
+}
+
+async function writeBridgePage(source: SourceProduct): Promise<void> {
+  const title = source.id.charAt(0).toUpperCase() + source.id.slice(1);
+  const canonical = `${SITE_ORIGIN}${source.route}`;
+  const outPath = `docs/${source.id}/index.html`;
+  await ensureDir(`docs/${source.id}`);
+  const body = `<main id="main">
+  <section class="docs-hub-hero">
+    <div class="wrap">
+      <p class="docs-eyebrow">DECAPOD LABS DOCUMENTATION</p>
+      <h1>${escapeHtml(title)} Documentation</h1>
+      <p class="docs-hub-lead">${escapeHtml(source.summary)}</p>
+      <div class="docs-hub-actions">
+        <a class="btn btn-primary" href="${escapeHtml(source.fallback_url)}">Open ${escapeHtml(title)} Docs →</a>
+        <a class="btn btn-ghost-dark" href="/docs/memoria/">Explore Memoria Docs</a>
+      </div>
+    </div>
+  </section>
+</main>`;
+  await Deno.writeTextFile(
+    outPath,
+    wrapHtml({
+      title: `${title} Documentation | Decapod Labs`,
+      description: source.summary,
+      canonical,
+      activeProduct: source.id,
+      showMobileMenu: false,
+      body,
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        name: `${title} Documentation`,
+        url: canonical,
+        description: source.summary,
+      },
+    }),
+  );
+}
+
+async function main() {
+  const sourceOverrides = parseArgs(Deno.args);
+  const config: SourcesConfig = JSON.parse(await Deno.readTextFile("docs/sources.json"));
+  const searchIndex: SearchEntry[] = [];
+  const builtProducts = new Map<string, { manifest: ProductManifest; pageCount: number }>();
+
+  for (const product of config.products) {
+    const repoDir = sourceOverrides.get(product.id);
+    if (repoDir && await fileExists(`${repoDir}/${product.manifest}`)) {
+      const built = await buildProduct(product, repoDir, searchIndex);
+      builtProducts.set(product.id, built);
+      console.log(`Built ${product.id}: ${built.pageCount} pages from ${repoDir}`);
+    } else if (!await fileExists(`docs/${product.id}/index.html`)) {
+      await writeBridgePage(product);
+      console.log(`Generated bridge page for ${product.id} (no local manifest provided)`);
+    } else {
+      console.log(`Preserved existing docs/${product.id}/ output`);
+    }
+  }
+
+  // Generate unified Docs Hub at /docs/index.html
+  const cardsHtml = config.products.map((p) => {
+    const built = builtProducts.get(p.id);
+    const title = built ? built.manifest.title : p.id.charAt(0).toUpperCase() + p.id.slice(1);
+    const badge = built?.manifest.badge || (p.id === "memoria" ? "v0.1.0" : "Docs");
+    const featured = p.id === "memoria" ? " is-featured" : "";
+    const pagesNote = built ? `${built.pageCount} guides` : "Product docs";
+    return `<a class="docs-product-card${featured}" href="${p.route}">
+      <div class="docs-card-top">
+        <span class="docs-badge docs-badge-accent">${escapeHtml(badge)}</span>
+        <span class="docs-badge">${escapeHtml(pagesNote)}</span>
+      </div>
+      <h2>${escapeHtml(title)}</h2>
+      <p>${escapeHtml(p.summary)}</p>
+      <span class="docs-card-cta">Read ${escapeHtml(title)} Docs →</span>
+    </a>`;
+  }).join("");
+
+  const hubBody = `<main id="main">
+  <section class="docs-hub-hero" aria-labelledby="docsHubHeading">
+    <div class="wrap">
+      <p class="docs-eyebrow">DECAPOD LABS DOCUMENTATION</p>
+      <h1 id="docsHubHeading">Product documentation owned by each repository.</h1>
+      <p class="docs-hub-lead">Human-first guides, conversational workflows, and source-verified technical references for Memoria, Decapod, and Darkmatter—built reproducibly from each product repository with scoped offline search.</p>
+      <div class="docs-hub-actions">
+        <a class="btn btn-primary" href="/docs/memoria/">Start with Memoria →</a>
+        <button type="button" class="btn btn-ghost-dark" data-docs-search-open>Search all docs (/)</button>
+      </div>
+    </div>
+  </section>
+  <section class="wrap" aria-label="Product documentation directories">
+    <div class="docs-hub-grid">
+      ${cardsHtml}
+    </div>
+  </section>
+</main>`;
+
+  await Deno.writeTextFile(
+    "docs/index.html",
+    wrapHtml({
+      title: "Documentation · Memoria, Decapod & Darkmatter | Decapod Labs",
+      description: "Unified product documentation for Decapod Labs: Memoria (Git-native personal knowledge graph), Decapod (agent governance kernel), and Darkmatter (spatial software observatory).",
+      canonical: `${SITE_ORIGIN}/docs/`,
+      activeProduct: "hub",
+      showMobileMenu: false,
+      body: hubBody,
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: "Decapod Labs Documentation",
+        url: `${SITE_ORIGIN}/docs/`,
+        description: "Unified product documentation for Memoria, Decapod, and Darkmatter.",
+      },
+    }),
+  );
+
+  // Write scoped search index (merge if preserving unbuilt products, or fresh from built products)
+  await Deno.writeTextFile("docs/search-index.json", JSON.stringify(searchIndex, null, 2) + "\n");
+  console.log(`Wrote docs/index.html and docs/search-index.json (${searchIndex.length} entries).`);
+}
+
+if (import.meta.main) {
+  await main();
+}

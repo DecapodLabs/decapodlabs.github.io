@@ -1,0 +1,90 @@
+name: Build and publish unified product documentation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/build-docs.ts
+      - docs/sources.json
+      - docs/docs.css
+      - docs/docs.js
+      - .github/workflows/docs-publish.yml
+  repository_dispatch:
+    types: [docs-updated]
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: decapod-labs-docs-publish
+  cancel-in-progress: true
+
+jobs:
+  build-docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout website repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Checkout Memoria docs source
+        uses: actions/checkout@v4
+        with:
+          repository: DecapodLabs/memoria
+          ref: main
+          path: .docs-sources/memoria
+          sparse-checkout: |
+            docs
+
+      - name: Checkout Decapod docs source
+        uses: actions/checkout@v4
+        with:
+          repository: DecapodLabs/decapod
+          ref: master
+          path: .docs-sources/decapod
+          sparse-checkout: |
+            docs
+
+      - name: Checkout Darkmatter docs source
+        uses: actions/checkout@v4
+        with:
+          repository: DecapodLabs/darkmatter
+          ref: main
+          path: .docs-sources/darkmatter
+          sparse-checkout: |
+            docs
+
+      - name: Setup Deno 2.9.8
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.8
+
+      - name: Build unified documentation portal
+        run: |
+          deno run --no-remote --no-npm --allow-read --allow-write scripts/build-docs.ts \
+            --source memoria=.docs-sources/memoria \
+            --source decapod=.docs-sources/decapod \
+            --source darkmatter=.docs-sources/darkmatter
+
+      - name: Remove temporary source checkouts
+        run: rm -rf .docs-sources
+
+      - name: Verify site and documentation contracts
+        run: |
+          deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts
+          deno test --no-remote --no-npm --allow-read=. tests/docs_portal_test.ts tests/trust_privacy_contract_test.ts
+
+      - name: Commit updated generated docs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/
+          if ! git diff --cached --quiet; then
+            git commit -m "docs: rebuild unified documentation from product repositories"
+            git push origin "HEAD:main"
+          fi

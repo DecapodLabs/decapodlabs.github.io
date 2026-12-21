@@ -1,0 +1,81 @@
+// Verifies the unified documentation portal at /docs/ and /docs/memoria/.
+
+Deno.test("unified docs hub and Memoria routes exist with canonical metadata and accessibility baseline", async () => {
+  const requiredPages = [
+    "docs/index.html",
+    "docs/memoria/index.html",
+    "docs/memoria/getting-started/index.html",
+    "docs/memoria/installation/index.html",
+    "docs/memoria/interchangeable-librarian/index.html",
+    "docs/memoria/capturing-and-recalling/index.html",
+    "docs/memoria/time-provenance-and-truth/index.html",
+    "docs/memoria/isolation-and-privacy/index.html",
+    "docs/memoria/examples/index.html",
+    "docs/memoria/sync-backup-and-migration/index.html",
+    "docs/memoria/decapod-integration/index.html",
+    "docs/memoria/cli-reference/index.html",
+    "docs/memoria/architecture-and-security/index.html",
+    "docs/memoria/limitations-and-troubleshooting/index.html",
+    "docs/decapod/index.html",
+    "docs/darkmatter/index.html",
+  ];
+
+  for (const path of requiredPages) {
+    const html = await Deno.readTextFile(path);
+    if (!html.includes('lang="en"') || !html.includes('name="viewport"')) {
+      throw new Error(`Missing accessibility baseline in ${path}`);
+    }
+    if (!html.includes('class="skip" href="#main"')) {
+      throw new Error(`Missing skip link in ${path}`);
+    }
+    if (!html.includes('class="docs-switcher"')) {
+      throw new Error(`Missing product switcher in ${path}`);
+    }
+    if (!html.includes('id="docs-search-modal"')) {
+      throw new Error(`Missing scoped search modal in ${path}`);
+    }
+    if (html.includes(".decapod/managed/specs")) {
+      throw new Error(`Docs page must not link to .decapod/managed/specs: ${path}`);
+    }
+    // Zero external CDN fonts/scripts/analytics
+    if (/https:\/\/fonts\.googleapis\.com|googletagmanager|google-analytics|cdn\.jsdelivr|unpkg\.com/i.test(html)) {
+      throw new Error(`Forbidden third-party CDN or analytics reference in ${path}`);
+    }
+  }
+});
+
+Deno.test("Memoria pages include edit-on-GitHub links, copyable code blocks, and dialogue examples", async () => {
+  const overview = await Deno.readTextFile("docs/memoria/index.html");
+  if (!overview.includes("https://github.com/DecapodLabs/memoria/edit/main/docs/index.md")) {
+    throw new Error("Missing direct Edit on GitHub link on Memoria overview");
+  }
+  if (!overview.includes('class="docs-dialogue"')) {
+    throw new Error("Missing conversational dialogue styling on Memoria overview");
+  }
+  if (!overview.includes('class="docs-copy-btn"')) {
+    throw new Error("Missing copyable code button on Memoria overview");
+  }
+  const install = await Deno.readTextFile("docs/memoria/installation/index.html");
+  if (!install.includes("Planned") || !install.includes("Available")) {
+    throw new Error("Installation page must distinguish Available vs Planned methods");
+  }
+});
+
+Deno.test("scoped search index covers Memoria pages and resolves valid local routes", async () => {
+  const raw = await Deno.readTextFile("docs/search-index.json");
+  const entries = JSON.parse(raw) as Array<{ product: string; url: string; title: string }>;
+  const memoriaEntries = entries.filter((e) => e.product === "memoria");
+  if (memoriaEntries.length < 13) {
+    throw new Error(`Expected >= 13 Memoria search entries, got ${memoriaEntries.length}`);
+  }
+  for (const entry of entries) {
+    if (!entry.url.startsWith("/docs/")) {
+      throw new Error(`Unexpected search URL: ${entry.url}`);
+    }
+    const localFile = entry.url.slice(1) + "index.html";
+    const info = await Deno.stat(localFile);
+    if (!info.isFile || info.size === 0) {
+      throw new Error(`Search index points to missing file: ${localFile}`);
+    }
+  }
+});

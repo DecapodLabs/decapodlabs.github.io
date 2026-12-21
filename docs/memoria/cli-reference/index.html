@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<meta name="referrer" content="no-referrer">
+<title>CLI Reference · Memoria Docs | Decapod Labs</title>
+<meta name="description" content="Complete source-verified reference for every Memoria CLI command, flag, and config key.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="CLI Reference · Memoria Docs | Decapod Labs">
+<meta property="og:description" content="Complete source-verified reference for every Memoria CLI command, flag, and config key.">
+<meta property="og:url" content="https://decapodlabs.ai/docs/memoria/cli-reference/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CLI Reference · Memoria Docs | Decapod Labs">
+<meta name="twitter:description" content="Complete source-verified reference for every Memoria CLI command, flag, and config key.">
+<link rel="canonical" href="https://decapodlabs.ai/docs/memoria/cli-reference/">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
+<link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"CLI Reference","description":"Complete source-verified reference for every Memoria CLI command, flag, and config key.","url":"https://decapodlabs.ai/docs/memoria/cli-reference/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
+</head>
+<body class="docs-page" data-docs-product="memoria">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/docs/memoria/">
+            <strong>Memoria</strong>
+            <span>Git-native personal knowledge graph</span>
+          </a>
+          <a href="/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Metacognitive governance kernel</span>
+          </a>
+          <a href="/clack/">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="/research/">Research</a>
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/specs/">Specs</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<div class="docs-subbar" role="region" aria-label="Documentation product switcher">
+  <div class="docs-subbar-inner">
+    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab is-active" href="/docs/memoria/" aria-current="page">Memoria</a><a class="docs-switch-tab" href="/docs/decapod/">Decapod</a><a class="docs-switch-tab" href="/docs/darkmatter/">Darkmatter</a></nav>
+    <div class="docs-subbar-actions">
+      <button type="button" class="docs-search-btn" data-docs-search-open aria-label="Search documentation">
+        <span aria-hidden="true">⌕</span>
+        <span class="docs-search-label">Search docs…</span>
+        <kbd class="docs-search-kbd">/</kbd>
+      </button>
+      <button type="button" id="docs-mobile-menu-btn" class="docs-mobile-menu-btn" aria-expanded="false" aria-controls="docs-sidebar">Menu</button>
+    </div>
+  </div>
+</div>
+<main id="main" class="docs-shell">
+  <aside id="docs-sidebar" class="docs-sidebar" aria-label="Memoria navigation">
+  <div class="docs-sidebar-head">
+    <p class="docs-sidebar-title"><span>Memoria</span><span class="docs-badge docs-badge-accent">v0.1.0</span></p>
+    <p class="docs-sidebar-tagline">Your second brain. Operated by your agents.</p>
+  </div>
+  
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Start Here</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/">Overview</a></li><li><a href="/docs/memoria/getting-started/">5-Minute Getting Started</a></li><li><a href="/docs/memoria/installation/">Installation &amp; Setup</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Core Concepts</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/interchangeable-librarian/">The Interchangeable Librarian</a></li><li><a href="/docs/memoria/capturing-and-recalling/">Capturing, Searching &amp; Recalling</a></li><li><a href="/docs/memoria/time-provenance-and-truth/">Time, Provenance &amp; Dependencies</a></li><li><a href="/docs/memoria/isolation-and-privacy/">Isolation, Privacy &amp; Git Repos</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Everyday Workflows</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/examples/">Practical Examples</a></li><li><a href="/docs/memoria/sync-backup-and-migration/">Sync, Backup, Recovery &amp; Migration</a></li><li><a href="/docs/memoria/decapod-integration/">Independent Operation &amp; Decapod</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Reference &amp; Engineering</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/cli-reference/" aria-current="page">CLI Reference</a></li><li><a href="/docs/memoria/architecture-and-security/">Architecture &amp; Security</a></li><li><a href="/docs/memoria/limitations-and-troubleshooting/">Limitations &amp; Troubleshooting</a></li>
+    </ul>
+  </div>
+</aside>
+  <article class="docs-article">
+    <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a>
+      <span aria-hidden="true">/</span>
+      <a href="/docs/memoria/">Memoria</a>
+      <span aria-hidden="true">/</span><span>Reference &amp; Engineering</span>
+    </nav>
+    <div class="docs-prose">
+      <h1 id="cli-reference">CLI Reference</h1>
+<p>Every command below is verified directly against <code>src/main.rs</code> in <code>DecapodLabs/memoria</code> (<code>v0.1.0</code>).</p>
+<h2 id="invocation-conventions">Invocation &amp; Conventions<a class="docs-anchor" href="#invocation-conventions" aria-label="Link to Invocation &amp; Conventions">#</a></h2>
+<ul><li><strong>Run via compiled binary:</strong> <code>memoria &lt;command&gt; [args...]</code> (after <code>cargo build --release --locked</code>)</li><li><strong>Run via Cargo:</strong> <code>cargo run --locked -- &lt;command&gt; [args...]</code></li><li><strong>Stdout:</strong> Deterministic JSON on success (exit code <code>0</code>)</li><li><strong>Stderr:</strong> <code>{&quot;error&quot;: &quot;...&quot;}</code> JSON on failure (exit code <code>1</code>)</li><li><strong>Discovery:</strong> Memoria does not use <code>--help</code> or <code>--version</code>; run <code>memoria discover</code> for the machine-readable capability manifest.</li><li><strong>Stdin limits:</strong> <code>1 MiB</code> max JSON payload for <code>capture</code>, <code>query</code>, <code>rank</code>, <code>resurface-context</code>; <code>64 KiB</code> max for <code>sync</code>.</li></ul>
+<hr>
+<h2 id="core-graph-storage">Core Graph &amp; Storage<a class="docs-anchor" href="#core-graph-storage" aria-label="Link to Core Graph &amp; Storage">#</a></h2>
+<div class="docs-table-wrap"><table><thead><tr><th>Command &amp; Exact Arguments</th><th>Stdin</th><th>Description</th></tr></thead><tbody><tr><td><code>memoria discover</code></td><td>None</td><td>Prints JSON capability manifest, command list, config precedence, upgrade contract, and limits (<code>max_hops: 3</code>, <code>max_datagram_bytes: 256</code>, <code>max_limit: 256</code>).</td></tr><tr><td><code>memoria status &lt;REV&gt;</code></td><td>None</td><td>Returns committed node and label counts without exposing note text. Auto-dispatches v2 or Glacier (<code>O(archives)</code>).</td></tr><tr><td><code>memoria get &lt;REV&gt; &lt;ID&gt;</code></td><td>None</td><td>Exact-ID Glacier lookup (<code>storage_tier</code>: <code>active</code> or <code>sealed_archive</code>; inflates at most 1 block).</td></tr><tr><td><code>memoria capture</code></td><td>JSON (<code>≤1 MiB</code>)</td><td>Writes a pending commit onto <code>refs/heads/memoria/&lt;branch&gt;</code> via <code>git fast-import</code> without touching your working tree (unless <code>auto_merge: true</code> or sync config triggers <code>sync</code>). Required fields: <code>version</code> (<code>2</code>), <code>base</code> (HEAD SHA), <code>branch</code> (alphanumeric + <code>-</code>, <code>≤64</code> chars). Optional: <code>sources</code>, <code>times</code>, <code>labels</code>, <code>rename_labels</code>, <code>attention</code>, <code>nodes</code>, <code>archive_now</code>, <code>archive_age_secs</code>, <code>auto_fetch</code>, <code>auto_merge</code>, <code>auto_push</code>, <code>remote</code>.</td></tr><tr><td><code>memoria query</code></td><td>JSON (<code>≤1 MiB</code>)</td><td>Structured metadata filter and graph traversal. Fields: <code>version</code> (default <code>2</code>), <code>revision</code>, one of <code>label</code> (string name/alias or <code>u32</code> ID) or <code>text</code> (all lowercase alphanumeric words), <code>hops</code> (<code>0..=3</code>), <code>filter</code> (<code>equal</code>, <code>between</code>, <code>unknown</code>, <code>all</code>, <code>any</code> over the 14 metadata dimensions), optional <code>time</code> (<code>u32</code> ID), <code>limit</code> (<code>1..=256</code>), <code>after</code> (<code>u32</code> cursor), <code>backlinks</code> (bool, default <code>false</code>).</td></tr><tr><td><code>memoria lookup &lt;REV&gt; &lt;LABEL&gt; &lt;HOPS&gt;</code></td><td>None</td><td>Shorthand label lookup + <code>0..=3</code> graph hops. Auto-dispatches v2 or Glacier.</td></tr><tr><td><code>memoria resurface &lt;REV&gt; &lt;LABEL&gt; &lt;UNIX_SECONDS&gt;</code></td><td>None</td><td>Label-scoped resurfacing of active and due deferred notes at <code>UNIX_SECONDS</code>.</td></tr><tr><td><code>memoria snapshot &lt;REV&gt; &lt;NAME&gt;</code></td><td>None</td><td>Creates a local Git tag <code>&lt;NAME&gt;</code> at <code>&lt;REV&gt;</code>, returning commit SHA and <code>note-data</code> tree OID.</td></tr><tr><td><code>memoria recover &lt;REV&gt; &lt;TREE&gt;</code></td><td>None</td><td>Verifies <code>&lt;REV&gt;:note-data</code> matches <code>&lt;TREE&gt;</code> and validates graph invariants in a clean clone without derived caches or Decapod state.</td></tr><tr><td><code>memoria verify &lt;BASE&gt; &lt;CANDIDATE&gt;</code></td><td>None</td><td>Validates canonical graph and datagram invariants on <code>&lt;CANDIDATE&gt;</code> relative to <code>&lt;BASE&gt;</code>.</td></tr></tbody></table></div>
+<hr>
+<h2 id="ranked-retrieval-evidence-safety">Ranked Retrieval, Evidence &amp; Safety<a class="docs-anchor" href="#ranked-retrieval-evidence-safety" aria-label="Link to Ranked Retrieval, Evidence &amp; Safety">#</a></h2>
+<div class="docs-table-wrap"><table><thead><tr><th>Command &amp; Exact Arguments</th><th>Stdin</th><th>Description</th></tr></thead><tbody><tr><td><code>memoria rank</code></td><td>JSON (<code>≤1 MiB</code>)</td><td>Ranked offline search. Fields: <code>revision</code>, <code>query</code>, optional <code>limit</code> (default <code>10</code>), <code>mode</code> (<code>lexical</code>, <code>local_hybrid</code> [default], <code>remote_byok</code>), <code>remote_consent</code> (bool), <code>provider</code>, <code>model_version</code>, <code>time_from</code>/<code>time_to</code> (Unix <code>u64</code>), <code>labels</code> (array), <code>include_graph_hops</code> (<code>u8</code>). Auto-dispatches v2 or Glacier.</td></tr><tr><td><code>memoria resurface-context</code></td><td>JSON (<code>≤1 MiB</code>)</td><td>Budgeted contextual resurfacing. Fields: <code>revision</code>, <code>now</code> (<code>u64</code>), optional <code>query</code>, <code>labels</code>, <code>max_items</code> (default <code>5</code>), <code>max_tokens</code> (default <code>512</code>, <code>ceil(utf8_bytes/4)</code> over compact JSON), <code>dismissed_ids</code>, <code>stale_after_secs</code> (default 90 days).</td></tr><tr><td><code>memoria evidence &lt;REV&gt; &lt;QUERY&gt; &lt;UNIX_SECONDS&gt; [LIMIT]</code></td><td>None</td><td>Deterministic typed evidence resolution (default <code>LIMIT=5</code>, 90-day staleness). Resolves <code>supersedes</code>/<code>corrects</code>/<code>contradicts</code>/<code>disputes</code> chains and partitions results into <code>current</code>, <code>disputed</code>, and <code>uncertain</code> without invoking an LLM.</td></tr><tr><td><code>memoria scan-injection &lt;REV&gt; [NODE_ID]</code></td><td>None</td><td>Scans note(s) for prompt-injection/unsafe patterns and wraps untrusted text in <code>untrusted_data=true, executable=false</code> envelopes.</td></tr></tbody></table></div>
+<hr>
+<h2 id="glacier-scale-engine-memoriascalev1">Glacier Scale Engine (<code>memoria.scale.v1</code>)<a class="docs-anchor" href="#glacier-scale-engine-memoriascalev1" aria-label="Link to Glacier Scale Engine (memoria.scale.v1)">#</a></h2>
+<div class="docs-table-wrap"><table><thead><tr><th>Command &amp; Exact Arguments</th><th>Stdin</th><th>Description</th></tr></thead><tbody><tr><td><code>memoria migrate-glacier &lt;BASE&gt; &lt;BRANCH&gt;</code></td><td>None</td><td>Reversible migration from v2 flat layout to Glacier on <code>refs/heads/memoria/&lt;BRANCH&gt;</code>, preserving all prior v2 Git history.</td></tr><tr><td><code>memoria scale-deps &lt;REV&gt; &lt;ID&gt; [HOPS] [MAX_RESULTS]</code></td><td>None</td><td>Advisory reverse-dependency traversal from <code>.adj</code> shards (defaults: <code>HOPS=3</code> capped at <code>6</code>, <code>MAX_RESULTS=100</code>, <code>blocks_inflated=0</code>, <code>auto_invalidated=false</code>).</td></tr><tr><td><code>memoria scale-history &lt;ID&gt; &lt;REV1&gt; [REV2...]</code></td><td>None</td><td>Traces note <code>&lt;ID&gt;</code> across pinned revisions spanning both <code>v2_flat</code> and Glacier (<code>active</code>/<code>sealed_archive</code>), detecting content reversions.</td></tr></tbody></table></div>
+<hr>
+<h2 id="sync-verification-configuration">Sync, Verification &amp; Configuration<a class="docs-anchor" href="#sync-verification-configuration" aria-label="Link to Sync, Verification &amp; Configuration">#</a></h2>
+<div class="docs-table-wrap"><table><thead><tr><th>Command &amp; Exact Arguments</th><th>Stdin</th><th>Description</th></tr></thead><tbody><tr><td><code>memoria sync</code></td><td>Optional JSON (<code>≤64 KiB</code>)</td><td>Golden-path sync: fetch, reconcile remote, drain <code>refs/heads/memoria/*</code>, fast-forward push with <code>git ls-remote</code> verification (refuses public <code>DecapodLabs/memoria</code>; falls back to private PR on protected branches), optional post-sync <code>[updates] auto_apply</code>.</td></tr><tr><td><code>memoria verify-data &lt;BASE&gt; &lt;CANDIDATE&gt;</code></td><td>None</td><td>Strict <code>note-data/</code>-only diff gate (v2 and Glacier). Rejects symlinks, submodules, deletions, and non-data changes.</td></tr><tr><td><code>memoria check-ci-diff &lt;BASE&gt; &lt;CANDIDATE&gt;</code></td><td>None</td><td>Fail-closed CI diff classifier + zero-PII <code>note-data/</code> integrity check.</td></tr><tr><td><code>memoria config [--redacted]</code></td><td>None</td><td>Prints effective sync, retention, and updates settings, per-field <code>sources</code>, <code>conflicts</code>, and 6-level <code>precedence</code>. <code>--redacted</code> masks <code>remote_url</code>.</td></tr><tr><td><code>memoria migrate-config</code></td><td>None</td><td>Reversibly migrates legacy <code>memoria.json</code> to root <code>config.toml</code> while preserving <code>memoria.json</code>.</td></tr><tr><td><code>memoria retention-preview &lt;REV&gt; [UNIX_SECONDS]</code></td><td>None</td><td>Read-only retention preview (<code>auto_purge_executed: false</code>, <code>history_retained_in_git: true</code>).</td></tr></tbody></table></div>
+<hr>
+<h2 id="template-fork-upgrades-requires-decapod-01964">Template-Fork Upgrades (Requires <code>decapod &gt;= 0.196.4</code>)<a class="docs-anchor" href="#template-fork-upgrades-requires-decapod-01964" aria-label="Link to Template-Fork Upgrades (Requires decapod = 0.196.4)">#</a></h2>
+<div class="docs-table-wrap"><table><thead><tr><th>Command &amp; Exact Arguments</th><th>Stdin</th><th>Description</th></tr></thead><tbody><tr><td><code>memoria update-check</code></td><td>None</td><td>Read-only upstream check (<code>update_available</code>, <code>up_to_date</code>, <code>offline</code>).</td></tr><tr><td><code>memoria update [--approve &lt;COMMIT&gt;] [--allow-rollback] [--branch &lt;SLUG&gt;]</code></td><td>None</td><td>Applies verified upstream update to clean <code>main</code> (or <code>refs/heads/memoria-upgrade/&lt;SLUG&gt;</code>). Enforces explicit <code>--approve</code> or local external SSH <code>memoria.updateAllowedSigners</code> plus anti-rollback. Preserves <code>note-data/</code>, <code>config.toml</code>, <code>memoria.json</code>.</td></tr><tr><td><code>memoria auto-update</code></td><td>None</td><td>Config-driven (<code>[updates]</code>) check/apply with interval cache (<code>.git/memoria-last-update-check</code>) and mandatory external SSH trust anchor when <code>auto_apply = true</code>.</td></tr><tr><td><code>memoria upgrade &lt;BASE&gt; &lt;UPSTREAM&gt; &lt;BRANCH&gt;</code></td><td>None</td><td>Low-level kernel-delegated upgrade onto <code>refs/heads/memoria-upgrade/&lt;BRANCH&gt;</code>.</td></tr><tr><td><code>memoria upgrade-dry-run &lt;BASE&gt; &lt;UPSTREAM&gt;</code></td><td>None</td><td>Previews changed and preserved paths without creating commits or refs.</td></tr><tr><td><code>memoria verify-upgrade &lt;BASE&gt; &lt;UPSTREAM&gt; &lt;CANDIDATE&gt;</code></td><td>None</td><td>Verifies an upgrade commit via Decapod <code>config upgrade-verify</code> + note count invariance.</td></tr></tbody></table></div>
+<hr>
+<h2 id="archival-indexing-lifecycle-ingest-mascot">Archival, Indexing, Lifecycle, Ingest &amp; Mascot<a class="docs-anchor" href="#archival-indexing-lifecycle-ingest-mascot" aria-label="Link to Archival, Indexing, Lifecycle, Ingest &amp; Mascot">#</a></h2>
+<div class="docs-table-wrap"><table><thead><tr><th>Command &amp; Exact Arguments</th><th>Stdin</th><th>Description</th></tr></thead><tbody><tr><td><code>memoria archive &lt;REV&gt; &lt;UNIX_SECONDS&gt; &lt;CUTOFF_SECONDS&gt;</code></td><td>None</td><td>Creates an atomic <code>.tar.gz</code> age archive under <code>&lt;git-common-dir&gt;/memoria/</code>.</td></tr><tr><td><code>memoria archive-status &lt;REV&gt; &lt;UNIX_SECONDS&gt; &lt;CUTOFF_SECONDS&gt;</code></td><td>None</td><td>Reports archive eligibility and <code>next_due_ts</code>.</td></tr><tr><td><code>memoria index &lt;REV&gt;</code></td><td>None</td><td>Builds disposable 30-day time-partitioned <code>.json.gz</code> indexes + SHA-256-verified <code>rank.bin</code> under <code>&lt;git-common-dir&gt;/memoria/index/&lt;tree&gt;/</code>.</td></tr><tr><td><code>memoria export &lt;REV&gt; &lt;FORMAT&gt; [OUT_PATH] [MAX_SENSITIVITY]</code></td><td>None</td><td>Exports <code>json</code>, <code>markdown</code>, or <code>tar.gz</code> (requires <code>OUT_PATH</code>). Optional <code>MAX_SENSITIVITY</code> (<code>0..=3</code>, fail-closed).</td></tr><tr><td><code>memoria privacy-audit &lt;REV&gt;</code></td><td>None</td><td>Classifies node IDs by sensitivity and durability without exposing text.</td></tr><tr><td><code>memoria redact &lt;BASE&gt; &lt;NODE_ID&gt; &lt;BRANCH&gt;</code></td><td>None</td><td>Replaces payload/provenance with <code>[REDACTED]</code> on <code>refs/heads/memoria/&lt;BRANCH&gt;</code>, blocks resurrection, and reports <code>unresolved_dependent_copies</code> IDs only.</td></tr><tr><td><code>memoria dedupe &lt;REV&gt;</code></td><td>None</td><td>Detects duplicate canonical notes.</td></tr><tr><td><code>memoria contradictions &lt;REV&gt;</code></td><td>None</td><td>Detects active contradiction and supersession anomalies.</td></tr><tr><td><code>memoria inbox-list</code></td><td>None</td><td>Lists staged items in <code>&lt;git-common-dir&gt;/memoria/inbox/</code>.</td></tr><tr><td><code>memoria import-bookmarks &lt;PATH&gt;</code></td><td>None</td><td>Imports Netscape HTML or Chrome JSON bookmarks into inbox (offline SSRF validation).</td></tr><tr><td><code>memoria import-messages &lt;PATH&gt;</code></td><td>None</td><td>Imports RFC 5322 <code>mbox</code> or JSON message arrays into inbox.</td></tr><tr><td><code>memoria check-url &lt;URL&gt;</code></td><td>None</td><td>Offline SSRF-safe URL validator (<code>http</code>/<code>https</code> only; blocks credentials, localhost, RFC 1918, link-local/metadata IPs; never fetches network).</td></tr><tr><td><code>memoria blob-put &lt;PATH&gt;</code> / <code>memoria blob-verify &lt;SHA256&gt;</code></td><td>None</td><td>Stores (<code>≤64 MiB</code>) or verifies SHA-256 content-addressed blobs under <code>&lt;git-common-dir&gt;/memoria/blobs/</code>.</td></tr><tr><td>`memoria mascot &lt;svg\</td><td>gif\</td><td>html\</td><td>geometry\</td><td>all&gt; [OUT_PATH]`</td><td>None</td><td>Generates Memoria's pure-Rust Möbius ribbon mascot artwork.</td></tr></tbody></table></div>
+<hr>
+<h2 id="configuration-precedence-keys">Configuration Precedence &amp; Keys<a class="docs-anchor" href="#configuration-precedence-keys" aria-label="Link to Configuration Precedence &amp; Keys">#</a></h2>
+<p>Memoria resolves configuration deterministically across <strong>6 levels</strong> (lowest to highest):</p>
+<ol><li>Built-in defaults</li><li>Legacy <code>memoria.json</code></li><li>Root <code>config.toml</code> (<code>[retention]</code>, <code>[sync]</code>, <code>[updates]</code>)</li><li>Git config (<code>memoria.autoFetch</code>, <code>memoria.autoMerge</code>, <code>memoria.autoPush</code>, <code>memoria.remote</code>, <code>memoria.updateAllowedSigners</code>)</li><li>Environment variables (<code>MEMORIA_AUTO_FETCH</code>, <code>MEMORIA_AUTO_MERGE</code>, <code>MEMORIA_AUTO_PUSH</code>, <code>MEMORIA_REMOTE</code>, <code>MEMORIA_DECAPOD_BIN</code>, <code>MEMORIA_GH_BIN</code>)</li><li>Per-request JSON overrides (e.g. <code>capture</code> or <code>sync</code> stdin payload)</li></ol>
+    </div>
+    <div class="docs-article-meta">
+      <span>Owned by <code>DecapodLabs/memoria</code></span>
+      <a class="docs-edit-link" href="https://github.com/DecapodLabs/memoria/edit/main/docs/cli-reference.md" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
+    </div>
+    <nav class="docs-pager" aria-label="Page navigation">
+  <a class="docs-pager-card" href="/docs/memoria/decapod-integration/"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">Independent Operation &amp; Decapod</span></a>
+  <a class="docs-pager-card is-next" href="/docs/memoria/architecture-and-security/"><span class="docs-pager-label">Next →</span><span class="docs-pager-title">Architecture &amp; Security</span></a>
+</nav>
+  </article>
+  <aside class="docs-toc" aria-label="On this page">
+  <p class="docs-toc-title">On this page</p>
+  <ul class="docs-toc-list">
+    <li class="is-h2"><a href="#invocation-conventions">Invocation &amp; Conventions</a></li><li class="is-h2"><a href="#core-graph-storage">Core Graph &amp; Storage</a></li><li class="is-h2"><a href="#ranked-retrieval-evidence-safety">Ranked Retrieval, Evidence &amp; Safety</a></li><li class="is-h2"><a href="#glacier-scale-engine-memoriascalev1">Glacier Scale Engine (memoria.scale.v1)</a></li><li class="is-h2"><a href="#sync-verification-configuration">Sync, Verification &amp; Configuration</a></li><li class="is-h2"><a href="#template-fork-upgrades-requires-decapod-01964">Template-Fork Upgrades (Requires decapod = 0.196.4)</a></li><li class="is-h2"><a href="#archival-indexing-lifecycle-ingest-mascot">Archival, Indexing, Lifecycle, Ingest &amp; Mascot</a></li><li class="is-h2"><a href="#configuration-precedence-keys">Configuration Precedence &amp; Keys</a></li>
+  </ul>
+</aside>
+</main>
+<footer class="footer">
+  <div class="wrap footer-row">
+    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/docs/">Docs Hub</a>
+      <a href="/docs/memoria/">Memoria</a>
+      <a href="/docs/decapod/">Decapod</a>
+      <a href="/docs/darkmatter/">Darkmatter</a>
+      <a href="/specs/">Open Specs</a>
+      <a href="/trust/">Trust</a>
+    </nav>
+  </div>
+</footer>
+<div id="docs-search-modal" class="docs-search-modal" role="dialog" aria-modal="true" aria-label="Search Decapod Labs documentation" hidden>
+  <div class="docs-search-dialog">
+    <div class="docs-search-input-row">
+      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or Darkmatter docs…" autocomplete="off" aria-label="Search documentation">
+      <button type="button" id="docs-search-close" class="docs-search-close" aria-label="Close search">Esc</button>
+    </div>
+    <div class="docs-search-scopes" role="group" aria-label="Filter search by product">
+      <button type="button" class="docs-scope-pill" data-docs-scope="all" aria-pressed="true">All Docs</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="memoria" aria-pressed="false">Memoria</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="decapod" aria-pressed="false">Decapod</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">Darkmatter</button>
+    </div>
+    <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
+  </div>
+</div>
+<script src="/docs/docs.js?v=20261220-unified-docs-v1" defer></script>
+</body>
+</html>

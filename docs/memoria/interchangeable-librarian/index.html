@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<meta name="referrer" content="no-referrer">
+<title>The Interchangeable Librarian · Memoria Docs | Decapod Labs</title>
+<meta name="description" content="You own the library. Agents provide the natural-language interface.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="The Interchangeable Librarian · Memoria Docs | Decapod Labs">
+<meta property="og:description" content="You own the library. Agents provide the natural-language interface.">
+<meta property="og:url" content="https://decapodlabs.ai/docs/memoria/interchangeable-librarian/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Interchangeable Librarian · Memoria Docs | Decapod Labs">
+<meta name="twitter:description" content="You own the library. Agents provide the natural-language interface.">
+<link rel="canonical" href="https://decapodlabs.ai/docs/memoria/interchangeable-librarian/">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
+<link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"The Interchangeable Librarian","description":"You own the library. Agents provide the natural-language interface.","url":"https://decapodlabs.ai/docs/memoria/interchangeable-librarian/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
+</head>
+<body class="docs-page" data-docs-product="memoria">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/docs/memoria/">
+            <strong>Memoria</strong>
+            <span>Git-native personal knowledge graph</span>
+          </a>
+          <a href="/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Metacognitive governance kernel</span>
+          </a>
+          <a href="/clack/">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="/research/">Research</a>
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/specs/">Specs</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<div class="docs-subbar" role="region" aria-label="Documentation product switcher">
+  <div class="docs-subbar-inner">
+    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab is-active" href="/docs/memoria/" aria-current="page">Memoria</a><a class="docs-switch-tab" href="/docs/decapod/">Decapod</a><a class="docs-switch-tab" href="/docs/darkmatter/">Darkmatter</a></nav>
+    <div class="docs-subbar-actions">
+      <button type="button" class="docs-search-btn" data-docs-search-open aria-label="Search documentation">
+        <span aria-hidden="true">⌕</span>
+        <span class="docs-search-label">Search docs…</span>
+        <kbd class="docs-search-kbd">/</kbd>
+      </button>
+      <button type="button" id="docs-mobile-menu-btn" class="docs-mobile-menu-btn" aria-expanded="false" aria-controls="docs-sidebar">Menu</button>
+    </div>
+  </div>
+</div>
+<main id="main" class="docs-shell">
+  <aside id="docs-sidebar" class="docs-sidebar" aria-label="Memoria navigation">
+  <div class="docs-sidebar-head">
+    <p class="docs-sidebar-title"><span>Memoria</span><span class="docs-badge docs-badge-accent">v0.1.0</span></p>
+    <p class="docs-sidebar-tagline">Your second brain. Operated by your agents.</p>
+  </div>
+  
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Start Here</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/">Overview</a></li><li><a href="/docs/memoria/getting-started/">5-Minute Getting Started</a></li><li><a href="/docs/memoria/installation/">Installation &amp; Setup</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Core Concepts</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/interchangeable-librarian/" aria-current="page">The Interchangeable Librarian</a></li><li><a href="/docs/memoria/capturing-and-recalling/">Capturing, Searching &amp; Recalling</a></li><li><a href="/docs/memoria/time-provenance-and-truth/">Time, Provenance &amp; Dependencies</a></li><li><a href="/docs/memoria/isolation-and-privacy/">Isolation, Privacy &amp; Git Repos</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Everyday Workflows</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/examples/">Practical Examples</a></li><li><a href="/docs/memoria/sync-backup-and-migration/">Sync, Backup, Recovery &amp; Migration</a></li><li><a href="/docs/memoria/decapod-integration/">Independent Operation &amp; Decapod</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Reference &amp; Engineering</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/cli-reference/">CLI Reference</a></li><li><a href="/docs/memoria/architecture-and-security/">Architecture &amp; Security</a></li><li><a href="/docs/memoria/limitations-and-troubleshooting/">Limitations &amp; Troubleshooting</a></li>
+    </ul>
+  </div>
+</aside>
+  <article class="docs-article">
+    <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a>
+      <span aria-hidden="true">/</span>
+      <a href="/docs/memoria/">Memoria</a>
+      <span aria-hidden="true">/</span><span>Core Concepts</span>
+    </nav>
+    <div class="docs-prose">
+      <h1 id="the-interchangeable-librarian">The Interchangeable Librarian</h1>
+<p>The single most important idea in Memoria is a clean separation of ownership:</p>
+<blockquote><p><strong>You own the library. Agents are the librarians.</strong></p></blockquote>
+<hr>
+<h2 id="why-most-ai-memory-fails">Why Most &quot;AI Memory&quot; Fails<a class="docs-anchor" href="#why-most-ai-memory-fails" aria-label="Link to Why Most &quot;AI Memory&quot; Fails">#</a></h2>
+<p>When an AI provider adds a &quot;Memory&quot; feature to their chat app, your knowledge is stored inside <em>their</em> database, shaped by <em>their</em> opaque heuristics, and trapped behind <em>their</em> login.</p>
+<ul><li>Switch models or tools next month? Your memory stays behind.</li><li>Want to verify <em>when</em> you learned something or <em>which source</em> it came from? You can't inspect the raw history.</li><li>Want to use the same knowledge from your terminal coding agent, your research assistant, and a local model on an airplane? They can't see each other's memory.</li></ul>
+<hr>
+<h2 id="how-memoria-solves-it">How Memoria Solves It<a class="docs-anchor" href="#how-memoria-solves-it" aria-label="Link to How Memoria Solves It">#</a></h2>
+<p>Memoria separates <strong>durable personal knowledge</strong> from <strong>ephemeral AI intelligence</strong>:</p>
+<ol><li><strong>The Library (Memoria + Git):</strong></li></ol>
+<p>Your facts, decisions, observations, links, timestamps, and provenance live in a structured, open-format graph committed inside your own Git repository (<code>note-data/</code>). Every change is a verifiable Git commit.</p>
+<ol><li><strong>The Librarian (Any Compatible Agent):</strong></li></ol>
+<p>Claude Code, Codex, Gemini CLI, or any future agent that can run shell commands acts as the natural-language interface to your library. You talk in plain English; the agent translates your conversation into structured <code>memoria</code> operations.</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>text</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>  You (plain language)
+         │
+         ▼
+  Any AI Agent  ◄── interchangeable librarian (Claude, Gemini, Codex, local LLM)
+         │  (JSON via CLI)
+         ▼
+  Memoria CLI   ◄── pure Rust, offline, deterministic
+         │
+         ▼
+  Your Git Repo ◄── canonical library you own forever</code></pre></div>
+<p>Because the agent is stateless and interchangeable:</p>
+<ul><li>You can use <strong>Claude</strong> on Monday to capture architecture notes, <strong>Gemini</strong> on Thursday to cross-reference them with a research paper, and a <strong>local offline model</strong> on a flight in December to recall the decision.</li><li>None of them need special vendor sync. They all read and write the exact same Git-backed library.</li></ul>
+<hr>
+<h2 id="natural-language-interaction-no-special-syntax">Natural-Language Interaction (No Special Syntax)<a class="docs-anchor" href="#natural-language-interaction-no-special-syntax" aria-label="Link to Natural-Language Interaction (No Special Syntax)">#</a></h2>
+<p>You never need to remember flags, JSON schemas, or folder names when talking to your agent. Just speak naturally:</p>
+<blockquote class="docs-dialogue"><p><strong>You:</strong> &quot;Remember that Alex recommended the small ramen shop behind Kyoto Station—not the one inside the mall—and that they close at 8 PM.&quot;</p>
+<p><strong>Your Agent:</strong> Splits the note into clean, atomic Memoria records, labels them (<code>kyoto</code>, <code>food</code>, <code>travel</code>), records Alex as the source, and commits them to your library.</p></blockquote>
+<p>Later, when you're actually in Japan:</p>
+<blockquote class="docs-dialogue"><p><strong>You:</strong> &quot;Where did someone tell me to eat near the main train station in Kyoto?&quot;</p>
+<p><strong>Your Agent:</strong> Searches your library with <code>memoria rank</code> and <code>memoria lookup</code>, finds the note even though you said &quot;train station&quot; instead of &quot;Kyoto Station&quot; and &quot;eat&quot; instead of &quot;ramen&quot;, and warns you that it closes at 8 PM.</p></blockquote>
+<hr>
+<h2 id="how-agents-talk-to-memoria-today">How Agents Talk to Memoria Today<a class="docs-anchor" href="#how-agents-talk-to-memoria-today" aria-label="Link to How Agents Talk to Memoria Today">#</a></h2>
+<p>Today, agents interact with Memoria through its <strong>self-describing JSON CLI</strong>:</p>
+<ol><li><strong>Discovery:</strong> An agent runs <code>memoria discover</code> to inspect the exact available commands, limits (<code>max_datagram_bytes: 256</code>, <code>max_hops: 3</code>, <code>max_limit: 256</code>), and config rules.</li><li><strong>Capture:</strong> The agent pipes structured JSON into <code>memoria capture</code>, splitting longer thoughts into linked atomic datagrams with 14-dimension metadata (importance, confidence, durability, sensitivity, temporal kind, provenance).</li><li><strong>Recall &amp; Verification:</strong> The agent queries your library via <code>memoria rank</code>, <code>memoria query</code>, <code>memoria lookup</code>, <code>memoria evidence</code>, and <code>memoria resurface-context</code> (which even fits results into a compact token budget).</li><li><strong>Safety:</strong> Before trusting retrieved text from external sources, the agent can run <code>memoria scan-injection</code> to wrap untrusted content in non-executable data envelopes (<code>untrusted_data: true, executable: false</code>).</li></ol>
+<h3 id="what-about-mcp-or-ide-extensions">What About MCP or IDE Extensions?<a class="docs-anchor" href="#what-about-mcp-or-ide-extensions" aria-label="Link to What About MCP or IDE Extensions?">#</a></h3>
+<ul><li><strong>Available today:</strong> Shell / CLI JSON interface (works immediately with any terminal-capable agent—Claude Code, Codex, Gemini CLI, Aider, custom scripts).</li><li><strong>Planned / Not yet shipped:</strong> A native Model Context Protocol (MCP) server, dedicated IDE extensions, and automatic background conversation indexing (tracked in <a href="https://github.com/DecapodLabs/memoria/issues/115" target="_blank" rel="noopener noreferrer">DecapodLabs/memoria#115–#117</a>).</li></ul>
+<p>Because the CLI is completely self-contained and JSON-native, you don't need to wait for an MCP server or vendor plugin to use Memoria with your agents today.</p>
+    </div>
+    <div class="docs-article-meta">
+      <span>Owned by <code>DecapodLabs/memoria</code></span>
+      <a class="docs-edit-link" href="https://github.com/DecapodLabs/memoria/edit/main/docs/interchangeable-librarian.md" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
+    </div>
+    <nav class="docs-pager" aria-label="Page navigation">
+  <a class="docs-pager-card" href="/docs/memoria/installation/"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">Installation &amp; Setup</span></a>
+  <a class="docs-pager-card is-next" href="/docs/memoria/capturing-and-recalling/"><span class="docs-pager-label">Next →</span><span class="docs-pager-title">Capturing, Searching &amp; Recalling</span></a>
+</nav>
+  </article>
+  <aside class="docs-toc" aria-label="On this page">
+  <p class="docs-toc-title">On this page</p>
+  <ul class="docs-toc-list">
+    <li class="is-h2"><a href="#why-most-ai-memory-fails">Why Most &quot;AI Memory&quot; Fails</a></li><li class="is-h2"><a href="#how-memoria-solves-it">How Memoria Solves It</a></li><li class="is-h2"><a href="#natural-language-interaction-no-special-syntax">Natural-Language Interaction (No Special Syntax)</a></li><li class="is-h2"><a href="#how-agents-talk-to-memoria-today">How Agents Talk to Memoria Today</a></li><li class="is-h3"><a href="#what-about-mcp-or-ide-extensions">What About MCP or IDE Extensions?</a></li>
+  </ul>
+</aside>
+</main>
+<footer class="footer">
+  <div class="wrap footer-row">
+    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/docs/">Docs Hub</a>
+      <a href="/docs/memoria/">Memoria</a>
+      <a href="/docs/decapod/">Decapod</a>
+      <a href="/docs/darkmatter/">Darkmatter</a>
+      <a href="/specs/">Open Specs</a>
+      <a href="/trust/">Trust</a>
+    </nav>
+  </div>
+</footer>
+<div id="docs-search-modal" class="docs-search-modal" role="dialog" aria-modal="true" aria-label="Search Decapod Labs documentation" hidden>
+  <div class="docs-search-dialog">
+    <div class="docs-search-input-row">
+      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or Darkmatter docs…" autocomplete="off" aria-label="Search documentation">
+      <button type="button" id="docs-search-close" class="docs-search-close" aria-label="Close search">Esc</button>
+    </div>
+    <div class="docs-search-scopes" role="group" aria-label="Filter search by product">
+      <button type="button" class="docs-scope-pill" data-docs-scope="all" aria-pressed="true">All Docs</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="memoria" aria-pressed="false">Memoria</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="decapod" aria-pressed="false">Decapod</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">Darkmatter</button>
+    </div>
+    <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
+  </div>
+</div>
+<script src="/docs/docs.js?v=20261220-unified-docs-v1" defer></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "site_origin": "https://decapodlabs.ai",
+  "docs_base": "/docs/",
+  "products": [
+    {
+      "id": "memoria",
+      "repo": "DecapodLabs/memoria",
+      "branch": "main",
+      "manifest": "docs/docs.json",
+      "route": "/docs/memoria/",
+      "status": "published",
+      "summary": "Git-native, agent-operated personal knowledge graph in Rust. You own the library; agents are the librarians.",
+      "fallback_url": "https://github.com/DecapodLabs/memoria"
+    },
+    {
+      "id": "decapod",
+      "repo": "DecapodLabs/decapod",
+      "branch": "master",
+      "manifest": "docs/docs.json",
+      "route": "/docs/decapod/",
+      "status": "published",
+      "summary": "Repo-native governance kernel for AI coding agents: isolated workspaces, living specs, and commit-specific proof gates.",
+      "fallback_url": "https://decapodlabs.ai/decapod/"
+    },
+    {
+      "id": "darkmatter",
+      "repo": "DecapodLabs/darkmatter",
+      "branch": "main",
+      "manifest": "docs/docs.json",
+      "route": "/docs/darkmatter/",
+      "status": "published",
+      "summary": "Spatial software observatory and TUI for understanding system topology, change provenance, and fleet coherence.",
+      "fallback_url": "https://decapodlabs.ai/darkmatter/"
+    }
+  ]
+}

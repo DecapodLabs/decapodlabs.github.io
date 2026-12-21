@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<meta name="referrer" content="no-referrer">
+<title>Independent Operation &amp; Decapod · Memoria Docs | Decapod Labs</title>
+<meta name="description" content="Run Memoria completely standalone or pair it optionally with Decapod.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="Independent Operation &amp; Decapod · Memoria Docs | Decapod Labs">
+<meta property="og:description" content="Run Memoria completely standalone or pair it optionally with Decapod.">
+<meta property="og:url" content="https://decapodlabs.ai/docs/memoria/decapod-integration/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Independent Operation &amp; Decapod · Memoria Docs | Decapod Labs">
+<meta name="twitter:description" content="Run Memoria completely standalone or pair it optionally with Decapod.">
+<link rel="canonical" href="https://decapodlabs.ai/docs/memoria/decapod-integration/">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
+<link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Independent Operation & Decapod","description":"Run Memoria completely standalone or pair it optionally with Decapod.","url":"https://decapodlabs.ai/docs/memoria/decapod-integration/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
+</head>
+<body class="docs-page" data-docs-product="memoria">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/docs/memoria/">
+            <strong>Memoria</strong>
+            <span>Git-native personal knowledge graph</span>
+          </a>
+          <a href="/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Metacognitive governance kernel</span>
+          </a>
+          <a href="/clack/">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="/research/">Research</a>
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/specs/">Specs</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<div class="docs-subbar" role="region" aria-label="Documentation product switcher">
+  <div class="docs-subbar-inner">
+    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab is-active" href="/docs/memoria/" aria-current="page">Memoria</a><a class="docs-switch-tab" href="/docs/decapod/">Decapod</a><a class="docs-switch-tab" href="/docs/darkmatter/">Darkmatter</a></nav>
+    <div class="docs-subbar-actions">
+      <button type="button" class="docs-search-btn" data-docs-search-open aria-label="Search documentation">
+        <span aria-hidden="true">⌕</span>
+        <span class="docs-search-label">Search docs…</span>
+        <kbd class="docs-search-kbd">/</kbd>
+      </button>
+      <button type="button" id="docs-mobile-menu-btn" class="docs-mobile-menu-btn" aria-expanded="false" aria-controls="docs-sidebar">Menu</button>
+    </div>
+  </div>
+</div>
+<main id="main" class="docs-shell">
+  <aside id="docs-sidebar" class="docs-sidebar" aria-label="Memoria navigation">
+  <div class="docs-sidebar-head">
+    <p class="docs-sidebar-title"><span>Memoria</span><span class="docs-badge docs-badge-accent">v0.1.0</span></p>
+    <p class="docs-sidebar-tagline">Your second brain. Operated by your agents.</p>
+  </div>
+  
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Start Here</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/">Overview</a></li><li><a href="/docs/memoria/getting-started/">5-Minute Getting Started</a></li><li><a href="/docs/memoria/installation/">Installation &amp; Setup</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Core Concepts</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/interchangeable-librarian/">The Interchangeable Librarian</a></li><li><a href="/docs/memoria/capturing-and-recalling/">Capturing, Searching &amp; Recalling</a></li><li><a href="/docs/memoria/time-provenance-and-truth/">Time, Provenance &amp; Dependencies</a></li><li><a href="/docs/memoria/isolation-and-privacy/">Isolation, Privacy &amp; Git Repos</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Everyday Workflows</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/examples/">Practical Examples</a></li><li><a href="/docs/memoria/sync-backup-and-migration/">Sync, Backup, Recovery &amp; Migration</a></li><li><a href="/docs/memoria/decapod-integration/" aria-current="page">Independent Operation &amp; Decapod</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Reference &amp; Engineering</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/cli-reference/">CLI Reference</a></li><li><a href="/docs/memoria/architecture-and-security/">Architecture &amp; Security</a></li><li><a href="/docs/memoria/limitations-and-troubleshooting/">Limitations &amp; Troubleshooting</a></li>
+    </ul>
+  </div>
+</aside>
+  <article class="docs-article">
+    <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a>
+      <span aria-hidden="true">/</span>
+      <a href="/docs/memoria/">Memoria</a>
+      <span aria-hidden="true">/</span><span>Everyday Workflows</span>
+    </nav>
+    <div class="docs-prose">
+      <h1 id="independent-operation-optional-decapod-integration">Independent Operation &amp; Optional Decapod Integration</h1>
+<p>Memoria and Decapod are companion tools from Decapod Labs with distinct responsibilities—and <strong>Memoria does not require Decapod to capture, search, sync, or recover your knowledge.</strong></p>
+<hr>
+<h2 id="independent-operation-zero-decapod-required">Independent Operation (Zero Decapod Required)<a class="docs-anchor" href="#independent-operation-zero-decapod-required" aria-label="Link to Independent Operation (Zero Decapod Required)">#</a></h2>
+<p>You can use Memoria completely standalone on any machine with Git and Rust—without installing <code>decapod</code> at all.</p>
+<p>When <code>decapod</code> is not installed (and no root <code>config.toml</code> requires external kernel validation), all of the following work 100% independently and offline:</p>
+<ul><li><strong>Core knowledge graph:</strong> <code>discover</code>, <code>status</code>, <code>get</code>, <code>capture</code>, <code>query</code>, <code>lookup</code>, <code>verify</code>, <code>resurface</code>, <code>snapshot</code>, <code>recover</code></li><li><strong>Ranked retrieval &amp; truth:</strong> <code>rank</code>, <code>resurface-context</code>, <code>evidence</code>, <code>scan-injection</code></li><li><strong>Glacier 50M-record engine:</strong> <code>migrate-glacier</code>, <code>scale-deps</code>, <code>scale-history</code></li><li><strong>Sync &amp; verification:</strong> <code>sync</code>, <code>verify-data</code>, <code>check-ci-diff</code></li><li><strong>Lifecycle, privacy &amp; ingest:</strong> <code>export</code>, <code>privacy-audit</code>, <code>redact</code>, <code>dedupe</code>, <code>contradictions</code>, <code>archive</code>, <code>archive-status</code>, <code>index</code>, <code>inbox-list</code>, <code>import-bookmarks</code>, <code>import-messages</code>, <code>check-url</code>, <code>blob-put</code>, <code>blob-verify</code></li><li><strong>Configuration via Git config &amp; environment variables:</strong> <code>memoria.autoFetch</code>, <code>memoria.autoMerge</code>, <code>memoria.autoPush</code>, <code>memoria.remote</code>, <code>MEMORIA_*</code>, or legacy <code>memoria.json</code></li></ul>
+<hr>
+<h2 id="when-optional-decapod-integration-applies">When Optional Decapod Integration Applies<a class="docs-anchor" href="#when-optional-decapod-integration-applies" aria-label="Link to When Optional Decapod Integration Applies">#</a></h2>
+<p>If you install <strong><code>decapod &gt;= 0.196.4</code></strong> (auto-discovered via <code>MEMORIA_DECAPOD_BIN</code>, <code>PATH</code>, <code>~/.cargo/bin/decapod</code>, <code>/opt/homebrew/bin/decapod</code>, or <code>/usr/local/bin/decapod</code>), Memoria delegates two governance-grade capabilities to the Decapod kernel (<code>src/decapod_kernel.rs</code>):</p>
+<div class="docs-table-wrap"><table><thead><tr><th>Capability</th><th>Requires Decapod (<code>&gt;= 0.196.4</code>)?</th><th>What It Does</th></tr></thead><tbody><tr><td><strong>Root <code>config.toml</code> external config resolution</strong></td><td>Yes (when <code>config.toml</code> is present)</td><td>Validates <code>[retention]</code>, <code>[sync]</code>, and <code>[updates]</code> via <code>decapod config external</code> with full provenance tracking. If root <code>config.toml</code> is absent, Memoria gracefully skips this.</td></tr><tr><td><strong>Governed template-fork upgrades</strong></td><td>Yes (<code>upgrade</code>, <code>upgrade-dry-run</code>, <code>verify-upgrade</code>, <code>update</code>, <code>auto-update</code>)</td><td>Delegates preservation and upgrade verification (<code>decapod config preservation</code>, <code>upgrade-plan</code>, <code>upgrade-verify</code>, <code>upgrade-apply</code>) to guarantee <code>note-data/</code>, <code>config.toml</code>, and <code>memoria.json</code> stay byte-for-byte untouched.</td></tr></tbody></table></div>
+<p>If a command requires Decapod and the binary is missing or older than <code>0.196.4</code>, Memoria fails closed with a clear <code>KERNEL_UNSUPPORTED</code> JSON error rather than guessing.</p>
+<hr>
+<h2 id="how-memoria-and-decapod-complement-each-other">How Memoria and Decapod Complement Each Other<a class="docs-anchor" href="#how-memoria-and-decapod-complement-each-other" aria-label="Link to How Memoria and Decapod Complement Each Other">#</a></h2>
+<div class="docs-table-wrap"><table><thead><tr><th>Dimension</th><th>Memoria</th><th>Decapod</th></tr></thead><tbody><tr><td><strong>What it owns</strong></td><td>Long-lived personal, research, and organizational knowledge across time, agents, and devices</td><td>Repository-scoped engineering governance, task custody, isolated workspaces, and commit proof gates</td></tr><tr><td><strong>Primary storage</strong></td><td>Your private Memoria Git repository (<code>note-data/</code>)</td><td>Governed software repositories (<code>.decapod/</code>)</td></tr><tr><td><strong>Typical question</strong></td><td><em>&quot;What did we learn six months ago about why Postgres vacuum stalled on Mondays?&quot;</em></td><td><em>&quot;Is this PR validated against every required proof gate before merge?&quot;</em></td></tr></tbody></table></div>
+<p>Using both together means your coding agents govern their software changes with <a href="/docs/decapod/">Decapod</a> while preserving cross-project lessons, research, and personal memory in Memoria—without mixing personal notes into project repositories.</p>
+    </div>
+    <div class="docs-article-meta">
+      <span>Owned by <code>DecapodLabs/memoria</code></span>
+      <a class="docs-edit-link" href="https://github.com/DecapodLabs/memoria/edit/main/docs/decapod-integration.md" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
+    </div>
+    <nav class="docs-pager" aria-label="Page navigation">
+  <a class="docs-pager-card" href="/docs/memoria/sync-backup-and-migration/"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">Sync, Backup, Recovery &amp; Migration</span></a>
+  <a class="docs-pager-card is-next" href="/docs/memoria/cli-reference/"><span class="docs-pager-label">Next →</span><span class="docs-pager-title">CLI Reference</span></a>
+</nav>
+  </article>
+  <aside class="docs-toc" aria-label="On this page">
+  <p class="docs-toc-title">On this page</p>
+  <ul class="docs-toc-list">
+    <li class="is-h2"><a href="#independent-operation-zero-decapod-required">Independent Operation (Zero Decapod Required)</a></li><li class="is-h2"><a href="#when-optional-decapod-integration-applies">When Optional Decapod Integration Applies</a></li><li class="is-h2"><a href="#how-memoria-and-decapod-complement-each-other">How Memoria and Decapod Complement Each Other</a></li>
+  </ul>
+</aside>
+</main>
+<footer class="footer">
+  <div class="wrap footer-row">
+    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/docs/">Docs Hub</a>
+      <a href="/docs/memoria/">Memoria</a>
+      <a href="/docs/decapod/">Decapod</a>
+      <a href="/docs/darkmatter/">Darkmatter</a>
+      <a href="/specs/">Open Specs</a>
+      <a href="/trust/">Trust</a>
+    </nav>
+  </div>
+</footer>
+<div id="docs-search-modal" class="docs-search-modal" role="dialog" aria-modal="true" aria-label="Search Decapod Labs documentation" hidden>
+  <div class="docs-search-dialog">
+    <div class="docs-search-input-row">
+      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or Darkmatter docs…" autocomplete="off" aria-label="Search documentation">
+      <button type="button" id="docs-search-close" class="docs-search-close" aria-label="Close search">Esc</button>
+    </div>
+    <div class="docs-search-scopes" role="group" aria-label="Filter search by product">
+      <button type="button" class="docs-scope-pill" data-docs-scope="all" aria-pressed="true">All Docs</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="memoria" aria-pressed="false">Memoria</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="decapod" aria-pressed="false">Decapod</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">Darkmatter</button>
+    </div>
+    <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
+  </div>
+</div>
+<script src="/docs/docs.js?v=20261220-unified-docs-v1" defer></script>
+</body>
+</html>
