@@ -1,5 +1,11 @@
 # Intent
 
+## Memoria Homepage Recall Copy & One-Time Stripe Support Link (`d394c63`)
+
+Refine the Memoria spotlight section (`#memoria-title`) on `index.html` to communicate cross-client recall directly and offer an explicit one-time Stripe support link alongside the documentation link while keeping all other homepage sections, navigation, Darkmatter portal assets, and static site invariants untouched:
+- **Direct Cross-Client Recall Copy (`index.html#memoria-title`):** Update the Memoria description to `"Your second brain, stored in a private Git repo. Save a link in one chat client and find it months later in another."` followed by the dedicated recall line `"You just have to remember enough to ask the question."` so visitors immediately grasp Memoria's semantic recall value across chat clients over time.
+- **One-Time Stripe Support Action (`index.html`, `.hero-actions`):** Add `<a class="hero-text-link" href="https://buy.stripe.com/9B65kD9ws16ogDxb7483C00">Support Memoria <span aria-hidden="true">↗</span></a>` next to the existing `Read the docs` link (`https://github.com/DecapodLabs/memoria/tree/main/docs`) so supporters can contribute directly through Stripe's hosted payment link without adding client-side billing scripts, trackers, or local payment state.
+
 ## Portal Bundle Publication for Darkmatter `747c6223` Precision UX Craft Pass (`propodus#955`, `e45151d9`)
 
 Publish the freshly compiled 81-file `20261218-seat-relinquish-735` portal bundle (`source_revision: e45151d9ec8c82baed34e3c482d1e3bf099589f3`, `source_clean: true`, shared frontend `747c6223e6e4dc50683e607cdab35f06b02ca713`) bringing Darkmatter `#88-#93` semantic control-state tokens, balanced Account/Appearance/Settings modal CSS, WCAG AA contrast (`--on-accent`, `--accent-text`), universal `:focus-visible`, topbar fallback clearance, and narrow-viewport polish live to `https://decapodlabs.ai/darkmatter/` and `/admin/`.
@@ -358,7 +364,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 330 across `.github/` (1), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `darkmatter/` (285), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (11), `whole-system/` (2)
+- Tracked significant codebase files: 331 across `.github/` (1), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `darkmatter/` (285), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (11), `whole-system/` (2)
 - Core modules: 0 | Workflows: 1 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -366,8 +372,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2ff190f7bb74bcccd0dad413a35ed372957d8c166a91b3511fe68287319276ed`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `81a19eec92f0c320bf7b41296e91786f3391331bf96ee4c76810ad04be94641c`
+- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (11 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
