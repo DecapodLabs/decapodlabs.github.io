@@ -77,7 +77,7 @@
     <p class="docs-sidebar-title"><span>Memoria</span><span class="docs-badge docs-badge-accent">v0.1.0</span></p>
     <p class="docs-sidebar-tagline">Your second brain. Operated by your agents.</p>
   </div>
-  
+
   <div class="docs-nav-group">
     <p class="docs-nav-group-title">Start Here</p>
     <ul class="docs-nav-list">
@@ -137,8 +137,9 @@ memoria --store ~/my-memoria setup</code></pre></div>
 <p>If you want encrypted-in-transit sync across devices through your own private GitHub repository:</p>
 <ol><li><strong>With GitHub CLI (<code>gh</code>) authenticated:</strong></li></ol>
 <div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria setup --provision-private --name memoria</code></pre></div>
-<ol><li><strong>Or in your browser:</strong></li></ol>
-<p><a href="https://github.com/new?template_owner=DecapodLabs&amp;template_name=memoria&amp;visibility=private&amp;name=memoria&amp;owner=%40me" target="_blank" rel="noopener noreferrer">Create Private Memoria Repository →</a>, then clone locally: ``<code>bash git clone git@github.com:&lt;your-username&gt;/memoria.git memoria --store ./memoria setup </code>``</p>
+<ol start="2"><li><strong>Or in your browser:</strong> <a href="https://github.com/new?template_owner=DecapodLabs&amp;template_name=memoria&amp;visibility=private&amp;name=memoria&amp;owner=%40me" target="_blank" rel="noopener noreferrer">Create Private Memoria Repository →</a>, then clone locally:</li></ol>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>git clone git@github.com:&lt;your-username&gt;/memoria.git
+memoria --store ./memoria setup</code></pre></div>
 <blockquote><p><strong>Privacy guardrail:</strong> Memoria refuses to write or push personal notes when <code>origin</code> points to the public <code>DecapodLabs/memoria</code> repository.</p></blockquote>
 <hr>
 <h2 id="building-the-standalone-binary-from-source">Building the Standalone Binary From Source<a class="docs-anchor" href="#building-the-standalone-binary-from-source" aria-label="Link to Building the Standalone Binary From Source">#</a></h2>

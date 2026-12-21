@@ -77,7 +77,7 @@
     <p class="docs-sidebar-title"><span>Memoria</span><span class="docs-badge docs-badge-accent">v0.1.0</span></p>
     <p class="docs-sidebar-tagline">Your second brain. Operated by your agents.</p>
   </div>
-  
+
   <div class="docs-nav-group">
     <p class="docs-nav-group-title">Start Here</p>
     <ul class="docs-nav-list">
@@ -166,9 +166,9 @@ memoria sync</code></pre></div>
 <p>Because your private Memoria repo was created from a GitHub template (not a submodule), Memoria provides a verified upgrade workflow that guarantees your <code>note-data/</code>, <code>config.toml</code>, and <code>memoria.json</code> remain <strong>byte-for-byte unchanged</strong>:</p>
 <ol><li><strong>Check for updates:</strong></li></ol>
 <div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria update-check</code></pre></div>
-<ol><li><strong>Preview what will change (dry run):</strong></li></ol>
+<ol start="2"><li><strong>Preview what will change (dry run):</strong></li></ol>
 <div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria upgrade-dry-run HEAD &lt;upstream-sha&gt;</code></pre></div>
-<ol><li><strong>Apply an approved update:</strong></li></ol>
+<ol start="3"><li><strong>Apply an approved update:</strong></li></ol>
 <div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria update --approve &lt;upstream-sha&gt;</code></pre></div>
 <p>Or trigger the included <code>.github/workflows/memoria-update.yml</code> workflow manually from GitHub Actions, which opens a verified PR on <code>memoria-upgrade/upgrade-&lt;sha12&gt;</code>.</p>
 <blockquote><p><strong>Security note:</strong> Unattended <code>auto_apply = true</code> requires an offline SSH trust anchor (<code>git config --local memoria.updateAllowedSigners /path/outside/repo/allowed_signers</code>) stored <strong>outside</strong> the replaceable repository tree, plus anti-rollback verification.</p></blockquote>

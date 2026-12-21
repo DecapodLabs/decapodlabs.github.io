@@ -77,7 +77,7 @@
     <p class="docs-sidebar-title"><span>Memoria</span><span class="docs-badge docs-badge-accent">v0.1.0</span></p>
     <p class="docs-sidebar-tagline">Your second brain. Operated by your agents.</p>
   </div>
-  
+
   <div class="docs-nav-group">
     <p class="docs-nav-group-title">Start Here</p>
     <ul class="docs-nav-list">
@@ -120,7 +120,7 @@
 <h3 id="what-your-agent-does-automatically">What Your Agent Does Automatically<a class="docs-anchor" href="#what-your-agent-does-automatically" aria-label="Link to What Your Agent Does Automatically">#</a></h3>
 <ol><li><strong>Checks environment and store (<code>memoria setup</code>):</strong> Detects whether you already have a Memoria store, verifies privacy (blocking writes to public <code>DecapodLabs/memoria</code>), and reports any missing authorization.</li><li><strong>Initializes or provisions your private store:</strong></li></ol>
 <ul><li><strong>Local-only:</strong> Runs <code>memoria init &lt;path&gt;</code> (preserves any existing files, requires no GitHub account).</li><li><strong>Private GitHub repository:</strong> Runs <code>memoria setup --provision-private</code> when <code>gh</code> is authenticated, or hands you the one-click <a href="https://github.com/new?template_owner=DecapodLabs&amp;template_name=memoria&amp;visibility=private&amp;name=memoria&amp;owner=%40me" target="_blank" rel="noopener noreferrer">private template link</a> if browser consent is required.</li></ul>
-<ol><li><strong>Saves grounded evidence (<code>memoria --store &lt;path&gt; remember</code>):</strong> Stores the numbered comic permalink (<code>https://xkcd.com/&lt;num&gt;/</code>), title, readable text/alt-text, timestamp, and labels (<code>xkcd</code>, <code>comic</code>). Text longer than 240 UTF-8 bytes is automatically split into linked atomic records, and retries are deduplicated.</li><li><strong>Reports exact durability state:</strong></li></ol>
+<ol start="3"><li><strong>Saves grounded evidence (<code>memoria --store &lt;path&gt; remember</code>):</strong> Stores the numbered comic permalink (<code>https://xkcd.com/&lt;num&gt;/</code>), title, readable text/alt-text, timestamp, and labels (<code>xkcd</code>, <code>comic</code>). Text longer than 240 UTF-8 bytes is automatically split into linked atomic records, and retries are deduplicated.</li><li><strong>Reports exact durability state:</strong></li></ol>
 <ul><li><strong><code>durable</code></strong> — verified on your private remote default branch (<code>main</code>); fresh readers can see it immediately.</li><li><strong><code>local</code></strong> — committed to local <code>HEAD</code> with no remote push (fully readable locally and in offline clones).</li><li><strong><code>pending</code></strong> — committed to a pending branch or open PR; not yet visible on remote <code>main</code> until merged.</li></ul>
 <h3 id="observed-clean-room-output-v010">Observed Clean-Room Output (<code>v0.1.0</code>)<a class="docs-anchor" href="#observed-clean-room-output-v010" aria-label="Link to Observed Clean-Room Output (v0.1.0)">#</a></h3>
 <p>Captured from a standalone <code>memoria</code> binary running with <code>PATH=/usr/bin:/bin</code> (no Cargo, no Decapod, no sibling checkout) against live <strong>xkcd #3339 (&quot;Monthly&quot;)</strong>:</p>
