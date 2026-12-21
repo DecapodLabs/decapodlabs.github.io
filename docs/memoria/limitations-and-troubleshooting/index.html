@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<meta name="referrer" content="no-referrer">
+<title>Limitations &amp; Troubleshooting · Memoria Docs | Decapod Labs</title>
+<meta name="description" content="Available vs. planned capabilities, known limits, and recovery steps.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="Limitations &amp; Troubleshooting · Memoria Docs | Decapod Labs">
+<meta property="og:description" content="Available vs. planned capabilities, known limits, and recovery steps.">
+<meta property="og:url" content="https://decapodlabs.ai/docs/memoria/limitations-and-troubleshooting/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Limitations &amp; Troubleshooting · Memoria Docs | Decapod Labs">
+<meta name="twitter:description" content="Available vs. planned capabilities, known limits, and recovery steps.">
+<link rel="canonical" href="https://decapodlabs.ai/docs/memoria/limitations-and-troubleshooting/">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
+<link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Limitations & Troubleshooting","description":"Available vs. planned capabilities, known limits, and recovery steps.","url":"https://decapodlabs.ai/docs/memoria/limitations-and-troubleshooting/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
+</head>
+<body class="docs-page" data-docs-product="memoria">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/docs/memoria/">
+            <strong>Memoria</strong>
+            <span>Git-native personal knowledge graph</span>
+          </a>
+          <a href="/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Metacognitive governance kernel</span>
+          </a>
+          <a href="/clack/">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="/research/">Research</a>
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/specs/">Specs</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<div class="docs-subbar" role="region" aria-label="Documentation product switcher">
+  <div class="docs-subbar-inner">
+    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab is-active" href="/docs/memoria/" aria-current="page">Memoria</a><a class="docs-switch-tab" href="/docs/decapod/">Decapod</a><a class="docs-switch-tab" href="/docs/darkmatter/">Darkmatter</a></nav>
+    <div class="docs-subbar-actions">
+      <button type="button" class="docs-search-btn" data-docs-search-open aria-label="Search documentation">
+        <span aria-hidden="true">⌕</span>
+        <span class="docs-search-label">Search docs…</span>
+        <kbd class="docs-search-kbd">/</kbd>
+      </button>
+      <button type="button" id="docs-mobile-menu-btn" class="docs-mobile-menu-btn" aria-expanded="false" aria-controls="docs-sidebar">Menu</button>
+    </div>
+  </div>
+</div>
+<main id="main" class="docs-shell">
+  <aside id="docs-sidebar" class="docs-sidebar" aria-label="Memoria navigation">
+  <div class="docs-sidebar-head">
+    <p class="docs-sidebar-title"><span>Memoria</span><span class="docs-badge docs-badge-accent">v0.1.0</span></p>
+    <p class="docs-sidebar-tagline">Your second brain. Operated by your agents.</p>
+  </div>
+  
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Start Here</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/">Overview</a></li><li><a href="/docs/memoria/getting-started/">5-Minute Getting Started</a></li><li><a href="/docs/memoria/installation/">Installation &amp; Setup</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Core Concepts</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/interchangeable-librarian/">The Interchangeable Librarian</a></li><li><a href="/docs/memoria/capturing-and-recalling/">Capturing, Searching &amp; Recalling</a></li><li><a href="/docs/memoria/time-provenance-and-truth/">Time, Provenance &amp; Dependencies</a></li><li><a href="/docs/memoria/isolation-and-privacy/">Isolation, Privacy &amp; Git Repos</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Everyday Workflows</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/examples/">Practical Examples</a></li><li><a href="/docs/memoria/sync-backup-and-migration/">Sync, Backup, Recovery &amp; Migration</a></li><li><a href="/docs/memoria/decapod-integration/">Independent Operation &amp; Decapod</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Reference &amp; Engineering</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/cli-reference/">CLI Reference</a></li><li><a href="/docs/memoria/architecture-and-security/">Architecture &amp; Security</a></li><li><a href="/docs/memoria/limitations-and-troubleshooting/" aria-current="page">Limitations &amp; Troubleshooting</a></li>
+    </ul>
+  </div>
+</aside>
+  <article class="docs-article">
+    <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a>
+      <span aria-hidden="true">/</span>
+      <a href="/docs/memoria/">Memoria</a>
+      <span aria-hidden="true">/</span><span>Reference &amp; Engineering</span>
+    </nav>
+    <div class="docs-prose">
+      <h1 id="limitations-troubleshooting">Limitations &amp; Troubleshooting</h1>
+<p>Memoria is deliberately transparent about what works today, what is planned next, and how to resolve common operational issues.</p>
+<hr>
+<h2 id="available-today-vs-planned-capabilities">Available Today vs. Planned Capabilities<a class="docs-anchor" href="#available-today-vs-planned-capabilities" aria-label="Link to Available Today vs. Planned Capabilities">#</a></h2>
+<div class="docs-table-wrap"><table><thead><tr><th>Capability</th><th>Status</th><th>Tracking / Details</th></tr></thead><tbody><tr><td>Private GitHub template + Cargo source build</td><td><strong>Available</strong></td><td><code>cargo build --release --locked</code></td></tr><tr><td>Local-only Git repo (100% offline)</td><td><strong>Available</strong></td><td>Works with zero remote and zero Decapod</td></tr><tr><td>Prebuilt standalone binaries (GitHub Releases)</td><td><strong>Planned</strong></td><td><a href="https://github.com/DecapodLabs/memoria/issues/128" target="_blank" rel="noopener noreferrer">DecapodLabs/memoria#128</a></td></tr><tr><td>Crates.io (<code>cargo install memoria</code>), Homebrew, Nix</td><td><strong>Planned</strong></td><td><a href="https://github.com/DecapodLabs/memoria/issues/128" target="_blank" rel="noopener noreferrer">DecapodLabs/memoria#128</a></td></tr><tr><td>JSON CLI for any terminal agent (<code>discover</code>, <code>capture</code>, <code>rank</code>, <code>evidence</code>)</td><td><strong>Available</strong></td><td>Self-describing JSON stdin/stdout</td></tr><tr><td>Native MCP server / IDE plugins</td><td><strong>Planned</strong></td><td>Not yet implemented; use CLI directly</td></tr><tr><td>Automatic local conversation indexing across AI clients</td><td><strong>Planned</strong></td><td><a href="https://github.com/DecapodLabs/memoria/issues/115" target="_blank" rel="noopener noreferrer">DecapodLabs/memoria#115–#117</a></td></tr><tr><td>Shared URL / reading-list live ingestion</td><td><strong>Planned</strong></td><td><a href="https://github.com/DecapodLabs/memoria/issues/120" target="_blank" rel="noopener noreferrer">DecapodLabs/memoria#120–#122</a></td></tr><tr><td>Cross-vault personal librarian search across multiple repos</td><td><strong>Planned</strong></td><td><a href="https://github.com/DecapodLabs/memoria/issues/123" target="_blank" rel="noopener noreferrer">DecapodLabs/memoria#123</a></td></tr><tr><td>Remote BYOK embeddings / vector DB</td><td><strong>Stub / Offline Fallback</strong></td><td><code>remote_byok</code> requires <code>remote_consent: true</code> and currently falls back offline</td></tr><tr><td>Glacier 50M-record storage engine (<code>memoria.scale.v1</code>)</td><td><strong>Available</strong></td><td><code>migrate-glacier</code>, <code>get</code>, <code>scale-deps</code>, <code>scale-history</code></td></tr><tr><td>Diverged 3-way Glacier branch reconciliation</td><td><strong>Planned</strong></td><td><a href="https://github.com/DecapodLabs/memoria/issues/124" target="_blank" rel="noopener noreferrer">DecapodLabs/memoria#124</a> (fast-forward Glacier sync works today)</td></tr><tr><td>Automated silent note purging</td><td><strong>Not supported by design</strong></td><td><code>retention-preview</code> is read-only; Git history is never silently rewritten</td></tr></tbody></table></div>
+<hr>
+<h2 id="known-technical-limits">Known Technical Limits<a class="docs-anchor" href="#known-technical-limits" aria-label="Link to Known Technical Limits">#</a></h2>
+<ul><li><strong>256-byte datagram ceiling:</strong> Each node holds up to 240 UTF-8 payload bytes. Split longer notes into linked atomic datagrams and store large binary files (up to 64 MiB) via <code>memoria blob-put</code>.</li><li><strong>Append-only Git history after <code>redact</code>:</strong> <code>memoria redact</code> removes a note from active search, resurfacing, and exports and blocks resurrection, but prior Git commits still contain earlier bytes. For hard removal of an accidentally committed secret, run a filtered <code>memoria export</code>, initialize a new private repo, and delete the old repository and clones.</li><li><strong><code>git gc</code> on very large Glacier repos (5M+ records):</strong> Pre-compressed <code>.mba</code> archive blobs can add delta-compression overhead during <code>git gc</code> until <code>.gitattributes</code> <code>*.mba -delta</code> optimization is shipped.</li></ul>
+<hr>
+<h2 id="troubleshooting">Troubleshooting<a class="docs-anchor" href="#troubleshooting" aria-label="Link to Troubleshooting">#</a></h2>
+<h3 id="kernel-unsupported-when-running-config-or-update"><code>KERNEL_UNSUPPORTED</code> when running <code>config</code> or <code>update</code><a class="docs-anchor" href="#kernel-unsupported-when-running-config-or-update" aria-label="Link to KERNEL UNSUPPORTED when running config or update">#</a></h3>
+<p><strong>Cause:</strong> Root <code>config.toml</code> or a governed template upgrade command (<code>update</code>, <code>auto-update</code>, <code>upgrade</code>, <code>upgrade-dry-run</code>, <code>verify-upgrade</code>) requires <code>decapod &gt;= 0.196.4</code>, and <code>decapod</code> was not found or is older than <code>0.196.4</code>. <strong>Fix:</strong></p>
+<ul><li>Install or upgrade <code>decapod</code> (<code>&gt;= 0.196.4</code>) and ensure it is on <code>PATH</code> (or set <code>MEMORIA_DECAPOD_BIN=/path/to/decapod</code>).</li><li>If you want to run Memoria completely without Decapod, remove root <code>config.toml</code> and use Git config (<code>memoria.*</code>) or environment variables (<code>MEMORIA_*</code>) instead.</li></ul>
+<h3 id="memoria-sync-refuses-to-push-to-decapodlabsmemoria"><code>memoria sync</code> refuses to push to <code>DecapodLabs/memoria</code><a class="docs-anchor" href="#memoria-sync-refuses-to-push-to-decapodlabsmemoria" aria-label="Link to memoria sync refuses to push to DecapodLabs/memoria">#</a></h3>
+<p><strong>Cause:</strong> Built-in privacy safeguard (<code>is_public_memoria_url</code>) prevents accidentally pushing personal notes to the public upstream template repository. <strong>Fix:</strong> Point <code>origin</code> at your own private repository (<code>git remote set-url origin git@github.com:&lt;your-username&gt;/memoria.git</code>) or remove <code>origin</code> for local-only operation.</p>
+<h3 id="privacy-unverified-during-protected-branch-pr-fallback"><code>privacy_unverified</code> during protected-branch PR fallback<a class="docs-anchor" href="#privacy-unverified-during-protected-branch-pr-fallback" aria-label="Link to privacy unverified during protected-branch PR fallback">#</a></h3>
+<p><strong>Cause:</strong> Direct push to <code>main</code> was rejected by branch protection, so Memoria checked repo visibility with <code>gh repo view --json isPrivate</code> and could not confirm the repository is private (for example, <code>gh</code> is not authenticated or offline). <strong>Fix:</strong> Authenticate GitHub CLI (<code>gh auth login</code>), confirm your repository is private, and re-run <code>memoria sync</code>. Your commits remain safely preserved locally until verified.</p>
+<h3 id="memoria-command-not-found"><code>memoria</code> command not found<a class="docs-anchor" href="#memoria-command-not-found" aria-label="Link to memoria command not found">#</a></h3>
+<p><strong>Cause:</strong> Release binary hasn't been built or added to <code>PATH</code>. <strong>Fix:</strong> Run <code>cargo build --release --locked</code> inside your Memoria repo and either invoke <code>./target/release/memoria</code> or copy it into <code>~/.local/bin/memoria</code>.</p>
+    </div>
+    <div class="docs-article-meta">
+      <span>Owned by <code>DecapodLabs/memoria</code></span>
+      <a class="docs-edit-link" href="https://github.com/DecapodLabs/memoria/edit/main/docs/limitations-and-troubleshooting.md" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
+    </div>
+    <nav class="docs-pager" aria-label="Page navigation">
+  <a class="docs-pager-card" href="/docs/memoria/architecture-and-security/"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">Architecture &amp; Security</span></a>
+  
+</nav>
+  </article>
+  <aside class="docs-toc" aria-label="On this page">
+  <p class="docs-toc-title">On this page</p>
+  <ul class="docs-toc-list">
+    <li class="is-h2"><a href="#available-today-vs-planned-capabilities">Available Today vs. Planned Capabilities</a></li><li class="is-h2"><a href="#known-technical-limits">Known Technical Limits</a></li><li class="is-h2"><a href="#troubleshooting">Troubleshooting</a></li><li class="is-h3"><a href="#kernel-unsupported-when-running-config-or-update">KERNEL UNSUPPORTED when running config or update</a></li><li class="is-h3"><a href="#memoria-sync-refuses-to-push-to-decapodlabsmemoria">memoria sync refuses to push to DecapodLabs/memoria</a></li><li class="is-h3"><a href="#privacy-unverified-during-protected-branch-pr-fallback">privacy unverified during protected-branch PR fallback</a></li><li class="is-h3"><a href="#memoria-command-not-found">memoria command not found</a></li>
+  </ul>
+</aside>
+</main>
+<footer class="footer">
+  <div class="wrap footer-row">
+    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/docs/">Docs Hub</a>
+      <a href="/docs/memoria/">Memoria</a>
+      <a href="/docs/decapod/">Decapod</a>
+      <a href="/docs/darkmatter/">Darkmatter</a>
+      <a href="/specs/">Open Specs</a>
+      <a href="/trust/">Trust</a>
+    </nav>
+  </div>
+</footer>
+<div id="docs-search-modal" class="docs-search-modal" role="dialog" aria-modal="true" aria-label="Search Decapod Labs documentation" hidden>
+  <div class="docs-search-dialog">
+    <div class="docs-search-input-row">
+      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or Darkmatter docs…" autocomplete="off" aria-label="Search documentation">
+      <button type="button" id="docs-search-close" class="docs-search-close" aria-label="Close search">Esc</button>
+    </div>
+    <div class="docs-search-scopes" role="group" aria-label="Filter search by product">
+      <button type="button" class="docs-scope-pill" data-docs-scope="all" aria-pressed="true">All Docs</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="memoria" aria-pressed="false">Memoria</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="decapod" aria-pressed="false">Decapod</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">Darkmatter</button>
+    </div>
+    <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
+  </div>
+</div>
+<script src="/docs/docs.js?v=20261220-unified-docs-v1" defer></script>
+</body>
+</html>

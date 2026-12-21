@@ -41,7 +41,7 @@ name = "static-source"
 required = true
 
 [proof.repository_contract]
-reviewed_commands_digest = "sha256:aba12a3b46bf0a2e263126afc595f0afed5d63bc65b89d2f287e975209e8f8ee"
+reviewed_commands_digest = "sha256:c6dc43f5067975e16d24c1bcc4f72fc97a7db1890b7bd0eec5f032aa99e9ac55"
 
 [proof.repository_contract.executions.static-source]
 directory = "."
@@ -59,9 +59,15 @@ commands = []
 reason = "Main-only/manual release workflow renders and verifies original media, installs checksum-verified Linux Decapod and commits vendored assets/governance with contents-write. Local static source checks do not execute this renderer or attest GitHub release/publication, credentials or hosted payment acceptance."
 source = ".github/workflows/site-bootstrap.yml"
 
+[[proof.repository_contract.source_coverage]]
+ci_only = true
+commands = []
+reason = "Cross-repository documentation publisher checks out DecapodLabs/memoria, DecapodLabs/decapod, and DecapodLabs/darkmatter in GitHub Actions to rebuild /docs/ and push updated static output."
+source = ".github/workflows/docs-publish.yml"
+
 [proof.required_profile]
 id = "repo.pr-readiness.v1"
-reviewed_sources_digest = "sha256:34861ddf8f6274cd47f7b10aae6214609d69dfbdb0ad350e5694a4900377c5e7"
+reviewed_sources_digest = "sha256:48490da71074510c2491d1224708d6988a55e95a5a69d6c6693a76d18165fced"
 
 [repo]
 architecture_direction = "Architecture is not established by repository shape; inspect entrypoints, components, and their interactions."

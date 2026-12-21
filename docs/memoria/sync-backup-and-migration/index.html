@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<meta name="referrer" content="no-referrer">
+<title>Sync, Backup, Recovery &amp; Migration · Memoria Docs | Decapod Labs</title>
+<meta name="description" content="Multi-device sync, sharing, snapshots, recovery, Glacier migration, and template upgrades.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="Sync, Backup, Recovery &amp; Migration · Memoria Docs | Decapod Labs">
+<meta property="og:description" content="Multi-device sync, sharing, snapshots, recovery, Glacier migration, and template upgrades.">
+<meta property="og:url" content="https://decapodlabs.ai/docs/memoria/sync-backup-and-migration/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Sync, Backup, Recovery &amp; Migration · Memoria Docs | Decapod Labs">
+<meta name="twitter:description" content="Multi-device sync, sharing, snapshots, recovery, Glacier migration, and template upgrades.">
+<link rel="canonical" href="https://decapodlabs.ai/docs/memoria/sync-backup-and-migration/">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
+<link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Sync, Backup, Recovery & Migration","description":"Multi-device sync, sharing, snapshots, recovery, Glacier migration, and template upgrades.","url":"https://decapodlabs.ai/docs/memoria/sync-backup-and-migration/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
+</head>
+<body class="docs-page" data-docs-product="memoria">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/docs/memoria/">
+            <strong>Memoria</strong>
+            <span>Git-native personal knowledge graph</span>
+          </a>
+          <a href="/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Metacognitive governance kernel</span>
+          </a>
+          <a href="/clack/">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="/research/">Research</a>
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/specs/">Specs</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<div class="docs-subbar" role="region" aria-label="Documentation product switcher">
+  <div class="docs-subbar-inner">
+    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab is-active" href="/docs/memoria/" aria-current="page">Memoria</a><a class="docs-switch-tab" href="/docs/decapod/">Decapod</a><a class="docs-switch-tab" href="/docs/darkmatter/">Darkmatter</a></nav>
+    <div class="docs-subbar-actions">
+      <button type="button" class="docs-search-btn" data-docs-search-open aria-label="Search documentation">
+        <span aria-hidden="true">⌕</span>
+        <span class="docs-search-label">Search docs…</span>
+        <kbd class="docs-search-kbd">/</kbd>
+      </button>
+      <button type="button" id="docs-mobile-menu-btn" class="docs-mobile-menu-btn" aria-expanded="false" aria-controls="docs-sidebar">Menu</button>
+    </div>
+  </div>
+</div>
+<main id="main" class="docs-shell">
+  <aside id="docs-sidebar" class="docs-sidebar" aria-label="Memoria navigation">
+  <div class="docs-sidebar-head">
+    <p class="docs-sidebar-title"><span>Memoria</span><span class="docs-badge docs-badge-accent">v0.1.0</span></p>
+    <p class="docs-sidebar-tagline">Your second brain. Operated by your agents.</p>
+  </div>
+  
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Start Here</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/">Overview</a></li><li><a href="/docs/memoria/getting-started/">5-Minute Getting Started</a></li><li><a href="/docs/memoria/installation/">Installation &amp; Setup</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Core Concepts</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/interchangeable-librarian/">The Interchangeable Librarian</a></li><li><a href="/docs/memoria/capturing-and-recalling/">Capturing, Searching &amp; Recalling</a></li><li><a href="/docs/memoria/time-provenance-and-truth/">Time, Provenance &amp; Dependencies</a></li><li><a href="/docs/memoria/isolation-and-privacy/">Isolation, Privacy &amp; Git Repos</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Everyday Workflows</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/examples/">Practical Examples</a></li><li><a href="/docs/memoria/sync-backup-and-migration/" aria-current="page">Sync, Backup, Recovery &amp; Migration</a></li><li><a href="/docs/memoria/decapod-integration/">Independent Operation &amp; Decapod</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Reference &amp; Engineering</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/cli-reference/">CLI Reference</a></li><li><a href="/docs/memoria/architecture-and-security/">Architecture &amp; Security</a></li><li><a href="/docs/memoria/limitations-and-troubleshooting/">Limitations &amp; Troubleshooting</a></li>
+    </ul>
+  </div>
+</aside>
+  <article class="docs-article">
+    <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a>
+      <span aria-hidden="true">/</span>
+      <a href="/docs/memoria/">Memoria</a>
+      <span aria-hidden="true">/</span><span>Everyday Workflows</span>
+    </nav>
+    <div class="docs-prose">
+      <h1 id="sync-backup-recovery-migration">Sync, Backup, Recovery &amp; Migration</h1>
+<p>Because Memoria's canonical database is plain Git history under <code>note-data/</code>, synchronization, backup, recovery, and migration are transparent, auditable, and completely independent of any cloud vendor.</p>
+<hr>
+<h2 id="multi-device-synchronization-memoria-sync">Multi-Device Synchronization (<code>memoria sync</code>)<a class="docs-anchor" href="#multi-device-synchronization-memoria-sync" aria-label="Link to Multi-Device Synchronization (memoria sync)">#</a></h2>
+<p>Run <code>memoria sync</code> (or let your agent run it after capturing) to keep laptops and workstations in sync through your private Git remote:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria sync</code></pre></div>
+<p>What <code>memoria sync</code> does in one deterministic pass:</p>
+<ol><li><strong>Fetch</strong> updates from your configured private remote (default <code>origin</code>).</li><li><strong>Reconcile</strong> remote history with local commits (3-way semantic graph reconciliation for v2 layouts; fast-forward reconciliation for Glacier).</li><li><strong>Drain</strong> any pending <code>refs/heads/memoria/*</code> capture branches into <code>main</code>.</li><li><strong>Verify &amp; push</strong> fast-forward-only to your private remote (verified with <code>git ls-remote</code>; refuses to push to public <code>DecapodLabs/memoria</code>).</li><li><strong>Protected-branch PR fallback:</strong> If your private <code>main</code> branch has branch protection enabled and rejects direct pushes, Memoria checks that the repo is private via <code>gh repo view</code>, pushes to <code>memoria/pr-&lt;short-tree&gt;</code>, opens a zero-PII PR, requests <code>--auto --merge</code> (never <code>--admin</code>), and verifies incorporation by <code>note-data</code> tree OID.</li><li><strong>Optional post-sync update check:</strong> If <code>[updates] auto_apply = true</code> is configured in <code>config.toml</code> with a valid external SSH signer, checks for upstream Memoria upgrades.</li></ol>
+<h3 id="configuring-automatic-sync">Configuring Automatic Sync<a class="docs-anchor" href="#configuring-automatic-sync" aria-label="Link to Configuring Automatic Sync">#</a></h3>
+<p>Configure sync behavior in root <code>config.toml</code>, Git config (<code>memoria.autoFetch</code>, <code>memoria.autoMerge</code>, <code>memoria.autoPush</code>, <code>memoria.remote</code>), or environment variables (<code>MEMORIA_AUTO_FETCH</code>, <code>MEMORIA_AUTO_MERGE</code>, <code>MEMORIA_AUTO_PUSH</code>, <code>MEMORIA_REMOTE</code>):</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>toml</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>[sync]
+auto_fetch = true
+auto_merge = true
+auto_push = true
+remote = &quot;origin&quot;</code></pre></div>
+<p>Inspect your active settings and where each value came from (with <code>remote_url</code> safely masked):</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria config --redacted</code></pre></div>
+<hr>
+<h2 id="sharing-knowledge-safely">Sharing Knowledge Safely<a class="docs-anchor" href="#sharing-knowledge-safely" aria-label="Link to Sharing Knowledge Safely">#</a></h2>
+<ul><li><strong>Shared team library:</strong> Create a private GitHub repository for your team or project. Collaborators clone it, run their own agents, and sync via <code>memoria sync</code> (with branch protection + PR reviews if desired).</li><li><strong>One-off filtered share:</strong> Export a sensitivity-bounded subset as Markdown, JSON, or <code>.tar.gz</code>:</li></ul>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria export HEAD markdown ./handover.md 1
+memoria export HEAD tar.gz ./handover.tar.gz 1</code></pre></div>
+<p>Notes with <code>sensitivity &gt; 1</code> are strictly excluded (<code>PermittedExportView</code>).</p>
+<hr>
+<h2 id="backup-recovery">Backup &amp; Recovery<a class="docs-anchor" href="#backup-recovery" aria-label="Link to Backup &amp; Recovery">#</a></h2>
+<h3 id="named-snapshots">Named Snapshots<a class="docs-anchor" href="#named-snapshots" aria-label="Link to Named Snapshots">#</a></h3>
+<p>Tag a known-good state before a major reorganization or migration:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria snapshot HEAD pre-migration-2026</code></pre></div>
+<h3 id="clean-room-recovery-memoria-recover">Clean-Room Recovery (<code>memoria recover</code>)<a class="docs-anchor" href="#clean-room-recovery-memoria-recover" aria-label="Link to Clean-Room Recovery (memoria recover)">#</a></h3>
+<p>Your entire knowledge graph lives in <code>note-data/</code> inside Git. Derived caches under <code>&lt;git-common-dir&gt;/memoria/</code> (<code>index/</code>, <code>archive/</code>, <code>inbox/</code>) are strictly disposable.</p>
+<p>To verify a backup or recover onto a brand-new machine:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>git clone git@github.com:&lt;your-username&gt;/memoria.git
+cd memoria
+cargo build --release --locked
+memoria recover HEAD &lt;expected-note-data-tree-oid&gt;</code></pre></div>
+<p><code>memoria recover</code> verifies the exact <code>note-data</code> tree OID and validates every graph invariant without needing any prior cache or Decapod state.</p>
+<h3 id="age-based-local-archival-memoria-archive">Age-Based Local Archival (<code>memoria archive</code>)<a class="docs-anchor" href="#age-based-local-archival-memoria-archive" aria-label="Link to Age-Based Local Archival (memoria archive)">#</a></h3>
+<p>Create atomic <code>.tar.gz</code> archives of older records under <code>&lt;git-common-dir&gt;/memoria/</code> (outside <code>note-data/</code>):</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria archive-status HEAD &lt;now-unix-secs&gt; &lt;cutoff-unix-secs&gt;
+memoria archive HEAD &lt;now-unix-secs&gt; &lt;cutoff-unix-secs&gt;</code></pre></div>
+<hr>
+<h2 id="migration">Migration<a class="docs-anchor" href="#migration" aria-label="Link to Migration">#</a></h2>
+<h3 id="1-migrating-from-v2-flat-layout-to-glacier-memoriascalev1">1. Migrating from v2 Flat Layout to Glacier (<code>memoria.scale.v1</code>)<a class="docs-anchor" href="#1-migrating-from-v2-flat-layout-to-glacier-memoriascalev1" aria-label="Link to 1. Migrating from v2 Flat Layout to Glacier (memoria.scale.v1)">#</a></h3>
+<p>As your library grows past tens of thousands of notes, migrate to the <strong>Glacier</strong> sharded storage engine (qualified up to 50 million records):</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria migrate-glacier HEAD glacier-migration
+memoria sync</code></pre></div>
+<ul><li>Reversible: all prior v2 commits remain intact in Git history.</li><li><code>memoria status</code>, <code>lookup</code>, <code>rank</code>, <code>capture</code>, <code>sync</code>, <code>verify-data</code>, and <code>check-ci-diff</code> automatically detect Glacier and dispatch transparently.</li><li><code>memoria scale-history</code> traces any note ID seamlessly across both v2 and Glacier commits.</li></ul>
+<h3 id="2-migrating-legacy-memoriajson-to-configtoml">2. Migrating Legacy <code>memoria.json</code> to <code>config.toml</code><a class="docs-anchor" href="#2-migrating-legacy-memoriajson-to-configtoml" aria-label="Link to 2. Migrating Legacy memoria.json to config.toml">#</a></h3>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria migrate-config</code></pre></div>
+<p>Reversibly migrates legacy <code>memoria.json</code> settings into root <code>config.toml</code> while keeping <code>memoria.json</code> intact.</p>
+<hr>
+<h2 id="upgrading-a-private-template-repository">Upgrading a Private Template Repository<a class="docs-anchor" href="#upgrading-a-private-template-repository" aria-label="Link to Upgrading a Private Template Repository">#</a></h2>
+<p>Because your private Memoria repo was created from a GitHub template (not a submodule), Memoria provides a verified upgrade workflow that guarantees your <code>note-data/</code>, <code>config.toml</code>, and <code>memoria.json</code> remain <strong>byte-for-byte unchanged</strong>:</p>
+<ol><li><strong>Check for updates:</strong></li></ol>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria update-check</code></pre></div>
+<ol><li><strong>Preview what will change (dry run):</strong></li></ol>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria upgrade-dry-run HEAD &lt;upstream-sha&gt;</code></pre></div>
+<ol><li><strong>Apply an approved update:</strong></li></ol>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria update --approve &lt;upstream-sha&gt;</code></pre></div>
+<p>Or trigger the included <code>.github/workflows/memoria-update.yml</code> workflow manually from GitHub Actions, which opens a verified PR on <code>memoria-upgrade/upgrade-&lt;sha12&gt;</code>.</p>
+<blockquote><p><strong>Security note:</strong> Unattended <code>auto_apply = true</code> requires an offline SSH trust anchor (<code>git config --local memoria.updateAllowedSigners /path/outside/repo/allowed_signers</code>) stored <strong>outside</strong> the replaceable repository tree, plus anti-rollback verification.</p></blockquote>
+    </div>
+    <div class="docs-article-meta">
+      <span>Owned by <code>DecapodLabs/memoria</code></span>
+      <a class="docs-edit-link" href="https://github.com/DecapodLabs/memoria/edit/main/docs/sync-backup-and-migration.md" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
+    </div>
+    <nav class="docs-pager" aria-label="Page navigation">
+  <a class="docs-pager-card" href="/docs/memoria/examples/"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">Practical Examples</span></a>
+  <a class="docs-pager-card is-next" href="/docs/memoria/decapod-integration/"><span class="docs-pager-label">Next →</span><span class="docs-pager-title">Independent Operation &amp; Decapod</span></a>
+</nav>
+  </article>
+  <aside class="docs-toc" aria-label="On this page">
+  <p class="docs-toc-title">On this page</p>
+  <ul class="docs-toc-list">
+    <li class="is-h2"><a href="#multi-device-synchronization-memoria-sync">Multi-Device Synchronization (memoria sync)</a></li><li class="is-h3"><a href="#configuring-automatic-sync">Configuring Automatic Sync</a></li><li class="is-h2"><a href="#sharing-knowledge-safely">Sharing Knowledge Safely</a></li><li class="is-h2"><a href="#backup-recovery">Backup &amp; Recovery</a></li><li class="is-h3"><a href="#named-snapshots">Named Snapshots</a></li><li class="is-h3"><a href="#clean-room-recovery-memoria-recover">Clean-Room Recovery (memoria recover)</a></li><li class="is-h3"><a href="#age-based-local-archival-memoria-archive">Age-Based Local Archival (memoria archive)</a></li><li class="is-h2"><a href="#migration">Migration</a></li><li class="is-h3"><a href="#1-migrating-from-v2-flat-layout-to-glacier-memoriascalev1">1. Migrating from v2 Flat Layout to Glacier (memoria.scale.v1)</a></li><li class="is-h3"><a href="#2-migrating-legacy-memoriajson-to-configtoml">2. Migrating Legacy memoria.json to config.toml</a></li><li class="is-h2"><a href="#upgrading-a-private-template-repository">Upgrading a Private Template Repository</a></li>
+  </ul>
+</aside>
+</main>
+<footer class="footer">
+  <div class="wrap footer-row">
+    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/docs/">Docs Hub</a>
+      <a href="/docs/memoria/">Memoria</a>
+      <a href="/docs/decapod/">Decapod</a>
+      <a href="/docs/darkmatter/">Darkmatter</a>
+      <a href="/specs/">Open Specs</a>
+      <a href="/trust/">Trust</a>
+    </nav>
+  </div>
+</footer>
+<div id="docs-search-modal" class="docs-search-modal" role="dialog" aria-modal="true" aria-label="Search Decapod Labs documentation" hidden>
+  <div class="docs-search-dialog">
+    <div class="docs-search-input-row">
+      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or Darkmatter docs…" autocomplete="off" aria-label="Search documentation">
+      <button type="button" id="docs-search-close" class="docs-search-close" aria-label="Close search">Esc</button>
+    </div>
+    <div class="docs-search-scopes" role="group" aria-label="Filter search by product">
+      <button type="button" class="docs-scope-pill" data-docs-scope="all" aria-pressed="true">All Docs</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="memoria" aria-pressed="false">Memoria</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="decapod" aria-pressed="false">Decapod</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">Darkmatter</button>
+    </div>
+    <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
+  </div>
+</div>
+<script src="/docs/docs.js?v=20261220-unified-docs-v1" defer></script>
+</body>
+</html>

@@ -1,5 +1,12 @@
 # Interfaces
 
+## Unified Product Documentation Portal (`GET /docs/`, `/docs/memoria/`, `/docs/decapod/`, `/docs/darkmatter/`, `#288`)
+
+- **Canonical routes:** `GET /docs/` (Unified Docs Hub), `GET /docs/memoria/` (+ 12 guide routes consumed from `DecapodLabs/memoria/docs/docs.json`), `GET /docs/decapod/`, and `GET /docs/darkmatter/`. Legacy `/decapod/` continues to resolve without breaking existing URLs.
+- **Reproducible build pipeline (`scripts/build-docs.ts`, `docs/sources.json`, `.github/workflows/docs-publish.yml`):** Zero-dependency Deno 2.9.8 static generator consuming repository-owned `docs/docs.json` manifests and Markdown sources from each product repo (`--source <product>=<path>`), rendering accessible Obsidian/Gallery Paper HTML with self-hosted Geist/Geist Mono fonts, product switcher, scoped offline search (`/docs/search-index.json`, `docs/docs.js`), copyable code blocks, conversational dialogue callouts, deep-link heading anchors, mobile menu drawer, and direct Edit-on-GitHub links to the owning repository.
+- **Verification (`tests/docs_portal_test.ts`, `scripts/check-site.ts`):** Enforces canonical metadata, accessibility baseline, zero external CDNs/analytics, zero links to `.decapod/managed/specs`, and valid search-index routes.
+- **Homepage integration (`index.html`):** Updates the Memoria spotlight `Read the docs` link to `/docs/memoria/`.
+
 ## Darkmatter Signed-Out Orientation & Optional `#97` Investigation (`GET /darkmatter/`, `#274`, `propodus@fe311628`)
 
 - **`GET /darkmatter/` (`darkmatter/index.html`, `admin/admin.css`, `admin/admin.js`):** Exposes dismissible `#dm-preview-orientation-bar`, optional read-only `#dm-preview-investigation-popover` (linking `/assets/decapod-two-agents-studio-v2-evidence.json` and `/decapod.html#proof`, with `#dm-preview-investigation-return-btn` and `#dm-preview-investigation-own-btn`), and `#dm-preview-demo-investigate-btn` inside `#dm-preview-demo-popover`, while preserving `#dm-preview-demo-dock`, `#dm-preview-film-dock`, `#admin-auth-gate`, and all 16 live open-source estate snapshots (`darkmatter/preview/*.json`).
@@ -439,8 +446,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `467d918c4659e2c7f24b66c9858d1383c746fce1319ded0939600f3f0a0cacf3`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (12 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `1c97a96ced9a898ca05d7263dc6f9ea0fd8c72ece09cc294eb365487da395a17`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `tests/` (13 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

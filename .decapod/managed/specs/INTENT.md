@@ -1,5 +1,12 @@
 # Intent
 
+## Unified Product-Oriented Documentation Portal (`#288`)
+
+Publish a unified, product-oriented documentation portal at `https://decapodlabs.ai/docs/` with canonical product routes `/docs/memoria/`, `/docs/decapod/`, and `/docs/darkmatter/` while preserving legacy `/decapod/` URLs and the established Obsidian & Gallery Paper visual language (`styles.css`, self-hosted Geist & Geist Mono fonts, zero third-party CDNs or analytics):
+- **Repository-Owned Documentation Sources (`docs/sources.json`, `scripts/build-docs.ts`, `.github/workflows/docs-publish.yml`):** Each product repository (`DecapodLabs/memoria`, `DecapodLabs/decapod`, `DecapodLabs/darkmatter`) owns its Markdown sources and `docs/docs.json` manifest; `decapodlabs.github.io` consumes and builds them reproducibly without duplicating Markdown content.
+- **Immediate Memoria Publication (`/docs/memoria/`):** Ship all 13 human-first, source-verified Memoria guides (60-second overview, 5-minute getting started, available vs. planned installation matrix, interchangeable librarian, conversational capture/recall, temporal/provenance/dependency tracking, isolation/privacy, practical examples, sync/backup/migration, optional Decapod integration, CLI reference, architecture/security, and limitations/troubleshooting) with zero links to `.decapod/managed/specs`.
+- **Unified Reading & Discovery Experience (`docs/docs.css`, `docs/docs.js`, `docs/search-index.json`, `sitemap.xml`, `index.html`):** Provide product switching, scoped offline search, deep-linking heading anchors, copyable code blocks, conversational dialogue callouts, accessible mobile navigation, and direct Edit-on-GitHub links to the owning repository.
+
 ## First-Time Visitor Orientation & Optional `#97` Investigation Publication (`#274`, `propodus@fe311628`)
 
 Publish the freshly compiled 81-file `20261218-seat-relinquish-735` portal bundle (`source_revision: fe311628b24c1ab2c75a66c8867cb89b680f6796`, `source_clean: true`, 81/81 SHA-256 verified) bringing signed-out first-time visitor orientation and an optional read-only `#97` concrete investigation route to `https://decapodlabs.ai/darkmatter/` without reducing estate-scale fidelity, removing nodes/evidence, or adding mandatory tours, modals, or signup gates:
@@ -371,16 +378,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 332 across `.github/` (1), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `darkmatter/` (285), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (8), `shared/` (1), `signup/` (1), `tests/` (12), `whole-system/` (2)
-- Core modules: 0 | Workflows: 1 | Integration targets: 0
+- Tracked significant codebase files: 336 across `.github/` (2), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `darkmatter/` (285), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (9), `shared/` (1), `signup/` (1), `tests/` (13), `whole-system/` (2)
+- Core modules: 0 | Workflows: 2 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `467d918c4659e2c7f24b66c9858d1383c746fce1319ded0939600f3f0a0cacf3`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (12 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `1c97a96ced9a898ca05d7263dc6f9ea0fd8c72ece09cc294eb365487da395a17`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `tests/` (13 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1,5 +1,9 @@
 # Security
 
+## Unified Documentation Portal Privacy & Static Boundary (`#288`)
+
+All generated pages under `/docs/` (`docs/index.html`, `docs/memoria/**`, `docs/decapod/`, `docs/darkmatter/`) enforce `<meta name="referrer" content="no-referrer">`, self-hosted Geist/Geist Mono fonts, zero third-party CDNs/analytics/beacons, zero inline scripts, and same-origin offline search against `/docs/search-index.json` (`docs/docs.js`). Markdown rendering in `scripts/build-docs.ts` HTML-escapes untrusted text and links, and `tests/docs_portal_test.ts` + `tests/trust_privacy_contract_test.ts` verify zero external trackers and zero links to `.decapod/managed/specs`.
+
 ## Downloadable rollback experiment graphics
 
 The rollback download guide has no script, tracker, form, external request or user-derived URL. Its experiment symbols contain standalone geometry. The replay and offline evidence remain independent of the new guide.
@@ -250,8 +254,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `467d918c4659e2c7f24b66c9858d1383c746fce1319ded0939600f3f0a0cacf3`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (12 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `1c97a96ced9a898ca05d7263dc6f9ea0fd8c72ece09cc294eb365487da395a17`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `tests/` (13 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

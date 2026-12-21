@@ -1,5 +1,11 @@
 # Operations
 
+## Unified Documentation Build & Publication (`.github/workflows/docs-publish.yml`, `#288`)
+
+- Reconcile `.decapod/config.toml` `reviewed_sources_digest` and `reviewed_commands_digest` for `scripts/build-docs.ts` and `.github/workflows/docs-publish.yml` (`source_coverage` entry `ci_only = true`).
+- Run `deno run --no-remote --no-npm --allow-read --allow-write scripts/build-docs.ts --source memoria=...` to rebuild `/docs/`, `/docs/memoria/`, `/docs/decapod/`, `/docs/darkmatter/`, and `/docs/search-index.json` deterministically from product-owned `docs/docs.json` manifests.
+- Verify `scripts/check-site.ts`, `tests/docs_portal_test.ts`, and `tests/trust_privacy_contract_test.ts`, pass `decapod validate`, merge to `main`, and verify live HTTP readback on `https://decapodlabs.ai/docs/` and `https://decapodlabs.ai/docs/memoria/`.
+
 ## Commercial Uplift & Portal Bundle Publication (`#265`-`#269`)
 
 - Reconcile `.decapod/config.toml` `reviewed_sources_digest` for the extended `scripts/check-site.ts` static-source verifier (which now checks `/assurance/`, `/contact/`, the single-sentence hero contract, and authoritative Darkmatter Pro catalog pricing while keeping `#cloud`, `teamPriceEstimator`, `public-pricing.json`, and stale `$100/$1,104` blocked).
@@ -114,15 +120,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Operational/deployment/workflow surfaces (1): `.github/workflows/site-bootstrap.yml`
+- Operational/deployment/workflow surfaces (2): `.github/workflows/docs-publish.yml`, `.github/workflows/site-bootstrap.yml`
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `467d918c4659e2c7f24b66c9858d1383c746fce1319ded0939600f3f0a0cacf3`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (12 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `1c97a96ced9a898ca05d7263dc6f9ea0fd8c72ece09cc294eb365487da395a17`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `tests/` (13 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

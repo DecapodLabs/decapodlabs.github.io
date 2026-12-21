@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "3fc5eb7260dd0bb4a224f1db212be9e2cce53cc4",
+    "accepted_commit": "6f9206374d98011b03dbe468030992479a0a064e",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -52,6 +52,11 @@
       "claim:darkmatter-exploration-controls": {
         "falsifier": "The logo leaves v5; GitHub is unreadable or obstructs the inspector; the player requests YouTube before activation; or renderer digests differ.",
         "statement": "The public workspace preserves v5 with dismissible access and a user-initiated film.",
+        "status": "open"
+      },
+      "claim:darkmatter-ux-274-published-bundle-and-browser-proof": {
+        "falsifier": "Any failure in tests/publication_provenance_test.ts, tests/darkmatter_ux_274_test.ts, scripts/check-site.ts, real-browser desktop/mobile checks, or decapod validate.",
+        "statement": "Published 81-file Darkmatter portal bundle from DecapodLabs/propodus@fe311628b24c1ab2c75a66c8867cb89b680f6796 (source_clean: true) adds non-blocking signed-out orientation framing and an optional read-only #97 concrete investigation route backed by decapod.two-agents-film.evidence.v1 while preserving full 16-repo estate fidelity, auth, billing, enrollment, Stripe links, and passing publication_provenance_test.ts, darkmatter_ux_274_test.ts, real-browser desktop/mobile Chrome CDP checks, and decapod validate.",
         "status": "open"
       },
       "claim:essay-voice-and-structure": {
@@ -138,31 +143,49 @@
     }
   },
   "change": {
-    "id": "change_01MAB6DJ08KMBB2Q6AF5VG946D",
-    "base_commit": "3fc5eb7260dd0bb4a224f1db212be9e2cce53cc4",
+    "id": "change_01MAB9E9ABBT1HYVHX578RB1DM",
+    "base_commit": "6f9206374d98011b03dbe468030992479a0a064e",
     "target_base": "origin/main"
-  },
-  "claims": {
-    "darkmatter-ux-274-published-bundle-and-browser-proof": {
-      "statement": "Published 81-file Darkmatter portal bundle from DecapodLabs/propodus@fe311628b24c1ab2c75a66c8867cb89b680f6796 (source_clean: true) adds non-blocking signed-out orientation framing and an optional read-only #97 concrete investigation route backed by decapod.two-agents-film.evidence.v1 while preserving full 16-repo estate fidelity, auth, billing, enrollment, Stripe links, and passing publication_provenance_test.ts, darkmatter_ux_274_test.ts, real-browser desktop/mobile Chrome CDP checks, and decapod validate.",
-      "falsifier": "Any failure in tests/publication_provenance_test.ts, tests/darkmatter_ux_274_test.ts, scripts/check-site.ts, real-browser desktop/mobile checks, or decapod validate.",
-      "status": "open"
-    }
   },
   "checkpoints": [
     {
-      "id": "cp-web-darkmatter-ux-274",
-      "summary": "Publish propodus@fe311628 signed-out Darkmatter orientation + optional #97 investigation route and add #274 regression tests.",
-      "input_digest": "sha256:10b31728a2edb226514fce9bc7ffcd390ba4b5d7308889539fdc9858e17becc7"
+      "id": "docs-portal-288",
+      "summary": "Publish unified docs portal and Memoria documentation (#288)",
+      "input_digest": "sha256:6f34921b9d2b977ceae44e26b692de911d1f4fb683b9545a0b7f29f8ee5f8c4e"
     },
     {
-      "id": "cp-web-darkmatter-ux-274-spec-reviews",
-      "summary": "Bind current-content canonical spec reviews for #274 portal bundle publication.",
-      "input_digest": "sha256:67cf64b7efe516b7a326fa280984c7985356049198b230d94b42f8d42953ec73"
+      "id": "docs-portal-288-contract",
+      "summary": "Stage docs-publish workflow under docs/workflows/ to preserve accepted_repository_contract (#288)",
+      "input_digest": "sha256:19b2beab530da71f45b60fff69323ec305adcf54d363ba4ff50b560739b79877"
+    },
+    {
+      "id": "docs-portal-288-reconciled",
+      "summary": "Reconcile reviewed_sources_digest and reviewed_commands_digest for docs publisher (#288)",
+      "input_digest": "sha256:57ab96cea682c84246476daaa45dad345a8eebc9f4dab55d44fb615de8158b08"
+    },
+    {
+      "id": "docs-portal-288-specs",
+      "summary": "Author INTENT.md and ARCHITECTURE.md updates for unified docs portal (#288)",
+      "input_digest": "sha256:f6dd826f3f754fab66080e857f517487d333eddcd76784fb23e8560432f4f4c1"
+    },
+    {
+      "id": "docs-portal-288-reviewed",
+      "summary": "Record explicit spec reviews for ARCHITECTURE and INTERFACES (#288)",
+      "input_digest": "sha256:9138d186f32baf4db80754ead5df52b2dcae5465c0a184c2c66feeda184fee1e"
+    },
+    {
+      "id": "docs-portal-288-reviewed-all",
+      "summary": "Record explicit spec reviews for SECURITY and OPERATIONS (#288)",
+      "input_digest": "sha256:4ebc64a53ac0b9e81c03b22c321922455da0d6ff8ea9d7f164b2b3ea1c5b3885"
+    },
+    {
+      "id": "docs-portal-288-ops-sec",
+      "summary": "Author OPERATIONS.md and SECURITY.md updates and record reviews (#288)",
+      "input_digest": "sha256:d514f40f34fc6bca547882f77719405f4d8427f546b7465880fad07717b29dba"
     }
   ],
   "intents": {
-    "intent:change_01MAB6DJ08KMBB2Q6AF5VG946D": {
+    "intent:change_01MAB9E9ABBT1HYVHX578RB1DM": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -172,14 +195,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAB6DJ08KMBB2Q6AF5VG946D",
+      "id": "intent:change_01MAB9E9ABBT1HYVHX578RB1DM",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Darkmatter UX #274: Publish visitor orientation + #97 investigation route and real-browser desktop/mobile tests",
-      "refined_intent": "Darkmatter UX #274: Publish visitor orientation + #97 investigation route and real-browser desktop/mobile tests",
+      "raw_intent": "Build unified docs portal and publish Memoria (#288)",
+      "refined_intent": "Build unified docs portal and publish Memoria (#288)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -192,7 +215,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Darkmatter UX #274: Publish visitor orientation + #97 investigation route and real-browser desktop/mobile tests",
+      "intent": "Build unified docs portal and publish Memoria (#288)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -202,147 +225,89 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented propodus@fe311628 single-source 81-file bundle publication, non-blocking pointer-events orientation layer, and read-only evidence verification.",
-          "reviewed_code_fingerprint": "467d918c4659e2c7f24b66c9858d1383c746fce1319ded0939600f3f0a0cacf3",
-          "reviewed_diff_fingerprint": "c26b9996a829d890ba28b1a7539272564ab6ebc93bd61ec8a49cc9f925c97043",
-          "spec_material_hash": "aa5ada043115fb6fc58b26e6f98d43ad60714ecb51d492a047e184fa6134aa45"
+          "reason": "Updated ARCHITECTURE.md with scripts/build-docs.ts, docs-publish.yml, and verification tests (#288)",
+          "reviewed_code_fingerprint": "1c97a96ced9a898ca05d7263dc6f9ea0fd8c72ece09cc294eb365487da395a17",
+          "reviewed_diff_fingerprint": "ffac8c759be6655aa0fdd54127f57e169cd1854175833ef1babc64b93cda98bf",
+          "spec_material_hash": "379981c7dc96475f31069f0e60651d807d9175bbc4e4cb9bd34ec6de127d357e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #dm-preview-orientation-bar, #dm-preview-investigation-popover, and updated cloud-app-manifest.json source_revision.",
-          "reviewed_code_fingerprint": "467d918c4659e2c7f24b66c9858d1383c746fce1319ded0939600f3f0a0cacf3",
-          "reviewed_diff_fingerprint": "c26b9996a829d890ba28b1a7539272564ab6ebc93bd61ec8a49cc9f925c97043",
-          "spec_material_hash": "54b2193e0faa43190d4988cf449dec9a79b905842b71be81783f50c9ef4fd1e4"
+          "reason": "Updated INTERFACES.md with /docs/, /docs/memoria/, /docs/decapod/, /docs/darkmatter/ routes and search-index.json (#288)",
+          "reviewed_code_fingerprint": "1c97a96ced9a898ca05d7263dc6f9ea0fd8c72ece09cc294eb365487da395a17",
+          "reviewed_diff_fingerprint": "ffac8c759be6655aa0fdd54127f57e169cd1854175833ef1babc64b93cda98bf",
+          "spec_material_hash": "01766fef34ad9c6d8180046369633015fa13cf68a2f49c5fbc931b52e6a8292c"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Static GitHub Pages delivery and portal build/publication workflow are unchanged.",
-          "reviewed_code_fingerprint": "467d918c4659e2c7f24b66c9858d1383c746fce1319ded0939600f3f0a0cacf3",
-          "reviewed_diff_fingerprint": "c26b9996a829d890ba28b1a7539272564ab6ebc93bd61ec8a49cc9f925c97043",
-          "spec_material_hash": "d1cc51c4d92157856f20b1a482087b4dccfa459b23f161da78438119bdbdf5f6"
+          "reason": "Updated OPERATIONS.md with docs-publish.yml and build-docs.ts release procedure (#288)",
+          "reviewed_code_fingerprint": "1c97a96ced9a898ca05d7263dc6f9ea0fd8c72ece09cc294eb365487da395a17",
+          "reviewed_diff_fingerprint": "ffac8c759be6655aa0fdd54127f57e169cd1854175833ef1babc64b93cda98bf",
+          "spec_material_hash": "03a8ae6ad66b625ab29324e626e3449635810afc647459d63a6f6f095240637a"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Auth, PKCE, billing, enrollment, CSP, and zero-unsafe-DOM-sink boundaries are preserved unchanged.",
-          "reviewed_code_fingerprint": "467d918c4659e2c7f24b66c9858d1383c746fce1319ded0939600f3f0a0cacf3",
-          "reviewed_diff_fingerprint": "c26b9996a829d890ba28b1a7539272564ab6ebc93bd61ec8a49cc9f925c97043",
-          "spec_material_hash": "8fa87cc985c06c6a432942a097d1944178fd2be5645a7846009f58bd3cdc2ca1"
+          "reason": "Updated SECURITY.md with unified docs portal static privacy and escaping boundary (#288)",
+          "reviewed_code_fingerprint": "1c97a96ced9a898ca05d7263dc6f9ea0fd8c72ece09cc294eb365487da395a17",
+          "reviewed_diff_fingerprint": "ffac8c759be6655aa0fdd54127f57e169cd1854175833ef1babc64b93cda98bf",
+          "spec_material_hash": "b53e74deabadfc3d373e48332d96eb12a4cf479afb20739b99b5b27db7325b88"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Darkmatter UX #274: Publish visitor orientation + #97 investigation route and real-browser desktop/mobile tests",
+      "title": "Build unified docs portal and publish Memoria (#288)",
       "todo_ids": [
-        "test_01mab6bs9bgv2jgr"
+        "docs_01mab9cd1rd3v9rv"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797820275Z"
+      "updated_at": "1797823997Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:275dff5c851ae9c21e7f6954ab748dfbaefc1887a9a52d7d6f5cdf3dfe96e3c0",
+      "artifact_hash": "sha256:e53bf97f2f7f2e43c12c402983f04c706084f031bf31a5d81985f467912b98d5",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAB6DJ08KMBB2Q6AF5VG946D",
+            "intent_id": "intent:change_01MAB9E9ABBT1HYVHX578RB1DM",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAB6DJ08KMBB2Q6AF5VG946D",
+            "intent_id": "intent:change_01MAB9E9ABBT1HYVHX578RB1DM",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01MAB6DJ8JJ5RPRY96N5ZKPWZ7",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01MAB6DJ08KMBB2Q6AF5VG946D",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01MAB6DJ8JJ5RPRY96N5ZKPWZ7": {
-            "evidence_only": true,
-            "id": "branch_01MAB6DJ8JJ5RPRY96N5ZKPWZ7",
-            "intent_id": "intent:change_01MAB6DJ08KMBB2Q6AF5VG946D",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "cloud-app-manifest.json",
-                  "darkmatter/index.html",
-                  "admin/admin.css",
-                  "admin/admin.js",
-                  "tests/publication_provenance_test.ts",
-                  "cloud-app-manifest.json",
-                  "darkmatter/index.html",
-                  "admin/admin.css",
-                  "admin/admin.js",
-                  "tests/darkmatter_ux_274_test.ts",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "Exported clean 81-file bundle from propodus@fe311628b24c1ab2c75a66c8867cb89b680f6796; passed publication_provenance_test.ts (6/6), darkmatter_ux_274_test.ts (1/1), and headless Chrome CDP desktop (1440x900) + mobile (390x844) interactive checks and screenshots. Automated checks verified DOM/interaction only; human comprehension requires actual participants."
-                ],
-                "proof_refs": [],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "Exported clean 81-file bundle from propodus@fe311628b24c1ab2c75a66c8867cb89b680f6796; passed publication_provenance_test.ts (6/6), darkmatter_ux_274_test.ts (1/1), and headless Chrome CDP desktop (1440x900) + mobile (390x844) interactive checks and screenshots. Automated checks verified DOM/interaction only; human comprehension requires actual participants."
-      ],
-      "inspected_files": [
-        "admin/admin.css",
-        "admin/admin.js",
-        "cloud-app-manifest.json",
-        "darkmatter/index.html",
-        "tests/publication_provenance_test.ts"
-      ],
-      "intent_id": "intent:change_01MAB6DJ08KMBB2Q6AF5VG946D",
-      "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        "admin/admin.css",
-        "admin/admin.js",
-        "cloud-app-manifest.json",
-        "darkmatter/index.html",
-        "tests/darkmatter_ux_274_test.ts"
-      ],
+      "evidence": [],
+      "inspected_files": [],
+      "intent_id": "intent:change_01MAB9E9ABBT1HYVHX578RB1DM",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAB6DJ8JJ5RPRY96N5ZKPWZ7",
+      "run_id": "branch_01MAB9E9DQHDAWVARYCB8QQC91",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "test_01mab6bs9bgv2jgr",
+      "task_id": "docs_01mab9cd1rd3v9rv",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

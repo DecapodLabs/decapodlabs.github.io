@@ -1,5 +1,12 @@
 # Architecture
 
+## Unified Documentation Publisher & Static Portal (`#288`)
+
+`scripts/build-docs.ts` is a zero-dependency Deno 2.9.8 static generator that reads `docs/sources.json` and product-owned `docs/docs.json` manifests (`--source <product>=<path>`) to emit static HTML under `docs/`, `docs/memoria/`, `docs/decapod/`, and `docs/darkmatter/`, along with `docs/search-index.json`.
+- **Shared Theme & Accessibility (`docs/docs.css`, `docs/docs.js`):** Builds directly on `/styles.css` tokens (`#07080a` Obsidian header, `#fafaf8` Gallery Paper body, `#e54826` Precision Vermilion accents, self-hosted Geist & Geist Mono fonts), adding a sticky product switcher subbar, 3-column desktop reading shell collapsing to an accessible mobile drawer, copyable code blocks, conversational dialogue blockquotes, heading deep-link anchors, and an offline scoped search modal.
+- **Automated Cross-Repository Publication (`.github/workflows/docs-publish.yml`):** Checks out `DecapodLabs/memoria`, `DecapodLabs/decapod`, and `DecapodLabs/darkmatter` via sparse checkout on `docs/`, rebuilds `/docs/`, runs `scripts/check-site.ts` and `tests/docs_portal_test.ts`, and commits updated generated output to `main`.
+- **Verification & Privacy Preservation (`tests/docs_portal_test.ts`, `tests/trust_privacy_contract_test.ts`, `scripts/check-site.ts`):** Enforces canonical metadata, `sitemap.xml` alignment, accessibility baselines, zero external CDNs/trackers, and zero references to `.decapod/managed/specs`.
+
 ## Signed-Out Darkmatter Orientation & Optional `#97` Investigation Bundle (`#274`, `propodus@fe311628`)
 
 `cloud-app-manifest.json` pins the 81 compiled static portal assets exported cleanly via `portal/build-cloud-web.mjs` from `DecapodLabs/propodus@fe311628b24c1ab2c75a66c8867cb89b680f6796` (`source_clean: true`, shared Morphogenesis frontend `147ceba7be48e36568bd92708ca7dab5c64e5dca`), preserving single-source hosted frontend ownership:
@@ -383,8 +390,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `467d918c4659e2c7f24b66c9858d1383c746fce1319ded0939600f3f0a0cacf3`
-- Significant implementation surfaces: `.github/` (1 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (8 files), `shared/` (1 files), `signup/` (1 files), `tests/` (12 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `1c97a96ced9a898ca05d7263dc6f9ea0fd8c72ece09cc294eb365487da395a17`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (285 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `tests/` (13 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
