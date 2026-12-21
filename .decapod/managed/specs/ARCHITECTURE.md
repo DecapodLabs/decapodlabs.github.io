@@ -1,5 +1,9 @@
 # Architecture
 
+## Context governance at handoff (#264)
+
+The homepage metacognition section links directly to the static release example in decapod.html. Both documents own their search, Open Graph, Twitter and structured descriptions. Keep llms.txt aligned with the example while preserving independent canonical routes.
+
 ## Unified Documentation Publisher & Static Portal (`#288`)
 
 `scripts/build-docs.ts` is a zero-dependency Deno 2.9.8 static generator that reads `docs/sources.json` and product-owned `docs/docs.json` manifests (`--source <product>=<path>`) to emit static HTML under `docs/`, `docs/memoria/`, `docs/decapod/`, and `docs/darkmatter/`, along with `docs/search-index.json`.
