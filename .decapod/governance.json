@@ -182,6 +182,11 @@
       "id": "chk_web_file_07",
       "summary": "Update CODEX.md for Memoria Homebrew v0.1.0 docs portal publication",
       "input_digest": "sha256:904928ed05eabcee780dde060000ce508e0c1c6f3f2f1af5f306445140d8dfb6"
+    },
+    {
+      "id": "chk_web_file_08",
+      "summary": "Update GEMINI.md for Memoria Homebrew v0.1.0 docs portal publication",
+      "input_digest": "sha256:0a2cf00762638a0bc027e985ac8f5a47df8cfa8b9fb93d7b73c0c401c781b7ed"
     }
   ],
   "intents": {
