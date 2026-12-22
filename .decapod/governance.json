@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "0376b2e46cba1496ca74fa85752adc7e763a42eb",
+    "accepted_commit": "2289f4dabc425555fa1f739fa13fcdca75d00056",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -143,36 +143,101 @@
     }
   },
   "change": {
-    "id": "pr-site-297-298-publish",
-    "base_commit": "0376b2e46cba1496ca74fa85752adc7e763a42eb",
+    "id": "change_01MAF92474N2N6H3F1C7PZWDA4",
+    "base_commit": "2289f4dabc425555fa1f739fa13fcdca75d00056",
     "target_base": "origin/main"
   },
   "checkpoints": [
     {
-      "id": "chk-site-20261221-commercial-readiness-980",
-      "summary": "Published 20261221-commercial-readiness-980 bundle, verified 60/60 site tests (#297, #298, #272), bound living spec reviews and trajectory",
-      "input_digest": "sha256:05162b4f8712251bdd006fdd293e34d0fc792c7f535b853d73775e4524376252"
+      "id": "cp-docs-publish-build-docs",
+      "summary": "Merge existing fallback-manifest pages in scripts/build-docs.ts when upstream docs/docs.json is present",
+      "input_digest": "sha256:adacb2da10389071ed663172420cde6694daa89530546b6bac310570a2a51ac0"
+    },
+    {
+      "id": "cp-docs-publish-arch-spec",
+      "summary": "Document fallback-manifest merge in ARCHITECTURE.md",
+      "input_digest": "sha256:3effd73bb59d491c9ba6b8c100b4d6c3cc71ec6004604d320a7be8f64c0d5d32"
+    },
+    {
+      "id": "cp-docs-publish-refresh-1",
+      "summary": "Refresh generated projection .decapod/managed/.manifest.json",
+      "input_digest": "sha256:a47f709294ea9039e971015cece63e42d3eb2f009d60bddbcde440caa193f56c"
+    },
+    {
+      "id": "cp-docs-publish-refresh-2",
+      "summary": "Refresh generated projection .decapod/managed/specs/ARCHITECTURE.md",
+      "input_digest": "sha256:1a651dabfe12bfeb3a1681116b41b840a5d47fbf230438300ada5130c95c06de"
+    },
+    {
+      "id": "cp-docs-publish-refresh-3",
+      "summary": "Refresh generated projection .decapod/managed/specs/INTENT.md",
+      "input_digest": "sha256:ecd50de8c2bc23fb6fb4ef91dd20358c70c273efd8602e205fa822380dfdf7ab"
+    },
+    {
+      "id": "cp-docs-publish-refresh-4",
+      "summary": "Refresh generated projection .decapod/managed/specs/INTERFACES.md",
+      "input_digest": "sha256:eea4c04f2439d8a3d6b2e79384a3c679b108db3c7638378122562e1e984785d4"
+    },
+    {
+      "id": "cp-docs-publish-refresh-5",
+      "summary": "Refresh generated projection .decapod/managed/specs/OPERATIONS.md",
+      "input_digest": "sha256:96ae5839f016a68db2ab1f1c3e3b8baf0919133acc169964d7295ef9b60047a7"
+    },
+    {
+      "id": "cp-docs-publish-refresh-6",
+      "summary": "Refresh generated projection .decapod/managed/specs/README.md",
+      "input_digest": "sha256:2a1fc418d0bef860fda6aa310c73b48efdbd98a6f1c371838d4d8b1afef0f9ea"
+    },
+    {
+      "id": "cp-docs-publish-refresh-7",
+      "summary": "Refresh generated projection .decapod/managed/specs/SECURITY.md",
+      "input_digest": "sha256:f34dc916a1ae99229f4ef2d46b73bf7223c93503b393932a6e60a5a0e3c35faf"
+    },
+    {
+      "id": "cp-docs-publish-refresh-8",
+      "summary": "Refresh generated projection .decapod/managed/specs/SEMANTICS.md",
+      "input_digest": "sha256:c0eba17c13dc0ec582c789509625079096cfac31bff60cc648bb33de8c33bd1e"
+    },
+    {
+      "id": "cp-docs-publish-refresh-9",
+      "summary": "Refresh generated projection .decapod/managed/specs/VALIDATION.md",
+      "input_digest": "sha256:e6061e8fac9c40f37e66fbce085b3899b306ca91bdf6d9d93eb5ebe122b1af54"
+    },
+    {
+      "id": "cp-docs-publish-reconcile-digest",
+      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml after scripts/build-docs.ts update",
+      "input_digest": "sha256:5540e127627fb0ebdc7c424ee9c340f917002d78b1571e63e9feffb781f1ab8b"
+    },
+    {
+      "id": "cp-docs-publish-refresh-manifest",
+      "summary": "Refresh .decapod/managed/.manifest.json after config.toml reconciliation",
+      "input_digest": "sha256:a005cf5693a4ebe8208e23e95e4d6b370be2b7c4a4783455d97d214f2fb37007"
+    },
+    {
+      "id": "cp-docs-publish-review-specs",
+      "summary": "Record living-spec reviews for scripts/build-docs.ts fallback-manifest merge",
+      "input_digest": "sha256:ad01e32976c94439759a4b630dd08f45a0e53034bf73b9b240791f4a7d3e1e14"
     }
   ],
   "intents": {
-    "intent:run_site_297_298_publish": {
+    "intent:change_01MAF92474N2N6H3F1C7PZWDA4": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Public static site only; zero private references, zero telemetry, zero em-dashes"
+        "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "darkmatter/,admin/,pricing/,signup/,metrics/,cloud-app-manifest.json,tests/,llms.txt,products.html,assurance/,contact/,.decapod/managed/specs/"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:run_site_297_298_publish",
+      "id": "intent:change_01MAF92474N2N6H3F1C7PZWDA4",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish 20261221-commercial-readiness-980 Darkmatter bundle and resolve #297, #298, and #272",
-      "refined_intent": "Export verified 81-file bundle, align public navigation, add #297/#298 regression tests, update living specs, and validate",
+      "raw_intent": "Publish Decapod #2618 clean-clone continuity docs and merge fallback manifest pages in build-docs.ts",
+      "refined_intent": "Publish Decapod #2618 clean-clone continuity docs and merge fallback manifest pages in build-docs.ts",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -185,7 +250,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish the 20261221-commercial-readiness-980 Cloud web bundle, fix signed-out onboarding access popover and Popover API fallback (#297), verify live investigation evidence (#298), and align public commercial navigation (#272).",
+      "intent": "Ensure scripts/build-docs.ts retains fallback-manifest pages (e.g. reference/nix.md) that exist in upstream Decapod when upstream docs/docs.json is present, unblocking docs-publish.yml for Decapod #2618.",
       "phases": [],
       "proof_hooks": [],
       "schema_version": "1.1.0",
@@ -193,132 +258,89 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented 20261221-commercial-readiness-980 bundle publication and Popover API fallback (#297, #298)",
-          "reviewed_code_fingerprint": "0e0e9bae36aee13556d8afedac7f03acc85fecf0063cffacd013ca202d3f6269",
-          "reviewed_diff_fingerprint": "f456b3014d54e8cb65d65975bf7c23ccea62b31f9ec3f19580a519c50c830d3b",
-          "spec_material_hash": "9a41a669afe63a097086394b52f0a258cfc5332ad5ff3b20dfefed7e9cd132d0"
+          "reason": "Updated ARCHITECTURE.md for fallback-manifest merge in scripts/build-docs.ts.",
+          "reviewed_code_fingerprint": "daf69a56d5c17d127b8eb744da3ce4fb4bbeac873a06ad66e554f8428a4746f0",
+          "reviewed_diff_fingerprint": "a231ce0804aaaf048991a81651c9002f8944f22565d73e2c987eb0ebfde6d86b",
+          "spec_material_hash": "d069d7a2a3c19594505366cc3d84d73c471ab66c35a33eea07528e01741c684a"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented /darkmatter/ onboarding controls and evidence verification contract (#297, #298, #272)",
-          "reviewed_code_fingerprint": "0e0e9bae36aee13556d8afedac7f03acc85fecf0063cffacd013ca202d3f6269",
-          "reviewed_diff_fingerprint": "f456b3014d54e8cb65d65975bf7c23ccea62b31f9ec3f19580a519c50c830d3b",
+          "reason": "No public CLI or HTTP route interface changes; preserves existing /docs/decapod/ routes.",
+          "reviewed_code_fingerprint": "daf69a56d5c17d127b8eb744da3ce4fb4bbeac873a06ad66e554f8428a4746f0",
+          "reviewed_diff_fingerprint": "a231ce0804aaaf048991a81651c9002f8944f22565d73e2c987eb0ebfde6d86b",
           "spec_material_hash": "43a588c43ba1d840446739bedcc7e867cc297a3eb13e0606a08cde69e573e5c4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Static GitHub Pages delivery and verification commands remain unchanged",
-          "reviewed_code_fingerprint": "0e0e9bae36aee13556d8afedac7f03acc85fecf0063cffacd013ca202d3f6269",
-          "reviewed_diff_fingerprint": "f456b3014d54e8cb65d65975bf7c23ccea62b31f9ec3f19580a519c50c830d3b",
+          "reason": "Preserves docs-publish.yml operational contract.",
+          "reviewed_code_fingerprint": "daf69a56d5c17d127b8eb744da3ce4fb4bbeac873a06ad66e554f8428a4746f0",
+          "reviewed_diff_fingerprint": "a231ce0804aaaf048991a81651c9002f8944f22565d73e2c987eb0ebfde6d86b",
           "spec_material_hash": "70f47e10f0f9134d7217eb20459c031608b0b3e16b2e89f9c57ebfed84af9629"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Static site privacy, CSP, and confidentiality invariants remain satisfied across 20261221-commercial-readiness-980 publication",
-          "reviewed_code_fingerprint": "0e0e9bae36aee13556d8afedac7f03acc85fecf0063cffacd013ca202d3f6269",
-          "reviewed_diff_fingerprint": "f456b3014d54e8cb65d65975bf7c23ccea62b31f9ec3f19580a519c50c830d3b",
+          "reason": "Preserves zero-tracker static portal security boundary.",
+          "reviewed_code_fingerprint": "daf69a56d5c17d127b8eb744da3ce4fb4bbeac873a06ad66e554f8428a4746f0",
+          "reviewed_diff_fingerprint": "a231ce0804aaaf048991a81651c9002f8944f22565d73e2c987eb0ebfde6d86b",
           "spec_material_hash": "b53e74deabadfc3d373e48332d96eb12a4cf479afb20739b99b5b27db7325b88"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish 20261221-commercial-readiness-980 Darkmatter bundle and fix onboarding/evidence/nav (#297, #298, #272)",
+      "title": "Merge fallback manifest pages in build-docs.ts for Decapod #2618 portal publish",
       "todo_ids": [
-        "cicd_01macse9k0np2537"
+        "docs_01maf91cqy72wm62"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797895276Z"
+      "updated_at": "1797956850Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Public static site only; zero private references, zero telemetry, zero em-dashes"
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:dc85d177dd26d30ced2c1dfd9c2ecfaa6a2b33ec1e24db46c4c6a35805c6a9b8",
-      "checks": [
-        {
-          "name": "deno-tests-60-60",
-          "status": "passed"
-        },
-        {
-          "name": "static-source",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:32c9604ab5ca02b4a35919286296e874adb5326e28271cee0eac03cd650170ad",
+      "checks": [],
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:run_site_297_298_publish",
+            "intent_id": "intent:change_01MAF92474N2N6H3F1C7PZWDA4",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:run_site_297_298_publish",
+            "intent_id": "intent:change_01MAF92474N2N6H3F1C7PZWDA4",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:run_site_297_298_publish",
-            "event_id": "event:4",
-            "intent_id": "intent:run_site_297_298_publish",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "run_site_297_298_publish": {
-            "evidence_only": true,
-            "id": "run_site_297_298_publish",
-            "intent_id": "intent:run_site_297_298_publish",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "darkmatter/index.html",
-                  "cloud-app-manifest.json",
-                  "tests/darkmatter_onboarding_297_298_test.ts",
-                  "tests/publication_provenance_test.ts"
-                ],
-                "proof_refs": [
-                  "static-source",
-                  "deno-tests-60-60"
-                ],
-                "scope": [
-                  "darkmatter/,admin/,pricing/,signup/,metrics/,cloud-app-manifest.json,tests/,llms.txt,products.html,assurance/,contact/,.decapod/managed/specs/"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
+      "destination": "pull request",
       "evidence": [],
-      "inspected_files": [
-        "cloud-app-manifest.json",
-        "darkmatter/index.html",
-        "tests/darkmatter_onboarding_297_298_test.ts",
-        "tests/publication_provenance_test.ts"
-      ],
-      "intent_id": "intent:run_site_297_298_publish",
+      "inspected_files": [],
+      "intent_id": "intent:change_01MAF92474N2N6H3F1C7PZWDA4",
       "modified_files": [],
-      "repo_scope": [
-        "darkmatter/,admin/,pricing/,signup/,metrics/,cloud-app-manifest.json,tests/,llms.txt,products.html,assurance/,contact/,.decapod/managed/specs/"
+      "next_transitions": [
+        "Refine plan and declare falsifiable checks"
       ],
-      "run_id": "run_site_297_298_publish",
+      "repo_scope": [
+        "root"
+      ],
+      "run_id": "branch_01MAF9249VF7VJH03PT3W61308",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01macse9k0np2537",
+      "task_id": "docs_01maf91cqy72wm62",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
