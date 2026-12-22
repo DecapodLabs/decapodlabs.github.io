@@ -162,6 +162,11 @@
       "id": "cp-docs-publish-refresh-1",
       "summary": "Refresh generated projection .decapod/managed/.manifest.json",
       "input_digest": "sha256:a47f709294ea9039e971015cece63e42d3eb2f009d60bddbcde440caa193f56c"
+    },
+    {
+      "id": "cp-docs-publish-refresh-2",
+      "summary": "Refresh generated projection .decapod/managed/specs/ARCHITECTURE.md",
+      "input_digest": "sha256:1a651dabfe12bfeb3a1681116b41b840a5d47fbf230438300ada5130c95c06de"
     }
   ],
   "intents": {
