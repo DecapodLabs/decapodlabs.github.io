@@ -207,6 +207,11 @@
       "id": "cp-docs-publish-reconcile-digest",
       "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml after scripts/build-docs.ts update",
       "input_digest": "sha256:5540e127627fb0ebdc7c424ee9c340f917002d78b1571e63e9feffb781f1ab8b"
+    },
+    {
+      "id": "cp-docs-publish-refresh-manifest",
+      "summary": "Refresh .decapod/managed/.manifest.json after config.toml reconciliation",
+      "input_digest": "sha256:a005cf5693a4ebe8208e23e95e4d6b370be2b7c4a4783455d97d214f2fb37007"
     }
   ],
   "intents": {
