@@ -585,6 +585,37 @@ async function buildProduct(
     }
   }
 
+  // Merge any fallback-manifest pages whose source file exists in the repo
+  // (e.g. reference/nix.md linked from scripts/decapod-overview.md).
+  if (
+    source.fallback_manifest &&
+    manifestPath !== source.fallback_manifest &&
+    await fileExists(source.fallback_manifest)
+  ) {
+    const fallback: ProductManifest = JSON.parse(
+      await Deno.readTextFile(source.fallback_manifest),
+    );
+    for (const fbSection of fallback.sections) {
+      for (const fbPage of fbSection.pages) {
+        if (fileToRoute.has(fbPage.file)) continue;
+        if (!await fileExists(`${repoDir}/${manifest.docs_root}/${fbPage.file}`)) {
+          continue;
+        }
+        let targetSection = manifest.sections.find((s) => s.title === fbSection.title);
+        if (!targetSection) {
+          targetSection = { title: fbSection.title, pages: [] };
+          manifest.sections.push(targetSection);
+        }
+        targetSection.pages.push(fbPage);
+        const route = fbPage.slug
+          ? `${manifest.route_base}${fbPage.slug}/`
+          : manifest.route_base;
+        flatPages.push({ section: targetSection.title, page: fbPage, route });
+        fileToRoute.set(fbPage.file, route);
+      }
+    }
+  }
+
   const book = manifest.product === "decapod" && manifest.docs_root === "docs/book/src";
   if (manifestPath === source.fallback_manifest) {
     const summary = await Deno.readTextFile(`${repoDir}/${manifest.docs_root}/SUMMARY.md`);
