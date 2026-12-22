@@ -2,13 +2,14 @@
 
 > Repo-native governance kernel for AI coding agents: isolated workspaces, living specifications, deterministic proof gates, and commit-anchored accountability.
 
-- [Overview](https://decapodlabs.ai/docs/decapod/): Introduction to Decapod: repo-native governance for AI coding agents.
+- [Welcome](https://decapodlabs.ai/docs/decapod/): Introduction to Decapod: repo-native governance for AI coding agents.
 - [Introduction](https://decapodlabs.ai/docs/decapod/introduction/): Why Decapod exists and what problems it solves for autonomous coding agents.
 - [Quickstart](https://decapodlabs.ai/docs/decapod/quickstart/): Install Decapod, initialize a repository, and run your first governed agent workflow.
 - [Mental Model](https://decapodlabs.ai/docs/decapod/mental-model/): Models produce intelligence; agents perform work; repositories preserve state; Decapod governs proof.
 - [Configuration](https://decapodlabs.ai/docs/decapod/configuration/): Configure Decapod repositories, backends, and validation profiles.
 - [Single-Agent Workflow](https://decapodlabs.ai/docs/decapod/workflows/single-agent/): End-to-end governed workflow for a single AI coding agent.
 - [Multi-Agent Coordination](https://decapodlabs.ai/docs/decapod/workflows/multi-agent/): Coordinate concurrent agents with task claims, leases, and isolated worktrees.
+- [Clean-Clone Continuity](https://decapodlabs.ai/docs/decapod/workflows/clean-clone-continuity/): Recover decisions, changes, and proof across clean clones, historical commits, and sibling repositories without prior chat.
 - [External Trackers](https://decapodlabs.ai/docs/decapod/workflows/external-trackers/): Pair Decapod todos with GitHub Issues or other external trackers.
 - [Workspace Isolation](https://decapodlabs.ai/docs/decapod/workflows/workspace-isolation/): Protect main/master with git worktrees and container-isolated workspaces.
 - [Agent-First Architecture](https://decapodlabs.ai/docs/decapod/concepts/agent-first/): Design principles for machine-operable repository governance.
@@ -23,7 +24,6 @@
 - [Overrides](https://decapodlabs.ai/docs/decapod/concepts/overrides/): Repository-local constitutional overrides in .decapod/OVERRIDE.md.
 - [Model Context Protocol (MCP)](https://decapodlabs.ai/docs/decapod/concepts/mcp/): Operating Decapod over MCP.
 - [Config (config.toml)](https://decapodlabs.ai/docs/decapod/reference/config-toml/): Complete reference for .decapod/config.toml.
-- [Nix Packaging](https://decapodlabs.ai/docs/decapod/reference/nix/): Run or build Decapod with Nix and configure the binary cache.
 - [CLI Reference](https://decapodlabs.ai/docs/decapod/reference/cli/): Command-line reference for the decapod binary.
 - [Darkmatter Boundary](https://decapodlabs.ai/docs/decapod/reference/propodus/): Boundary between Decapod Local and hosted Darkmatter coordination.
 - [Managed Cloud Projects](https://decapodlabs.ai/docs/decapod/reference/cloud-projects/): Managing hosted Darkmatter cloud repositories.
@@ -34,3 +34,4 @@
 - [Error Codes](https://decapodlabs.ai/docs/decapod/reference/errors/): Typed Decapod error codes and recovery instructions.
 - [Artifacts](https://decapodlabs.ai/docs/decapod/reference/artifacts/): Proof and trajectory artifact formats.
 - [Contributing](https://decapodlabs.ai/docs/decapod/contributing/): Contributing to Decapod.
+- [Nix Packaging](https://decapodlabs.ai/docs/decapod/reference/nix/): Run or build Decapod with Nix and configure the binary cache.
