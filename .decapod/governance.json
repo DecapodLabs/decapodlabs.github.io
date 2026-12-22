@@ -157,6 +157,11 @@
       "id": "cp-docs-publish-arch-spec",
       "summary": "Document fallback-manifest merge in ARCHITECTURE.md",
       "input_digest": "sha256:3effd73bb59d491c9ba6b8c100b4d6c3cc71ec6004604d320a7be8f64c0d5d32"
+    },
+    {
+      "id": "cp-docs-publish-refresh-1",
+      "summary": "Refresh generated projection .decapod/managed/.manifest.json",
+      "input_digest": "sha256:a47f709294ea9039e971015cece63e42d3eb2f009d60bddbcde440caa193f56c"
     }
   ],
   "intents": {
