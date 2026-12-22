@@ -182,6 +182,11 @@
       "id": "cp-docs-publish-refresh-5",
       "summary": "Refresh generated projection .decapod/managed/specs/OPERATIONS.md",
       "input_digest": "sha256:96ae5839f016a68db2ab1f1c3e3b8baf0919133acc169964d7295ef9b60047a7"
+    },
+    {
+      "id": "cp-docs-publish-refresh-6",
+      "summary": "Refresh generated projection .decapod/managed/specs/README.md",
+      "input_digest": "sha256:2a1fc418d0bef860fda6aa310c73b48efdbd98a6f1c371838d4d8b1afef0f9ea"
     }
   ],
   "intents": {
