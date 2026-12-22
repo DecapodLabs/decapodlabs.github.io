@@ -152,6 +152,11 @@
       "id": "cp-docs-publish-build-docs",
       "summary": "Merge existing fallback-manifest pages in scripts/build-docs.ts when upstream docs/docs.json is present",
       "input_digest": "sha256:adacb2da10389071ed663172420cde6694daa89530546b6bac310570a2a51ac0"
+    },
+    {
+      "id": "cp-docs-publish-arch-spec",
+      "summary": "Document fallback-manifest merge in ARCHITECTURE.md",
+      "input_digest": "sha256:3effd73bb59d491c9ba6b8c100b4d6c3cc71ec6004604d320a7be8f64c0d5d32"
     }
   ],
   "intents": {

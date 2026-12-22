@@ -6,7 +6,7 @@ The site serves the generated browser bundle for release `20261221-snapshot-sess
 
 ## Decapod book migration
 
-When Decapod master lacks docs/docs.json, scripts/build-docs.ts uses scripts/decapod-book.json and checks the chapter list against docs/book/src/SUMMARY.md. The portal supplies scripts/decapod-overview.md in place of the theme-specific cover. Chapters stay in the kernel repository. The renderer preserves named anchors without injecting raw HTML, respects nested fences and wrapped list items, and keeps other products in search during partial builds.
+When Decapod master lacks `docs/docs.json`, `scripts/build-docs.ts` uses `scripts/decapod-book.json` and checks the chapter list against `docs/book/src/SUMMARY.md`. When upstream `docs/docs.json` is present (including `workflows/clean-clone-continuity.md` from `DecapodLabs/decapod#2618`), `scripts/build-docs.ts` reads the upstream manifest as primary and merges any fallback-manifest pages whose Markdown source exists in the upstream repository (such as `reference/nix.md`, linked from `scripts/decapod-overview.md`) so internal book links always resolve cleanly during `docs-publish.yml`. The portal supplies `scripts/decapod-overview.md` in place of the theme-specific cover. Chapters stay in the kernel repository. The renderer preserves named anchors without injecting raw HTML, respects nested fences and wrapped list items, and keeps other products in search during partial builds.
 
 ## Context governance at handoff (#264)
 
