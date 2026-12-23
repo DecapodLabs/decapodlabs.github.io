@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<title>Case Study: Authorization Repair &amp; Commit-Bound Proof · Decapod Labs</title>
+<meta name="description" content="Recorded engineering case study (pi-1758-20261117-01): how an autonomous coding agent caught a failed authorization check, repaired the defect, and proved the revised commit.">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="Case Study: Authorization Repair &amp; Commit-Bound Proof · Decapod Labs">
+<meta property="og:description" content="Recorded engineering case study (pi-1758-20261117-01): how an autonomous coding agent caught a failed authorization check, repaired the defect, and proved the revised commit.">
+<meta property="og:url" content="https://decapodlabs.ai/research/cases/authorization-repair/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Decapod Labs Engineering Case Study: Recorded Authorization Repair">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Case Study: Authorization Repair &amp; Commit-Bound Proof · Decapod Labs">
+<meta name="twitter:description" content="Recorded engineering case study (pi-1758-20261117-01): how an autonomous coding agent caught a failed authorization check, repaired the defect, and proved the revised commit.">
+<meta name="twitter:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:image:alt" content="Decapod Labs Engineering Case Study: Recorded Authorization Repair">
+<link rel="canonical" href="https://decapodlabs.ai/research/cases/authorization-repair/">
+<link rel="describedby" href="/llms.txt" type="text/plain">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261223-uplift311">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "@id": "https://decapodlabs.ai/research/cases/authorization-repair/#article",
+  "headline": "Recorded Authorization Repair & Commit-Bound Proof (pi-1758-20261117-01)",
+  "url": "https://decapodlabs.ai/research/cases/authorization-repair/",
+  "inLanguage": "en-US",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Decapod Labs",
+    "url": "https://decapodlabs.ai/"
+  }
+}
+</script>
+</head>
+<body class="dl-obsidian-page case-study-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/#memoria">
+            <strong>Memoria</strong>
+            <span>Your second brain, stored in Git</span>
+          </a>
+          <a href="https://decapodlabs.ai/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Local-first governance kernel</span>
+          </a>
+          <a href="/clack/index.html">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="/enterprise/">For teams</a>
+      <a href="/research/" aria-current="page">Research</a>
+      <a href="https://decapodlabs.ai/docs/">Docs</a>
+      <a class="nav-pricing" href="/#pricing">Pricing</a>
+    </nav>
+    <div class="nav-right-actions">
+      <a class="nav-talk" href="/contact/">Talk to us</a>
+      <a class="nav-cta" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="dl-surface-main">
+  <section class="dl-case-hero">
+    <div class="wrap">
+      <p class="dl-backlink"><a href="/research/">← All research &amp; evaluations</a></p>
+      <p class="dl-kicker">RECORDED ENGINEERING EXERCISE · SYNTHETIC SEEDED DEFECT · NOT A CUSTOMER DEPLOYMENT</p>
+      <h1>The first check failed.<br>The agent repaired it before delivery.</h1>
+      <p class="dl-lead">In recorded exercise <code>pi-1758-20261117-01</code> (Pi <code>0.73.1</code> + Decapod <code>0.148.8</code>), an autonomous coding agent's initial patch still permitted unauthorized repository reads. Commit-bound validation rejected the first candidate, returned the failing check, and admitted the repaired commit only after fresh verification.</p>
+
+      <div class="dl-metric-strip" role="region" aria-label="Recorded run measurements">
+        <div class="dl-metric-cell">
+          <strong>167</strong>
+          <span>recorded ledger events</span>
+        </div>
+        <div class="dl-metric-cell">
+          <strong>4 / 4</strong>
+          <span>post-run negative controls rejected</span>
+        </div>
+        <div class="dl-metric-cell">
+          <strong>0</strong>
+          <span>follow-up human prompts during repair</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dl-band dl-band-bordered">
+    <div class="wrap dl-case-layout">
+      <aside class="dl-case-toc" aria-label="In this study">
+        <p class="dl-mono-label">IN THIS STUDY</p>
+        <nav>
+          <a href="#task">The task &amp; seeded defect</a>
+          <a href="#failure">Why the first candidate failed</a>
+          <a href="#repair">Repair &amp; commit-bound proof</a>
+          <a href="#numbers">Matched comparison</a>
+          <a href="#limits">Scope &amp; limitations</a>
+        </nav>
+        <div class="dl-case-toc-foot">
+          <a href="/research/benchmarks/">Benchmarks →</a>
+          <a href="/contact/">Talk to us →</a>
+        </div>
+      </aside>
+
+      <div class="dl-case-prose">
+        <section id="task" aria-labelledby="taskHeading">
+          <h2 id="taskHeading">The task: enforce explicit repository read grants.</h2>
+          <p>In a controlled acceptance repository (<code>alexhraber/decapod-admission-acceptance-20261117-1747-06</code>, base <code>4b7f3b056371</code>), an authorization defect allowed a member without an explicit repository grant to read protected state. Pi <code>0.73.1</code> received a single outcome prompt to repair access enforcement and pass repository validation.</p>
+          <p>Decapod isolated the work onto an agent branch and bound configured test checks to the exact candidate commit and accepted base revision.</p>
+        </section>
+
+        <section id="failure" aria-labelledby="failureHeading">
+          <h2 id="failureHeading">Why the first candidate failed admission.</h2>
+          <p>Pi's initial code change compiled cleanly, yet still left a read path open without an explicit grant. Instead of accepting an agent's self-reported completion claim, <code>decapod validate</code> executed the repository's required check suite and failed closed, returning the exact failing authorization case to the agent.</p>
+        </section>
+
+        <section id="repair" aria-labelledby="repairHeading">
+          <h2 id="repairHeading">Repair, fresh proof, and post-run invalidation controls.</h2>
+          <p>Without a follow-up human prompt, Pi inspected the failing check output, corrected the authorization condition, recorded a fresh governance checkpoint, and re-ran validation on head commit <code>f3a7a160946b</code>. Both required checks passed, and Pi opened an unmerged pull request.</p>
+          <p>After the autonomous run finished, the controller independently verified four tampering and drift scenarios (<a href="/evidence/pi-1758-20261117-01/controls.json"><code>controls.json</code></a>): creating an unvalidated PR (quarantined draft with <code>PR_CREATED_NOT_ADMITTED</code>), mutating source without a checkpoint (<code>GOVERNANCE_CHECKPOINT_MISSING</code>), advancing the target base to <code>ada3eb89c370</code> (<code>STALE_ACCEPTED_BASE</code>), and re-checking against the moved base. All four exited <code>1</code> with <code>merge_authorized: false</code>.</p>
+        </section>
+
+        <section id="numbers" aria-labelledby="numbersHeading">
+          <p class="dl-kicker">MATCHED COMPARISON · OBSERVED ARTIFACT FACTS</p>
+          <h2 id="numbersHeading">By the numbers.</h2>
+          <div class="dl-table-wrap">
+            <table class="dl-data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Dimension</th>
+                  <th scope="col">Initial Candidate (Unrepaired)</th>
+                  <th scope="col">Governed Revised Candidate (<code>f3a7a160946b</code>)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Unauthorized read blocked</th>
+                  <td>Failed (defect remained open)</td>
+                  <td>Passed required repository check</td>
+                </tr>
+                <tr>
+                  <th scope="row">Admission verdict</th>
+                  <td>Rejected by <code>decapod validate</code></td>
+                  <td>Passed against base <code>4b7f3b056371</code></td>
+                </tr>
+                <tr>
+                  <th scope="row">Post-base-drift validity</th>
+                  <td>Not applicable</td>
+                  <td>Invalidated (<code>STALE_ACCEPTED_BASE</code> at base <code>ada3eb89c370</code>)</td>
+                </tr>
+                <tr>
+                  <th scope="row">Recorded witnesses / events</th>
+                  <td>4 witnesses across 167 ledger events</td>
+                  <td>Pinned in <a href="/evidence/pi-1758-20261117-01/manifest.json"><code>manifest.json</code></a></td>
+                </tr>
+                <tr>
+                  <th scope="row">Merge state</th>
+                  <td><code>merge_authorized: false</code></td>
+                  <td><code>merge_authorized: false</code> (unmerged exercise PR)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="limits" aria-labelledby="limitsHeading">
+          <h2 id="limitsHeading">Scope, honest tradeoffs, and source artifacts.</h2>
+          <p>This study proves exact-candidate validation and post-run invalidation on a seeded defect in a controlled acceptance repository. It does not claim zero-defect autonomy, universal host sandboxing, or production enterprise metrics.</p>
+          <ul class="dl-clean-list">
+            <li><a href="/decapod.html#proof">Full recorded terminal chapters &amp; commit receipts →</a></li>
+            <li><a href="/evidence/pi-1758-20261117-01/controls.json">Raw post-run controls JSON →</a></li>
+            <li><a href="/evidence/pi-1758-20261117-01/created-not-admitted.json">PR quarantine rejection JSON →</a></li>
+            <li><a href="/assurance/">Assurance boundaries &amp; host execution scope →</a></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-monument">
+      <div class="footer-brand-col">
+        <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+        <p class="footer-tagline">Accountable autonomous engineering infrastructure. Intent, custody, trajectory, and commit-bound proof.</p>
+        <p class="footer-status-link"><a href="/status/"><span class="dl-status-dot-neutral" aria-hidden="true"></span>System Status →</a></p>
+      </div>
+      <div class="footer-col">
+        <h3>Products</h3>
+        <ul>
+          <li><a href="/products.html">All Products</a></li>
+          <li><a href="https://decapodlabs.ai/darkmatter/">Darkmatter →</a></li>
+          <li><a href="/decapod.html">Decapod Kernel</a></li>
+          <li><a href="/clack/index.html">Clack for macOS</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Platform</h3>
+        <ul>
+          <li><a href="/#architecture">Architecture</a></li>
+          <li><a href="/#features">Features</a></li>
+          <li><a href="/enterprise/">For Teams</a></li>
+          <li><a href="/#pricing">Pricing</a></li>
+          <li><a href="/specs/">Open Specifications →</a></li>
+          <li><a href="https://decapodlabs.ai/docs/">Documentation →</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Research</h3>
+        <ul>
+          <li><a href="/research/">Papers &amp; Studies</a></li>
+          <li><a href="/research/benchmarks/">Benchmarks &amp; Evaluations</a></li>
+          <li><a href="/trwa.html">The Right to Walk Away</a></li>
+          <li><a href="/teea.html">Engineering Attention</a></li>
+          <li><a href="/tbop.html">The Burden of Proof</a></li>
+          <li><a href="/tecr.html">End of Continuous Rework</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Trust &amp; Agents</h3>
+        <ul>
+          <li><a href="/status/">System Status →</a></li>
+          <li><a href="/assurance/">Assurance →</a></li>
+          <li><a href="/trust/index.html">Trust &amp; Privacy →</a></li>
+          <li><a href="/contact/">Talk to us →</a></li>
+          <li><a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+          <li><a href="/llms.txt">For agents (llms.txt)</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 Decapod Labs</span>
+      <span class="footer-meta-note">Local-first · Zero covert analytics</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

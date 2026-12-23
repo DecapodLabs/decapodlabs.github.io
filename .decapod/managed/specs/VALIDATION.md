@@ -1,5 +1,11 @@
 # Validation
 
+## Cohesive Design System, P0 Booking, Status, Benchmarks & Cross-Template Proof (`#311`-`#318`)
+
+- **Static Source & Fragment Contract (`deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts`):** Verified `19` canonical documents, `772` local assets, `205` fragment links, `16` JSON-LD blocks, `72` sitemap URLs, compiled JS, and `4` fragment-resolution negative controls.
+- **Full Deno Regression & Qualification Suite (`deno test --no-remote --no-npm --allow-read=. tests/`):** `65 passed | 0 failed`, including `tests/site_uplift_311_318_test.ts` (booking provider allowlist, DST timezone formatting, double-submit guard, credential rejection, unconfigured fail-closed zero-fake-calendar default; 5-state status classifier; verbatim rollback and `pi-1758-20261117-01` data oracles; art performance budgets; approved copy retention), zero U+2014 em-dashes across all HTML/JS/CSS/docs/`llms.txt`, zero third-party analytics/trackers, and intact `cloud-app-manifest.json` bundle digests.
+- **Real-Browser & Live Endpoint Verification:** Rendered desktop (`1440px`) and mobile (`390px`) candidate pages via headless Google Chrome over loopback HTTP and verified live read-only `HTTP 200` + `access-control-allow-origin: https://decapodlabs.ai` on `https://api.decapodlabs.ai/functions/v1/decapod-onboarding/{healthz,readyz,config}`. Production discovery-call booking remains deliberately unconfigured until the founder approves and configures the actual scheduling provider URL and availability windows.
+
 ## Browser release `20261217-convergence` Publication & Live Verification
 
 - **Immutable 81-File Bundle & Manifest Verification:** Copy the verified 81-file `20261217-convergence` bundle from clean revision `eb22eadd474fb8b591d0fc09301bcccd118ddfca` (`source_clean: true`), verify all 81 SHA-256 digests against `cloud-app-manifest.json` and the previous `20261217-git-integrity` manifest (`81/81` files, `79` text checked, `2` binary fonts checked), and confirm matching `?v=20261217-convergence` imports across portal HTML entrypoints, `admin/admin.js`, `admin/darkmatter-repository.js`, and `tests/publication_provenance_test.ts`.
@@ -280,8 +286,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1248a13659934126d2679637b943a81a63ca3cde39caafbab7a6f70b7b8f7fc7`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `tests/` (14 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `098a7e0ce56f4530616b4f827047677a8a23cdc4ea9d821f5de09ca744b6048a`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (15 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

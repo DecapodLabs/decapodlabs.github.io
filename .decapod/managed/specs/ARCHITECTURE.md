@@ -1,5 +1,12 @@
 # Architecture
 
+## Architectural Obsidian Design System, Fail-Closed Booking, Live Status & Evidence Templates (`#311`-`#318`)
+
+- **Shared Visual Primitives & Original Artwork (`styles.css`, `assets/art/`, `docs/design-system/art-direction-and-tokens.md`):** Adds scoped `.dl-*` obsidian architectural surface classes, rectangular high-contrast controls, 3-stage vector pipeline diagrams, metric strips, accessible bar-chart + `<table>` templates, and responsive `<picture>` WebP/JPEG commissioned plates (`hero-observatory-1920.webp` 37 KB, `strata-architecture-1600.webp` 67 KB, `obsidian-relief-1600.webp` 7.9 KB) without disturbing the signed `cloud-app-manifest.json` bundle or Darkmatter runtime.
+- **Fail-Closed Scheduling Adapter (`contact/index.html`, `contact/booking.js`):** Exports `DecapodBookingSurface` with strict origin allowlisting (`cal.com`, `calendar.app.google`, `calendly.com`, `savvycal.com`), browser IANA timezone & DST slot formatting, credential/token rejection patterns, idempotent submission guarding, blocked-embed direct-link fallback, and unconfigured fail-closed default (`meta[name="decapod-booking-provider"]` empty).
+- **Live Sanitized Status Classifier (`status/index.html`, `status/status.js`):** Exports `DecapodStatusSurface` probing `https://api.decapodlabs.ai/functions/v1/decapod-onboarding/{healthz,readyz,config}` with `credentials: 'omit'`, `cache: 'no-store'`, `redirect: 'error'`, and deterministic 5-state classification plus `<noscript>` `curl` fallback.
+- **Enterprise, Benchmarks, Case Study & Docs Pipeline (`enterprise/index.html`, `research/benchmarks/index.html`, `research/cases/authorization-repair/index.html`, `docs/docs.css`, `scripts/build-docs.ts`):** Adds canonical enterprise and technical evaluation routes wired into `sitemap.xml`, `llms.txt`, and `scripts/check-site.ts`, and updates `scripts/build-docs.ts` to normalize U+2014 em-dashes during static doc generation.
+
 ## Homebrew-first install switcher and documentation alignment (`docs_01majae4s8k30ge8`)
 
 - **Homepage `#quickstart` Switcher (`index.html`, `main.js`, `styles.css`):** `installMeta` defines five ordered install entries (`homebrew`, `brew`, `binstall`, `cargo`, `nix`) with `selectedInstall = "homebrew"` as the initial state, binding `#installHomebrew` (`is-active`, `aria-pressed="true"`) to `brew install decapodlabs/tap/decapod && decapod init` and `https://github.com/DecapodLabs/homebrew-tap`, while keeping `#installBrew`, `#installBinstall`, `#installCargo`, and `#installNix` interactive with keyboard/ARIA state updates and clipboard-unavailable text selection fallback. `.install-methods` enables `flex-wrap: wrap` so all five tabs avoid horizontal overflow at intermediate widths.
@@ -408,8 +415,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1248a13659934126d2679637b943a81a63ca3cde39caafbab7a6f70b7b8f7fc7`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `tests/` (14 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `098a7e0ce56f4530616b4f827047677a8a23cdc4ea9d821f5de09ca744b6048a`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (15 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

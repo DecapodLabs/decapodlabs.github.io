@@ -12,6 +12,8 @@ This index covers public product information, research, and documentation. Authe
 
 - [Decapod Labs](https://decapodlabs.ai/): Lead experience for the Decapod platform (`/#architecture`), Darkmatter product film (`/#darkmatter-film`), local-first install (`/#quickstart`), 4-step workflow (`/#architecture`), and core capabilities (`/#features`).
 - [Products](https://decapodlabs.ai/products.html): Hub for Darkmatter (spatial computational intelligence workspace and unified Cloud entry), Decapod (open-source local-first governance kernel), and Clack (native macOS multi-agent workspace).
+- [For Engineering Teams](https://decapodlabs.ai/enterprise/): Team adoption architecture, Free Local vs. Darkmatter Pro vs. bounded guided setup comparison, and direct engineering onboarding.
+- [System Status](https://decapodlabs.ai/status/): Live sanitized production readiness checks against `api.decapodlabs.ai` (`healthz`, `readyz`, `config`), separated from offline local operation.
 - [Decapod](https://decapodlabs.ai/decapod.html): Dedicated Decapod product page consolidating Thesis, observed autonomous Proof & v0.173.0 causal execution assurance matrix, verified cross-task Evolving Context (`#evolving-context`, Decapod v0.183.0), and Research & founder essays.
 - [Cross-task evolving context](https://decapodlabs.ai/decapod.html#evolving-context): Verified three-agent Decapod v0.183.0 CLI/RPC example showing source-bound knowledge, supersession, isolated task custody, and explicit separation of advisory links from decisions, obligations, and commit-bound proof (`local verified`; shared cross-machine Cloud context `not demonstrated` / `planned`).
 - [Documentation](https://decapodlabs.ai/docs/): Unified Docs Hub covering Decapod, Memoria, and Darkmatter guides with scoped offline search.
@@ -45,6 +47,8 @@ Public, vendor-neutral open specifications for `DecapodLabs/decapod` and `Decapo
 - [Concurrent swarms](https://decapodlabs.ai/#swarms) shows multi-agent engineering swarms governed by Decapod.
 - [Accountable Agentic Execution](https://github.com/DecapodLabs/accountable-agentic-execution) is a public technical report and reproducible evaluation suite in pre-results status. Study F (`DecapodLabs/accountable-agentic-execution#20`; protocol CI `#22`) remains hypothesis/protocol until real matched runs exist; transport microbenchmarks are transport-only and scoped retrieval byte reduction is not model token savings.
 - [Research](https://decapodlabs.ai/research/): Published technical reports, study protocols, recorded engineering cases, field studies, and founder essays.
+- [Benchmarks & Verification Evaluations](https://decapodlabs.ai/research/benchmarks/): Reproducible policy comparisons across concurrent rollback trials and 4 controller-enforced real-forge admission negative controls derived from pinned repository JSON artifacts.
+- [Case Study: Authorization Repair](https://decapodlabs.ai/research/cases/authorization-repair/): Recorded synthetic exercise (`pi-1758-20261117-01`) showing failed initial admission, autonomous repair, commit-bound validation, and post-run invalidation controls.
 
 - [Layer 3: The Infrastructure of Accountable Intelligence (TIAI)](https://decapodlabs.ai/tiai.html): Founder essay on preserving intent and verifying the combined work of a fleet of coding agents.
 - [The Right to Walk Away (TRWA)](https://decapodlabs.ai/trwa.html): Founder essay on maintaining authorized progress without requiring continuous human presence.

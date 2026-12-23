@@ -37,8 +37,13 @@ async function documentIds(path: string): Promise<string[]> {
 const checkedDocs = [
   'index.html',
   'products.html',
+  'enterprise/index.html',
+  'status/index.html',
   'assurance/index.html',
   'contact/index.html',
+  'research/index.html',
+  'research/benchmarks/index.html',
+  'research/cases/authorization-repair/index.html',
   'decapod.html',
   'clack/index.html',
   'trust/index.html',

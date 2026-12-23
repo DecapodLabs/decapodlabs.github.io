@@ -25,7 +25,7 @@
 <link rel="describedby" href="/llms.txt" type="text/plain">
 <link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="styles.css?v=20261223-homebrew-first">
+<link rel="stylesheet" href="styles.css?v=20261223-uplift311">
 <script>
 if (window.location.hash === "#tecr") window.location.replace("/tecr.html");
 else if (window.location.hash === "#thesis") window.location.replace("/decapod.html#thesis");
@@ -174,11 +174,15 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
           </a>
         </div>
       </div>
+      <a href="/enterprise/">For teams</a>
       <a href="/research/">Research</a>
       <a href="https://decapodlabs.ai/docs/">Docs</a>
       <a class="nav-pricing" href="/#pricing">Pricing</a>
     </nav>
-    <a class="nav-cta" href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    <div class="nav-right-actions">
+      <a class="nav-talk" href="/contact/">Talk to us</a>
+      <a class="nav-cta" href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
   </div>
 </header>
 
@@ -225,7 +229,12 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
     <script defer src="orbit.js?v=ember1"></script>
   </div>
 </section>
-<section class="hero-stage" aria-labelledby="heroHeading">
+<section class="hero-stage" data-cinematic="true" aria-labelledby="heroHeading">
+  <picture class="dl-hero-backdrop" aria-hidden="true">
+    <source type="image/webp" srcset="/assets/art/hero-observatory-960.webp 960w, /assets/art/hero-observatory-1920.webp 1920w" sizes="100vw">
+    <img src="/assets/art/hero-observatory-1920.jpg" srcset="/assets/art/hero-observatory-960.jpg 960w, /assets/art/hero-observatory-1920.jpg 1920w" sizes="100vw" width="1920" height="1080" alt="" fetchpriority="high" decoding="async">
+  </picture>
+  <div class="dl-hero-scrim" aria-hidden="true"></div>
   <div class="wrap hero-inner">
     <h1 id="heroHeading" class="hero-display">Scale autonomous engineering <span class="hero-accent">without losing control.</span></h1>
     <div class="hero-sublead">Govern how agents work. Understand what they build.</div>
@@ -234,6 +243,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
       <a class="btn btn-primary" href="#quickstart">Install Free Locally <span aria-hidden="true">→</span></a>
       <a class="btn btn-ghost-dark" href="#pricing">Get Darkmatter Pro <span aria-hidden="true">→</span></a>
       <a class="hero-text-link" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>
+      <a class="hero-text-link" href="/contact/">Talk to us <span aria-hidden="true">→</span></a>
     </div>
     <p class="hero-credibility">Open-source Rust kernel &amp; spatial workspace · 16,500+ crates.io downloads · Repository-native governance for Codex, Claude Code, Cursor &amp; Antigravity</p>
   </div>
@@ -621,6 +631,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
       <div class="footer-brand-col">
         <a href="#top" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
         <p class="footer-tagline">Accountable autonomous engineering infrastructure. Intent, custody, trajectory, and commit-bound proof.</p>
+        <p class="footer-status-link"><a href="/status/"><span class="dl-status-dot-neutral" aria-hidden="true"></span>System Status →</a></p>
       </div>
       <div class="footer-col">
         <h3>Products</h3>
@@ -636,6 +647,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
         <ul>
           <li><a href="/#architecture">Architecture</a></li>
           <li><a href="/#features">Features</a></li>
+          <li><a href="/enterprise/">For Teams</a></li>
           <li><a href="/#pricing">Pricing</a></li>
           <li><a href="/specs/">Open Specifications →</a></li>
           <li><a href="https://decapodlabs.ai/docs/">Documentation →</a></li>
@@ -647,6 +659,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
         <ul>
           <li><a href="/films/">Memoria films</a> · <a href="/films/#social">45-second demo</a></li>
           <li><a href="/research/">Papers &amp; Studies</a></li>
+          <li><a href="/research/benchmarks/">Benchmarks &amp; Evaluations</a></li>
           <li><a href="/trwa.html">The Right to Walk Away</a></li>
           <li><a href="/teea.html">Engineering Attention</a></li>
           <li><a href="/tbop.html">The Burden of Proof</a></li>
@@ -656,9 +669,10 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
       <div class="footer-col">
         <h3>Trust &amp; Agents</h3>
         <ul>
+          <li><a href="/status/">System Status →</a></li>
           <li><a href="/assurance/">Assurance →</a></li>
           <li><a href="/trust/index.html">Trust &amp; Privacy →</a></li>
-          <li><a href="/contact/">Contact →</a></li>
+          <li><a href="/contact/">Talk to us →</a></li>
           <li><a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
           <li><a href="/llms.txt">For agents (llms.txt)</a></li>
         </ul>
