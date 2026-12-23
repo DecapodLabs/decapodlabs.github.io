@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "7484b0e699284b17b454a54507ab5ca8f9a80e9a",
+    "accepted_commit": "ee8ee4e9fb9aada798b467b3ed5e8f4e1fa9c975",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -143,34 +143,19 @@
     }
   },
   "change": {
-    "id": "change_01MAGMD1NFRBXD9D0MEKRFJE9H",
-    "base_commit": "7484b0e699284b17b454a54507ab5ca8f9a80e9a",
+    "id": "change_01MAGT84S2S8FA49KNNGCYDCPM",
+    "base_commit": "ee8ee4e9fb9aada798b467b3ed5e8f4e1fa9c975",
     "target_base": "origin/main"
   },
   "checkpoints": [
     {
-      "id": "cp-docs-version-sync",
-      "summary": "Resolve Rust product docs badges from Cargo.toml, sparse-checkout Cargo.toml in docs-publish.yml, add unit tests, and rebuild /docs/ to v0.200.0",
-      "input_digest": "sha256:4963ee7de1483b6bf22c87ce0d5c369c384bf7123ae509a7f75ee0ac9341d506"
-    },
-    {
-      "id": "cp-docs-version-sync-v2",
-      "summary": "Reconcile reviewed_sources_digest for docs-publish.yml Cargo.toml sparse-checkout and approve governance plan",
-      "input_digest": "sha256:4ae0b7a8faa4236601d21bdb6ff5f38313710e64cc47a433154225c892feda9c"
-    },
-    {
-      "id": "cp-docs-version-sync-v3",
-      "summary": "Record explicit spec reviews for INTERFACES, ARCHITECTURE, SECURITY, and OPERATIONS",
-      "input_digest": "sha256:bdb97a31e98fc79fe5da672f5193ff9cbe8c27a6c744685619d6161e3753a956"
-    },
-    {
-      "id": "cp-docs-version-sync-v4",
-      "summary": "Materially update OPERATIONS.md for docs-publish.yml sparse-checkout contract and refresh specs",
-      "input_digest": "sha256:04941e0184d35ff0706a32c3ed1a626b9134f9e2289efc9962c18e20bdcc16ea"
+      "id": "films",
+      "summary": "Publish four captioned Memoria films and link the founder and engineering cuts",
+      "input_digest": "sha256:d147686e3e4f99f17cd085e63d39578389a936a004204d173a583a71bfd99865"
     }
   ],
   "intents": {
-    "intent:change_01MAGMD1NFRBXD9D0MEKRFJE9H": {
+    "intent:change_01MAGT84S2S8FA49KNNGCYDCPM": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -180,14 +165,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAGMD1NFRBXD9D0MEKRFJE9H",
+      "id": "intent:change_01MAGT84S2S8FA49KNNGCYDCPM",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Sync Decapod docs portal badge version from Cargo.toml and publish v0.200.0",
-      "refined_intent": "Sync Decapod docs portal badge version from Cargo.toml and publish v0.200.0",
+      "raw_intent": "Publish Memoria film collection and technical walkthrough links",
+      "refined_intent": "Publish Memoria film collection and technical walkthrough links",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -200,99 +185,104 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Sync Decapod docs portal badge version from Cargo.toml and publish v0.200.0",
+      "intent": "Publish four approved Memoria films on decapodlabs.ai and link the captioned technical walkthrough from the Memoria README. Keep private sources, logs and transcripts out of publication.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented extractCargoVersion/resolveProductBadge Cargo.toml version override, non-Rust fallback, and non-cone sparse-checkout of Cargo.toml in docs-publish.yml.",
-          "reviewed_code_fingerprint": "50d34d813125638a79a847497d91483fd0e8459f9b69957f0b3a096dcb0132b2",
-          "reviewed_diff_fingerprint": "5dd474887e9dae8fc3df57f6d408fb82806e862c130a5e684963d270b935fe47",
-          "spec_material_hash": "fb9d3ef54ac822f6a7fa965e85c28955d42476814289fca97c5013aa091afbe6"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated Unified Product Documentation Portal routes (56 indexed pages, Decapod v0.200.0), Cargo.toml release badge resolution, docs-publish.yml sparse-checkout contract, and BuildIo unit tests.",
-          "reviewed_code_fingerprint": "50d34d813125638a79a847497d91483fd0e8459f9b69957f0b3a096dcb0132b2",
-          "reviewed_diff_fingerprint": "5dd474887e9dae8fc3df57f6d408fb82806e862c130a5e684963d270b935fe47",
-          "spec_material_hash": "51d4f38e9fef9c4a8235e3bbba69daba512377ed8ba18eec52cc2a4ece1daf7b"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Materially updated OPERATIONS.md with docs-publish.yml non-cone sparse-checkout of docs + Cargo.toml for Decapod and Memoria, automatic release-cut badge sync, and live readback verification.",
-          "reviewed_code_fingerprint": "50d34d813125638a79a847497d91483fd0e8459f9b69957f0b3a096dcb0132b2",
-          "reviewed_diff_fingerprint": "5dd474887e9dae8fc3df57f6d408fb82806e862c130a5e684963d270b935fe47",
-          "spec_material_hash": "69ce36b9c45ec15e2fa4484af38dd271466f3a4c2660ec3ee025688c20094911"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Static HTML escaping, no-referrer policy, zero third-party CDNs/analytics, and read-only test permissions remain unchanged.",
-          "reviewed_code_fingerprint": "50d34d813125638a79a847497d91483fd0e8459f9b69957f0b3a096dcb0132b2",
-          "reviewed_diff_fingerprint": "5dd474887e9dae8fc3df57f6d408fb82806e862c130a5e684963d270b935fe47",
-          "spec_material_hash": "b53e74deabadfc3d373e48332d96eb12a4cf479afb20739b99b5b27db7325b88"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Sync Decapod docs portal badge version from Cargo.toml and publish v0.200.0",
+      "title": "Memoria film publication",
       "todo_ids": [
-        "docs_01magmbdakvfcjjw"
+        "code_01magt3ny3cen237"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798002489Z"
+      "updated_at": "1798008238Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:f3ced054e1e3662b80504d79b5e6b3f800ed5abbf4ac2af8b777579730d9b891",
+      "artifact_hash": "sha256:28a3d9785e2c8fce870d5d7f48b6c7bc5bbbd64f21e1b065f705cfd5c62830e0",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAGMD1NFRBXD9D0MEKRFJE9H",
+            "intent_id": "intent:change_01MAGT84S2S8FA49KNNGCYDCPM",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAGMD1NFRBXD9D0MEKRFJE9H",
+            "intent_id": "intent:change_01MAGT84S2S8FA49KNNGCYDCPM",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01MAGT84X98P7KSW1Z0YG164HB",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01MAGT84S2S8FA49KNNGCYDCPM",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01MAGT84X98P7KSW1Z0YG164HB": {
+            "evidence_only": true,
+            "id": "branch_01MAGT84X98P7KSW1Z0YG164HB",
+            "intent_id": "intent:change_01MAGT84S2S8FA49KNNGCYDCPM",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "README.md",
+                  "index.html",
+                  "sitemap.xml",
+                  "films",
+                  "Publish four captioned Memoria films and link the founder and engineering cuts"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "Publish four captioned Memoria films and link the founder and engineering cuts"
+      ],
       "inspected_files": [],
-      "intent_id": "intent:change_01MAGMD1NFRBXD9D0MEKRFJE9H",
-      "modified_files": [],
+      "intent_id": "intent:change_01MAGT84S2S8FA49KNNGCYDCPM",
+      "modified_files": [
+        "README.md",
+        "films",
+        "index.html",
+        "sitemap.xml"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAGMD1S9G6RB0ZSJ9FSJT5B7",
+      "run_id": "branch_01MAGT84X98P7KSW1Z0YG164HB",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01magmbdakvfcjjw",
+      "task_id": "code_01magt3ny3cen237",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
