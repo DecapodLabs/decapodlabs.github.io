@@ -186,6 +186,11 @@
       "id": "chk-311-revert-pinned-scripts",
       "summary": "Restore pinned scripts/check-site.ts and scripts/build-docs.ts verbatim to origin/main b7c793a so reviewed_sources_digest matches; 65/65 Deno tests and check-site.ts pass",
       "input_digest": "sha256:bdda48939780de13b951f1d59cdb59b207d09cfa39573fb61079c7c992b58f3e"
+    },
+    {
+      "id": "chk-311-spec-review-final",
+      "summary": "Re-verified all four living spec reviews against exact candidate commit 4e5c4f3",
+      "input_digest": "sha256:5f28bb0aa7bf5c1ad2e6d50263090ad96003e869b4690b6266141f053804c456"
     }
   ],
   "intents": {
@@ -229,18 +234,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified #311-#318 obsidian architectural design system, booking, status, enterprise, benchmarks/case studies, and mobile polish",
-          "reviewed_code_fingerprint": "098a7e0ce56f4530616b4f827047677a8a23cdc4ea9d821f5de09ca744b6048a",
-          "reviewed_diff_fingerprint": "71e0b9758aee71d6a2bf3e7d3b7c68ecd78d3bcff0d5c66ee436cecef239fd59",
+          "reason": "Re-verified after restoring pinned scripts/check-site.ts and scripts/build-docs.ts to origin/main b7c793a; 65/65 Deno tests pass",
+          "reviewed_code_fingerprint": "3ef7bac0113e4ecc61fe7acf1a1672745e20bd1b2c0c310e0254867fa66841aa",
+          "reviewed_diff_fingerprint": "411fede38de8c93132ac4188b076c27ff5006c939c9c1e94f00143327be0f43b",
           "spec_material_hash": "f9213ced39ee8700ac2eca4c67b0a83b2086374ac0033eacd9cfc8bc21ef8af6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified public routes, JS contracts, and 65/65 site tests",
-          "reviewed_code_fingerprint": "098a7e0ce56f4530616b4f827047677a8a23cdc4ea9d821f5de09ca744b6048a",
-          "reviewed_diff_fingerprint": "71e0b9758aee71d6a2bf3e7d3b7c68ecd78d3bcff0d5c66ee436cecef239fd59",
+          "reason": "Re-verified public routes, booking allowlist, and live status contracts against exact candidate commit 4e5c4f3",
+          "reviewed_code_fingerprint": "3ef7bac0113e4ecc61fe7acf1a1672745e20bd1b2c0c310e0254867fa66841aa",
+          "reviewed_diff_fingerprint": "411fede38de8c93132ac4188b076c27ff5006c939c9c1e94f00143327be0f43b",
           "spec_material_hash": "cdf804808c1f52db6832fc2936864d5f0da2cedf5dcf050f4c4e1c61c669ead0"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Pinned offline check-site and docs verification contracts preserved verbatim",
+          "reviewed_code_fingerprint": "3ef7bac0113e4ecc61fe7acf1a1672745e20bd1b2c0c310e0254867fa66841aa",
+          "reviewed_diff_fingerprint": "411fede38de8c93132ac4188b076c27ff5006c939c9c1e94f00143327be0f43b",
+          "spec_material_hash": "69ce36b9c45ec15e2fa4484af38dd271466f3a4c2660ec3ee025688c20094911"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Zero analytics, fail-closed booking provider, credential refusal, and signed cloud-app-manifest untouched",
+          "reviewed_code_fingerprint": "3ef7bac0113e4ecc61fe7acf1a1672745e20bd1b2c0c310e0254867fa66841aa",
+          "reviewed_diff_fingerprint": "411fede38de8c93132ac4188b076c27ff5006c939c9c1e94f00143327be0f43b",
+          "spec_material_hash": "b53e74deabadfc3d373e48332d96eb12a4cf479afb20739b99b5b27db7325b88"
         }
       ],
       "state": "APPROVED",
@@ -251,7 +272,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798063061Z"
+      "updated_at": "1798063523Z"
     },
     "trajectory": {
       "active_boundaries": [
