@@ -172,6 +172,11 @@
       "id": "chk_homebrew_primary",
       "summary": "Make Homebrew primary install medium across decapodlabs.ai, docs, tests, and living specs",
       "input_digest": "sha256:382c83487e972249f42e6847a8ed8904461671356b06089a7e32ba3d5b69211c"
+    },
+    {
+      "id": "chk_reconcile_v200_and_digest",
+      "summary": "Refresh 0.200.0 entrypoints, reconcile reviewed_sources_digest for scripts/decapod-overview.md, and refresh specs manifest",
+      "input_digest": "sha256:98c9ca4d7291f9d0c83d25cefa5e5cd644c9ee74bab37a3be0e9f7b0d99a2e88"
     }
   ],
   "intents": {
