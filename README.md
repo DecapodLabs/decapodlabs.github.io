@@ -8,6 +8,8 @@ This is the official Decapod Labs website, covering agentic metacognition, the l
 
 The [Decapod guide](https://decapodlabs.ai/docs/decapod/) uses the shared portal. To refresh it from a sibling checkout, run `deno run --no-remote --no-npm --allow-read --allow-write=docs scripts/build-docs.ts --source decapod=../decapod`. The publisher prefers the product's `docs/docs.json`. For the existing book, `scripts/decapod-book.json` maps chapters under `docs/book/src` to portal routes and `scripts/decapod-overview.md` replaces the theme-specific cover. Edit chapters in [Decapod](https://github.com/DecapodLabs/decapod/tree/master/docs/book/src) and regenerate the HTML and search index together.
 
+[Watch the four Memoria films](https://decapodlabs.ai/films/), including the [45-second handoff](https://decapodlabs.ai/films/#social) and the [technical walkthrough](https://decapodlabs.ai/films/#walkthrough).
+
 ## Publication
 
 GitHub Pages: Settings → Pages → **Deploy from a branch** → **main** → **/(root)** → Save.

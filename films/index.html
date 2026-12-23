@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memoria films · Decapod Labs</title>
+<meta name="description" content="Watch four Memoria films about ownership, independent agents, engineering governance and recovering decisions from Git history.">
+<link rel="canonical" href="https://decapodlabs.ai/films/">
+<meta property="og:image" content="https://decapodlabs.ai/films/flagship.jpg">
+<link rel="stylesheet" href="/styles.css">
+<style>
+body{background:#101313;color:#f6f5ef;font-family:Geist,system-ui,sans-serif}
+main{width:min(1240px,90%);margin:auto;padding-block:2rem 6rem}
+nav,footer{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+a{color:inherit;text-decoration:underline;text-underline-offset:.25em}
+a:hover,a:focus-visible,small{color:#f9bc87}
+h1{font-size:clamp(3rem,8vw,7rem);letter-spacing:-.065em;line-height:1;margin:8vh 0 2rem}
+nav,small{font:500 .85rem/1.6 "Geist Mono",monospace}
+article{border-top:1px solid #444b4b;display:grid;grid-template-columns:1fr 2fr;gap:4vw;align-items:center;padding:clamp(2rem,6vw,5rem) 0;scroll-margin-top:2vh}
+article:target{border-color:#f9bc87}
+h2{font-size:clamp(2rem,3.6vw,3.4rem);letter-spacing:-.05em;line-height:1.08;margin:1rem 0}
+p{line-height:1.55;color:#c6cdca;margin:1rem 0 1.5rem}
+video{display:block;width:100%;height:auto;max-height:74vh;background:black;object-fit:contain}
+#social video{width:min(100%,39vh);justify-self:center}
+footer{border-top:1px solid #444b4b;padding-top:2rem}
+@media(max-width:760px){article{grid-template-columns:1fr}article p{margin:.6rem 0}h2{margin:.4rem 0}}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Decapod Labs"><a href="/">← Decapod Labs</a><a href="/docs/memoria/">Memoria docs</a></nav>
+<h1>Memoria films</h1>
+<nav aria-label="Jump to film" style="margin-bottom:2rem">
+<a href="#flagship">01 Ownership</a><a href="#investor">02 Governance</a><a href="#social">03 Four labs</a><a href="#walkthrough">04 Walkthrough</a>
+</nav>
+<article id="flagship" aria-labelledby="flagship-title">
+  <div>
+    <small>01 &nbsp; / &nbsp; 1:56 &nbsp; / &nbsp; CC</small>
+    <h2 id="flagship-title">Your knowledge. Your agents.</h2>
+    <p>Muse writes a note without revealing its contents. Antigravity finds a library at dawn. What stays yours when the assistant changes?</p>
+    <a href="flagship.mp4" download>Download MP4</a> · <a href="flagship.vtt" download>English captions</a>
+  </div>
+  <video controls playsinline preload="none" width="1920" height="1080" poster="flagship.jpg" aria-labelledby="flagship-title">
+    <source src="flagship.mp4" type="video/mp4">
+    <track kind="captions" srclang="en" label="English" src="flagship.vtt">
+  </video>
+</article>
+<article id="investor" aria-labelledby="investor-title">
+  <div>
+    <small>02 &nbsp; / &nbsp; 2:55 &nbsp; / &nbsp; CC</small>
+    <h2 id="investor-title">Where does intelligence reside?</h2>
+    <p>A lead engineer boards a plane. Alex Raber asks what the team can still do and what evidence would show that the work met its requirements.</p>
+    <a href="investor.mp4" download>Download MP4</a> · <a href="investor.vtt" download>English captions</a>
+  </div>
+  <video controls playsinline preload="none" width="1920" height="1080" poster="investor.jpg" aria-labelledby="investor-title">
+    <source src="investor.mp4" type="video/mp4">
+    <track kind="captions" srclang="en" label="English" src="investor.vtt">
+  </video>
+</article>
+<article id="social" aria-labelledby="social-title">
+  <div>
+    <small>03 &nbsp; / &nbsp; 0:45 &nbsp; / &nbsp; CC</small>
+    <h2 id="social-title">No lab owns the memory.</h2>
+    <p>Follow note #63 from Muse to Antigravity, then watch ChatGPT and Grok Bot join the exchange.</p>
+    <a href="social.mp4" download>Download MP4</a> · <a href="social.vtt" download>English captions</a>
+  </div>
+  <video controls playsinline preload="none" width="1080" height="1920" poster="social.jpg" aria-labelledby="social-title">
+    <source src="social.mp4" type="video/mp4">
+    <track kind="captions" srclang="en" label="English" src="social.vtt">
+  </video>
+</article>
+<article id="walkthrough" aria-labelledby="walkthrough-title">
+  <div>
+    <small>04 &nbsp; / &nbsp; 5:12 &nbsp; / &nbsp; CC</small>
+    <h2 id="walkthrough-title">The anatomy of durable intelligence</h2>
+    <p>Trace a retry rule across Antigravity, Codex, Pi and OpenCode. Inspect the recorded decisions, rewind Git history and check the tests. The demo uses Memoria 0.1.1.</p>
+    <a href="walkthrough.mp4" download>Download MP4</a> · <a href="walkthrough.vtt" download>English captions</a>
+  </div>
+  <video controls playsinline preload="none" width="1920" height="1080" poster="walkthrough.jpg" aria-labelledby="walkthrough-title">
+    <source src="walkthrough.mp4" type="video/mp4">
+    <track kind="captions" srclang="en" label="English" src="walkthrough.vtt">
+  </video>
+</article>
+<footer><a href="https://github.com/DecapodLabs/memoria">Get Memoria on GitHub</a><a href="/contact/">Talk with Decapod Labs</a></footer>
+</main>
+<script>
+document.addEventListener('play', event => {
+  document.querySelectorAll('video').forEach(player => {
+    if (player !== event.target) player.pause();
+  });
+}, true);
+</script>
+</body>
+</html>
