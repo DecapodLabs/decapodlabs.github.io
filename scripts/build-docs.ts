@@ -565,13 +565,81 @@ async function fileExists(path: string): Promise<boolean> {
   }
 }
 
-async function buildProduct(
+const SEMVER_RE = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
+
+export function extractCargoVersion(toml: string): string | null {
+  let section = "";
+  let packageVersion: string | null = null;
+  let workspaceVersion: string | null = null;
+
+  for (const rawLine of toml.replace(/\r\n/g, "\n").split("\n")) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#")) continue;
+
+    const sectionMatch = line.match(/^\[([^\]]+)\]\s*(?:#.*)?$/);
+    if (sectionMatch) {
+      section = sectionMatch[1].trim();
+      continue;
+    }
+
+    if (section !== "package" && section !== "workspace.package") continue;
+
+    const versionMatch = line.match(/^version\s*=\s*"([^"]+)"\s*(?:#.*)?$/);
+    if (!versionMatch) continue;
+
+    const candidate = versionMatch[1].trim();
+    if (!SEMVER_RE.test(candidate)) continue;
+
+    if (section === "package" && !packageVersion) {
+      packageVersion = candidate;
+    } else if (section === "workspace.package" && !workspaceVersion) {
+      workspaceVersion = candidate;
+    }
+  }
+
+  return packageVersion ?? workspaceVersion;
+}
+
+export interface BuildIo {
+  readTextFile(path: string): Promise<string>;
+  fileExists(path: string): Promise<boolean>;
+  writeTextFile(path: string, content: string): Promise<void>;
+  copyImages?: boolean;
+}
+
+const defaultBuildIo: BuildIo = {
+  readTextFile: (path) => Deno.readTextFile(path),
+  fileExists,
+  writeTextFile: async (path, content) => {
+    const slash = path.lastIndexOf("/");
+    if (slash > 0) await ensureDir(path.slice(0, slash));
+    await Deno.writeTextFile(path, content);
+  },
+  copyImages: true,
+};
+
+export async function resolveProductBadge(
+  repoDir: string,
+  manifestBadge: string | undefined,
+  io: Pick<BuildIo, "readTextFile" | "fileExists"> = defaultBuildIo,
+): Promise<string | undefined> {
+  const cargoPath = `${repoDir}/Cargo.toml`;
+  if (await io.fileExists(cargoPath)) {
+    const version = extractCargoVersion(await io.readTextFile(cargoPath));
+    if (version) return `v${version}`;
+  }
+  return manifestBadge;
+}
+
+export async function buildProduct(
   source: SourceProduct,
   repoDir: string,
   manifestPath: string,
   searchIndex: SearchEntry[],
+  io: BuildIo = defaultBuildIo,
 ): Promise<{ manifest: ProductManifest; pageCount: number }> {
-  const manifest: ProductManifest = JSON.parse(await Deno.readTextFile(manifestPath));
+  const manifest: ProductManifest = JSON.parse(await io.readTextFile(manifestPath));
+  manifest.badge = await resolveProductBadge(repoDir, manifest.badge, io);
   const flatPages: Array<{ section: string; page: ManifestPage; route: string }> = [];
   const fileToRoute = new Map<string, string>();
 
@@ -590,15 +658,15 @@ async function buildProduct(
   if (
     source.fallback_manifest &&
     manifestPath !== source.fallback_manifest &&
-    await fileExists(source.fallback_manifest)
+    await io.fileExists(source.fallback_manifest)
   ) {
     const fallback: ProductManifest = JSON.parse(
-      await Deno.readTextFile(source.fallback_manifest),
+      await io.readTextFile(source.fallback_manifest),
     );
     for (const fbSection of fallback.sections) {
       for (const fbPage of fbSection.pages) {
         if (fileToRoute.has(fbPage.file)) continue;
-        if (!await fileExists(`${repoDir}/${manifest.docs_root}/${fbPage.file}`)) {
+        if (!await io.fileExists(`${repoDir}/${manifest.docs_root}/${fbPage.file}`)) {
           continue;
         }
         let targetSection = manifest.sections.find((s) => s.title === fbSection.title);
@@ -618,7 +686,7 @@ async function buildProduct(
 
   const book = manifest.product === "decapod" && manifest.docs_root === "docs/book/src";
   if (manifestPath === source.fallback_manifest) {
-    const summary = await Deno.readTextFile(`${repoDir}/${manifest.docs_root}/SUMMARY.md`);
+    const summary = await io.readTextFile(`${repoDir}/${manifest.docs_root}/SUMMARY.md`);
     for (const [, file] of summary.matchAll(/\]\(([^)]+\.md)\)/g)) {
       if (!fileToRoute.has(file)) {
         throw new Error(`Missing chapter ${file} in ${manifestPath}`);
@@ -628,20 +696,22 @@ async function buildProduct(
 
   // Copy any docs/images assets if present in the product repo
   const imageMap = new Map<string, string>();
-  const imagesDir = `${repoDir}/${manifest.docs_root}/images`;
-  try {
-    const outAssetsDir = `docs/${manifest.product}/assets`;
-    for await (const entry of Deno.readDir(imagesDir)) {
-      if (entry.isFile) {
-        await ensureDir(outAssetsDir);
-        await Deno.copyFile(`${imagesDir}/${entry.name}`, `${outAssetsDir}/${entry.name}`);
-        imageMap.set(`images/${entry.name}`, `${manifest.route_base}assets/${entry.name}`);
-        imageMap.set(`./images/${entry.name}`, `${manifest.route_base}assets/${entry.name}`);
-        imageMap.set(`../images/${entry.name}`, `${manifest.route_base}assets/${entry.name}`);
+  if (io.copyImages !== false) {
+    const imagesDir = `${repoDir}/${manifest.docs_root}/images`;
+    try {
+      const outAssetsDir = `docs/${manifest.product}/assets`;
+      for await (const entry of Deno.readDir(imagesDir)) {
+        if (entry.isFile) {
+          await ensureDir(outAssetsDir);
+          await Deno.copyFile(`${imagesDir}/${entry.name}`, `${outAssetsDir}/${entry.name}`);
+          imageMap.set(`images/${entry.name}`, `${manifest.route_base}assets/${entry.name}`);
+          imageMap.set(`./images/${entry.name}`, `${manifest.route_base}assets/${entry.name}`);
+          imageMap.set(`../images/${entry.name}`, `${manifest.route_base}assets/${entry.name}`);
+        }
       }
+    } catch {
+      // No images directory
     }
-  } catch {
-    // No images directory
   }
 
   for (let idx = 0; idx < flatPages.length; idx++) {
@@ -649,7 +719,7 @@ async function buildProduct(
     const mdPath = `${repoDir}/${manifest.docs_root}/${page.file}`;
     // The book cover is theme-specific HTML. Keep the guide in the portal's own format.
     const overview = book && !page.slug;
-    const rawMd = await Deno.readTextFile(overview ? "scripts/decapod-overview.md" : mdPath);
+    const rawMd = await io.readTextFile(overview ? "scripts/decapod-overview.md" : mdPath);
     const currentFileDir = page.file.includes("/") ? page.file.slice(0, page.file.lastIndexOf("/")) : "";
     const { html: contentHtml, headings } = renderMarkdown(
       rawMd,
@@ -730,8 +800,7 @@ ${manifest.sections.map((sec) => `
       ? `docs/${manifest.product}/${page.slug}/index.html`
       : `docs/${manifest.product}/index.html`;
 
-    await ensureDir(outPath.slice(0, outPath.lastIndexOf("/")));
-    await Deno.writeTextFile(
+    await io.writeTextFile(
       outPath,
       wrapHtml({
         title: pageTitle,
@@ -772,7 +841,7 @@ ${manifest.sections.map((sec) => `
     const chapters = flatPages.map(({ page, route }) =>
       `- [${page.title}](${SITE_ORIGIN}${route})${page.description ? ": " + page.description : ""}`
     );
-    await Deno.writeTextFile("docs/decapod/llms.txt",
+    await io.writeTextFile("docs/decapod/llms.txt",
       `# Decapod documentation\n\n> ${manifest.description}\n\n${chapters.join("\n")}\n`);
   }
   return { manifest, pageCount: flatPages.length };
@@ -816,6 +885,30 @@ async function writeBridgePage(source: SourceProduct): Promise<void> {
   );
 }
 
+export function renderHubCards(
+  products: SourceProduct[],
+  builtProducts: Map<string, { manifest: ProductManifest; pageCount: number }>,
+  searchIndex: SearchEntry[],
+): string {
+  return products.map((p) => {
+    const built = builtProducts.get(p.id);
+    const title = built ? built.manifest.title : p.id.charAt(0).toUpperCase() + p.id.slice(1);
+    const badge = built?.manifest.badge || p.badge || (p.id === "memoria" ? "v0.1.0" : "Docs");
+    const featured = p.id === "memoria" ? " is-featured" : "";
+    const count = built?.pageCount ?? searchIndex.filter((entry) => entry.product === p.id).length;
+    const pagesNote = count ? `${count} guides` : "Product docs";
+    return `<a class="docs-product-card${featured}" href="${p.route}">
+      <div class="docs-card-top">
+        <span class="docs-badge docs-badge-accent">${escapeHtml(badge)}</span>
+        <span class="docs-badge">${escapeHtml(pagesNote)}</span>
+      </div>
+      <h2>${escapeHtml(title)}</h2>
+      <p>${escapeHtml(p.summary)}</p>
+      <span class="docs-card-cta">Read ${escapeHtml(title)} Docs →</span>
+    </a>`;
+  }).join("");
+}
+
 async function main() {
   const sourceOverrides = parseArgs(Deno.args);
   const config: SourcesConfig = JSON.parse(await Deno.readTextFile("docs/sources.json"));
@@ -843,23 +936,7 @@ async function main() {
   }
 
   // Generate unified Docs Hub at /docs/index.html
-  const cardsHtml = config.products.map((p) => {
-    const built = builtProducts.get(p.id);
-    const title = built ? built.manifest.title : p.id.charAt(0).toUpperCase() + p.id.slice(1);
-    const badge = built?.manifest.badge || p.badge || (p.id === "memoria" ? "v0.1.0" : "Docs");
-    const featured = p.id === "memoria" ? " is-featured" : "";
-    const count = built?.pageCount ?? searchIndex.filter((entry) => entry.product === p.id).length;
-    const pagesNote = count ? `${count} guides` : "Product docs";
-    return `<a class="docs-product-card${featured}" href="${p.route}">
-      <div class="docs-card-top">
-        <span class="docs-badge docs-badge-accent">${escapeHtml(badge)}</span>
-        <span class="docs-badge">${escapeHtml(pagesNote)}</span>
-      </div>
-      <h2>${escapeHtml(title)}</h2>
-      <p>${escapeHtml(p.summary)}</p>
-      <span class="docs-card-cta">Read ${escapeHtml(title)} Docs →</span>
-    </a>`;
-  }).join("");
+  const cardsHtml = renderHubCards(config.products, builtProducts, searchIndex);
 
   const hubBody = `<main id="main">
   <section class="docs-hub-hero" aria-labelledby="docsHubHeading">

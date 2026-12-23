@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<meta name="referrer" content="no-referrer">
+<title>Shared Second Brains · Memoria Docs | Decapod Labs</title>
+<meta name="description" content="Collaborate across independently owned personal and shared Git stores with SSH provenance, strict boundaries, and offline safety.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="Shared Second Brains · Memoria Docs | Decapod Labs">
+<meta property="og:description" content="Collaborate across independently owned personal and shared Git stores with SSH provenance, strict boundaries, and offline safety.">
+<meta property="og:url" content="https://decapodlabs.ai/docs/memoria/shared-second-brains/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Shared Second Brains · Memoria Docs | Decapod Labs">
+<meta name="twitter:description" content="Collaborate across independently owned personal and shared Git stores with SSH provenance, strict boundaries, and offline safety.">
+<link rel="canonical" href="https://decapodlabs.ai/docs/memoria/shared-second-brains/">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
+<link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Shared Second Brains","description":"Collaborate across independently owned personal and shared Git stores with SSH provenance, strict boundaries, and offline safety.","url":"https://decapodlabs.ai/docs/memoria/shared-second-brains/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
+</head>
+<body class="docs-page" data-docs-product="memoria">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/docs/memoria/">
+            <strong>Memoria</strong>
+            <span>Git-native personal knowledge graph</span>
+          </a>
+          <a href="/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Metacognitive governance kernel</span>
+          </a>
+          <a href="/clack/">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="/research/">Research</a>
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/specs/">Specs</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<div class="docs-subbar" role="region" aria-label="Documentation product switcher">
+  <div class="docs-subbar-inner">
+    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab is-active" href="/docs/memoria/" aria-current="page">Memoria</a><a class="docs-switch-tab" href="/docs/decapod/">Decapod</a><a class="docs-switch-tab" href="/docs/darkmatter/">Darkmatter</a></nav>
+    <div class="docs-subbar-actions">
+      <button type="button" class="docs-search-btn" data-docs-search-open aria-label="Search documentation">
+        <span aria-hidden="true">⌕</span>
+        <span class="docs-search-label">Search docs…</span>
+        <kbd class="docs-search-kbd">/</kbd>
+      </button>
+      <button type="button" id="docs-mobile-menu-btn" class="docs-mobile-menu-btn" aria-expanded="false" aria-controls="docs-sidebar">Menu</button>
+    </div>
+  </div>
+</div>
+<main id="main" class="docs-shell">
+  <aside id="docs-sidebar" class="docs-sidebar" aria-label="Memoria navigation">
+  <div class="docs-sidebar-head">
+    <p class="docs-sidebar-title"><span>Memoria</span><span class="docs-badge docs-badge-accent">v0.1.1</span></p>
+    <p class="docs-sidebar-tagline">Your second brain. Operated by your agents.</p>
+  </div>
+
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Start Here</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/">Overview</a></li><li><a href="/docs/memoria/xkcd-quickstart/">First Task: Save &amp; Recall an xkcd Comic</a></li><li><a href="/docs/memoria/getting-started/">5-Minute Getting Started</a></li><li><a href="/docs/memoria/installation/">Installation &amp; Setup</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Core Concepts</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/interchangeable-librarian/">The Interchangeable Librarian</a></li><li><a href="/docs/memoria/capturing-and-recalling/">Capturing, Searching &amp; Recalling</a></li><li><a href="/docs/memoria/time-provenance-and-truth/">Time, Provenance &amp; Dependencies</a></li><li><a href="/docs/memoria/isolation-and-privacy/">Isolation, Privacy &amp; Git Repos</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Everyday Workflows</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/examples/">Practical Examples</a></li><li><a href="/docs/memoria/sync-backup-and-migration/">Sync, Backup, Recovery &amp; Migration</a></li><li><a href="/docs/memoria/shared-second-brains/" aria-current="page">Shared Second Brains</a></li><li><a href="/docs/memoria/decapod-integration/">Independent Operation &amp; Decapod</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Reference &amp; Engineering</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/cli-reference/">CLI Reference</a></li><li><a href="/docs/memoria/architecture-and-security/">Architecture &amp; Security</a></li><li><a href="/docs/memoria/limitations-and-troubleshooting/">Limitations &amp; Troubleshooting</a></li>
+    </ul>
+  </div>
+</aside>
+  <article class="docs-article">
+    <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a>
+      <span aria-hidden="true">/</span>
+      <a href="/docs/memoria/">Memoria</a>
+      <span aria-hidden="true">/</span><span>Everyday Workflows</span>
+    </nav>
+    <div class="docs-prose">
+      <h1 id="shared-second-brains-across-independently-owned-stores">Shared Second Brains Across Independently Owned Stores</h1>
+<p>Two people can keep completely separate private Memoria repositories while collaborating intentionally through a separately owned shared Git-native knowledge store. Their authorized, interchangeable agents can discover, capture, verify, revise, and recover shared knowledge without a shared provider, mandatory daemon, account system, or exposure of either person's private store.</p>
+<blockquote><p><strong>Synthetic example notice:</strong> Every principal, store identifier, key name, and note below is synthetic. Never copy real personal data, credentials, or private repository URLs into shared documentation or public repositories.</p></blockquote>
+<hr>
+<h2 id="architecture-principal-model">Architecture &amp; Principal Model<a class="docs-anchor" href="#architecture-principal-model" aria-label="Link to Architecture &amp; Principal Model">#</a></h2>
+<p>In Memoria, <strong>one Git repository = one isolation boundary</strong>:</p>
+<div class="docs-table-wrap"><table><thead><tr><th>Store</th><th>Purpose</th><th>Writers</th><th>Readers</th></tr></thead><tbody><tr><td><strong>Personal Store A</strong> (<code>personal-a.git</code>)</td><td>Human A's private second brain</td><td>Human A only</td><td>Human A only</td></tr><tr><td><strong>Personal Store B</strong> (<code>personal-b.git</code>)</td><td>Human B's private second brain</td><td>Human B only</td><td>Human B only</td></tr><tr><td><strong>Shared Store S</strong> (<code>shared-s.git</code>)</td><td>Joint domain for a specific audience</td><td>Human A &amp; Human B</td><td>Human A, Human B, Read-Only Participant R, Fresh Client 3</td></tr></tbody></table></div>
+<p>Memoria explicitly distinguishes <strong>five principal roles</strong> (inspectable via <code>memoria store-boundaries</code>, <code>memoria setup</code>, and <code>memoria verify-provenance</code>):</p>
+<ol><li><strong><code>store_owner</code></strong>: Human or organization controlling repository hosting, host ACLs, branch protection, signing trust anchors, and retention.</li><li><strong><code>repository_principal</code></strong>: Authenticated Git transport/hosting credential authorized to fetch and/or push commits.</li><li><strong><code>delegated_agent</code></strong>: Ephemeral AI client operating on a local checkout (<code>agent_identity: null</code> in Git verification; never authenticated by a shared commit signer or asserted text).</li><li><strong><code>recipient_identity</code></strong>: Reader receiving a share, citation, or forwarded bundle.</li><li><strong><code>verified_signing_principal</code> (<code>verified_writer</code>)</strong>: Cryptographic SSH commit signer verified locally against an out-of-tree <code>memoria.writerAllowedSigners</code> trust anchor on the exact introducing commit.</li></ol>
+<p><strong>Non-negotiable authority invariants:</strong></p>
+<ul><li>A handle, message, signature, or invitation reference alone grants <strong>zero</strong> read, write, or admin authority.</li><li>Reading or writing shared store <code>S</code> grants <strong>zero</strong> authority in personal stores <code>A</code> or <code>B</code> or any external system (<code>non_transferable_authority: true</code>).</li><li>An asserted <code>source</code> string never proves a writer (<code>writer_verified: false</code>), and a valid signature proves who signed a commit—not that the prose is factually true (<code>signature_establishes_truth: false</code>).</li></ul>
+<hr>
+<h2 id="honest-git-clone-revocation-boundaries">Honest Git Clone &amp; Revocation Boundaries<a class="docs-anchor" href="#honest-git-clone-revocation-boundaries" aria-label="Link to Honest Git Clone &amp; Revocation Boundaries">#</a></h2>
+<p>Run <code>memoria store-boundaries</code> to inspect the machine-readable boundary contract (<code>memoria.store_boundaries.v1</code>):</p>
+<ul><li><strong>Reachable history is readable:</strong> Any reader with Git object access to a full clone can inspect every reachable commit, tree, and <code>note-data/</code> blob in that repository (<code>git_clone_reachable_history_visible: true</code>).</li><li><strong>No per-record ACLs inside a full clone:</strong> <code>per_record_acl_in_full_clone: &quot;unsupported&quot;</code>. Isolate distinct audiences into separate repositories or an independently mediated scope.</li><li><strong>No unenforceable write-limited shared branches:</strong> <code>write_limited_in_shared_branch: &quot;unsupported_without_host_or_branch_protection&quot;</code>. Write restrictions require real repository host ACLs, branch protection, or <code>pre-receive</code> hooks.</li><li><strong>Prior copies cannot be recalled:</strong> <code>prior_copies_non_recallable: true</code>. Revoking a participant stops future fetches and pushes only; bytes already cloned, cached, or exported remain in prior copies.</li></ul>
+<p>Requests asserting unsupported enforcement rules fail closed with <code>UNSUPPORTED_ENFORCEMENT</code>:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>sh</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>echo '{&quot;per_record_acl_in_full_clone&quot;: true}' | memoria store-boundaries --check</code></pre></div>
+<hr>
+<h2 id="reproducible-offline-two-human-two-client-walkthrough">Reproducible Offline Two-Human, Two-Client Walkthrough<a class="docs-anchor" href="#reproducible-offline-two-human-two-client-walkthrough" aria-label="Link to Reproducible Offline Two-Human, Two-Client Walkthrough">#</a></h2>
+<p>This walkthrough uses local bare Git remotes and disposable Ed25519 SSH keys so anyone can reproduce and verify the full lifecycle completely offline.</p>
+<h3 id="1-provision-isolated-stores-and-independent-ssh-keys">1. Provision Isolated Stores and Independent SSH Keys<a class="docs-anchor" href="#1-provision-isolated-stores-and-independent-ssh-keys" aria-label="Link to 1. Provision Isolated Stores and Independent SSH Keys">#</a></h3>
+<div class="docs-code-block"><div class="docs-code-head"><span>sh</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>WORK=&quot;$(mktemp -d)&quot;
+mkdir -p &quot;$WORK/keys&quot;
+
+# Create disposable Ed25519 SSH keys for Human A, Human B, and Read-Only R
+ssh-keygen -q -t ed25519 -N &quot;&quot; -f &quot;$WORK/keys/human_a&quot;
+ssh-keygen -q -t ed25519 -N &quot;&quot; -f &quot;$WORK/keys/human_b&quot;
+ssh-keygen -q -t ed25519 -N &quot;&quot; -f &quot;$WORK/keys/reader_r&quot;
+
+# Out-of-tree allowed signers file (never stored inside the replaceable repo tree)
+cat &gt; &quot;$WORK/allowed_signers&quot; &lt;&lt;EOF
+human-a@example.invalid $(cat &quot;$WORK/keys/human_a.pub&quot;)
+human-b@example.invalid $(cat &quot;$WORK/keys/human_b.pub&quot;)
+EOF
+
+# Create three bare Git remotes: personal-a.git, personal-b.git, shared-s.git
+for name in personal-a personal-b shared-s; do
+  memoria init &quot;$WORK/seed-$name&quot; &gt;/dev/null
+  git clone --bare &quot;$WORK/seed-$name&quot; &quot;$WORK/$name.git&quot;
+  rm -rf &quot;$WORK/seed-$name&quot;
+done</code></pre></div>
+<p>For real host write enforcement on <code>shared-s.git</code>, configure Git hosting ACLs/branch protection—or for local testing, install a <code>hooks/pre-receive</code> script in <code>$WORK/shared-s.git</code> that verifies <code>git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile=&quot;$WORK/allowed_signers&quot; log -1 --format=%G? &quot;$newrev&quot;</code> equals <code>G</code> on <code>refs/heads/main</code>.</p>
+<h3 id="2-clone-and-bind-clients-explicitly">2. Clone and Bind Clients Explicitly<a class="docs-anchor" href="#2-clone-and-bind-clients-explicitly" aria-label="Link to 2. Clone and Bind Clients Explicitly">#</a></h3>
+<div class="docs-code-block"><div class="docs-code-head"><span>sh</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>git clone &quot;$WORK/personal-a.git&quot; &quot;$WORK/client1-a&quot;
+git clone &quot;$WORK/shared-s.git&quot;   &quot;$WORK/client1-s&quot;
+git clone &quot;$WORK/personal-b.git&quot; &quot;$WORK/client2-b&quot;
+git clone &quot;$WORK/shared-s.git&quot;   &quot;$WORK/client2-s&quot;
+git clone &quot;$WORK/shared-s.git&quot;   &quot;$WORK/reader-r-s&quot;
+
+# Bind Client 1 (Human A) on Shared Store S with SSH signing enabled
+git -C &quot;$WORK/client1-s&quot; config user.name &quot;human-a@example.invalid&quot;
+git -C &quot;$WORK/client1-s&quot; config user.email &quot;human-a@example.invalid&quot;
+git -C &quot;$WORK/client1-s&quot; config gpg.format ssh
+git -C &quot;$WORK/client1-s&quot; config user.signingkey &quot;$WORK/keys/human_a&quot;
+git -C &quot;$WORK/client1-s&quot; config commit.gpgsign true
+git -C &quot;$WORK/client1-s&quot; config memoria.storeId &quot;shared-domain-s&quot;
+git -C &quot;$WORK/client1-s&quot; config memoria.storeKind &quot;shared&quot;
+git -C &quot;$WORK/client1-s&quot; config memoria.audience &quot;two-human-lab&quot;
+git -C &quot;$WORK/client1-s&quot; config memoria.participantRole &quot;writer&quot;
+
+# Bind Client 2 (Human B) on Shared Store S with Human B's SSH key
+git -C &quot;$WORK/client2-s&quot; config user.name &quot;human-b@example.invalid&quot;
+git -C &quot;$WORK/client2-s&quot; config user.email &quot;human-b@example.invalid&quot;
+git -C &quot;$WORK/client2-s&quot; config gpg.format ssh
+git -C &quot;$WORK/client2-s&quot; config user.signingkey &quot;$WORK/keys/human_b&quot;
+git -C &quot;$WORK/client2-s&quot; config commit.gpgsign true
+git -C &quot;$WORK/client2-s&quot; config memoria.storeId &quot;shared-domain-s&quot;
+git -C &quot;$WORK/client2-s&quot; config memoria.storeKind &quot;shared&quot;
+git -C &quot;$WORK/client2-s&quot; config memoria.audience &quot;two-human-lab&quot;
+git -C &quot;$WORK/client2-s&quot; config memoria.participantRole &quot;writer&quot;
+
+# Bind Read-Only Participant R
+git -C &quot;$WORK/reader-r-s&quot; config memoria.storeId &quot;shared-domain-s&quot;
+git -C &quot;$WORK/reader-r-s&quot; config memoria.storeKind &quot;shared&quot;
+git -C &quot;$WORK/reader-r-s&quot; config memoria.audience &quot;two-human-lab&quot;
+git -C &quot;$WORK/reader-r-s&quot; config memoria.participantRole &quot;read_only&quot;</code></pre></div>
+<p>Inspect each checkout with <code>memoria --store &quot;$WORK/client1-s&quot; setup</code> (<code>authorized_scope: &quot;shared_writer&quot;</code>) and <code>memoria --store &quot;$WORK/reader-r-s&quot; setup</code> (<code>authorized_scope: &quot;read_only_participant&quot;</code>).</p>
+<h3 id="3-capture-validated-signed-knowledge-into-shared-store-s">3. Capture Validated, Signed Knowledge into Shared Store S<a class="docs-anchor" href="#3-capture-validated-signed-knowledge-into-shared-store-s" aria-label="Link to 3. Capture Validated, Signed Knowledge into Shared Store S">#</a></h3>
+<p>When shared binding is active, <code>remember</code> and <code>revise</code> require explicit destination and audience binding plus a complete 14-dimension classification form:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>sh</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria --store &quot;$WORK/client1-s&quot; remember &lt;&lt;'EOF'
+{
+  &quot;text&quot;: &quot;Shared telescope calibration window is Tuesday 10:00 UTC.&quot;,
+  &quot;source&quot;: &quot;human-a-session&quot;,
+  &quot;labels&quot;: [&quot;shared-lab&quot;, &quot;telescope&quot;],
+  &quot;destination&quot;: {
+    &quot;store_kind&quot;: &quot;shared&quot;,
+    &quot;expected_store_id&quot;: &quot;shared-domain-s&quot;,
+    &quot;audience&quot;: &quot;two-human-lab&quot;,
+    &quot;role&quot;: &quot;writer&quot;
+  },
+  &quot;classification&quot;: {
+    &quot;schema_version&quot;: 2,
+    &quot;fields&quot;: {
+      &quot;importance&quot;: 3, &quot;priority&quot;: 1, &quot;relation_weight&quot;: 1, &quot;relation_depth&quot;: 1,
+      &quot;source_value&quot;: 2, &quot;confidence&quot;: 2, &quot;durability&quot;: 3, &quot;sensitivity&quot;: 1,
+      &quot;node_kind&quot;: 1, &quot;source_kind&quot;: 0, &quot;knowledge_kind&quot;: 0,
+      &quot;temporal_kind&quot;: 2, &quot;derivation_kind&quot;: 0, &quot;maintenance_state&quot;: 0
+    }
+  },
+  &quot;sync&quot;: true
+}
+EOF</code></pre></div>
+<p>Because <code>commit.gpgsign = true</code>, Memoria signs the commit with Human A's SSH key before integrating and pushing to <code>shared-s.git</code> (<code>durability_state: &quot;durable&quot;</code>, <code>remote_verified: true</code>).</p>
+<h3 id="4-independent-fresh-client-recovery-and-provenance-verification">4. Independent Fresh-Client Recovery and Provenance Verification<a class="docs-anchor" href="#4-independent-fresh-client-recovery-and-provenance-verification" aria-label="Link to 4. Independent Fresh-Client Recovery and Provenance Verification">#</a></h3>
+<p>Clone <code>shared-s.git</code> into an unrelated fresh Client 3 with zero access to <code>personal-a.git</code> or <code>personal-b.git</code>:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>sh</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>git clone --single-branch -b main &quot;$WORK/shared-s.git&quot; &quot;$WORK/client3-s&quot;
+git -C &quot;$WORK/client3-s&quot; config memoria.storeId &quot;shared-domain-s&quot;
+git -C &quot;$WORK/client3-s&quot; config memoria.writerAllowedSigners &quot;$WORK/allowed_signers&quot;
+
+memoria --store &quot;$WORK/client3-s&quot; recover-store
+memoria --store &quot;$WORK/client3-s&quot; recall telescope Tuesday
+memoria --store &quot;$WORK/client3-s&quot; provenance 1 | jq '{evidence}' \
+  | memoria --store &quot;$WORK/client3-s&quot; verify-provenance</code></pre></div>
+<p><code>verify-provenance</code> independently recomputes the record digest, tree/graph OIDs, and first-parent introducing commit signature against <code>$WORK/allowed_signers</code>, reporting:</p>
+<ul><li><code>verified_signing_principal: &quot;human-a@example.invalid&quot;</code> (distinct from <code>asserted_source: &quot;human-a-session&quot;</code> and <code>agent_identity: null</code>)</li><li><code>membership: &quot;remote_main&quot;</code>, <code>currency: &quot;current_at_lookup&quot;</code>, <code>permission_currency: &quot;current_at_lookup&quot;</code></li><li><code>prior_copies_non_recallable: true</code>, <code>non_transferable_authority: true</code></li></ul>
+<h3 id="5-concurrent-additions-ambiguity-blocking-and-linked-corrections">5. Concurrent Additions, Ambiguity Blocking, and Linked Corrections<a class="docs-anchor" href="#5-concurrent-additions-ambiguity-blocking-and-linked-corrections" aria-label="Link to 5. Concurrent Additions, Ambiguity Blocking, and Linked Corrections">#</a></h3>
+<ul><li><strong>Simultaneous additions:</strong> Human A (Client 1) and Human B (Client 2) can run <code>remember</code> concurrently; on ID allocation collision, Memoria safely re-allocates new node IDs on top of remote <code>main</code> without rewriting history.</li><li><strong>Ambiguity fails closed:</strong> Running <code>revise</code> with a <code>query</code> matching more than one note aborts with <code>AMBIGUOUS_TARGET</code> (listing candidate node IDs only, zero payload text) until an explicit <code>target_id</code> is supplied.</li><li><strong>Concurrent linked corrections:</strong> Both Human A and Human B can concurrently run <code>revise</code> targeting the same <code>target_id</code>. When <code>target_id</code> remains unchanged at the remote tip, Memoria allocates distinct superseding node IDs, records structured <code>supersedes</code> edges (<code>reason</code>, <code>asserted_by</code>, <code>source_revision</code>), preserves append-only history without rewriting, and keeps each human's SSH signature verifiable independently.</li></ul>
+<h3 id="6-safe-offline-continuation-from-a-pinned-snapshot">6. Safe Offline Continuation from a Pinned Snapshot<a class="docs-anchor" href="#6-safe-offline-continuation-from-a-pinned-snapshot" aria-label="Link to 6. Safe Offline Continuation from a Pinned Snapshot">#</a></h3>
+<p>If <code>shared-s.git</code> becomes unreachable:</p>
+<ul><li>Ordinary connected <code>memoria recall</code> fails closed (<code>remote main unavailable</code>).</li><li>Readers can continue safely against an explicitly pinned commit (<code>{&quot;query&quot;: &quot;...&quot;, &quot;revision&quot;: &quot;&lt;COMMIT_SHA&gt;&quot;}</code>) or cached tracking ref (<code>MEMORIA_AUTO_FETCH=false</code>), and verify evidence against a reader-pinned <code>trusted_revision</code>.</li><li>Every offline response explicitly states <code>offline: true</code>, <code>currency: &quot;unknown&quot;</code>, <code>permission_currency: &quot;unknown&quot;</code>, <code>revocation_status_unverifiable_offline: true</code>, and <code>non_transferable_authority: true</code>.</li></ul>
+<hr>
+<h2 id="negative-controls-verified">Negative Controls Verified<a class="docs-anchor" href="#negative-controls-verified" aria-label="Link to Negative Controls Verified">#</a></h2>
+<ol><li><strong>Read-only participant refused:</strong> Local <code>participantRole = read_only</code> rejects writes immediately (<code>READ_ONLY_ROLE_DENIED</code>); even if local config is modified, host ACLs / <code>pre-receive</code> hooks reject unauthorized pushes without advancing remote <code>main</code>.</li><li><strong>Unsupported enforcement rejected:</strong> Requests claiming <code>per_record_acl_in_full_clone</code>, unenforceable <code>write_limited_in_shared_branch</code>, or <code>require_copy_recall_on_revocation</code> fail closed with <code>UNSUPPORTED_ENFORCEMENT</code>.</li><li><strong>Revocation honesty:</strong> Removing Human B's key from host and reader <code>allowed_signers</code> immediately blocks future pushes and sets <code>verified_signing_principal: null</code> on re-verification while honestly preserving <code>prior_copies_non_recallable: true</code>.</li><li><strong>Wrong-store and ambiguous-destination refusal:</strong> Omitting destination binding on a shared store (<code>AMBIGUOUS_DESTINATION</code>), passing a mismatched <code>expected_store_id</code> (<code>WRONG_STORE_ID</code>), or passing the wrong <code>audience</code> (<code>AUDIENCE_MISMATCH</code>) fails closed before any Git mutation with zero PII echoed in diagnostics.</li><li><strong>Forwarded references grant zero authority:</strong> Presenting <code>memoria.inclusion.v1</code> evidence, receipts, store IDs, handles, invitations, or signatures against a wrong store, revoked signer, or unauthorized reader fails closed uniformly via <code>verify-forwarded-reference</code> (<code>FORWARDED_REFERENCE_DENIED</code>) with zero existence or count oracle.</li><li><strong>Zero cross-store inference &amp; zero leakage:</strong> Multi-repository <code>recover-research</code> skips denied stores (<code>permitted: false</code>) before any Git or DF/IDF read; <code>recall</code> enforces <code>filter</code> across ranking, label fallback, and <code>evidence</code>; Glacier <code>rank</code> excludes <code>denied_sources</code> before scoring; shared-store <code>lineage</code> and <code>export</code> redact omitted sensitivity counts to <code>null</code>; pending branches and stale pre-redaction indexes never answer accepted <code>main</code> recall.</li></ol>
+    </div>
+    <div class="docs-article-meta">
+      <span>Owned by <code>DecapodLabs/memoria</code></span>
+      <a class="docs-edit-link" href="https://github.com/DecapodLabs/memoria/edit/main/docs/shared-second-brains.md" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
+    </div>
+    <nav class="docs-pager" aria-label="Page navigation">
+  <a class="docs-pager-card" href="/docs/memoria/sync-backup-and-migration/"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">Sync, Backup, Recovery &amp; Migration</span></a>
+  <a class="docs-pager-card is-next" href="/docs/memoria/decapod-integration/"><span class="docs-pager-label">Next →</span><span class="docs-pager-title">Independent Operation &amp; Decapod</span></a>
+</nav>
+  </article>
+  <aside class="docs-toc" aria-label="On this page">
+  <p class="docs-toc-title">On this page</p>
+  <ul class="docs-toc-list">
+    <li class="is-h2"><a href="#architecture-principal-model">Architecture &amp; Principal Model</a></li><li class="is-h2"><a href="#honest-git-clone-revocation-boundaries">Honest Git Clone &amp; Revocation Boundaries</a></li><li class="is-h2"><a href="#reproducible-offline-two-human-two-client-walkthrough">Reproducible Offline Two-Human, Two-Client Walkthrough</a></li><li class="is-h3"><a href="#1-provision-isolated-stores-and-independent-ssh-keys">1. Provision Isolated Stores and Independent SSH Keys</a></li><li class="is-h3"><a href="#2-clone-and-bind-clients-explicitly">2. Clone and Bind Clients Explicitly</a></li><li class="is-h3"><a href="#3-capture-validated-signed-knowledge-into-shared-store-s">3. Capture Validated, Signed Knowledge into Shared Store S</a></li><li class="is-h3"><a href="#4-independent-fresh-client-recovery-and-provenance-verification">4. Independent Fresh-Client Recovery and Provenance Verification</a></li><li class="is-h3"><a href="#5-concurrent-additions-ambiguity-blocking-and-linked-corrections">5. Concurrent Additions, Ambiguity Blocking, and Linked Corrections</a></li><li class="is-h3"><a href="#6-safe-offline-continuation-from-a-pinned-snapshot">6. Safe Offline Continuation from a Pinned Snapshot</a></li><li class="is-h2"><a href="#negative-controls-verified">Negative Controls Verified</a></li>
+  </ul>
+</aside>
+</main>
+<footer class="footer">
+  <div class="wrap footer-row">
+    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/docs/">Docs Hub</a>
+      <a href="/docs/memoria/">Memoria</a>
+      <a href="/docs/decapod/">Decapod</a>
+      <a href="/docs/darkmatter/">Darkmatter</a>
+      <a href="/specs/">Open Specs</a>
+      <a href="/trust/">Trust</a>
+    </nav>
+  </div>
+</footer>
+<div id="docs-search-modal" class="docs-search-modal" role="dialog" aria-modal="true" aria-label="Search Decapod Labs documentation" hidden>
+  <div class="docs-search-dialog">
+    <div class="docs-search-input-row">
+      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or Darkmatter docs…" autocomplete="off" aria-label="Search documentation">
+      <button type="button" id="docs-search-close" class="docs-search-close" aria-label="Close search">Esc</button>
+    </div>
+    <div class="docs-search-scopes" role="group" aria-label="Filter search by product">
+      <button type="button" class="docs-scope-pill" data-docs-scope="all" aria-pressed="true">All Docs</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="memoria" aria-pressed="false">Memoria</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="decapod" aria-pressed="false">Decapod</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">Darkmatter</button>
+    </div>
+    <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
+  </div>
+</div>
+<script src="/docs/docs.js?v=20261220-unified-docs-v1" defer></script>
+</body>
+</html>

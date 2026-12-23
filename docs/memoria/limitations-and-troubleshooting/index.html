@@ -74,7 +74,7 @@
 <main id="main" class="docs-shell">
   <aside id="docs-sidebar" class="docs-sidebar" aria-label="Memoria navigation">
   <div class="docs-sidebar-head">
-    <p class="docs-sidebar-title"><span>Memoria</span><span class="docs-badge docs-badge-accent">v0.1.0</span></p>
+    <p class="docs-sidebar-title"><span>Memoria</span><span class="docs-badge docs-badge-accent">v0.1.1</span></p>
     <p class="docs-sidebar-tagline">Your second brain. Operated by your agents.</p>
   </div>
 
@@ -93,7 +93,7 @@
   <div class="docs-nav-group">
     <p class="docs-nav-group-title">Everyday Workflows</p>
     <ul class="docs-nav-list">
-      <li><a href="/docs/memoria/examples/">Practical Examples</a></li><li><a href="/docs/memoria/sync-backup-and-migration/">Sync, Backup, Recovery &amp; Migration</a></li><li><a href="/docs/memoria/decapod-integration/">Independent Operation &amp; Decapod</a></li>
+      <li><a href="/docs/memoria/examples/">Practical Examples</a></li><li><a href="/docs/memoria/sync-backup-and-migration/">Sync, Backup, Recovery &amp; Migration</a></li><li><a href="/docs/memoria/shared-second-brains/">Shared Second Brains</a></li><li><a href="/docs/memoria/decapod-integration/">Independent Operation &amp; Decapod</a></li>
     </ul>
   </div>
   <div class="docs-nav-group">
@@ -125,7 +125,7 @@
 <ul><li>Whether your client can browse live URLs (web access), run local shell commands (<code>memoria</code> CLI), or authenticate to a private GitHub repository (<code>&lt;github-org&gt;/memoria</code>) with read/write grants.</li><li>If your client is read-only or cannot run local binaries, use the tested local CLI fallback in <a href="/docs/memoria/xkcd-quickstart/#tested-local-cli-fallback">First Task: Save &amp; Recall an xkcd Comic</a>.</li></ul>
 <hr>
 <h2 id="known-technical-limits">Known Technical Limits<a class="docs-anchor" href="#known-technical-limits" aria-label="Link to Known Technical Limits">#</a></h2>
-<ul><li><strong>256-byte datagram ceiling:</strong> Each node holds up to 240 UTF-8 payload bytes. Split longer notes into linked atomic datagrams and store large binary files (up to 64 MiB) via <code>memoria blob-put</code>.</li><li><strong>Append-only Git history after <code>redact</code>:</strong> <code>memoria redact</code> removes a note from active search, resurfacing, and exports and blocks resurrection, but prior Git commits still contain earlier bytes. For hard removal of an accidentally committed secret, run a filtered <code>memoria export</code>, initialize a new private repo, and delete the old repository and clones.</li><li><strong><code>git gc</code> on very large Glacier repos (5M+ records):</strong> Pre-compressed <code>.mba</code> archive blobs can add delta-compression overhead during <code>git gc</code> until <code>.gitattributes</code> <code>*.mba -delta</code> optimization is shipped.</li></ul>
+<ul><li><strong>256-byte datagram ceiling:</strong> Each node holds up to 240 UTF-8 payload bytes. Split longer notes into linked atomic datagrams and store large binary files (up to 64 MiB) via <code>memoria blob-put</code>.</li><li><strong>Append-only Git history after <code>redact</code>:</strong> <code>memoria redact</code> removes a note from active search, resurfacing, and exports and blocks resurrection, but prior Git commits still contain earlier bytes. For hard removal of an accidentally committed secret, run a filtered <code>memoria export</code>, initialize a new private repo, and delete the old repository and clones.</li><li><strong>Full-clone visibility &amp; non-recallable prior copies in shared stores:</strong> Any Git clone exposes all reachable history to its reader (<code>per_record_acl_in_full_clone: &quot;unsupported&quot;</code>, <code>write_limited_in_shared_branch: &quot;unsupported_without_host_or_branch_protection&quot;</code>, <code>prior_copies_non_recallable: true</code>). Isolate distinct audiences into separate repositories or an independently mediated scope. Offline reads from pinned or cached snapshots always report <code>currency: &quot;unknown&quot;</code>, <code>permission_currency: &quot;unknown&quot;</code>, and <code>revocation_status_unverifiable_offline: true</code>. Run <code>memoria store-boundaries</code> for the complete machine-readable contract.</li><li><strong><code>git gc</code> on very large Glacier repos (5M+ records):</strong> Pre-compressed <code>.mba</code> archive blobs can add delta-compression overhead during <code>git gc</code> until <code>.gitattributes</code> <code>*.mba -delta</code> optimization is shipped.</li></ul>
 <hr>
 <h2 id="troubleshooting">Troubleshooting<a class="docs-anchor" href="#troubleshooting" aria-label="Link to Troubleshooting">#</a></h2>
 <h3 id="kernel-unsupported-when-running-config-or-update"><code>KERNEL_UNSUPPORTED</code> when running <code>config</code> or <code>update</code><a class="docs-anchor" href="#kernel-unsupported-when-running-config-or-update" aria-label="Link to KERNEL UNSUPPORTED when running config or update">#</a></h3>
