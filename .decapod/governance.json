@@ -177,6 +177,11 @@
       "id": "chk_reconcile_v200_and_digest",
       "summary": "Refresh 0.200.0 entrypoints, reconcile reviewed_sources_digest for scripts/decapod-overview.md, and refresh specs manifest",
       "input_digest": "sha256:98c9ca4d7291f9d0c83d25cefa5e5cd644c9ee74bab37a3be0e9f7b0d99a2e88"
+    },
+    {
+      "id": "chk_spec_reviews",
+      "summary": "Record explicit current-content living-spec reviews for Homebrew-first PR",
+      "input_digest": "sha256:5d4d94a21cbdaad85cb1711395ef993cd9156dadc87a581944d1bd3bee364c42"
     }
   ],
   "intents": {
@@ -216,6 +221,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated ARCHITECTURE.md with 5-tab Homebrew-first #quickstart switcher in index.html/main.js/styles.css and synchronized docs/search-index.json.",
+          "reviewed_code_fingerprint": "1248a13659934126d2679637b943a81a63ca3cde39caafbab7a6f70b7b8f7fc7",
+          "reviewed_diff_fingerprint": "55260b2602fb6d2f7657f0fb84a4f7295b0683f5041192e1bb204fd1ef2cb1bd",
+          "spec_material_hash": "dd19f31d7675fc5d0dc9d765355b3a64e46bef3550bce975a0892ec6f16a14cd"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated INTERFACES.md for #installHomebrew default route, Homebrew-first public pages/docs, and updated Deno regression tests.",
+          "reviewed_code_fingerprint": "1248a13659934126d2679637b943a81a63ca3cde39caafbab7a6f70b7b8f7fc7",
+          "reviewed_diff_fingerprint": "55260b2602fb6d2f7657f0fb84a4f7295b0683f5041192e1bb204fd1ef2cb1bd",
+          "spec_material_hash": "7551b842d6a45cb3c45a7f42a9bfe4e491e5defab3e3560571c8bbf206eb5d3f"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No changes to deployment workflows, GitHub Pages hosting, or docs-publish.yml operational schedule.",
+          "reviewed_code_fingerprint": "1248a13659934126d2679637b943a81a63ca3cde39caafbab7a6f70b7b8f7fc7",
+          "reviewed_diff_fingerprint": "55260b2602fb6d2f7657f0fb84a4f7295b0683f5041192e1bb204fd1ef2cb1bd",
+          "spec_material_hash": "69ce36b9c45ec15e2fa4484af38dd271466f3a4c2660ec3ee025688c20094911"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Preserves static zero-tracker, zero-private-repo-leakage, and public link security boundaries.",
+          "reviewed_code_fingerprint": "1248a13659934126d2679637b943a81a63ca3cde39caafbab7a6f70b7b8f7fc7",
+          "reviewed_diff_fingerprint": "55260b2602fb6d2f7657f0fb84a4f7295b0683f5041192e1bb204fd1ef2cb1bd",
+          "spec_material_hash": "b53e74deabadfc3d373e48332d96eb12a4cf479afb20739b99b5b27db7325b88"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Make Homebrew primary install medium across decapodlabs.ai and docs",
@@ -224,7 +263,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798059172Z"
+      "updated_at": "1798059726Z"
     },
     "trajectory": {
       "active_boundaries": [
