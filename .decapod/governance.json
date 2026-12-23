@@ -152,6 +152,11 @@
       "id": "cp-docs-version-sync",
       "summary": "Resolve Rust product docs badges from Cargo.toml, sparse-checkout Cargo.toml in docs-publish.yml, add unit tests, and rebuild /docs/ to v0.200.0",
       "input_digest": "sha256:4963ee7de1483b6bf22c87ce0d5c369c384bf7123ae509a7f75ee0ac9341d506"
+    },
+    {
+      "id": "cp-docs-version-sync-v2",
+      "summary": "Reconcile reviewed_sources_digest for docs-publish.yml Cargo.toml sparse-checkout and approve governance plan",
+      "input_digest": "sha256:4ae0b7a8faa4236601d21bdb6ff5f38313710e64cc47a433154225c892feda9c"
     }
   ],
   "intents": {
@@ -179,18 +184,27 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Sync Decapod docs portal badge version from Cargo.toml and publish v0.200.0",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "state": "DRAFT",
+      "state": "APPROVED",
+      "stop_conditions": [],
       "title": "Sync Decapod docs portal badge version from Cargo.toml and publish v0.200.0",
       "todo_ids": [
         "docs_01magmbdakvfcjjw"
       ],
-      "updated_at": "1798002083Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1798002357Z"
     },
     "trajectory": {
       "active_boundaries": [
