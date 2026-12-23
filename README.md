@@ -48,9 +48,13 @@ publishing workflow.
 
 ## Distribution
 
-- Cargo: `cargo binstall decapod && decapod init`
-- Nix: [supported flake](https://github.com/DecapodLabs/decapod/blob/master/flake.nix)
-- Homebrew is not yet offered.
+- **Homebrew (primary, macOS Apple Silicon/Intel & Linux ARM64/x86_64):**
+  - Decapod: `brew install decapodlabs/tap/decapod && decapod init`
+  - Memoria: `brew install decapodlabs/tap/memoria`
+  - Darkmatter (macOS 14+ Apple Silicon): `brew install decapodlabs/tap/darkmatter && darkmatter`
+  - Tap repository: [DecapodLabs/homebrew-tap](https://github.com/DecapodLabs/homebrew-tap)
+- **Cargo (secondary):** `cargo binstall decapod && decapod init` or `cargo install decapod --locked && decapod init`
+- **Nix (secondary):** [supported flake](https://github.com/DecapodLabs/decapod/blob/master/flake.nix) with Cachix (`decapod`)
 
 ## Governing development record
 

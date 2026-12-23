@@ -1,5 +1,10 @@
 # Architecture
 
+## Homebrew-first install switcher and documentation alignment (`docs_01majae4s8k30ge8`)
+
+- **Homepage `#quickstart` Switcher (`index.html`, `main.js`, `styles.css`):** `installMeta` defines five ordered install entries (`homebrew`, `brew`, `binstall`, `cargo`, `nix`) with `selectedInstall = "homebrew"` as the initial state, binding `#installHomebrew` (`is-active`, `aria-pressed="true"`) to `brew install decapodlabs/tap/decapod && decapod init` and `https://github.com/DecapodLabs/homebrew-tap`, while keeping `#installBrew`, `#installBinstall`, `#installCargo`, and `#installNix` interactive with keyboard/ARIA state updates and clipboard-unavailable text selection fallback. `.install-methods` enables `flex-wrap: wrap` so all five tabs avoid horizontal overflow at intermediate widths.
+- **Portal Overview, Guides, and Search Index (`scripts/decapod-overview.md`, `docs/decapod/`, `docs/memoria/`, `docs/search-index.json`):** `scripts/decapod-overview.md` owns the `/docs/decapod/` cover guide; rendered pages (`docs/decapod/index.html`, `docs/decapod/quickstart/index.html`, `docs/decapod/reference/nix/index.html`, `docs/memoria/installation/index.html`, `docs/memoria/limitations-and-troubleshooting/index.html`) and corresponding `docs/search-index.json` entries stay synchronized with Homebrew first and Cargo/Nix documented as secondary alternatives.
+
 ## Snapshot session refresh
 
 The site serves the generated browser bundle for release `20261221-snapshot-session`. Its manifest covers the same 81 paths as its predecessor. The adapter stops pagination on conflicting records, discards stale responses and clears protected cached views when the session changes.
@@ -403,7 +408,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5fa0db8a20d3c41248bd34bee34f6334cadd7cf0866a459073596db475efe4f8`
+- Repository signal fingerprint: `fa2150cab6b711357d69dd061da65b4640ea68d5db3c0ebd8e5073ae885871b1`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `tests/` (14 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

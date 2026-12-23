@@ -25,12 +25,12 @@
 <link rel="describedby" href="/llms.txt" type="text/plain">
 <link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="styles.css?v=20261220-orbit-focus">
+<link rel="stylesheet" href="styles.css?v=20261223-homebrew-first">
 <script>
 if (window.location.hash === "#tecr") window.location.replace("/tecr.html");
 else if (window.location.hash === "#thesis") window.location.replace("/decapod.html#thesis");
 </script>
-<script src="main.js?v=20261214-metacog" defer></script>
+<script src="main.js?v=20261223-homebrew-first" defer></script>
 <title>Decapod Labs | Scale Autonomous Engineering Without Losing Control</title>
 <script type="application/ld+json">
 {
@@ -46,6 +46,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
       "sameAs": [
         "https://github.com/DecapodLabs",
         "https://github.com/DecapodLabs/decapod",
+        "https://github.com/DecapodLabs/homebrew-tap",
         "https://crates.io/crates/decapod"
       ]
     },
@@ -78,7 +79,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "macOS, Linux, Windows",
       "url": "https://decapodlabs.ai/",
-      "downloadUrl": "https://crates.io/crates/decapod",
+      "downloadUrl": "https://github.com/DecapodLabs/homebrew-tap",
       "softwareHelp": "https://decapodlabs.ai/docs/decapod/",
       "description": "Local-first governance kernel for coding agents. As a context governor, Decapod keeps intent, authority, and evidence tied to the work across sessions and models.",
       "offers": {
@@ -257,27 +258,28 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
   <div class="wrap home-install-inner">
     <div>
       <h2 id="localInstallHeading">Install locally</h2>
-      <p>Run Darkmatter on your Mac or use Decapod from your terminal.</p>
+      <p>Install Decapod with Homebrew on macOS or Linux, or run Darkmatter on Apple Silicon Mac.</p>
     </div>
       <div class="hero-console" id="quickstart" aria-label="Install Decapod locally">
         <span id="install" class="sr-only" aria-hidden="true"></span>
         <div class="hero-console-bar">
           <span class="hero-console-label">FREE, LOCAL &amp; READY TO BUILD</span>
           <div class="install-methods" role="group" aria-label="Install method">
-            <button type="button" class="install-method is-active" id="installBinstall" aria-pressed="true">Cargo binstall</button>
+            <button type="button" class="install-method is-active" id="installHomebrew" aria-pressed="true">Homebrew</button>
+            <button type="button" class="install-method" id="installBrew" aria-pressed="false">Darkmatter Brew</button>
+            <button type="button" class="install-method" id="installBinstall" aria-pressed="false">Cargo binstall</button>
             <button type="button" class="install-method" id="installCargo" aria-pressed="false">Cargo source</button>
             <button type="button" class="install-method" id="installNix" aria-pressed="false">Nix + Cachix</button>
-            <button type="button" class="install-method" id="installBrew" aria-pressed="false">Darkmatter Brew</button>
           </div>
         </div>
         <div class="shell install-shell">
           <span aria-hidden="true">$</span>
-          <code id="installCommand">cargo binstall decapod &amp;&amp; decapod init</code>
+          <code id="installCommand">brew install decapodlabs/tap/decapod &amp;&amp; decapod init</code>
           <button type="button" id="copyBtn" aria-label="Copy installation command">Copy</button>
         </div>
         <div class="hero-console-foot">
-          <p class="hero-install-promise" id="copyStatus" aria-live="polite">One initialization per project. No daemon, no signup.</p>
-          <a class="hero-text-link" id="installSource" href="https://crates.io/crates/decapod" target="_blank" rel="noopener noreferrer">Crates.io ↗</a>
+          <p class="hero-install-promise" id="copyStatus" aria-live="polite">One initialization per project. No daemon, no signup. macOS (Apple Silicon &amp; Intel) and Linux (ARM64 &amp; x86_64).</p>
+          <a class="hero-text-link" id="installSource" href="https://github.com/DecapodLabs/homebrew-tap" target="_blank" rel="noopener noreferrer">Homebrew tap ↗</a>
           <p class="hero-install-finish">Run Decapod and Darkmatter <strong>free locally</strong> with multiple agents. Paid team access lets people and their agents share the same repository record.</p>
         </div>
       </div>
@@ -391,7 +393,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
         <p class="eyebrow">LOCAL AND TEAM ACCESS</p>
         <h3>Open source locally. Paid shared state for teams.</h3>
         <ul>
-          <li><strong>Free local use.</strong> Run <code>decapod init</code> in your repository and install Darkmatter with <code>brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter</code>. Unlimited local repositories and multiple agents offline with no account or signup.</li>
+          <li><strong>Free local use.</strong> Install Decapod with <code>brew install decapodlabs/tap/decapod &amp;&amp; decapod init</code> or install Darkmatter with <code>brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter</code>. Unlimited local repositories and multiple agents offline with no account or signup.</li>
           <li><strong>Free web exploration.</strong> Inspect public or authorized GitHub repositories in <a href="https://decapodlabs.ai/darkmatter/">Darkmatter</a> with zero automatic code upload or silent migration.</li>
           <li><strong>Darkmatter Pro for shared team custody.</strong> Explicitly enroll a repository in <a href="/#pricing">Darkmatter Pro</a> so authorized teammates and their agents share one repository record across machines.</li>
         </ul>

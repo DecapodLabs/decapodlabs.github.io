@@ -112,7 +112,7 @@
     </nav>
     <div class="docs-prose">
       <h1 id="nix-packaging">Nix packaging</h1>
-<p>Decapod’s primary install path is Cargo (<code>cargo binstall decapod</code>). The repository also ships a Nix flake for packagers and Nix-native users.</p>
+<p>Decapod’s primary install path is Homebrew (<code>brew install decapodlabs/tap/decapod</code>, with Cargo <code>cargo binstall decapod</code> as a secondary alternative). The repository also ships a Nix flake for packagers and Nix-native users.</p>
 <div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>nix run github:DecapodLabs/decapod -- init
 nix build github:DecapodLabs/decapod    # ./result/bin/decapod
 nix develop github:DecapodLabs/decapod  # optional shell</code></pre></div>

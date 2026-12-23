@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "ee8ee4e9fb9aada798b467b3ed5e8f4e1fa9c975",
+    "accepted_commit": "e7c1cf17d17b6ddc04db8787018b5f89c3c27c35",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -143,19 +143,39 @@
     }
   },
   "change": {
-    "id": "change_01MAGT84S2S8FA49KNNGCYDCPM",
-    "base_commit": "ee8ee4e9fb9aada798b467b3ed5e8f4e1fa9c975",
+    "id": "change_01MAJAF9C1REBJ4YNF7HQ46VRW",
+    "base_commit": "e7c1cf17d17b6ddc04db8787018b5f89c3c27c35",
     "target_base": "origin/main"
+  },
+  "claims": {
+    "homebrew-primary-docs-and-pages": {
+      "statement": "All public install surfaces across decapodlabs.ai (index.html, decapod.html, products.html, assurance/index.html, llms.txt, README.md) and docs (scripts/decapod-overview.md, docs/decapod/, docs/memoria/, docs/decisions/0005-wordmark-and-install-options.md, docs/search-index.json) present Homebrew first while retaining Cargo and Nix as secondary options.",
+      "falsifier": "Any public install surface shows Cargo or Nix ahead of Homebrew, breaks scripts/check-site.ts, or breaks tests/docs_portal_test.ts.",
+      "status": "supported",
+      "proof_refs": [
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. tests/docs_portal_test.ts tests/seo_discovery_201_test.ts tests/trust_privacy_contract_test.ts"
+      ]
+    },
+    "homebrew-primary-switcher": {
+      "statement": "Homepage #quickstart install switcher defaults to Homebrew (brew install decapodlabs/tap/decapod && decapod init) first, followed by Darkmatter Brew, Cargo binstall, Cargo source, and Nix + Cachix.",
+      "falsifier": "index.html or main.js defaults to Cargo/Nix or fails interactive switcher and copy-fallback tests in tests/product_walkthrough_205_206_207_test.ts and tests/native_runtime_assurance_187_test.ts.",
+      "status": "supported",
+      "proof_refs": [
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. tests/product_walkthrough_205_206_207_test.ts tests/native_runtime_assurance_187_test.ts"
+      ]
+    }
   },
   "checkpoints": [
     {
-      "id": "films",
-      "summary": "Publish four captioned Memoria films and link the founder and engineering cuts",
-      "input_digest": "sha256:d147686e3e4f99f17cd085e63d39578389a936a004204d173a583a71bfd99865"
+      "id": "chk_homebrew_primary",
+      "summary": "Make Homebrew primary install medium across decapodlabs.ai, docs, tests, and living specs",
+      "input_digest": "sha256:382c83487e972249f42e6847a8ed8904461671356b06089a7e32ba3d5b69211c"
     }
   ],
   "intents": {
-    "intent:change_01MAGT84S2S8FA49KNNGCYDCPM": {
+    "intent:change_01MAJAF9C1REBJ4YNF7HQ46VRW": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -165,14 +185,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAGT84S2S8FA49KNNGCYDCPM",
+      "id": "intent:change_01MAJAF9C1REBJ4YNF7HQ46VRW",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish Memoria film collection and technical walkthrough links",
-      "refined_intent": "Publish Memoria film collection and technical walkthrough links",
+      "raw_intent": "Make Homebrew primary install medium across decapodlabs.ai and docs",
+      "refined_intent": "Make Homebrew primary install medium across decapodlabs.ai and docs",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -185,7 +205,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish four approved Memoria films on decapodlabs.ai and link the captioned technical walkthrough from the Memoria README. Keep private sources, logs and transcripts out of publication.",
+      "intent": "Make Homebrew primary install medium across decapodlabs.ai and docs",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -193,67 +213,139 @@
       "schema_version": "1.1.0",
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Memoria film publication",
+      "title": "Make Homebrew primary install medium across decapodlabs.ai and docs",
       "todo_ids": [
-        "code_01magt3ny3cen237"
+        "docs_01majae4s8k30ge8"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798008238Z"
+      "updated_at": "1798059172Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:28a3d9785e2c8fce870d5d7f48b6c7bc5bbbd64f21e1b065f705cfd5c62830e0",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:70c71a445cec7ea4248f0dc0e1e3826650f79dc66f8dfc25aefc2378593888fd",
+      "checks": [
+        {
+          "name": "deno-tests-homebrew-and-site",
+          "status": "passed"
+        },
+        {
+          "name": "static-source",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAGT84S2S8FA49KNNGCYDCPM",
+            "intent_id": "intent:change_01MAJAF9C1REBJ4YNF7HQ46VRW",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAGT84S2S8FA49KNNGCYDCPM",
+            "intent_id": "intent:change_01MAJAF9C1REBJ4YNF7HQ46VRW",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAGT84X98P7KSW1Z0YG164HB",
+            "detail": "trajectory:branch_01MAJAF9FSEJF4Y8DX4T3SG9CF",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAGT84S2S8FA49KNNGCYDCPM",
+            "intent_id": "intent:change_01MAJAF9C1REBJ4YNF7HQ46VRW",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAJAF9FSEJF4Y8DX4T3SG9CF",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAJAF9C1REBJ4YNF7HQ46VRW",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAGT84X98P7KSW1Z0YG164HB": {
+          "branch_01MAJAF9FSEJF4Y8DX4T3SG9CF": {
             "evidence_only": true,
-            "id": "branch_01MAGT84X98P7KSW1Z0YG164HB",
-            "intent_id": "intent:change_01MAGT84S2S8FA49KNNGCYDCPM",
+            "id": "branch_01MAJAF9FSEJF4Y8DX4T3SG9CF",
+            "intent_id": "intent:change_01MAJAF9C1REBJ4YNF7HQ46VRW",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "implementation",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "README.md",
                   "index.html",
-                  "sitemap.xml",
-                  "films",
-                  "Publish four captioned Memoria films and link the founder and engineering cuts"
+                  "main.js",
+                  "styles.css",
+                  "decapod.html",
+                  "products.html",
+                  "offerings.html",
+                  "assurance/index.html",
+                  "llms.txt",
+                  "README.md",
+                  "scripts/decapod-overview.md",
+                  "scripts/build-docs.ts",
+                  "scripts/check-site.ts",
+                  "docs/decapod/index.html",
+                  "docs/decapod/quickstart/index.html",
+                  "docs/decapod/reference/nix/index.html",
+                  "docs/memoria/installation/index.html",
+                  "docs/memoria/limitations-and-troubleshooting/index.html",
+                  "docs/decisions/0005-wordmark-and-install-options.md",
+                  "docs/search-index.json",
+                  "tests/product_walkthrough_205_206_207_test.ts",
+                  "tests/native_runtime_assurance_187_test.ts",
+                  "tests/docs_portal_test.ts"
                 ],
                 "proof_refs": [],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "index.html",
+                  "main.js",
+                  "styles.css",
+                  "decapod.html",
+                  "products.html",
+                  "assurance/index.html",
+                  "llms.txt",
+                  "README.md",
+                  "scripts/decapod-overview.md",
+                  "docs/decapod/index.html",
+                  "docs/decapod/quickstart/index.html",
+                  "docs/decapod/reference/nix/index.html",
+                  "docs/memoria/installation/index.html",
+                  "docs/memoria/limitations-and-troubleshooting/index.html",
+                  "docs/decisions/0005-wordmark-and-install-options.md",
+                  "docs/search-index.json",
+                  "tests/product_walkthrough_205_206_207_test.ts",
+                  "tests/native_runtime_assurance_187_test.ts",
+                  "tests/docs_portal_test.ts",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "scripts/check-site.ts passed: 14 documents, 522 local assets, 150 fragment links, 11 JSON-LD blocks, 68 sitemap URLs, JS compiled",
+                  "12/12 non-provenance Deno test files passed (55/55 tests); publication_provenance_test.ts passed 5/6 with pre-existing origin/main e7c1cf1 em-dash failure solely in upstream-generated docs/ HTML (0 em-dashes introduced by this PR)"
+                ],
+                "proof_refs": [
+                  "static-source",
+                  "deno-tests-homebrew-and-site"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -263,15 +355,57 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Publish four captioned Memoria films and link the founder and engineering cuts"
+        "12/12 non-provenance Deno test files passed (55/55 tests); publication_provenance_test.ts passed 5/6 with pre-existing origin/main e7c1cf1 em-dash failure solely in upstream-generated docs/ HTML (0 em-dashes introduced by this PR)",
+        "scripts/check-site.ts passed: 14 documents, 522 local assets, 150 fragment links, 11 JSON-LD blocks, 68 sitemap URLs, JS compiled"
       ],
-      "inspected_files": [],
-      "intent_id": "intent:change_01MAGT84S2S8FA49KNNGCYDCPM",
-      "modified_files": [
+      "inspected_files": [
         "README.md",
-        "films",
+        "assurance/index.html",
+        "decapod.html",
+        "docs/decapod/index.html",
+        "docs/decapod/quickstart/index.html",
+        "docs/decapod/reference/nix/index.html",
+        "docs/decisions/0005-wordmark-and-install-options.md",
+        "docs/memoria/installation/index.html",
+        "docs/memoria/limitations-and-troubleshooting/index.html",
+        "docs/search-index.json",
         "index.html",
-        "sitemap.xml"
+        "llms.txt",
+        "main.js",
+        "offerings.html",
+        "products.html",
+        "scripts/build-docs.ts",
+        "scripts/check-site.ts",
+        "scripts/decapod-overview.md",
+        "styles.css",
+        "tests/docs_portal_test.ts",
+        "tests/native_runtime_assurance_187_test.ts",
+        "tests/product_walkthrough_205_206_207_test.ts"
+      ],
+      "intent_id": "intent:change_01MAJAF9C1REBJ4YNF7HQ46VRW",
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        "README.md",
+        "assurance/index.html",
+        "decapod.html",
+        "docs/decapod/index.html",
+        "docs/decapod/quickstart/index.html",
+        "docs/decapod/reference/nix/index.html",
+        "docs/decisions/0005-wordmark-and-install-options.md",
+        "docs/memoria/installation/index.html",
+        "docs/memoria/limitations-and-troubleshooting/index.html",
+        "docs/search-index.json",
+        "index.html",
+        "llms.txt",
+        "main.js",
+        "products.html",
+        "scripts/decapod-overview.md",
+        "styles.css",
+        "tests/docs_portal_test.ts",
+        "tests/native_runtime_assurance_187_test.ts",
+        "tests/product_walkthrough_205_206_207_test.ts"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -279,10 +413,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAGT84X98P7KSW1Z0YG164HB",
+      "run_id": "branch_01MAJAF9FSEJF4Y8DX4T3SG9CF",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01magt3ny3cen237",
+      "task_id": "docs_01majae4s8k30ge8",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

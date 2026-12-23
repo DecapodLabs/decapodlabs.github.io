@@ -117,12 +117,15 @@
 <hr>
 <span class="docs-legacy-anchor" id="1-installation-human" aria-hidden="true"></span>
 <h2 id="1-install-the-binary-human">1. Install the binary (Human)<a class="docs-anchor" href="#1-install-the-binary-human" aria-label="Link to 1. Install the binary (Human)">#</a></h2>
-<p>Choose either prebuilt binary installation or building from source:</p>
-<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code># Fastest when cargo-binstall is installed (requires Rust/Cargo + cargo-binstall):
+<p>Install via Homebrew (primary distribution for macOS Apple Silicon/Intel and Linux ARM64/x86_64; no Rust toolchain required):</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>brew install decapodlabs/tap/decapod</code></pre></div>
+<p>Secondary alternatives (Cargo or Nix):</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code># Prebuilt binary via cargo-binstall (requires Rust/Cargo + cargo-binstall):
 cargo binstall decapod
 
 # Or compile directly from crates.io with locked dependencies:
 cargo install decapod --locked</code></pre></div>
+<p>For Nix flakes and Cachix binary caching, see <a href="/docs/decapod/reference/nix/">Nix Packaging</a>.</p>
 <p><strong>Local SQLite prerequisite:</strong> Default local mode (<code>backend = &quot;local&quot;</code>) uses a host SQLite shared library via Dactyl. If <code>decapod</code> reports <code>LOCAL_SQLITE_RUNTIME_REQUIRED</code>, install your OS SQLite runtime or set <code>DACTYL_SQLITE_LIBRARY</code>; see <a href="/docs/decapod/reference/errors/#local-dactyl-sqlite-prerequisite">Local Dactyl SQLite prerequisite</a>. Cloud-backed repositories do not require local SQLite.</p>
 <hr>
 <span class="docs-legacy-anchor" id="2-repository-initialization-human-once-per-repo" aria-hidden="true"></span>

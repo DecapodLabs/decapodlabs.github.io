@@ -38,7 +38,7 @@
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "macOS, Linux, Windows",
       "url": "https://decapodlabs.ai/decapod.html",
-      "downloadUrl": "https://crates.io/crates/decapod",
+      "downloadUrl": "https://github.com/DecapodLabs/homebrew-tap",
       "softwareHelp": "https://decapodlabs.ai/docs/",
       "description": "Decapod is a local-first governance kernel for coding agents. See how it governs context at handoff, from current permissions to proof for a specific commit.",
       "publisher": {
@@ -604,7 +604,7 @@
               <tr>
                 <td><strong>Standalone CLI &amp; RPC</strong><br><code>decapod v0.183.0</code> (<code>backend = "local"</code>)</td>
                 <td><span class="assurance-status assurance-verified">verified</span></td>
-                <td>Existing install path (<code>cargo binstall decapod &amp;&amp; decapod init</code>), daemonless CLI/RPC, worktree custody, <code>decapod validate</code>, <code>decapod action matrix</code>, and <code>decapod observe *</code>. Reproducible tests: <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/tests/trust_egress_gate.rs"><code>trust_egress_gate.rs</code></a>, <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/tests/native_proof_execution.rs"><code>native_proof_execution.rs</code></a>, <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/security-assurance-matrix.md">assurance matrix</a>.</td>
+                <td>Homebrew install path (<code>brew install decapodlabs/tap/decapod &amp;&amp; decapod init</code>; secondary Cargo <code>cargo binstall decapod</code> and Nix flake paths), daemonless CLI/RPC, worktree custody, <code>decapod validate</code>, <code>decapod action matrix</code>, and <code>decapod observe *</code>. Reproducible tests: <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/tests/trust_egress_gate.rs"><code>trust_egress_gate.rs</code></a>, <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/tests/native_proof_execution.rs"><code>native_proof_execution.rs</code></a>, <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/security-assurance-matrix.md">assurance matrix</a>.</td>
                 <td>Local execution scope only; does not establish universal OS sandboxing, hosted CI acceptance, or remote forge merge authority.</td>
               </tr>
               <tr>
