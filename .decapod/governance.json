@@ -157,6 +157,11 @@
       "id": "cp-docs-version-sync-v2",
       "summary": "Reconcile reviewed_sources_digest for docs-publish.yml Cargo.toml sparse-checkout and approve governance plan",
       "input_digest": "sha256:4ae0b7a8faa4236601d21bdb6ff5f38313710e64cc47a433154225c892feda9c"
+    },
+    {
+      "id": "cp-docs-version-sync-v3",
+      "summary": "Record explicit spec reviews for INTERFACES, ARCHITECTURE, SECURITY, and OPERATIONS",
+      "input_digest": "sha256:bdb97a31e98fc79fe5da672f5193ff9cbe8c27a6c744685619d6161e3753a956"
     }
   ],
   "intents": {
@@ -196,6 +201,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented extractCargoVersion/resolveProductBadge Cargo.toml version override, non-Rust fallback, and non-cone sparse-checkout of Cargo.toml in docs-publish.yml.",
+          "reviewed_code_fingerprint": "50d34d813125638a79a847497d91483fd0e8459f9b69957f0b3a096dcb0132b2",
+          "reviewed_diff_fingerprint": "5dd474887e9dae8fc3df57f6d408fb82806e862c130a5e684963d270b935fe47",
+          "spec_material_hash": "fb9d3ef54ac822f6a7fa965e85c28955d42476814289fca97c5013aa091afbe6"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated Unified Product Documentation Portal routes (56 indexed pages, Decapod v0.200.0), Cargo.toml release badge resolution, docs-publish.yml sparse-checkout contract, and BuildIo unit tests.",
+          "reviewed_code_fingerprint": "50d34d813125638a79a847497d91483fd0e8459f9b69957f0b3a096dcb0132b2",
+          "reviewed_diff_fingerprint": "5dd474887e9dae8fc3df57f6d408fb82806e862c130a5e684963d270b935fe47",
+          "spec_material_hash": "51d4f38e9fef9c4a8235e3bbba69daba512377ed8ba18eec52cc2a4ece1daf7b"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "docs-publish.yml operational workflow continues to run on push/schedule/dispatch with sparse-checkout extended to Cargo.toml and reconciled reviewed_sources_digest.",
+          "reviewed_code_fingerprint": "50d34d813125638a79a847497d91483fd0e8459f9b69957f0b3a096dcb0132b2",
+          "reviewed_diff_fingerprint": "5dd474887e9dae8fc3df57f6d408fb82806e862c130a5e684963d270b935fe47",
+          "spec_material_hash": "70f47e10f0f9134d7217eb20459c031608b0b3e16b2e89f9c57ebfed84af9629"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Static HTML escaping, no-referrer policy, zero third-party CDNs/analytics, and read-only test permissions remain unchanged.",
+          "reviewed_code_fingerprint": "50d34d813125638a79a847497d91483fd0e8459f9b69957f0b3a096dcb0132b2",
+          "reviewed_diff_fingerprint": "5dd474887e9dae8fc3df57f6d408fb82806e862c130a5e684963d270b935fe47",
+          "spec_material_hash": "b53e74deabadfc3d373e48332d96eb12a4cf479afb20739b99b5b27db7325b88"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Sync Decapod docs portal badge version from Cargo.toml and publish v0.200.0",
@@ -204,7 +243,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798002357Z"
+      "updated_at": "1798002421Z"
     },
     "trajectory": {
       "active_boundaries": [
