@@ -1,4 +1,10 @@
 // Verifies the unified documentation portal and its product guides.
+import {
+  buildProduct,
+  extractCargoVersion,
+  renderHubCards,
+  type BuildIo,
+} from "../scripts/build-docs.ts";
 
 Deno.test("unified docs hub and Memoria routes exist with canonical metadata and accessibility baseline", async () => {
   const requiredPages = [
@@ -157,5 +163,162 @@ Deno.test("the portal retains the published Decapod book and its examples", asyn
   // Baseline from the published /decapod/sitemap.xml and /decapod/print.html.
   if (chapters < 31 || examples < 55) {
     throw new Error(`Incomplete Decapod book: ${chapters} chapters, ${examples} examples`);
+  }
+});
+
+Deno.test("build-docs overrides stale manifest badge from Cargo.toml and falls back when absent", async () => {
+  const virtualFiles = new Map<string, string>([
+    [
+      "mock-decapod/Cargo.toml",
+      '[package]\nname = "decapod"\nversion = "0.200.0"\n',
+    ],
+    [
+      "mock-decapod/docs/docs.json",
+      JSON.stringify({
+        schema_version: "1.0.0",
+        product: "decapod",
+        title: "Decapod",
+        tagline: "Metacognitive governance kernel",
+        description: "Decapod docs",
+        badge: "v0.197",
+        repo: "https://github.com/DecapodLabs/decapod",
+        default_branch: "master",
+        docs_root: "docs",
+        route_base: "/docs/decapod/",
+        sections: [{ title: "Overview", pages: [{ slug: "", title: "Overview", file: "index.md" }] }],
+      }),
+    ],
+    ["mock-decapod/docs/index.md", "# Decapod\n\nGovernance kernel overview.\n"],
+    [
+      "mock-memoria/Cargo.toml",
+      '[workspace]\nmembers = ["."]\n\n[workspace.package]\nversion = "0.1.1"\n\n[package]\nname = "memoria-ai"\nversion.workspace = true\n',
+    ],
+    [
+      "mock-memoria/docs/docs.json",
+      JSON.stringify({
+        schema_version: "1.0.0",
+        product: "memoria",
+        title: "Memoria",
+        tagline: "Personal knowledge graph",
+        description: "Memoria docs",
+        badge: "v0.1.0",
+        repo: "https://github.com/DecapodLabs/memoria",
+        default_branch: "main",
+        docs_root: "docs",
+        route_base: "/docs/memoria/",
+        sections: [{ title: "Overview", pages: [{ slug: "", title: "Overview", file: "index.md" }] }],
+      }),
+    ],
+    ["mock-memoria/docs/index.md", "# Memoria\n\nKnowledge graph overview.\n"],
+    [
+      "mock-darkmatter/docs/docs.json",
+      JSON.stringify({
+        schema_version: "1.0.0",
+        product: "darkmatter",
+        title: "Darkmatter",
+        tagline: "Spatial software observatory",
+        description: "Darkmatter docs",
+        badge: "macOS + Web + TUI",
+        repo: "https://github.com/DecapodLabs/darkmatter",
+        default_branch: "main",
+        docs_root: "docs",
+        route_base: "/docs/darkmatter/",
+        sections: [{ title: "Overview", pages: [{ slug: "", title: "Overview", file: "index.md" }] }],
+      }),
+    ],
+    ["mock-darkmatter/docs/index.md", "# Darkmatter\n\nSpatial observatory overview.\n"],
+  ]);
+
+  const written = new Map<string, string>();
+  const io: BuildIo = {
+    readTextFile: (path) => {
+      const content = virtualFiles.get(path);
+      if (content === undefined) return Promise.reject(new Deno.errors.NotFound(path));
+      return Promise.resolve(content);
+    },
+    fileExists: (path) => Promise.resolve(virtualFiles.has(path)),
+    writeTextFile: (path, content) => {
+      written.set(path, content);
+      return Promise.resolve();
+    },
+    copyImages: false,
+  };
+
+  const searchIndex: Parameters<typeof buildProduct>[3] = [];
+  const decapodSource = {
+    id: "decapod",
+    repo: "DecapodLabs/decapod",
+    branch: "master",
+    manifest: "docs/docs.json",
+    route: "/docs/decapod/",
+    status: "published",
+    summary: "Governance kernel",
+    fallback_url: "https://github.com/DecapodLabs/decapod",
+  };
+  const memoriaSource = {
+    id: "memoria",
+    repo: "DecapodLabs/memoria",
+    branch: "main",
+    manifest: "docs/docs.json",
+    route: "/docs/memoria/",
+    status: "published",
+    summary: "Knowledge graph",
+    fallback_url: "https://github.com/DecapodLabs/memoria",
+  };
+  const darkmatterSource = {
+    id: "darkmatter",
+    repo: "DecapodLabs/darkmatter",
+    branch: "main",
+    manifest: "docs/docs.json",
+    badge: "Fallback Hub Badge",
+    route: "/docs/darkmatter/",
+    status: "published",
+    summary: "Spatial observatory",
+    fallback_url: "https://decapodlabs.ai/darkmatter/",
+  };
+
+  const decapodBuilt = await buildProduct(decapodSource, "mock-decapod", "mock-decapod/docs/docs.json", searchIndex, io);
+  const memoriaBuilt = await buildProduct(memoriaSource, "mock-memoria", "mock-memoria/docs/docs.json", searchIndex, io);
+  const darkmatterBuilt = await buildProduct(darkmatterSource, "mock-darkmatter", "mock-darkmatter/docs/docs.json", searchIndex, io);
+
+  if (decapodBuilt.manifest.badge !== "v0.200.0") {
+    throw new Error(`Expected Decapod badge v0.200.0, got ${decapodBuilt.manifest.badge}`);
+  }
+  const decapodHtml = written.get("docs/decapod/index.html") ?? "";
+  if (!decapodHtml.includes('<span class="docs-badge docs-badge-accent">v0.200.0</span>') || decapodHtml.includes("v0.197")) {
+    throw new Error("Decapod HTML must render v0.200.0 badge and override stale v0.197");
+  }
+
+  if (memoriaBuilt.manifest.badge !== "v0.1.1") {
+    throw new Error(`Expected Memoria workspace badge v0.1.1, got ${memoriaBuilt.manifest.badge}`);
+  }
+  const memoriaHtml = written.get("docs/memoria/index.html") ?? "";
+  if (!memoriaHtml.includes('<span class="docs-badge docs-badge-accent">v0.1.1</span>')) {
+    throw new Error("Memoria HTML must render workspace version v0.1.1");
+  }
+
+  if (darkmatterBuilt.manifest.badge !== "macOS + Web + TUI") {
+    throw new Error(`Expected Darkmatter fallback badge 'macOS + Web + TUI', got ${darkmatterBuilt.manifest.badge}`);
+  }
+  const darkmatterHtml = written.get("docs/darkmatter/index.html") ?? "";
+  if (!darkmatterHtml.includes('<span class="docs-badge docs-badge-accent">macOS + Web + TUI</span>')) {
+    throw new Error("Darkmatter HTML must preserve manifest.badge when no Cargo.toml exists");
+  }
+
+  const hubCards = renderHubCards(
+    [memoriaSource, decapodSource, darkmatterSource],
+    new Map([
+      ["memoria", memoriaBuilt],
+      ["decapod", decapodBuilt],
+      ["darkmatter", darkmatterBuilt],
+    ]),
+    searchIndex,
+  );
+  if (!hubCards.includes(">v0.200.0<") || hubCards.includes(">v0.197<") || !hubCards.includes(">v0.1.1<") || !hubCards.includes(">macOS + Web + TUI<")) {
+    throw new Error("Docs hub cards must reflect Cargo.toml overrides and manifest fallback badges");
+  }
+
+  if (extractCargoVersion('[package]\nversion = "not-a-semver"\n') !== null) {
+    throw new Error("extractCargoVersion must reject non-semver values");
   }
 });

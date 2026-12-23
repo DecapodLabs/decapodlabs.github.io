@@ -74,7 +74,7 @@
 <main id="main" class="docs-shell">
   <aside id="docs-sidebar" class="docs-sidebar" aria-label="Memoria navigation">
   <div class="docs-sidebar-head">
-    <p class="docs-sidebar-title"><span>Memoria</span><span class="docs-badge docs-badge-accent">v0.1.0</span></p>
+    <p class="docs-sidebar-title"><span>Memoria</span><span class="docs-badge docs-badge-accent">v0.1.1</span></p>
     <p class="docs-sidebar-tagline">Your second brain. Operated by your agents.</p>
   </div>
 
@@ -93,7 +93,7 @@
   <div class="docs-nav-group">
     <p class="docs-nav-group-title">Everyday Workflows</p>
     <ul class="docs-nav-list">
-      <li><a href="/docs/memoria/examples/">Practical Examples</a></li><li><a href="/docs/memoria/sync-backup-and-migration/">Sync, Backup, Recovery &amp; Migration</a></li><li><a href="/docs/memoria/decapod-integration/">Independent Operation &amp; Decapod</a></li>
+      <li><a href="/docs/memoria/examples/">Practical Examples</a></li><li><a href="/docs/memoria/sync-backup-and-migration/">Sync, Backup, Recovery &amp; Migration</a></li><li><a href="/docs/memoria/shared-second-brains/">Shared Second Brains</a></li><li><a href="/docs/memoria/decapod-integration/">Independent Operation &amp; Decapod</a></li>
     </ul>
   </div>
   <div class="docs-nav-group">
@@ -114,17 +114,48 @@
       <h1 id="installation-setup">Installation &amp; Setup</h1>
 <p>Memoria compiles to a single standalone Rust binary with zero external database dependencies (<code>serde</code> and <code>serde_json</code> only) and zero requirement for Decapod on core operations.</p>
 <hr>
-<h2 id="verified-availability-matrix">Verified Availability Matrix<a class="docs-anchor" href="#verified-availability-matrix" aria-label="Link to Verified Availability Matrix">#</a></h2>
-<div class="docs-table-wrap"><table><thead><tr><th>Channel</th><th>Status</th><th>Observed Details</th></tr></thead><tbody><tr><td><strong>Crates.io (<code>cargo install memoria-ai --locked</code>)</strong></td><td><strong>Available &amp; Verified</strong></td><td>Published as crate <code>memoria-ai</code> (<code>v0.1.0</code>) on <a href="https://crates.io/crates/memoria-ai" target="_blank" rel="noopener noreferrer">crates.io</a>; installs executable <code>memoria</code>. Verified on a clean host under <code>PATH=&lt;root&gt;/bin:/usr/bin:/bin</code> with <code>init</code>, <code>remember</code>, <code>sync</code>, and offline <code>recall</code>.</td></tr><tr><td><strong>Private GitHub Template</strong></td><td><strong>Available &amp; Verified</strong></td><td>One-click <a href="https://github.com/new?template_owner=DecapodLabs&amp;template_name=memoria&amp;visibility=private&amp;name=memoria&amp;owner=%40me" target="_blank" rel="noopener noreferrer">private template</a> or <code>memoria setup --provision-private --name memoria</code> (verified live end-to-end with independent fresh-clone offline recall).</td></tr><tr><td><strong>Local-Only Store (<code>memoria init</code>)</strong></td><td><strong>Available &amp; Verified</strong></td><td><code>memoria init &lt;path&gt;</code> initializes or validates a local Git store without clobbering existing files. Zero GitHub account required.</td></tr><tr><td><strong>Standalone binary (build from source)</strong></td><td><strong>Available &amp; Verified</strong></td><td><code>cargo build --release --locked</code> produces <code>target/release/memoria</code> with zero runtime dependency on Cargo or Decapod.</td></tr><tr><td><strong>Prebuilt GitHub Release Tarballs</strong></td><td><strong>Available &amp; Verified</strong></td><td>Published at <a href="https://github.com/DecapodLabs/memoria/releases/tag/v0.1.0" target="_blank" rel="noopener noreferrer">GitHub Releases <code>v0.1.0</code></a> for <code>aarch64-apple-darwin</code>, <code>x86_64-apple-darwin</code>, <code>aarch64-unknown-linux-gnu</code>, and <code>x86_64-unknown-linux-gnu</code> with per-archive <code>.sha256</code> and <code>SHA256SUMS.txt</code>. Verified <code>shasum -a 256 -c</code> + clean-host execution.</td></tr><tr><td><strong>Homebrew (<code>brew install decapodlabs/tap/memoria</code>)</strong></td><td><strong>Available &amp; Verified</strong></td><td>Published to <a href="https://github.com/DecapodLabs/homebrew-tap" target="_blank" rel="noopener noreferrer"><code>DecapodLabs/homebrew-tap</code></a> (<code>v0.1.0</code>); verified via <code>brew install decapodlabs/tap/memoria</code> and <code>brew test decapodlabs/tap/memoria</code>.</td></tr><tr><td><strong>Nix Flake (<code>flake.nix</code>)</strong></td><td><strong>In-Repo (Ready for Nix hosts)</strong></td><td>Reproducible <code>flake.nix</code> (<code>pname = &quot;memoria-ai&quot;</code>) included at repository root (<code>nix build</code> / <code>nix run</code>).</td></tr><tr><td><strong>Native Windows MSI / Linux <code>.deb</code> &amp; <code>.rpm</code></strong></td><td><strong>Planned</strong></td><td>Not yet packaged; use Cargo (<code>cargo install memoria-ai --locked</code>) or Linux/macOS release archives today.</td></tr></tbody></table></div>
-<hr>
-<h2 id="install-from-homebrew-or-cratesio-recommended">Install From Homebrew or Crates.io (Recommended)<a class="docs-anchor" href="#install-from-homebrew-or-cratesio-recommended" aria-label="Link to Install From Homebrew or Crates.io (Recommended)">#</a></h2>
-<p><strong>Homebrew (macOS / Linux):</strong></p>
-<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>brew install decapodlabs/tap/memoria
+<h2 id="upgrading-to-011">Upgrading to 0.1.1<a class="docs-anchor" href="#upgrading-to-011" aria-label="Link to Upgrading to 0.1.1">#</a></h2>
+<p><strong>Breaking write change.</strong> Update clients before writing. Supply a complete <code>classification</code> object on each <code>memoria remember</code> request and each entry in <code>nodes</code> for <code>memoria capture</code>. All 14 fields are required. Replace legacy partial metadata and use <code>&quot;unknown&quot;</code> for unknown values. Run <code>memoria schema</code> for a complete example or read <code>classification_schema</code> in <code>memoria discover</code>.</p>
+<p><code>memoria rank</code> remains the default ranking method. To opt in to <code>memoria prism-relevance</code>, supply your own history with the request on standard input.</p>
+<h2 id="available-installation-methods">Available installation methods<a class="docs-anchor" href="#available-installation-methods" aria-label="Link to Available installation methods">#</a></h2>
+<p>Homebrew, release archives and Cargo are available today. Nix can build a checkout with the flake. <strong>Planned</strong> formats include Windows MSI and native Linux DEB and RPM packages.</p>
+<h3 id="install-with-homebrew">Install with Homebrew<a class="docs-anchor" href="#install-with-homebrew" aria-label="Link to Install with Homebrew">#</a></h3>
+<p>Homebrew and <a href="https://github.com/DecapodLabs/memoria/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a> provide native binaries for Apple Silicon and Intel macOS, and ARM64 and x86-64 Linux with glibc. Git manages the store. No Rust toolchain is needed for these binaries.</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>sh</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>brew install DecapodLabs/tap/memoria
 memoria --version</code></pre></div>
-<p><strong>Crates.io (any platform with Cargo):</strong></p>
-<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>cargo install memoria-ai --locked
+<p>Run <code>brew update</code> followed by <code>brew upgrade memoria</code> to upgrade and <code>brew test DecapodLabs/tap/memoria</code> to check the installed version. Agents can parse the JSON from <code>memoria --version</code> and check <code>name</code>, <code>crate_name</code> and <code>version</code> before writing data.</p>
+<h3 id="nix-with-optional-cachix-substitution">Nix with optional Cachix substitution<a class="docs-anchor" href="#nix-with-optional-cachix-substitution" aria-label="Link to Nix with optional Cachix substitution">#</a></h3>
+<div class="docs-code-block"><div class="docs-code-head"><span>sh</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>nix run --accept-flake-config github:DecapodLabs/memoria -- --version
+nix profile install --accept-flake-config github:DecapodLabs/memoria</code></pre></div>
+<p>The default reference follows main. Append <code>/vX.Y.Z</code> to pin a release with flake support. Only accept configuration from a trusted revision. The flake requests read access to <code>https://memoria.cachix.org</code> with public key <code>memoria.cachix.org-1:lLNMjIbmkPi6neaLUIXz9fIWNj5aOhbtgiNtbRqku20=</code>. Multi-user Nix may require the administrator to trust that substituter and key. No token is needed. Cache misses build from pinned sources. In a checkout use <code>nix build --accept-flake-config</code> and run <code>./result/bin/memoria --version</code>.</p>
+<h3 id="verify-a-github-release">Verify a GitHub Release<a class="docs-anchor" href="#verify-a-github-release" aria-label="Link to Verify a GitHub Release">#</a></h3>
+<p>Run with GitHub CLI and <code>shasum</code> installed. All four hashes are also in the release's <code>SHA256SUMS.txt</code>.</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>sh</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>set -eu
+repo=DecapodLabs/memoria
+tag=$(gh release view -R &quot;$repo&quot; --json tagName -q .tagName)
+case &quot;$(uname -s)&quot; in
+  Darwin) os=apple-darwin ;;
+  Linux) os=unknown-linux-gnu ;;
+  *) exit 1 ;;
+esac
+case &quot;$(uname -m)&quot; in
+  arm64|aarch64) arch=aarch64 ;;
+  x86_64) arch=x86_64 ;;
+  *) exit 1 ;;
+esac
+archive=&quot;memoria-$tag-$arch-$os.tar.gz&quot;
+cd &quot;$(mktemp -d)&quot;
+gh release download &quot;$tag&quot; -R &quot;$repo&quot; -p &quot;$archive&quot; -p &quot;$archive.sha256&quot;
+shasum -a 256 -c &quot;$archive.sha256&quot;
+tar -xzf &quot;$archive&quot; memoria
+mkdir -p &quot;$HOME/.local/bin&quot;
+install -m 755 memoria &quot;$HOME/.local/bin/memoria&quot;
+&quot;$HOME/.local/bin/memoria&quot; --version</code></pre></div>
+<p>Keep <code>~/.local/bin</code> on your PATH.</p>
+<h3 id="build-from-source">Build from source<a class="docs-anchor" href="#build-from-source" aria-label="Link to Build from source">#</a></h3>
+<div class="docs-code-block"><div class="docs-code-head"><span>sh</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>cargo install memoria-ai --locked
 memoria --version</code></pre></div>
-<p>The crate name on crates.io is <code>memoria-ai</code>, and the installed command is <code>memoria</code>.</p>
+<p>The published package is <code>memoria-ai</code> and the command is <code>memoria</code>. To install a checkout instead, run <code>cargo install --path . --locked</code> at its root.</p>
 <hr>
 <h2 id="two-independent-setup-paths">Two Independent Setup Paths<a class="docs-anchor" href="#two-independent-setup-paths" aria-label="Link to Two Independent Setup Paths">#</a></h2>
 <h3 id="path-a-local-only-directory-zero-account-100-offline">Path A: Local-Only Directory (Zero Account, 100% Offline)<a class="docs-anchor" href="#path-a-local-only-directory-zero-account-100-offline" aria-label="Link to Path A: Local-Only Directory (Zero Account, 100% Offline)">#</a></h3>
@@ -168,7 +199,7 @@ memoria --version</code></pre></div>
   <aside class="docs-toc" aria-label="On this page">
   <p class="docs-toc-title">On this page</p>
   <ul class="docs-toc-list">
-    <li class="is-h2"><a href="#verified-availability-matrix">Verified Availability Matrix</a></li><li class="is-h2"><a href="#install-from-homebrew-or-cratesio-recommended">Install From Homebrew or Crates.io (Recommended)</a></li><li class="is-h2"><a href="#two-independent-setup-paths">Two Independent Setup Paths</a></li><li class="is-h3"><a href="#path-a-local-only-directory-zero-account-100-offline">Path A: Local-Only Directory (Zero Account, 100% Offline)</a></li><li class="is-h3"><a href="#path-b-private-github-repository-multi-device-sync">Path B: Private GitHub Repository (Multi-Device Sync)</a></li><li class="is-h2"><a href="#building-the-standalone-binary-from-source">Building the Standalone Binary From Source</a></li><li class="is-h2"><a href="#global-store-selection">Global Store Selection</a></li>
+    <li class="is-h2"><a href="#upgrading-to-011">Upgrading to 0.1.1</a></li><li class="is-h2"><a href="#available-installation-methods">Available installation methods</a></li><li class="is-h3"><a href="#install-with-homebrew">Install with Homebrew</a></li><li class="is-h3"><a href="#nix-with-optional-cachix-substitution">Nix with optional Cachix substitution</a></li><li class="is-h3"><a href="#verify-a-github-release">Verify a GitHub Release</a></li><li class="is-h3"><a href="#build-from-source">Build from source</a></li><li class="is-h2"><a href="#two-independent-setup-paths">Two Independent Setup Paths</a></li><li class="is-h3"><a href="#path-a-local-only-directory-zero-account-100-offline">Path A: Local-Only Directory (Zero Account, 100% Offline)</a></li><li class="is-h3"><a href="#path-b-private-github-repository-multi-device-sync">Path B: Private GitHub Repository (Multi-Device Sync)</a></li><li class="is-h2"><a href="#building-the-standalone-binary-from-source">Building the Standalone Binary From Source</a></li><li class="is-h2"><a href="#global-store-selection">Global Store Selection</a></li>
   </ul>
 </aside>
 </main>

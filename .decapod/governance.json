@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "2289f4dabc425555fa1f739fa13fcdca75d00056",
+    "accepted_commit": "7484b0e699284b17b454a54507ab5ca8f9a80e9a",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -143,84 +143,34 @@
     }
   },
   "change": {
-    "id": "change_01MAF92474N2N6H3F1C7PZWDA4",
-    "base_commit": "2289f4dabc425555fa1f739fa13fcdca75d00056",
+    "id": "change_01MAGMD1NFRBXD9D0MEKRFJE9H",
+    "base_commit": "7484b0e699284b17b454a54507ab5ca8f9a80e9a",
     "target_base": "origin/main"
   },
   "checkpoints": [
     {
-      "id": "cp-docs-publish-build-docs",
-      "summary": "Merge existing fallback-manifest pages in scripts/build-docs.ts when upstream docs/docs.json is present",
-      "input_digest": "sha256:adacb2da10389071ed663172420cde6694daa89530546b6bac310570a2a51ac0"
+      "id": "cp-docs-version-sync",
+      "summary": "Resolve Rust product docs badges from Cargo.toml, sparse-checkout Cargo.toml in docs-publish.yml, add unit tests, and rebuild /docs/ to v0.200.0",
+      "input_digest": "sha256:4963ee7de1483b6bf22c87ce0d5c369c384bf7123ae509a7f75ee0ac9341d506"
     },
     {
-      "id": "cp-docs-publish-arch-spec",
-      "summary": "Document fallback-manifest merge in ARCHITECTURE.md",
-      "input_digest": "sha256:3effd73bb59d491c9ba6b8c100b4d6c3cc71ec6004604d320a7be8f64c0d5d32"
+      "id": "cp-docs-version-sync-v2",
+      "summary": "Reconcile reviewed_sources_digest for docs-publish.yml Cargo.toml sparse-checkout and approve governance plan",
+      "input_digest": "sha256:4ae0b7a8faa4236601d21bdb6ff5f38313710e64cc47a433154225c892feda9c"
     },
     {
-      "id": "cp-docs-publish-refresh-1",
-      "summary": "Refresh generated projection .decapod/managed/.manifest.json",
-      "input_digest": "sha256:a47f709294ea9039e971015cece63e42d3eb2f009d60bddbcde440caa193f56c"
+      "id": "cp-docs-version-sync-v3",
+      "summary": "Record explicit spec reviews for INTERFACES, ARCHITECTURE, SECURITY, and OPERATIONS",
+      "input_digest": "sha256:bdb97a31e98fc79fe5da672f5193ff9cbe8c27a6c744685619d6161e3753a956"
     },
     {
-      "id": "cp-docs-publish-refresh-2",
-      "summary": "Refresh generated projection .decapod/managed/specs/ARCHITECTURE.md",
-      "input_digest": "sha256:1a651dabfe12bfeb3a1681116b41b840a5d47fbf230438300ada5130c95c06de"
-    },
-    {
-      "id": "cp-docs-publish-refresh-3",
-      "summary": "Refresh generated projection .decapod/managed/specs/INTENT.md",
-      "input_digest": "sha256:ecd50de8c2bc23fb6fb4ef91dd20358c70c273efd8602e205fa822380dfdf7ab"
-    },
-    {
-      "id": "cp-docs-publish-refresh-4",
-      "summary": "Refresh generated projection .decapod/managed/specs/INTERFACES.md",
-      "input_digest": "sha256:eea4c04f2439d8a3d6b2e79384a3c679b108db3c7638378122562e1e984785d4"
-    },
-    {
-      "id": "cp-docs-publish-refresh-5",
-      "summary": "Refresh generated projection .decapod/managed/specs/OPERATIONS.md",
-      "input_digest": "sha256:96ae5839f016a68db2ab1f1c3e3b8baf0919133acc169964d7295ef9b60047a7"
-    },
-    {
-      "id": "cp-docs-publish-refresh-6",
-      "summary": "Refresh generated projection .decapod/managed/specs/README.md",
-      "input_digest": "sha256:2a1fc418d0bef860fda6aa310c73b48efdbd98a6f1c371838d4d8b1afef0f9ea"
-    },
-    {
-      "id": "cp-docs-publish-refresh-7",
-      "summary": "Refresh generated projection .decapod/managed/specs/SECURITY.md",
-      "input_digest": "sha256:f34dc916a1ae99229f4ef2d46b73bf7223c93503b393932a6e60a5a0e3c35faf"
-    },
-    {
-      "id": "cp-docs-publish-refresh-8",
-      "summary": "Refresh generated projection .decapod/managed/specs/SEMANTICS.md",
-      "input_digest": "sha256:c0eba17c13dc0ec582c789509625079096cfac31bff60cc648bb33de8c33bd1e"
-    },
-    {
-      "id": "cp-docs-publish-refresh-9",
-      "summary": "Refresh generated projection .decapod/managed/specs/VALIDATION.md",
-      "input_digest": "sha256:e6061e8fac9c40f37e66fbce085b3899b306ca91bdf6d9d93eb5ebe122b1af54"
-    },
-    {
-      "id": "cp-docs-publish-reconcile-digest",
-      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml after scripts/build-docs.ts update",
-      "input_digest": "sha256:5540e127627fb0ebdc7c424ee9c340f917002d78b1571e63e9feffb781f1ab8b"
-    },
-    {
-      "id": "cp-docs-publish-refresh-manifest",
-      "summary": "Refresh .decapod/managed/.manifest.json after config.toml reconciliation",
-      "input_digest": "sha256:a005cf5693a4ebe8208e23e95e4d6b370be2b7c4a4783455d97d214f2fb37007"
-    },
-    {
-      "id": "cp-docs-publish-review-specs",
-      "summary": "Record living-spec reviews for scripts/build-docs.ts fallback-manifest merge",
-      "input_digest": "sha256:ad01e32976c94439759a4b630dd08f45a0e53034bf73b9b240791f4a7d3e1e14"
+      "id": "cp-docs-version-sync-v4",
+      "summary": "Materially update OPERATIONS.md for docs-publish.yml sparse-checkout contract and refresh specs",
+      "input_digest": "sha256:04941e0184d35ff0706a32c3ed1a626b9134f9e2289efc9962c18e20bdcc16ea"
     }
   ],
   "intents": {
-    "intent:change_01MAF92474N2N6H3F1C7PZWDA4": {
+    "intent:change_01MAGMD1NFRBXD9D0MEKRFJE9H": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -230,14 +180,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAF92474N2N6H3F1C7PZWDA4",
+      "id": "intent:change_01MAGMD1NFRBXD9D0MEKRFJE9H",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish Decapod #2618 clean-clone continuity docs and merge fallback manifest pages in build-docs.ts",
-      "refined_intent": "Publish Decapod #2618 clean-clone continuity docs and merge fallback manifest pages in build-docs.ts",
+      "raw_intent": "Sync Decapod docs portal badge version from Cargo.toml and publish v0.200.0",
+      "refined_intent": "Sync Decapod docs portal badge version from Cargo.toml and publish v0.200.0",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -250,72 +200,74 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Ensure scripts/build-docs.ts retains fallback-manifest pages (e.g. reference/nix.md) that exist in upstream Decapod when upstream docs/docs.json is present, unblocking docs-publish.yml for Decapod #2618.",
+      "intent": "Sync Decapod docs portal badge version from Cargo.toml and publish v0.200.0",
       "phases": [],
-      "proof_hooks": [],
+      "proof_hooks": [
+        "decapod validate"
+      ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for fallback-manifest merge in scripts/build-docs.ts.",
-          "reviewed_code_fingerprint": "daf69a56d5c17d127b8eb744da3ce4fb4bbeac873a06ad66e554f8428a4746f0",
-          "reviewed_diff_fingerprint": "a231ce0804aaaf048991a81651c9002f8944f22565d73e2c987eb0ebfde6d86b",
-          "spec_material_hash": "d069d7a2a3c19594505366cc3d84d73c471ab66c35a33eea07528e01741c684a"
+          "reason": "Documented extractCargoVersion/resolveProductBadge Cargo.toml version override, non-Rust fallback, and non-cone sparse-checkout of Cargo.toml in docs-publish.yml.",
+          "reviewed_code_fingerprint": "50d34d813125638a79a847497d91483fd0e8459f9b69957f0b3a096dcb0132b2",
+          "reviewed_diff_fingerprint": "5dd474887e9dae8fc3df57f6d408fb82806e862c130a5e684963d270b935fe47",
+          "spec_material_hash": "fb9d3ef54ac822f6a7fa965e85c28955d42476814289fca97c5013aa091afbe6"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No public CLI or HTTP route interface changes; preserves existing /docs/decapod/ routes.",
-          "reviewed_code_fingerprint": "daf69a56d5c17d127b8eb744da3ce4fb4bbeac873a06ad66e554f8428a4746f0",
-          "reviewed_diff_fingerprint": "a231ce0804aaaf048991a81651c9002f8944f22565d73e2c987eb0ebfde6d86b",
-          "spec_material_hash": "43a588c43ba1d840446739bedcc7e867cc297a3eb13e0606a08cde69e573e5c4"
+          "reason": "Updated Unified Product Documentation Portal routes (56 indexed pages, Decapod v0.200.0), Cargo.toml release badge resolution, docs-publish.yml sparse-checkout contract, and BuildIo unit tests.",
+          "reviewed_code_fingerprint": "50d34d813125638a79a847497d91483fd0e8459f9b69957f0b3a096dcb0132b2",
+          "reviewed_diff_fingerprint": "5dd474887e9dae8fc3df57f6d408fb82806e862c130a5e684963d270b935fe47",
+          "spec_material_hash": "51d4f38e9fef9c4a8235e3bbba69daba512377ed8ba18eec52cc2a4ece1daf7b"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Preserves docs-publish.yml operational contract.",
-          "reviewed_code_fingerprint": "daf69a56d5c17d127b8eb744da3ce4fb4bbeac873a06ad66e554f8428a4746f0",
-          "reviewed_diff_fingerprint": "a231ce0804aaaf048991a81651c9002f8944f22565d73e2c987eb0ebfde6d86b",
-          "spec_material_hash": "70f47e10f0f9134d7217eb20459c031608b0b3e16b2e89f9c57ebfed84af9629"
+          "reason": "Materially updated OPERATIONS.md with docs-publish.yml non-cone sparse-checkout of docs + Cargo.toml for Decapod and Memoria, automatic release-cut badge sync, and live readback verification.",
+          "reviewed_code_fingerprint": "50d34d813125638a79a847497d91483fd0e8459f9b69957f0b3a096dcb0132b2",
+          "reviewed_diff_fingerprint": "5dd474887e9dae8fc3df57f6d408fb82806e862c130a5e684963d270b935fe47",
+          "spec_material_hash": "69ce36b9c45ec15e2fa4484af38dd271466f3a4c2660ec3ee025688c20094911"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserves zero-tracker static portal security boundary.",
-          "reviewed_code_fingerprint": "daf69a56d5c17d127b8eb744da3ce4fb4bbeac873a06ad66e554f8428a4746f0",
-          "reviewed_diff_fingerprint": "a231ce0804aaaf048991a81651c9002f8944f22565d73e2c987eb0ebfde6d86b",
+          "reason": "Static HTML escaping, no-referrer policy, zero third-party CDNs/analytics, and read-only test permissions remain unchanged.",
+          "reviewed_code_fingerprint": "50d34d813125638a79a847497d91483fd0e8459f9b69957f0b3a096dcb0132b2",
+          "reviewed_diff_fingerprint": "5dd474887e9dae8fc3df57f6d408fb82806e862c130a5e684963d270b935fe47",
           "spec_material_hash": "b53e74deabadfc3d373e48332d96eb12a4cf479afb20739b99b5b27db7325b88"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Merge fallback manifest pages in build-docs.ts for Decapod #2618 portal publish",
+      "title": "Sync Decapod docs portal badge version from Cargo.toml and publish v0.200.0",
       "todo_ids": [
-        "docs_01maf91cqy72wm62"
+        "docs_01magmbdakvfcjjw"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797956850Z"
+      "updated_at": "1798002489Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:32c9604ab5ca02b4a35919286296e874adb5326e28271cee0eac03cd650170ad",
+      "artifact_hash": "sha256:f3ced054e1e3662b80504d79b5e6b3f800ed5abbf4ac2af8b777579730d9b891",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAF92474N2N6H3F1C7PZWDA4",
+            "intent_id": "intent:change_01MAGMD1NFRBXD9D0MEKRFJE9H",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAF92474N2N6H3F1C7PZWDA4",
+            "intent_id": "intent:change_01MAGMD1NFRBXD9D0MEKRFJE9H",
             "kind": "refined",
             "sequence": 3
           }
@@ -329,7 +281,7 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01MAF92474N2N6H3F1C7PZWDA4",
+      "intent_id": "intent:change_01MAGMD1NFRBXD9D0MEKRFJE9H",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -337,10 +289,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAF9249VF7VJH03PT3W61308",
+      "run_id": "branch_01MAGMD1S9G6RB0ZSJ9FSJT5B7",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01maf91cqy72wm62",
+      "task_id": "docs_01magmbdakvfcjjw",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

@@ -3,8 +3,9 @@
 ## Unified Documentation Build & Publication (`.github/workflows/docs-publish.yml`, `#288`)
 
 - Reconcile `.decapod/config.toml` `reviewed_sources_digest` and `reviewed_commands_digest` for `scripts/build-docs.ts` and `.github/workflows/docs-publish.yml` (`source_coverage` entry `ci_only = true`).
-- Run `deno run --no-remote --no-npm --allow-read --allow-write=docs scripts/build-docs.ts --source decapod=../decapod` to refresh the guide, chapter index and shared search. Sources omitted from a partial build retain their published search entries. The scheduled publisher supplies all three repositories. If the kernel has no docs/docs.json, the fallback chapter list must cover every link in docs/book/src/SUMMARY.md. Add newly published chapters to scripts/decapod-book.json and sitemap.xml before regenerating.
-- Verify `scripts/check-site.ts`, `tests/docs_portal_test.ts`, and `tests/trust_privacy_contract_test.ts`, pass `decapod validate`, merge to `main`, and verify live HTTP readback on `https://decapodlabs.ai/docs/` and `https://decapodlabs.ai/docs/memoria/`.
+- `.github/workflows/docs-publish.yml` checks out `DecapodLabs/decapod` (`master`) and `DecapodLabs/memoria` (`main`) with non-cone sparse checkout (`sparse-checkout-cone-mode: false`) covering both `docs` and `Cargo.toml`, alongside `DecapodLabs/darkmatter` (`docs`). This guarantees `scripts/build-docs.ts` can read `[package]` or `[workspace.package]` semver versions from `Cargo.toml` on every scheduled run, `workflow_dispatch`, or `repository_dispatch` (`docs-updated`) release cut without requiring manual edits to `docs/docs.json`.
+- Run `deno run --no-remote --no-npm --allow-read --allow-write scripts/build-docs.ts --source memoria=../memoria --source decapod=../decapod --source darkmatter=../darkmatter-client` to refresh the guide, release badges, chapter index, and shared search. Sources omitted from a partial build retain their published search entries. The scheduled publisher supplies all three repositories. If the kernel has no `docs/docs.json`, the fallback chapter list must cover every link in `docs/book/src/SUMMARY.md`. Add newly published chapters to `scripts/decapod-book.json` and `sitemap.xml` before regenerating.
+- Verify `scripts/check-site.ts`, `tests/docs_portal_test.ts`, and `tests/trust_privacy_contract_test.ts` (read-only `--allow-read=.`), pass `decapod validate`, merge to `main`, trigger `docs-publish.yml`, and verify live HTTP readback on `https://decapodlabs.ai/docs/`, `https://decapodlabs.ai/docs/decapod/`, and `https://decapodlabs.ai/docs/memoria/`.
 
 ## Commercial Uplift & Portal Bundle Publication (`#265`-`#269`)
 
@@ -127,7 +128,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `daf69a56d5c17d127b8eb744da3ce4fb4bbeac873a06ad66e554f8428a4746f0`
+- Repository signal fingerprint: `50d34d813125638a79a847497d91483fd0e8459f9b69957f0b3a096dcb0132b2`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `tests/` (14 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

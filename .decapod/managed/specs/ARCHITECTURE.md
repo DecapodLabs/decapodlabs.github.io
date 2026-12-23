@@ -15,9 +15,10 @@ The homepage metacognition section links directly to the static release example 
 ## Unified Documentation Publisher & Static Portal (`#288`)
 
 `scripts/build-docs.ts` is a zero-dependency Deno 2.9.8 static generator that reads `docs/sources.json` and product-owned `docs/docs.json` manifests (`--source <product>=<path>`) to emit static HTML under `docs/`, `docs/memoria/`, `docs/decapod/`, and `docs/darkmatter/`, along with `docs/search-index.json`.
+- **Authoritative Cargo.toml Release Badge Resolution (`scripts/build-docs.ts`):** `extractCargoVersion` and `resolveProductBadge` inspect `<source>/Cargo.toml` for `[package] version = "X.Y.Z"` (falling back to `[workspace.package] version = "X.Y.Z"` when `[package]` inherits `version.workspace = true`, as in `DecapodLabs/memoria`). Whenever a valid semver version is present, `buildProduct` renders `"v" + version` on every product sidebar and on the `/docs/index.html` hub card (`renderHubCards`), overriding stale hardcoded `badge` strings in `docs/docs.json` (e.g., overriding `"v0.197"` with `"v0.200.0"`). Non-Rust repositories without `Cargo.toml` (such as `DecapodLabs/darkmatter`) fall back cleanly to `manifest.badge`.
 - **Shared Theme & Accessibility (`docs/docs.css`, `docs/docs.js`):** Builds directly on `/styles.css` tokens (`#07080a` Obsidian header, `#fafaf8` Gallery Paper body, `#e54826` Precision Vermilion accents, self-hosted Geist & Geist Mono fonts), adding a sticky product switcher subbar, 3-column desktop reading shell collapsing to an accessible mobile drawer, copyable code blocks, conversational dialogue blockquotes, heading deep-link anchors, and an offline scoped search modal.
-- **Automated Cross-Repository Publication (`.github/workflows/docs-publish.yml`):** Checks out `DecapodLabs/memoria`, `DecapodLabs/decapod`, and `DecapodLabs/darkmatter` via sparse checkout on `docs/`, rebuilds `/docs/`, runs `scripts/check-site.ts` and `tests/docs_portal_test.ts`, and commits updated generated output to `main`.
-- **Verification & Privacy Preservation (`tests/docs_portal_test.ts`, `tests/trust_privacy_contract_test.ts`, `scripts/check-site.ts`):** Enforces canonical metadata, `sitemap.xml` alignment, accessibility baselines, zero external CDNs/trackers, and zero references to `.decapod/managed/specs`.
+- **Automated Cross-Repository Publication (`.github/workflows/docs-publish.yml`):** Checks out `DecapodLabs/memoria` and `DecapodLabs/decapod` via non-cone sparse checkout (`docs` and `Cargo.toml`, `sparse-checkout-cone-mode: false`) alongside `DecapodLabs/darkmatter` (`docs`), rebuilds `/docs/`, runs `scripts/check-site.ts` and `tests/docs_portal_test.ts`, and commits updated generated output to `main`.
+- **Verification & Privacy Preservation (`tests/docs_portal_test.ts`, `tests/trust_privacy_contract_test.ts`, `scripts/check-site.ts`):** Enforces canonical metadata, `sitemap.xml` alignment, accessibility baselines, Cargo.toml version override and non-Rust fallback behavior, zero external CDNs/trackers, and zero references to `.decapod/managed/specs`.
 
 ## Signed-Out Darkmatter Orientation & Optional `#97` Investigation Bundle (`#274`, `propodus@fe311628`)
 
@@ -402,7 +403,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `daf69a56d5c17d127b8eb744da3ce4fb4bbeac873a06ad66e554f8428a4746f0`
+- Repository signal fingerprint: `50d34d813125638a79a847497d91483fd0e8459f9b69957f0b3a096dcb0132b2`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `tests/` (14 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
