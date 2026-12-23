@@ -825,4 +825,447 @@
         });
     }
   }
+
+  // Darkmatter workstation UI craft bleed-in: instant keyboard command palette,
+  // Vim section navigation (j/k/gg/G), quick install copy (c), and zero idle waste.
+  (function initWorkstationNavigation() {
+    if (typeof document === "undefined" || !document.body) return;
+
+    let paletteBackdrop = null;
+    let paletteInput = null;
+    let paletteList = null;
+    let paletteOpen = false;
+    let selectedIndex = 0;
+    let filteredCommands = [];
+    let returnFocusEl = null;
+    let hudEl = null;
+    let hudTextEl = null;
+    let hudTimer = 0;
+    let lastGAt = 0;
+
+    function prefersReducedMotion() {
+      return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    }
+
+    function scrollBehavior() {
+      return prefersReducedMotion() ? "auto" : "smooth";
+    }
+
+    function isEditableTarget(el) {
+      if (!el || el.nodeType !== 1) return false;
+      const tag = (el.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return true;
+      if (el.isContentEditable) return true;
+      return Boolean(el.closest && el.closest("[contenteditable='true']"));
+    }
+
+    function showHud(text) {
+      if (!hudEl) {
+        hudEl = document.createElement("div");
+        hudEl.className = "dm-site-kbd-hud";
+        hudEl.setAttribute("role", "status");
+        hudEl.setAttribute("aria-live", "polite");
+        hudEl.hidden = true;
+        const dot = document.createElement("span");
+        dot.className = "dm-site-kbd-hud-dot";
+        dot.setAttribute("aria-hidden", "true");
+        hudTextEl = document.createElement("span");
+        hudEl.appendChild(dot);
+        hudEl.appendChild(hudTextEl);
+        document.body.appendChild(hudEl);
+      }
+      hudTextEl.textContent = text;
+      hudEl.hidden = false;
+      clearTimeout(hudTimer);
+      hudTimer = setTimeout(() => {
+        if (hudEl) hudEl.hidden = true;
+      }, 1500);
+    }
+
+    function navigateTo(href) {
+      if (!href) return;
+      if (href.startsWith("#")) {
+        const target = document.getElementById(href.slice(1));
+        if (target) {
+          target.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+          try {
+            window.history.replaceState(null, "", href);
+          } catch {}
+          return;
+        }
+      }
+      window.location.assign(href);
+    }
+
+    function getSections() {
+      return Array.from(document.querySelectorAll("main section, footer.footer")).filter(el => {
+        const rect = el.getBoundingClientRect();
+        return rect.height > 40;
+      });
+    }
+
+    function stepSection(delta) {
+      const sections = getSections();
+      if (!sections.length) return;
+      const pivot = 120;
+      let currentIdx = 0;
+      for (let i = 0; i < sections.length; i++) {
+        if (sections[i].getBoundingClientRect().top <= pivot) currentIdx = i;
+      }
+      const nextIdx = Math.max(0, Math.min(sections.length - 1, currentIdx + delta));
+      const target = sections[nextIdx];
+      target.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
+      const heading = target.querySelector("h1, h2, h3");
+      const rawLabel = heading && heading.textContent ? heading.textContent.replace(/\s+/g, " ").trim() : (target.id || "section");
+      const label = rawLabel.length > 40 ? rawLabel.slice(0, 40).replace(/\s+\S*$/, "") + "…" : rawLabel;
+      showHud((delta > 0 ? "j · " : "k · ") + label);
+    }
+
+    function buildCommands() {
+      const cmds = [];
+      const seenIds = new Set();
+
+      const add = (item) => {
+        if (seenIds.has(item.id)) return;
+        seenIds.add(item.id);
+        cmds.push(item);
+      };
+
+      // Contextual current-page sections first
+      const sectionSpecs = [
+        { elId: "memoria", title: "Memoria", sub: "Your second brain, stored in a private Git repo", cat: "Section" },
+        { elId: "darkmatter-film", title: "Darkmatter Film", sub: "Follow a change to the exact line that caused it", cat: "Section" },
+        { elId: "quickstart", title: "Install Locally", sub: "Homebrew, Darkmatter Brew, Cargo, or Nix + Cachix", cat: "Section" },
+        { elId: "architecture", title: "Architecture & Kernel", sub: "Intent, Custody, Trajectory, and Commit-Bound Proof", cat: "Section" },
+        { elId: "features", title: "Features & Strategic Pillars", sub: "Accountable Execution, Fleet Coherence, Know Your Software", cat: "Section" },
+        { elId: "pricing", title: "Pricing · Free Local & Darkmatter Pro", sub: "$0 free locally · $50/mo Contributor · $20/mo Observer", cat: "Section" },
+        { elId: "swarms", title: "Multi-Agent Swarms", sub: "Concurrent engineering swarms shipping across repositories", cat: "Section" }
+      ];
+      for (const spec of sectionSpecs) {
+        if (document.getElementById(spec.elId)) {
+          add({
+            id: "sec:" + spec.elId,
+            title: spec.title,
+            sub: spec.sub,
+            cat: spec.cat,
+            chord: "",
+            run: () => navigateTo("#" + spec.elId)
+          });
+        }
+      }
+
+      if (copy) {
+        add({
+          id: "act:copy-install",
+          title: "Copy Active Install Command",
+          sub: (commandNode && commandNode.textContent) || "Copy local CLI install command",
+          cat: "Action",
+          chord: "c",
+          run: () => {
+            copy.click();
+            showHud("c · Install command copied");
+          }
+        });
+      }
+      if (brewButton) {
+        add({
+          id: "act:install-brew",
+          title: "Install Darkmatter via Homebrew",
+          sub: "brew install decapodlabs/tap/darkmatter && darkmatter",
+          cat: "Action",
+          chord: "",
+          run: () => {
+            selectInstall("brew");
+            navigateTo("#quickstart");
+            showHud("Darkmatter Brew selected");
+          }
+        });
+      }
+
+      // Canonical Decapod Labs destinations
+      add({ id: "nav:darkmatter", title: "Open Darkmatter", sub: "Spatial workspace, live public estate & Darkmatter Pro", cat: "Product", chord: "", run: () => navigateTo("https://decapodlabs.ai/darkmatter/") });
+      add({ id: "nav:products", title: "Products Overview", sub: "Darkmatter, Decapod kernel, Memoria, and Clack for macOS", cat: "Page", chord: "", run: () => navigateTo("/products.html") });
+      add({ id: "nav:decapod", title: "Decapod Thesis & Proof", sub: "Local-first governance kernel and recorded verification proof", cat: "Page", chord: "", run: () => navigateTo("/decapod.html") });
+      add({ id: "nav:docs", title: "Unified Documentation", sub: "Guides for Memoria, Decapod, and Darkmatter", cat: "Docs", chord: "", run: () => navigateTo("https://decapodlabs.ai/docs/") });
+      add({ id: "nav:research", title: "Research & Papers", sub: "The Right to Walk Away, Engineering Attention, Burden of Proof", cat: "Page", chord: "", run: () => navigateTo("/research/") });
+      add({ id: "nav:assurance", title: "Assurance & Release Scope", sub: "Enforcement profiles, 14 kernel capabilities, and boundaries", cat: "Trust", chord: "", run: () => navigateTo("/assurance/") });
+      add({ id: "nav:trust", title: "Trust & Privacy", sub: "Local-first posture, credential separation, zero covert analytics", cat: "Trust", chord: "", run: () => navigateTo("/trust/index.html") });
+      add({ id: "nav:contact", title: "Contact & Free Guided Setup", sub: "Talk to us or request guided setup on your first shared repo", cat: "Page", chord: "", run: () => navigateTo("/contact/") });
+      add({ id: "nav:top", title: "Jump to Top", sub: "Return to top of page", cat: "Nav", chord: "gg", run: () => { window.scrollTo({ top: 0, behavior: scrollBehavior() }); showHud("gg · Top"); } });
+      add({ id: "nav:bottom", title: "Jump to Footer", sub: "Scroll to bottom navigation", cat: "Nav", chord: "G", run: () => { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: scrollBehavior() }); showHud("G · Footer"); } });
+
+      return cmds;
+    }
+
+    function matchScore(cmd, q) {
+      if (!q) return 1;
+      const hay = (cmd.title + " " + cmd.sub + " " + cmd.cat + " " + cmd.chord).toLowerCase();
+      const idx = hay.indexOf(q);
+      if (idx >= 0) return idx === 0 ? 100 : (cmd.title.toLowerCase().includes(q) ? 70 : 40);
+      let qi = 0;
+      for (let hi = 0; hi < hay.length && qi < q.length; hi++) {
+        if (hay[hi] === q[qi]) qi++;
+      }
+      return qi === q.length ? 15 : 0;
+    }
+
+    function ensurePaletteDom() {
+      if (paletteBackdrop) return;
+      paletteBackdrop = document.createElement("div");
+      paletteBackdrop.className = "dm-site-palette-backdrop";
+      paletteBackdrop.id = "dmSiteCommandPalette";
+      paletteBackdrop.setAttribute("role", "dialog");
+      paletteBackdrop.setAttribute("aria-modal", "true");
+      paletteBackdrop.setAttribute("aria-label", "Command palette");
+      paletteBackdrop.hidden = true;
+
+      const card = document.createElement("div");
+      card.className = "dm-site-palette-card";
+
+      const head = document.createElement("div");
+      head.className = "dm-site-palette-head";
+      const prompt = document.createElement("span");
+      prompt.className = "dm-site-palette-prompt";
+      prompt.setAttribute("aria-hidden", "true");
+      prompt.textContent = ":";
+      paletteInput = document.createElement("input");
+      paletteInput.type = "search";
+      paletteInput.className = "dm-site-palette-input";
+      paletteInput.placeholder = "Jump to section, docs, product, or action...";
+      paletteInput.setAttribute("aria-label", "Filter commands and destinations");
+      const escHint = document.createElement("kbd");
+      escHint.className = "dm-site-kbd";
+      escHint.textContent = "Esc";
+      head.appendChild(prompt);
+      head.appendChild(paletteInput);
+      head.appendChild(escHint);
+
+      paletteList = document.createElement("div");
+      paletteList.className = "dm-site-palette-list";
+      paletteList.setAttribute("role", "listbox");
+
+      const foot = document.createElement("div");
+      foot.className = "dm-site-palette-foot";
+      const footKeys = document.createElement("span");
+      footKeys.className = "dm-site-palette-foot-keys";
+      footKeys.textContent = "j/k sections · gg/G top/end · c copy install · / or Cmd+K jump";
+      const footLabel = document.createElement("span");
+      footLabel.textContent = "Keyboard-native";
+      foot.appendChild(footKeys);
+      foot.appendChild(footLabel);
+
+      card.appendChild(head);
+      card.appendChild(paletteList);
+      card.appendChild(foot);
+      paletteBackdrop.appendChild(card);
+      document.body.appendChild(paletteBackdrop);
+
+      paletteBackdrop.addEventListener("click", (ev) => {
+        if (ev.target === paletteBackdrop) closePalette(true);
+      });
+
+      paletteInput.addEventListener("input", () => {
+        selectedIndex = 0;
+        renderPaletteList(paletteInput.value);
+      });
+
+      paletteInput.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape") {
+          ev.preventDefault();
+          closePalette(true);
+        } else if (ev.key === "ArrowDown" || (ev.ctrlKey && ev.key.toLowerCase() === "n")) {
+          ev.preventDefault();
+          if (filteredCommands.length) {
+            selectedIndex = (selectedIndex + 1) % filteredCommands.length;
+            renderPaletteList(paletteInput.value);
+          }
+        } else if (ev.key === "ArrowUp" || (ev.ctrlKey && ev.key.toLowerCase() === "p")) {
+          ev.preventDefault();
+          if (filteredCommands.length) {
+            selectedIndex = (selectedIndex - 1 + filteredCommands.length) % filteredCommands.length;
+            renderPaletteList(paletteInput.value);
+          }
+        } else if (ev.key === "Enter") {
+          ev.preventDefault();
+          const chosen = filteredCommands[selectedIndex];
+          if (chosen) {
+            closePalette(false);
+            chosen.run();
+          }
+        }
+      });
+    }
+
+    function renderPaletteList(query) {
+      if (!paletteList) return;
+      const q = String(query || "").trim().toLowerCase();
+      const all = buildCommands();
+      filteredCommands = all
+        .map(cmd => ({ cmd, score: matchScore(cmd, q) }))
+        .filter(entry => entry.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .map(entry => entry.cmd);
+      if (selectedIndex >= filteredCommands.length) selectedIndex = 0;
+
+      paletteList.replaceChildren();
+      if (!filteredCommands.length) {
+        const empty = document.createElement("div");
+        empty.className = "dm-site-palette-empty";
+        empty.textContent = "No matching destinations or commands.";
+        paletteList.appendChild(empty);
+        return;
+      }
+
+      filteredCommands.forEach((cmd, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "dm-site-palette-item" + (idx === selectedIndex ? " is-selected" : "");
+        btn.setAttribute("role", "option");
+        btn.setAttribute("aria-selected", String(idx === selectedIndex));
+
+        const mainWrap = document.createElement("span");
+        mainWrap.className = "dm-site-palette-item-main";
+        const title = document.createElement("span");
+        title.className = "dm-site-palette-item-title";
+        title.textContent = cmd.title;
+        const sub = document.createElement("span");
+        sub.className = "dm-site-palette-item-sub";
+        sub.textContent = cmd.sub;
+        mainWrap.appendChild(title);
+        mainWrap.appendChild(sub);
+
+        const meta = document.createElement("span");
+        meta.className = "dm-site-palette-item-meta";
+        const cat = document.createElement("span");
+        cat.className = "dm-site-palette-cat";
+        cat.textContent = cmd.cat;
+        meta.appendChild(cat);
+        if (cmd.chord) {
+          const k = document.createElement("kbd");
+          k.className = "dm-site-kbd";
+          k.textContent = cmd.chord;
+          meta.appendChild(k);
+        }
+
+        btn.appendChild(mainWrap);
+        btn.appendChild(meta);
+        btn.addEventListener("mouseenter", () => {
+          selectedIndex = idx;
+          Array.from(paletteList.children).forEach((row, rIdx) => {
+            row.classList.toggle("is-selected", rIdx === selectedIndex);
+            row.setAttribute("aria-selected", String(rIdx === selectedIndex));
+          });
+        });
+        btn.addEventListener("click", () => {
+          closePalette(false);
+          cmd.run();
+        });
+        paletteList.appendChild(btn);
+      });
+    }
+
+    function openPalette(initialQuery) {
+      ensurePaletteDom();
+      returnFocusEl = document.activeElement;
+      paletteOpen = true;
+      selectedIndex = 0;
+      paletteBackdrop.hidden = false;
+      paletteInput.value = initialQuery || "";
+      renderPaletteList(paletteInput.value);
+      paletteInput.focus({ preventScroll: true });
+    }
+
+    function closePalette(restoreFocus) {
+      if (!paletteOpen) return;
+      paletteOpen = false;
+      if (paletteInput && typeof paletteInput.blur === "function") {
+        try { paletteInput.blur(); } catch {}
+      }
+      if (paletteBackdrop) paletteBackdrop.hidden = true;
+      if (restoreFocus && returnFocusEl && returnFocusEl !== document.body && typeof returnFocusEl.focus === "function") {
+        try { returnFocusEl.focus({ preventScroll: true }); } catch {}
+      }
+      returnFocusEl = null;
+    }
+
+    document.querySelectorAll("[data-site-palette-open]").forEach(btn => {
+      btn.addEventListener("click", () => openPalette(""));
+    });
+
+    document.addEventListener("keydown", (ev) => {
+      if (ev.defaultPrevented || ev.isComposing || ev.keyCode === 229) return;
+      const key = String(ev.key || "");
+
+      if ((ev.metaKey || ev.ctrlKey) && !ev.altKey && !ev.shiftKey && key.toLowerCase() === "k") {
+        ev.preventDefault();
+        if (paletteOpen) closePalette(true);
+        else openPalette("");
+        return;
+      }
+
+      if (paletteOpen) {
+        if (key === "Escape") {
+          ev.preventDefault();
+          closePalette(true);
+        }
+        return;
+      }
+
+      if (isEditableTarget(document.activeElement) || isEditableTarget(ev.target)) {
+        if (key === "Escape" && document.activeElement && typeof document.activeElement.blur === "function") {
+          document.activeElement.blur();
+        }
+        return;
+      }
+
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+
+      if (key === "/" || key === ":" || key === "?") {
+        ev.preventDefault();
+        openPalette("");
+        return;
+      }
+
+      if (key === "j") {
+        ev.preventDefault();
+        stepSection(1);
+        return;
+      }
+
+      if (key === "k") {
+        ev.preventDefault();
+        stepSection(-1);
+        return;
+      }
+
+      if (key === "g") {
+        const now = Date.now();
+        if (now - lastGAt < 500) {
+          ev.preventDefault();
+          lastGAt = 0;
+          window.scrollTo({ top: 0, behavior: scrollBehavior() });
+          showHud("gg · Top");
+        } else {
+          lastGAt = now;
+        }
+        return;
+      }
+
+      if (key === "G") {
+        ev.preventDefault();
+        window.scrollTo({ top: document.documentElement.scrollHeight, behavior: scrollBehavior() });
+        showHud("G · Footer");
+        return;
+      }
+
+      if (key === "c" && copy) {
+        const sel = window.getSelection ? String(window.getSelection()).trim() : "";
+        if (!sel) {
+          ev.preventDefault();
+          copy.click();
+          showHud("c · Install command copied");
+        }
+      }
+    });
+  })();
 })();

@@ -28,15 +28,19 @@
   --milk: #f3f2ee;
   --bg-muted: #eae8e2;
 
-  /* Cinema Obsidian Palette */
-  --obsidian: #07080a;
-  --obsidian-surface: #0e1015;
-  --obsidian-elevated: #151821;
-  --obsidian-border: rgba(255, 255, 255, 0.09);
-  --obsidian-border-strong: rgba(255, 255, 255, 0.16);
-  --obsidian-ink: #f6f5f1;
-  --obsidian-secondary: rgba(246, 245, 241, 0.72);
-  --obsidian-muted: rgba(246, 245, 241, 0.50);
+  /* Cinema Obsidian Palette — Darkmatter Observatory Depth */
+  --obsidian: #060911;
+  --obsidian-surface: #0b101b;
+  --obsidian-elevated: #111828;
+  --obsidian-border: rgba(148, 163, 184, 0.14);
+  --obsidian-border-strong: rgba(148, 163, 184, 0.24);
+  --obsidian-ink: #f4f6fa;
+  --obsidian-secondary: rgba(236, 241, 249, 0.76);
+  --obsidian-muted: rgba(203, 213, 225, 0.56);
+  --ws-cyan: #5eead4;
+  --ws-cyan-soft: rgba(94, 234, 212, 0.11);
+  --ws-cyan-border: rgba(94, 234, 212, 0.30);
+  --ws-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Editorial Ink Hierarchy */
   --ink: #0b0d11;
@@ -217,8 +221,9 @@ pre code {
 }
 
 .nav.nav-obsidian {
-  background: rgba(7, 8, 10, 0.82);
+  background: rgba(6, 9, 17, 0.78);
   border-bottom-color: var(--obsidian-border);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.03);
   color: var(--obsidian-ink);
 }
 
@@ -3869,4 +3874,360 @@ pre code {
   stroke: white;
   stroke-width: 2.5;
   vector-effect: non-scaling-stroke;
+}
+
+/* ==========================================================================
+   DARKMATTER WORKSTATION UI CRAFT BLEED-IN
+   Optical typography, hairline depth, command palette & keyboard-native HUD
+   ========================================================================== */
+
+h1, h2, .hero-display {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.flow-layer-num,
+.pillar-num,
+.capability-index,
+.pricing-amount,
+.pricing-amount strong,
+[data-swarm-number],
+.dm-site-kbd,
+kbd {
+  font-variant-numeric: tabular-nums;
+}
+
+.nav-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.nav-cmd-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: rgba(11, 13, 17, 0.04);
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+  font-weight: 520;
+  letter-spacing: -0.008em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 140ms var(--ws-ease), border-color 140ms var(--ws-ease), color 140ms var(--ws-ease);
+}
+
+.nav-cmd-trigger:hover {
+  background: rgba(11, 13, 17, 0.08);
+  color: var(--ink);
+}
+
+.nav.nav-obsidian .nav-cmd-trigger {
+  background: rgba(17, 24, 40, 0.65);
+  border-color: var(--obsidian-border-strong);
+  color: var(--obsidian-secondary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.nav.nav-obsidian .nav-cmd-trigger:hover {
+  background: rgba(24, 34, 56, 0.85);
+  border-color: var(--ws-cyan-border);
+  color: #ffffff;
+}
+
+.dm-site-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(255, 255, 255, 0.05);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 560;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  color: inherit;
+}
+
+.nav:not(.nav-obsidian) .dm-site-kbd {
+  border-color: rgba(11, 13, 17, 0.16);
+  background: rgba(11, 13, 17, 0.05);
+}
+
+/* Atmospheric Observatory Hairlines & Tactile Depth */
+.hero-stage {
+  background:
+    radial-gradient(ellipse 64% 48% at 16% -8%, rgba(229, 72, 38, 0.14), transparent 70%),
+    radial-gradient(ellipse 50% 42% at 84% 6%, rgba(94, 234, 212, 0.075), transparent 68%),
+    linear-gradient(rgba(148, 163, 184, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.032) 1px, transparent 1px),
+    var(--obsidian);
+  background-size: 100% 100%, 100% 100%, 76px 76px, 76px 76px, 100% 100%;
+}
+
+.hero-console {
+  background: linear-gradient(180deg, rgba(17, 24, 40, 0.92), rgba(11, 16, 27, 0.96));
+  border-color: var(--obsidian-border-strong);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 60px rgba(0, 0, 0, 0.44);
+}
+
+.shell.install-shell {
+  background: #05070e;
+}
+
+.pricing-section {
+  background:
+    radial-gradient(ellipse 56% 40% at 74% 0%, rgba(94, 234, 212, 0.05), transparent 70%),
+    #060911;
+  border-top-color: var(--obsidian-border);
+}
+
+.pricing-card,
+.capability-cell.is-featured,
+.product-hub-card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: border-color 140ms var(--ws-ease), transform 140ms var(--ws-ease), box-shadow 140ms var(--ws-ease);
+}
+
+.pricing-card:hover,
+.capability-cell.is-featured:hover,
+.product-hub-card:hover {
+  border-color: rgba(148, 163, 184, 0.30);
+  transform: translateY(-1px);
+}
+
+.pricing-card.is-pro:hover {
+  border-color: rgba(255, 90, 54, 0.72);
+}
+
+.btn {
+  transition: background 140ms var(--ws-ease), border-color 140ms var(--ws-ease), color 140ms var(--ws-ease), transform 120ms var(--ws-ease);
+}
+
+.btn:active {
+  transform: translateY(0.5px);
+}
+
+/* Workstation Command Palette Overlay (matches Darkmatter workstation shell) */
+.dm-site-palette-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: grid;
+  place-items: start center;
+  padding: min(14vh, 116px) 16px 24px;
+  background: rgba(3, 6, 13, 0.68);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+}
+
+.dm-site-palette-backdrop[hidden] {
+  display: none;
+}
+
+.dm-site-palette-card {
+  width: min(580px, calc(100vw - 32px));
+  max-height: min(72vh, 520px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(11, 16, 27, 0.96);
+  color: var(--obsidian-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 32px 84px rgba(0, 0, 0, 0.68);
+}
+
+.dm-site-palette-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--obsidian-border);
+}
+
+.dm-site-palette-prompt {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ws-cyan);
+  user-select: none;
+}
+
+.dm-site-palette-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  line-height: 1.4;
+  outline: none;
+}
+
+.dm-site-palette-input::placeholder {
+  color: var(--obsidian-muted);
+}
+
+.dm-site-palette-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dm-site-palette-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--obsidian-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background 110ms var(--ws-ease), border-color 110ms var(--ws-ease);
+}
+
+.dm-site-palette-item:hover,
+.dm-site-palette-item.is-selected {
+  background: rgba(94, 234, 212, 0.09);
+  border-color: rgba(94, 234, 212, 0.24);
+}
+
+.dm-site-palette-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.dm-site-palette-item-title {
+  font-size: 13.5px;
+  font-weight: 560;
+  color: #f8fafc;
+  letter-spacing: -0.01em;
+}
+
+.dm-site-palette-item-sub {
+  font-size: 12px;
+  color: var(--obsidian-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dm-site-palette-item-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.dm-site-palette-cat {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--obsidian-muted);
+}
+
+.dm-site-palette-empty {
+  padding: 20px 14px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--obsidian-muted);
+}
+
+.dm-site-palette-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  padding: 9px 14px;
+  border-top: 1px solid var(--obsidian-border);
+  background: rgba(5, 7, 14, 0.64);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--obsidian-muted);
+}
+
+.dm-site-palette-foot-keys {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Whisper-quiet modal keyboard HUD (hidden until keyboard navigation fires) */
+.dm-site-kbd-hud {
+  position: fixed;
+  left: 18px;
+  bottom: 18px;
+  z-index: 820;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--ws-cyan-border);
+  background: rgba(11, 16, 27, 0.92);
+  color: var(--obsidian-ink);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  pointer-events: none;
+}
+
+.dm-site-kbd-hud[hidden] {
+  display: none;
+}
+
+.dm-site-kbd-hud-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ws-cyan);
+  flex-shrink: 0;
+}
+
+@media (max-width: 720px) {
+  .nav-cmd-trigger .nav-cmd-label {
+    display: none;
+  }
+  .nav-cmd-trigger {
+    padding: 6px 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pricing-card,
+  .capability-cell.is-featured,
+  .product-hub-card,
+  .btn,
+  .nav-cmd-trigger,
+  .dm-site-palette-item {
+    transition: none !important;
+    transform: none !important;
+  }
 }

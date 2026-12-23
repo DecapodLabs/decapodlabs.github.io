@@ -1,5 +1,10 @@
 # Interfaces
 
+## Site Command Palette & Keyboard Shortcuts (`GET /`, `GET /products.html`, `fend_01majbmjwfn8wb65`)
+
+- **Sticky Header Trigger (`index.html`, `products.html`):** Adds `.nav-actions` containing `[data-site-palette-open]` (`Jump ⌘K` pill button, collapsing to `⌘K` below `720px`) alongside `.nav-cta` while preserving all existing document IDs, fragment anchors, Homebrew-first install controls, pricing figures, and JSON-LD blocks verified by `scripts/check-site.ts`.
+- **Keyboard Surface (`main.js`, `styles.css`):** Exposes `#dmSiteCommandPalette` (`role="dialog"`, `aria-modal="true"`) on `Cmd+K`/`Ctrl+K`/`/`/`:`/`?` or button click, fuzzy-filtering current-page sections, canonical site routes, and install actions (`Enter` activates, `ArrowUp`/`ArrowDown`/`Ctrl+N`/`Ctrl+P` moves selection, `Esc` dismisses and restores focus). Outside text inputs, `j`/`k` navigate major sections with transient status announcements (`.dm-site-kbd-hud`, `role="status"`), `gg`/`G` jump to top/footer, and `c` copies the active `#quickstart` command.
+
 ## Homebrew-first install surfaces (`docs_01majae4s8k30ge8`)
 
 - **`GET /` (`index.html#quickstart`, `main.js?v=20261223-homebrew-first`, `styles.css?v=20261223-homebrew-first`):** Exposes five ordered install controls (`#installHomebrew`, `#installBrew`, `#installBinstall`, `#installCargo`, `#installNix`) with `#installHomebrew` active by default, `#installCommand` initialized to `brew install decapodlabs/tap/decapod && decapod init`, `#installSource` linking `https://github.com/DecapodLabs/homebrew-tap`, and JSON-LD `downloadUrl` pointing to `https://github.com/DecapodLabs/homebrew-tap`.
@@ -472,7 +477,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1248a13659934126d2679637b943a81a63ca3cde39caafbab7a6f70b7b8f7fc7`
+- Repository signal fingerprint: `dafdf08cb8b5c33e3fabf087c9eb2e9209630ae317b10432a0e0cf50920cc189`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `tests/` (14 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

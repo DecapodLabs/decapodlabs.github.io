@@ -1,5 +1,10 @@
 # Architecture
 
+## Darkmatter Workstation UI Craft & Keyboard Navigation (`fend_01majbmjwfn8wb65`)
+
+- **Shared Design Tokens & Tactile Craft (`styles.css`):** Extends the existing self-hosted Geist / Geist Mono design system with Darkmatter's cosmic observatory obsidian depth (`#060911`, `#0b101b`, `#111828`), hairline specular borders, cyan micro-accent (`--ws-cyan: #5eead4`), `font-variant-numeric: tabular-nums` on structured numerals, `text-wrap: balance`/`pretty`, frosted command-palette styling (`.dm-site-palette-*`), and transient keyboard HUD pill (`.dm-site-kbd-hud`), with full `@media (prefers-reduced-motion: reduce)` suppression.
+- **Zero-Dependency Modal Command Palette & Navigation (`main.js`):** `initWorkstationNavigation()` attaches event-driven keyboard handling (`Cmd+K`, `/`, `:`, `?`, `j`/`k`, `gg`/`G`, `c`, `Esc`) and wires `[data-site-palette-open]` triggers using strictly safe DOM construction (`createElement` + `textContent`, zero `innerHTML`, zero `localStorage`, zero idle polling or timers). Editable elements and active IME composition (`isComposing` / `keyCode === 229`) are never intercepted, and closing the palette explicitly blurs the filter input before restoring focus so subsequent modal shortcuts remain responsive.
+
 ## Homebrew-first install switcher and documentation alignment (`docs_01majae4s8k30ge8`)
 
 - **Homepage `#quickstart` Switcher (`index.html`, `main.js`, `styles.css`):** `installMeta` defines five ordered install entries (`homebrew`, `brew`, `binstall`, `cargo`, `nix`) with `selectedInstall = "homebrew"` as the initial state, binding `#installHomebrew` (`is-active`, `aria-pressed="true"`) to `brew install decapodlabs/tap/decapod && decapod init` and `https://github.com/DecapodLabs/homebrew-tap`, while keeping `#installBrew`, `#installBinstall`, `#installCargo`, and `#installNix` interactive with keyboard/ARIA state updates and clipboard-unavailable text selection fallback. `.install-methods` enables `flex-wrap: wrap` so all five tabs avoid horizontal overflow at intermediate widths.
@@ -408,7 +413,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1248a13659934126d2679637b943a81a63ca3cde39caafbab7a6f70b7b8f7fc7`
+- Repository signal fingerprint: `dafdf08cb8b5c33e3fabf087c9eb2e9209630ae317b10432a0e0cf50920cc189`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `tests/` (14 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

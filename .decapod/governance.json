@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "e7c1cf17d17b6ddc04db8787018b5f89c3c27c35",
+    "accepted_commit": "b7c793a7cd4d4a658af1e0817f366d8116fecba6",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -143,66 +143,43 @@
     }
   },
   "change": {
-    "id": "change_01MAJAF9C1REBJ4YNF7HQ46VRW",
-    "base_commit": "e7c1cf17d17b6ddc04db8787018b5f89c3c27c35",
+    "id": "workstation-ui-bleed-v2",
+    "base_commit": "b7c793a7cd4d4a658af1e0817f366d8116fecba6",
     "target_base": "origin/main"
   },
   "claims": {
-    "homebrew-primary-docs-and-pages": {
-      "statement": "All public install surfaces across decapodlabs.ai (index.html, decapod.html, products.html, assurance/index.html, llms.txt, README.md) and docs (scripts/decapod-overview.md, docs/decapod/, docs/memoria/, docs/decisions/0005-wordmark-and-install-options.md, docs/search-index.json) present Homebrew first while retaining Cargo and Nix as secondary options.",
-      "falsifier": "Any public install surface shows Cargo or Nix ahead of Homebrew, breaks scripts/check-site.ts, or breaks tests/docs_portal_test.ts.",
-      "status": "supported",
-      "proof_refs": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests/docs_portal_test.ts tests/seo_discovery_201_test.ts tests/trust_privacy_contract_test.ts"
-      ]
-    },
-    "homebrew-primary-switcher": {
-      "statement": "Homepage #quickstart install switcher defaults to Homebrew (brew install decapodlabs/tap/decapod && decapod init) first, followed by Darkmatter Brew, Cargo binstall, Cargo source, and Nix + Cachix.",
-      "falsifier": "index.html or main.js defaults to Cargo/Nix or fails interactive switcher and copy-fallback tests in tests/product_walkthrough_205_206_207_test.ts and tests/native_runtime_assurance_187_test.ts.",
-      "status": "supported",
-      "proof_refs": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests/product_walkthrough_205_206_207_test.ts tests/native_runtime_assurance_187_test.ts"
-      ]
+    "site-workstation-ui-craft": {
+      "statement": "Infuse Darkmatter workstation UI craft (obsidian observatory depth, optical tabular numerals, frosted Cmd+K/slash command palette, Vim j/k/gg/G navigation, quick install copy) into decapodlabs.ai with zero innerHTML/localStorage/idle timers while keeping Homebrew-first distribution, static-source checks, and commercial contracts intact.",
+      "falsifier": "Fails if deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts, live Chrome keyboard/overflow checks, or decapod validate fail.",
+      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "chk_homebrew_primary",
-      "summary": "Make Homebrew primary install medium across decapodlabs.ai, docs, tests, and living specs",
-      "input_digest": "sha256:382c83487e972249f42e6847a8ed8904461671356b06089a7e32ba3d5b69211c"
-    },
-    {
-      "id": "chk_reconcile_v200_and_digest",
-      "summary": "Refresh 0.200.0 entrypoints, reconcile reviewed_sources_digest for scripts/decapod-overview.md, and refresh specs manifest",
-      "input_digest": "sha256:98c9ca4d7291f9d0c83d25cefa5e5cd644c9ee74bab37a3be0e9f7b0d99a2e88"
-    },
-    {
-      "id": "chk_spec_reviews",
-      "summary": "Record explicit current-content living-spec reviews for Homebrew-first PR",
-      "input_digest": "sha256:5d4d94a21cbdaad85cb1711395ef993cd9156dadc87a581944d1bd3bee364c42"
+      "id": "site-workstation-ui-bleed-bound",
+      "summary": "Darkmatter workstation UI feel bleed-in for decapodlabs.ai cleanly based on origin/main (PR #309 Homebrew-first): observatory obsidian depth, optical tabular numerals, instant Cmd+K/slash command palette, Vim j/k/gg/G section navigation, zero idle timers, verified with check-site.ts and headless Chrome desktop/mobile.",
+      "input_digest": "sha256:c28653d11ec667b8edf53e017a368670958fa9262f70949ec7e2d56d50f0ef85"
     }
   ],
   "intents": {
-    "intent:change_01MAJAF9C1REBJ4YNF7HQ46VRW": {
+    "intent:run-site-ws-ui-bound": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Preserve all static-source checks, Homebrew-first distribution, pricing specs, document IDs, and zero-innerHTML/zero-idle-timer invariants"
       ],
       "constraints": [
-        "root"
+        "styles.css,main.js,index.html,products.html,.decapod/managed/specs/*"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAJAF9C1REBJ4YNF7HQ46VRW",
+      "id": "intent:run-site-ws-ui-bound",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Make Homebrew primary install medium across decapodlabs.ai and docs",
-      "refined_intent": "Make Homebrew primary install medium across decapodlabs.ai and docs",
+      "raw_intent": "Let Darkmatter workstation UI feel bleed into decapodlabs.ai website",
+      "refined_intent": "Infuse Darkmatter observatory depth, optical typography, frosted Cmd+K/slash command palette, and Vim section navigation into decapodlabs.ai",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -215,7 +192,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Make Homebrew primary install medium across decapodlabs.ai and docs",
+      "intent": "Bring Darkmatter's atmospheric observatory obsidian depth, optical tabular typography, frosted Cmd+K/slash command palette, and Vim j/k/gg/G modal keyboard navigation into decapodlabs.ai while preserving Homebrew-first distribution, pricing specs, static-source checks, and zero-innerHTML/zero-idle-timer invariants.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -225,171 +202,109 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with 5-tab Homebrew-first #quickstart switcher in index.html/main.js/styles.css and synchronized docs/search-index.json.",
-          "reviewed_code_fingerprint": "1248a13659934126d2679637b943a81a63ca3cde39caafbab7a6f70b7b8f7fc7",
-          "reviewed_diff_fingerprint": "55260b2602fb6d2f7657f0fb84a4f7295b0683f5041192e1bb204fd1ef2cb1bd",
-          "spec_material_hash": "dd19f31d7675fc5d0dc9d765355b3a64e46bef3550bce975a0892ec6f16a14cd"
+          "reason": "Documented Darkmatter workstation UI craft bleed-in (observatory obsidian tokens, tabular numerals, Cmd+K/slash command palette, Vim section navigation, and zero-innerHTML/zero-idle-timer invariants) cleanly based on origin/main PR #309.",
+          "reviewed_code_fingerprint": "dafdf08cb8b5c33e3fabf087c9eb2e9209630ae317b10432a0e0cf50920cc189",
+          "reviewed_diff_fingerprint": "dfb6f5f19189ddc21c6303fbd9eefd7def7a24b1d9f5b82cef085a94c731bfb2",
+          "spec_material_hash": "92be7270c6ef2d3ea3c4b0bc9c85c3bbd9e20f94e543cee8b2f84f41ef690531"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for #installHomebrew default route, Homebrew-first public pages/docs, and updated Deno regression tests.",
-          "reviewed_code_fingerprint": "1248a13659934126d2679637b943a81a63ca3cde39caafbab7a6f70b7b8f7fc7",
-          "reviewed_diff_fingerprint": "55260b2602fb6d2f7657f0fb84a4f7295b0683f5041192e1bb204fd1ef2cb1bd",
-          "spec_material_hash": "7551b842d6a45cb3c45a7f42a9bfe4e491e5defab3e3560571c8bbf206eb5d3f"
+          "reason": "Documented Darkmatter workstation UI craft bleed-in (observatory obsidian tokens, tabular numerals, Cmd+K/slash command palette, Vim section navigation, and zero-innerHTML/zero-idle-timer invariants) cleanly based on origin/main PR #309.",
+          "reviewed_code_fingerprint": "dafdf08cb8b5c33e3fabf087c9eb2e9209630ae317b10432a0e0cf50920cc189",
+          "reviewed_diff_fingerprint": "dfb6f5f19189ddc21c6303fbd9eefd7def7a24b1d9f5b82cef085a94c731bfb2",
+          "spec_material_hash": "07310fd0e35d25b78e03c7b54b8bd54b08a42099884bb88b901975b60477d974"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No changes to deployment workflows, GitHub Pages hosting, or docs-publish.yml operational schedule.",
-          "reviewed_code_fingerprint": "1248a13659934126d2679637b943a81a63ca3cde39caafbab7a6f70b7b8f7fc7",
-          "reviewed_diff_fingerprint": "55260b2602fb6d2f7657f0fb84a4f7295b0683f5041192e1bb204fd1ef2cb1bd",
+          "reason": "Verified static CSS/DOM enhancements introduce zero unsafe DOM sinks (textContent/createElement only), zero external requests, zero storage mutations, and zero operational or security boundary changes.",
+          "reviewed_code_fingerprint": "dafdf08cb8b5c33e3fabf087c9eb2e9209630ae317b10432a0e0cf50920cc189",
+          "reviewed_diff_fingerprint": "dfb6f5f19189ddc21c6303fbd9eefd7def7a24b1d9f5b82cef085a94c731bfb2",
           "spec_material_hash": "69ce36b9c45ec15e2fa4484af38dd271466f3a4c2660ec3ee025688c20094911"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserves static zero-tracker, zero-private-repo-leakage, and public link security boundaries.",
-          "reviewed_code_fingerprint": "1248a13659934126d2679637b943a81a63ca3cde39caafbab7a6f70b7b8f7fc7",
-          "reviewed_diff_fingerprint": "55260b2602fb6d2f7657f0fb84a4f7295b0683f5041192e1bb204fd1ef2cb1bd",
+          "reason": "Verified static CSS/DOM enhancements introduce zero unsafe DOM sinks (textContent/createElement only), zero external requests, zero storage mutations, and zero operational or security boundary changes.",
+          "reviewed_code_fingerprint": "dafdf08cb8b5c33e3fabf087c9eb2e9209630ae317b10432a0e0cf50920cc189",
+          "reviewed_diff_fingerprint": "dfb6f5f19189ddc21c6303fbd9eefd7def7a24b1d9f5b82cef085a94c731bfb2",
           "spec_material_hash": "b53e74deabadfc3d373e48332d96eb12a4cf479afb20739b99b5b27db7325b88"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Make Homebrew primary install medium across decapodlabs.ai and docs",
+      "title": "Infuse Darkmatter workstation UI craft into decapodlabs.ai",
       "todo_ids": [
-        "docs_01majae4s8k30ge8"
+        "fend_01majbmjwfn8wb65"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798059726Z"
+      "updated_at": "1798061351Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Preserve all static-source checks, Homebrew-first distribution, pricing specs, document IDs, and zero-innerHTML/zero-idle-timer invariants"
       ],
-      "artifact_hash": "sha256:70c71a445cec7ea4248f0dc0e1e3826650f79dc66f8dfc25aefc2378593888fd",
+      "artifact_hash": "sha256:6031fba1363f5577821ea1f4a7b587499f8d4773aead621e55fb116223cb9878",
       "checks": [
         {
-          "name": "deno-tests-homebrew-and-site",
+          "name": "chrome_palette_vim_mobile",
           "status": "passed"
         },
         {
-          "name": "static-source",
+          "name": "deno_check_site",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAJAF9C1REBJ4YNF7HQ46VRW",
+            "intent_id": "intent:run-site-ws-ui-bound",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAJAF9C1REBJ4YNF7HQ46VRW",
+            "intent_id": "intent:run-site-ws-ui-bound",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAJAF9FSEJF4Y8DX4T3SG9CF",
+            "detail": "trajectory:run-site-ws-ui-bound",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAJAF9C1REBJ4YNF7HQ46VRW",
+            "intent_id": "intent:run-site-ws-ui-bound",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MAJAF9FSEJF4Y8DX4T3SG9CF",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MAJAF9C1REBJ4YNF7HQ46VRW",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAJAF9FSEJF4Y8DX4T3SG9CF": {
+          "run-site-ws-ui-bound": {
             "evidence_only": true,
-            "id": "branch_01MAJAF9FSEJF4Y8DX4T3SG9CF",
-            "intent_id": "intent:change_01MAJAF9C1REBJ4YNF7HQ46VRW",
+            "id": "run-site-ws-ui-bound",
+            "intent_id": "intent:run-site-ws-ui-bound",
             "steps": [
               {
-                "action": "implementation",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "index.html",
-                  "main.js",
                   "styles.css",
-                  "decapod.html",
-                  "products.html",
-                  "offerings.html",
-                  "assurance/index.html",
-                  "llms.txt",
-                  "README.md",
-                  "scripts/decapod-overview.md",
-                  "scripts/build-docs.ts",
-                  "scripts/check-site.ts",
-                  "docs/decapod/index.html",
-                  "docs/decapod/quickstart/index.html",
-                  "docs/decapod/reference/nix/index.html",
-                  "docs/memoria/installation/index.html",
-                  "docs/memoria/limitations-and-troubleshooting/index.html",
-                  "docs/decisions/0005-wordmark-and-install-options.md",
-                  "docs/search-index.json",
-                  "tests/product_walkthrough_205_206_207_test.ts",
-                  "tests/native_runtime_assurance_187_test.ts",
-                  "tests/docs_portal_test.ts"
-                ],
-                "proof_refs": [],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "index.html",
                   "main.js",
-                  "styles.css",
-                  "decapod.html",
-                  "products.html",
-                  "assurance/index.html",
-                  "llms.txt",
-                  "README.md",
-                  "scripts/decapod-overview.md",
-                  "docs/decapod/index.html",
-                  "docs/decapod/quickstart/index.html",
-                  "docs/decapod/reference/nix/index.html",
-                  "docs/memoria/installation/index.html",
-                  "docs/memoria/limitations-and-troubleshooting/index.html",
-                  "docs/decisions/0005-wordmark-and-install-options.md",
-                  "docs/search-index.json",
-                  "tests/product_walkthrough_205_206_207_test.ts",
-                  "tests/native_runtime_assurance_187_test.ts",
-                  "tests/docs_portal_test.ts",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "scripts/check-site.ts passed: 14 documents, 522 local assets, 150 fragment links, 11 JSON-LD blocks, 68 sitemap URLs, JS compiled",
-                  "12/12 non-provenance Deno test files passed (55/55 tests); publication_provenance_test.ts passed 5/6 with pre-existing origin/main e7c1cf1 em-dash failure solely in upstream-generated docs/ HTML (0 em-dashes introduced by this PR)"
+                  "index.html",
+                  "products.html"
                 ],
                 "proof_refs": [
-                  "static-source",
-                  "deno-tests-homebrew-and-site"
+                  "deno_check_site",
+                  "chrome_palette_vim_mobile"
                 ],
                 "scope": [
-                  "root"
+                  "styles.css,main.js,index.html,products.html,.decapod/managed/specs/*"
                 ],
-                "sequence": 5,
+                "sequence": 4,
                 "validation_findings": []
               }
             ]
@@ -397,70 +312,22 @@
         }
       },
       "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [
-        "12/12 non-provenance Deno test files passed (55/55 tests); publication_provenance_test.ts passed 5/6 with pre-existing origin/main e7c1cf1 em-dash failure solely in upstream-generated docs/ HTML (0 em-dashes introduced by this PR)",
-        "scripts/check-site.ts passed: 14 documents, 522 local assets, 150 fragment links, 11 JSON-LD blocks, 68 sitemap URLs, JS compiled"
-      ],
+      "evidence": [],
       "inspected_files": [
-        "README.md",
-        "assurance/index.html",
-        "decapod.html",
-        "docs/decapod/index.html",
-        "docs/decapod/quickstart/index.html",
-        "docs/decapod/reference/nix/index.html",
-        "docs/decisions/0005-wordmark-and-install-options.md",
-        "docs/memoria/installation/index.html",
-        "docs/memoria/limitations-and-troubleshooting/index.html",
-        "docs/search-index.json",
         "index.html",
-        "llms.txt",
-        "main.js",
-        "offerings.html",
-        "products.html",
-        "scripts/build-docs.ts",
-        "scripts/check-site.ts",
-        "scripts/decapod-overview.md",
-        "styles.css",
-        "tests/docs_portal_test.ts",
-        "tests/native_runtime_assurance_187_test.ts",
-        "tests/product_walkthrough_205_206_207_test.ts"
-      ],
-      "intent_id": "intent:change_01MAJAF9C1REBJ4YNF7HQ46VRW",
-      "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        "README.md",
-        "assurance/index.html",
-        "decapod.html",
-        "docs/decapod/index.html",
-        "docs/decapod/quickstart/index.html",
-        "docs/decapod/reference/nix/index.html",
-        "docs/decisions/0005-wordmark-and-install-options.md",
-        "docs/memoria/installation/index.html",
-        "docs/memoria/limitations-and-troubleshooting/index.html",
-        "docs/search-index.json",
-        "index.html",
-        "llms.txt",
         "main.js",
         "products.html",
-        "scripts/decapod-overview.md",
-        "styles.css",
-        "tests/docs_portal_test.ts",
-        "tests/native_runtime_assurance_187_test.ts",
-        "tests/product_walkthrough_205_206_207_test.ts"
+        "styles.css"
       ],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks"
-      ],
+      "intent_id": "intent:run-site-ws-ui-bound",
+      "modified_files": [],
       "repo_scope": [
-        "root"
+        "styles.css,main.js,index.html,products.html,.decapod/managed/specs/*"
       ],
-      "run_id": "branch_01MAJAF9FSEJF4Y8DX4T3SG9CF",
+      "run_id": "run-site-ws-ui-bound",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01majae4s8k30ge8",
+      "task_id": "fend_01majbmjwfn8wb65",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

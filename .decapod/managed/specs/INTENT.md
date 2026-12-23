@@ -1,5 +1,11 @@
 # Intent
 
+## Darkmatter Workstation UI Feel & Keyboard-Native Navigation (`fend_01majbmjwfn8wb65`)
+
+Bring Darkmatter's calm, airy, optical-typography, keyboard-native workstation aesthetic into `decapodlabs.ai` (`styles.css`, `main.js`, `index.html`, `products.html`) while preserving Homebrew-first distribution, commercial pricing contracts, document IDs, fragment routes, and offline static verification:
+- **Atmospheric Observatory Refinement:** Deepen the obsidian canvas (`#060911` / `#0b101b` / `#111828`), hairline specular borders, tabular numerals across indices/pricing/counters, balanced heading typography, and tactile instant hover feedback while preserving Decapod Labs' vermilion identity and full `prefers-reduced-motion` support.
+- **Discoverable Zero-Waste Keyboard Navigation:** Add an understated `Jump ⌘K` command-palette trigger in the sticky navigation bar alongside modal keyboard navigation (`Cmd+K` / `/` / `:` / `?` command palette, `j`/`k` section gliding, `gg`/`G` top/footer jumps, `c` quick install copy, and predictable `Esc` focus restoration) strictly guarded against text inputs and IME composition, with zero `innerHTML`, zero `localStorage`, and zero background timers when idle.
+
 ## Homebrew-first primary distribution (`docs_01majae4s8k30ge8`)
 
 Present **Homebrew** (`DecapodLabs/homebrew-tap`) as the primary distribution medium across `decapodlabs.ai` and `/docs/` while keeping Cargo and Nix documented clearly as secondary alternatives:
@@ -404,7 +410,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1248a13659934126d2679637b943a81a63ca3cde39caafbab7a6f70b7b8f7fc7`
+- Repository signal fingerprint: `dafdf08cb8b5c33e3fabf087c9eb2e9209630ae317b10432a0e0cf50920cc189`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `tests/` (14 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
