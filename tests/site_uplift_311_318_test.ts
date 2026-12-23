@@ -206,4 +206,27 @@ Deno.test('#315/#318 Original art assets stay within performance budgets and pre
     const stat = await Deno.stat(assetPath);
     assert(stat.isFile && stat.size > 0 && stat.size <= maxBytes, `art asset ${assetPath} (${stat.size}B) exceeded ${maxBytes}B budget`);
   }
+
+  // Verify every newly introduced canonical document has unique IDs, valid JSON-LD, accessible baseline, and zero missing local assets.
+  for (const newDoc of [
+    'enterprise/index.html',
+    'status/index.html',
+    'research/index.html',
+    'research/benchmarks/index.html',
+    'research/cases/authorization-repair/index.html',
+  ]) {
+    const html = await Deno.readTextFile(newDoc);
+    assert(html.includes('lang="en"') && /<meta\s+name="viewport"/i.test(html), `${newDoc} missing accessibility baseline`);
+    const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+    assert(new Set(ids).size === ids.length, `${newDoc} contains duplicate element ID`);
+    for (const m of html.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/gi)) {
+      JSON.parse(m[1]);
+    }
+    for (const m of html.matchAll(/\b(?:href|src)="(\/[^"#?]+)"/g)) {
+      const rel = m[1].slice(1);
+      const target = rel.endsWith('/') ? rel + 'index.html' : rel;
+      const st = await Deno.stat(target);
+      assert(st.isFile && st.size > 0, `${newDoc} broken local reference: ${m[1]}`);
+    }
+  }
 });

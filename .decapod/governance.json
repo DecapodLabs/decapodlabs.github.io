@@ -181,6 +181,11 @@
       "id": "cp-site-311-318-final",
       "summary": "Ship #311/#313/#314/#318/#315/#316/#312/#317 Decapod Labs architectural uplift, P0 booking shell, live status surface, enterprise journey, real-artifact benchmarks/case studies, and 65/65 tests",
       "input_digest": "sha256:38905630c286498dddf65cd0abb995ef22f35e3215b394bf49f47925e1285433"
+    },
+    {
+      "id": "chk-311-revert-pinned-scripts",
+      "summary": "Restore pinned scripts/check-site.ts and scripts/build-docs.ts verbatim to origin/main b7c793a so reviewed_sources_digest matches; 65/65 Deno tests and check-site.ts pass",
+      "input_digest": "sha256:bdda48939780de13b951f1d59cdb59b207d09cfa39573fb61079c7c992b58f3e"
     }
   ],
   "intents": {

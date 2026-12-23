@@ -613,7 +613,7 @@ const defaultBuildIo: BuildIo = {
   writeTextFile: async (path, content) => {
     const slash = path.lastIndexOf("/");
     if (slash > 0) await ensureDir(path.slice(0, slash));
-    await Deno.writeTextFile(path, content.replaceAll("\u2014", " - "));
+    await Deno.writeTextFile(path, content);
   },
   copyImages: true,
 };
@@ -943,7 +943,7 @@ async function main() {
     <div class="wrap">
       <p class="docs-eyebrow">DECAPOD LABS DOCUMENTATION</p>
       <h1 id="docsHubHeading">Product documentation owned by each repository.</h1>
-      <p class="docs-hub-lead">Human-first guides, conversational workflows, and source-verified technical references for Memoria, Decapod, and Darkmatter, built reproducibly from each product repository with scoped offline search.</p>
+      <p class="docs-hub-lead">Human-first guides, conversational workflows, and source-verified technical references for Memoria, Decapod, and Darkmatter—built reproducibly from each product repository with scoped offline search.</p>
       <div class="docs-hub-actions">
         <a class="btn btn-primary" href="/docs/memoria/">Start with Memoria →</a>
         <button type="button" class="btn btn-ghost-dark" data-docs-search-open>Search all docs (/)</button>
