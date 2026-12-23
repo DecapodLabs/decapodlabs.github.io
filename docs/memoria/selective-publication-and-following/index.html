@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<meta name="referrer" content="no-referrer">
+<title>Selective Publication &amp; Following · Memoria Docs | Decapod Labs</title>
+<meta name="description" content="Selectively publish private knowledge to independent public or group stores and follow other owners safely without private ancestry leaks.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="Selective Publication &amp; Following · Memoria Docs | Decapod Labs">
+<meta property="og:description" content="Selectively publish private knowledge to independent public or group stores and follow other owners safely without private ancestry leaks.">
+<meta property="og:url" content="https://decapodlabs.ai/docs/memoria/selective-publication-and-following/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Selective Publication &amp; Following · Memoria Docs | Decapod Labs">
+<meta name="twitter:description" content="Selectively publish private knowledge to independent public or group stores and follow other owners safely without private ancestry leaks.">
+<link rel="canonical" href="https://decapodlabs.ai/docs/memoria/selective-publication-and-following/">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
+<link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Selective Publication & Following","description":"Selectively publish private knowledge to independent public or group stores and follow other owners safely without private ancestry leaks.","url":"https://decapodlabs.ai/docs/memoria/selective-publication-and-following/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
+</head>
+<body class="docs-page" data-docs-product="memoria">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/docs/memoria/">
+            <strong>Memoria</strong>
+            <span>Git-native personal knowledge graph</span>
+          </a>
+          <a href="/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Metacognitive governance kernel</span>
+          </a>
+          <a href="/clack/">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="/research/">Research</a>
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/specs/">Specs</a>
+    </nav>
+    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+<div class="docs-subbar" role="region" aria-label="Documentation product switcher">
+  <div class="docs-subbar-inner">
+    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab is-active" href="/docs/memoria/" aria-current="page">Memoria</a><a class="docs-switch-tab" href="/docs/decapod/">Decapod</a><a class="docs-switch-tab" href="/docs/darkmatter/">Darkmatter</a></nav>
+    <div class="docs-subbar-actions">
+      <button type="button" class="docs-search-btn" data-docs-search-open aria-label="Search documentation">
+        <span aria-hidden="true">⌕</span>
+        <span class="docs-search-label">Search docs…</span>
+        <kbd class="docs-search-kbd">/</kbd>
+      </button>
+      <button type="button" id="docs-mobile-menu-btn" class="docs-mobile-menu-btn" aria-expanded="false" aria-controls="docs-sidebar">Menu</button>
+    </div>
+  </div>
+</div>
+<main id="main" class="docs-shell">
+  <aside id="docs-sidebar" class="docs-sidebar" aria-label="Memoria navigation">
+  <div class="docs-sidebar-head">
+    <p class="docs-sidebar-title"><span>Memoria</span><span class="docs-badge docs-badge-accent">v0.2.0</span></p>
+    <p class="docs-sidebar-tagline">Your second brain. Operated by your agents.</p>
+  </div>
+
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Start Here</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/">Overview</a></li><li><a href="/docs/memoria/xkcd-quickstart/">First Task: Save &amp; Recall an xkcd Comic</a></li><li><a href="/docs/memoria/getting-started/">5-Minute Getting Started</a></li><li><a href="/docs/memoria/installation/">Installation &amp; Setup</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Core Concepts</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/interchangeable-librarian/">The Interchangeable Librarian</a></li><li><a href="/docs/memoria/capturing-and-recalling/">Capturing, Searching &amp; Recalling</a></li><li><a href="/docs/memoria/time-provenance-and-truth/">Time, Provenance &amp; Dependencies</a></li><li><a href="/docs/memoria/isolation-and-privacy/">Isolation, Privacy &amp; Git Repos</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Everyday Workflows</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/examples/">Practical Examples</a></li><li><a href="/docs/memoria/sync-backup-and-migration/">Sync, Backup, Recovery &amp; Migration</a></li><li><a href="/docs/memoria/shared-second-brains/">Shared Second Brains</a></li><li><a href="/docs/memoria/selective-publication-and-following/" aria-current="page">Selective Publication &amp; Following</a></li><li><a href="/docs/memoria/decapod-integration/">Independent Operation &amp; Decapod</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Reference &amp; Engineering</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/memoria/cli-reference/">CLI Reference</a></li><li><a href="/docs/memoria/architecture-and-security/">Architecture &amp; Security</a></li><li><a href="/docs/memoria/limitations-and-troubleshooting/">Limitations &amp; Troubleshooting</a></li>
+    </ul>
+  </div>
+</aside>
+  <article class="docs-article">
+    <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a>
+      <span aria-hidden="true">/</span>
+      <a href="/docs/memoria/">Memoria</a>
+      <span aria-hidden="true">/</span><span>Everyday Workflows</span>
+    </nav>
+    <div class="docs-prose">
+      <h1 id="selective-publication-independent-following">Selective Publication &amp; Independent Following</h1>
+<p>Private-first remains Memoria's default. You can keep your entire personal second brain private while selectively publishing an approved subset of notes—with permitted sources, labels, relations, and attachments—into an independent public or access-restricted Git repository, and independently follow published Memoria repositories owned by other people without a daemon, broker, account, or social graph.</p>
+<blockquote><p><strong>Synthetic example notice:</strong> Every owner, store identifier, SSH key, and note below is synthetic. Never publish real personal data, credentials, or private paths during testing, and never change the visibility of an existing private Memoria repository to public.</p></blockquote>
+<hr>
+<h2 id="core-guarantees">Core Guarantees<a class="docs-anchor" href="#core-guarantees" aria-label="Link to Core Guarantees">#</a></h2>
+<h3 id="selective-publication-publish-preview-publish-apply-publish-withdraw">Selective Publication (<code>publish-preview</code>, <code>publish-apply</code>, <code>publish-withdraw</code>)<a class="docs-anchor" href="#selective-publication-publish-preview-publish-apply-publish-withdraw" aria-label="Link to Selective Publication (publish-preview, publish-apply, publish-withdraw)">#</a></h3>
+<ol><li><strong>Zero private ancestry in destinations:</strong> Every destination (<code>P_A</code> for public readers, <code>G_AB</code> for a trusted group) is an independent Git repository whose complete reachable history contains only what was explicitly authorized for that audience—from its very first object. Memoria constructs a fresh destination datagram/graph transaction (<code>note-data/</code>) and never pushes, merges, or cherry-picks private source commits.</li><li><strong>Explicit authorization &amp; fail-closed preconditions:</strong> Publication binds <code>actor</code>, exact <code>source_revision</code> (must match source <code>HEAD</code>), <code>selected_node_ids</code>, explicit <code>included_related_node_ids</code>, <code>destination_repo_path</code>, <code>destination_store_id</code>, <code>visibility</code> (<code>public</code> | <code>restricted_group</code>), <code>audience</code>, and mandatory <code>affirmative_public_intent: true</code> for <code>public</code>. Unknown visibility, stale revisions, wrong remotes/store IDs, or missing authority fail closed leaving both source and destination byte-identical.</li><li><strong>Monotonic scope &amp; independently mediated authority:</strong> When <code>MEMORIA_HOST_AUTHORITY_FILE</code> or <code>host_authority_path</code> is configured (<code>FileBackedHostAuthority</code>), Memoria enforces independent live <code>Promote</code> authorization on both source and destination under monotonic scope composition (<code>ScopeConstraint</code>, <code>LibrarianGrant</code>, <code>intersect_source_permissions</code>). Recall, disclosure, export permissions, <code>PublicSafe</code> sensitivity labels, conversation text, URLs, or public-looking remote names <strong>never</strong> imply publication authority. Standalone owner-local publication remains usable with explicit <code>owner_local_authorized: true</code>.</li><li><strong>Exact preview &amp; approval digest:</strong> <code>publish-preview</code> computes a deterministic SHA-256 <code>approval_digest</code> over the canonical remapped outgoing projection, source revision, destination identity, visibility, audience, and authority epoch, returning exact outgoing content plus a zero-canary <code>omitted_summary</code> with <strong>zero</strong> Git mutations. Any change invalidates <code>approval_digest</code>.</li><li><strong>Private mapping stays private:</strong> Private-source-to-published-revision mappings are persisted only in the private source repository's local <code>.git/memoria-publications.json</code> (never committed into any destination repository).</li><li><strong>Idempotency, concurrency &amp; withdrawal:</strong> Repeated <code>publish-apply</code> calls for the same selection are idempotent (<code>idempotent_replay: true</code>, zero duplicate commits). Concurrent destination edits reconcile cleanly without blind overwrites. <code>publish-withdraw</code> appends a withdrawal notice to the destination's own history, suppresses current recall, and never triggers automatic republication on future private edits.</li></ol>
+<h3 id="independent-following-follow-add-follow-list-follow-remove-follow-refresh-follow-recall-follow-import">Independent Following (<code>follow-add</code>, <code>follow-list</code>, <code>follow-remove</code>, <code>follow-refresh</code>, <code>follow-recall</code>, <code>follow-import</code>)<a class="docs-anchor" href="#independent-following-follow-add-follow-list-follow-remove-follow-refresh-follow-recall-follow-import" aria-label="Link to Independent Following (follow-add, follow-list, follow-remove, follow-refresh, follow-recall, follow-import)">#</a></h3>
+<ol><li><strong>Explicit local registry &amp; isolated mirrors:</strong> Followed references live in <code>.git/memoria-follows.json</code> and bare read-only mirrors under <code>.git/memoria-follows/mirrors/&lt;follow_id&gt;/</code>—completely outside tracked <code>note-data/</code>. Every follow enforces <code>bidirectional_access: false</code>, <code>transitive_follow: false</code>, <code>grants_authority: false</code>, and <code>shares_credentials: false</code>.</li><li><strong>On-demand refresh &amp; revision safety:</strong> <code>follow-refresh</code> fetches explicitly on demand into a staging ref and commits the pinned checkpoint atomically only after verification (surviving duplicate and interrupted fetches cleanly). It deduplicates by immutable <code>(store_id, revision)</code> and detects divergent refs / force-push rewrites, forks/replays, truncated/shallow history, renamed publishers (keyed by immutable <code>store_id</code> + SSH signing key), spoofed publishers, and revoked access while preserving earlier pinned snapshots.</li><li><strong>Untrusted data quarantine:</strong> All followed content is scanned as untrusted data (<code>untrusted_data: true</code>, <code>instructions_inert: true</code>). Injected directives are quarantined (<code>quarantined: true</code>, <code>policy_modified: false</code>, <code>grants_modified: false</code>, <code>replays_instructions: false</code>) and blocked from local import.</li><li><strong>Deliberate local retention:</strong> Read-only <code>follow-recall</code> never mutates your personal store. Local capture requires explicit <code>follow-import</code> with <code>authorized_local_import: true</code> and explicit <code>node_ids</code> (recursive full-graph imports are rejected), preserving external attribution and exact <code>(source_store_id, source_revision, source_node_id)</code> provenance without modifying existing personal facts or owner preferences.</li></ol>
+<hr>
+<h2 id="honest-boundaries-forge-visibility-prior-copy-non-recallability">Honest Boundaries: Forge Visibility &amp; Prior-Copy Non-Recallability<a class="docs-anchor" href="#honest-boundaries-forge-visibility-prior-copy-non-recallability" aria-label="Link to Honest Boundaries: Forge Visibility &amp; Prior-Copy Non-Recallability">#</a></h2>
+<ul><li><strong>Forge visibility is unobservable locally:</strong> Local Git commands cannot independently verify whether a hosted remote (GitHub, GitLab, Forgejo, etc.) is truly private or public on the remote server. Every selective publication response honestly emits <code>forge_visibility_unobservable_locally: true</code>. Verify remote visibility directly at your hosting provider before pushing sensitive group repositories.</li><li><strong>Git history &amp; prior copies cannot be recalled:</strong> <code>publish-withdraw</code> suppresses withdrawn records from current recall and exports (<code>current_recall_suppressed: true</code>), and revoking group access stops future fetches (<code>future_fetch_denied: true</code>). However, Git history is append-only (<code>history_irrevocable_in_git: true</code>) and previously cloned, mirrored, cached, or exported bytes remain non-recallable (<code>prior_copies_non_recallable: true</code>).</li><li><strong>Offline currency limits:</strong> <code>follow-recall</code> reads the pinned local mirror snapshot without silently touching the network and therefore always reports <code>offline_snapshot: true</code>, <code>currency: &quot;unknown&quot;</code>, <code>permission_currency: &quot;unknown&quot;</code>, and <code>revocation_status_unverifiable_offline: true</code>.</li></ul>
+<hr>
+<h2 id="reproducible-three-owner-synthetic-walkthrough-online-offline">Reproducible Three-Owner Synthetic Walkthrough (Online &amp; Offline)<a class="docs-anchor" href="#reproducible-three-owner-synthetic-walkthrough-online-offline" aria-label="Link to Reproducible Three-Owner Synthetic Walkthrough (Online &amp; Offline)">#</a></h2>
+<p>This walkthrough simulates three independent owners (<code>A</code>, <code>B</code>, <code>C</code>) entirely offline using local bare Git remotes and disposable Ed25519 SSH keys.</p>
+<h3 id="1-provision-isolated-stores-and-independent-ssh-keys">1. Provision Isolated Stores and Independent SSH Keys<a class="docs-anchor" href="#1-provision-isolated-stores-and-independent-ssh-keys" aria-label="Link to 1. Provision Isolated Stores and Independent SSH Keys">#</a></h3>
+<div class="docs-code-block"><div class="docs-code-head"><span>sh</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>WORK=&quot;$(mktemp -d)&quot;
+mkdir -p &quot;$WORK/keys&quot;
+
+ssh-keygen -q -t ed25519 -N &quot;&quot; -f &quot;$WORK/keys/owner_a&quot;
+ssh-keygen -q -t ed25519 -N &quot;&quot; -f &quot;$WORK/keys/owner_b&quot;
+ssh-keygen -q -t ed25519 -N &quot;&quot; -f &quot;$WORK/keys/owner_c&quot;
+
+# Out-of-tree allowed signers maintained independently by Owner B
+printf 'owner-a@example.invalid %s\n' &quot;$(cat &quot;$WORK/keys/owner_a.pub&quot;)&quot; &gt; &quot;$WORK/signers_a&quot;
+printf 'owner-c@example.invalid %s\n' &quot;$(cat &quot;$WORK/keys/owner_c.pub&quot;)&quot; &gt; &quot;$WORK/signers_c&quot;
+
+for name in priv-a pub-a group-ab priv-b pub-c; do
+  memoria init &quot;$WORK/seed-$name&quot; &gt;/dev/null
+  git clone --bare &quot;$WORK/seed-$name&quot; &quot;$WORK/$name.git&quot;
+  rm -rf &quot;$WORK/seed-$name&quot;
+done
+
+git clone &quot;$WORK/priv-a.git&quot;   &quot;$WORK/a-priv&quot;
+git clone &quot;$WORK/pub-a.git&quot;    &quot;$WORK/a-pub&quot;
+git clone &quot;$WORK/group-ab.git&quot; &quot;$WORK/a-group&quot;
+git clone &quot;$WORK/priv-b.git&quot;   &quot;$WORK/b-priv&quot;
+git clone &quot;$WORK/pub-c.git&quot;    &quot;$WORK/c-pub&quot;
+
+# Bind Owner A checkouts + SSH signing
+for wt in a-priv a-pub a-group; do
+  git -C &quot;$WORK/$wt&quot; config user.name &quot;owner-a@example.invalid&quot;
+  git -C &quot;$WORK/$wt&quot; config user.email &quot;owner-a@example.invalid&quot;
+  git -C &quot;$WORK/$wt&quot; config gpg.format ssh
+  git -C &quot;$WORK/$wt&quot; config user.signingkey &quot;$WORK/keys/owner_a&quot;
+  git -C &quot;$WORK/$wt&quot; config commit.gpgsign true
+done
+git -C &quot;$WORK/a-priv&quot;  config memoria.storeId &quot;priv-store-a&quot;
+git -C &quot;$WORK/a-pub&quot;   config memoria.storeId &quot;pub-store-a&quot;
+git -C &quot;$WORK/a-pub&quot;   config memoria.visibility &quot;public&quot;
+git -C &quot;$WORK/a-pub&quot;   config memoria.audience &quot;public_readers&quot;
+git -C &quot;$WORK/a-group&quot; config memoria.storeId &quot;grp-store-ab&quot;
+git -C &quot;$WORK/a-group&quot; config memoria.visibility &quot;restricted_group&quot;
+git -C &quot;$WORK/a-group&quot; config memoria.audience &quot;group-ab&quot;
+
+# Bind Owner C public store + SSH signing
+git -C &quot;$WORK/c-pub&quot; config user.name &quot;owner-c@example.invalid&quot;
+git -C &quot;$WORK/c-pub&quot; config user.email &quot;owner-c@example.invalid&quot;
+git -C &quot;$WORK/c-pub&quot; config gpg.format ssh
+git -C &quot;$WORK/c-pub&quot; config user.signingkey &quot;$WORK/keys/owner_c&quot;
+git -C &quot;$WORK/c-pub&quot; config commit.gpgsign true
+git -C &quot;$WORK/c-pub&quot; config memoria.storeId &quot;pub-store-c&quot;</code></pre></div>
+<h3 id="2-owner-a-captures-private-notes-and-selectively-publishes-to-p-a">2. Owner A Captures Private Notes and Selectively Publishes to <code>P_A</code><a class="docs-anchor" href="#2-owner-a-captures-private-notes-and-selectively-publishes-to-p-a" aria-label="Link to 2. Owner A Captures Private Notes and Selectively Publishes to P A">#</a></h3>
+<p>Agent-facing natural-language request:</p>
+<blockquote><p><em>&quot;Preview publishing note 1 with its approved source to my public Memoria, omitting private notes, labels, and timestamps; then publish it after I approve the digest.&quot;</em></p></blockquote>
+<div class="docs-code-block"><div class="docs-code-head"><span>sh</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code># Capture a public-safe note and a private canary note in A's private store
+memoria --store &quot;$WORK/a-priv&quot; remember &lt;&lt;'EOF'
+{
+  &quot;text&quot;: &quot;Owner A public finding: deterministic datagram projections keep private history isolated.&quot;,
+  &quot;source&quot;: &quot;https://example.invalid/paper-1&quot;,
+  &quot;labels&quot;: [&quot;architecture&quot;, &quot;private:scratch&quot;],
+  &quot;classification&quot;: {
+    &quot;schema_version&quot;: 2,
+    &quot;fields&quot;: {
+      &quot;importance&quot;: 2, &quot;priority&quot;: 1, &quot;relation_weight&quot;: 2, &quot;relation_depth&quot;: 1,
+      &quot;source_value&quot;: 2, &quot;confidence&quot;: 2, &quot;durability&quot;: 3, &quot;sensitivity&quot;: 0,
+      &quot;node_kind&quot;: 1, &quot;source_kind&quot;: 0, &quot;knowledge_kind&quot;: 0,
+      &quot;temporal_kind&quot;: 2, &quot;derivation_kind&quot;: 0, &quot;maintenance_state&quot;: 0
+    }
+  },
+  &quot;sync&quot;: true
+}
+EOF
+
+SRC_REV=&quot;$(git -C &quot;$WORK/a-priv&quot; rev-parse HEAD)&quot;
+
+# Step 1: Preview (zero Git mutations) and obtain exact approval_digest
+DIGEST=&quot;$(memoria --store &quot;$WORK/a-priv&quot; publish-preview &lt;&lt;EOF | jq -r '.approval_digest'
+{
+  &quot;actor&quot;: &quot;owner-a&quot;,
+  &quot;source_revision&quot;: &quot;$SRC_REV&quot;,
+  &quot;selected_node_ids&quot;: [1],
+  &quot;destination_repo_path&quot;: &quot;$WORK/a-pub&quot;,
+  &quot;destination_store_id&quot;: &quot;pub-store-a&quot;,
+  &quot;visibility&quot;: &quot;public&quot;,
+  &quot;audience&quot;: &quot;public_readers&quot;,
+  &quot;affirmative_public_intent&quot;: true,
+  &quot;approved_attribution&quot;: &quot;Owner A&quot;,
+  &quot;approved_labels&quot;: [&quot;architecture&quot;],
+  &quot;owner_local_authorized&quot;: true
+}
+EOF
+)&quot;
+
+# Step 2: Apply approved projection into independent public store P_A
+memoria --store &quot;$WORK/a-priv&quot; publish-apply &lt;&lt;EOF
+{
+  &quot;actor&quot;: &quot;owner-a&quot;,
+  &quot;source_revision&quot;: &quot;$SRC_REV&quot;,
+  &quot;selected_node_ids&quot;: [1],
+  &quot;destination_repo_path&quot;: &quot;$WORK/a-pub&quot;,
+  &quot;destination_store_id&quot;: &quot;pub-store-a&quot;,
+  &quot;visibility&quot;: &quot;public&quot;,
+  &quot;audience&quot;: &quot;public_readers&quot;,
+  &quot;affirmative_public_intent&quot;: true,
+  &quot;approved_attribution&quot;: &quot;Owner A&quot;,
+  &quot;approved_labels&quot;: [&quot;architecture&quot;],
+  &quot;owner_local_authorized&quot;: true,
+  &quot;approval_digest&quot;: &quot;$DIGEST&quot;
+}
+EOF</code></pre></div>
+<p>For host-mediated environments (<code>#200</code>), set <code>MEMORIA_HOST_AUTHORITY_FILE=/path/to/host_policy.json</code> (granting <code>allowed_actions: [&quot;promote&quot;]</code> on both <code>priv-store-a</code> and <code>pub-store-a</code>) and omit <code>owner_local_authorized</code>.</p>
+<h3 id="3-owner-b-follows-p-a-and-p-c-recalls-offline-and-deliberately-imports-one-record">3. Owner B Follows <code>P_A</code> and <code>P_C</code>, Recalls Offline, and Deliberately Imports One Record<a class="docs-anchor" href="#3-owner-b-follows-p-a-and-p-c-recalls-offline-and-deliberately-imports-one-record" aria-label="Link to 3. Owner B Follows P A and P C, Recalls Offline, and Deliberately Imports One Record">#</a></h3>
+<p>Agent-facing natural-language request:</p>
+<blockquote><p><em>&quot;Follow Owner A's public Memoria and Owner C's public Memoria without sharing my private store; refresh on demand, cite each owner separately, and import only Owner A's note 1 into my local store.&quot;</em></p></blockquote>
+<div class="docs-code-block"><div class="docs-code-head"><span>sh</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code># Register explicit follows in B's local .git/memoria-follows.json (zero tracked note-data writes)
+memoria --store &quot;$WORK/b-priv&quot; follow-add &lt;&lt;EOF
+{
+  &quot;follow_id&quot;: &quot;owner-a-public&quot;,
+  &quot;store_id&quot;: &quot;pub-store-a&quot;,
+  &quot;remote_url&quot;: &quot;$WORK/pub-a.git&quot;,
+  &quot;trusted_ref&quot;: &quot;refs/heads/main&quot;,
+  &quot;read_scope&quot;: &quot;public&quot;,
+  &quot;allowed_signers_path&quot;: &quot;$WORK/signers_a&quot;,
+  &quot;publisher_label&quot;: &quot;Owner A&quot;,
+  &quot;expected_signer_principal&quot;: &quot;owner-a@example.invalid&quot;
+}
+EOF
+
+# Online path: explicit on-demand refresh into isolated bare mirror
+echo '{&quot;follow_id&quot;:&quot;owner-a-public&quot;}' | memoria --store &quot;$WORK/b-priv&quot; follow-refresh
+
+# Offline path: bounded pinned read-only recall (never touches network)
+echo '{&quot;follow_id&quot;:&quot;owner-a-public&quot;,&quot;query&quot;:&quot;datagram&quot;}' | memoria --store &quot;$WORK/b-priv&quot; follow-recall
+
+# Deliberate non-recursive local retention (explicit node_ids + authorized_local_import: true)
+echo '{&quot;follow_id&quot;:&quot;owner-a-public&quot;,&quot;node_ids&quot;:[1],&quot;authorized_local_import&quot;:true,&quot;local_labels&quot;:[&quot;external-research&quot;]}' \
+  | memoria --store &quot;$WORK/b-priv&quot; follow-import</code></pre></div>
+<h3 id="4-owner-a-withdraws-a-published-record">4. Owner A Withdraws a Published Record<a class="docs-anchor" href="#4-owner-a-withdraws-a-published-record" aria-label="Link to 4. Owner A Withdraws a Published Record">#</a></h3>
+<div class="docs-code-block"><div class="docs-code-head"><span>sh</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria --store &quot;$WORK/a-priv&quot; publish-withdraw &lt;&lt;EOF
+{
+  &quot;actor&quot;: &quot;owner-a&quot;,
+  &quot;destination_repo_path&quot;: &quot;$WORK/a-pub&quot;,
+  &quot;destination_store_id&quot;: &quot;pub-store-a&quot;,
+  &quot;visibility&quot;: &quot;public&quot;,
+  &quot;audience&quot;: &quot;public_readers&quot;,
+  &quot;destination_node_ids&quot;: [1],
+  &quot;reason&quot;: &quot;Superseded by revised public specification&quot;,
+  &quot;owner_local_authorized&quot;: true
+}
+EOF</code></pre></div>
+<p>When Owner B runs <code>follow-refresh</code>, Memoria reports the withdrawal, flags Owner B's locally imported note in <code>dependent_review_candidates.local_dependents</code> (<code>auto_modified: false</code>), suppresses node <code>1</code> from current <code>follow-recall</code>, and preserves historical recall at the earlier pinned commit.</p>
+<hr>
+<h2 id="per-client-behavior-notes-172">Per-Client Behavior Notes (<code>#172</code>)<a class="docs-anchor" href="#per-client-behavior-notes-172" aria-label="Link to Per-Client Behavior Notes (#172)">#</a></h2>
+<p>Because selective publication and independent following are implemented strictly in the standalone Rust <code>memoria</code> CLI (<code>crates/memoria-core/src/{selective_publish,follow}.rs</code> + <code>src/main.rs</code>) with zero daemon or hosted service, every CLI-capable client operates identically against the same local Git repositories:</p>
+<div class="docs-table-wrap"><table><thead><tr><th>Client Environment</th><th>Online Behavior</th><th>Offline Behavior</th><th>Isolation / Trust Boundary</th></tr></thead><tbody><tr><td><strong>Claude Code / Codex / Gemini CLI / Cursor terminal agents</strong></td><td>Runs <code>publish-preview</code> -&gt; asks owner to review <code>approval_digest</code> -&gt; runs <code>publish-apply</code>; runs <code>follow-refresh</code> on demand.</td><td>Runs <code>follow-recall</code>, <code>follow-list</code>, <code>follow-import</code>, and <code>publish-preview</code> completely offline against local Git repos and pinned mirrors (<code>currency: &quot;unknown&quot;</code>).</td><td>Host-mediated environments export <code>MEMORIA_HOST_AUTHORITY_FILE</code> outside agent-writable paths and keep <code>allowed_signers</code> outside tracked trees.</td></tr><tr><td><strong>Standalone shell / headless automation</strong></td><td>Same stdin JSON contracts over <code>memoria --store &lt;PATH&gt; &lt;cmd&gt;</code>.</td><td>Identical local/pinned mirror execution without ambient network calls.</td><td>Separate OS users or containers are required when multiple untrusted agents share a workstation (see <code>memoria librarian-boundaries</code>).</td></tr><tr><td><strong>Connector-only / non-CLI clients</strong></td><td>Must route through an independently trusted host executing <code>memoria</code> rather than asserting consent or admission in prose.</td><td>Cannot read local <code>.git/memoria-follows/</code> mirrors without host-mediated read access.</td><td>Must never infer publication authority from conversation text or sensitivity labels.</td></tr></tbody></table></div>
+    </div>
+    <div class="docs-article-meta">
+      <span>Owned by <code>DecapodLabs/memoria</code></span>
+      <a class="docs-edit-link" href="https://github.com/DecapodLabs/memoria/edit/main/docs/selective-publication-and-following.md" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
+    </div>
+    <nav class="docs-pager" aria-label="Page navigation">
+  <a class="docs-pager-card" href="/docs/memoria/shared-second-brains/"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">Shared Second Brains</span></a>
+  <a class="docs-pager-card is-next" href="/docs/memoria/decapod-integration/"><span class="docs-pager-label">Next →</span><span class="docs-pager-title">Independent Operation &amp; Decapod</span></a>
+</nav>
+  </article>
+  <aside class="docs-toc" aria-label="On this page">
+  <p class="docs-toc-title">On this page</p>
+  <ul class="docs-toc-list">
+    <li class="is-h2"><a href="#core-guarantees">Core Guarantees</a></li><li class="is-h3"><a href="#selective-publication-publish-preview-publish-apply-publish-withdraw">Selective Publication (publish-preview, publish-apply, publish-withdraw)</a></li><li class="is-h3"><a href="#independent-following-follow-add-follow-list-follow-remove-follow-refresh-follow-recall-follow-import">Independent Following (follow-add, follow-list, follow-remove, follow-refresh, follow-recall, follow-import)</a></li><li class="is-h2"><a href="#honest-boundaries-forge-visibility-prior-copy-non-recallability">Honest Boundaries: Forge Visibility &amp; Prior-Copy Non-Recallability</a></li><li class="is-h2"><a href="#reproducible-three-owner-synthetic-walkthrough-online-offline">Reproducible Three-Owner Synthetic Walkthrough (Online &amp; Offline)</a></li><li class="is-h3"><a href="#1-provision-isolated-stores-and-independent-ssh-keys">1. Provision Isolated Stores and Independent SSH Keys</a></li><li class="is-h3"><a href="#2-owner-a-captures-private-notes-and-selectively-publishes-to-p-a">2. Owner A Captures Private Notes and Selectively Publishes to P A</a></li><li class="is-h3"><a href="#3-owner-b-follows-p-a-and-p-c-recalls-offline-and-deliberately-imports-one-record">3. Owner B Follows P A and P C, Recalls Offline, and Deliberately Imports One Record</a></li><li class="is-h3"><a href="#4-owner-a-withdraws-a-published-record">4. Owner A Withdraws a Published Record</a></li><li class="is-h2"><a href="#per-client-behavior-notes-172">Per-Client Behavior Notes (#172)</a></li>
+  </ul>
+</aside>
+</main>
+<footer class="footer">
+  <div class="wrap footer-row">
+    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/docs/">Docs Hub</a>
+      <a href="/docs/memoria/">Memoria</a>
+      <a href="/docs/decapod/">Decapod</a>
+      <a href="/docs/darkmatter/">Darkmatter</a>
+      <a href="/specs/">Open Specs</a>
+      <a href="/trust/">Trust</a>
+    </nav>
+  </div>
+</footer>
+<div id="docs-search-modal" class="docs-search-modal" role="dialog" aria-modal="true" aria-label="Search Decapod Labs documentation" hidden>
+  <div class="docs-search-dialog">
+    <div class="docs-search-input-row">
+      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or Darkmatter docs…" autocomplete="off" aria-label="Search documentation">
+      <button type="button" id="docs-search-close" class="docs-search-close" aria-label="Close search">Esc</button>
+    </div>
+    <div class="docs-search-scopes" role="group" aria-label="Filter search by product">
+      <button type="button" class="docs-scope-pill" data-docs-scope="all" aria-pressed="true">All Docs</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="memoria" aria-pressed="false">Memoria</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="decapod" aria-pressed="false">Decapod</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">Darkmatter</button>
+    </div>
+    <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
+  </div>
+</div>
+<script src="/docs/docs.js?v=20261220-unified-docs-v1" defer></script>
+</body>
+</html>
