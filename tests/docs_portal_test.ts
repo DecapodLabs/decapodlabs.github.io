@@ -133,7 +133,8 @@ Deno.test("Decapod chapters render as articles with working routes and fragments
     ["", '<a href="/docs/decapod/quickstart/">quickstart</a>'],
     ["", 'id="decapod-why-metacognition"'],
     ["", 'id="decapod-offerings-heading"'],
-    ["", 'cargo binstall decapod &amp;&amp; decapod init'],
+    ["", 'brew install decapodlabs/tap/decapod &amp;&amp; decapod init'],
+    ["quickstart/", 'brew install decapodlabs/tap/decapod'],
     ["introduction/", 'id="human--agent--kernel--repository"'],
     ["workflows/single-agent/", 'id="single-agent--handoff-workflow"'],
     ["quickstart/", 'id="1-installation-human"'],
@@ -144,6 +145,19 @@ Deno.test("Decapod chapters render as articles with working routes and fragments
     if (!pages.get("/docs/decapod/" + path)?.includes(expected)) {
       throw new Error(`Missing ${expected} on Decapod ${path || "overview"}`);
     }
+  }
+  const decapodOverview = pages.get("/docs/decapod/") ?? "";
+  if (decapodOverview.indexOf("brew install decapodlabs/tap/decapod") > decapodOverview.indexOf("cargo binstall decapod")) {
+    throw new Error("Decapod overview must show Homebrew before Cargo");
+  }
+  const decapodQuickstart = pages.get("/docs/decapod/quickstart/") ?? "";
+  if (decapodQuickstart.indexOf("brew install decapodlabs/tap/decapod") > decapodQuickstart.indexOf("cargo binstall decapod")) {
+    throw new Error("Decapod quickstart must show Homebrew before Cargo");
+  }
+  const memoriaInstall = await Deno.readTextFile("docs/memoria/installation/index.html");
+  if (memoriaInstall.indexOf("brew install decapodlabs/tap/memoria") < 0 ||
+      memoriaInstall.indexOf("brew install decapodlabs/tap/memoria") > memoriaInstall.indexOf("cargo install memoria-ai")) {
+    throw new Error("Memoria installation docs must show Homebrew before Cargo");
   }
 });
 

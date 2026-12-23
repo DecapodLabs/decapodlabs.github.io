@@ -55,15 +55,27 @@
   }
 
   const installMeta = Object.freeze({
+    homebrew: {
+      command: "brew install decapodlabs/tap/decapod && decapod init",
+      note: "One initialization per project. No daemon, no signup. macOS (Apple Silicon & Intel) and Linux (ARM64 & x86_64).",
+      href: "https://github.com/DecapodLabs/homebrew-tap",
+      label: "Homebrew tap ↗"
+    },
+    brew: {
+      command: "brew install decapodlabs/tap/darkmatter && darkmatter",
+      note: "Runs Darkmatter and Decapod locally. Tell Darkmatter Amnion to 'initialize decapod' in your repo.",
+      href: "https://decapodlabs.ai/darkmatter/",
+      label: "Darkmatter →"
+    },
     binstall: {
       command: "cargo binstall decapod && decapod init",
-      note: "One initialization per project. No daemon, no signup.",
+      note: "Secondary prebuilt Rust binary via cargo-binstall. One initialization per project. No daemon, no signup.",
       href: "https://crates.io/crates/decapod",
       label: "Crates.io ↗"
     },
     cargo: {
       command: "cargo install decapod --locked && decapod init",
-      note: "Compiles the locked Rust release locally and initializes .decapod/ once per repo.",
+      note: "Secondary source build from crates.io with locked dependencies. Initializes .decapod/ once per repo.",
       href: "https://crates.io/crates/decapod",
       label: "Crates.io ↗"
     },
@@ -73,41 +85,38 @@
         "nix profile install github:DecapodLabs/decapod &&",
         "decapod init"
       ].join("\n"),
-      note: "Pulls the cached Nix flake build via Cachix and initializes .decapod/ once per project.",
+      note: "Secondary Nix flake install via Cachix. Initializes .decapod/ once per project.",
       href: "https://app.cachix.org/organization/decapodlabs/cache/decapod#pull",
       label: "Decapod Cachix ↗"
-    },
-    brew: {
-      command: "brew install decapodlabs/tap/darkmatter && darkmatter",
-      note: "Runs Darkmatter and Decapod locally. Tell Darkmatter Amnion to 'initialize decapod' in your repo.",
-      href: "https://decapodlabs.ai/darkmatter/",
-      label: "Darkmatter →"
     }
   });
 
   const copy = document.getElementById("copyBtn");
   const copyStatus = document.getElementById("copyStatus");
   const commandNode = document.getElementById("installCommand");
+  const homebrewButton = document.getElementById("installHomebrew");
+  const brewButton = document.getElementById("installBrew");
   const binstallButton = document.getElementById("installBinstall");
   const cargoButton = document.getElementById("installCargo");
   const nixButton = document.getElementById("installNix");
-  const brewButton = document.getElementById("installBrew");
   const sourceLink = document.getElementById("installSource");
-  let selectedInstall = "binstall";
+  let selectedInstall = "homebrew";
 
   function selectInstall(method) {
     if (!Object.prototype.hasOwnProperty.call(installMeta, method)) return;
     selectedInstall = method;
     const item = installMeta[method];
     if (commandNode) commandNode.textContent = item.command;
+    homebrewButton?.classList.toggle("is-active", method === "homebrew");
+    brewButton?.classList.toggle("is-active", method === "brew");
     binstallButton?.classList.toggle("is-active", method === "binstall");
     cargoButton?.classList.toggle("is-active", method === "cargo");
     nixButton?.classList.toggle("is-active", method === "nix");
-    brewButton?.classList.toggle("is-active", method === "brew");
+    homebrewButton?.setAttribute("aria-pressed", String(method === "homebrew"));
+    brewButton?.setAttribute("aria-pressed", String(method === "brew"));
     binstallButton?.setAttribute("aria-pressed", String(method === "binstall"));
     cargoButton?.setAttribute("aria-pressed", String(method === "cargo"));
     nixButton?.setAttribute("aria-pressed", String(method === "nix"));
-    brewButton?.setAttribute("aria-pressed", String(method === "brew"));
     if (sourceLink) {
       sourceLink.href = item.href;
       sourceLink.textContent = item.label;
@@ -116,10 +125,11 @@
     if (copyStatus) copyStatus.textContent = item.note;
   }
 
+  homebrewButton?.addEventListener("click", () => selectInstall("homebrew"));
+  brewButton?.addEventListener("click", () => selectInstall("brew"));
   binstallButton?.addEventListener("click", () => selectInstall("binstall"));
   cargoButton?.addEventListener("click", () => selectInstall("cargo"));
   nixButton?.addEventListener("click", () => selectInstall("nix"));
-  brewButton?.addEventListener("click", () => selectInstall("brew"));
 
   copy?.addEventListener("click", async () => {
     const command = installMeta[selectedInstall].command;

@@ -20,7 +20,9 @@ This index covers public product information, research, and documentation. Authe
 - [Contact & guided setup](https://decapodlabs.ai/contact/): Free bounded guided setup for your first Darkmatter Pro shared repository plus verified public engineering, billing, and private security channels (no tracking forms).
 - [Decapod documentation](https://decapodlabs.ai/docs/decapod/): Setup, workflows, concepts, and command references.
 - [Decapod chapter index](https://decapodlabs.ai/docs/decapod/llms.txt): All guides and references for agent navigation.
-- [Quickstart](https://decapodlabs.ai/docs/decapod/quickstart/): Install Decapod and initialize a repository.
+- [Quickstart](https://decapodlabs.ai/docs/decapod/quickstart/): Install Decapod via Homebrew (`brew install decapodlabs/tap/decapod && decapod init`, macOS Apple Silicon/Intel & Linux ARM64/x86_64; Cargo and Nix secondary) and initialize a repository.
+- [Memoria documentation](https://decapodlabs.ai/docs/memoria/): Install Memoria via Homebrew (`brew install decapodlabs/tap/memoria`, macOS Apple Silicon/Intel & Linux ARM64/x86_64; Cargo and Nix secondary) and run a private Git-native personal knowledge graph.
+- [Homebrew tap](https://github.com/DecapodLabs/homebrew-tap): Primary distribution medium for Decapod (`brew install decapodlabs/tap/decapod`), Memoria (`brew install decapodlabs/tap/memoria`), and Darkmatter (`brew install decapodlabs/tap/darkmatter`).
 - [Closed-Loop Metacognitive Governance](https://decapodlabs.ai/docs/decapod/concepts/convergence/): How Decapod operationalizes decision-time reflection, orientation, and proof for coding agents.
 - [Mental model](https://decapodlabs.ai/docs/decapod/mental-model/): The relationship between agents, repository state, and metacognitive governance.
 - [Agent-first architecture](https://decapodlabs.ai/docs/decapod/concepts/agent-first/): How coding agents invoke the kernel.

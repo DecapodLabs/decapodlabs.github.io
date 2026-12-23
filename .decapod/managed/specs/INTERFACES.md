@@ -1,5 +1,11 @@
 # Interfaces
 
+## Homebrew-first install surfaces (`docs_01majae4s8k30ge8`)
+
+- **`GET /` (`index.html#quickstart`, `main.js?v=20261223-homebrew-first`, `styles.css?v=20261223-homebrew-first`):** Exposes five ordered install controls (`#installHomebrew`, `#installBrew`, `#installBinstall`, `#installCargo`, `#installNix`) with `#installHomebrew` active by default, `#installCommand` initialized to `brew install decapodlabs/tap/decapod && decapod init`, `#installSource` linking `https://github.com/DecapodLabs/homebrew-tap`, and JSON-LD `downloadUrl` pointing to `https://github.com/DecapodLabs/homebrew-tap`.
+- **Public product, assurance, discovery, and docs surfaces (`decapod.html`, `products.html`, `assurance/index.html`, `llms.txt`, `README.md`, `scripts/decapod-overview.md`, `docs/decapod/`, `docs/decapod/quickstart/`, `docs/decapod/reference/nix/`, `docs/memoria/installation/`, `docs/memoria/limitations-and-troubleshooting/`, `docs/search-index.json`, `docs/decisions/0005-wordmark-and-install-options.md`):** Present Homebrew first (`brew install decapodlabs/tap/decapod`, `brew install decapodlabs/tap/memoria`, `brew install decapodlabs/tap/darkmatter`) with Cargo and Nix secondary.
+- **Verification (`tests/product_walkthrough_205_206_207_test.ts`, `tests/native_runtime_assurance_187_test.ts`, `tests/docs_portal_test.ts`, `scripts/check-site.ts`):** Verify `#installHomebrew` first/default state, exact 5-tab ordering, interactive switching across all five methods, clipboard and fallback selection, Homebrew-before-Cargo ordering in Decapod and Memoria docs, and static asset/link integrity.
+
 ## Memoria film links
 
 The public /films/ document keeps four permanent anchors for external links. Each section offers on-demand MP4 playback, a cover and English WebVTT captions. The technical README links to #walkthrough. Native controls work without JavaScript. Only one player runs at a time when scripting is enabled. Source recordings, session records and production archives remain private.
@@ -466,7 +472,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5fa0db8a20d3c41248bd34bee34f6334cadd7cf0866a459073596db475efe4f8`
+- Repository signal fingerprint: `1248a13659934126d2679637b943a81a63ca3cde39caafbab7a6f70b7b8f7fc7`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `tests/` (14 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

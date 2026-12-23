@@ -711,6 +711,7 @@ pre code {
 
 .install-methods {
   display: inline-flex;
+  flex-wrap: wrap;
   gap: 2px;
   padding: 2px;
   border-radius: var(--radius-sm);

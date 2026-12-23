@@ -4,13 +4,13 @@ Decapod is a local-first governance kernel for coding agents. You describe a cha
 
 ## Quick install
 
-Run these commands once from the root of your Git repository with Rust, Cargo, and `cargo-binstall` installed.
+Install Decapod with Homebrew (primary distribution for macOS Apple Silicon/Intel and Linux ARM64/x86_64), then initialize once from the root of your Git repository.
 
 ```sh
-cargo binstall decapod && decapod init
+brew install decapodlabs/tap/decapod && decapod init
 ```
 
-To build from source instead, run `cargo install decapod --locked` followed by `decapod init`. The [quickstart](quickstart.md) covers the SQLite prerequisite, setup prompts, and your first governed result. There’s also a [Nix guide](reference/nix.md).
+Secondary install options: Cargo (`cargo binstall decapod && decapod init` or `cargo install decapod --locked && decapod init`) and the [Nix guide](reference/nix.md). The [quickstart](quickstart.md) covers the SQLite prerequisite, setup prompts, and your first governed result.
 
 Open Codex, Claude Code, Cursor, or Antigravity in the initialized repository. Decapod generates `AGENTS.md`, `CLAUDE.md`, `CODEX.md`, and `GEMINI.md` to tell your agent when to check a decision, create a workspace, and validate a commit. Try a task you can verify.
 

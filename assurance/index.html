@@ -112,7 +112,7 @@
             <span class="arch-arrow" aria-hidden="true">→</span>
             <span class="arch-node arch-node-repo">.decapod/ + Git</span>
           </div>
-          <p>Today, Decapod ships as an independently installed, daemonless executable (<code>cargo binstall decapod &amp;&amp; decapod init</code>) invoked over CLI, structured RPC, or optional MCP and A2A adapters. Each call returns a structured result and exits cleanly while governing state persists in <code>.decapod/</code>.</p>
+          <p>Today, Decapod ships as an independently installed, daemonless executable (<code>brew install decapodlabs/tap/decapod &amp;&amp; decapod init</code>, with secondary Cargo and Nix installs) invoked over CLI, structured RPC, or optional MCP and A2A adapters. Each call returns a structured result and exits cleanly while governing state persists in <code>.decapod/</code>.</p>
         </article>
 
         <article class="arch-mode-cell is-muted">
@@ -143,7 +143,7 @@
         <h2>One engineer or a whole team</h2>
         <ul>
           <li><strong>Parallel work.</strong> Agents claim tasks, work in isolated Git worktrees, and record handoffs so another agent can continue.</li>
-          <li><strong>Free local use.</strong> Run <code>decapod init</code> in your repository. Install Darkmatter with <code>brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter</code> and tell Amnion to <code>initialize decapod</code>. One engineer can use multiple agents without an account.</li>
+          <li><strong>Free local use.</strong> Install Decapod with <code>brew install decapodlabs/tap/decapod &amp;&amp; decapod init</code>, or install Darkmatter with <code>brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter</code> and tell Amnion to <code>initialize decapod</code>. One engineer can use multiple agents without an account.</li>
           <li><strong>Paid team sharing.</strong> Connect a repository in <a href="https://decapodlabs.ai/darkmatter/">Darkmatter</a> with <a href="/#pricing">Darkmatter Pro</a> so authorized teammates and their agents can work from the same decisions, task ownership, and verification records across machines.</li>
         </ul>
       </article>

@@ -1,5 +1,11 @@
 # Intent
 
+## Homebrew-first primary distribution (`docs_01majae4s8k30ge8`)
+
+Present **Homebrew** (`DecapodLabs/homebrew-tap`) as the primary distribution medium across `decapodlabs.ai` and `/docs/` while keeping Cargo and Nix documented clearly as secondary alternatives:
+- **Homepage Install Switcher (`index.html#quickstart`, `main.js`, `styles.css`):** Default to **Homebrew** (`brew install decapodlabs/tap/decapod && decapod init`, linking `https://github.com/DecapodLabs/homebrew-tap`, covering macOS Apple Silicon/Intel and Linux ARM64/x86_64) as the first, active install method, followed by **Darkmatter Brew** (`brew install decapodlabs/tap/darkmatter && darkmatter`), with **Cargo binstall**, **Cargo source**, and **Nix + Cachix** as secondary tabs.
+- **Cross-Site & Documentation Consistency (`decapod.html`, `products.html`, `assurance/index.html`, `llms.txt`, `README.md`, `scripts/decapod-overview.md`, `docs/decapod/`, `docs/memoria/`, `docs/decisions/0005-wordmark-and-install-options.md`, `docs/search-index.json`):** Show Homebrew first everywhere for Decapod (`brew install decapodlabs/tap/decapod`), Memoria (`brew install decapodlabs/tap/memoria`), and Darkmatter (`brew install decapodlabs/tap/darkmatter`), keeping Cargo and Nix as secondary options and preserving all privacy, pricing, and assurance boundaries.
+
 ## Snapshot session refresh
 
 Signed-in readers should never see a previous session’s frozen snapshot after switching accounts. Preserve the signed-out visitor guide and the existing pricing and signup routes.
@@ -398,7 +404,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5fa0db8a20d3c41248bd34bee34f6334cadd7cf0866a459073596db475efe4f8`
+- Repository signal fingerprint: `1248a13659934126d2679637b943a81a63ca3cde39caafbab7a6f70b7b8f7fc7`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `tests/` (14 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
