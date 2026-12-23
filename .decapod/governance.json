@@ -162,6 +162,11 @@
       "id": "cp-docs-version-sync-v3",
       "summary": "Record explicit spec reviews for INTERFACES, ARCHITECTURE, SECURITY, and OPERATIONS",
       "input_digest": "sha256:bdb97a31e98fc79fe5da672f5193ff9cbe8c27a6c744685619d6161e3753a956"
+    },
+    {
+      "id": "cp-docs-version-sync-v4",
+      "summary": "Materially update OPERATIONS.md for docs-publish.yml sparse-checkout contract and refresh specs",
+      "input_digest": "sha256:04941e0184d35ff0706a32c3ed1a626b9134f9e2289efc9962c18e20bdcc16ea"
     }
   ],
   "intents": {
@@ -219,12 +224,12 @@
           "spec_material_hash": "51d4f38e9fef9c4a8235e3bbba69daba512377ed8ba18eec52cc2a4ece1daf7b"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "docs-publish.yml operational workflow continues to run on push/schedule/dispatch with sparse-checkout extended to Cargo.toml and reconciled reviewed_sources_digest.",
+          "reason": "Materially updated OPERATIONS.md with docs-publish.yml non-cone sparse-checkout of docs + Cargo.toml for Decapod and Memoria, automatic release-cut badge sync, and live readback verification.",
           "reviewed_code_fingerprint": "50d34d813125638a79a847497d91483fd0e8459f9b69957f0b3a096dcb0132b2",
           "reviewed_diff_fingerprint": "5dd474887e9dae8fc3df57f6d408fb82806e862c130a5e684963d270b935fe47",
-          "spec_material_hash": "70f47e10f0f9134d7217eb20459c031608b0b3e16b2e89f9c57ebfed84af9629"
+          "spec_material_hash": "69ce36b9c45ec15e2fa4484af38dd271466f3a4c2660ec3ee025688c20094911"
         },
         {
           "disposition": "unchanged_with_reason",
@@ -243,7 +248,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798002421Z"
+      "updated_at": "1798002489Z"
     },
     "trajectory": {
       "active_boundaries": [
