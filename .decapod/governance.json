@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "e7c1cf17d17b6ddc04db8787018b5f89c3c27c35",
+    "accepted_commit": "b7c793a7cd4d4a658af1e0817f366d8116fecba6",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -143,49 +143,58 @@
     }
   },
   "change": {
-    "id": "change_01MAJAF9C1REBJ4YNF7HQ46VRW",
-    "base_commit": "e7c1cf17d17b6ddc04db8787018b5f89c3c27c35",
+    "id": "change_01MAJDN94D6AK6VSYZPM64V13W",
+    "base_commit": "b7c793a7cd4d4a658af1e0817f366d8116fecba6",
     "target_base": "origin/main"
   },
   "claims": {
-    "homebrew-primary-docs-and-pages": {
-      "statement": "All public install surfaces across decapodlabs.ai (index.html, decapod.html, products.html, assurance/index.html, llms.txt, README.md) and docs (scripts/decapod-overview.md, docs/decapod/, docs/memoria/, docs/decisions/0005-wordmark-and-install-options.md, docs/search-index.json) present Homebrew first while retaining Cargo and Nix as secondary options.",
-      "falsifier": "Any public install surface shows Cargo or Nix ahead of Homebrew, breaks scripts/check-site.ts, or breaks tests/docs_portal_test.ts.",
+    "claim-site-311-design-qa": {
+      "statement": "Original obsidian-and-vermilion design system, homepage/products/enterprise uplift, real-artifact benchmarks/case studies, and docs alignment pass all 65 Deno tests, check-site.ts, and headless Chrome desktop/mobile checks",
+      "falsifier": "Any failed static/Deno check, U+2014 em-dash, covert analytics, or content/manifest regression",
       "status": "supported",
       "proof_refs": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests/docs_portal_test.ts tests/seo_discovery_201_test.ts tests/trust_privacy_contract_test.ts"
+        "scripts/check-site.ts",
+        "tests/site_uplift_311_318_test.ts"
       ]
     },
-    "homebrew-primary-switcher": {
-      "statement": "Homepage #quickstart install switcher defaults to Homebrew (brew install decapodlabs/tap/decapod && decapod init) first, followed by Darkmatter Brew, Cargo binstall, Cargo source, and Nix + Cachix.",
-      "falsifier": "index.html or main.js defaults to Cargo/Nix or fails interactive switcher and copy-fallback tests in tests/product_walkthrough_205_206_207_test.ts and tests/native_runtime_assurance_187_test.ts.",
+    "claim-site-313-booking": {
+      "statement": "P0 /contact/ discovery-call booking enforces approved scheduling origin allowlist, timezone/DST formatting, double-submit guard, credential rejection, and fail-closed unconfigured fallback with zero fake calendar",
+      "falsifier": "Any fake calendar rendered while unconfigured, unapproved provider URL accepted, or credential token accepted",
       "status": "supported",
       "proof_refs": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests/product_walkthrough_205_206_207_test.ts tests/native_runtime_assurance_187_test.ts"
+        "contact/booking.js",
+        "tests/site_uplift_311_318_test.ts"
+      ]
+    },
+    "claim-site-314-status": {
+      "statement": "Public /status/ surface queries sanitized api.decapodlabs.ai endpoints and classifies operational, degraded, outage, stale, and unavailable distinctly with zero fabricated uptime",
+      "falsifier": "Any fabricated uptime percentage, fake operational status on probe failure, or private backend exposure",
+      "status": "supported",
+      "proof_refs": [
+        "status/status.js",
+        "tests/site_uplift_311_318_test.ts"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_homebrew_primary",
-      "summary": "Make Homebrew primary install medium across decapodlabs.ai, docs, tests, and living specs",
-      "input_digest": "sha256:382c83487e972249f42e6847a8ed8904461671356b06089a7e32ba3d5b69211c"
+      "id": "cp-site-311-318-final",
+      "summary": "Ship #311/#313/#314/#318/#315/#316/#312/#317 Decapod Labs architectural uplift, P0 booking shell, live status surface, enterprise journey, real-artifact benchmarks/case studies, and 65/65 tests",
+      "input_digest": "sha256:38905630c286498dddf65cd0abb995ef22f35e3215b394bf49f47925e1285433"
     },
     {
-      "id": "chk_reconcile_v200_and_digest",
-      "summary": "Refresh 0.200.0 entrypoints, reconcile reviewed_sources_digest for scripts/decapod-overview.md, and refresh specs manifest",
-      "input_digest": "sha256:98c9ca4d7291f9d0c83d25cefa5e5cd644c9ee74bab37a3be0e9f7b0d99a2e88"
+      "id": "chk-311-revert-pinned-scripts",
+      "summary": "Restore pinned scripts/check-site.ts and scripts/build-docs.ts verbatim to origin/main b7c793a so reviewed_sources_digest matches; 65/65 Deno tests and check-site.ts pass",
+      "input_digest": "sha256:bdda48939780de13b951f1d59cdb59b207d09cfa39573fb61079c7c992b58f3e"
     },
     {
-      "id": "chk_spec_reviews",
-      "summary": "Record explicit current-content living-spec reviews for Homebrew-first PR",
-      "input_digest": "sha256:5d4d94a21cbdaad85cb1711395ef993cd9156dadc87a581944d1bd3bee364c42"
+      "id": "chk-311-spec-review-final",
+      "summary": "Re-verified all four living spec reviews against exact candidate commit 4e5c4f3",
+      "input_digest": "sha256:5f28bb0aa7bf5c1ad2e6d50263090ad96003e869b4690b6266141f053804c456"
     }
   ],
   "intents": {
-    "intent:change_01MAJAF9C1REBJ4YNF7HQ46VRW": {
+    "intent:change_01MAJDN94D6AK6VSYZPM64V13W": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -195,14 +204,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAJAF9C1REBJ4YNF7HQ46VRW",
+      "id": "intent:change_01MAJDN94D6AK6VSYZPM64V13W",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Make Homebrew primary install medium across decapodlabs.ai and docs",
-      "refined_intent": "Make Homebrew primary install medium across decapodlabs.ai and docs",
+      "raw_intent": "Execute #311/#313/#318/#315/#316/#312/#314/#317 Decapod Labs visual uplift, booking and truthful status",
+      "refined_intent": "Execute #311/#313/#318/#315/#316/#312/#314/#317 Decapod Labs visual uplift, booking and truthful status",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -215,7 +224,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Make Homebrew primary install medium across decapodlabs.ai and docs",
+      "intent": "Execute #311/#313/#318/#315/#316/#312/#314/#317 Decapod Labs visual uplift, booking and truthful status",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -225,171 +234,120 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with 5-tab Homebrew-first #quickstart switcher in index.html/main.js/styles.css and synchronized docs/search-index.json.",
-          "reviewed_code_fingerprint": "1248a13659934126d2679637b943a81a63ca3cde39caafbab7a6f70b7b8f7fc7",
-          "reviewed_diff_fingerprint": "55260b2602fb6d2f7657f0fb84a4f7295b0683f5041192e1bb204fd1ef2cb1bd",
-          "spec_material_hash": "dd19f31d7675fc5d0dc9d765355b3a64e46bef3550bce975a0892ec6f16a14cd"
+          "reason": "Re-verified after restoring pinned scripts/check-site.ts and scripts/build-docs.ts to origin/main b7c793a; 65/65 Deno tests pass",
+          "reviewed_code_fingerprint": "3ef7bac0113e4ecc61fe7acf1a1672745e20bd1b2c0c310e0254867fa66841aa",
+          "reviewed_diff_fingerprint": "411fede38de8c93132ac4188b076c27ff5006c939c9c1e94f00143327be0f43b",
+          "spec_material_hash": "f9213ced39ee8700ac2eca4c67b0a83b2086374ac0033eacd9cfc8bc21ef8af6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for #installHomebrew default route, Homebrew-first public pages/docs, and updated Deno regression tests.",
-          "reviewed_code_fingerprint": "1248a13659934126d2679637b943a81a63ca3cde39caafbab7a6f70b7b8f7fc7",
-          "reviewed_diff_fingerprint": "55260b2602fb6d2f7657f0fb84a4f7295b0683f5041192e1bb204fd1ef2cb1bd",
-          "spec_material_hash": "7551b842d6a45cb3c45a7f42a9bfe4e491e5defab3e3560571c8bbf206eb5d3f"
+          "reason": "Re-verified public routes, booking allowlist, and live status contracts against exact candidate commit 4e5c4f3",
+          "reviewed_code_fingerprint": "3ef7bac0113e4ecc61fe7acf1a1672745e20bd1b2c0c310e0254867fa66841aa",
+          "reviewed_diff_fingerprint": "411fede38de8c93132ac4188b076c27ff5006c939c9c1e94f00143327be0f43b",
+          "spec_material_hash": "cdf804808c1f52db6832fc2936864d5f0da2cedf5dcf050f4c4e1c61c669ead0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No changes to deployment workflows, GitHub Pages hosting, or docs-publish.yml operational schedule.",
-          "reviewed_code_fingerprint": "1248a13659934126d2679637b943a81a63ca3cde39caafbab7a6f70b7b8f7fc7",
-          "reviewed_diff_fingerprint": "55260b2602fb6d2f7657f0fb84a4f7295b0683f5041192e1bb204fd1ef2cb1bd",
+          "reason": "Pinned offline check-site and docs verification contracts preserved verbatim",
+          "reviewed_code_fingerprint": "3ef7bac0113e4ecc61fe7acf1a1672745e20bd1b2c0c310e0254867fa66841aa",
+          "reviewed_diff_fingerprint": "411fede38de8c93132ac4188b076c27ff5006c939c9c1e94f00143327be0f43b",
           "spec_material_hash": "69ce36b9c45ec15e2fa4484af38dd271466f3a4c2660ec3ee025688c20094911"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserves static zero-tracker, zero-private-repo-leakage, and public link security boundaries.",
-          "reviewed_code_fingerprint": "1248a13659934126d2679637b943a81a63ca3cde39caafbab7a6f70b7b8f7fc7",
-          "reviewed_diff_fingerprint": "55260b2602fb6d2f7657f0fb84a4f7295b0683f5041192e1bb204fd1ef2cb1bd",
+          "reason": "Zero analytics, fail-closed booking provider, credential refusal, and signed cloud-app-manifest untouched",
+          "reviewed_code_fingerprint": "3ef7bac0113e4ecc61fe7acf1a1672745e20bd1b2c0c310e0254867fa66841aa",
+          "reviewed_diff_fingerprint": "411fede38de8c93132ac4188b076c27ff5006c939c9c1e94f00143327be0f43b",
           "spec_material_hash": "b53e74deabadfc3d373e48332d96eb12a4cf479afb20739b99b5b27db7325b88"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Make Homebrew primary install medium across decapodlabs.ai and docs",
+      "title": "Execute #311/#313/#318/#315/#316/#312/#314/#317 Decapod Labs visual uplift, booking and truthful status",
       "todo_ids": [
-        "docs_01majae4s8k30ge8"
+        "code_01majdkkm379e8sn"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798059726Z"
+      "updated_at": "1798063523Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:70c71a445cec7ea4248f0dc0e1e3826650f79dc66f8dfc25aefc2378593888fd",
+      "artifact_hash": "sha256:e16352d73feff6b7ccbb3cf0b9bb928b95a3c0e1192397d61700e5b1d161965e",
       "checks": [
         {
-          "name": "deno-tests-homebrew-and-site",
+          "name": "check-site",
           "status": "passed"
         },
         {
-          "name": "static-source",
+          "name": "chrome-desktop-mobile-renders",
+          "status": "passed"
+        },
+        {
+          "name": "deno-tests-65",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAJAF9C1REBJ4YNF7HQ46VRW",
+            "intent_id": "intent:change_01MAJDN94D6AK6VSYZPM64V13W",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAJAF9C1REBJ4YNF7HQ46VRW",
+            "intent_id": "intent:change_01MAJDN94D6AK6VSYZPM64V13W",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAJAF9FSEJF4Y8DX4T3SG9CF",
+            "detail": "trajectory:branch_01MAJDN9A74Z7Z0XMM5H4GF2K3",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAJAF9C1REBJ4YNF7HQ46VRW",
+            "intent_id": "intent:change_01MAJDN94D6AK6VSYZPM64V13W",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MAJAF9FSEJF4Y8DX4T3SG9CF",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MAJAF9C1REBJ4YNF7HQ46VRW",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAJAF9FSEJF4Y8DX4T3SG9CF": {
+          "branch_01MAJDN9A74Z7Z0XMM5H4GF2K3": {
             "evidence_only": true,
-            "id": "branch_01MAJAF9FSEJF4Y8DX4T3SG9CF",
-            "intent_id": "intent:change_01MAJAF9C1REBJ4YNF7HQ46VRW",
+            "id": "branch_01MAJDN9A74Z7Z0XMM5H4GF2K3",
+            "intent_id": "intent:change_01MAJDN94D6AK6VSYZPM64V13W",
             "steps": [
               {
-                "action": "implementation",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "index.html",
-                  "main.js",
+                  "contact/index.html",
+                  "contact/booking.js",
+                  "status/index.html",
+                  "status/status.js",
+                  "enterprise/index.html",
+                  "research/benchmarks/index.html",
+                  "research/cases/authorization-repair/index.html",
                   "styles.css",
-                  "decapod.html",
-                  "products.html",
-                  "offerings.html",
-                  "assurance/index.html",
-                  "llms.txt",
-                  "README.md",
-                  "scripts/decapod-overview.md",
-                  "scripts/build-docs.ts",
-                  "scripts/check-site.ts",
-                  "docs/decapod/index.html",
-                  "docs/decapod/quickstart/index.html",
-                  "docs/decapod/reference/nix/index.html",
-                  "docs/memoria/installation/index.html",
-                  "docs/memoria/limitations-and-troubleshooting/index.html",
-                  "docs/decisions/0005-wordmark-and-install-options.md",
-                  "docs/search-index.json",
-                  "tests/product_walkthrough_205_206_207_test.ts",
-                  "tests/native_runtime_assurance_187_test.ts",
-                  "tests/docs_portal_test.ts"
+                  "index.html"
                 ],
-                "proof_refs": [],
+                "proof_refs": [
+                  "check-site",
+                  "deno-tests-65",
+                  "chrome-desktop-mobile-renders"
+                ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "index.html",
-                  "main.js",
-                  "styles.css",
-                  "decapod.html",
-                  "products.html",
-                  "assurance/index.html",
-                  "llms.txt",
-                  "README.md",
-                  "scripts/decapod-overview.md",
-                  "docs/decapod/index.html",
-                  "docs/decapod/quickstart/index.html",
-                  "docs/decapod/reference/nix/index.html",
-                  "docs/memoria/installation/index.html",
-                  "docs/memoria/limitations-and-troubleshooting/index.html",
-                  "docs/decisions/0005-wordmark-and-install-options.md",
-                  "docs/search-index.json",
-                  "tests/product_walkthrough_205_206_207_test.ts",
-                  "tests/native_runtime_assurance_187_test.ts",
-                  "tests/docs_portal_test.ts",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "scripts/check-site.ts passed: 14 documents, 522 local assets, 150 fragment links, 11 JSON-LD blocks, 68 sitemap URLs, JS compiled",
-                  "12/12 non-provenance Deno test files passed (55/55 tests); publication_provenance_test.ts passed 5/6 with pre-existing origin/main e7c1cf1 em-dash failure solely in upstream-generated docs/ HTML (0 em-dashes introduced by this PR)"
-                ],
-                "proof_refs": [
-                  "static-source",
-                  "deno-tests-homebrew-and-site"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -398,69 +356,30 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "12/12 non-provenance Deno test files passed (55/55 tests); publication_provenance_test.ts passed 5/6 with pre-existing origin/main e7c1cf1 em-dash failure solely in upstream-generated docs/ HTML (0 em-dashes introduced by this PR)",
-        "scripts/check-site.ts passed: 14 documents, 522 local assets, 150 fragment links, 11 JSON-LD blocks, 68 sitemap URLs, JS compiled"
-      ],
+      "evidence": [],
       "inspected_files": [
-        "README.md",
-        "assurance/index.html",
-        "decapod.html",
-        "docs/decapod/index.html",
-        "docs/decapod/quickstart/index.html",
-        "docs/decapod/reference/nix/index.html",
-        "docs/decisions/0005-wordmark-and-install-options.md",
-        "docs/memoria/installation/index.html",
-        "docs/memoria/limitations-and-troubleshooting/index.html",
-        "docs/search-index.json",
+        "contact/booking.js",
+        "contact/index.html",
+        "enterprise/index.html",
         "index.html",
-        "llms.txt",
-        "main.js",
-        "offerings.html",
-        "products.html",
-        "scripts/build-docs.ts",
-        "scripts/check-site.ts",
-        "scripts/decapod-overview.md",
-        "styles.css",
-        "tests/docs_portal_test.ts",
-        "tests/native_runtime_assurance_187_test.ts",
-        "tests/product_walkthrough_205_206_207_test.ts"
+        "research/benchmarks/index.html",
+        "research/cases/authorization-repair/index.html",
+        "status/index.html",
+        "status/status.js",
+        "styles.css"
       ],
-      "intent_id": "intent:change_01MAJAF9C1REBJ4YNF7HQ46VRW",
-      "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        "README.md",
-        "assurance/index.html",
-        "decapod.html",
-        "docs/decapod/index.html",
-        "docs/decapod/quickstart/index.html",
-        "docs/decapod/reference/nix/index.html",
-        "docs/decisions/0005-wordmark-and-install-options.md",
-        "docs/memoria/installation/index.html",
-        "docs/memoria/limitations-and-troubleshooting/index.html",
-        "docs/search-index.json",
-        "index.html",
-        "llms.txt",
-        "main.js",
-        "products.html",
-        "scripts/decapod-overview.md",
-        "styles.css",
-        "tests/docs_portal_test.ts",
-        "tests/native_runtime_assurance_187_test.ts",
-        "tests/product_walkthrough_205_206_207_test.ts"
-      ],
+      "intent_id": "intent:change_01MAJDN94D6AK6VSYZPM64V13W",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAJAF9FSEJF4Y8DX4T3SG9CF",
+      "run_id": "branch_01MAJDN9A74Z7Z0XMM5H4GF2K3",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01majae4s8k30ge8",
+      "task_id": "code_01majdkkm379e8sn",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

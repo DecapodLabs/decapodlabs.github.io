@@ -906,3 +906,32 @@ body.docs-page {
     transition: none;
   }
 }
+
+/* #312 Shared architectural hairline & precision focus refinement (no full-screen hero on docs) */
+.docs-switch-tab,
+.docs-search-btn,
+.docs-copy-btn,
+.docs-pager-card,
+.docs-product-card {
+  border-radius: 3px;
+}
+
+.docs-prose pre {
+  border: 1px solid var(--border-strong, rgba(11, 13, 17, 0.15));
+  border-radius: 3px;
+}
+
+.docs-prose table {
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+  border-collapse: collapse;
+}
+
+.docs-prose a:focus-visible,
+.docs-sidebar a:focus-visible,
+.docs-switch-tab:focus-visible,
+.docs-copy-btn:focus-visible {
+  outline: 2px solid var(--orange, #e54826);
+  outline-offset: 2px;
+}

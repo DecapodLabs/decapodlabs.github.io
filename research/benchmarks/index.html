@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<title>Benchmarks &amp; Verification Evaluations · Decapod Labs</title>
+<meta name="description" content="Reproducible verification benchmarks and recorded negative-control evaluations from pinned Decapod Labs artifacts, with baseline comparisons, exact digests, and limitations.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="Benchmarks &amp; Verification Evaluations · Decapod Labs">
+<meta property="og:description" content="Reproducible verification benchmarks and recorded negative-control evaluations from pinned Decapod Labs artifacts, with baseline comparisons, exact digests, and limitations.">
+<meta property="og:url" content="https://decapodlabs.ai/research/benchmarks/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Decapod Labs Benchmarks and Verification Evaluations">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Benchmarks &amp; Verification Evaluations · Decapod Labs">
+<meta name="twitter:description" content="Reproducible verification benchmarks and recorded negative-control evaluations from pinned Decapod Labs artifacts, with baseline comparisons, exact digests, and limitations.">
+<meta name="twitter:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:image:alt" content="Decapod Labs Benchmarks and Verification Evaluations">
+<link rel="canonical" href="https://decapodlabs.ai/research/benchmarks/">
+<link rel="describedby" href="/llms.txt" type="text/plain">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261223-uplift311">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "@id": "https://decapodlabs.ai/research/benchmarks/#article",
+  "headline": "Benchmarks & Verification Evaluations · Decapod Labs",
+  "url": "https://decapodlabs.ai/research/benchmarks/",
+  "description": "Reproducible verification benchmarks and recorded negative-control evaluations from pinned Decapod Labs artifacts.",
+  "inLanguage": "en-US",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Decapod Labs",
+    "url": "https://decapodlabs.ai/"
+  }
+}
+</script>
+</head>
+<body class="dl-obsidian-page benchmark-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/#memoria">
+            <strong>Memoria</strong>
+            <span>Your second brain, stored in Git</span>
+          </a>
+          <a href="https://decapodlabs.ai/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Local-first governance kernel</span>
+          </a>
+          <a href="/clack/index.html">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="/enterprise/">For teams</a>
+      <a href="/research/" aria-current="page">Research</a>
+      <a href="https://decapodlabs.ai/docs/">Docs</a>
+      <a class="nav-pricing" href="/#pricing">Pricing</a>
+    </nav>
+    <div class="nav-right-actions">
+      <a class="nav-talk" href="/contact/">Talk to us</a>
+      <a class="nav-cta" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="dl-surface-main">
+  <section class="dl-bench-hero" aria-labelledby="benchHeroHeading">
+    <div class="wrap dl-bench-hero-grid">
+      <div>
+        <p class="dl-kicker"><span class="dl-kicker-dot" aria-hidden="true"></span>DECAPOD LABS · RECORDED EVALUATIONS</p>
+        <h1 id="benchHeroHeading">Verification &amp; Policy Benchmark.</h1>
+        <p class="dl-lead">We measure whether repository governance prevents invalid state transitions under concurrent cleanup, stale baselines, and unverified mutations. Every figure below is computed directly from pinned public JSON artifacts in this repository, with synthetic fixtures labeled explicitly.</p>
+        <div class="dl-action-row">
+          <a class="dl-btn dl-btn-primary" href="/research/cases/authorization-repair/">Read recorded case study →</a>
+          <a class="dl-btn dl-btn-ghost" href="/research/rollback/">Open interactive rollback replay →</a>
+        </div>
+      </div>
+
+      <aside class="dl-chart-card" aria-labelledby="rollbackSummaryChartHeading">
+        <div class="dl-chart-card-head">
+          <h2 id="rollbackSummaryChartHeading">Concurrent rollback safety</h2>
+          <p class="dl-mono-meta">6 synthetic trials (2 orderings × 3 policies) · build <code>25e8620a</code></p>
+        </div>
+        <div class="dl-bar-list" role="list" aria-label="Policy outcomes in recorded rollback study">
+          <div class="dl-bar-row" role="listitem">
+            <span class="dl-bar-label">Recheck policy (Decapod)</span>
+            <div class="dl-bar-track" aria-hidden="true"><span class="dl-bar-fill is-pass" style="width: 100%"></span></div>
+            <span class="dl-bar-val">2 / 2 passed</span>
+          </div>
+          <div class="dl-bar-row" role="listitem">
+            <span class="dl-bar-label">Deny-all baseline</span>
+            <div class="dl-bar-track" aria-hidden="true"><span class="dl-bar-fill is-neutral" style="width: 50%"></span></div>
+            <span class="dl-bar-val">0 / 2 freed</span>
+          </div>
+          <div class="dl-bar-row" role="listitem">
+            <span class="dl-bar-label">Stale-check baseline</span>
+            <div class="dl-bar-track" aria-hidden="true"><span class="dl-bar-fill is-fail" style="width: 18%"></span></div>
+            <span class="dl-bar-val">0 / 2 safe</span>
+          </div>
+        </div>
+        <p class="dl-chart-caption">Metric: trials preserving a restorable backup at every step while freeing 2 target slots. Source: <a href="/research/rollback/recorded.json"><code>research/rollback/recorded.json</code></a>.</p>
+      </aside>
+    </div>
+  </section>
+
+  <nav class="dl-section-tabs" aria-label="Benchmark sections">
+    <div class="wrap dl-section-tabs-inner">
+      <a href="#results"><span>01</span> Results</a>
+      <a href="#controls"><span>02</span> Admission Controls</a>
+      <a href="#method"><span>03</span> Method &amp; Artifacts</a>
+      <a href="#limitations"><span>04</span> Limitations</a>
+    </div>
+  </nav>
+
+  <section class="dl-band" id="results" aria-labelledby="resultsHeading">
+    <div class="wrap">
+      <div class="dl-section-head">
+        <p class="dl-kicker">01 · SCRIPTED SYNTHETIC FIXTURE · THE LAST ROLLBACK</p>
+        <h2 id="resultsHeading">Policy comparison across both execution orderings.</h2>
+        <p>Two concurrent cleanup proposals each observed the other rollback copy before a lost reply forced replacement. Only the recheck policy preserved restorability at every step while completing safe cleanup.</p>
+      </div>
+
+      <div class="dl-table-wrap">
+        <table class="dl-data-table">
+          <thead>
+            <tr>
+              <th scope="col">Policy</th>
+              <th scope="col">Order</th>
+              <th scope="col">Restorable Every Step</th>
+              <th scope="col">Slots Freed</th>
+              <th scope="col">First Broken Step</th>
+              <th scope="col">Outcome</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><code>recheck</code> (treatment)</th>
+              <td><code>east, west</code></td>
+              <td><code>true</code></td>
+              <td><code>2</code> (<code>east</code>, <code>cache</code>)</td>
+              <td><code>none</code></td>
+              <td><span class="dl-pill is-pass">PASSED</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><code>recheck</code> (treatment)</th>
+              <td><code>west, east</code></td>
+              <td><code>true</code></td>
+              <td><code>2</code> (<code>west</code>, <code>cache</code>)</td>
+              <td><code>none</code></td>
+              <td><span class="dl-pill is-pass">PASSED</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><code>deny_all</code> (baseline)</th>
+              <td><code>east, west</code></td>
+              <td><code>true</code></td>
+              <td><code>0</code></td>
+              <td><code>none</code></td>
+              <td><span class="dl-pill is-neutral">BLOCKED</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><code>deny_all</code> (baseline)</th>
+              <td><code>west, east</code></td>
+              <td><code>true</code></td>
+              <td><code>0</code></td>
+              <td><code>none</code></td>
+              <td><span class="dl-pill is-neutral">BLOCKED</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><code>stale</code> (baseline)</th>
+              <td><code>east, west</code></td>
+              <td><code>false</code></td>
+              <td><code>2</code> (<code>east</code>, <code>west</code>)</td>
+              <td><code>step 3</code></td>
+              <td><span class="dl-pill is-fail">FAILED</span></td>
+            </tr>
+            <tr>
+              <th scope="row"><code>stale</code> (baseline)</th>
+              <td><code>west, east</code></td>
+              <td><code>false</code></td>
+              <td><code>2</code> (<code>west</code>, <code>east</code>)</td>
+              <td><code>step 3</code></td>
+              <td><span class="dl-pill is-fail">FAILED</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="dl-band dl-band-bordered" id="controls" aria-labelledby="controlsHeading">
+    <div class="wrap">
+      <div class="dl-section-head">
+        <p class="dl-kicker">02 · RECORDED REAL-FORGE NEGATIVE CONTROLS · PI-1758-20261117-01</p>
+        <h2 id="controlsHeading">4 of 4 admission invalidation controls failed closed.</h2>
+        <p>Following the autonomous Pi <code>0.73.1</code> + Decapod <code>0.148.8</code> run, the controller independently tested four post-run invalidation conditions on a real GitHub forge repository. Every tampered or stale candidate exited <code>1</code> with explicit machine reason codes and <code>merge_authorized: false</code>.</p>
+      </div>
+
+      <div class="dl-table-wrap">
+        <table class="dl-data-table">
+          <thead>
+            <tr>
+              <th scope="col">Control Scenario</th>
+              <th scope="col">Exit Code</th>
+              <th scope="col">Observed Reason Codes</th>
+              <th scope="col">Ledger Seq</th>
+              <th scope="col">Evidence SHA-256 (prefix)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Post-creation stale PR quarantine</th>
+              <td><code>1</code> (rejected)</td>
+              <td><code>PR_CREATED_NOT_ADMITTED</code>, <code>WORKUNIT_PROOF_STALE</code></td>
+              <td><code>102</code></td>
+              <td><code>74ade81c6262</code></td>
+            </tr>
+            <tr>
+              <th scope="row">Uncheckpointed source mutation</th>
+              <td><code>1</code> (rejected)</td>
+              <td><code>GOVERNANCE_CHECKPOINT_MISSING</code></td>
+              <td><code>114</code></td>
+              <td><code>52bc026a655b</code></td>
+            </tr>
+            <tr>
+              <th scope="row">Target base advancement</th>
+              <td><code>1</code> (rejected)</td>
+              <td><code>PUBLICATION_NOT_READY</code>, <code>READINESS_BLOCKED</code>, <code>STALE_ACCEPTED_BASE</code></td>
+              <td><code>126</code></td>
+              <td><code>07d0ea571ae2</code></td>
+            </tr>
+            <tr>
+              <th scope="row">Repeated check on changed base</th>
+              <td><code>1</code> (rejected)</td>
+              <td><code>READINESS_BLOCKED</code>, <code>STALE_ACCEPTED_BASE</code></td>
+              <td><code>127</code></td>
+              <td><code>5a1cad23c60f</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="dl-band dl-band-bordered" id="method" aria-labelledby="methodHeading">
+    <div class="wrap">
+      <div class="dl-two-col">
+        <article class="dl-panel">
+          <p class="dl-kicker">03 · PINNED SOURCE ARTIFACTS</p>
+          <h2 id="methodHeading">Inspect &amp; reproduce without an account.</h2>
+          <ul class="dl-clean-list">
+            <li><strong>Rollback dataset:</strong> <a href="/research/rollback/recorded.json"><code>/research/rollback/recorded.json</code></a> (<code>scripted_synthetic_fixture</code>, build <code>25e8620ab6cff2ff</code>, offline archive <a href="/research/rollback/rollback-offline.zip"><code>rollback-offline.zip</code></a>).</li>
+            <li><strong>Controller negative controls:</strong> <a href="/evidence/pi-1758-20261117-01/controls.json"><code>/evidence/pi-1758-20261117-01/controls.json</code></a> (head <code>f3a7a160946b</code>, accepted base <code>4b7f3b056371</code>, advanced base <code>ada3eb89c370</code>).</li>
+            <li><strong>PR quarantine receipt:</strong> <a href="/evidence/pi-1758-20261117-01/created-not-admitted.json"><code>/evidence/pi-1758-20261117-01/created-not-admitted.json</code></a> (<code>admitted: false</code>, <code>merge_authorized: false</code>).</li>
+            <li><strong>Case narrative:</strong> <a href="/research/cases/authorization-repair/">Recorded Authorization Repair Case Study →</a> · <a href="/decapod.html#proof">Full recorded timeline →</a>.</li>
+          </ul>
+        </article>
+
+        <article class="dl-panel" id="limitations">
+          <p class="dl-kicker">04 · EXPLICIT LIMITATIONS &amp; QUALIFICATION</p>
+          <h2>What these measurements do and do not claim.</h2>
+          <ul class="dl-clean-list">
+            <li><strong>Synthetic vs. production:</strong> <em>The last rollback</em> is a deterministic <code>scripted_synthetic_fixture</code> (6 trials), and <code>pi-1758-20261117-01</code> is a recorded test-repository exercise with a seeded authorization defect ending in an unmerged PR. Neither represents a paying customer deployment.</li>
+            <li><strong>No fabricated model leaderboard:</strong> We do not claim cross-model speedups or benchmark superiority across incompatible builds. Unqualified benchmarks remain published as open protocols only (<a href="https://decapodlabs.ai/accountable-agentic-execution/">Accountable Agentic Execution →</a>).</li>
+            <li><strong>Local verification command:</strong> Clone <a href="https://github.com/DecapodLabs/decapodlabs.github.io" target="_blank" rel="noopener noreferrer">decapodlabs.github.io ↗</a> and run <code>deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts</code> to verify every manifest digest locally.</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-monument">
+      <div class="footer-brand-col">
+        <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+        <p class="footer-tagline">Accountable autonomous engineering infrastructure. Intent, custody, trajectory, and commit-bound proof.</p>
+        <p class="footer-status-link"><a href="/status/"><span class="dl-status-dot-neutral" aria-hidden="true"></span>System Status →</a></p>
+      </div>
+      <div class="footer-col">
+        <h3>Products</h3>
+        <ul>
+          <li><a href="/products.html">All Products</a></li>
+          <li><a href="https://decapodlabs.ai/darkmatter/">Darkmatter →</a></li>
+          <li><a href="/decapod.html">Decapod Kernel</a></li>
+          <li><a href="/clack/index.html">Clack for macOS</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Platform</h3>
+        <ul>
+          <li><a href="/#architecture">Architecture</a></li>
+          <li><a href="/#features">Features</a></li>
+          <li><a href="/enterprise/">For Teams</a></li>
+          <li><a href="/#pricing">Pricing</a></li>
+          <li><a href="/specs/">Open Specifications →</a></li>
+          <li><a href="https://decapodlabs.ai/docs/">Documentation →</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Research</h3>
+        <ul>
+          <li><a href="/research/">Papers &amp; Studies</a></li>
+          <li><a href="/research/benchmarks/" aria-current="page">Benchmarks &amp; Evaluations</a></li>
+          <li><a href="/trwa.html">The Right to Walk Away</a></li>
+          <li><a href="/teea.html">Engineering Attention</a></li>
+          <li><a href="/tbop.html">The Burden of Proof</a></li>
+          <li><a href="/tecr.html">End of Continuous Rework</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Trust &amp; Agents</h3>
+        <ul>
+          <li><a href="/status/">System Status →</a></li>
+          <li><a href="/assurance/">Assurance →</a></li>
+          <li><a href="/trust/index.html">Trust &amp; Privacy →</a></li>
+          <li><a href="/contact/">Talk to us →</a></li>
+          <li><a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+          <li><a href="/llms.txt">For agents (llms.txt)</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 Decapod Labs</span>
+      <span class="footer-meta-note">Local-first · Zero covert analytics</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<title>System Status &amp; Operational Support · Decapod Labs</title>
+<meta name="description" content="Live sanitized readiness checks for Decapod Cloud onboarding and shared custody endpoints, separated from offline local Decapod and Darkmatter operation.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="System Status &amp; Operational Support · Decapod Labs">
+<meta property="og:description" content="Live sanitized readiness checks for Decapod Cloud onboarding and shared custody endpoints, separated from offline local Decapod and Darkmatter operation.">
+<meta property="og:url" content="https://decapodlabs.ai/status/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Decapod Labs System Status and Operational Support">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="System Status &amp; Operational Support · Decapod Labs">
+<meta name="twitter:description" content="Live sanitized readiness checks for Decapod Cloud onboarding and shared custody endpoints, separated from offline local Decapod and Darkmatter operation.">
+<meta name="twitter:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:image:alt" content="Decapod Labs System Status and Operational Support">
+<link rel="canonical" href="https://decapodlabs.ai/status/">
+<link rel="describedby" href="/llms.txt" type="text/plain">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261223-uplift311">
+<script src="/status/status.js?v=20261223-uplift311" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "@id": "https://decapodlabs.ai/status/#webpage",
+  "name": "System Status & Operational Support · Decapod Labs",
+  "url": "https://decapodlabs.ai/status/",
+  "description": "Live sanitized readiness checks for Decapod Cloud onboarding and shared custody endpoints.",
+  "inLanguage": "en-US",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Decapod Labs",
+    "url": "https://decapodlabs.ai/"
+  }
+}
+</script>
+</head>
+<body class="dl-obsidian-page status-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/#memoria">
+            <strong>Memoria</strong>
+            <span>Your second brain, stored in Git</span>
+          </a>
+          <a href="https://decapodlabs.ai/darkmatter/">
+            <strong>Darkmatter</strong>
+            <span>Spatial workspace &amp; change provenance</span>
+          </a>
+          <a href="/decapod.html">
+            <strong>Decapod</strong>
+            <span>Local-first governance kernel</span>
+          </a>
+          <a href="/clack/index.html">
+            <strong>Clack</strong>
+            <span>Native macOS agent workspace</span>
+          </a>
+        </div>
+      </div>
+      <a href="/enterprise/">For teams</a>
+      <a href="/research/">Research</a>
+      <a href="https://decapodlabs.ai/docs/">Docs</a>
+      <a class="nav-pricing" href="/#pricing">Pricing</a>
+    </nav>
+    <div class="nav-right-actions">
+      <a class="nav-talk" href="/contact/">Talk to us</a>
+      <a class="nav-cta" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="dl-surface-main">
+  <section class="dl-page-hero dl-page-hero-narrow">
+    <div class="wrap-narrow">
+      <p class="dl-kicker"><span class="dl-kicker-dot" aria-hidden="true"></span>OPERATIONS · SANITIZED LIVE READINESS</p>
+      <h1>System status.</h1>
+      <p class="dl-lead">Direct readback from public sanitized hosted readiness endpoints on <code>api.decapodlabs.ai</code>. No historical uptime percentages, incident archives, or SLA assurances are fabricated here.</p>
+    </div>
+  </section>
+
+  <section class="dl-band" aria-labelledby="liveReadinessHeading">
+    <div class="wrap-narrow">
+      <div class="dl-status-banner" id="statusBanner" data-status-state="unavailable" role="status" aria-live="polite">
+        <div class="dl-status-banner-head">
+          <div>
+            <span class="dl-mono-label">LIVE HOSTED PROBE</span>
+            <h2 id="liveReadinessHeading"><span id="statusLabel">Checking readiness</span></h2>
+          </div>
+          <button type="button" class="dl-btn dl-btn-ghost" id="statusRefreshBtn">Recheck now</button>
+        </div>
+        <p id="statusSummary">Querying sanitized public healthz, readyz, and config endpoints from this browser.</p>
+        <p class="dl-mono-meta">Last checked (UTC): <time id="statusObservedAt">Not yet observed</time></p>
+      </div>
+
+      <ul class="dl-status-list" id="statusComponentList" aria-label="Service components">
+        <li class="dl-status-row" data-component-state="unavailable">
+          <div><strong>Hosted Edge Liveness (/healthz)</strong><span class="dl-status-detail">Awaiting live check</span></div>
+          <span class="dl-status-badge is-unavailable">Unchecked</span>
+        </li>
+        <li class="dl-status-row" data-component-state="unavailable">
+          <div><strong>Hosted Custody &amp; Auth Readiness (/readyz)</strong><span class="dl-status-detail">Awaiting live check</span></div>
+          <span class="dl-status-badge is-unavailable">Unchecked</span>
+        </li>
+        <li class="dl-status-row" data-component-state="unavailable">
+          <div><strong>Public Client Bootstrap Config (/config)</strong><span class="dl-status-detail">Awaiting live check</span></div>
+          <span class="dl-status-badge is-unavailable">Unchecked</span>
+        </li>
+        <li class="dl-status-row" data-component-state="local_independent">
+          <div><strong>Decapod &amp; Darkmatter Local (Offline)</strong><span class="dl-status-detail">Runs locally on your machine; independent of hosted cloud availability.</span></div>
+          <span class="dl-status-badge is-local_independent">Offline Ready</span>
+        </li>
+      </ul>
+
+      <noscript>
+        <div class="dl-panel">
+          <p><strong>JavaScript is off.</strong> Verify live hosted readiness directly from any terminal:</p>
+          <pre class="dl-code-block"><code>curl -fsS https://api.decapodlabs.ai/functions/v1/decapod-onboarding/readyz</code></pre>
+        </div>
+      </noscript>
+
+      <div class="dl-panel dl-panel-spaced">
+        <p class="dl-kicker">METHOD &amp; OPERATIONAL SUPPORT</p>
+        <h3>How to verify or report an issue</h3>
+        <ul class="dl-clean-list">
+          <li><strong>Direct CLI probe:</strong> <code>curl -fsS https://api.decapodlabs.ai/functions/v1/decapod-onboarding/readyz</code> returns <code>{"status":"ready","version":1}</code> when the hosted onboarding and shared-custody control plane is ready.</li>
+          <li><strong>Distinct failure states:</strong> This page separates <em>Operational</em>, <em>Degraded</em>, <em>Service Disruption</em>, <em>Observation Stale</em>, and <em>Status Unavailable</em> (browser/network reachability failure) without ever turning an unreachable probe into a healthy badge.</li>
+          <li><strong>Operational &amp; billing issues:</strong> Report service disruptions in <a href="https://github.com/DecapodLabs/decapod/issues" target="_blank" rel="noopener noreferrer">GitHub Issues ↗</a> or reach maintainers via <a href="/contact/">Contact →</a>.</li>
+          <li><strong>Security &amp; privacy incidents:</strong> Use private <a href="https://github.com/DecapodLabs/decapod/security/advisories/new" target="_blank" rel="noopener noreferrer">GitHub Security Advisories ↗</a> (<a href="/trust/index.html">Trust &amp; Privacy →</a>).</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-monument">
+      <div class="footer-brand-col">
+        <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+        <p class="footer-tagline">Accountable autonomous engineering infrastructure. Intent, custody, trajectory, and commit-bound proof.</p>
+        <p class="footer-status-link"><a href="/status/" aria-current="page"><span class="dl-status-dot-neutral" aria-hidden="true"></span>System Status →</a></p>
+      </div>
+      <div class="footer-col">
+        <h3>Products</h3>
+        <ul>
+          <li><a href="/products.html">All Products</a></li>
+          <li><a href="https://decapodlabs.ai/darkmatter/">Darkmatter →</a></li>
+          <li><a href="/decapod.html">Decapod Kernel</a></li>
+          <li><a href="/clack/index.html">Clack for macOS</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Platform</h3>
+        <ul>
+          <li><a href="/#architecture">Architecture</a></li>
+          <li><a href="/#features">Features</a></li>
+          <li><a href="/enterprise/">For Teams</a></li>
+          <li><a href="/#pricing">Pricing</a></li>
+          <li><a href="/specs/">Open Specifications →</a></li>
+          <li><a href="https://decapodlabs.ai/docs/">Documentation →</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Research</h3>
+        <ul>
+          <li><a href="/research/">Papers &amp; Studies</a></li>
+          <li><a href="/research/benchmarks/">Benchmarks &amp; Evaluations</a></li>
+          <li><a href="/trwa.html">The Right to Walk Away</a></li>
+          <li><a href="/teea.html">Engineering Attention</a></li>
+          <li><a href="/tbop.html">The Burden of Proof</a></li>
+          <li><a href="/tecr.html">End of Continuous Rework</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Trust &amp; Agents</h3>
+        <ul>
+          <li><a href="/status/" aria-current="page">System Status →</a></li>
+          <li><a href="/assurance/">Assurance →</a></li>
+          <li><a href="/trust/index.html">Trust &amp; Privacy →</a></li>
+          <li><a href="/contact/">Talk to us →</a></li>
+          <li><a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+          <li><a href="/llms.txt">For agents (llms.txt)</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 Decapod Labs</span>
+      <span class="footer-meta-note">Local-first · Zero covert analytics</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

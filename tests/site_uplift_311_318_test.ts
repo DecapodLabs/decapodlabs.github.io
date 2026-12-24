@@ -1,0 +1,232 @@
+// Cross-template qualification suite for DecapodLabs/decapodlabs.github.io #311-#318.
+// Tests P0 booking (#313), truthful status (#314), design system & art budget (#318),
+// homepage/products/enterprise content retention (#315), exact-source benchmark &
+// case-study data oracles (#316), and docs/editorial alignment (#312).
+
+const assert = (cond: unknown, msg: string) => {
+  if (!cond) throw new Error('site_uplift_311_318_failed: ' + msg);
+};
+
+async function loadBrowserScript<T>(path: string, exportName: string): Promise<T> {
+  const code = await Deno.readTextFile(path);
+  const sandbox: Record<string, unknown> = {
+    URL,
+    Intl,
+    Date,
+    Map,
+    Promise,
+    setTimeout,
+    clearTimeout,
+  };
+  const fn = new Function('globalThis', 'window', code);
+  fn(sandbox, sandbox);
+  const exported = sandbox[exportName];
+  assert(exported, `expected global export ${exportName} from ${path}`);
+  return exported as T;
+}
+
+interface BookingSurfaceApi {
+  validateProviderUrl: (raw: string) => { valid: boolean; reason: string; url: string | null };
+  formatSlotInTimezone: (start: string, end: string, tz: string, loc?: string) => {
+    valid: boolean;
+    durationMinutes?: number;
+    startLabel?: string;
+    dateLabel?: string;
+  };
+  validateBookingContextInput: (fields: Record<string, string>) => { valid: boolean; errors: string[] };
+  createSubmissionGuard: () => {
+    submit: (key: string, fn: () => Promise<unknown>) => Promise<{ duplicate: boolean; inFlight?: boolean; result?: unknown }>;
+  };
+  evaluateBookingSurfaceState: (cfg: Record<string, unknown>) => {
+    mode: string;
+    embedAllowed: boolean;
+    fakeCalendarRendered: boolean;
+    directUrl: string | null;
+  };
+}
+
+interface StatusSurfaceApi {
+  classifyProbeSet: (
+    probes: Record<string, { kind: string; status?: number; body?: Record<string, unknown> }>,
+    observedAtMs: number,
+    nowMs: number,
+  ) => {
+    state: string;
+    meta: { code: string; label: string };
+    components: Array<{ id: string; state: string }>;
+  };
+}
+
+Deno.test('#313 Booking surface enforces provider allowlist, DST timezone formatting, double-submit guard, secret refusal, and zero fake calendar', async () => {
+  const api = await loadBrowserScript<BookingSurfaceApi>('contact/booking.js', 'DecapodBookingSurface');
+
+  // Unconfigured default fails closed to real contact fallback with zero fake calendar
+  const unconfigured = api.evaluateBookingSurfaceState({ providerUrl: '', timeZone: 'America/Los_Angeles' });
+  assert(unconfigured.mode === 'unconfigured_fallback', 'empty providerUrl must stay unconfigured_fallback');
+  assert(unconfigured.embedAllowed === false && unconfigured.fakeCalendarRendered === false, 'must never render fake calendar');
+
+  // Allowlist accepts approved scheduling hosts and rejects untrusted/unsafe URLs
+  assert(api.validateProviderUrl('https://cal.com/decapodlabs/discovery-30m').valid, 'cal.com must be allowed');
+  assert(api.validateProviderUrl('https://calendar.app.google/abcdef123456').valid, 'Google Calendar Appointment Schedule must be allowed');
+  for (const bad of [
+    'http://cal.com/decapodlabs/discovery',
+    'javascript:alert(1)',
+    'https://evil.example.invalid/book',
+    'https://cal.com/',
+    'https://user:pass@cal.com/decapodlabs/30m',
+  ]) {
+    assert(!api.validateProviderUrl(bad).valid, `must reject unsafe or unapproved URL: ${bad}`);
+  }
+
+  // Approved provider states: ready, blocked-embed direct fallback, and zero open slots
+  const ready = api.evaluateBookingSurfaceState({ providerUrl: 'https://cal.com/decapodlabs/30m', timeZone: 'America/New_York', slotsAvailable: 4 });
+  assert(ready.mode === 'provider_ready' && ready.embedAllowed && !ready.fakeCalendarRendered, 'approved provider must enter provider_ready');
+
+  const blocked = api.evaluateBookingSurfaceState({ providerUrl: 'https://cal.com/decapodlabs/30m', timeZone: 'America/New_York', embedBlocked: true });
+  assert(blocked.mode === 'direct_fallback' && !blocked.embedAllowed && blocked.directUrl === 'https://cal.com/decapodlabs/30m', 'blocked embed must offer direct booking fallback');
+
+  const noSlots = api.evaluateBookingSurfaceState({ providerUrl: 'https://cal.com/decapodlabs/30m', timeZone: 'UTC', slotsAvailable: 0 });
+  assert(noSlots.mode === 'no_availability' && !noSlots.fakeCalendarRendered, 'zero availability must be reported explicitly');
+
+  // Timezone & DST correctness across standard time and daylight saving time
+  const winter = api.formatSlotInTimezone('2026-01-15T18:00:00Z', '2026-01-15T18:30:00Z', 'America/New_York', 'en-US');
+  const summer = api.formatSlotInTimezone('2026-07-15T18:00:00Z', '2026-07-15T18:30:00Z', 'America/New_York', 'en-US');
+  assert(winter.valid && winter.durationMinutes === 30 && winter.startLabel!.includes('EST'), `winter EST slot invalid: ${JSON.stringify(winter)}`);
+  assert(summer.valid && summer.durationMinutes === 30 && summer.startLabel!.includes('EDT'), `summer EDT slot invalid: ${JSON.stringify(summer)}`);
+  assert(!api.formatSlotInTimezone('2026-07-15T18:30:00Z', '2026-07-15T18:00:00Z', 'UTC').valid, 'inverted slot window must fail');
+
+  // Minimal non-sensitive context validation rejects leaked credentials/tokens
+  assert(api.validateBookingContextInput({ name: 'Jordan Lee', email: 'jordan@acme.test', company: 'Acme', topic: 'Multi-agent rollout' }).valid, 'clean context must pass');
+  const leaked = api.validateBookingContextInput({ name: 'Jordan', email: 'jordan@acme.test', topic: 'token ghp_1234567890abcdef' });
+  assert(!leaked.valid && leaked.errors.includes('sensitive_material_rejected'), 'credential tokens must be rejected');
+
+  // Double-submit idempotency guard executes once per key
+  const guard = api.createSubmissionGuard();
+  let calls = 0;
+  const first = await guard.submit('req-1', async () => { calls++; return { bookingId: 'bk_01' }; });
+  const replay = await guard.submit('req-1', async () => { calls++; return { bookingId: 'bk_02' }; });
+  assert(!first.duplicate && replay.duplicate && calls === 1, 'double-submit must deduplicate cleanly');
+
+  // Contact page defaults to unconfigured (no fake calendar) and preserves #guided-setup
+  const html = await Deno.readTextFile('contact/index.html');
+  assert(html.includes('meta name="decapod-booking-provider" content=""'), 'production contact page must ship with unconfigured provider until founder approves calendar');
+  assert(html.includes('id="guided-setup"') && html.includes('id="discovery-call"'), 'contact page must preserve both discovery call and bounded guided setup');
+});
+
+Deno.test('#314 Public status surface distinguishes operational, degraded, outage, stale, and unavailable without inventing uptime', async () => {
+  const api = await loadBrowserScript<StatusSurfaceApi>('status/status.js', 'DecapodStatusSurface');
+  const now = 1_798_000_000_000;
+
+  const healthy = api.classifyProbeSet({
+    healthz: { kind: 'http', status: 200, body: { status: 'alive', version: 1 } },
+    readyz: { kind: 'http', status: 200, body: { status: 'ready', version: 1 } },
+    config: { kind: 'http', status: 200, body: { version: 1, project_origin: 'https://api.decapodlabs.ai' } },
+  }, now, now);
+  assert(healthy.state === 'operational', 'all healthy probes must classify operational');
+  assert(healthy.components.some(c => c.id === 'local_cli' && c.state === 'local_independent'), 'local CLI must stay independent of cloud status');
+
+  const degraded = api.classifyProbeSet({
+    healthz: { kind: 'http', status: 200, body: { status: 'alive', version: 1 } },
+    readyz: { kind: 'http', status: 503, body: { error: { code: 'service_unavailable' } } },
+    config: { kind: 'http', status: 200, body: { version: 1, project_origin: 'https://api.decapodlabs.ai' } },
+  }, now, now);
+  assert(degraded.state === 'degraded', 'partial readyz failure must classify degraded');
+
+  const outage = api.classifyProbeSet({
+    healthz: { kind: 'http', status: 503, body: {} },
+    readyz: { kind: 'http', status: 503, body: {} },
+    config: { kind: 'http', status: 502, body: {} },
+  }, now, now);
+  assert(outage.state === 'outage', 'authoritative 5xx across endpoints must classify outage');
+
+  const unavailable = api.classifyProbeSet({
+    healthz: { kind: 'network_error' },
+    readyz: { kind: 'network_error' },
+    config: { kind: 'network_error' },
+  }, now, now);
+  assert(unavailable.state === 'unavailable', 'browser network errors must classify unavailable, never operational');
+
+  const stale = api.classifyProbeSet({
+    healthz: { kind: 'http', status: 200, body: { status: 'alive', version: 1 } },
+    readyz: { kind: 'http', status: 200, body: { status: 'ready', version: 1 } },
+    config: { kind: 'http', status: 200, body: { version: 1, project_origin: 'https://api.decapodlabs.ai' } },
+  }, now - 300_000, now);
+  assert(stale.state === 'stale', 'old observation must classify stale');
+
+  const statusHtml = await Deno.readTextFile('status/index.html');
+  assert(!/99\.9%|99\.99%|all systems operational/i.test(statusHtml), 'status page must not hardcode fabricated uptime or fake operational reassurance');
+  assert(statusHtml.includes('api.decapodlabs.ai/functions/v1/decapod-onboarding/readyz'), 'status page must document real curl verification command');
+});
+
+Deno.test('#316 Benchmark and case-study pages match pinned repository JSON artifacts verbatim', async () => {
+  const [rollbackRaw, controlsRaw, benchHtml, caseHtml] = await Promise.all([
+    Deno.readTextFile('research/rollback/recorded.json'),
+    Deno.readTextFile('evidence/pi-1758-20261117-01/controls.json'),
+    Deno.readTextFile('research/benchmarks/index.html'),
+    Deno.readTextFile('research/cases/authorization-repair/index.html'),
+  ]);
+  const rollback = JSON.parse(rollbackRaw);
+  const controls = JSON.parse(controlsRaw);
+
+  assert(rollback.cases.length === 6, 'pinned rollback dataset must retain 6 trials');
+  const recheckPassed = rollback.cases.filter((c: { policy: string; passed: boolean }) => c.policy === 'recheck' && c.passed).length;
+  assert(recheckPassed === 2, 'recheck policy passed count oracle mismatch');
+  assert(benchHtml.includes(rollback.build.slice(0, 8)), 'benchmark page must cite exact rollback build prefix');
+  assert(benchHtml.includes('2 / 2 passed') && benchHtml.includes('scripted_synthetic_fixture'), 'benchmark page must preserve synthetic fixture disclosure');
+
+  assert(controls.merge_authorized === false, 'controls oracle merge_authorized must be false');
+  for (const seq of ['102', '114', '126', '127']) {
+    assert(benchHtml.includes(`<code>${seq}</code>`), `benchmark page missing recorded control ledger sequence ${seq}`);
+  }
+  assert(caseHtml.includes('pi-1758-20261117-01') && caseHtml.includes('f3a7a160946b') && caseHtml.includes('NOT A CUSTOMER DEPLOYMENT'), 'case study must accurately identify recorded synthetic exercise');
+});
+
+Deno.test('#315/#318 Original art assets stay within performance budgets and preserve approved homepage/product copy', async () => {
+  const [indexHtml, enterpriseHtml, productsHtml] = await Promise.all([
+    Deno.readTextFile('index.html'),
+    Deno.readTextFile('enterprise/index.html'),
+    Deno.readTextFile('products.html'),
+  ]);
+
+  assert(indexHtml.includes('Decapod gives agents metacognitive autonomy.'), 'homepage must preserve required metacognitive autonomy line');
+  assert(indexHtml.includes('Know your software.'), 'homepage must preserve #259 Darkmatter tagline');
+  assert(indexHtml.includes('$50/mo') && indexHtml.includes('$552/yr') && indexHtml.includes('$20/mo') && indexHtml.includes('$220.80/yr'), 'homepage must preserve approved commercial catalog prices');
+  assert(indexHtml.includes('/assets/art/hero-observatory-1920.webp'), 'homepage must load original commissioned WebP hero artwork');
+  assert(enterpriseHtml.includes('/assets/art/strata-architecture-1600.webp'), 'enterprise page must load original commissioned WebP architecture plate');
+  assert(productsHtml.includes('/enterprise/') && productsHtml.includes('/contact/') && productsHtml.includes('/status/'), 'products page must connect enterprise, contact, and status routes');
+
+  const budgets: Array<[string, number]> = [
+    ['assets/art/hero-observatory-1920.webp', 120_000],
+    ['assets/art/hero-observatory-960.webp', 60_000],
+    ['assets/art/strata-architecture-1600.webp', 140_000],
+    ['assets/art/strata-architecture-960.webp', 70_000],
+    ['assets/art/obsidian-relief-1600.webp', 60_000],
+  ];
+  for (const [assetPath, maxBytes] of budgets) {
+    const stat = await Deno.stat(assetPath);
+    assert(stat.isFile && stat.size > 0 && stat.size <= maxBytes, `art asset ${assetPath} (${stat.size}B) exceeded ${maxBytes}B budget`);
+  }
+
+  // Verify every newly introduced canonical document has unique IDs, valid JSON-LD, accessible baseline, and zero missing local assets.
+  for (const newDoc of [
+    'enterprise/index.html',
+    'status/index.html',
+    'research/index.html',
+    'research/benchmarks/index.html',
+    'research/cases/authorization-repair/index.html',
+  ]) {
+    const html = await Deno.readTextFile(newDoc);
+    assert(html.includes('lang="en"') && /<meta\s+name="viewport"/i.test(html), `${newDoc} missing accessibility baseline`);
+    const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+    assert(new Set(ids).size === ids.length, `${newDoc} contains duplicate element ID`);
+    for (const m of html.matchAll(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/gi)) {
+      JSON.parse(m[1]);
+    }
+    for (const m of html.matchAll(/\b(?:href|src)="(\/[^"#?]+)"/g)) {
+      const rel = m[1].slice(1);
+      const target = rel.endsWith('/') ? rel + 'index.html' : rel;
+      const st = await Deno.stat(target);
+      assert(st.isFile && st.size > 0, `${newDoc} broken local reference: ${m[1]}`);
+    }
+  }
+});

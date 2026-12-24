@@ -1,5 +1,13 @@
 # Intent
 
+## Cohesive Decapod Labs Architectural Design System, P0 Discovery-Call Booking, Truthful Status & Evidence Templates (`#311`-`#318`)
+
+Give `decapodlabs.ai` the visual restraint, architectural gravity, and technical clarity of a serious AI systems engineering lab while preserving every owner-approved copy contract (`#103`, `#104`, `#106`, `#186`, `#201`, `#259`, `#274`), local-first free adoption, and exact published Darkmatter Pro commercial terms:
+- **P0 Discovery-Call Booking (`/contact/`, `contact/booking.js`, `#313`):** Establish a narrow, timezone-aware founder discovery-call experience distinct from bounded first-repo guided setup. Enforces an explicit allowlist of approved scheduling origins, rejects credentials or sensitive material, protects against double submission, and fails closed to verified direct channels with zero synthetic calendar or invented availability until the founder approves and binds an actual scheduling URL.
+- **Truthful Public Status Surface (`/status/`, `status/status.js`, `#314`):** Expose real sanitized readiness readback directly from `https://api.decapodlabs.ai/functions/v1/decapod-onboarding/{healthz,readyz,config}`, strictly separating `operational`, `degraded`, `outage`, `stale`, and `unavailable` states from offline local Decapod and Darkmatter operation with zero fabricated uptime percentages or SLA claims.
+- **Original Architectural Art Direction & Team Journey (`styles.css`, `assets/art/`, `index.html`, `products.html`, `enterprise/index.html`, `#318`, `#315`):** Pair commissioned obsidian-and-vermilion architectural photography (`hero-observatory`, `strata-architecture`, `obsidian-relief`, optimized WebP/JPEG within strict size budgets) with hairline geometry, rectangular controls, and a dedicated `/enterprise/` engineering-team route while retaining verbatim metacognitive autonomy framing, `#259` tagline (`Know your software.`), and `#274` estate-scale Darkmatter fidelity.
+- **Reproducible Benchmarks, Case-Study Templates & Docs Alignment (`/research/benchmarks/`, `/research/cases/authorization-repair/`, `docs/docs.css`, `scripts/build-docs.ts`, `#316`, `#312`, `#317`):** Publish reusable benchmark and case-study templates derived verbatim from pinned public repository JSON artifacts (`research/rollback/recorded.json`, `evidence/pi-1758-20261117-01/controls.json`) with honest synthetic-vs-customer disclosure, align documentation controls and eliminate U+2014 em-dashes in generated docs HTML, and qualify all routes via static, Deno, and real-browser checks.
+
 ## Homebrew-first primary distribution (`docs_01majae4s8k30ge8`)
 
 Present **Homebrew** (`DecapodLabs/homebrew-tap`) as the primary distribution medium across `decapodlabs.ai` and `/docs/` while keeping Cargo and Nix documented clearly as secondary alternatives:
@@ -396,7 +404,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 352 across `.github/` (2), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `darkmatter/` (300), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (9), `shared/` (1), `signup/` (1), `tests/` (14), `whole-system/` (2)
+- Tracked significant codebase files: 355 across `.github/` (2), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (300), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (9), `shared/` (1), `signup/` (1), `status/` (1), `tests/` (15), `whole-system/` (2)
 - Core modules: 0 | Workflows: 2 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -404,8 +412,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1248a13659934126d2679637b943a81a63ca3cde39caafbab7a6f70b7b8f7fc7`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `tests/` (14 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `3ef7bac0113e4ecc61fe7acf1a1672745e20bd1b2c0c310e0254867fa66841aa`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (15 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
