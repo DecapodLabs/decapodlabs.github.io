@@ -1,5 +1,12 @@
 # Intent
 
+## Darkmatter Pro Commercial Experience Convergence: Desktop-to-Web Purchase Intent Parity, Public Purchasing Estimator & Enterprise Procurement/Trust (`cicd_01man1h6xndftdn4`)
+
+Converge the public commercial buying, estimation, and enterprise procurement surfaces for **Darkmatter Pro** on `decapodlabs.ai` while preserving the merged `#331`/`#335` *Darkmatter by Decapod Labs (Know your software.)* direction, official brand assets, approved catalog pricing (`$50/mo` or `$552/yr` Contributor; `$20/mo` or `$220.80/yr` Observer / Operator), zero fabricated certifications or SLAs, and zero internal leaks:
+- **Desktop-to-Web Purchase-Intent Parity (`cloud-flow.js`, `shared/legacy-handoff.js`, `admin/admin.js`, `index.html`, `enterprise/index.html`):** Extend `cloud-flow.js` and `shared/legacy-handoff.js` to accept `source=desktop` alongside `web`, `pricing`, `cli`, `admin`, and `agent`, parse both canonical (`seats`, `billing`, `observers`, `repos`, `repo`, `purchase_contract`) and legacy desktop (`contributors`, `cadence`, `overseer_seats`, `repository`) parameters seamlessly, and persist incoming purchase intent in `admin/admin.js` across authentication redirects, reload, checkout cancellation, and return. Update `Get Darkmatter Pro` / `Start Darkmatter Pro` CTAs on `index.html` and `enterprise/index.html` to carry explicit `purchase_contract=darkmatter_pro&intent=onboard` intent and remove disabled 24-month prepaid claims.
+- **Responsive Public Purchasing Estimator (`pricing/index.html`, `pricing.html`, `pricing.js`, `pricing.css`, `sitemap.xml`):** Promote `/pricing/` into an account-free, authorization-free public purchasing estimator supporting repository counts (`1-100`), uneven per-repository Contributor and Observer seat allocations (verifiable on the golden `5 repos x 6 Contributors = 30 seats = $1,500.00/mo` gross list scenario), monthly and annual (`8%` discount) billing with zero disabled prepaid commitments, an explicit statement that the authenticated server-side quote at checkout is authoritative, portable Markdown/plain-text/JSON/print approval exports, and direct handoff into the canonical `/darkmatter/` checkout contract.
+- **Enterprise Procurement & Trust Experience (`trust/index.html`):** Add a structured `#procurement` and `#permission-boundaries` section covering contracting entity and contact channels, purchasing/cancellation/renewal/payment/jurisdiction terms, data handling/retention/deletion/export, declared subprocessors and security architecture, a 6-role separation-of-duties matrix (confirming procurement needs zero GitHub repo admin privileges, repo admins do not auto-acquire financial authority, and console management requires no unnecessary paid seats), operational status/support/incident response, and explicit "subject to enterprise review and written agreement" disclosures with zero fabricated certifications or SLAs.
+
 ## Monumental Gravitational Darkmatter Hero, Authoritative Revision-Pinned Projection States, GATE Research Essay, Evidence Classification Ladder & Clack-Masked Scheduling (`#311`/`#315`/`#316`/`#317`/`#329`/`#306`, `feat_01mamvybff519p1k`)
 
 Uplift `decapodlabs.ai` on top of the merged `#331`/`#332`/`#333` baseline without redesigning the conversion panel, modifying signed portal bundles (`cloud-app-manifest.json`), or altering `scripts/check-site.ts`:
@@ -501,7 +508,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 373 across `.github/` (2), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (315), `darkmatter-stage.js/` (1), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (10), `shared/` (1), `signup/` (1), `status/` (1), `tests/` (16), `whole-system/` (2)
+- Tracked significant codebase files: 374 across `.github/` (2), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (315), `darkmatter-stage.js/` (1), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (10), `shared/` (1), `signup/` (1), `status/` (1), `tests/` (17), `whole-system/` (2)
 - Core modules: 0 | Workflows: 2 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -509,8 +516,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d9c21bc78530b48923086f3d0eead3d0cab51191629b062f4d8b50ad5f1eb360`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (16 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `878b21123571a96f39b55fdaf0592dea572d0625abf119c0eff0a6e2a2353e01`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (17 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

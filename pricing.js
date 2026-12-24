@@ -1,554 +1,697 @@
-(() => {
+(function (root) {
   "use strict";
 
-  const byId = id => (typeof document !== "undefined" ? document.getElementById(id) : null);
-  const cloudBtn = byId("cloud-pay-cta");
-  const setupBtn = byId("cloud-setup-cta");
-  const flow = typeof DecapodCloudFlow !== "undefined" ? DecapodCloudFlow : null;
-  if (!cloudBtn) return;
+  var ASSET_RELEASE = "20261224-portal-brand-assurance-1020";
+  var SCHEMA_VERSION = "darkmatter.public_estimate.v1";
+  var CONTRIBUTOR_MONTHLY_CENTS = 5000;
+  var CONTRIBUTOR_ANNUAL_CENTS = 55200;
+  var OBSERVER_MONTHLY_CENTS = 2000;
+  var OBSERVER_ANNUAL_CENTS = 22080;
+  var ANNUAL_DISCOUNT_RATE = 0.08;
+  var MAX_REPOS = 100;
+  var MAX_SEATS_PER_REPO = 1000;
 
-  const PRICING_ASSET_RELEASE = "20261224-portal-brand-assurance-1020";
-  const PRICING_META_KEY = "decapod:pricing-meta";
-  const ALLOWLISTED_RECOVERY_ERRORS = Object.freeze([
-    "stale_quote",
-    "quote_expired",
-    "quote_mismatch",
-    "pricing_mismatch",
-    "pricing_version_changed",
-    "checkout_expired"
-  ]);
+  var PRESETS = Object.freeze({
+    golden_team: Object.freeze({
+      id: "golden_team",
+      label: "Team (5 repos x 6 Contributors = 30 seats)",
+      billing: "month",
+      repos: [
+        { name: "repo-1", contributors: 6, observers: 0 },
+        { name: "repo-2", contributors: 6, observers: 0 },
+        { name: "repo-3", contributors: 6, observers: 0 },
+        { name: "repo-4", contributors: 6, observers: 0 },
+        { name: "repo-5", contributors: 6, observers: 0 }
+      ]
+    }),
+    single_repo: Object.freeze({
+      id: "single_repo",
+      label: "Single repo (3 Contributors + 1 Observer)",
+      billing: "month",
+      repos: [
+        { name: "core-service", contributors: 3, observers: 1 }
+      ]
+    }),
+    uneven_fleet: Object.freeze({
+      id: "uneven_fleet",
+      label: "Uneven fleet (3 repos, mixed roles, annual)",
+      billing: "year",
+      repos: [
+        { name: "platform-api", contributors: 8, observers: 2 },
+        { name: "web-client", contributors: 4, observers: 2 },
+        { name: "infra-ops", contributors: 2, observers: 3 }
+      ]
+    })
+  });
 
-  function hasCompatibleFlow(candidate) {
-    return Boolean(
-      candidate &&
-      candidate.CONTRACT_VERSION === 1 &&
-      candidate.ASSET_RELEASE === PRICING_ASSET_RELEASE &&
-      typeof candidate.isAllowedSiteOrigin === "function" &&
-      typeof candidate.parseRepoSearch === "function" &&
-      typeof candidate.parseRepoSlug === "function" &&
-      typeof candidate.parseSafeReturnParam === "function" &&
-      typeof candidate.hasHostileFragmentTokens === "function" &&
-      typeof candidate.validateSessionRecord === "function" &&
-      typeof candidate.buildSignupHandoffUrl === "function" &&
-      typeof candidate.buildAuthAuthorizeUrl === "function" &&
-      typeof candidate.isTrustedAuthUrl === "function" &&
-      typeof candidate.discoverRuntimeConfig === "function" &&
-      typeof candidate.checkPageCoherence === "function" &&
-      typeof candidate.scrubSensitiveLocation === "function" &&
-      typeof candidate.createCoherenceChannel === "function" &&
-      typeof candidate.randomSecret === "function" &&
-      typeof candidate.sha256Base64Url === "function"
-    );
+  function clampInt(val, min, max, fallback) {
+    var n = Math.floor(Number(val));
+    if (!Number.isFinite(n)) return fallback;
+    if (n < min) return min;
+    if (n > max) return max;
+    return n;
   }
 
-  let activeProfile = null;
-  let validatedRepoSlug = null;
-  let repoBannerState = "none"; // "none" | "valid" | "invalid" | "hostile"
-  let skewBlocked = false;
-  let crossTabMismatch = null;
-  let recoveryNotice = null;
-  let discoveryUnavailable = false;
-  let discoveryStatus = "pending";
-  let discoveryCorrelationId = null;
-  let discoveryRetryAfterSec = null;
-  let discoveryEpoch = 0;
-  let navInFlight = false;
-
-  const openExistingConsole = typeof location !== "undefined" &&
-    (location.pathname === "/cloud/" || location.pathname === "/cloud/index.html") &&
-    !location.search && !location.hash;
-
-  const coherence = hasCompatibleFlow(flow)
-    ? flow.checkPageCoherence({
-        document: typeof document !== "undefined" ? document : null,
-        requiredIds: ["cloud-pay-cta"],
-        strictRelease: true
-      })
-    : { ok: false, reason: "incompatible_cloud_flow" };
-  if (!coherence.ok) {
-    skewBlocked = true;
+  function sanitizeRepoLabel(raw, index) {
+    var fallback = "repo-" + String(index + 1);
+    if (typeof raw !== "string") return fallback;
+    var trimmed = raw.trim().replace(/[\u0000-\u001f\u007f<>]/g, "").slice(0, 80);
+    return trimmed || fallback;
   }
 
-  function siteOrigin() {
-    if (hasCompatibleFlow(flow) && typeof location !== "undefined" && flow.isAllowedSiteOrigin(location.origin)) {
-      return location.origin;
+  function normalizeCadence(raw) {
+    var val = String(raw || "").trim().toLowerCase();
+    if (val === "year" || val === "annual" || val === "yearly") return "year";
+    return "month";
+  }
+
+  function formatUsdCents(cents) {
+    var safe = Number.isFinite(cents) ? Math.round(cents) : 0;
+    var negative = safe < 0;
+    var abs = Math.abs(safe);
+    var dollars = Math.floor(abs / 100);
+    var rem = abs % 100;
+    var formattedDollars = String(dollars).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    var remStr = rem < 10 ? "0" + String(rem) : String(rem);
+    return (negative ? "-$" : "$") + formattedDollars + "." + remStr;
+  }
+
+  function normalizeRepos(rawRepos) {
+    var list = Array.isArray(rawRepos) && rawRepos.length > 0
+      ? rawRepos.slice(0, MAX_REPOS)
+      : [{ name: "repo-1", contributors: 1, observers: 0 }];
+    var out = [];
+    for (var i = 0; i < list.length; i++) {
+      var item = list[i] && typeof list[i] === "object" ? list[i] : {};
+      out.push({
+        name: sanitizeRepoLabel(item.name, i),
+        contributors: clampInt(item.contributors, 1, MAX_SEATS_PER_REPO, 1),
+        observers: clampInt(item.observers, 0, MAX_SEATS_PER_REPO, 0)
+      });
     }
-    return flow && flow.CANONICAL_SITE_ORIGIN ? flow.CANONICAL_SITE_ORIGIN : "https://decapodlabs.ai";
+    return out;
   }
 
-  function readExistingSession(projectOrigin) {
-    if (!hasCompatibleFlow(flow) || typeof sessionStorage === "undefined" || !projectOrigin) return null;
-    try {
-      const raw = sessionStorage.getItem("decapod-portal:" + projectOrigin + ":session");
-      if (!raw || raw.length > 24576) return null;
-      const parsed = JSON.parse(raw);
-      return flow.validateSessionRecord(parsed, projectOrigin) ? parsed : null;
-    } catch (_) {
-      return null;
+  function calculateEstimate(input) {
+    var cfg = input && typeof input === "object" ? input : {};
+    var billing = normalizeCadence(cfg.billing !== undefined ? cfg.billing : cfg.cadence);
+    var repos = normalizeRepos(cfg.repos);
+
+    var totalContributors = 0;
+    var totalObservers = 0;
+    var grossMonthlyListCents = 0;
+    var annualBilledCents = 0;
+    var breakdown = [];
+
+    for (var i = 0; i < repos.length; i++) {
+      var r = repos[i];
+      var repoMonthlyList = (r.contributors * CONTRIBUTOR_MONTHLY_CENTS) + (r.observers * OBSERVER_MONTHLY_CENTS);
+      var repoAnnualBilled = (r.contributors * CONTRIBUTOR_ANNUAL_CENTS) + (r.observers * OBSERVER_ANNUAL_CENTS);
+      var repoAnnualList = repoMonthlyList * 12;
+      var repoAnnualSavings = repoAnnualList - repoAnnualBilled;
+      var repoEffectiveMonthly = billing === "year" ? Math.round(repoAnnualBilled / 12) : repoMonthlyList;
+
+      totalContributors += r.contributors;
+      totalObservers += r.observers;
+      grossMonthlyListCents += repoMonthlyList;
+      annualBilledCents += repoAnnualBilled;
+
+      breakdown.push({
+        index: i + 1,
+        name: r.name,
+        contributors: r.contributors,
+        observers: r.observers,
+        totalSeats: r.contributors + r.observers,
+        monthlyListCents: repoMonthlyList,
+        annualBilledCents: repoAnnualBilled,
+        annualSavingsCents: repoAnnualSavings,
+        effectiveMonthlyCents: repoEffectiveMonthly
+      });
     }
+
+    var annualListCents = grossMonthlyListCents * 12;
+    var annualSavingsCents = annualListCents - annualBilledCents;
+    var effectiveMonthlyCents = billing === "year" ? Math.round(annualBilledCents / 12) : grossMonthlyListCents;
+    var billedTotalCents = billing === "year" ? annualBilledCents : grossMonthlyListCents;
+    var discountAppliedCents = billing === "year" ? annualSavingsCents : 0;
+
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      currency: "USD",
+      billing: billing,
+      cadenceLabel: billing === "year" ? "Annual (8% savings)" : "Monthly",
+      repoCount: breakdown.length,
+      totalContributors: totalContributors,
+      totalObservers: totalObservers,
+      totalSeats: totalContributors + totalObservers,
+      unitPricing: {
+        contributorMonthlyCents: CONTRIBUTOR_MONTHLY_CENTS,
+        contributorAnnualCents: CONTRIBUTOR_ANNUAL_CENTS,
+        observerMonthlyCents: OBSERVER_MONTHLY_CENTS,
+        observerAnnualCents: OBSERVER_ANNUAL_CENTS,
+        annualDiscountRate: ANNUAL_DISCOUNT_RATE
+      },
+      grossMonthlyListCents: grossMonthlyListCents,
+      annualListCents: annualListCents,
+      annualBilledCents: annualBilledCents,
+      annualSavingsCents: annualSavingsCents,
+      discountAppliedCents: discountAppliedCents,
+      effectiveMonthlyCents: effectiveMonthlyCents,
+      billedTotalCents: billedTotalCents,
+      repos: breakdown,
+      prepaidAvailable: false,
+      disclaimer: "Planning estimate only in USD before applicable tax. Final pricing, applicable discounts, and tax are calculated and confirmed by the authenticated server-side quote at checkout."
+    };
   }
 
-  function readPricingMeta() {
-    if (typeof sessionStorage === "undefined") return null;
-    try {
-      const raw = sessionStorage.getItem(PRICING_META_KEY);
-      if (!raw || raw.length > 8192) return null;
-      const parsed = JSON.parse(raw);
-      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : null;
-    } catch (_) {
-      return null;
-    }
-  }
-
-  function clearStaleState(knownProjectOrigin) {
-    if (typeof sessionStorage === "undefined") return;
-    try {
-      sessionStorage.removeItem(PRICING_META_KEY);
-      if (knownProjectOrigin && hasCompatibleFlow(flow) && flow.isTrustedApiOrigin(knownProjectOrigin)) {
-        sessionStorage.removeItem("decapod-portal:" + knownProjectOrigin + ":flow");
-      }
-      if (activeProfile && activeProfile.projectOrigin) {
-        sessionStorage.removeItem("decapod-portal:" + activeProfile.projectOrigin + ":flow");
-      }
-    } catch (_) {}
-  }
-
-  function writePricingMeta(profile) {
-    if (typeof sessionStorage === "undefined" || !profile) return;
-    try {
-      sessionStorage.setItem(PRICING_META_KEY, JSON.stringify({
-        asset_release: PRICING_ASSET_RELEASE,
-        contract_version: flow.CONTRACT_VERSION,
-        pricing_version: profile.pricingVersion || null,
-        project_origin: profile.projectOrigin,
-        updated_at: Math.floor(Date.now() / 1000)
-      }));
-    } catch (_) {}
-  }
-
-  function persistRepoIntent() {
-    if (typeof sessionStorage === "undefined" || !validatedRepoSlug) return;
-    try {
-      sessionStorage.setItem("decapod:pending-repo-intent", validatedRepoSlug);
-      sessionStorage.setItem("decapod:pending-checkout-intent", JSON.stringify({
-        repo: validatedRepoSlug,
-        originRepo: validatedRepoSlug,
-        reposCount: 1,
-        seats: 1,
-        billing: "month",
-        source: "pricing"
-      }));
-    } catch (_) {}
-  }
-
-  function scrubLocation() {
-    if (typeof location === "undefined" || typeof history === "undefined" || !history.replaceState) return;
-    if (hasCompatibleFlow(flow)) {
-      flow.scrubSensitiveLocation(location, history, { extraKeys: ["pricing_error"] });
-      return;
-    }
-    const search = new URLSearchParams(location.search || "");
-    const sensitive = [
-      "repo", "repos", "seats", "billing", "source", "return_to", "redirect_to",
-      "code", "login_nonce", "access_token", "refresh_token", "provider_token",
-      "token", "invitation_id", "invitation_secret", "error", "error_description", "pricing_error"
+  function formatEstimateMarkdown(est) {
+    var lines = [
+      "# Darkmatter Pro Purchasing Estimate",
+      "",
+      "- **Product:** Darkmatter Pro (shared team custody)",
+      "- **Billing Cadence:** " + est.cadenceLabel,
+      "- **Repositories:** " + String(est.repoCount),
+      "- **Total Contributor Seats:** " + String(est.totalContributors) + " ($50/mo or $552/yr per seat per repo)",
+      "- **Total Observer / Operator Seats:** " + String(est.totalObservers) + " ($20/mo or $220.80/yr per seat per repo)",
+      "- **Gross Monthly List (before discounts/tax):** " + formatUsdCents(est.grossMonthlyListCents) + "/mo",
+      est.billing === "year"
+        ? "- **Annual Discount (8%):** -" + formatUsdCents(est.annualSavingsCents) + "/yr"
+        : "- **Annual Discount (8%):** $0.00 (monthly billing selected; switch to annual to save " + formatUsdCents(est.annualSavingsCents) + "/yr)",
+      est.billing === "year"
+        ? "- **Estimated Annual Total (before tax):** " + formatUsdCents(est.annualBilledCents) + "/yr (" + formatUsdCents(est.effectiveMonthlyCents) + "/mo equivalent)"
+        : "- **Estimated Monthly Total (before tax):** " + formatUsdCents(est.grossMonthlyListCents) + "/mo",
+      "",
+      "## Per-Repository Allocation",
+      "",
+      "| # | Repository | Contributors | Observers | Monthly List | Selected Cadence |",
+      "| --- | --- | ---: | ---: | ---: | ---: |"
     ];
-    let changed = false;
-    for (const k of sensitive) {
-      if (search.has(k)) {
-        search.delete(k);
-        changed = true;
-      }
+    for (var i = 0; i < est.repos.length; i++) {
+      var r = est.repos[i];
+      var selectedCell = est.billing === "year"
+        ? formatUsdCents(r.annualBilledCents) + "/yr"
+        : formatUsdCents(r.monthlyListCents) + "/mo";
+      lines.push(
+        "| " + String(r.index) + " | " + r.name.replace(/\|/g, "/") + " | " +
+        String(r.contributors) + " | " + String(r.observers) + " | " +
+        formatUsdCents(r.monthlyListCents) + "/mo | " + selectedCell + " |"
+      );
     }
-    const hash = location.hash || "";
-    const hostileHash = /access_token|refresh_token|provider_token/i.test(hash);
-    if (changed || hostileHash) {
-      const nextSearch = search.toString();
-      history.replaceState(null, "", (location.pathname || "/cloud/") + (nextSearch ? "?" + nextSearch : "") + (hostileHash ? "" : hash));
-    }
+    lines.push("");
+    lines.push("> " + est.disclaimer);
+    lines.push("");
+    lines.push("Procurement & Trust Brief: https://decapodlabs.ai/trust/#procurement");
+    lines.push("Public Estimator: https://decapodlabs.ai/pricing/");
+    return lines.join("\n");
   }
 
-  function renderRepoBanner() {
-    const banner = byId("pricing-repo-banner");
-    const slugEl = byId("pricing-repo-slug");
-    const noteEl = byId("pricing-repo-note");
-    if (!banner || !slugEl || !noteEl) return;
-
-    if (skewBlocked) {
-      banner.classList.add("is-invalid");
-      slugEl.textContent = "A newer release of Darkmatter is available";
-      noteEl.textContent = "Reload this page before continuing.";
-      banner.hidden = false;
-      return;
+  function formatEstimatePlainText(est) {
+    var lines = [
+      "DARKMATTER PRO PURCHASING ESTIMATE",
+      "==================================",
+      "Billing Cadence: " + est.cadenceLabel,
+      "Repositories: " + String(est.repoCount),
+      "Contributors: " + String(est.totalContributors) + " ($50/mo or $552/yr per seat per repo)",
+      "Observers / Operators: " + String(est.totalObservers) + " ($20/mo or $220.80/yr per seat per repo)",
+      "Gross Monthly List: " + formatUsdCents(est.grossMonthlyListCents) + "/mo",
+      est.billing === "year"
+        ? "Annual Discount (8%): -" + formatUsdCents(est.annualSavingsCents) + "/yr"
+        : "Annual Discount (8%): $0.00 (monthly selected)",
+      est.billing === "year"
+        ? "Estimated Total (before tax): " + formatUsdCents(est.annualBilledCents) + "/yr (" + formatUsdCents(est.effectiveMonthlyCents) + "/mo eq.)"
+        : "Estimated Total (before tax): " + formatUsdCents(est.grossMonthlyListCents) + "/mo",
+      "",
+      "Per-Repository Breakdown:"
+    ];
+    for (var i = 0; i < est.repos.length; i++) {
+      var r = est.repos[i];
+      var amt = est.billing === "year"
+        ? formatUsdCents(r.annualBilledCents) + "/yr"
+        : formatUsdCents(r.monthlyListCents) + "/mo";
+      lines.push(
+        "  " + String(r.index) + ". " + r.name +
+        " | Contributors: " + String(r.contributors) +
+        " | Observers: " + String(r.observers) +
+        " | " + amt
+      );
     }
-    if (repoBannerState === "hostile") {
-      banner.classList.add("is-invalid");
-      slugEl.textContent = "Unexpected URL token parameter ignored";
-      noteEl.textContent = "Sign in cleanly with GitHub below.";
-      banner.hidden = false;
-      return;
-    }
-    if (crossTabMismatch) {
-      banner.classList.add("is-invalid");
-      slugEl.textContent = "Repository setup is active in another tab (" + crossTabMismatch.otherRepo + ")";
-      noteEl.textContent = "Finish or reload in that tab before continuing.";
-      banner.hidden = false;
-      return;
-    }
-    if (repoBannerState === "invalid") {
-      banner.classList.add("is-invalid");
-      slugEl.textContent = "Repository parameter ignored";
-      noteEl.textContent = "Use owner/repo formatting or enter your repositories after signing in.";
-      banner.hidden = false;
-      return;
-    }
-    if (recoveryNotice) {
-      banner.classList.remove("is-invalid");
-      slugEl.textContent = "Session notice";
-      noteEl.textContent = recoveryNotice;
-      banner.hidden = false;
-      return;
-    }
-    if (discoveryUnavailable && !activeProfile) {
-      banner.classList.remove("is-invalid");
-      const refSuffix = discoveryCorrelationId ? " Ref: " + discoveryCorrelationId : "";
-      if (discoveryStatus === "rate_limited") {
-        slugEl.textContent = "Darkmatter status is temporarily rate-limited";
-        noteEl.textContent = (discoveryRetryAfterSec ? "Wait " + discoveryRetryAfterSec + "s and reload." : "Reload shortly.") + refSuffix;
-      } else {
-        slugEl.textContent = "Could not connect to Darkmatter";
-        noteEl.textContent = "Check your connection or reload to continue." + refSuffix;
-      }
-      banner.hidden = false;
-      return;
-    }
-    if (repoBannerState === "valid" && validatedRepoSlug) {
-      banner.classList.remove("is-invalid");
-      slugEl.textContent = "Starting repository: " + validatedRepoSlug;
-      noteEl.textContent = "Sign in with GitHub to verify ownership and review organization capacity.";
-      banner.hidden = false;
-      return;
-    }
-    banner.hidden = true;
+    lines.push("");
+    lines.push("Note: " + est.disclaimer);
+    lines.push("Procurement & Trust: https://decapodlabs.ai/trust/#procurement");
+    return lines.join("\n");
   }
 
-  function processIncomingUrl() {
-    if (typeof location === "undefined") return;
-    const rawSearch = location.search || "";
-    const rawHash = location.hash || "";
-    const priorMeta = readPricingMeta();
-    if (priorMeta && ((priorMeta.asset_release && priorMeta.asset_release !== PRICING_ASSET_RELEASE) ||
-        (flow && priorMeta.contract_version && priorMeta.contract_version !== flow.CONTRACT_VERSION))) {
-      clearStaleState(priorMeta.project_origin);
+  function buildCheckoutHandoffUrl(est, options) {
+    var opts = options || {};
+    var flow = opts.flow || (typeof root.DecapodCloudFlow !== "undefined" ? root.DecapodCloudFlow : null);
+    var origin = opts.origin || "https://decapodlabs.ai";
+    var singleRepoSlug = null;
+    if (est.repoCount === 1 && est.repos[0] && flow && typeof flow.parseRepoSlug === "function") {
+      var parsed = flow.parseRepoSlug(est.repos[0].name);
+      if (parsed) singleRepoSlug = parsed.slug;
     }
-
-    if (!hasCompatibleFlow(flow)) {
-      scrubLocation();
-      renderRepoBanner();
-      return;
+    var payload = {
+      origin: origin,
+      source: opts.source || "pricing",
+      repo: singleRepoSlug,
+      repos: est.repoCount,
+      seats: Math.max(1, est.totalContributors),
+      observers: Math.max(0, est.totalObservers),
+      billing: est.billing
+    };
+    if (flow && typeof flow.buildPurchaseHandoffUrl === "function") {
+      return flow.buildPurchaseHandoffUrl(payload);
     }
-
-    const searchParams = new URLSearchParams(rawSearch);
-    const errParam = String(searchParams.get("pricing_error") || "").trim().toLowerCase();
-    if (errParam && ALLOWLISTED_RECOVERY_ERRORS.includes(errParam)) {
-      recoveryNotice = "Your previous quote expired or changed. Verify your repositories again to review current capacity.";
-    }
-
-    if (flow.hasHostileFragmentTokens(rawHash) ||
-        searchParams.has("access_token") ||
-        searchParams.has("refresh_token") ||
-        searchParams.has("provider_token")) {
-      validatedRepoSlug = null;
-      repoBannerState = "hostile";
-      scrubLocation();
-      renderRepoBanner();
-      return;
-    }
-
-    const ret = flow.parseSafeReturnParam(rawSearch, siteOrigin());
-    if (ret.status === "rejected") {
-      repoBannerState = "invalid";
-    }
-
-    const parsed = flow.parseRepoSearch(rawSearch);
-    if (parsed.status === "valid") {
-      validatedRepoSlug = parsed.slug;
-      repoBannerState = "valid";
-      persistRepoIntent();
-    } else if (parsed.status === "invalid") {
-      validatedRepoSlug = null;
-      repoBannerState = "invalid";
-    }
-
-    scrubLocation();
-    renderRepoBanner();
+    var url = new URL("/darkmatter/", origin);
+    url.searchParams.set("intent", "onboard");
+    url.searchParams.set("purchase_contract", "darkmatter_pro");
+    if (payload.repo) url.searchParams.set("repo", payload.repo);
+    url.searchParams.set("repos", String(payload.repos));
+    url.searchParams.set("seats", String(payload.seats));
+    url.searchParams.set("observers", String(payload.observers));
+    url.searchParams.set("billing", payload.billing);
+    url.searchParams.set("source", payload.source);
+    return url.href;
   }
 
-  function setButtonLabel(button, text, withArrow) {
-    if (!button) return;
-    if (!withArrow) {
-      button.textContent = text;
-      return;
+  function hydrateStateFromSearch(search, flow) {
+    var defaultState = {
+      billing: "month",
+      source: "pricing",
+      repos: PRESETS.golden_team.repos.map(function (r) {
+        return { name: r.name, contributors: r.contributors, observers: r.observers };
+      })
+    };
+    if (!search || !flow || typeof flow.parsePurchaseIntent !== "function") {
+      return defaultState;
     }
-    const arrow = document.createElement("span");
-    arrow.setAttribute("aria-hidden", "true");
-    arrow.textContent = "→";
-    button.replaceChildren(document.createTextNode(text + " "), arrow);
+    var intent = flow.parsePurchaseIntent(search);
+    if (!intent || !intent.present) {
+      return defaultState;
+    }
+    var repoCount = intent.repos ? clampInt(intent.repos, 1, MAX_REPOS, 1) : 1;
+    var totalSeats = intent.seats ? clampInt(intent.seats, repoCount, MAX_SEATS_PER_REPO * repoCount, repoCount) : repoCount;
+    var totalObservers = intent.observers ? clampInt(intent.observers, 0, MAX_SEATS_PER_REPO * repoCount, 0) : 0;
+    var baseContrib = Math.max(1, Math.floor(totalSeats / repoCount));
+    var remContrib = Math.max(0, totalSeats - (baseContrib * repoCount));
+    var baseObs = Math.floor(totalObservers / repoCount);
+    var remObs = Math.max(0, totalObservers - (baseObs * repoCount));
+    var repos = [];
+    for (var i = 0; i < repoCount; i++) {
+      repos.push({
+        name: (i === 0 && intent.repo) ? intent.repo : ("repo-" + String(i + 1)),
+        contributors: baseContrib + (i < remContrib ? 1 : 0),
+        observers: baseObs + (i < remObs ? 1 : 0)
+      });
+    }
+    return {
+      billing: intent.billing || "month",
+      source: intent.source || "pricing",
+      repos: repos
+    };
   }
 
-  function syncActionButtons() {
-    const availabilityNote = byId("pricing-availability-note");
-    const enabled = Boolean(
-      !skewBlocked &&
-      !navInFlight &&
-      !crossTabMismatch &&
-      hasCompatibleFlow(flow) &&
-      activeProfile
+  var api = Object.freeze({
+    ASSET_RELEASE: ASSET_RELEASE,
+    SCHEMA_VERSION: SCHEMA_VERSION,
+    CONTRIBUTOR_MONTHLY_CENTS: CONTRIBUTOR_MONTHLY_CENTS,
+    CONTRIBUTOR_ANNUAL_CENTS: CONTRIBUTOR_ANNUAL_CENTS,
+    OBSERVER_MONTHLY_CENTS: OBSERVER_MONTHLY_CENTS,
+    OBSERVER_ANNUAL_CENTS: OBSERVER_ANNUAL_CENTS,
+    ANNUAL_DISCOUNT_RATE: ANNUAL_DISCOUNT_RATE,
+    PRESETS: PRESETS,
+    formatUsdCents: formatUsdCents,
+    calculateEstimate: calculateEstimate,
+    formatEstimateMarkdown: formatEstimateMarkdown,
+    formatEstimatePlainText: formatEstimatePlainText,
+    buildCheckoutHandoffUrl: buildCheckoutHandoffUrl,
+    hydrateStateFromSearch: hydrateStateFromSearch
+  });
+
+  root.DecapodPurchasingEstimator = api;
+
+  function initBrowserEstimator() {
+    if (typeof document === "undefined") return;
+    var rootEl = document.getElementById("dm-estimator-app");
+    if (!rootEl) return;
+
+    var flow = typeof root.DecapodCloudFlow !== "undefined" ? root.DecapodCloudFlow : null;
+    var repoCountInput = document.getElementById("est-repo-count");
+    var uniformContribInput = document.getElementById("est-uniform-contributors");
+    var uniformObsInput = document.getElementById("est-uniform-observers");
+    var applyUniformBtn = document.getElementById("est-apply-uniform-btn");
+    var addRepoBtn = document.getElementById("est-add-repo-btn");
+    var cadenceMonthBtn = document.getElementById("est-cadence-month");
+    var cadenceYearBtn = document.getElementById("est-cadence-year");
+    var rowsHost = document.getElementById("est-repo-rows");
+    var summaryTotalEl = document.getElementById("est-summary-total");
+    var summarySubEl = document.getElementById("est-summary-sub");
+    var summaryGrossEl = document.getElementById("est-summary-gross");
+    var summaryDiscountEl = document.getElementById("est-summary-discount");
+    var summarySeatsEl = document.getElementById("est-summary-seats");
+    var checkoutCta = document.getElementById("est-checkout-cta");
+    var copyMdBtn = document.getElementById("est-copy-md-btn");
+    var copyTxtBtn = document.getElementById("est-copy-txt-btn");
+    var downloadJsonBtn = document.getElementById("est-download-json-btn");
+    var printBtn = document.getElementById("est-print-btn");
+    var exportStatusEl = document.getElementById("est-export-status");
+    var incomingNoticeEl = document.getElementById("est-incoming-notice");
+
+    var state = hydrateStateFromSearch(
+      typeof location !== "undefined" ? location.search : "",
+      flow
     );
-    const hasSession = Boolean(activeProfile && readExistingSession(activeProfile.projectOrigin));
 
-    cloudBtn.disabled = !enabled;
-    if (validatedRepoSlug) {
-      setButtonLabel(cloudBtn, navInFlight ? "Continuing…" : (hasSession ? "Verify " + validatedRepoSlug : "Sign in with GitHub"), true);
-    } else {
-      setButtonLabel(cloudBtn, navInFlight ? "Continuing…" : (hasSession ? "Open Darkmatter" : "Sign in with GitHub"), true);
-    }
-
-    if (setupBtn) {
-      setupBtn.disabled = !enabled;
-      setButtonLabel(setupBtn, navInFlight ? "Continuing…" : "Connect repositories", false);
-    }
-
-    if (availabilityNote) {
-      if (skewBlocked) {
-        availabilityNote.textContent = "Reload this page to use the latest release.";
-      } else if (!activeProfile) {
-        availabilityNote.textContent = discoveryUnavailable
-          ? "Could not reach Darkmatter. Reload shortly."
-          : "Connecting to Darkmatter…";
-      } else if (hasSession) {
-        availabilityNote.textContent = "Signed in with GitHub. Open the console or connect additional repositories.";
-      } else {
-        availabilityNote.textContent = "Sign in with GitHub to verify repositories and open your workspace.";
+    if (typeof location !== "undefined" && location.search && flow && typeof flow.parsePurchaseIntent === "function") {
+      var incomingIntent = flow.parsePurchaseIntent(location.search);
+      if (incomingIntent && incomingIntent.present && incomingNoticeEl) {
+        incomingNoticeEl.textContent = incomingIntent.source === "desktop"
+          ? "Pre-filled from Darkmatter Desktop. Review or adjust seats below before continuing to checkout."
+          : "Pre-filled from your link parameters. Adjust repositories or seats below before checkout.";
+        incomingNoticeEl.hidden = false;
       }
     }
-  }
 
-  async function refreshRuntimeDiscovery() {
-    if (skewBlocked || !hasCompatibleFlow(flow) || typeof fetch !== "function") return null;
-    const myEpoch = ++discoveryEpoch;
-    try {
-      const result = typeof flow.discoverRuntimeStatus === "function"
-        ? await flow.discoverRuntimeStatus(fetch)
-        : { status: "ok", profile: await flow.discoverRuntimeConfig(fetch), correlationId: null, retryAfterSec: null };
-      if (myEpoch !== discoveryEpoch || skewBlocked) return null;
-      const profile = result && result.profile ? result.profile : null;
-      if (!profile) {
-        activeProfile = null;
-        discoveryStatus = result && result.status ? result.status : "unavailable";
-        discoveryCorrelationId = result && result.correlationId ? result.correlationId : null;
-        discoveryRetryAfterSec = result && result.retryAfterSec ? result.retryAfterSec : null;
-        if (discoveryStatus === "incompatible") {
-          skewBlocked = true;
-          clearStaleState();
-        } else {
-          discoveryUnavailable = true;
-        }
-        syncActionButtons();
-        renderRepoBanner();
-        return null;
+    function siteOrigin() {
+      if (flow && typeof location !== "undefined" && typeof flow.isAllowedSiteOrigin === "function" && flow.isAllowedSiteOrigin(location.origin)) {
+        return location.origin;
       }
-      discoveryUnavailable = false;
-      discoveryStatus = "ok";
-      discoveryCorrelationId = result && result.correlationId ? result.correlationId : null;
-      discoveryRetryAfterSec = null;
-      activeProfile = profile;
-      writePricingMeta(profile);
-      if (openExistingConsole && !navInFlight && readExistingSession(profile.projectOrigin)) {
-        location.replace("/darkmatter/");
-        return profile;
-      }
-      syncActionButtons();
-      renderRepoBanner();
-      return profile;
-    } catch (_) {
-      if (myEpoch !== discoveryEpoch || skewBlocked) return null;
-      activeProfile = null;
-      discoveryUnavailable = true;
-      discoveryStatus = "unavailable";
-      discoveryCorrelationId = null;
-      discoveryRetryAfterSec = null;
-      syncActionButtons();
-      renderRepoBanner();
-      return null;
+      return "https://decapodlabs.ai";
     }
-  }
 
-  async function startFlow(targetKind) {
-    if (navInFlight || skewBlocked || crossTabMismatch || !hasCompatibleFlow(flow) || !activeProfile) return;
-    navInFlight = true;
-    syncActionButtons();
-    try {
-      const now = Math.floor(Date.now() / 1000);
-      if (!activeProfile.discoveredAt || (now - activeProfile.discoveredAt) > 300) {
-        const refreshed = await refreshRuntimeDiscovery();
-        if (!refreshed || skewBlocked || crossTabMismatch) {
-          if (!skewBlocked) {
-            recoveryNotice = "Could not verify Darkmatter status. Reload and try again.";
-            renderRepoBanner();
+    function setRepoCount(nextCount) {
+      var target = clampInt(nextCount, 1, MAX_REPOS, 1);
+      var lastContrib = state.repos.length ? state.repos[state.repos.length - 1].contributors : 1;
+      var lastObs = state.repos.length ? state.repos[state.repos.length - 1].observers : 0;
+      while (state.repos.length < target) {
+        state.repos.push({
+          name: "repo-" + String(state.repos.length + 1),
+          contributors: lastContrib,
+          observers: lastObs
+        });
+      }
+      if (state.repos.length > target) {
+        state.repos = state.repos.slice(0, target);
+      }
+    }
+
+    function renderRows(est) {
+      if (!rowsHost) return;
+      var frag = document.createDocumentFragment();
+      for (var i = 0; i < state.repos.length; i++) {
+        (function (idx) {
+          var rowData = state.repos[idx];
+          var calcRow = est.repos[idx];
+          var tr = document.createElement("tr");
+
+          var tdIdx = document.createElement("td");
+          tdIdx.className = "est-col-idx";
+          tdIdx.textContent = String(idx + 1);
+          tr.appendChild(tdIdx);
+
+          var tdName = document.createElement("td");
+          var nameInput = document.createElement("input");
+          nameInput.type = "text";
+          nameInput.className = "est-input est-input-name";
+          nameInput.value = rowData.name;
+          nameInput.maxLength = 80;
+          nameInput.setAttribute("aria-label", "Repository " + String(idx + 1) + " name");
+          nameInput.addEventListener("input", function () {
+            state.repos[idx].name = sanitizeRepoLabel(nameInput.value, idx);
+            updateSummaryOnly();
+          });
+          tdName.appendChild(nameInput);
+          tr.appendChild(tdName);
+
+          var tdContrib = document.createElement("td");
+          var contribInput = document.createElement("input");
+          contribInput.type = "number";
+          contribInput.min = "1";
+          contribInput.max = String(MAX_SEATS_PER_REPO);
+          contribInput.className = "est-input est-input-num";
+          contribInput.value = String(rowData.contributors);
+          contribInput.setAttribute("aria-label", "Contributors for " + rowData.name);
+          contribInput.addEventListener("input", function () {
+            state.repos[idx].contributors = clampInt(contribInput.value, 1, MAX_SEATS_PER_REPO, 1);
+            updateSummaryOnly();
+          });
+          tdContrib.appendChild(contribInput);
+          tr.appendChild(tdContrib);
+
+          var tdObs = document.createElement("td");
+          var obsInput = document.createElement("input");
+          obsInput.type = "number";
+          obsInput.min = "0";
+          obsInput.max = String(MAX_SEATS_PER_REPO);
+          obsInput.className = "est-input est-input-num";
+          obsInput.value = String(rowData.observers);
+          obsInput.setAttribute("aria-label", "Observers for " + rowData.name);
+          obsInput.addEventListener("input", function () {
+            state.repos[idx].observers = clampInt(obsInput.value, 0, MAX_SEATS_PER_REPO, 0);
+            updateSummaryOnly();
+          });
+          tdObs.appendChild(obsInput);
+          tr.appendChild(tdObs);
+
+          var tdSubtotal = document.createElement("td");
+          tdSubtotal.className = "est-col-amt";
+          tdSubtotal.dataset.estRowSubtotal = String(idx);
+          tdSubtotal.textContent = est.billing === "year"
+            ? formatUsdCents(calcRow.annualBilledCents) + "/yr"
+            : formatUsdCents(calcRow.monthlyListCents) + "/mo";
+          tr.appendChild(tdSubtotal);
+
+          var tdAction = document.createElement("td");
+          tdAction.className = "est-col-act";
+          var removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "est-row-remove";
+          removeBtn.textContent = "Remove";
+          removeBtn.disabled = state.repos.length <= 1;
+          removeBtn.setAttribute("aria-label", "Remove " + rowData.name);
+          removeBtn.addEventListener("click", function () {
+            if (state.repos.length <= 1) return;
+            state.repos.splice(idx, 1);
+            renderAll();
+          });
+          tdAction.appendChild(removeBtn);
+          tr.appendChild(tdAction);
+
+          frag.appendChild(tr);
+        })(i);
+      }
+      rowsHost.replaceChildren(frag);
+    }
+
+    function updateSummaryOnly() {
+      var est = calculateEstimate(state);
+      if (repoCountInput && document.activeElement !== repoCountInput) {
+        repoCountInput.value = String(est.repoCount);
+      }
+      if (cadenceMonthBtn && cadenceYearBtn) {
+        var isYear = est.billing === "year";
+        cadenceMonthBtn.classList.toggle("is-active", !isYear);
+        cadenceMonthBtn.setAttribute("aria-pressed", String(!isYear));
+        cadenceYearBtn.classList.toggle("is-active", isYear);
+        cadenceYearBtn.setAttribute("aria-pressed", String(isYear));
+      }
+      if (summaryTotalEl) {
+        summaryTotalEl.textContent = est.billing === "year"
+          ? formatUsdCents(est.annualBilledCents) + " / yr"
+          : formatUsdCents(est.grossMonthlyListCents) + " / mo";
+      }
+      if (summarySubEl) {
+        summarySubEl.textContent = est.billing === "year"
+          ? formatUsdCents(est.effectiveMonthlyCents) + "/mo effective (billed annually, before tax)"
+          : "Billed monthly in USD before applicable tax";
+      }
+      if (summaryGrossEl) {
+        summaryGrossEl.textContent = formatUsdCents(est.grossMonthlyListCents) + " / mo";
+      }
+      if (summaryDiscountEl) {
+        summaryDiscountEl.textContent = est.billing === "year"
+          ? "-" + formatUsdCents(est.annualSavingsCents) + " / yr (8% annual)"
+          : "$0.00 (save " + formatUsdCents(est.annualSavingsCents) + "/yr on annual)";
+      }
+      if (summarySeatsEl) {
+        summarySeatsEl.textContent =
+          String(est.repoCount) + (est.repoCount === 1 ? " repo · " : " repos · ") +
+          String(est.totalContributors) + (est.totalContributors === 1 ? " Contributor" : " Contributors") +
+          (est.totalObservers > 0
+            ? (" + " + String(est.totalObservers) + (est.totalObservers === 1 ? " Observer" : " Observers"))
+            : "");
+      }
+      if (rowsHost) {
+        var cells = rowsHost.querySelectorAll("[data-est-row-subtotal]");
+        for (var i = 0; i < cells.length; i++) {
+          var rowIdx = Number(cells[i].dataset.estRowSubtotal);
+          var r = est.repos[rowIdx];
+          if (r) {
+            cells[i].textContent = est.billing === "year"
+              ? formatUsdCents(r.annualBilledCents) + "/yr"
+              : formatUsdCents(r.monthlyListCents) + "/mo";
           }
-          return;
         }
       }
-      if (!flow.isTrustedAuthUrl(activeProfile.authBaseUrl)) return;
-
-      const origin = siteOrigin();
-      const useSignup = targetKind === "setup" || Boolean(validatedRepoSlug);
-      const destination = useSignup
-        ? flow.buildSignupHandoffUrl({
-            origin: origin,
-            repo: validatedRepoSlug,
-            source: "pricing"
-          })
-        : (origin + "/darkmatter/");
-
-      if (validatedRepoSlug) persistRepoIntent();
-
-      const existing = readExistingSession(activeProfile.projectOrigin);
-      if (existing) {
-        location.assign(destination);
-        return;
+      if (checkoutCta) {
+        checkoutCta.href = buildCheckoutHandoffUrl(est, {
+          flow: flow,
+          origin: siteOrigin(),
+          source: state.source || "pricing"
+        });
       }
+      return est;
+    }
 
-      const verifier = flow.randomSecret();
-      const nonce = flow.randomSecret();
-      const challenge = await flow.sha256Base64Url(verifier);
-      if (skewBlocked || crossTabMismatch) return;
-      const oauthCallbackBase = useSignup ? destination : (origin + "/admin/");
-      const returnUrl = new URL(oauthCallbackBase);
-      returnUrl.searchParams.set("login_nonce", nonce);
+    function renderAll() {
+      var est = updateSummaryOnly();
+      renderRows(est);
+    }
 
+    function setExportStatus(msg) {
+      if (exportStatusEl) exportStatusEl.textContent = msg;
+    }
+
+    async function copyText(text, okMsg) {
+      var clip = root.navigator && root.navigator.clipboard;
       try {
-        if (typeof sessionStorage !== "undefined") {
-          const flowNamespace = "decapod-portal:" + activeProfile.projectOrigin + ":";
-          sessionStorage.setItem(flowNamespace + "flow", JSON.stringify({
-            version: 1,
-            contract_version: flow.CONTRACT_VERSION,
-            asset_release: PRICING_ASSET_RELEASE,
-            kind: "sign_in",
-            provider: "github",
-            verifier: verifier,
-            nonce: nonce,
-            expires: Math.floor(Date.now() / 1000) + 900,
-            phase: "pending",
-            project: activeProfile.projectOrigin,
-            returnURL: useSignup ? (origin + "/signup/") : (origin + "/admin/"),
-            post_auth_path: useSignup ? "/signup/" : "/darkmatter/"
-          }));
+        if (clip && typeof clip.writeText === "function") {
+          await clip.writeText(text);
+          setExportStatus(okMsg);
+          return;
         }
       } catch (_) {}
+      setExportStatus("Clipboard access unavailable in this browser. Use Download JSON or Print brief.");
+    }
 
-      const authHref = useSignup
-        ? flow.buildAuthAuthorizeUrl({
-            authBaseUrl: activeProfile.authBaseUrl,
-            provider: "github",
-            scopes: "repo",
-            returnTo: returnUrl.href,
-            codeChallenge: challenge,
-            expectedOrigin: origin
-          })
-        : (typeof flow.buildAdminAuthAuthorizeUrl === "function"
-          ? flow.buildAdminAuthAuthorizeUrl({
-              authBaseUrl: activeProfile.authBaseUrl,
-              provider: "github",
-              returnTo: returnUrl.href,
-              codeChallenge: challenge,
-              expectedOrigin: origin
-            })
-          : flow.buildAuthAuthorizeUrl({
-              authBaseUrl: activeProfile.authBaseUrl,
-              provider: "github",
-              scopes: "repo",
-              returnTo: returnUrl.href,
-              codeChallenge: challenge,
-              expectedOrigin: origin
+    if (repoCountInput) {
+      repoCountInput.addEventListener("change", function () {
+        setRepoCount(repoCountInput.value);
+        renderAll();
+      });
+    }
+    if (applyUniformBtn) {
+      applyUniformBtn.addEventListener("click", function () {
+        var c = clampInt(uniformContribInput ? uniformContribInput.value : 1, 1, MAX_SEATS_PER_REPO, 1);
+        var o = clampInt(uniformObsInput ? uniformObsInput.value : 0, 0, MAX_SEATS_PER_REPO, 0);
+        for (var i = 0; i < state.repos.length; i++) {
+          state.repos[i].contributors = c;
+          state.repos[i].observers = o;
+        }
+        renderAll();
+      });
+    }
+    if (addRepoBtn) {
+      addRepoBtn.addEventListener("click", function () {
+        if (state.repos.length >= MAX_REPOS) return;
+        setRepoCount(state.repos.length + 1);
+        renderAll();
+      });
+    }
+    if (cadenceMonthBtn) {
+      cadenceMonthBtn.addEventListener("click", function () {
+        state.billing = "month";
+        updateSummaryOnly();
+      });
+    }
+    if (cadenceYearBtn) {
+      cadenceYearBtn.addEventListener("click", function () {
+        state.billing = "year";
+        updateSummaryOnly();
+      });
+    }
+
+    var presetBtns = rootEl.querySelectorAll("[data-est-preset]");
+    for (var p = 0; p < presetBtns.length; p++) {
+      (function (btn) {
+        btn.addEventListener("click", function () {
+          var key = btn.getAttribute("data-est-preset");
+          var preset = PRESETS[key];
+          if (!preset) return;
+          state.billing = preset.billing;
+          state.repos = preset.repos.map(function (r) {
+            return { name: r.name, contributors: r.contributors, observers: r.observers };
+          });
+          renderAll();
+        });
+      })(presetBtns[p]);
+    }
+
+    if (checkoutCta) {
+      checkoutCta.addEventListener("click", function () {
+        try {
+          if (typeof sessionStorage !== "undefined") {
+            var est = calculateEstimate(state);
+            sessionStorage.setItem("decapod:pending-purchase-intent", JSON.stringify({
+              savedAt: Math.floor(Date.now() / 1000),
+              intent: {
+                step: "verify",
+                repo: est.repoCount === 1 && flow && flow.parseRepoSlug(est.repos[0].name) ? flow.parseRepoSlug(est.repos[0].name).slug : "",
+                repos: est.repoCount,
+                source: state.source || "pricing",
+                purchaseContract: "darkmatter_pro",
+                seats: Math.max(1, est.totalContributors),
+                overseerSeats: Math.max(0, est.totalObservers),
+                billing: est.billing,
+                allocations: est.repos.map(function (r) {
+                  return { name: r.name, contributors: r.contributors, observers: r.observers };
+                })
+              }
             }));
-      location.assign(authHref);
-    } finally {
-      navInFlight = false;
-      syncActionButtons();
+          }
+        } catch (_) {}
+      });
+    }
+
+    if (copyMdBtn) {
+      copyMdBtn.addEventListener("click", function () {
+        var est = calculateEstimate(state);
+        copyText(formatEstimateMarkdown(est), "Markdown estimate copied to clipboard.").catch(function () {});
+      });
+    }
+    if (copyTxtBtn) {
+      copyTxtBtn.addEventListener("click", function () {
+        var est = calculateEstimate(state);
+        copyText(formatEstimatePlainText(est), "Plain-text summary copied to clipboard.").catch(function () {});
+      });
+    }
+    if (downloadJsonBtn) {
+      downloadJsonBtn.addEventListener("click", function () {
+        var est = calculateEstimate(state);
+        var payload = JSON.stringify(Object.assign({ generatedAt: new Date().toISOString() }, est), null, 2);
+        try {
+          var blob = new Blob([payload], { type: "application/json" });
+          var href = URL.createObjectURL(blob);
+          var link = document.createElement("a");
+          link.href = href;
+          link.download = "darkmatter-pro-estimate.json";
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          setTimeout(function () { URL.revokeObjectURL(href); }, 1000);
+          setExportStatus("Downloaded darkmatter-pro-estimate.json.");
+        } catch (_) {
+          setExportStatus("Download unavailable in this browser.");
+        }
+      });
+    }
+    if (printBtn) {
+      printBtn.addEventListener("click", function () {
+        if (typeof root.print === "function") {
+          root.print();
+          setExportStatus("Opened print / PDF dialog.");
+        }
+      });
+    }
+
+    renderAll();
+  }
+
+  if (typeof document !== "undefined") {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initBrowserEstimator);
+    } else {
+      initBrowserEstimator();
     }
   }
-
-  cloudBtn.addEventListener("click", () => {
-    startFlow(validatedRepoSlug ? "setup" : "console").catch(() => {});
-  });
-  if (setupBtn) {
-    setupBtn.addEventListener("click", () => {
-      startFlow("setup").catch(() => {});
-    });
-  }
-
-  let coherenceChannel = null;
-  if (!skewBlocked && hasCompatibleFlow(flow)) {
-    coherenceChannel = flow.createCoherenceChannel({
-      BroadcastChannel: typeof globalThis !== "undefined" && typeof globalThis.DecapodMockBroadcastChannel === "function"
-        ? globalThis.DecapodMockBroadcastChannel
-        : undefined,
-      onSkew: () => {
-        skewBlocked = true;
-        activeProfile = null;
-        navInFlight = false;
-        clearStaleState();
-        syncActionButtons();
-        renderRepoBanner();
-      },
-      onAuthInvalidated: msg => {
-        clearStaleState(msg && msg.projectOrigin);
-        syncActionButtons();
-      },
-      onIntentSync: msg => {
-        if (!msg || skewBlocked) return;
-        if (msg.assetRelease && msg.assetRelease !== PRICING_ASSET_RELEASE) {
-          skewBlocked = true;
-          activeProfile = null;
-          navInFlight = false;
-          syncActionButtons();
-          renderRepoBanner();
-          return;
-        }
-        if (validatedRepoSlug && msg.repo && msg.repo.toLowerCase() !== validatedRepoSlug.toLowerCase()) {
-          crossTabMismatch = { reason: "repo_mismatch", otherRepo: msg.repo };
-          syncActionButtons();
-          renderRepoBanner();
-        }
-      },
-      onCheckoutEvent: msg => {
-        if (!msg || skewBlocked || msg.type !== "checkout_started") return;
-        if (validatedRepoSlug && msg.projectId && msg.projectId.toLowerCase() !== validatedRepoSlug.toLowerCase()) {
-          crossTabMismatch = { reason: "checkout_in_progress", otherRepo: msg.projectId };
-          syncActionButtons();
-          renderRepoBanner();
-        }
-      }
-    });
-    coherenceChannel.announceReady();
-  }
-
-  if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
-    window.addEventListener("pagehide", () => {
-      if (coherenceChannel) coherenceChannel.close();
-    });
-    window.addEventListener("pageshow", ev => {
-      if (ev && ev.persisted) {
-        navInFlight = false;
-        syncActionButtons();
-        refreshRuntimeDiscovery().catch(() => {});
-      }
-    });
-  }
-
-  processIncomingUrl();
-  syncActionButtons();
-  refreshRuntimeDiscovery().catch(() => {});
-})();
+})(typeof globalThis !== "undefined" ? globalThis : window);

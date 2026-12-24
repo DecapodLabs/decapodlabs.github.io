@@ -14,9 +14,16 @@
     "continuation",
     "session_id",
     "repo",
+    "repository",
+    "repos",
     "source",
     "seats",
+    "contributors",
+    "observers",
+    "overseer_seats",
     "billing",
+    "cadence",
+    "purchase_contract",
     "org",
     "invitation_id",
     "admin_invitation_id",
@@ -51,9 +58,15 @@
   var PROVIDERS = Object.freeze(["github", "google", "gitlab"]);
   var SENSITIVE_QUERY_PARAMS = Object.freeze([
     "repo",
+    "repository",
     "repos",
     "billing",
+    "cadence",
     "seats",
+    "contributors",
+    "observers",
+    "overseer_seats",
+    "purchase_contract",
     "source",
     "checkout",
     "continuation",
@@ -211,7 +224,22 @@
       var val = values[0];
       var badChars = key === "error_description" ? /[\u0000-\u001f\u007f]/.test(val) : hasControlOrSpace(val);
       if (typeof val === "string" && val.length <= 2048 && !badChars) {
-        out.set(key, val);
+        if (key === "contributors") {
+          if (!out.has("seats")) out.set("seats", val);
+        } else if (key === "cadence") {
+          if (!out.has("billing")) {
+            var normCadence = val.trim().toLowerCase();
+            if (normCadence === "monthly" || normCadence === "month") out.set("billing", "month");
+            else if (normCadence === "annual" || normCadence === "yearly" || normCadence === "year") out.set("billing", "year");
+            else out.set("billing", val);
+          }
+        } else if (key === "repository") {
+          if (!out.has("repo")) out.set("repo", val);
+        } else if (key === "overseer_seats") {
+          if (!out.has("observers")) out.set("observers", val);
+        } else {
+          out.set(key, val);
+        }
       }
     }
 
@@ -223,7 +251,8 @@
     }
 
     var isSignupRoute = pathname === "/signup" || pathname === "/signup/" || pathname === "/signup/index.html";
-    if (isSignupRoute && !out.has("checkout") && !out.has("code") && !out.has("intent")) {
+    var hasExplicitPurchaseSignal = out.get("source") === "desktop" || out.has("purchase_contract");
+    if ((isSignupRoute || hasExplicitPurchaseSignal) && !out.has("checkout") && !out.has("code") && !out.has("intent")) {
       out.set("intent", "onboard");
     }
 
@@ -378,18 +407,28 @@
     var params = search instanceof URLSearchParams
       ? search
       : new URLSearchParams(typeof search === "string" ? search : "");
-    var values = params.getAll("repo");
+    var repoValues = params.getAll("repo");
+    var repositoryValues = params.getAll("repository");
+    var values = repoValues.length > 0 ? repoValues : repositoryValues;
+    var alias = repoValues.length === 0 && repositoryValues.length > 0 ? "repository" : "repo";
     if (values.length === 0) {
       return { status: "absent", slug: null, valid: false };
     }
     if (values.length !== 1) {
       return { status: "invalid", slug: null, valid: false };
     }
+    if (repoValues.length === 1 && repositoryValues.length === 1) {
+      var p1 = parseRepoSlug(repoValues[0]);
+      var p2 = parseRepoSlug(repositoryValues[0]);
+      if (!p1 || !p2 || p1.slug.toLowerCase() !== p2.slug.toLowerCase()) {
+        return { status: "invalid", slug: null, valid: false };
+      }
+    }
     var parsed = parseRepoSlug(values[0]);
     if (!parsed) {
       return { status: "invalid", slug: null, valid: false };
     }
-    return { status: "valid", slug: parsed.slug, owner: parsed.owner, repo: parsed.repo, valid: true };
+    return { status: "valid", slug: parsed.slug, owner: parsed.owner, repo: parsed.repo, alias: alias, valid: true };
   }
 
   function isAllowedSiteOrigin(origin) {
@@ -605,7 +644,10 @@
     var params = search instanceof URLSearchParams
       ? search
       : new URLSearchParams(typeof search === "string" ? search : "");
-    var values = params.getAll("seats");
+    var seatValues = params.getAll("seats");
+    var contribValues = params.getAll("contributors");
+    var values = seatValues.length > 0 ? seatValues : contribValues;
+    var alias = seatValues.length === 0 && contribValues.length > 0 ? "contributors" : "seats";
     if (values.length === 0) return { status: "absent", seats: null, valid: false };
     if (values.length !== 1) return { status: "invalid", seats: null, valid: false };
     var raw = String(values[0] || "").trim();
@@ -614,19 +656,65 @@
     if (!Number.isSafeInteger(count) || count < 1 || count > 1000) {
       return { status: "invalid", seats: null, valid: false };
     }
-    return { status: "valid", seats: count, valid: true };
+    if (seatValues.length === 1 && contribValues.length === 1) {
+      var altRaw = String(contribValues[0] || "").trim();
+      if (!/^[1-9][0-9]{0,3}$/.test(altRaw) || Number(altRaw) !== count) {
+        return { status: "invalid", seats: null, valid: false };
+      }
+    }
+    return { status: "valid", seats: count, alias: alias, valid: true };
+  }
+
+  function parseObserverParam(search) {
+    var params = search instanceof URLSearchParams
+      ? search
+      : new URLSearchParams(typeof search === "string" ? search : "");
+    var obsValues = params.getAll("observers");
+    var legacyValues = params.getAll("overseer_seats");
+    var values = obsValues.length > 0 ? obsValues : legacyValues;
+    var alias = obsValues.length === 0 && legacyValues.length > 0 ? "overseer_seats" : "observers";
+    if (values.length === 0) return { status: "absent", observers: null, valid: false };
+    if (values.length !== 1) return { status: "invalid", observers: null, valid: false };
+    var raw = String(values[0] || "").trim();
+    if (!/^(?:0|[1-9][0-9]{0,3})$/.test(raw)) return { status: "invalid", observers: null, valid: false };
+    var count = Number(raw);
+    if (!Number.isSafeInteger(count) || count < 0 || count > 1000) {
+      return { status: "invalid", observers: null, valid: false };
+    }
+    if (obsValues.length === 1 && legacyValues.length === 1) {
+      var altRaw = String(legacyValues[0] || "").trim();
+      if (!/^(?:0|[1-9][0-9]{0,3})$/.test(altRaw) || Number(altRaw) !== count) {
+        return { status: "invalid", observers: null, valid: false };
+      }
+    }
+    return { status: "valid", observers: count, alias: alias, valid: true };
+  }
+
+  function normalizeBillingToken(raw) {
+    var val = String(raw || "").trim().toLowerCase();
+    if (val === "month" || val === "monthly") return "month";
+    if (val === "year" || val === "annual" || val === "yearly") return "year";
+    return null;
   }
 
   function parseBillingParam(search) {
     var params = search instanceof URLSearchParams
       ? search
       : new URLSearchParams(typeof search === "string" ? search : "");
-    var values = params.getAll("billing");
+    var billingValues = params.getAll("billing");
+    var cadenceValues = params.getAll("cadence");
+    var values = billingValues.length > 0 ? billingValues : cadenceValues;
+    var alias = billingValues.length === 0 && cadenceValues.length > 0 ? "cadence" : "billing";
     if (values.length === 0) return { status: "absent", billing: null, valid: false };
     if (values.length !== 1) return { status: "invalid", billing: null, valid: false };
-    var val = String(values[0] || "").trim();
-    if (val !== "month" && val !== "year") return { status: "invalid", billing: null, valid: false };
-    return { status: "valid", billing: val, valid: true };
+    var normalized = normalizeBillingToken(values[0]);
+    if (!normalized) return { status: "invalid", billing: null, valid: false };
+    if (billingValues.length === 1 && cadenceValues.length === 1) {
+      if (normalizeBillingToken(cadenceValues[0]) !== normalized) {
+        return { status: "invalid", billing: null, valid: false };
+      }
+    }
+    return { status: "valid", billing: normalized, alias: alias, valid: true };
   }
 
   function parseContinuationParam(search) {
@@ -657,6 +745,8 @@
     return { status: "valid", repos: count, valid: true };
   }
 
+  var ALLOWED_SOURCES = Object.freeze(["pricing", "cli", "admin", "desktop", "web", "agent"]);
+
   function parseSourceParam(search) {
     var params = search instanceof URLSearchParams
       ? search
@@ -665,22 +755,82 @@
     if (values.length === 0) return { status: "absent", source: null, valid: false };
     if (values.length !== 1) return { status: "invalid", source: null, valid: false };
     var val = String(values[0] || "").trim().toLowerCase();
-    if (!["pricing", "cli", "admin"].includes(val)) {
+    if (!ALLOWED_SOURCES.includes(val)) {
       return { status: "invalid", source: null, valid: false };
     }
     return { status: "valid", source: val, valid: true };
   }
 
-  function buildSignupHandoffUrl(options) {
+  function parsePurchaseContractParam(search) {
+    var params = search instanceof URLSearchParams
+      ? search
+      : new URLSearchParams(typeof search === "string" ? search : "");
+    var values = params.getAll("purchase_contract");
+    if (values.length === 0) return { status: "absent", contract: null, valid: false };
+    if (values.length !== 1) return { status: "invalid", contract: null, valid: false };
+    var val = String(values[0] || "").trim().toLowerCase();
+    if (val === "darkmatter_pro" || val === "darkmatter-pro" || val === "pro") {
+      return { status: "valid", contract: "darkmatter_pro", valid: true };
+    }
+    return { status: "invalid", contract: null, valid: false };
+  }
+
+  function parsePurchaseIntent(search) {
+    var params = search instanceof URLSearchParams
+      ? search
+      : new URLSearchParams(typeof search === "string" ? search : "");
+    var repo = parseRepoSearch(params);
+    var repos = parseRepoCountParam(params);
+    var seats = parseSeatParam(params);
+    var observers = parseObserverParam(params);
+    var billing = parseBillingParam(params);
+    var source = parseSourceParam(params);
+    var contract = parsePurchaseContractParam(params);
+    var intentRaw = String(params.get("intent") || "").trim().toLowerCase();
+    var intent = intentRaw === "onboard" ? "onboard" : null;
+    var present = Boolean(
+      contract.valid ||
+      intent === "onboard" ||
+      repo.valid ||
+      (source.valid && (source.source === "desktop" || source.source === "pricing" || source.source === "cli" || source.source === "web" || source.source === "agent")) ||
+      seats.valid ||
+      observers.valid ||
+      repos.valid ||
+      billing.valid
+    );
+    var legacyMapped = Boolean(
+      (seats.valid && seats.alias === "contributors") ||
+      (billing.valid && billing.alias === "cadence") ||
+      (repo.valid && repo.alias === "repository") ||
+      (observers.valid && observers.alias === "overseer_seats")
+    );
+    return {
+      present: present,
+      purchaseContract: contract.valid ? contract.contract : (present ? "darkmatter_pro" : null),
+      source: source.valid ? source.source : null,
+      repo: repo.valid ? repo.slug : null,
+      repos: repos.valid ? repos.repos : (repo.valid ? 1 : null),
+      seats: seats.valid ? seats.seats : null,
+      observers: observers.valid ? observers.observers : null,
+      billing: billing.valid ? billing.billing : null,
+      intent: intent || (present ? "onboard" : null),
+      legacyMapped: legacyMapped
+    };
+  }
+
+  function buildPurchaseHandoffUrl(options) {
     var opts = options || {};
     var origin = opts.origin || CANONICAL_SITE_ORIGIN;
-    var base = sanitizeReturnUrl(origin + "/signup/", origin, ["/signup/"]);
+    var base = sanitizeReturnUrl(origin + "/darkmatter/", origin, ["/darkmatter/"]);
     if (!base) {
       throw new Error("hostile_return_url");
     }
     var url = new URL(base);
-    if (opts.repo) {
-      var parsed = parseRepoSlug(opts.repo);
+    url.searchParams.set("intent", "onboard");
+    url.searchParams.set("purchase_contract", "darkmatter_pro");
+    var repoVal = opts.repo || opts.repository;
+    if (repoVal) {
+      var parsed = parseRepoSlug(repoVal);
       if (parsed) {
         url.searchParams.set("repo", parsed.slug);
       }
@@ -691,18 +841,77 @@
         url.searchParams.set("repos", String(repoNum));
       }
     }
-    var normalizedBilling = opts.billing === "annual" ? "year" : opts.billing;
-    if (normalizedBilling === "month" || normalizedBilling === "year") {
-      url.searchParams.set("billing", normalizedBilling);
-    }
-    if (opts.seats !== undefined && opts.seats !== null) {
-      var seatNum = Math.floor(Number(opts.seats));
+    var seatInput = opts.seats !== undefined && opts.seats !== null ? opts.seats : opts.contributors;
+    if (seatInput !== undefined && seatInput !== null) {
+      var seatNum = Math.floor(Number(seatInput));
       if (Number.isSafeInteger(seatNum) && seatNum >= 1 && seatNum <= 1000) {
         url.searchParams.set("seats", String(seatNum));
       }
     }
-    if (typeof opts.source === "string" && ["pricing", "cli", "admin"].includes(opts.source.trim().toLowerCase())) {
+    var obsInput = opts.observers !== undefined && opts.observers !== null ? opts.observers : opts.overseerSeats;
+    if (obsInput !== undefined && obsInput !== null) {
+      var obsNum = Math.floor(Number(obsInput));
+      if (Number.isSafeInteger(obsNum) && obsNum >= 0 && obsNum <= 1000) {
+        url.searchParams.set("observers", String(obsNum));
+      }
+    }
+    var billingNorm = normalizeBillingToken(opts.billing !== undefined && opts.billing !== null ? opts.billing : opts.cadence);
+    if (billingNorm) {
+      url.searchParams.set("billing", billingNorm);
+    }
+    if (typeof opts.source === "string") {
+      var src = opts.source.trim().toLowerCase();
+      if (ALLOWED_SOURCES.includes(src)) {
+        url.searchParams.set("source", src);
+      }
+    }
+    return url.href;
+  }
+
+  function buildSignupHandoffUrl(options) {
+    var opts = options || {};
+    var origin = opts.origin || CANONICAL_SITE_ORIGIN;
+    var base = sanitizeReturnUrl(origin + "/signup/", origin, ["/signup/"]);
+    if (!base) {
+      throw new Error("hostile_return_url");
+    }
+    var url = new URL(base);
+    var repoVal = opts.repo || opts.repository;
+    if (repoVal) {
+      var parsed = parseRepoSlug(repoVal);
+      if (parsed) {
+        url.searchParams.set("repo", parsed.slug);
+      }
+    }
+    if (opts.repos !== undefined && opts.repos !== null) {
+      var repoNum = Math.floor(Number(opts.repos));
+      if (Number.isSafeInteger(repoNum) && repoNum >= 1 && repoNum <= 100) {
+        url.searchParams.set("repos", String(repoNum));
+      }
+    }
+    var normalizedBilling = normalizeBillingToken(opts.billing !== undefined && opts.billing !== null ? opts.billing : opts.cadence);
+    if (normalizedBilling === "month" || normalizedBilling === "year") {
+      url.searchParams.set("billing", normalizedBilling);
+    }
+    var seatInput = opts.seats !== undefined && opts.seats !== null ? opts.seats : opts.contributors;
+    if (seatInput !== undefined && seatInput !== null) {
+      var seatNum = Math.floor(Number(seatInput));
+      if (Number.isSafeInteger(seatNum) && seatNum >= 1 && seatNum <= 1000) {
+        url.searchParams.set("seats", String(seatNum));
+      }
+    }
+    var obsInput = opts.observers !== undefined && opts.observers !== null ? opts.observers : opts.overseerSeats;
+    if (obsInput !== undefined && obsInput !== null) {
+      var obsNum = Math.floor(Number(obsInput));
+      if (Number.isSafeInteger(obsNum) && obsNum >= 0 && obsNum <= 1000) {
+        url.searchParams.set("observers", String(obsNum));
+      }
+    }
+    if (typeof opts.source === "string" && ALLOWED_SOURCES.includes(opts.source.trim().toLowerCase())) {
       url.searchParams.set("source", opts.source.trim().toLowerCase());
+    }
+    if (opts.purchaseContract) {
+      url.searchParams.set("purchase_contract", "darkmatter_pro");
     }
     return url.href;
   }
@@ -1709,15 +1918,19 @@
     createCoherenceChannel: createCoherenceChannel,
     parseOrgSlug: parseOrgSlug,
     parseSeatParam: parseSeatParam,
+    parseObserverParam: parseObserverParam,
     parseBillingParam: parseBillingParam,
     parseRepoCountParam: parseRepoCountParam,
     parseSourceParam: parseSourceParam,
+    parsePurchaseContractParam: parsePurchaseContractParam,
+    parsePurchaseIntent: parsePurchaseIntent,
     parseContinuationParam: parseContinuationParam,
     parseAdminRoute: parseAdminRoute,
     isAllowedAdminPathname: isAllowedAdminPathname,
     buildAdminBrowserPath: buildAdminBrowserPath,
     buildCanonicalDarkmatterPath: buildCanonicalDarkmatterPath,
     buildDarkmatterHandoffTarget: buildDarkmatterHandoffTarget,
+    buildPurchaseHandoffUrl: buildPurchaseHandoffUrl,
     LEGACY_HANDOFF_QUERY_PARAMS: LEGACY_HANDOFF_QUERY_PARAMS,
     RUNTIME_CONFIG_CACHE_TTL_SEC: RUNTIME_CONFIG_CACHE_TTL_SEC,
     isObsoleteBootstrapOrgId: isObsoleteBootstrapOrgId,

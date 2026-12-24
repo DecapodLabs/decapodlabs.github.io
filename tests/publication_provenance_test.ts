@@ -142,8 +142,8 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     assert(new Set(ids).size === ids.length, `${htmlRel} must contain zero duplicate element IDs`);
   }
 
-  // Legacy /cloud/, /pricing, /pricing/, and /signup/ routes perform parameter-preserving canonical handoff to /darkmatter/
-  for (const legacyPath of ['cloud/index.html', 'pricing.html', 'pricing/index.html', 'signup/index.html']) {
+  // Legacy /cloud/ and /signup/ routes perform parameter-preserving canonical handoff to /darkmatter/
+  for (const legacyPath of ['cloud/index.html', 'signup/index.html']) {
     const html = await Deno.readTextFile(legacyPath);
     assert(html.includes('<meta name="robots" content="noindex,nofollow">'), `${legacyPath} must declare noindex,nofollow as legacy handoff route`);
     assert(html.includes('<link rel="canonical" href="https://decapodlabs.ai/darkmatter/">'), `${legacyPath} must declare canonical link to https://decapodlabs.ai/darkmatter/`);
@@ -153,6 +153,19 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     assert(html.includes('href="/darkmatter/index.html"'), `${legacyPath} must expose accessible /darkmatter/index.html fallback link`);
     assert(html.includes('/trust/index.html') && html.includes('Trust &amp; Privacy'), `${legacyPath} must preserve /trust/index.html link`);
     assert(!/UNDER WRAPS|coming soon|opening soon|\$550|\bV10\b/i.test(html), `${legacyPath} must not contain pre-launch placeholders, $550, or V10 references`);
+  }
+
+  // Canonical /pricing/ public purchasing estimator + noindex /pricing.html alias
+  const pricingDirHtml = await Deno.readTextFile('pricing/index.html');
+  const pricingAliasHtml = await Deno.readTextFile('pricing.html');
+  assert(!pricingDirHtml.includes('noindex,nofollow'), 'pricing/index.html must be indexable');
+  assert(pricingDirHtml.includes('<link rel="canonical" href="https://decapodlabs.ai/pricing/">'), 'pricing/index.html must declare canonical /pricing/');
+  assert(pricingAliasHtml.includes('<meta name="robots" content="noindex,nofollow">'), 'pricing.html must declare noindex,nofollow alias');
+  assert(pricingAliasHtml.includes('<link rel="canonical" href="https://decapodlabs.ai/pricing/">'), 'pricing.html must point canonical to /pricing/');
+  for (const [label, html] of [['pricing/index.html', pricingDirHtml], ['pricing.html', pricingAliasHtml]] as const) {
+    assert(html.includes('id="dm-estimator-app"') && html.includes('id="est-checkout-cta"'), `${label} must render the public purchasing estimator`);
+    assert(html.includes('/trust/index.html') && html.includes('Trust &amp; Privacy'), `${label} must preserve /trust/index.html link`);
+    assert(!/UNDER WRAPS|coming soon|opening soon|\$550|\bV10\b/i.test(html), `${label} must not contain pre-launch placeholders, $550, or V10 references`);
   }
 
   const legacyHandoffJs = await Deno.readTextFile('shared/legacy-handoff.js');
@@ -297,12 +310,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     assert(adminJs.includes(symbol), `admin/admin.js must wire Darkmatter System Manifold projection helper/endpoint: ${symbol}`);
   }
 
-  // Website #164 & #131: legacy route alias parity, referrer/no-store hygiene, and customer transition continuity (#442/#477)
-  assert(
-    manifest.files['cloud/index.html'] === manifest.files['pricing.html'] &&
-      manifest.files['cloud/index.html'] === manifest.files['pricing/index.html'],
-    'legacy /pricing.html and /pricing/ aliases must match /cloud/ byte-for-byte without redirect loops',
-  );
+  // Website #164 & #131: route alias parity, referrer/no-store hygiene, and customer transition continuity (#442/#477)
   assert(
     manifest.files['cloud/admin/index.html'] === manifest.files['admin/index.html'],
     'legacy /admin/ alias must match /cloud/admin/ byte-for-byte without redirect loops',
@@ -345,7 +353,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
 
   for (const sitePage of ['products.html', 'decapod.html', 'clack/index.html', 'tbop.html', 'tecr.html', 'teea.html', 'trwa.html', 'trust/index.html', 'offerings.html', 'sitemap.xml', 'llms.txt']) {
     const content = await Deno.readTextFile(sitePage);
-    assert(!content.includes('https://decapodlabs.ai/pricing') && !content.includes('https://decapodlabs.ai/cloud/'), `${sitePage} must point to canonical https://decapodlabs.ai/darkmatter/ rather than legacy /pricing or /cloud/`);
+    assert(!content.includes('https://decapodlabs.ai/pricing.html') && !content.includes('https://decapodlabs.ai/cloud/'), `${sitePage} must not point to legacy /pricing.html or /cloud/`);
     assert(content.includes('https://decapodlabs.ai/darkmatter/'), `${sitePage} must reference canonical https://decapodlabs.ai/darkmatter/`);
   }
 

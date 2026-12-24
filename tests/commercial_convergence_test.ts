@@ -1,0 +1,325 @@
+// Darkmatter Pro Commercial Experience Convergence tests:
+// 1. Desktop-to-web purchase-intent parity in cloud-flow.js, shared/legacy-handoff.js, and admin/admin.js
+// 2. Public purchasing estimator (/pricing/ + pricing.js) calculations, uneven allocations, portable export, checkout handoff
+// 3. Enterprise procurement & trust experience (/trust/index.html) without fabricated claims or internal leaks
+
+const assert = (cond: unknown, msg: string) => {
+  if (!cond) throw new Error('commercial_convergence_failed: ' + msg);
+};
+
+async function loadScript<T>(path: string, exportName: string, extraGlobals: Record<string, unknown> = {}): Promise<T> {
+  const code = await Deno.readTextFile(path);
+  const sandbox: Record<string, unknown> = {
+    URL,
+    URLSearchParams,
+    Intl,
+    Date,
+    Map,
+    Set,
+    Promise,
+    setTimeout,
+    clearTimeout,
+    TextEncoder,
+    TextDecoder,
+    crypto,
+    btoa,
+    atob,
+    ...extraGlobals,
+  };
+  const fn = new Function('globalThis', 'window', code);
+  fn(sandbox, sandbox);
+  const exported = sandbox[exportName];
+  assert(exported, `expected global export ${exportName} from ${path}`);
+  return exported as T;
+}
+
+interface CloudFlowApi {
+  parseSourceParam: (s: string) => { status: string; source: string | null; valid: boolean };
+  parseSeatParam: (s: string) => { status: string; seats: number | null; alias?: string; valid: boolean };
+  parseObserverParam: (s: string) => { status: string; observers: number | null; alias?: string; valid: boolean };
+  parseBillingParam: (s: string) => { status: string; billing: string | null; alias?: string; valid: boolean };
+  parseRepoSearch: (s: string) => { status: string; slug: string | null; alias?: string; valid: boolean };
+  parseRepoCountParam: (s: string) => { status: string; repos: number | null; valid: boolean };
+  parsePurchaseContractParam: (s: string) => { status: string; contract: string | null; valid: boolean };
+  parsePurchaseIntent: (s: string) => {
+    present: boolean;
+    purchaseContract: string | null;
+    source: string | null;
+    repo: string | null;
+    repos: number | null;
+    seats: number | null;
+    observers: number | null;
+    billing: string | null;
+    intent: string | null;
+    legacyMapped: boolean;
+  };
+  buildPurchaseHandoffUrl: (opts: Record<string, unknown>) => string;
+  buildDarkmatterHandoffTarget: (loc: { pathname: string; search: string; hash: string }) => {
+    target: string;
+    preservedParams: string[];
+  };
+}
+
+interface LegacyHandoffApi {
+  buildDarkmatterHandoffTarget: (loc: { pathname: string; search: string; hash: string }) => {
+    target: string;
+    preservedParams: string[];
+  };
+}
+
+interface EstimatorApi {
+  calculateEstimate: (input: {
+    billing?: string;
+    cadence?: string;
+    repos: Array<{ name?: string; contributors: number; observers?: number }>;
+  }) => {
+    schemaVersion: string;
+    billing: string;
+    repoCount: number;
+    totalContributors: number;
+    totalObservers: number;
+    totalSeats: number;
+    grossMonthlyListCents: number;
+    annualListCents: number;
+    annualBilledCents: number;
+    annualSavingsCents: number;
+    discountAppliedCents: number;
+    effectiveMonthlyCents: number;
+    billedTotalCents: number;
+    prepaidAvailable: boolean;
+    disclaimer: string;
+    repos: Array<{
+      name: string;
+      contributors: number;
+      observers: number;
+      monthlyListCents: number;
+      annualBilledCents: number;
+    }>;
+  };
+  formatEstimateMarkdown: (est: ReturnType<EstimatorApi['calculateEstimate']>) => string;
+  formatEstimatePlainText: (est: ReturnType<EstimatorApi['calculateEstimate']>) => string;
+  buildCheckoutHandoffUrl: (est: ReturnType<EstimatorApi['calculateEstimate']>, opts?: Record<string, unknown>) => string;
+  hydrateStateFromSearch: (search: string, flow: CloudFlowApi) => {
+    billing: string;
+    source: string;
+    repos: Array<{ name: string; contributors: number; observers: number }>;
+  };
+}
+
+Deno.test('cloud-flow.js accepts source=desktop plus canonical and legacy desktop purchase-intent parameters seamlessly', async () => {
+  const flow = await loadScript<CloudFlowApi>('cloud-flow.js', 'DecapodCloudFlow');
+
+  // source=desktop, web, pricing, cli, admin, agent all accepted
+  for (const src of ['desktop', 'web', 'pricing', 'cli', 'admin', 'agent']) {
+    const res = flow.parseSourceParam(`?source=${src}`);
+    assert(res.valid && res.source === src, `expected valid source=${src}`);
+  }
+  assert(!flow.parseSourceParam('?source=untrusted_widget').valid, 'unknown source must be rejected');
+
+  // Legacy desktop params (contributors, cadence, repository, overseer_seats)
+  const legacyDesktop = flow.parsePurchaseIntent(
+    '?source=desktop&contributors=6&cadence=annual&overseer_seats=2&repos=5&repository=acme/core',
+  );
+  assert(legacyDesktop.present, 'desktop purchase intent must be present');
+  assert(legacyDesktop.source === 'desktop', 'source=desktop preserved');
+  assert(legacyDesktop.seats === 6, 'contributors mapped to seats=6');
+  assert(legacyDesktop.billing === 'year', 'cadence=annual mapped to billing=year');
+  assert(legacyDesktop.observers === 2, 'overseer_seats mapped to observers=2');
+  assert(legacyDesktop.repos === 5, 'repos=5 preserved');
+  assert(legacyDesktop.repo === 'acme/core', 'repository mapped to repo=acme/core');
+  assert(legacyDesktop.purchaseContract === 'darkmatter_pro', 'purchaseContract defaults to darkmatter_pro');
+  assert(legacyDesktop.intent === 'onboard', 'explicit purchase intent sets intent=onboard');
+  assert(legacyDesktop.legacyMapped === true, 'legacyMapped flag set');
+
+  // Canonical params (seats, billing, observers, repos, repo, purchase_contract)
+  const canonical = flow.parsePurchaseIntent(
+    '?source=pricing&purchase_contract=darkmatter_pro&seats=30&observers=4&repos=5&billing=month',
+  );
+  assert(canonical.present && canonical.source === 'pricing', 'canonical pricing intent present');
+  assert(canonical.seats === 30 && canonical.observers === 4 && canonical.repos === 5, 'canonical counts preserved');
+  assert(canonical.billing === 'month' && canonical.purchaseContract === 'darkmatter_pro', 'canonical billing & contract');
+  assert(canonical.legacyMapped === false, 'canonical params do not set legacyMapped');
+
+  // Conflicting canonical + legacy aliases fail closed
+  assert(!flow.parseSeatParam('?seats=6&contributors=8').valid, 'conflicting seats vs contributors must fail closed');
+  assert(!flow.parseBillingParam('?billing=month&cadence=annual').valid, 'conflicting billing vs cadence must fail closed');
+
+  // buildPurchaseHandoffUrl emits canonical /darkmatter/ purchase contract URL
+  const handoff = flow.buildPurchaseHandoffUrl({
+    origin: 'https://decapodlabs.ai',
+    source: 'desktop',
+    contributors: 6,
+    cadence: 'annual',
+    observers: 2,
+    repos: 5,
+    repository: 'acme/core',
+  });
+  const parsedUrl = new URL(handoff);
+  assert(parsedUrl.pathname === '/darkmatter/', 'purchase handoff targets /darkmatter/');
+  assert(parsedUrl.searchParams.get('intent') === 'onboard', 'handoff sets intent=onboard');
+  assert(parsedUrl.searchParams.get('purchase_contract') === 'darkmatter_pro', 'handoff sets purchase_contract=darkmatter_pro');
+  assert(parsedUrl.searchParams.get('seats') === '6', 'handoff canonicalizes contributors -> seats');
+  assert(parsedUrl.searchParams.get('billing') === 'year', 'handoff canonicalizes cadence -> billing');
+  assert(parsedUrl.searchParams.get('observers') === '2', 'handoff preserves observers');
+  assert(parsedUrl.searchParams.get('repos') === '5', 'handoff preserves repos');
+  assert(parsedUrl.searchParams.get('repo') === 'acme/core', 'handoff canonicalizes repository -> repo');
+  assert(parsedUrl.searchParams.get('source') === 'desktop', 'handoff preserves source=desktop');
+
+  // Legacy handoff in cloud-flow.js & shared/legacy-handoff.js preserves & canonicalizes desktop intent
+  const legacyHandoff = await loadScript<LegacyHandoffApi>('shared/legacy-handoff.js', 'DecapodLegacyHandoff');
+  for (const mod of [flow, legacyHandoff]) {
+    const res = mod.buildDarkmatterHandoffTarget({
+      pathname: '/cloud/',
+      search: '?source=desktop&contributors=6&cadence=annual&observers=2&repos=5&repository=acme/core&purchase_contract=darkmatter_pro',
+      hash: '',
+    });
+    const t = new URL(res.target, 'https://decapodlabs.ai');
+    assert(t.pathname === '/darkmatter/', 'legacy handoff targets /darkmatter/');
+    assert(t.searchParams.get('source') === 'desktop', 'legacy handoff preserves source=desktop');
+    assert(t.searchParams.get('seats') === '6', 'legacy handoff canonicalizes contributors -> seats');
+    assert(t.searchParams.get('billing') === 'year', 'legacy handoff canonicalizes cadence -> billing');
+    assert(t.searchParams.get('observers') === '2', 'legacy handoff preserves observers');
+    assert(t.searchParams.get('repos') === '5', 'legacy handoff preserves repos');
+    assert(t.searchParams.get('repo') === 'acme/core', 'legacy handoff canonicalizes repository -> repo');
+    assert(t.searchParams.get('intent') === 'onboard', 'legacy handoff ensures explicit intent=onboard');
+  }
+});
+
+Deno.test('Public purchasing estimator calculates golden 5x6=30 seats ($1,500/mo), uneven mixed-role fleets, annual discount, portable exports, and checkout handoff', async () => {
+  const flow = await loadScript<CloudFlowApi>('cloud-flow.js', 'DecapodCloudFlow');
+  const estimator = await loadScript<EstimatorApi>('pricing.js', 'DecapodPurchasingEstimator', {
+    DecapodCloudFlow: flow,
+  });
+
+  // Golden scenario: 5 repos x 6 Contributors = 30 seats = $1,500.00 gross monthly list
+  const goldenMonthly = estimator.calculateEstimate({
+    billing: 'month',
+    repos: [
+      { name: 'repo-1', contributors: 6, observers: 0 },
+      { name: 'repo-2', contributors: 6, observers: 0 },
+      { name: 'repo-3', contributors: 6, observers: 0 },
+      { name: 'repo-4', contributors: 6, observers: 0 },
+      { name: 'repo-5', contributors: 6, observers: 0 },
+    ],
+  });
+  assert(goldenMonthly.repoCount === 5, '5 repos');
+  assert(goldenMonthly.totalContributors === 30 && goldenMonthly.totalObservers === 0 && goldenMonthly.totalSeats === 30, '30 contributor seats');
+  assert(goldenMonthly.grossMonthlyListCents === 150000, `expected $1,500.00 (150000 cents), got ${goldenMonthly.grossMonthlyListCents}`);
+  assert(goldenMonthly.billedTotalCents === 150000, 'monthly billed total is $1,500.00');
+  assert(goldenMonthly.annualSavingsCents === 144000, 'annual savings is $1,440.00/yr (8%)');
+  assert(goldenMonthly.prepaidAvailable === false, 'zero disabled prepaid commitments advertised');
+  assert(/server-side quote/i.test(goldenMonthly.disclaimer), 'explicit server quote disclaimer');
+
+  // Same golden scenario on annual billing: 30 * $552 = $16,560.00/yr ($1,380.00/mo effective)
+  const goldenAnnual = estimator.calculateEstimate({
+    billing: 'year',
+    repos: [
+      { name: 'repo-1', contributors: 6, observers: 0 },
+      { name: 'repo-2', contributors: 6, observers: 0 },
+      { name: 'repo-3', contributors: 6, observers: 0 },
+      { name: 'repo-4', contributors: 6, observers: 0 },
+      { name: 'repo-5', contributors: 6, observers: 0 },
+    ],
+  });
+  assert(goldenAnnual.annualBilledCents === 1656000, `expected $16,560.00/yr, got ${goldenAnnual.annualBilledCents}`);
+  assert(goldenAnnual.effectiveMonthlyCents === 138000, 'effective monthly is $1,380.00/mo');
+  assert(goldenAnnual.discountAppliedCents === 144000, '8% annual discount applied');
+
+  // Uneven per-repo mixed-role fleet (Contributor $50/mo + Observer $20/mo, annual 8% off)
+  const mixed = estimator.calculateEstimate({
+    billing: 'year',
+    repos: [
+      { name: 'platform-api', contributors: 8, observers: 2 },
+      { name: 'web-client', contributors: 4, observers: 2 },
+      { name: 'infra-ops', contributors: 2, observers: 3 },
+    ],
+  });
+  // 14 contributors * $50 = $700; 7 observers * $20 = $140 => $840/mo gross list
+  assert(mixed.totalContributors === 14 && mixed.totalObservers === 7, '14 contributors + 7 observers');
+  assert(mixed.grossMonthlyListCents === 84000, `expected $840.00/mo gross list, got ${mixed.grossMonthlyListCents}`);
+  // Annual: 14 * $552 ($7,728) + 7 * $220.80 ($1,545.60) = $9,273.60 = 927360 cents
+  assert(mixed.annualBilledCents === 927360, `expected $9,273.60/yr, got ${mixed.annualBilledCents}`);
+
+  // Minimum 1 Contributor enforced per enrolled repository
+  const minEnforced = estimator.calculateEstimate({
+    billing: 'month',
+    repos: [{ name: 'empty-try', contributors: 0, observers: 2 }],
+  });
+  assert(minEnforced.totalContributors === 1, 'minimum 1 contributor enforced per repo');
+
+  // Portable Markdown & plain-text exports carry exact figures and procurement link
+  const md = estimator.formatEstimateMarkdown(goldenMonthly);
+  const txt = estimator.formatEstimatePlainText(goldenMonthly);
+  assert(md.includes('$1,500.00/mo') && md.includes('repo-5') && md.includes('/trust/#procurement'), 'Markdown export complete');
+  assert(txt.includes('$1,500.00/mo') && txt.includes('repo-5') && txt.includes('/trust/#procurement'), 'Plain text export complete');
+
+  // Checkout handoff URL preserves exact selected configuration
+  const checkoutUrl = new URL(estimator.buildCheckoutHandoffUrl(mixed, { flow, origin: 'https://decapodlabs.ai' }));
+  assert(checkoutUrl.pathname === '/darkmatter/', 'checkout handoff goes to /darkmatter/');
+  assert(checkoutUrl.searchParams.get('purchase_contract') === 'darkmatter_pro', 'purchase_contract set');
+  assert(checkoutUrl.searchParams.get('intent') === 'onboard', 'intent=onboard set');
+  assert(checkoutUrl.searchParams.get('repos') === '3', 'repos=3');
+  assert(checkoutUrl.searchParams.get('seats') === '14', 'seats=14');
+  assert(checkoutUrl.searchParams.get('observers') === '7', 'observers=7');
+  assert(checkoutUrl.searchParams.get('billing') === 'year', 'billing=year');
+
+  // Incoming desktop URL pre-populates estimator cleanly
+  const hydrated = estimator.hydrateStateFromSearch('?source=desktop&contributors=30&cadence=annual&repos=5', flow);
+  assert(hydrated.source === 'desktop' && hydrated.billing === 'year' && hydrated.repos.length === 5, 'hydrated desktop params');
+  assert(hydrated.repos.every(r => r.contributors === 6), '30 seats across 5 repos hydrates to 6 per repo');
+});
+
+Deno.test('Homepage, enterprise, and admin.js enforce explicit purchase intent and zero disabled prepaid advertising', async () => {
+  const [indexHtml, enterpriseHtml, adminJs] = await Promise.all([
+    Deno.readTextFile('index.html'),
+    Deno.readTextFile('enterprise/index.html'),
+    Deno.readTextFile('admin/admin.js'),
+  ]);
+
+  assert(
+    indexHtml.includes('href="https://decapodlabs.ai/darkmatter/?intent=onboard&amp;purchase_contract=darkmatter_pro&amp;source=web&amp;seats=1&amp;billing=month"'),
+    'index.html Get Darkmatter Pro CTA must initiate explicit purchase intent',
+  );
+  assert(
+    enterpriseHtml.includes('href="https://decapodlabs.ai/darkmatter/?intent=onboard&amp;purchase_contract=darkmatter_pro&amp;source=web&amp;seats=1&amp;billing=month"'),
+    'enterprise/index.html Start Darkmatter Pro CTA must initiate explicit purchase intent',
+  );
+  assert(!/24-Month Prepaid|17\.2% savings/i.test(indexHtml), 'index.html must not advertise disabled 24-month prepaid commitments');
+  assert(indexHtml.includes('href="/pricing/"'), 'index.html must link to /pricing/ estimator');
+  assert(indexHtml.includes('href="/trust/index.html#procurement"'), 'index.html must link to /trust/index.html#procurement');
+  assert(
+    adminJs.includes('flow.parsePurchaseIntent') && adminJs.includes('decapod:pending-purchase-intent'),
+    'admin/admin.js must parse purchase intent and persist across auth/reload/cancel',
+  );
+});
+
+Deno.test('/trust/index.html covers enterprise procurement, permission boundaries, honest compliance posture, and zero Propodus internal leaks', async () => {
+  const trustHtml = await Deno.readTextFile('trust/index.html');
+
+  for (const required of [
+    'id="procurement"',
+    'id="permission-boundaries"',
+    'CONTRACTING ENTITY &amp; CONTACT',
+    'PURCHASING, RENEWAL &amp; PAYMENTS',
+    'DATA HANDLING, RETENTION &amp; EXPORT',
+    'HOSTING, SUBPROCESSORS &amp; COMPLIANCE POSTURE',
+    'Supported jurisdictions',
+    'Cancellation &amp; renewal',
+    'Invoices &amp; payment methods',
+    'subject to enterprise review and written agreement',
+    'zero GitHub repository admin privileges',
+    'does <strong>not</strong> automatically grant organization financial or billing authority',
+    'no unnecessary paid Contributor seats',
+    'does <strong>not</strong> claim third-party certifications',
+    'href="/pricing/"',
+    'href="/status/"',
+    'href="/contact/"',
+  ]) {
+    assert(trustHtml.includes(required), `/trust/index.html missing enterprise procurement disclosure: ${required}`);
+  }
+
+  // Zero internal Propodus leaks in trust/index.html
+  assert(!/\bpropodus\b/i.test(trustHtml), '/trust/index.html must contain zero Propodus internal leaks');
+  // Zero fabricated certification claims
+  assert(!/\bSOC\s*2\s+certified\b|\bISO\s*27001\s+certified\b|\bHIPAA\s+compliant\b|\b99\.9+%\s+SLA\b/i.test(trustHtml), 'must not claim fabricated certifications or SLAs');
+});
