@@ -176,6 +176,15 @@
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
         "deno test --no-remote --no-npm --allow-read=. tests/"
       ]
+    },
+    {
+      "id": "part-a-all-spec-reviews",
+      "summary": "Complete spec reviews across ARCHITECTURE, INTERFACES, SECURITY, and OPERATIONS for Part A",
+      "input_digest": "sha256:7165c160fdcabd773fb71695880c987d9bc384d85e7b40253096c6707c5ae3b3",
+      "proof_refs": [
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. tests/"
+      ]
     }
   ],
   "intents": {
@@ -231,6 +240,22 @@
           "reviewed_code_fingerprint": "f493b884e18d9e4ccb5bad40727dc59149821459d2f2c3f08fc1324eea4b286d",
           "reviewed_diff_fingerprint": "3f1b61f98ae6c8f91902625759c7c3abd73d2055684a65162bf1b7c6b66663ac",
           "spec_material_hash": "809c9d8fc519b046e139acb6e5dfd1d90d697fba0ca2c80f40b8f82f9c81855b"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Reviewed OPERATIONS.md against Part A diff: static deployment model, verification commands (scripts/check-site.ts expanded to 16 docs with reconciled reviewed_sources_digest, deno test tests/ 81/81), and non-weakening proof procedures remain accurate pending Part B portal bundle drop and Chrome CDP qualification.",
+          "reviewed_code_fingerprint": "f493b884e18d9e4ccb5bad40727dc59149821459d2f2c3f08fc1324eea4b286d",
+          "reviewed_diff_fingerprint": "3f1b61f98ae6c8f91902625759c7c3abd73d2055684a65162bf1b7c6b66663ac",
+          "spec_material_hash": "8ad70c2225b1d85c1ff747b64cc7d2cb8befa9dc4fd6fe2c02adb16d8c12c0e1"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Reviewed SECURITY.md against Part A diff: zero new network egress, trackers, inline scripts, or auth/payment authority added; /specs/** remains strictly zero-script; internal codename and disabled 24-month prepaid claims scrubbed; all 83 cloud-app-manifest.json portal files remain byte-unchanged.",
+          "reviewed_code_fingerprint": "f493b884e18d9e4ccb5bad40727dc59149821459d2f2c3f08fc1324eea4b286d",
+          "reviewed_diff_fingerprint": "3f1b61f98ae6c8f91902625759c7c3abd73d2055684a65162bf1b7c6b66663ac",
+          "spec_material_hash": "c5f6ab935337a1996e23504af27b496487218b3023663e14427d8638daea5c61"
         }
       ],
       "state": "APPROVED",
@@ -241,7 +266,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798155106Z"
+      "updated_at": "1798155196Z"
     },
     "trajectory": {
       "active_boundaries": [
