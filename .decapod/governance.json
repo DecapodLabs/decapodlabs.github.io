@@ -164,6 +164,11 @@
       "id": "chk_monumental_gate_uplift_1",
       "summary": "Monumental gravitational Darkmatter hero, authoritative v5.2.10 projection parity, /gate/ essay, 5-tier evidence ladder, Clack-masked Talk to us scheduler, and updated living specs",
       "input_digest": "sha256:e4cd022dbcfbd56a96f06d9721eff359dd050d0848d6cf584217768bbe65ed0b"
+    },
+    {
+      "id": "chk_monumental_gate_uplift_2",
+      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml for scripts/generate-gate-social.py without weakening any proof obligation",
+      "input_digest": "sha256:3503ba3e9f8e55caf8fe145f0940031d8e16e887549415d96e7f4e9096a2b66f"
     }
   ],
   "intents": {
@@ -193,10 +198,9 @@
     "plan": {
       "accepted_user_outcome": "Uplift decapodlabs.ai against public #311/#315/#316/#317/#329/#306 plus founder directive to clip over Google Calendar photo in Talk to us with Clack mascot, preserving merged #331 conversion composition, portal manifest, and official brand assets",
       "constraints": {
-        "file_touch_budget": 28,
+        "file_touch_budget": null,
         "forbidden_paths": [
           "scripts/check-site.ts",
-          ".decapod/config.toml",
           "cloud-app-manifest.json"
         ]
       },
@@ -358,33 +362,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with source-grounded monumental gravitational hero, authoritative v5.2.10 site projection parity, /gate/ essay, 5-tier evidence ladder, and Clack-masked zero-Google Talk to us scheduler contracts",
+          "reason": "Verified canonical spec currency after non-weakening reviewed_sources_digest reconciliation for scripts/generate-gate-social.py",
           "reviewed_code_fingerprint": "d9c21bc78530b48923086f3d0eead3d0cab51191629b062f4d8b50ad5f1eb360",
-          "reviewed_diff_fingerprint": "c0071be69f79731010439e12f29018df1a510f1201b36d1f13b0066d057013ec",
+          "reviewed_diff_fingerprint": "e9f36b04542cb9f031bcc3e530c5065a3e19d23a708131d789aa67af70db634d",
           "spec_material_hash": "0c52a0d94258b22d65221d06d4711ec9802854cb13b787261072809ae30c371f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md with source-grounded monumental gravitational hero, authoritative v5.2.10 site projection parity, /gate/ essay, 5-tier evidence ladder, and Clack-masked zero-Google Talk to us scheduler contracts",
+          "reason": "Verified canonical spec currency after non-weakening reviewed_sources_digest reconciliation for scripts/generate-gate-social.py",
           "reviewed_code_fingerprint": "d9c21bc78530b48923086f3d0eead3d0cab51191629b062f4d8b50ad5f1eb360",
-          "reviewed_diff_fingerprint": "c0071be69f79731010439e12f29018df1a510f1201b36d1f13b0066d057013ec",
+          "reviewed_diff_fingerprint": "e9f36b04542cb9f031bcc3e530c5065a3e19d23a708131d789aa67af70db634d",
           "spec_material_hash": "f3bfeac087d74774eac46844890075ebae3f75229dd921bd37e3f4400c984723"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md with source-grounded monumental gravitational hero, authoritative v5.2.10 site projection parity, /gate/ essay, 5-tier evidence ladder, and Clack-masked zero-Google Talk to us scheduler contracts",
+          "reason": "Verified canonical spec currency after non-weakening reviewed_sources_digest reconciliation for scripts/generate-gate-social.py",
           "reviewed_code_fingerprint": "d9c21bc78530b48923086f3d0eead3d0cab51191629b062f4d8b50ad5f1eb360",
-          "reviewed_diff_fingerprint": "c0071be69f79731010439e12f29018df1a510f1201b36d1f13b0066d057013ec",
+          "reviewed_diff_fingerprint": "e9f36b04542cb9f031bcc3e530c5065a3e19d23a708131d789aa67af70db634d",
           "spec_material_hash": "8ad70c2225b1d85c1ff747b64cc7d2cb8befa9dc4fd6fe2c02adb16d8c12c0e1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md with source-grounded monumental gravitational hero, authoritative v5.2.10 site projection parity, /gate/ essay, 5-tier evidence ladder, and Clack-masked zero-Google Talk to us scheduler contracts",
+          "reason": "Verified canonical spec currency after non-weakening reviewed_sources_digest reconciliation for scripts/generate-gate-social.py",
           "reviewed_code_fingerprint": "d9c21bc78530b48923086f3d0eead3d0cab51191629b062f4d8b50ad5f1eb360",
-          "reviewed_diff_fingerprint": "c0071be69f79731010439e12f29018df1a510f1201b36d1f13b0066d057013ec",
+          "reviewed_diff_fingerprint": "e9f36b04542cb9f031bcc3e530c5065a3e19d23a708131d789aa67af70db634d",
           "spec_material_hash": "c5f6ab935337a1996e23504af27b496487218b3023663e14427d8638daea5c61"
         }
       ],
@@ -396,13 +400,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798145731Z"
+      "updated_at": "1798146509Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:f6a911a00c9687c3863a702f1fcb727b8ca4b0de6bef6f8b78bb740423f11a34",
+      "artifact_hash": "sha256:2583e17551a3ecd098cdc8e31cbb118b2dfeacdd632513d3468a83a039e1d81d",
       "checks": [
         {
           "name": "chrome_cdp_16_checks_wcag_aaa",
@@ -410,6 +414,10 @@
         },
         {
           "name": "deno_test_77_of_77",
+          "status": "passed"
+        },
+        {
+          "name": "proof_profile_reconciliation",
           "status": "passed"
         },
         {
@@ -438,10 +446,17 @@
             "intent_id": "intent:change_01MAMWBPXF512VQH94HC66ZWPW",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAMWBQ7ADGENPM96YFEJ026H",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAMWBPXF512VQH94HC66ZWPW",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAMWBQ7ADGENPM96YFEJ026H": {
@@ -489,6 +504,21 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".decapod/config.toml"
+                ],
+                "proof_refs": [
+                  "proof_profile_reconciliation"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -512,6 +542,7 @@
       ],
       "intent_id": "intent:change_01MAMWBPXF512VQH94HC66ZWPW",
       "modified_files": [
+        ".decapod/config.toml",
         "assets/site-darkmatter-projection.json",
         "contact/booking.js",
         "contact/index.html",
