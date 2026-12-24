@@ -1,5 +1,11 @@
 # Architecture
 
+## Brand Identity Palette, Enterprise Contrast Isolation & In-Place Google Calendar Drawer (`apis_01mak0bjc9985azb`)
+
+- **Vector-Precision Darkmatter Diamond & Original Decapod Mascot Icons (`assets/icons/darkmatter-mark.{webp,png}`, `assets/icons/decapod.{webp,png}`):** Renders the 45-degree rotated rounded-square Darkmatter diamond in electric observatory blue (`#38bdf8` -> `#3b82f6`) over `#070b13`–`#101c33` (`4.9 KB` WebP) and composites `/assets/mascot.png` cleanly onto warm charcoal obsidian (`7.8 KB` WebP), pairing with `.products-dock-pill.is-blue` / `.is-orange`, `.btn-dm-blue`, `.dl-copybar.is-blue`, and product-keyed stage glows in `styles.css`.
+- **Panel Link Specificity Boundary (`styles.css`):** Scopes `.dl-panel a:not(.dl-btn)` so panel prose links never override `.dl-btn-primary` text color (`var(--obsidian)` on `var(--obsidian-ink)`), resolving white-on-white button rendering on `/enterprise/` and `/contact/`.
+- **Lazy In-Place Scheduling Drawer (`main.js`, `styles.css`, `contact/booking.js`, `contact/index.html`):** Mounts `#dlTalkCalendarBackdrop` and `#dlTalkCalendarDrawer` lazily on first click of any `.nav-talk` or `/contact/` CTA outside `/contact/`, preserving exact `window.scrollY`, loading the official Google Calendar Appointment Schedule embed (`?gv=true`, verified free of `X-Frame-Options: SAMEORIGIN`), surfacing detected IANA timezone + direct `https://calendar.app.google/2L9E96tMC2EVGoQR8` fallback + Darkmatter Pro (`$50/mo`) conversion bar, and guarding `document.addEventListener` cleanly for offline Deno DOM stubs.
+
 ## Bespoke Product Icon Assets, Navigation Marks & Single-Line Pricing Grid (`code_01majye4kr7dktfw`)
 
 - **Self-Hosted Optimized Icon Library (`assets/icons/`, `clack/icon.png`):** Stores paired `256x256` WebP primary and PNG fallback assets (`darkmatter-mark.{webp,png}`, `decapod.{webp,png}`, `clack.{webp,png}`, `memoria.{webp,png}`, `amnion.{webp,png}`) plus `768x768` `memoria-stage.webp` (`20.2 KB`), avoiding third-party CDNs while naming the Darkmatter mark `darkmatter-mark` to preserve strict private source-locator hygiene (`tests/publication_provenance_test.ts`). Updates `clack/icon.png` directly so the `/clack/` route inherits the new game app icon while leaving `/assets/mascot.png`, `/assets/mascot.svg`, and signed `cloud-app-manifest.json` files untouched.
@@ -427,7 +433,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `99698b92149f4dbbe9ab0f06c6744451e71f437f60faae624a60ddde0a6c0a33`
+- Repository signal fingerprint: `74f107bdfd9526866eb2085ddaf4833f7f017274ca08c10141b5a7695ada6cea`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (15 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

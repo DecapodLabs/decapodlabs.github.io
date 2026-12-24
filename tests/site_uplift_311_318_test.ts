@@ -107,9 +107,12 @@ Deno.test('#313 Booking surface enforces provider allowlist, DST timezone format
   const replay = await guard.submit('req-1', async () => { calls++; return { bookingId: 'bk_02' }; });
   assert(!first.duplicate && replay.duplicate && calls === 1, 'double-submit must deduplicate cleanly');
 
-  // Contact page defaults to unconfigured (no fake calendar) and preserves #guided-setup
+  // Contact page binds founder-approved Google Calendar appointment schedule and preserves #guided-setup
   const html = await Deno.readTextFile('contact/index.html');
-  assert(html.includes('meta name="decapod-booking-provider" content=""'), 'production contact page must ship with unconfigured provider until founder approves calendar');
+  assert(
+    html.includes('meta name="decapod-booking-provider" content="https://calendar.google.com/calendar/appointments/schedules/AcZssZ3UB_EkS1OHgkKCKw5lHN1I_A1AJp6u6R6jOw0MPBPFNP1ac2_cFV0bbK32nRgcpTVsj-blyxaK?gv=true"'),
+    'contact page must bind the founder-approved Google Calendar appointment schedule URL',
+  );
   assert(html.includes('id="guided-setup"') && html.includes('id="discovery-call"'), 'contact page must preserve both discovery call and bounded guided setup');
 });
 
@@ -267,4 +270,14 @@ Deno.test('Site-wide sleek machined copy bars and products.html obsidian gallery
       stylesCss.includes('white-space: nowrap;'),
     'Darkmatter Pro seat pricing must keep $20/mo Observer on a single indivisible line',
   );
+  assert(
+    stylesCss.includes('.dl-panel a:not(.dl-btn)') &&
+      mainJs.includes('dlTalkCalendarDrawer') &&
+      mainJs.includes('2L9E96tMC2EVGoQR8') &&
+      productsHtml.includes('products-dock-pill is-blue') &&
+      productsHtml.includes('products-dock-pill is-orange'),
+    'Enterprise CTA contrast fix, in-place Talk to us Google Calendar drawer, and Darkmatter-blue/Decapod-orange brand colors must be active',
+  );
+  const clackHtml = await Deno.readTextFile('clack/index.html');
+  assert(clackHtml.includes('/docs/darkmatter/amnion-and-tui/') && clackHtml.includes('<strong>Amnion</strong>'), 'Clack page Products dropdown must include Amnion');
 });

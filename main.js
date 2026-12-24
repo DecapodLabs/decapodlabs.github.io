@@ -1337,5 +1337,214 @@
         }
       }
     }
+
+    // ------------------------------------------------------------------
+    // 6. Site-wide in-place "Talk to us" Google Calendar / Google Meet
+    //    dropdown drawer (drops down over the current page without
+    //    navigating away or losing the user's scroll position).
+    // ------------------------------------------------------------------
+    const TALK_DIRECT_URL = "https://calendar.app.google/2L9E96tMC2EVGoQR8";
+    const TALK_EMBED_URL = "https://calendar.google.com/calendar/appointments/schedules/AcZssZ3UB_EkS1OHgkKCKw5lHN1I_A1AJp6u6R6jOw0MPBPFNP1ac2_cFV0bbK32nRgcpTVsj-blyxaK?gv=true";
+
+    function isContactPage() {
+      try {
+        const p = window.location && window.location.pathname ? window.location.pathname : "";
+        return p === "/contact" || p === "/contact/" || p === "/contact/index.html";
+      } catch {
+        return false;
+      }
+    }
+
+    function detectVisitorTimezone() {
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        return typeof tz === "string" && tz.length > 0 && tz.length <= 64 ? tz : "UTC";
+      } catch {
+        return "UTC";
+      }
+    }
+
+    let talkBackdrop = null;
+    let talkDrawer = null;
+    let talkFrameMounted = false;
+    let lastTalkTrigger = null;
+
+    function closeTalkDrawer() {
+      if (!talkBackdrop || !talkDrawer) return;
+      talkBackdrop.classList.remove("is-open");
+      talkDrawer.classList.remove("is-open");
+      talkBackdrop.hidden = true;
+      talkDrawer.hidden = true;
+      document.documentElement.classList.remove("dl-talk-open");
+      if (lastTalkTrigger && typeof lastTalkTrigger.focus === "function") {
+        lastTalkTrigger.setAttribute("aria-expanded", "false");
+        lastTalkTrigger.focus();
+      }
+    }
+
+    function ensureTalkDrawer() {
+      if (talkDrawer && talkBackdrop) return;
+      const tz = detectVisitorTimezone();
+
+      talkBackdrop = document.createElement("div");
+      talkBackdrop.id = "dlTalkCalendarBackdrop";
+      talkBackdrop.className = "dl-talk-backdrop";
+      talkBackdrop.hidden = true;
+      talkBackdrop.addEventListener("click", closeTalkDrawer);
+
+      talkDrawer = document.createElement("section");
+      talkDrawer.id = "dlTalkCalendarDrawer";
+      talkDrawer.className = "dl-talk-drawer";
+      talkDrawer.setAttribute("role", "dialog");
+      talkDrawer.setAttribute("aria-modal", "true");
+      talkDrawer.setAttribute("aria-labelledby", "dlTalkDrawerTitle");
+      talkDrawer.hidden = true;
+
+      const head = document.createElement("div");
+      head.className = "dl-talk-head";
+
+      const headLeft = document.createElement("div");
+      headLeft.className = "dl-talk-head-copy";
+      const kicker = document.createElement("span");
+      kicker.className = "dl-talk-kicker";
+      const liveDot = document.createElement("span");
+      liveDot.className = "dl-talk-dot";
+      liveDot.setAttribute("aria-hidden", "true");
+      kicker.appendChild(liveDot);
+      kicker.appendChild(document.createTextNode("FOUNDER DISCOVERY CALL · 30 MIN · GOOGLE MEET"));
+
+      const title = document.createElement("h2");
+      title.id = "dlTalkDrawerTitle";
+      title.className = "dl-talk-title";
+      title.textContent = "Schedule directly on Google Calendar";
+
+      headLeft.appendChild(kicker);
+      headLeft.appendChild(title);
+
+      const headRight = document.createElement("div");
+      headRight.className = "dl-talk-head-actions";
+
+      const tzChip = document.createElement("span");
+      tzChip.className = "dl-talk-tz";
+      tzChip.textContent = tz;
+
+      const extLink = document.createElement("a");
+      extLink.className = "dl-talk-ext";
+      extLink.href = TALK_DIRECT_URL;
+      extLink.target = "_blank";
+      extLink.rel = "noopener noreferrer";
+      extLink.textContent = "Open in Google Calendar ↗";
+
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "dl-talk-close";
+      closeBtn.setAttribute("aria-label", "Close scheduling calendar");
+      closeBtn.textContent = "×";
+      closeBtn.addEventListener("click", closeTalkDrawer);
+
+      headRight.appendChild(tzChip);
+      headRight.appendChild(extLink);
+      headRight.appendChild(closeBtn);
+
+      head.appendChild(headLeft);
+      head.appendChild(headRight);
+
+      const frameWrap = document.createElement("div");
+      frameWrap.className = "dl-talk-frame-wrap";
+      frameWrap.id = "dlTalkFrameWrap";
+
+      const loadingMsg = document.createElement("div");
+      loadingMsg.className = "dl-talk-loading";
+      loadingMsg.id = "dlTalkLoading";
+      loadingMsg.textContent = "Loading live Google Calendar availability...";
+      frameWrap.appendChild(loadingMsg);
+
+      const foot = document.createElement("div");
+      foot.className = "dl-talk-foot";
+
+      const footNote = document.createElement("span");
+      footNote.className = "dl-talk-foot-note";
+      footNote.innerHTML = "Ready to start self-serve? <strong>Darkmatter Pro</strong> is <strong>$50/mo</strong> per user × repo (Contributor) · <strong>$20/mo</strong> Observer.";
+
+      const footActions = document.createElement("div");
+      footActions.className = "dl-talk-foot-actions";
+
+      const startPro = document.createElement("a");
+      startPro.className = "dl-talk-pro-cta";
+      startPro.href = "https://decapodlabs.ai/darkmatter/";
+      startPro.textContent = "Start Darkmatter Pro ($50/mo) →";
+
+      const fullContact = document.createElement("a");
+      fullContact.className = "dl-talk-secondary-link";
+      fullContact.href = "/contact/#guided-setup";
+      fullContact.textContent = "Guided setup details →";
+
+      footActions.appendChild(fullContact);
+      footActions.appendChild(startPro);
+      foot.appendChild(footNote);
+      foot.appendChild(footActions);
+
+      talkDrawer.appendChild(head);
+      talkDrawer.appendChild(frameWrap);
+      talkDrawer.appendChild(foot);
+
+      document.body.appendChild(talkBackdrop);
+      document.body.appendChild(talkDrawer);
+    }
+
+    function openTalkDrawer(trigger) {
+      ensureTalkDrawer();
+      lastTalkTrigger = trigger || null;
+      if (lastTalkTrigger) lastTalkTrigger.setAttribute("aria-expanded", "true");
+
+      if (!talkFrameMounted) {
+        talkFrameMounted = true;
+        const wrap = document.getElementById("dlTalkFrameWrap");
+        const loading = document.getElementById("dlTalkLoading");
+        if (wrap) {
+          const iframe = document.createElement("iframe");
+          iframe.className = "dl-talk-frame";
+          iframe.title = "Decapod Labs Google Calendar discovery call booking";
+          iframe.referrerPolicy = "strict-origin-when-cross-origin";
+          iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox");
+          iframe.src = TALK_EMBED_URL;
+          iframe.addEventListener("load", () => {
+            if (loading) loading.hidden = true;
+            iframe.classList.add("is-loaded");
+          });
+          wrap.appendChild(iframe);
+        }
+      }
+
+      talkBackdrop.hidden = false;
+      talkDrawer.hidden = false;
+      document.documentElement.classList.add("dl-talk-open");
+      requestAnimationFrame(() => {
+        if (talkBackdrop) talkBackdrop.classList.add("is-open");
+        if (talkDrawer) talkDrawer.classList.add("is-open");
+      });
+      const closeBtn = talkDrawer.querySelector(".dl-talk-close");
+      if (closeBtn && typeof closeBtn.focus === "function") closeBtn.focus();
+    }
+
+    if (!isContactPage() && typeof document.addEventListener === "function" && typeof document.createElement === "function") {
+      const talkSelectors = 'a.nav-talk, a[data-dl-talk-trigger], a.dl-btn[href="/contact/"], a.hero-text-link[href="/contact/"], a.btn[href="/contact/"], a.text-link[href="/contact/"]';
+      for (const link of document.querySelectorAll(talkSelectors)) {
+        link.setAttribute("aria-haspopup", "dialog");
+        link.setAttribute("aria-expanded", "false");
+        link.setAttribute("aria-controls", "dlTalkCalendarDrawer");
+        link.addEventListener("click", ev => {
+          if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
+          ev.preventDefault();
+          openTalkDrawer(link);
+        });
+      }
+      document.addEventListener("keydown", ev => {
+        if (ev.key === "Escape" && talkDrawer && !talkDrawer.hidden) {
+          ev.preventDefault();
+          closeTalkDrawer();
+        }
+      });
+    }
   }
 })();

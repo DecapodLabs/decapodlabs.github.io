@@ -1,5 +1,11 @@
 # Interfaces
 
+## Unified Five-Product Dropdown, Live Google Calendar Booking & Darkmatter Pro Funnel (`apis_01mak0bjc9985azb`)
+
+- **Shared `Products` Dropdown (`index.html`, `products.html`, `decapod.html`, `clack/index.html`, `enterprise/index.html`, `contact/index.html`, `status/index.html`, `assurance/index.html`, `research/**`):** Exposes all five products in canonical order (`Memoria`, `Darkmatter`, `Decapod`, `Clack`, `Amnion` -> `/docs/darkmatter/amnion-and-tui/`) with `28x28` icons and `styles.css?v=20261223-brand` + `main.js?v=20261223-brand` (zero scripts added to `/specs/`).
+- **In-Place `Talk to us` Booking Dialog (`#dlTalkCalendarDrawer`, `main.js`, `GET /contact/`):** Intercepts non-modified primary clicks on `Talk to us` links outside `/contact/` to open `#dlTalkCalendarDrawer` (`role="dialog"`, `aria-modal="true"`, Escape & backdrop dismiss) embedding `https://calendar.google.com/calendar/appointments/schedules/AcZssZ3UB_EkS1OHgkKCKw5lHN1I_A1AJp6u6R6jOw0MPBPFNP1ac2_cFV0bbK32nRgcpTVsj-blyxaK?gv=true` with direct link `https://calendar.app.google/2L9E96tMC2EVGoQR8` and `/contact/#guided-setup` / `https://decapodlabs.ai/darkmatter/` actions; `contact/index.html` binds the same founder-approved schedule via `<meta name="decapod-booking-provider">`.
+- **Conversion Funnel Controls (`index.html`, `products.html`, `enterprise/index.html`):** Exposes `.hero-funnel-strip` (`$50/mo per user x repo · Contributor`, `$20/mo Observer`, direct `https://decapodlabs.ai/darkmatter/` link), `.btn-dm-blue` Darkmatter CTAs, Decapod orange `Explore Decapod` CTA, and high-contrast `.dl-btn-primary` buttons on `/enterprise/`.
+
 ## Product Icon Assets, Navigation Dropdown Icons & Pricing Row Contract (`code_01majye4kr7dktfw`)
 
 - **`GET /assets/icons/{darkmatter-mark,decapod,clack,memoria,amnion}.{webp,png}` & `/assets/icons/memoria-stage.webp`:** Public self-hosted product icon endpoints served directly from GitHub Pages with `<picture>` WebP-first delivery and PNG fallback (`styles.css?v=20261223-icons`).
@@ -492,7 +498,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `99698b92149f4dbbe9ab0f06c6744451e71f437f60faae624a60ddde0a6c0a33`
+- Repository signal fingerprint: `74f107bdfd9526866eb2085ddaf4833f7f017274ca08c10141b5a7695ada6cea`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (15 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
