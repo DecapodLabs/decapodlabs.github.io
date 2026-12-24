@@ -4,31 +4,409 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07090e">
-<title>Memoria films · Decapod Labs</title>
-<meta name="description" content="Watch four Memoria films about ownership, independent agents, engineering governance and recovering decisions from Git history.">
+<title>Films · Decapod Labs</title>
+<meta name="description" content="Watch Decapod Labs short films, technical walkthroughs, Shorts, and live engineering sessions covering Darkmatter, Decapod, and Memoria.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="Films · Decapod Labs">
+<meta property="og:description" content="Short films, engineering walkthroughs, Shorts, and full live sessions from Decapod Labs.">
+<meta property="og:url" content="https://decapodlabs.ai/films/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Films · Decapod Labs">
+<meta name="twitter:description" content="Short films, engineering walkthroughs, Shorts, and full live sessions from Decapod Labs.">
+<meta name="twitter:image" content="https://decapodlabs.ai/assets/social-preview.png">
 <link rel="canonical" href="https://decapodlabs.ai/films/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<meta property="og:image" content="https://decapodlabs.ai/films/flagship.jpg">
 <link rel="stylesheet" href="/styles.css?v=20261224-cal2">
 <script src="/main.js?v=20261224-cal2" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "@id": "https://decapodlabs.ai/films/#collection",
+  "name": "Films · Decapod Labs",
+  "url": "https://decapodlabs.ai/films/",
+  "description": "Short films, engineering walkthroughs, vertical Shorts, and live engineering sessions from Decapod Labs.",
+  "inLanguage": "en-US",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Decapod Labs",
+    "url": "https://decapodlabs.ai/"
+  }
+}
+</script>
 <style>
-body.films-page{background:#090b0f;color:#f6f5ef;font-family:Geist,system-ui,sans-serif;font-synthesis:none}
-.films-main{width:min(1240px,calc(100% - 48px));margin:auto;padding-block:clamp(2.5rem,5vw,4.5rem) 6rem}
-.films-subnav,.films-jump,.films-footer-links{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center}
-.films-jump{justify-content:flex-start;gap:10px 22px;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid rgba(255,255,255,0.12)}
-.films-main a{color:inherit;text-decoration:underline;text-underline-offset:.28em;text-decoration-color:rgba(246,245,239,0.34);transition:color .16s ease,text-decoration-color .16s ease}
-.films-main a:hover,.films-main a:focus-visible,.films-main small{color:#f9bc87;text-decoration-color:#f9bc87}
-.films-main h1{font-size:clamp(3rem,7.2vw,6.4rem);letter-spacing:-.058em;line-height:.98;margin:clamp(2rem,5vh,3.5rem) 0 1.6rem;text-wrap:balance}
-.films-jump,.films-main small{font:500 .82rem/1.6 "Geist Mono",monospace;font-variant-numeric:tabular-nums}
-.films-main article{border-top:1px solid rgba(255,255,255,0.12);display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.75fr);gap:clamp(1.75rem,4vw,4rem);align-items:center;padding:clamp(2.4rem,5.5vw,4.8rem) 0;scroll-margin-top:88px}
-.films-main article:first-of-type{border-top:0;padding-top:1.5rem}
-.films-main article:target{border-color:#f9bc87}
-.films-main h2{font-size:clamp(1.9rem,3.3vw,3.1rem);letter-spacing:-.046em;line-height:1.06;margin:.85rem 0 1rem;text-wrap:balance}
-.films-main p{line-height:1.62;color:rgba(246,245,239,0.74);margin:.9rem 0 1.5rem;text-wrap:pretty}
-.films-main video{display:block;width:100%;height:auto;max-height:74vh;background:#030406;object-fit:contain;border-radius:14px;border:1px solid rgba(255,255,255,0.12);box-shadow:inset 0 1px 0 rgba(255,255,255,0.1),0 28px 72px rgba(0,0,0,0.65)}
-#social video{width:min(100%,39vh);justify-self:center}
-.films-footer-links{border-top:1px solid rgba(255,255,255,0.12);padding-top:2rem;margin-top:1rem}
-@media(max-width:760px){.films-main article{grid-template-columns:1fr}.films-main article p{margin:.6rem 0}.films-main h2{margin:.4rem 0}}
+body.films-page {
+  background: #06080d;
+  color: #f6f5f1;
+  font-family: "Geist", system-ui, -apple-system, sans-serif;
+  font-synthesis: none;
+}
+
+.films-hero {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(2.4rem, 4.5vw, 3.8rem) 0 clamp(1.6rem, 3vw, 2.4rem);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background:
+    radial-gradient(64% 95% at 86% 0%, rgba(56, 189, 248, 0.12) 0%, rgba(6, 8, 13, 0) 68%),
+    radial-gradient(56% 85% at 14% 0%, rgba(255, 90, 54, 0.11) 0%, rgba(6, 8, 13, 0) 65%),
+    #06080d;
+}
+
+.films-wrap {
+  width: min(1240px, calc(100% - 48px));
+  margin: 0 auto;
+}
+
+.films-hero-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem 2rem;
+}
+
+.films-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 0.74rem/1 "Geist Mono", ui-monospace, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #ff6a47;
+  margin: 0 0 0.9rem;
+}
+
+.films-eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ff5a36;
+  box-shadow: 0 0 10px rgba(255, 90, 54, 0.75);
+}
+
+.films-hero h1 {
+  font-size: clamp(2.4rem, 5.2vw, 4.1rem);
+  letter-spacing: -0.048em;
+  line-height: 1.02;
+  margin: 0 0 0.75rem;
+  text-wrap: balance;
+}
+
+.films-hero-lead {
+  max-width: 58ch;
+  margin: 0;
+  font-size: 1.03rem;
+  line-height: 1.58;
+  color: rgba(246, 245, 241, 0.74);
+  text-wrap: pretty;
+}
+
+.films-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.films-yt-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 90, 54, 0.45);
+  background: rgba(255, 90, 54, 0.14);
+  color: #fff6f3;
+  font-size: 0.88rem;
+  font-weight: 560;
+  text-decoration: none;
+  transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1), background 160ms ease, border-color 160ms ease;
+}
+
+.films-yt-btn:hover,
+.films-yt-btn:focus-visible {
+  background: rgba(255, 90, 54, 0.24);
+  border-color: rgba(255, 90, 54, 0.78);
+  outline: none;
+}
+
+.films-yt-btn:active {
+  transform: scale(0.97);
+}
+
+.films-jump-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 1.65rem;
+}
+
+.films-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(255, 255, 255, 0.035);
+  color: rgba(246, 245, 241, 0.84);
+  font: 500 0.78rem/1.3 "Geist Mono", ui-monospace, monospace;
+  text-decoration: none;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+}
+
+.films-pill:hover,
+.films-pill:focus-visible {
+  border-color: rgba(255, 90, 54, 0.55);
+  background: rgba(255, 90, 54, 0.1);
+  color: #ffffff;
+  outline: none;
+}
+
+.films-pill.is-blue:hover,
+.films-pill.is-blue:focus-visible {
+  border-color: rgba(56, 189, 248, 0.58);
+  background: rgba(56, 189, 248, 0.11);
+}
+
+.films-main {
+  padding: clamp(2rem, 4vw, 3.2rem) 0 4.5rem;
+}
+
+.films-section {
+  padding-bottom: clamp(2.4rem, 4.5vw, 3.6rem);
+  margin-bottom: clamp(2.2rem, 4vw, 3.2rem);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  scroll-margin-top: 84px;
+}
+
+.films-section:last-of-type {
+  border-bottom: 0;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.films-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+  margin-bottom: 1.35rem;
+}
+
+.films-section-head h2 {
+  font-size: clamp(1.35rem, 2.3vw, 1.75rem);
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+
+.films-section-sub {
+  margin: 0;
+  font-size: 0.88rem;
+  color: rgba(246, 245, 241, 0.62);
+}
+
+.films-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.films-shorts-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.film-card {
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, rgba(19, 23, 33, 0.92) 0%, rgba(11, 14, 21, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 18px 42px rgba(0, 0, 0, 0.45);
+  transition: border-color 180ms ease, transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  scroll-margin-top: 90px;
+}
+
+.film-card:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.film-card:target {
+  border-color: #ff6a47;
+  box-shadow: inset 0 1px 0 rgba(255, 90, 54, 0.25), 0 0 0 1px rgba(255, 90, 54, 0.35), 0 22px 48px rgba(0, 0, 0, 0.55);
+}
+
+.film-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #020306;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.film-frame.is-vertical {
+  aspect-ratio: 9 / 16;
+  max-height: 520px;
+}
+
+.film-frame iframe,
+.film-frame video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  object-fit: cover;
+  background: #020306;
+}
+
+.film-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 16px 18px 18px;
+  flex: 1;
+}
+
+.film-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font: 500 0.72rem/1.2 "Geist Mono", ui-monospace, monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.film-tag {
+  color: #ff7959;
+}
+
+.film-tag.is-blue {
+  color: #5bc8fa;
+}
+
+.film-tag.is-indigo {
+  color: #9bb0ff;
+}
+
+.film-duration {
+  color: rgba(246, 245, 241, 0.56);
+}
+
+.film-card h3 {
+  font-size: 1.08rem;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+  margin: 0;
+  color: #f6f5f1;
+  text-wrap: balance;
+}
+
+.film-card p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.54;
+  color: rgba(246, 245, 241, 0.68);
+  text-wrap: pretty;
+  flex: 1;
+}
+
+.film-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 0.45rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 0.82rem;
+}
+
+.film-speaker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: rgba(246, 245, 241, 0.78);
+}
+
+.film-watch-link {
+  color: #f6f5f1;
+  text-decoration: none;
+  font-weight: 550;
+  white-space: nowrap;
+  transition: color 140ms ease;
+}
+
+.film-watch-link:hover,
+.film-watch-link:focus-visible {
+  color: #ff7959;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  outline: none;
+}
+
+.film-caption-note {
+  font: 500 0.72rem/1 "Geist Mono", ui-monospace, monospace;
+  color: rgba(246, 245, 241, 0.48);
+}
+
+.films-cta-strip {
+  margin-top: 2.8rem;
+  padding: 22px 24px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(135deg, rgba(16, 24, 38, 0.85) 0%, rgba(12, 14, 20, 0.92) 100%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+}
+
+.films-cta-strip p {
+  margin: 0;
+  font-size: 0.96rem;
+  color: rgba(246, 245, 241, 0.82);
+}
+
+.films-cta-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 960px) {
+  .films-shorts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .films-wrap {
+    width: calc(100% - 32px);
+  }
+  .films-grid,
+  .films-shorts-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .film-frame.is-vertical {
+    max-height: 560px;
+  }
+}
 </style>
 </head>
 <body class="films-page">
@@ -75,75 +453,368 @@ body.films-page{background:#090b0f;color:#f6f5ef;font-family:Geist,system-ui,san
     </div>
   </div>
 </header>
+
+<section class="films-hero" aria-labelledby="filmsHeroTitle">
+  <div class="films-wrap">
+    <div class="films-hero-row">
+      <div>
+        <p class="films-eyebrow"><span class="films-eyebrow-dot" aria-hidden="true"></span>DECAPOD LABS CINEMA · @DECAPODLABS</p>
+        <h1 id="filmsHeroTitle">Films &amp; engineering sessions.</h1>
+        <p class="films-hero-lead">Short films, cross-lab memory walkthroughs, vertical Shorts, and unedited engineering sessions for Darkmatter, Decapod, and Memoria. Captions are enabled directly in the player.</p>
+      </div>
+      <div class="films-hero-actions">
+        <a class="films-yt-btn" href="https://www.youtube.com/@decapodlabs" target="_blank" rel="noopener noreferrer">YouTube @decapodlabs <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-dm-blue" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <nav class="films-jump-bar" aria-label="Jump to video category">
+      <a class="films-pill" href="#featured">Featured Films</a>
+      <a class="films-pill is-blue" href="#shorts">Shorts</a>
+      <a class="films-pill" href="#live-sessions">Live Engineering</a>
+      <a class="films-pill" href="#investor">Thesis</a>
+      <a class="films-pill is-blue" href="#six-seconds">Six Seconds</a>
+      <a class="films-pill" href="#walkthrough">Four-Lab Memory</a>
+    </nav>
+  </div>
+</section>
+
 <main id="main" class="films-main">
-  <div class="films-subnav"><a href="/">← Decapod Labs</a><a href="/docs/memoria/">Memoria docs</a></div>
-  <h1>Memoria films</h1>
-  <nav class="films-jump" aria-label="Jump to film">
-    <a href="#flagship">Ownership</a>
-    <a href="#investor">Governance</a>
-    <a href="#social">Four labs</a>
-    <a href="#walkthrough">Walkthrough</a>
-  </nav>
-  <article id="flagship" aria-labelledby="flagship-title">
-    <div>
-      <small>FILM · 1:56 · CC</small>
-      <h2 id="flagship-title">Your knowledge. Your agents.</h2>
-      <p>Muse writes a note without revealing its contents. Antigravity finds a library at dawn. What stays yours when the assistant changes?</p>
-      <a href="flagship.mp4" download>Download MP4</a> · <a href="flagship.vtt" download>English captions</a>
-    </div>
-    <video controls playsinline preload="none" width="1920" height="1080" poster="flagship.jpg" aria-labelledby="flagship-title">
-      <source src="flagship.mp4" type="video/mp4">
-      <track kind="captions" srclang="en" label="English" src="flagship.vtt">
-    </video>
-  </article>
-  <article id="investor" aria-labelledby="investor-title">
-    <div>
-      <small>FILM · 2:55 · CC</small>
-      <h2 id="investor-title">Where does intelligence reside?</h2>
-      <p>A lead engineer boards a plane. <img class="dl-founder-avatar dl-founder-avatar-sm" src="/assets/founder-alex-raber.webp" alt="Alex H. Raber" width="24" height="24">Alex Raber asks what the team can still do and what evidence would show that the work met its requirements.</p>
-      <a href="investor.mp4" download>Download MP4</a> · <a href="investor.vtt" download>English captions</a>
-    </div>
-    <video controls playsinline preload="none" width="1920" height="1080" poster="investor.jpg" aria-labelledby="investor-title">
-      <source src="investor.mp4" type="video/mp4">
-      <track kind="captions" srclang="en" label="English" src="investor.vtt">
-    </video>
-  </article>
-  <article id="social" aria-labelledby="social-title">
-    <div>
-      <small>SHORT · 0:45 · CC</small>
-      <h2 id="social-title">No lab owns the memory.</h2>
-      <p>Follow note #63 from Muse to Antigravity, then watch ChatGPT and Grok Bot join the exchange.</p>
-      <a href="social.mp4" download>Download MP4</a> · <a href="social.vtt" download>English captions</a>
-    </div>
-    <video controls playsinline preload="none" width="1080" height="1920" poster="social.jpg" aria-labelledby="social-title">
-      <source src="social.mp4" type="video/mp4">
-      <track kind="captions" srclang="en" label="English" src="social.vtt">
-    </video>
-  </article>
-  <article id="walkthrough" aria-labelledby="walkthrough-title">
-    <div>
-      <small>WALKTHROUGH · 5:12 · CC</small>
-      <h2 id="walkthrough-title">The anatomy of durable intelligence</h2>
-      <p>Trace a retry rule across Antigravity, Codex, Pi and OpenCode. Inspect the recorded decisions, rewind Git history and check the tests. The demo uses Memoria 0.1.1.</p>
-      <a href="walkthrough.mp4" download>Download MP4</a> · <a href="walkthrough.vtt" download>English captions</a>
-    </div>
-    <video controls playsinline preload="none" width="1920" height="1080" poster="walkthrough.jpg" aria-labelledby="walkthrough-title">
-      <source src="walkthrough.mp4" type="video/mp4">
-      <track kind="captions" srclang="en" label="English" src="walkthrough.vtt">
-    </video>
-  </article>
-  <div class="films-footer-links">
-    <a href="https://github.com/DecapodLabs/memoria">Get Memoria on GitHub</a>
-    <a href="https://decapodlabs.ai/darkmatter/">Start Darkmatter Pro ($50/mo) →</a>
-    <a href="/contact/" data-dl-talk-trigger>Talk with Decapod Labs</a>
+  <div class="films-wrap">
+
+    <section class="films-section" id="featured" aria-labelledby="featuredHeading">
+      <div class="films-section-head">
+        <h2 id="featuredHeading">Featured Films &amp; Engineering</h2>
+        <p class="films-section-sub">Concise films and technical walkthroughs with built-in closed captions.</p>
+      </div>
+      <div class="films-grid">
+        <article class="film-card" id="investor" aria-labelledby="investor-title">
+          <div class="film-frame">
+            <iframe title="Where Does Intelligence Actually Reside? | The Decapod Labs Thesis"
+              src="https://www.youtube-nocookie.com/embed/qMs--lw3rJc?rel=0&amp;cc_load_policy=1"
+              loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen></iframe>
+          </div>
+          <div class="film-card-body">
+            <div class="film-meta-row">
+              <span class="film-tag">THESIS FILM</span>
+              <span class="film-duration">2:55 · CC</span>
+            </div>
+            <h3 id="investor-title">Where Does Intelligence Actually Reside? | The Decapod Labs Thesis</h3>
+            <p>A lead engineer boards a plane. What can the team still do safely, and what evidence proves the work met its requirements?</p>
+            <div class="film-card-foot">
+              <span class="film-speaker"><img class="dl-founder-avatar dl-founder-avatar-xs" src="/assets/founder-alex-raber.webp" alt="Alex H. Raber" width="20" height="20">Alex H. Raber</span>
+              <a class="film-watch-link" href="https://www.youtube.com/watch?v=qMs--lw3rJc" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="film-card" id="six-seconds" aria-labelledby="six-seconds-title">
+          <div class="film-frame">
+            <iframe title="Six Seconds | A Darkmatter Short Film"
+              src="https://www.youtube-nocookie.com/embed/sH_FTn5pFNM?rel=0&amp;cc_load_policy=1"
+              loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen></iframe>
+          </div>
+          <div class="film-card-body">
+            <div class="film-meta-row">
+              <span class="film-tag is-blue">DARKMATTER SHORT FILM</span>
+              <span class="film-duration">1:45 · CC</span>
+            </div>
+            <h3 id="six-seconds-title">Six Seconds | A Darkmatter Short Film</h3>
+            <p>Follow a single timing shift across code, dependencies, and proof inside the Darkmatter spatial workspace.</p>
+            <div class="film-card-foot">
+              <span class="film-caption-note">YouTube · Captions in player</span>
+              <a class="film-watch-link" href="https://www.youtube.com/watch?v=sH_FTn5pFNM" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="film-card" id="walkthrough" aria-labelledby="walkthrough-title">
+          <div class="film-frame">
+            <iframe title="Connected 4 Competing AI Labs to One Shared Memory: Here's How"
+              src="https://www.youtube-nocookie.com/embed/I9803veT-e4?rel=0&amp;cc_load_policy=1"
+              loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen></iframe>
+          </div>
+          <div class="film-card-body">
+            <div class="film-meta-row">
+              <span class="film-tag is-indigo">MEMORIA WALKTHROUGH</span>
+              <span class="film-duration">5:13 · CC</span>
+            </div>
+            <h3 id="walkthrough-title">Connected 4 Competing AI Labs to One Shared Memory: Here's How</h3>
+            <p>Trace a retry rule across Antigravity, Codex, Pi, and OpenCode, inspect recorded decisions, rewind Git history, and verify the tests.</p>
+            <div class="film-card-foot">
+              <span class="film-caption-note">YouTube · Captions in player</span>
+              <a class="film-watch-link" href="https://www.youtube.com/watch?v=I9803veT-e4" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="film-card" id="announcing-darkmatter" aria-labelledby="announcing-darkmatter-title">
+          <div class="film-frame">
+            <iframe title="Announcing Darkmatter"
+              src="https://www.youtube-nocookie.com/embed/W18x8oClXEk?rel=0&amp;cc_load_policy=1"
+              loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen></iframe>
+          </div>
+          <div class="film-card-body">
+            <div class="film-meta-row">
+              <span class="film-tag is-blue">DARKMATTER LAUNCH</span>
+              <span class="film-duration">1:36 · CC</span>
+            </div>
+            <h3 id="announcing-darkmatter-title">Announcing Darkmatter</h3>
+            <p>Why did a downloaded audiobook stop after chapter one? Trace the change back to the exact line that caused it in Darkmatter.</p>
+            <div class="film-card-foot">
+              <span class="film-caption-note">YouTube · Captions in player</span>
+              <a class="film-watch-link" href="https://www.youtube.com/watch?v=W18x8oClXEk" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="film-card" id="intro" aria-labelledby="intro-title">
+          <div class="film-frame">
+            <iframe title="Decapod Labs Intro | Alex H. Raber"
+              src="https://www.youtube-nocookie.com/embed/1Zv8iEUgJvo?rel=0&amp;cc_load_policy=1"
+              loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen></iframe>
+          </div>
+          <div class="film-card-body">
+            <div class="film-meta-row">
+              <span class="film-tag">FOUNDER INTRO</span>
+              <span class="film-duration">1:10 · CC</span>
+            </div>
+            <h3 id="intro-title">Decapod Labs Intro | Alex H. Raber</h3>
+            <p>A direct introduction to why Decapod Labs exists and how Decapod, Darkmatter, and Memoria fit together.</p>
+            <div class="film-card-foot">
+              <span class="film-speaker"><img class="dl-founder-avatar dl-founder-avatar-xs" src="/assets/founder-alex-raber.webp" alt="Alex H. Raber" width="20" height="20">Alex H. Raber</span>
+              <a class="film-watch-link" href="https://www.youtube.com/watch?v=1Zv8iEUgJvo" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="film-card" id="flagship" aria-labelledby="flagship-title">
+          <div class="film-frame">
+            <video controls playsinline preload="none" width="1920" height="1080" poster="flagship.jpg" aria-labelledby="flagship-title">
+              <source src="flagship.mp4" type="video/mp4">
+              <track kind="captions" srclang="en" label="English" src="flagship.vtt" default>
+            </video>
+          </div>
+          <div class="film-card-body">
+            <div class="film-meta-row">
+              <span class="film-tag is-indigo">MEMORIA FLAGSHIP</span>
+              <span class="film-duration">1:56 · CC</span>
+            </div>
+            <h3 id="flagship-title">Your knowledge. Your agents.</h3>
+            <p>Muse writes a note without revealing its contents. Antigravity finds a library at dawn. What stays yours when the assistant changes?</p>
+            <div class="film-card-foot">
+              <span class="film-caption-note">In-player English captions</span>
+              <a class="film-watch-link" href="/docs/memoria/">Explore Memoria Docs →</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="films-section" id="shorts" aria-labelledby="shortsHeading">
+      <div class="films-section-head">
+        <h2 id="shortsHeading">Shorts</h2>
+        <p class="films-section-sub">Quick vertical takes on multi-lab memory, agent abstractions, and autonomous engineering infrastructure.</p>
+      </div>
+      <div class="films-shorts-grid">
+        <article class="film-card" id="social" aria-labelledby="social-title">
+          <div class="film-frame is-vertical">
+            <iframe title="We Made Meta Muse, ChatGPT, Grok &amp; Gemini Talk to Each Other"
+              src="https://www.youtube-nocookie.com/embed/YsoQ7I9TOaU?rel=0&amp;cc_load_policy=1"
+              loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen></iframe>
+          </div>
+          <div class="film-card-body">
+            <div class="film-meta-row">
+              <span class="film-tag is-indigo">SHORT · FOUR LABS</span>
+              <span class="film-duration">0:45 · CC</span>
+            </div>
+            <h3 id="social-title">We Made Meta Muse, ChatGPT, Grok &amp; Gemini Talk to Each Other</h3>
+            <p>Follow note #63 from Muse to Antigravity, then watch ChatGPT and Grok join the exchange through one private Git repo.</p>
+            <div class="film-card-foot">
+              <span class="film-caption-note">YouTube Short</span>
+              <a class="film-watch-link" href="https://www.youtube.com/shorts/YsoQ7I9TOaU" target="_blank" rel="noopener noreferrer">Watch Short ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="film-card" id="skills-wrong-abstraction" aria-labelledby="skills-title">
+          <div class="film-frame is-vertical">
+            <iframe title="AI Skills Are the Wrong Abstraction."
+              src="https://www.youtube-nocookie.com/embed/OBwh8sTv3CA?rel=0&amp;cc_load_policy=1"
+              loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen></iframe>
+          </div>
+          <div class="film-card-body">
+            <div class="film-meta-row">
+              <span class="film-tag">SHORT · ARCHITECTURE</span>
+              <span class="film-duration">SHORT · CC</span>
+            </div>
+            <h3 id="skills-title">AI Skills Are the Wrong Abstraction.</h3>
+            <p>Why repository-native governance and verifiable state outlast ad-hoc skill files across models and sessions.</p>
+            <div class="film-card-foot">
+              <span class="film-caption-note">YouTube Short</span>
+              <a class="film-watch-link" href="https://www.youtube.com/shorts/OBwh8sTv3CA" target="_blank" rel="noopener noreferrer">Watch Short ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="film-card" id="infrastructure-short" aria-labelledby="infra-short-title">
+          <div class="film-frame is-vertical">
+            <iframe title="Decapod Labs: The Infrastructure for Autonomous Engineering"
+              src="https://www.youtube-nocookie.com/embed/QVm91n05heE?rel=0&amp;cc_load_policy=1"
+              loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen></iframe>
+          </div>
+          <div class="film-card-body">
+            <div class="film-meta-row">
+              <span class="film-tag is-blue">SHORT · PLATFORM</span>
+              <span class="film-duration">SHORT · CC</span>
+            </div>
+            <h3 id="infra-short-title">Decapod Labs: The Infrastructure for Autonomous Engineering</h3>
+            <p>Govern how agents work and inspect what they build with Decapod, Darkmatter, and Memoria.</p>
+            <div class="film-card-foot">
+              <span class="film-caption-note">YouTube Short</span>
+              <a class="film-watch-link" href="https://www.youtube.com/shorts/QVm91n05heE" target="_blank" rel="noopener noreferrer">Watch Short ↗</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="films-section" id="live-sessions" aria-labelledby="liveHeading">
+      <div class="films-section-head">
+        <h2 id="liveHeading">Full Live Engineering Sessions</h2>
+        <p class="films-section-sub">Unedited real-time builds, multi-agent coordination, and live cross-lab repository demos.</p>
+      </div>
+      <div class="films-grid">
+        <article class="film-card" id="live-nine-agents" aria-labelledby="live-nine-title">
+          <div class="film-frame">
+            <iframe title="Live Engineering: Nine Agents &amp; Building Decapod with Decapod"
+              src="https://www.youtube-nocookie.com/embed/n7_CfdqlsB0?rel=0&amp;cc_load_policy=1"
+              loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen></iframe>
+          </div>
+          <div class="film-card-body">
+            <div class="film-meta-row">
+              <span class="film-tag">LIVE ENGINEERING</span>
+              <span class="film-duration">1:24:04 · CC</span>
+            </div>
+            <h3 id="live-nine-title">Live Engineering: Nine Agents &amp; Building Decapod with Decapod</h3>
+            <p>Full live session coordinating nine concurrent coding agents building Decapod itself under isolated worktrees and commit-bound validation.</p>
+            <div class="film-card-foot">
+              <span class="film-caption-note">Full live recording</span>
+              <a class="film-watch-link" href="https://www.youtube.com/watch?v=n7_CfdqlsB0" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="film-card" id="four-labs-demo" aria-labelledby="four-labs-title">
+          <div class="film-frame">
+            <iframe title="Connected Meta, Google, OpenAI &amp; xAI Through a Memoria Private Git Repo"
+              src="https://www.youtube-nocookie.com/embed/mB17EOXnIwo?rel=0&amp;cc_load_policy=1"
+              loading="lazy" referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen></iframe>
+          </div>
+          <div class="film-card-body">
+            <div class="film-meta-row">
+              <span class="film-tag is-indigo">LIVE DEMO</span>
+              <span class="film-duration">37:50 · CC</span>
+            </div>
+            <h3 id="four-labs-title">Connected Meta, Google, OpenAI &amp; xAI Through a Memoria Private Git Repo</h3>
+            <p>End-to-end live demonstration connecting four AI model ecosystems through a single user-owned Memoria repository.</p>
+            <div class="film-card-foot">
+              <span class="film-caption-note">Full live recording</span>
+              <a class="film-watch-link" href="https://www.youtube.com/watch?v=mB17EOXnIwo" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <aside class="films-cta-strip" aria-label="Next steps">
+      <p>Ready to govern your coding agents locally or share verified repository state across your team?</p>
+      <div class="films-cta-links">
+        <a class="btn btn-dm-blue" href="https://decapodlabs.ai/darkmatter/">Start Darkmatter Pro ($50/mo) →</a>
+        <a class="btn btn-primary" href="/#quickstart">Install Free Locally →</a>
+        <a class="btn btn-ghost-dark" href="/contact/" data-dl-talk-trigger>Talk to us</a>
+      </div>
+    </aside>
   </div>
 </main>
-<script>
-document.addEventListener('play', event => {
-  document.querySelectorAll('video').forEach(player => {
-    if (player !== event.target) player.pause();
-  });
-}, true);
-</script>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-monument">
+      <div class="footer-brand-col">
+        <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+        <p class="footer-tagline">Accountable autonomous engineering infrastructure. Intent, custody, trajectory, and commit-bound proof.</p>
+        <p class="footer-status-link"><a href="/status/"><span class="dl-status-dot-neutral" aria-hidden="true"></span>System Status →</a></p>
+      </div>
+      <div class="footer-col">
+        <h3>Products</h3>
+        <ul>
+          <li><a href="/products.html">All Products</a></li>
+          <li><a href="https://decapodlabs.ai/darkmatter/">Darkmatter →</a></li>
+          <li><a href="/decapod.html">Decapod Kernel</a></li>
+          <li><a href="/clack/index.html">Clack for macOS</a></li>
+          <li><a href="/docs/memoria/">Memoria →</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Platform</h3>
+        <ul>
+          <li><a href="/#architecture">Architecture</a></li>
+          <li><a href="/#features">Features</a></li>
+          <li><a href="/enterprise/">For Teams</a></li>
+          <li><a href="/#pricing">Pricing</a></li>
+          <li><a href="/specs/">Open Specifications →</a></li>
+          <li><a href="https://decapodlabs.ai/docs/">Documentation →</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Research</h3>
+        <ul>
+          <li><a href="/films/" aria-current="page">Films &amp; Sessions</a></li>
+          <li><a href="/research/">Papers &amp; Studies</a></li>
+          <li><a href="/research/benchmarks/">Benchmarks &amp; Evaluations</a></li>
+          <li><a href="/trwa.html">The Right to Walk Away</a></li>
+          <li><a href="/teea.html">Engineering Attention</a></li>
+          <li><a href="/tbop.html">The Burden of Proof</a></li>
+          <li><a href="/tecr.html">End of Continuous Rework</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Trust &amp; Agents</h3>
+        <ul>
+          <li><a href="/status/">System Status →</a></li>
+          <li><a href="/assurance/">Assurance →</a></li>
+          <li><a href="/trust/index.html">Trust &amp; Privacy →</a></li>
+          <li><a href="/contact/">Talk to us →</a></li>
+          <li><a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+          <li><a href="/llms.txt">For agents (llms.txt)</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 Decapod Labs</span>
+      <span class="footer-meta-note">Local-first · Zero covert analytics</span>
+    </div>
+  </div>
+</footer>
 </body>
 </html>

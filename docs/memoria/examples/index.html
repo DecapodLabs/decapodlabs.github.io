@@ -18,8 +18,8 @@
 <meta name="twitter:description" content="Real conversational workflows for researchers, engineers, and everyday life.">
 <link rel="canonical" href="https://decapodlabs.ai/docs/memoria/examples/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
-<link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
+<link rel="stylesheet" href="/styles.css?v=20261223-cal">
+<link rel="stylesheet" href="/docs/docs.css?v=20261224-docs-brand-v2">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Practical Examples","description":"Real conversational workflows for researchers, engineers, and everyday life.","url":"https://decapodlabs.ai/docs/memoria/examples/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
 </head>
 <body class="docs-page" data-docs-product="memoria">
@@ -27,35 +27,43 @@
 <header class="nav nav-obsidian">
   <div class="wrap nav-content">
     <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
-    <nav class="nav-links" aria-label="Site navigation">
+    <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
       <a href="/#architecture">Architecture</a>
       <a href="/#features">Features</a>
       <div class="nav-dropdown">
         <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
         <div class="nav-dropdown-menu" role="group" aria-label="Products">
-          <a href="/docs/memoria/">
-            <strong>Memoria</strong>
-            <span>Git-native personal knowledge graph</span>
+          <a href="/docs/memoria/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/memoria.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Memoria</strong><span>Your second brain, stored in Git</span></span>
           </a>
-          <a href="/darkmatter/">
-            <strong>Darkmatter</strong>
-            <span>Spatial workspace &amp; change provenance</span>
+          <a href="https://decapodlabs.ai/darkmatter/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/darkmatter-mark.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Darkmatter</strong><span>Spatial workspace &amp; change provenance</span></span>
           </a>
-          <a href="/decapod.html">
-            <strong>Decapod</strong>
-            <span>Metacognitive governance kernel</span>
+          <a href="/decapod.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/decapod.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Decapod</strong><span>Local-first governance kernel</span></span>
           </a>
-          <a href="/clack/">
-            <strong>Clack</strong>
-            <span>Native macOS agent workspace</span>
+          <a href="/clack/index.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/clack.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Clack</strong><span>Native macOS agent workspace</span></span>
+          </a>
+          <a href="/docs/darkmatter/amnion-and-tui/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/amnion.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Amnion</strong><span>Voice &amp; terminal AI operator</span></span>
           </a>
         </div>
       </div>
+      <a href="/enterprise/">For teams</a>
       <a href="/research/">Research</a>
       <a href="/docs/" aria-current="page">Docs</a>
       <a href="/specs/">Specs</a>
     </nav>
-    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    <div class="nav-right-actions">
+      <a class="nav-talk" href="/contact/">Talk to us</a>
+      <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
   </div>
 </header>
 <div class="docs-subbar" role="region" aria-label="Documentation product switcher">
@@ -112,17 +120,17 @@
     </nav>
     <div class="docs-prose">
       <h1 id="practical-examples">Practical Examples</h1>
-<p>Here is what Memoria looks like in daily life across three different kinds of users - with the actual human conversations and what your agent does behind the scenes.</p>
+<p>Here is what Memoria looks like in daily life across three different kinds of users, with the actual human conversations and what your agent does behind the scenes.</p>
 <hr>
 <h2 id="1-for-researchers-evolving-literature-competing-claims">1. For Researchers: Evolving Literature &amp; Competing Claims<a class="docs-anchor" href="#1-for-researchers-evolving-literature-competing-claims" aria-label="Link to 1. For Researchers: Evolving Literature &amp; Competing Claims">#</a></h2>
-<p><strong>The problem:</strong> You read dozens of papers over a year. Later, a new study contradicts an assumption you cited in an earlier draft - and you need to know <em>which</em> notes relied on the old claim.</p>
-<h3 id="day-1-capturing-a-paper">Day 1  -  Capturing a Paper<a class="docs-anchor" href="#day-1-capturing-a-paper" aria-label="Link to Day 1  -  Capturing a Paper">#</a></h3>
+<p><strong>The problem:</strong> You read dozens of papers over a year. Later, a new study contradicts an assumption you cited in an earlier draft, and you need to know <em>which</em> notes relied on the old claim.</p>
+<h3 id="day-1-capturing-a-paper">Day 1, Capturing a Paper<a class="docs-anchor" href="#day-1-capturing-a-paper" aria-label="Link to Day 1, Capturing a Paper">#</a></h3>
 <blockquote class="docs-dialogue"><p><strong>You:</strong> &quot;Just finished reading Chen et al. (2025) on sparse attention quantization. Their main claim is that 4-bit KV cache quantization stays within 0.3% perplexity on 128k context if you keep the first 4 sink tokens in FP16. Save that under <code>llm-inference</code> and <code>quantization</code>, high confidence.&quot;</p>
 <p><strong>Agent:</strong> Captures two linked atomic notes with <code>sources: [&quot;Chen et al. 2025&quot;]</code>, <code>labels: [&quot;llm-inference&quot;, &quot;quantization&quot;]</code>, <code>confidence: 3</code>, and records the sink-token condition as a <code>depends_on</code> edge.</p></blockquote>
-<h3 id="month-4-recording-a-contradiction">Month 4  -  Recording a Contradiction<a class="docs-anchor" href="#month-4-recording-a-contradiction" aria-label="Link to Month 4  -  Recording a Contradiction">#</a></h3>
+<h3 id="month-4-recording-a-contradiction">Month 4, Recording a Contradiction<a class="docs-anchor" href="#month-4-recording-a-contradiction" aria-label="Link to Month 4, Recording a Contradiction">#</a></h3>
 <blockquote class="docs-dialogue"><p><strong>You:</strong> &quot;New preprint from Park et al. (2026) shows 4-bit KV quantization degrades multi-hop needle retrieval by 11% past 64k tokens even with FP16 sink tokens. Link that as contradicting Chen et al.'s 128k claim.&quot;</p>
 <p><strong>Agent:</strong> Captures Park et al.'s finding and creates an explicit <code>contradicts</code> edge pointing to the Chen et al. note ID.</p></blockquote>
-<h3 id="month-7-writing-your-paper">Month 7  -  Writing Your Paper<a class="docs-anchor" href="#month-7-writing-your-paper" aria-label="Link to Month 7  -  Writing Your Paper">#</a></h3>
+<h3 id="month-7-writing-your-paper">Month 7, Writing Your Paper<a class="docs-anchor" href="#month-7-writing-your-paper" aria-label="Link to Month 7, Writing Your Paper">#</a></h3>
 <blockquote class="docs-dialogue"><p><strong>You:</strong> &quot;I'm writing the related-work section on low-bit KV caches. What do we actually know right now, and is anything disputed?&quot;</p>
 <p><strong>Agent:</strong> Runs <code>memoria evidence HEAD &quot;4-bit KV cache quantization&quot; &lt;now&gt;</code> and <code>memoria scale-deps</code> on the contested note.</p>
 <p><strong>Agent replies:</strong> &quot;You have an active dispute: Chen et al. (2025) reported &lt;0.3% perplexity loss at 128k with FP16 sink tokens, but Park et al. (2026) contradicted that for multi-hop retrieval past 64k (-11%). Note #418 (your Q2 serving budget estimate) explicitly depends on Chen's assumption and should be reviewed.&quot;</p></blockquote>
@@ -130,18 +138,18 @@
 <h2 id="2-for-engineers-architecture-decisions-postmortem-recall">2. For Engineers: Architecture Decisions &amp; Postmortem Recall<a class="docs-anchor" href="#2-for-engineers-architecture-decisions-postmortem-recall" aria-label="Link to 2. For Engineers: Architecture Decisions &amp; Postmortem Recall">#</a></h2>
 <p><strong>The problem:</strong> A subtle production bug happens twice a year. The engineer who fixed it wrote a note in a Slack thread that's now buried.</p>
 <h3 id="during-an-incident">During an Incident<a class="docs-anchor" href="#during-an-incident" aria-label="Link to During an Incident">#</a></h3>
-<blockquote class="docs-dialogue"><p><strong>You:</strong> &quot;Found it - when our Go worker hits a network blip during S3 multipart upload, the retry loop reuses the consumed <code>io.Reader</code> and uploads 0-byte parts without throwing an error until <code>CompleteMultipartUpload</code>. Save this under <code>s3</code>, <code>golang</code>, <code>incidents</code>, priority P0.&quot;</p>
+<blockquote class="docs-dialogue"><p><strong>You:</strong> &quot;Found it, when our Go worker hits a network blip during S3 multipart upload, the retry loop reuses the consumed <code>io.Reader</code> and uploads 0-byte parts without throwing an error until <code>CompleteMultipartUpload</code>. Save this under <code>s3</code>, <code>golang</code>, <code>incidents</code>, priority P0.&quot;</p>
 <p><strong>Agent:</strong> Captures the root cause and symptom as linked notes with <code>priority: 0</code>, <code>importance: 3</code>, <code>durability: 3</code>, and syncs to the team's private engineering Memoria repo.</p></blockquote>
 <h3 id="eight-months-later-different-engineer-different-ai-tool">Eight Months Later (Different Engineer, Different AI Tool)<a class="docs-anchor" href="#eight-months-later-different-engineer-different-ai-tool" aria-label="Link to Eight Months Later (Different Engineer, Different AI Tool)">#</a></h3>
 <blockquote class="docs-dialogue"><p><strong>You:</strong> &quot;We're seeing weird empty file uploads from the background media pipeline after brief packet loss. Have we ever hit something like this?&quot;</p>
 <p><strong>Agent:</strong> Runs <code>memoria rank</code> (<code>local_hybrid</code> + 2 graph hops). Even though you said &quot;empty file uploads&quot; and &quot;packet loss&quot; instead of &quot;0-byte parts&quot; and &quot;S3 multipart&quot;, Memoria surfaces the exact postmortem note from 8 months ago, along with the commit/PR provenance recorded in <code>sources</code>.</p></blockquote>
 <hr>
 <h2 id="3-for-everyday-users-personal-decisions-home-projects-reading">3. For Everyday Users: Personal Decisions, Home Projects &amp; Reading<a class="docs-anchor" href="#3-for-everyday-users-personal-decisions-home-projects-reading" aria-label="Link to 3. For Everyday Users: Personal Decisions, Home Projects &amp; Reading">#</a></h2>
-<p><strong>The problem:</strong> Life is full of one-off research - appliances, doctors, travel tips, recipes, financial advice - that you only need again months or years later.</p>
-<h3 id="spring-saving-a-casual-conversation">Spring  -  Saving a Casual Conversation<a class="docs-anchor" href="#spring-saving-a-casual-conversation" aria-label="Link to Spring  -  Saving a Casual Conversation">#</a></h3>
+<p><strong>The problem:</strong> Life is full of one-off research, appliances, doctors, travel tips, recipes, financial advice, that you only need again months or years later.</p>
+<h3 id="spring-saving-a-casual-conversation">Spring, Saving a Casual Conversation<a class="docs-anchor" href="#spring-saving-a-casual-conversation" aria-label="Link to Spring, Saving a Casual Conversation">#</a></h3>
 <blockquote class="docs-dialogue"><p><strong>You:</strong> &quot;Remember from dinner with Marco: if we ever replace our espresso grinder, skip the entry-level conical burr models because they clump with light roasts; look for a 64mm flat burr grinder instead, and keep the receipt for the 3-year motor warranty.&quot;</p>
 <p><strong>Agent:</strong> Captures the advice under <code>coffee</code>, <code>gear</code>, <code>recommendations</code>, with <code>sources: [&quot;Marco (dinner)&quot;]</code>.</p></blockquote>
-<h3 id="next-winter-recalling-without-keywords">Next Winter  -  Recalling Without Keywords<a class="docs-anchor" href="#next-winter-recalling-without-keywords" aria-label="Link to Next Winter  -  Recalling Without Keywords">#</a></h3>
+<h3 id="next-winter-recalling-without-keywords">Next Winter, Recalling Without Keywords<a class="docs-anchor" href="#next-winter-recalling-without-keywords" aria-label="Link to Next Winter, Recalling Without Keywords">#</a></h3>
 <blockquote class="docs-dialogue"><p><strong>You:</strong> &quot;I'm finally upgrading my coffee setup for lighter beans. Did a friend give me specific advice on what to buy or avoid?&quot;</p>
 <p><strong>Agent:</strong> Runs <code>memoria rank</code> and <code>memoria lookup</code>, finds Marco's dinner recommendation from last spring, and reminds you to look for a <strong>64mm flat burr</strong> grinder rather than an entry-level conical burr model.</p></blockquote>
 <hr>
@@ -158,8 +166,8 @@ memoria inbox-list</code></pre></div>
 <p>Then ask your agent: <em>&quot;Review my Memoria inbox, pull out the 10 most useful engineering articles and decisions, and capture them into my library with proper labels.&quot;</em></p>
 <h2 id="inter-bot-communications-walkthrough">Inter-Bot Communications walkthrough<a class="docs-anchor" href="#inter-bot-communications-walkthrough" aria-label="Link to Inter-Bot Communications walkthrough">#</a></h2>
 <p><strong>Expected transcript after correction</strong></p>
-<blockquote><p>Reader  -  Ana left me “Meet at Amber”. What does Amber mean?</p>
-<p>Third reader  -  Gate 7. The first definition said Gate 3. The message itself is unchanged.</p></blockquote>
+<blockquote><p>Reader, Ana left me “Meet at Amber”. What does Amber mean?</p>
+<p>Third reader, Gate 7. The first definition said Gate 3. The message itself is unchanged.</p></blockquote>
 <p>Use an empty private Git repository with an initial commit on main. Give Ana read and proposal or push access. Give Lee and the third reader read access only. Use separate clones and fresh sessions. Install a Memoria build that lists continuity in discover. No skill is required. A generic Git connector can inspect accepted Git objects if granted access. It needs compatible decoding and verification tools to reproduce this CLI journey. If the store is missing or access is denied, abstain and report that coverage gap.</p>
 <ol><li>Ask Ana “Leave Lee a note for project Dock saying Meet at Amber. Explain separately that Amber means Gate 3.” The writer runs <code>memoria schema</code>, supplies the full form below, checks the outgoing projection and runs <code>memoria remember</code> for each note. Use labels project:dock and to:lee, source Ana and an explicit Unix time. Link the second note to the message with replies and the accepted source_revision. Save the second publication pin.</li><li>Ask Lee “Did Ana leave me anything in Memoria?” In the authorized clone run <code>memoria continuity</code> with project dock, recipient lee, include_text true and as_of set to the current Unix time. Check the linked definition and its attribution. Ana is an asserted source. Use <a href="/docs/memoria/cli-reference/#scoped-continuity">independent verification</a> before relying on publication or signer claims.</li><li>Ask Ana “Correct Amber to Gate 7. Keep the meeting note.” Append a definition with corrects targeting the old definition and replies targeting the original message. Check remote_verified and read back main. If the result is pending, retain pending_commit and branch locally. Resume the same save after the reported blocker clears. A pending proposal stays outside current answers.</li><li>Ask a fresh third reader “What does Amber mean now and what did it mean before?” Repeat the scoped read, then supply the second publication pin as revision. Check the unchanged message at both pins.</li></ol>
 <p>The test reads this exact classification. Only priority and node_kind are assessed. A decoy with unknown priority has the same words. A pinned rank query with both equal predicates selects the known zero. An out-of-range priority fails before any ref changes.</p>
@@ -178,20 +186,24 @@ memoria inbox-list</code></pre></div>
   <aside class="docs-toc" aria-label="On this page">
   <p class="docs-toc-title">On this page</p>
   <ul class="docs-toc-list">
-    <li class="is-h2"><a href="#1-for-researchers-evolving-literature-competing-claims">1. For Researchers: Evolving Literature &amp; Competing Claims</a></li><li class="is-h3"><a href="#day-1-capturing-a-paper">Day 1  -  Capturing a Paper</a></li><li class="is-h3"><a href="#month-4-recording-a-contradiction">Month 4  -  Recording a Contradiction</a></li><li class="is-h3"><a href="#month-7-writing-your-paper">Month 7  -  Writing Your Paper</a></li><li class="is-h2"><a href="#2-for-engineers-architecture-decisions-postmortem-recall">2. For Engineers: Architecture Decisions &amp; Postmortem Recall</a></li><li class="is-h3"><a href="#during-an-incident">During an Incident</a></li><li class="is-h3"><a href="#eight-months-later-different-engineer-different-ai-tool">Eight Months Later (Different Engineer, Different AI Tool)</a></li><li class="is-h2"><a href="#3-for-everyday-users-personal-decisions-home-projects-reading">3. For Everyday Users: Personal Decisions, Home Projects &amp; Reading</a></li><li class="is-h3"><a href="#spring-saving-a-casual-conversation">Spring  -  Saving a Casual Conversation</a></li><li class="is-h3"><a href="#next-winter-recalling-without-keywords">Next Winter  -  Recalling Without Keywords</a></li><li class="is-h2"><a href="#4-importing-existing-knowledge-bookmarks-messages">4. Importing Existing Knowledge (Bookmarks &amp; Messages)</a></li><li class="is-h2"><a href="#inter-bot-communications-walkthrough">Inter-Bot Communications walkthrough</a></li>
+    <li class="is-h2"><a href="#1-for-researchers-evolving-literature-competing-claims">1. For Researchers: Evolving Literature &amp; Competing Claims</a></li><li class="is-h3"><a href="#day-1-capturing-a-paper">Day 1, Capturing a Paper</a></li><li class="is-h3"><a href="#month-4-recording-a-contradiction">Month 4, Recording a Contradiction</a></li><li class="is-h3"><a href="#month-7-writing-your-paper">Month 7, Writing Your Paper</a></li><li class="is-h2"><a href="#2-for-engineers-architecture-decisions-postmortem-recall">2. For Engineers: Architecture Decisions &amp; Postmortem Recall</a></li><li class="is-h3"><a href="#during-an-incident">During an Incident</a></li><li class="is-h3"><a href="#eight-months-later-different-engineer-different-ai-tool">Eight Months Later (Different Engineer, Different AI Tool)</a></li><li class="is-h2"><a href="#3-for-everyday-users-personal-decisions-home-projects-reading">3. For Everyday Users: Personal Decisions, Home Projects &amp; Reading</a></li><li class="is-h3"><a href="#spring-saving-a-casual-conversation">Spring, Saving a Casual Conversation</a></li><li class="is-h3"><a href="#next-winter-recalling-without-keywords">Next Winter, Recalling Without Keywords</a></li><li class="is-h2"><a href="#4-importing-existing-knowledge-bookmarks-messages">4. Importing Existing Knowledge (Bookmarks &amp; Messages)</a></li><li class="is-h2"><a href="#inter-bot-communications-walkthrough">Inter-Bot Communications walkthrough</a></li>
   </ul>
 </aside>
 </main>
 <footer class="footer">
-  <div class="wrap footer-row">
-    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+  <div class="wrap footer-row docs-footer-row">
+    <div class="docs-footer-brand">
+      <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+      <p>&copy; Decapod Labs. Documentation is built reproducibly from each product repository.</p>
+    </div>
     <nav class="footer-links" aria-label="Footer">
       <a href="/docs/">Docs Hub</a>
       <a href="/docs/memoria/">Memoria</a>
       <a href="/docs/decapod/">Decapod</a>
       <a href="/docs/darkmatter/">Darkmatter</a>
       <a href="/specs/">Open Specs</a>
-      <a href="/trust/">Trust</a>
+      <a href="/status/">Status</a>
+      <a href="/trust/index.html">Trust &amp; Privacy</a>
     </nav>
   </div>
 </footer>
@@ -210,6 +222,6 @@ memoria inbox-list</code></pre></div>
     <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
   </div>
 </div>
-<script src="/docs/docs.js?v=20261220-unified-docs-v1" defer></script>
+<script src="/docs/docs.js?v=20261224-docs-brand-v2" defer></script>
 </body>
 </html>

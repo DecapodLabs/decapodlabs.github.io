@@ -1,0 +1,172 @@
+{
+  "schema_version": "1.0.0",
+  "repository": "DecapodLabs/decapodlabs.github.io",
+  "baseline_commit": "2ef18961f041f212f73809114bb4f3dad16853be",
+  "policy": {
+    "wordmark_rule": "Every site-owned header, footer, social card, and video end card must render an official canonical wordmark image from this manifest. Never typeset DECAPOD LABS or DECAPOD as a substitute wordmark.",
+    "aspect_ratio_rule": "Preserve intrinsic aspect ratios and provide clear space around all wordmarks and icons. Do not stretch, recolor, or recreate emblems by hand.",
+    "portal_owned_routes_note": "Routes listed in cloud-app-manifest.json (including 404.html, metrics/, admin/, cloud/, pricing*, signup/, and darkmatter/) are compiled and signed upstream as a verified portal bundle; their HTML is verified via cloud-app-manifest.json digests rather than direct site edits."
+  },
+  "assets": [
+    {
+      "id": "wordmark-dark",
+      "path": "assets/logo-b.png",
+      "git_blob_sha1": "92474d2e3388611f71b08dd69818bdb3f3095e81",
+      "sha256": "59ffd1daee89d8270555c06643f3856a895a184ef1f11f14cc3adce95464e640",
+      "width": 420,
+      "height": 140,
+      "surface_polarity": "dark",
+      "usage": "Primary Decapod Labs wordmark (white 'decapod' + vermilion 'labs') for dark obsidian headers, footers, dark social cards, and dark video end cards."
+    },
+    {
+      "id": "wordmark-light",
+      "path": "assets/logo-a.png",
+      "git_blob_sha1": "206d40c7fcbe37a2b9221be7b5d1e78c730a9a18",
+      "sha256": "d8709478c718a204e8e35bd989709b856077c52b7256b472677fbe8ea6b74499",
+      "width": 420,
+      "height": 140,
+      "surface_polarity": "light",
+      "usage": "Primary Decapod Labs wordmark (black 'decapod' + vermilion 'labs') for light paper surfaces, essay bookplates, and light video frames."
+    },
+    {
+      "id": "wordmark-warm",
+      "path": "assets/logo-c.png",
+      "git_blob_sha1": "d89ef7d0c68e09df5920505454362cf512bc9572",
+      "sha256": "959da5132bebc4aa4a35b110d72587d3917e5ae8d59e6cd6a77eb20c60ee5790",
+      "width": 420,
+      "height": 140,
+      "surface_polarity": "warm",
+      "usage": "Warm-accent Decapod Labs wordmark variant for warm-tinted or Clack powered-by lockups."
+    },
+    {
+      "id": "mascot-avatar",
+      "path": "assets/mascot-github-avatar.png",
+      "git_blob_sha1": "209a55d97aa8b14163e22e1c5e3b4efd64466d45",
+      "sha256": "ae11d969fb0fbeb7f856caa89b2da2784de46337536cb2a69e012ddd734add0e",
+      "width": 1024,
+      "height": 1024,
+      "surface_polarity": "dark",
+      "usage": "Canonical square transparent Decapod crab mascot avatar with circular safe margins for GitHub org profile, favicon derivation, and social cards."
+    },
+    {
+      "id": "mascot-raster",
+      "path": "assets/mascot.png",
+      "git_blob_sha1": "f5406a0fba588e130834d64dfde90a4dd92624f4",
+      "sha256": "5c6e3a4661c00ec922cb48fd1b759b9192e7a040de94264ac9a112377fd835cc",
+      "width": 1040,
+      "height": 880,
+      "surface_polarity": "product",
+      "usage": "Full-resolution transparent Decapod crab mascot raster rendered from canonical assets/mascot.svg."
+    },
+    {
+      "id": "mascot-vector",
+      "path": "assets/mascot.svg",
+      "git_blob_sha1": "67618b475f8d37216b08c16f9a73e236ce6422ce",
+      "sha256": "fe73dbe60d074612594e3041c7817caf526550db8f2abdd90d7c22e668cf42ff",
+      "width": 720,
+      "height": 600,
+      "surface_polarity": "product",
+      "usage": "Canonical vector source for the Decapod crab mascot illustration."
+    },
+    {
+      "id": "icon-decapod-webp",
+      "path": "assets/icons/decapod.webp",
+      "git_blob_sha1": "2a79bd82fb8d7dc9e0d1ba2a385d9665e33e06d8",
+      "sha256": "8a4479cf9e84d391d940e71805ab933b7ef7d2f32ac677c9ee00939a1c949dc9",
+      "width": 256,
+      "height": 256,
+      "surface_polarity": "product",
+      "usage": "Official Decapod product icon (WebP) for navigation dropdowns and product showcase cards."
+    },
+    {
+      "id": "icon-decapod-png",
+      "path": "assets/icons/decapod.png",
+      "git_blob_sha1": "13eaf5f01fef11ee1402a36ffc15c0265435d8bd",
+      "sha256": "361672d4727595a5a20f96d2bb4eff6773576f42191006eb645a1447aac6453d",
+      "width": 256,
+      "height": 256,
+      "surface_polarity": "product",
+      "usage": "Official Decapod product icon (PNG fallback and media compositing source)."
+    },
+    {
+      "id": "icon-darkmatter-webp",
+      "path": "assets/icons/darkmatter-mark.webp",
+      "git_blob_sha1": "d1e20ff2cf51c9250ff8023caaa36fff0a61eadb",
+      "sha256": "0f7328c8ffacc8a146d0bc583db3bbf0f665155692d5740cfed109007111cc34",
+      "width": 256,
+      "height": 256,
+      "surface_polarity": "product",
+      "usage": "Official Darkmatter electric observatory blue diamond product icon (WebP)."
+    },
+    {
+      "id": "icon-darkmatter-png",
+      "path": "assets/icons/darkmatter-mark.png",
+      "git_blob_sha1": "8206f6ea13f88f4c5307ad40c253c4f9c86c4caf",
+      "sha256": "27f9e43880caf9e19b7cadd11bef0643f2b80272a964ca2cc43ef6ebfce779e5",
+      "width": 256,
+      "height": 256,
+      "surface_polarity": "product",
+      "usage": "Official Darkmatter electric observatory blue diamond product icon (PNG fallback and media end-card source)."
+    },
+    {
+      "id": "icon-memoria-webp",
+      "path": "assets/icons/memoria.webp",
+      "git_blob_sha1": "2aab1e83df432fb32927ca9cd9471c1ab3ed1e50",
+      "sha256": "176022b6d527daf04847c5b1b912afb71723c12dcbb345afd883ebab1700e950",
+      "width": 256,
+      "height": 256,
+      "surface_polarity": "product",
+      "usage": "Official Memoria product icon (WebP) for navigation dropdowns and product showcase cards."
+    },
+    {
+      "id": "icon-memoria-png",
+      "path": "assets/icons/memoria.png",
+      "git_blob_sha1": "ebc9a87f6df306132783c90f1e223652cd9bdefa",
+      "sha256": "0ba0a1ab4757a0b78b662111324bbe61840775135acec29148a7f1985d439f19",
+      "width": 256,
+      "height": 256,
+      "surface_polarity": "product",
+      "usage": "Official Memoria product icon (PNG fallback)."
+    },
+    {
+      "id": "icon-amnion-webp",
+      "path": "assets/icons/amnion.webp",
+      "git_blob_sha1": "1f2414a6079f28d97b1f477ec3f5280afb07afb7",
+      "sha256": "ddab0b8185baa94a716875677fd9d17eff0a4268578ac43d7c9f00fcf9145352",
+      "width": 256,
+      "height": 256,
+      "surface_polarity": "product",
+      "usage": "Official Amnion product icon (WebP) for navigation dropdowns and inline workspace references."
+    },
+    {
+      "id": "icon-amnion-png",
+      "path": "assets/icons/amnion.png",
+      "git_blob_sha1": "bf4ab838c3f256b4c723e4f381faf6584a22e028",
+      "sha256": "fe75fa100996476ed28c22ca9ab37c54d81f2d42cb3659d67192cec4123366bd",
+      "width": 256,
+      "height": 256,
+      "surface_polarity": "product",
+      "usage": "Official Amnion product icon (PNG fallback)."
+    },
+    {
+      "id": "icon-clack-webp",
+      "path": "assets/icons/clack.webp",
+      "git_blob_sha1": "97e66890d87fb1b1bf04d47fb04cff63a839c555",
+      "sha256": "21d31db7efb753c1cf5d0865558ff5f6c51f3c9d26c99ecf17e978885abd6c80",
+      "width": 256,
+      "height": 256,
+      "surface_polarity": "product",
+      "usage": "Official Clack for macOS product icon (WebP) for navigation dropdowns and product showcase cards."
+    },
+    {
+      "id": "icon-clack-png",
+      "path": "assets/icons/clack.png",
+      "git_blob_sha1": "7f4dc4e38118db2b1338b1a71851e02d12b74d3d",
+      "sha256": "7b175bb0695996a6ea3a7a0d65c243bab1977a0f9dfd477dcdf768750e68a89a",
+      "width": 256,
+      "height": 256,
+      "surface_polarity": "product",
+      "usage": "Official Clack for macOS product icon (PNG fallback)."
+    }
+  ]
+}

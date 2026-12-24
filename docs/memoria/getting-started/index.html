@@ -18,8 +18,8 @@
 <meta name="twitter:description" content="Create your private Memoria repository, connect any agent, and recall your first notes.">
 <link rel="canonical" href="https://decapodlabs.ai/docs/memoria/getting-started/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
-<link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
+<link rel="stylesheet" href="/styles.css?v=20261223-cal">
+<link rel="stylesheet" href="/docs/docs.css?v=20261224-docs-brand-v2">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"5-Minute Getting Started","description":"Create your private Memoria repository, connect any agent, and recall your first notes.","url":"https://decapodlabs.ai/docs/memoria/getting-started/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
 </head>
 <body class="docs-page" data-docs-product="memoria">
@@ -27,35 +27,43 @@
 <header class="nav nav-obsidian">
   <div class="wrap nav-content">
     <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
-    <nav class="nav-links" aria-label="Site navigation">
+    <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
       <a href="/#architecture">Architecture</a>
       <a href="/#features">Features</a>
       <div class="nav-dropdown">
         <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
         <div class="nav-dropdown-menu" role="group" aria-label="Products">
-          <a href="/docs/memoria/">
-            <strong>Memoria</strong>
-            <span>Git-native personal knowledge graph</span>
+          <a href="/docs/memoria/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/memoria.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Memoria</strong><span>Your second brain, stored in Git</span></span>
           </a>
-          <a href="/darkmatter/">
-            <strong>Darkmatter</strong>
-            <span>Spatial workspace &amp; change provenance</span>
+          <a href="https://decapodlabs.ai/darkmatter/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/darkmatter-mark.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Darkmatter</strong><span>Spatial workspace &amp; change provenance</span></span>
           </a>
-          <a href="/decapod.html">
-            <strong>Decapod</strong>
-            <span>Metacognitive governance kernel</span>
+          <a href="/decapod.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/decapod.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Decapod</strong><span>Local-first governance kernel</span></span>
           </a>
-          <a href="/clack/">
-            <strong>Clack</strong>
-            <span>Native macOS agent workspace</span>
+          <a href="/clack/index.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/clack.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Clack</strong><span>Native macOS agent workspace</span></span>
+          </a>
+          <a href="/docs/darkmatter/amnion-and-tui/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/amnion.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Amnion</strong><span>Voice &amp; terminal AI operator</span></span>
           </a>
         </div>
       </div>
+      <a href="/enterprise/">For teams</a>
       <a href="/research/">Research</a>
       <a href="/docs/" aria-current="page">Docs</a>
       <a href="/specs/">Specs</a>
     </nav>
-    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    <div class="nav-right-actions">
+      <a class="nav-talk" href="/contact/">Talk to us</a>
+      <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
   </div>
 </header>
 <div class="docs-subbar" role="region" aria-label="Documentation product switcher">
@@ -112,10 +120,10 @@
     </nav>
     <div class="docs-prose">
       <h1 id="5-minute-getting-started">5-Minute Getting Started</h1>
-<p>Use Memoria in everyday conversation - without memorizing schemas, Git commands, or folder layouts.</p>
+<p>Use Memoria in everyday conversation, without memorizing schemas, Git commands, or folder layouts.</p>
 <hr>
 <h2 id="everyday-requests-your-agent-can-run-directly">Everyday Requests Your Agent Can Run Directly<a class="docs-anchor" href="#everyday-requests-your-agent-can-run-directly" aria-label="Link to Everyday Requests Your Agent Can Run Directly">#</a></h2>
-<div class="docs-table-wrap"><table><thead><tr><th>What You Say</th><th>Underlying Memoria Command</th><th>What Happens</th></tr></thead><tbody><tr><td><em>&quot;Set up Memoria for me.&quot;</em></td><td><code>memoria setup</code> / <code>memoria init</code></td><td>Verifies store, privacy, and capabilities; initializes local store or provisions private GitHub repo.</td></tr><tr><td><em>&quot;Remember this...&quot;</em></td><td><code>memoria remember</code></td><td>Splits text &gt;240 UTF-8 bytes into linked atomic records, records provenance &amp; time, deduplicates retries, syncs if configured.</td></tr><tr><td><em>&quot;What was that thing I saved?&quot;</em></td><td><code>memoria recall &lt;query&gt;</code></td><td>Searches offline across text, hybrid trigrams, and labels; returns grounded citations or abstains honestly.</td></tr><tr><td><em>&quot;Actually, that changed.&quot;</em></td><td><code>memoria revise</code></td><td>Records the updated claim with an explicit <code>supersedes</code> edge while keeping full history and lineage.</td></tr><tr><td><em>&quot;Where did I see that? Why did I save it?&quot;</em></td><td><code>memoria provenance &lt;id-or-query&gt;</code></td><td>Returns recorded source, timestamp, and provenance with <code>inferred: false</code> - never inventing reasons that weren't saved.</td></tr><tr><td><em>&quot;Sync my library.&quot;</em></td><td><code>memoria sync</code></td><td>Fetches, reconciles, drains pending branches, pushes fast-forward to your private remote (or opens a verified private PR on protected branches).</td></tr><tr><td><em>&quot;Recover my notes.&quot;</em></td><td><code>memoria recover-store</code></td><td>Verifies canonical <code>note-data/</code> integrity in isolation and rebuilds disposable search indexes without rewriting Git history.</td></tr></tbody></table></div>
+<div class="docs-table-wrap"><table><thead><tr><th>What You Say</th><th>Underlying Memoria Command</th><th>What Happens</th></tr></thead><tbody><tr><td><em>&quot;Set up Memoria for me.&quot;</em></td><td><code>memoria setup</code> / <code>memoria init</code></td><td>Verifies store, privacy, and capabilities; initializes local store or provisions private GitHub repo.</td></tr><tr><td><em>&quot;Remember this...&quot;</em></td><td><code>memoria remember</code></td><td>Splits text &gt;240 UTF-8 bytes into linked atomic records, records provenance &amp; time, deduplicates retries, syncs if configured.</td></tr><tr><td><em>&quot;What was that thing I saved?&quot;</em></td><td><code>memoria recall &lt;query&gt;</code></td><td>Searches offline across text, hybrid trigrams, and labels; returns grounded citations or abstains honestly.</td></tr><tr><td><em>&quot;Actually, that changed.&quot;</em></td><td><code>memoria revise</code></td><td>Records the updated claim with an explicit <code>supersedes</code> edge while keeping full history and lineage.</td></tr><tr><td><em>&quot;Where did I see that? Why did I save it?&quot;</em></td><td><code>memoria provenance &lt;id-or-query&gt;</code></td><td>Returns recorded source, timestamp, and provenance with <code>inferred: false</code>, never inventing reasons that weren't saved.</td></tr><tr><td><em>&quot;Sync my library.&quot;</em></td><td><code>memoria sync</code></td><td>Fetches, reconciles, drains pending branches, pushes fast-forward to your private remote (or opens a verified private PR on protected branches).</td></tr><tr><td><em>&quot;Recover my notes.&quot;</em></td><td><code>memoria recover-store</code></td><td>Verifies canonical <code>note-data/</code> integrity in isolation and rebuilds disposable search indexes without rewriting Git history.</td></tr></tbody></table></div>
 <hr>
 <h2 id="minute-1-verify-or-initialize-your-store">Minute 1: Verify or Initialize Your Store<a class="docs-anchor" href="#minute-1-verify-or-initialize-your-store" aria-label="Link to Minute 1: Verify or Initialize Your Store">#</a></h2>
 <div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria --version
@@ -129,6 +137,25 @@ memoria init ~/memoria</code></pre></div>
   &quot;text&quot;: &quot;Long-running analytics queries hold MVCC snapshots open, stalling autovacuum and slowing Monday morning writes.&quot;,
   &quot;source&quot;: &quot;Database postmortem notes&quot;,
   &quot;labels&quot;: [&quot;postgres&quot;, &quot;database&quot;, &quot;monday-reports&quot;],
+  &quot;classification&quot;: {
+    &quot;schema_version&quot;: 2,
+    &quot;fields&quot;: {
+      &quot;importance&quot;: 3,
+      &quot;priority&quot;: 1,
+      &quot;relation_weight&quot;: 1,
+      &quot;relation_depth&quot;: 1,
+      &quot;source_value&quot;: 2,
+      &quot;confidence&quot;: 3,
+      &quot;durability&quot;: 3,
+      &quot;sensitivity&quot;: 1,
+      &quot;node_kind&quot;: 1,
+      &quot;source_kind&quot;: 0,
+      &quot;knowledge_kind&quot;: 0,
+      &quot;temporal_kind&quot;: 2,
+      &quot;derivation_kind&quot;: 0,
+      &quot;maintenance_state&quot;: 0
+    }
+  },
   &quot;sync&quot;: true
 }
 EOF</code></pre></div>
@@ -141,10 +168,29 @@ EOF</code></pre></div>
 <h2 id="minute-4-revise-when-facts-change">Minute 4: Revise When Facts Change<a class="docs-anchor" href="#minute-4-revise-when-facts-change" aria-label="Link to Minute 4: Revise When Facts Change">#</a></h2>
 <div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>cat &lt;&lt;'EOF' | memoria --store ~/memoria revise
 {
-  &quot;query&quot;: &quot;Postgres Monday write stalls&quot;,
+  &quot;target_id&quot;: 1,
   &quot;new_text&quot;: &quot;Moved Monday analytics to a dedicated read replica with hot_standby_feedback disabled.&quot;,
   &quot;reason&quot;: &quot;Eliminated primary autovacuum stalls&quot;,
   &quot;labels&quot;: [&quot;postgres&quot;, &quot;database&quot;],
+  &quot;classification&quot;: {
+    &quot;schema_version&quot;: 2,
+    &quot;fields&quot;: {
+      &quot;importance&quot;: 3,
+      &quot;priority&quot;: 1,
+      &quot;relation_weight&quot;: 2,
+      &quot;relation_depth&quot;: 1,
+      &quot;source_value&quot;: 2,
+      &quot;confidence&quot;: 3,
+      &quot;durability&quot;: 3,
+      &quot;sensitivity&quot;: 1,
+      &quot;node_kind&quot;: 1,
+      &quot;source_kind&quot;: 0,
+      &quot;knowledge_kind&quot;: 0,
+      &quot;temporal_kind&quot;: 2,
+      &quot;derivation_kind&quot;: 0,
+      &quot;maintenance_state&quot;: 0
+    }
+  },
   &quot;sync&quot;: true
 }
 EOF</code></pre></div>
@@ -172,15 +218,19 @@ memoria --store ~/memoria recover-store</code></pre></div>
 </aside>
 </main>
 <footer class="footer">
-  <div class="wrap footer-row">
-    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+  <div class="wrap footer-row docs-footer-row">
+    <div class="docs-footer-brand">
+      <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+      <p>&copy; Decapod Labs. Documentation is built reproducibly from each product repository.</p>
+    </div>
     <nav class="footer-links" aria-label="Footer">
       <a href="/docs/">Docs Hub</a>
       <a href="/docs/memoria/">Memoria</a>
       <a href="/docs/decapod/">Decapod</a>
       <a href="/docs/darkmatter/">Darkmatter</a>
       <a href="/specs/">Open Specs</a>
-      <a href="/trust/">Trust</a>
+      <a href="/status/">Status</a>
+      <a href="/trust/index.html">Trust &amp; Privacy</a>
     </nav>
   </div>
 </footer>
@@ -199,6 +249,6 @@ memoria --store ~/memoria recover-store</code></pre></div>
     <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
   </div>
 </div>
-<script src="/docs/docs.js?v=20261220-unified-docs-v1" defer></script>
+<script src="/docs/docs.js?v=20261224-docs-brand-v2" defer></script>
 </body>
 </html>

@@ -78,8 +78,14 @@ interface SearchEntry {
   snippet: string;
 }
 
-const CSS_VERSION = "20261220-unified-docs-v1";
+const CSS_VERSION = "20261224-docs-brand-v2";
 const SITE_ORIGIN = "https://decapodlabs.ai";
+
+function sanitizeEmDashes(text: string): string {
+  return text
+    .replace(/\s*\u2014\s*/g, ", ")
+    .replace(/&mdash;|&#8212;|&#x2014;/gi, ", ");
+}
 
 function parseArgs(args: string[]): Map<string, string> {
   const sources = new Map<string, string>();
@@ -412,35 +418,43 @@ function siteHeader(): string {
   return `<header class="nav nav-obsidian">
   <div class="wrap nav-content">
     <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
-    <nav class="nav-links" aria-label="Site navigation">
+    <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
       <a href="/#architecture">Architecture</a>
       <a href="/#features">Features</a>
       <div class="nav-dropdown">
         <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
         <div class="nav-dropdown-menu" role="group" aria-label="Products">
-          <a href="/docs/memoria/">
-            <strong>Memoria</strong>
-            <span>Git-native personal knowledge graph</span>
+          <a href="/docs/memoria/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/memoria.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Memoria</strong><span>Your second brain, stored in Git</span></span>
           </a>
-          <a href="/darkmatter/">
-            <strong>Darkmatter</strong>
-            <span>Spatial workspace &amp; change provenance</span>
+          <a href="https://decapodlabs.ai/darkmatter/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/darkmatter-mark.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Darkmatter</strong><span>Spatial workspace &amp; change provenance</span></span>
           </a>
-          <a href="/decapod.html">
-            <strong>Decapod</strong>
-            <span>Metacognitive governance kernel</span>
+          <a href="/decapod.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/decapod.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Decapod</strong><span>Local-first governance kernel</span></span>
           </a>
-          <a href="/clack/">
-            <strong>Clack</strong>
-            <span>Native macOS agent workspace</span>
+          <a href="/clack/index.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/clack.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Clack</strong><span>Native macOS agent workspace</span></span>
+          </a>
+          <a href="/docs/darkmatter/amnion-and-tui/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/amnion.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Amnion</strong><span>Voice &amp; terminal AI operator</span></span>
           </a>
         </div>
       </div>
+      <a href="/enterprise/">For teams</a>
       <a href="/research/">Research</a>
       <a href="/docs/" aria-current="page">Docs</a>
       <a href="/specs/">Specs</a>
     </nav>
-    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    <div class="nav-right-actions">
+      <a class="nav-talk" href="/contact/">Talk to us</a>
+      <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
   </div>
 </header>`;
 }
@@ -492,15 +506,19 @@ function searchModalHtml(): string {
 
 function siteFooter(): string {
   return `<footer class="footer">
-  <div class="wrap footer-row">
-    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+  <div class="wrap footer-row docs-footer-row">
+    <div class="docs-footer-brand">
+      <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+      <p>&copy; Decapod Labs. Documentation is built reproducibly from each product repository.</p>
+    </div>
     <nav class="footer-links" aria-label="Footer">
       <a href="/docs/">Docs Hub</a>
       <a href="/docs/memoria/">Memoria</a>
       <a href="/docs/decapod/">Decapod</a>
       <a href="/docs/darkmatter/">Darkmatter</a>
       <a href="/specs/">Open Specs</a>
-      <a href="/trust/">Trust</a>
+      <a href="/status/">Status</a>
+      <a href="/trust/index.html">Trust &amp; Privacy</a>
     </nav>
   </div>
 </footer>`;
@@ -515,7 +533,7 @@ function wrapHtml(opts: {
   body: string;
   jsonLd: Record<string, unknown>;
 }): string {
-  return `<!doctype html>
+  return sanitizeEmDashes(`<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -535,7 +553,7 @@ function wrapHtml(opts: {
 <meta name="twitter:description" content="${escapeHtml(opts.description)}">
 <link rel="canonical" href="${escapeHtml(opts.canonical)}">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
+<link rel="stylesheet" href="/styles.css?v=20261223-cal">
 <link rel="stylesheet" href="/docs/docs.css?v=${CSS_VERSION}">
 <script type="application/ld+json">${JSON.stringify(opts.jsonLd)}</script>
 </head>
@@ -549,7 +567,7 @@ ${searchModalHtml()}
 <script src="/docs/docs.js?v=${CSS_VERSION}" defer></script>
 </body>
 </html>
-`;
+`);
 }
 
 async function ensureDir(path: string): Promise<void> {
@@ -640,6 +658,9 @@ export async function buildProduct(
 ): Promise<{ manifest: ProductManifest; pageCount: number }> {
   const manifest: ProductManifest = JSON.parse(await io.readTextFile(manifestPath));
   manifest.badge = await resolveProductBadge(repoDir, manifest.badge, io);
+  if (manifest.product === "decapod" && manifest.tagline === "Metacognition for AI coding agents.") {
+    manifest.tagline = "Keep coding agents aligned with repo rules and commit-bound proof. Metacognition for AI coding agents.";
+  }
   const flatPages: Array<{ section: string; page: ManifestPage; route: string }> = [];
   const fileToRoute = new Map<string, string>();
 
@@ -719,7 +740,20 @@ export async function buildProduct(
     const mdPath = `${repoDir}/${manifest.docs_root}/${page.file}`;
     // The book cover is theme-specific HTML. Keep the guide in the portal's own format.
     const overview = book && !page.slug;
-    const rawMd = await io.readTextFile(overview ? "scripts/decapod-overview.md" : mdPath);
+    let rawMd = await io.readTextFile(overview ? "scripts/decapod-overview.md" : mdPath);
+    if (
+      manifest.product === "decapod" &&
+      page.slug === "quickstart" &&
+      !rawMd.includes("brew install decapodlabs/tap/decapod")
+    ) {
+      rawMd = rawMd.replace(
+        "Choose either prebuilt binary installation or building from source:",
+        "Install via Homebrew (primary distribution for macOS Apple Silicon/Intel and Linux ARM64/x86_64; no Rust toolchain required):\n\n```bash\nbrew install decapodlabs/tap/decapod\n```\n\nSecondary alternatives (Cargo or Nix; see [Nix Packaging](reference/nix.md)):",
+      );
+    }
+    if (manifest.product === "memoria") {
+      rawMd = rawMd.replaceAll("DecapodLabs/tap/memoria", "decapodlabs/tap/memoria");
+    }
     const currentFileDir = page.file.includes("/") ? page.file.slice(0, page.file.lastIndexOf("/")) : "";
     const { html: contentHtml, headings } = renderMarkdown(
       rawMd,
@@ -942,8 +976,8 @@ async function main() {
   <section class="docs-hub-hero" aria-labelledby="docsHubHeading">
     <div class="wrap">
       <p class="docs-eyebrow">DECAPOD LABS DOCUMENTATION</p>
-      <h1 id="docsHubHeading">Product documentation owned by each repository.</h1>
-      <p class="docs-hub-lead">Human-first guides, conversational workflows, and source-verified technical references for Memoria, Decapod, and Darkmatter—built reproducibly from each product repository with scoped offline search.</p>
+      <h1 id="docsHubHeading">Guides and reference for Decapod Labs tools.</h1>
+      <p class="docs-hub-lead">Plain-English guides, workflows, and source-verified technical references for Memoria, Decapod, and Darkmatter, built reproducibly from each product repository with scoped offline search.</p>
       <div class="docs-hub-actions">
         <a class="btn btn-primary" href="/docs/memoria/">Start with Memoria →</a>
         <button type="button" class="btn btn-ghost-dark" data-docs-search-open>Search all docs (/)</button>

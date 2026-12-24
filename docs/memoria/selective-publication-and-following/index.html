@@ -18,8 +18,8 @@
 <meta name="twitter:description" content="Selectively publish private knowledge to independent public or group stores and follow other owners safely without private ancestry leaks.">
 <link rel="canonical" href="https://decapodlabs.ai/docs/memoria/selective-publication-and-following/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
-<link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
+<link rel="stylesheet" href="/styles.css?v=20261223-cal">
+<link rel="stylesheet" href="/docs/docs.css?v=20261224-docs-brand-v2">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Selective Publication & Following","description":"Selectively publish private knowledge to independent public or group stores and follow other owners safely without private ancestry leaks.","url":"https://decapodlabs.ai/docs/memoria/selective-publication-and-following/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
 </head>
 <body class="docs-page" data-docs-product="memoria">
@@ -27,35 +27,43 @@
 <header class="nav nav-obsidian">
   <div class="wrap nav-content">
     <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
-    <nav class="nav-links" aria-label="Site navigation">
+    <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
       <a href="/#architecture">Architecture</a>
       <a href="/#features">Features</a>
       <div class="nav-dropdown">
         <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
         <div class="nav-dropdown-menu" role="group" aria-label="Products">
-          <a href="/docs/memoria/">
-            <strong>Memoria</strong>
-            <span>Git-native personal knowledge graph</span>
+          <a href="/docs/memoria/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/memoria.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Memoria</strong><span>Your second brain, stored in Git</span></span>
           </a>
-          <a href="/darkmatter/">
-            <strong>Darkmatter</strong>
-            <span>Spatial workspace &amp; change provenance</span>
+          <a href="https://decapodlabs.ai/darkmatter/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/darkmatter-mark.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Darkmatter</strong><span>Spatial workspace &amp; change provenance</span></span>
           </a>
-          <a href="/decapod.html">
-            <strong>Decapod</strong>
-            <span>Metacognitive governance kernel</span>
+          <a href="/decapod.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/decapod.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Decapod</strong><span>Local-first governance kernel</span></span>
           </a>
-          <a href="/clack/">
-            <strong>Clack</strong>
-            <span>Native macOS agent workspace</span>
+          <a href="/clack/index.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/clack.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Clack</strong><span>Native macOS agent workspace</span></span>
+          </a>
+          <a href="/docs/darkmatter/amnion-and-tui/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/amnion.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Amnion</strong><span>Voice &amp; terminal AI operator</span></span>
           </a>
         </div>
       </div>
+      <a href="/enterprise/">For teams</a>
       <a href="/research/">Research</a>
       <a href="/docs/" aria-current="page">Docs</a>
       <a href="/specs/">Specs</a>
     </nav>
-    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    <div class="nav-right-actions">
+      <a class="nav-talk" href="/contact/">Talk to us</a>
+      <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
   </div>
 </header>
 <div class="docs-subbar" role="region" aria-label="Documentation product switcher">
@@ -112,14 +120,14 @@
     </nav>
     <div class="docs-prose">
       <h1 id="selective-publication-independent-following">Selective Publication &amp; Independent Following</h1>
-<p>Private-first remains Memoria's default. You can keep your entire personal second brain private while selectively publishing an approved subset of notes - with permitted sources, labels, relations, and attachments - into an independent public or access-restricted Git repository, and independently follow published Memoria repositories owned by other people without a daemon, broker, account, or social graph.</p>
+<p>Private-first remains Memoria's default. You can keep your entire personal second brain private while selectively publishing an approved subset of notes, with permitted sources, labels, relations, and attachments, into an independent public or access-restricted Git repository, and independently follow published Memoria repositories owned by other people without a daemon, broker, account, or social graph.</p>
 <blockquote><p><strong>Synthetic example notice:</strong> Every owner, store identifier, SSH key, and note below is synthetic. Never publish real personal data, credentials, or private paths during testing, and never change the visibility of an existing private Memoria repository to public.</p></blockquote>
 <hr>
 <h2 id="core-guarantees">Core Guarantees<a class="docs-anchor" href="#core-guarantees" aria-label="Link to Core Guarantees">#</a></h2>
 <h3 id="selective-publication-publish-preview-publish-apply-publish-withdraw">Selective Publication (<code>publish-preview</code>, <code>publish-apply</code>, <code>publish-withdraw</code>)<a class="docs-anchor" href="#selective-publication-publish-preview-publish-apply-publish-withdraw" aria-label="Link to Selective Publication (publish-preview, publish-apply, publish-withdraw)">#</a></h3>
-<ol><li><strong>Zero private ancestry in destinations:</strong> Every destination (<code>P_A</code> for public readers, <code>G_AB</code> for a trusted group) is an independent Git repository whose complete reachable history contains only what was explicitly authorized for that audience - from its very first object. Memoria constructs a fresh destination datagram/graph transaction (<code>note-data/</code>) and never pushes, merges, or cherry-picks private source commits.</li><li><strong>Explicit authorization &amp; fail-closed preconditions:</strong> Publication binds <code>actor</code>, exact <code>source_revision</code> (must match source <code>HEAD</code>), <code>selected_node_ids</code>, explicit <code>included_related_node_ids</code>, <code>destination_repo_path</code>, <code>destination_store_id</code>, <code>visibility</code> (<code>public</code> | <code>restricted_group</code>), <code>audience</code>, and mandatory <code>affirmative_public_intent: true</code> for <code>public</code>. Unknown visibility, stale revisions, wrong remotes/store IDs, or missing authority fail closed leaving both source and destination byte-identical.</li><li><strong>Monotonic scope &amp; independently mediated authority:</strong> When <code>MEMORIA_HOST_AUTHORITY_FILE</code> or <code>host_authority_path</code> is configured (<code>FileBackedHostAuthority</code>), Memoria enforces independent live <code>Promote</code> authorization on both source and destination under monotonic scope composition (<code>ScopeConstraint</code>, <code>LibrarianGrant</code>, <code>intersect_source_permissions</code>). Recall, disclosure, export permissions, <code>PublicSafe</code> sensitivity labels, conversation text, URLs, or public-looking remote names <strong>never</strong> imply publication authority. Standalone owner-local publication remains usable with explicit <code>owner_local_authorized: true</code>.</li><li><strong>Exact preview &amp; approval digest:</strong> <code>publish-preview</code> computes a deterministic SHA-256 <code>approval_digest</code> over the canonical remapped outgoing projection, source revision, destination identity, visibility, audience, and authority epoch, returning exact outgoing content plus a zero-canary <code>omitted_summary</code> with <strong>zero</strong> Git mutations. Any change invalidates <code>approval_digest</code>.</li><li><strong>Private mapping stays private:</strong> Private-source-to-published-revision mappings are persisted only in the private source repository's local <code>.git/memoria-publications.json</code> (never committed into any destination repository).</li><li><strong>Idempotency, concurrency &amp; withdrawal:</strong> Repeated <code>publish-apply</code> calls for the same selection are idempotent (<code>idempotent_replay: true</code>, zero duplicate commits). Concurrent destination edits reconcile cleanly without blind overwrites. <code>publish-withdraw</code> appends a withdrawal notice to the destination's own history, suppresses current recall, and never triggers automatic republication on future private edits.</li></ol>
+<ol><li><strong>Zero private ancestry in destinations:</strong> Every destination (<code>P_A</code> for public readers, <code>G_AB</code> for a trusted group) is an independent Git repository whose complete reachable history contains only what was explicitly authorized for that audience, from its very first object. Memoria constructs a fresh destination datagram/graph transaction (<code>note-data/</code>) and never pushes, merges, or cherry-picks private source commits.</li><li><strong>Explicit authorization &amp; fail-closed preconditions:</strong> Publication binds <code>actor</code>, exact <code>source_revision</code> (must match source <code>HEAD</code>), <code>selected_node_ids</code>, explicit <code>included_related_node_ids</code>, <code>destination_repo_path</code>, <code>destination_store_id</code>, <code>visibility</code> (<code>public</code> | <code>restricted_group</code>), <code>audience</code>, and mandatory <code>affirmative_public_intent: true</code> for <code>public</code>. Unknown visibility, stale revisions, wrong remotes/store IDs, or missing authority fail closed leaving both source and destination byte-identical.</li><li><strong>Monotonic scope &amp; independently mediated authority:</strong> When <code>MEMORIA_HOST_AUTHORITY_FILE</code> or <code>host_authority_path</code> is configured (<code>FileBackedHostAuthority</code>), Memoria enforces independent live <code>Promote</code> authorization on both source and destination under monotonic scope composition (<code>ScopeConstraint</code>, <code>LibrarianGrant</code>, <code>intersect_source_permissions</code>). Recall, disclosure, export permissions, <code>PublicSafe</code> sensitivity labels, conversation text, URLs, or public-looking remote names <strong>never</strong> imply publication authority. Standalone owner-local publication remains usable with explicit <code>owner_local_authorized: true</code>.</li><li><strong>Exact preview &amp; approval digest:</strong> <code>publish-preview</code> computes a deterministic SHA-256 <code>approval_digest</code> over the canonical remapped outgoing projection, source revision, destination identity, visibility, audience, and authority epoch, returning exact outgoing content plus a zero-canary <code>omitted_summary</code> with <strong>zero</strong> Git mutations. Any change invalidates <code>approval_digest</code>.</li><li><strong>Private mapping stays private:</strong> Private-source-to-published-revision mappings are persisted only in the private source repository's local <code>.git/memoria-publications.json</code> (never committed into any destination repository).</li><li><strong>Idempotency, concurrency &amp; withdrawal:</strong> Repeated <code>publish-apply</code> calls for the same selection are idempotent (<code>idempotent_replay: true</code>, zero duplicate commits). Concurrent destination edits reconcile cleanly without blind overwrites. <code>publish-withdraw</code> appends a withdrawal notice to the destination's own history, suppresses current recall, and never triggers automatic republication on future private edits.</li></ol>
 <h3 id="independent-following-follow-add-follow-list-follow-remove-follow-refresh-follow-recall-follow-import">Independent Following (<code>follow-add</code>, <code>follow-list</code>, <code>follow-remove</code>, <code>follow-refresh</code>, <code>follow-recall</code>, <code>follow-import</code>)<a class="docs-anchor" href="#independent-following-follow-add-follow-list-follow-remove-follow-refresh-follow-recall-follow-import" aria-label="Link to Independent Following (follow-add, follow-list, follow-remove, follow-refresh, follow-recall, follow-import)">#</a></h3>
-<ol><li><strong>Explicit local registry &amp; isolated mirrors:</strong> Followed references live in <code>.git/memoria-follows.json</code> and bare read-only mirrors under <code>.git/memoria-follows/mirrors/&lt;follow_id&gt;/</code> - completely outside tracked <code>note-data/</code>. Every follow enforces <code>bidirectional_access: false</code>, <code>transitive_follow: false</code>, <code>grants_authority: false</code>, and <code>shares_credentials: false</code>.</li><li><strong>On-demand refresh &amp; revision safety:</strong> <code>follow-refresh</code> fetches explicitly on demand into a staging ref and commits the pinned checkpoint atomically only after verification (surviving duplicate and interrupted fetches cleanly). It deduplicates by immutable <code>(store_id, revision)</code> and detects divergent refs / force-push rewrites, forks/replays, truncated/shallow history, renamed publishers (keyed by immutable <code>store_id</code> + SSH signing key), spoofed publishers, and revoked access while preserving earlier pinned snapshots.</li><li><strong>Untrusted data quarantine:</strong> All followed content is scanned as untrusted data (<code>untrusted_data: true</code>, <code>instructions_inert: true</code>). Injected directives are quarantined (<code>quarantined: true</code>, <code>policy_modified: false</code>, <code>grants_modified: false</code>, <code>replays_instructions: false</code>) and blocked from local import.</li><li><strong>Deliberate local retention:</strong> Read-only <code>follow-recall</code> never mutates your personal store. Local capture requires explicit <code>follow-import</code> with <code>authorized_local_import: true</code> and explicit <code>node_ids</code> (recursive full-graph imports are rejected), preserving external attribution and exact <code>(source_store_id, source_revision, source_node_id)</code> provenance without modifying existing personal facts or owner preferences.</li></ol>
+<ol><li><strong>Explicit local registry &amp; isolated mirrors:</strong> Followed references live in <code>.git/memoria-follows.json</code> and bare read-only mirrors under <code>.git/memoria-follows/mirrors/&lt;follow_id&gt;/</code>, completely outside tracked <code>note-data/</code>. Every follow enforces <code>bidirectional_access: false</code>, <code>transitive_follow: false</code>, <code>grants_authority: false</code>, and <code>shares_credentials: false</code>.</li><li><strong>On-demand refresh &amp; revision safety:</strong> <code>follow-refresh</code> fetches explicitly on demand into a staging ref and commits the pinned checkpoint atomically only after verification (surviving duplicate and interrupted fetches cleanly). It deduplicates by immutable <code>(store_id, revision)</code> and detects divergent refs / force-push rewrites, forks/replays, truncated/shallow history, renamed publishers (keyed by immutable <code>store_id</code> + SSH signing key), spoofed publishers, and revoked access while preserving earlier pinned snapshots.</li><li><strong>Untrusted data quarantine:</strong> All followed content is scanned as untrusted data (<code>untrusted_data: true</code>, <code>instructions_inert: true</code>). Injected directives are quarantined (<code>quarantined: true</code>, <code>policy_modified: false</code>, <code>grants_modified: false</code>, <code>replays_instructions: false</code>) and blocked from local import.</li><li><strong>Deliberate local retention:</strong> Read-only <code>follow-recall</code> never mutates your personal store. Local capture requires explicit <code>follow-import</code> with <code>authorized_local_import: true</code> and explicit <code>node_ids</code> (recursive full-graph imports are rejected), preserving external attribution and exact <code>(source_store_id, source_revision, source_node_id)</code> provenance without modifying existing personal facts or owner preferences.</li></ol>
 <hr>
 <h2 id="honest-boundaries-forge-visibility-prior-copy-non-recallability">Honest Boundaries: Forge Visibility &amp; Prior-Copy Non-Recallability<a class="docs-anchor" href="#honest-boundaries-forge-visibility-prior-copy-non-recallability" aria-label="Link to Honest Boundaries: Forge Visibility &amp; Prior-Copy Non-Recallability">#</a></h2>
 <ul><li><strong>Forge visibility is unobservable locally:</strong> Local Git commands cannot independently verify whether a hosted remote (GitHub, GitLab, Forgejo, etc.) is truly private or public on the remote server. Every selective publication response honestly emits <code>forge_visibility_unobservable_locally: true</code>. Verify remote visibility directly at your hosting provider before pushing sensitive group repositories.</li><li><strong>Git history &amp; prior copies cannot be recalled:</strong> <code>publish-withdraw</code> suppresses withdrawn records from current recall and exports (<code>current_recall_suppressed: true</code>), and revoking group access stops future fetches (<code>future_fetch_denied: true</code>). However, Git history is append-only (<code>history_irrevocable_in_git: true</code>) and previously cloned, mirrored, cached, or exported bytes remain non-recallable (<code>prior_copies_non_recallable: true</code>).</li><li><strong>Offline currency limits:</strong> <code>follow-recall</code> reads the pinned local mirror snapshot without silently touching the network and therefore always reports <code>offline_snapshot: true</code>, <code>currency: &quot;unknown&quot;</code>, <code>permission_currency: &quot;unknown&quot;</code>, and <code>revocation_status_unverifiable_offline: true</code>.</li></ul>
@@ -295,15 +303,19 @@ EOF</code></pre></div>
 </aside>
 </main>
 <footer class="footer">
-  <div class="wrap footer-row">
-    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+  <div class="wrap footer-row docs-footer-row">
+    <div class="docs-footer-brand">
+      <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+      <p>&copy; Decapod Labs. Documentation is built reproducibly from each product repository.</p>
+    </div>
     <nav class="footer-links" aria-label="Footer">
       <a href="/docs/">Docs Hub</a>
       <a href="/docs/memoria/">Memoria</a>
       <a href="/docs/decapod/">Decapod</a>
       <a href="/docs/darkmatter/">Darkmatter</a>
       <a href="/specs/">Open Specs</a>
-      <a href="/trust/">Trust</a>
+      <a href="/status/">Status</a>
+      <a href="/trust/index.html">Trust &amp; Privacy</a>
     </nav>
   </div>
 </footer>
@@ -322,6 +334,6 @@ EOF</code></pre></div>
     <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
   </div>
 </div>
-<script src="/docs/docs.js?v=20261220-unified-docs-v1" defer></script>
+<script src="/docs/docs.js?v=20261224-docs-brand-v2" defer></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Decapod
 
-Decapod is a local-first governance kernel for coding agents. You describe a change. Your agent claims the task, works in an isolated Git worktree, and checks the candidate commit against the repository’s rules. You can follow the work in [Darkmatter](/darkmatter/) and review the evidence before publication.
+Keep project rules, task ownership, and commit-bound verification in Git so coding agents can work safely across sessions. Metacognition for AI coding agents: you describe a change, your agent claims the task in an isolated Git worktree, checks the candidate commit against the repository’s rules, and leaves evidence you can follow in [Darkmatter](/darkmatter/) before publication.
 
 ## Quick install
 

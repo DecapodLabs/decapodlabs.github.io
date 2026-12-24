@@ -1,44 +1,96 @@
 #!/usr/bin/env python3
-"""Decapod marketing media — website-owned, deterministic, original soundtrack.
+"""Decapod marketing media - website-owned, deterministic, original soundtrack.
 
 Source scenes communicate released concepts; this is a motion-graphics product film,
 not fabricated terminal execution or proof of unsupported hosted acceptance.
 """
 from __future__ import annotations
 import argparse
+import hashlib
 import json
 import math
 import os
 from pathlib import Path
 from io import BytesIO
-import cairosvg
 import shutil
 import subprocess
 import tempfile
 import wave
 
+try:
+    import cairosvg
+except OSError:
+    cairosvg = None
+
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-ROOT = Path(__file__).resolve().parents[1] / "assets"
+REPO_ROOT = Path(__file__).resolve().parents[1]
+ROOT = REPO_ROOT / "assets"
 OUT = ROOT
 WIDTH, HEIGHT, FPS, FRAMES = 1920, 1080, 30, 207
 DURATION = FRAMES / FPS
 WHITE = (255, 255, 255)
+OBSIDIAN = (10, 14, 16)
 INK = (20, 23, 25)
+INK_LIGHT = (246, 245, 241)
 CORAL = (231, 85, 57)
+CORAL_BRIGHT = (255, 90, 54)
 CORAL_LIGHT = (248, 138, 103)
 CORAL_SHADE = (185, 62, 45)
 GRAY = (96, 103, 106)
+SILVER = (197, 204, 212)
 
-# Fixed typography: install Ubuntu's fonts-lato package for identical renders.
-FONT_DIR = Path(os.environ.get("DECAPOD_SHOWCASE_FONTS", "/usr/share/fonts/truetype/lato"))
+EXPECTED_LOGO_B_SHA256 = "59ffd1daee89d8270555c06643f3856a895a184ef1f11f14cc3adce95464e640"
+EXPECTED_MASCOT_PNG_SHA256 = "5c6e3a4661c00ec922cb48fd1b759b9192e7a040de94264ac9a112377fd835cc"
+
+
+def _resolve_font_dir() -> Path:
+    env_dir = os.environ.get("DECAPOD_SHOWCASE_FONTS")
+    if env_dir:
+        return Path(env_dir)
+    for candidate in (ROOT / "fonts", Path("/usr/share/fonts/truetype/lato")):
+        if (candidate / "Lato-Heavy.ttf").is_file():
+            return candidate
+    return Path("/usr/share/fonts/truetype/lato")
+
+
+# Fixed typography: bundled assets/fonts/Lato-*.ttf or Ubuntu's fonts-lato package.
+FONT_DIR = _resolve_font_dir()
 FONT_HEAVY = FONT_DIR / "Lato-Heavy.ttf"
 FONT_REG = FONT_DIR / "Lato-Regular.ttf"
 FONT_MED = FONT_DIR / "Lato-Medium.ttf"
 for required in (FONT_HEAVY, FONT_REG, FONT_MED):
     if not required.is_file():
-        raise SystemExit(f"Required font missing: {required}; install fonts-lato")
+        raise SystemExit(f"Required font missing: {required}; install fonts-lato or verify assets/fonts")
+
+
+def _load_verified_outro_wordmark() -> Image.Image:
+    logo_path = ROOT / "logo-b.png"
+    if not logo_path.is_file():
+        raise SystemExit(f"Canonical wordmark missing: {logo_path}")
+    actual_sha256 = hashlib.sha256(logo_path.read_bytes()).hexdigest()
+    if actual_sha256 != EXPECTED_LOGO_B_SHA256:
+        raise SystemExit(
+            f"Canonical logo-b.png SHA-256 mismatch: expected {EXPECTED_LOGO_B_SHA256}, got {actual_sha256}"
+        )
+    manifest_path = ROOT / "brand-provenance.json"
+    if manifest_path.is_file():
+        manifest = json.loads(manifest_path.read_text())
+        entry = next((item for item in manifest.get("assets", []) if item["path"] == "assets/logo-b.png"), None)
+        if entry is None or entry["sha256"] != actual_sha256:
+            raise SystemExit("Canonical logo-b.png digest does not match assets/brand-provenance.json")
+    raw = Image.open(logo_path).convert("RGBA")
+    bbox = raw.getchannel("A").getbbox()
+    if bbox is None:
+        raise SystemExit("Canonical logo-b.png has no opaque pixels")
+    cropped = raw.crop(bbox)
+    target_w = 720
+    target_h = round(cropped.height * target_w / cropped.width)
+    return cropped.resize((target_w, target_h), Image.Resampling.LANCZOS)
+
+
+_OUTRO_WORDMARK = _load_verified_outro_wordmark()
 
 # Human problem first. Then the agent-native answer. Explain the kernel before the brand.
 # Seven scenes, seven notes, a single clean statement per screen.
@@ -49,7 +101,7 @@ SCENES = [
     {"start": 101, "end": 123, "lines": ("ENFORCED", "BOUNDARIES."), "accent": "ENFORCED", "align": "right", "crab": (370, 760)},
     {"start": 123, "end": 145, "lines": ("COMMIT-BOUND", "PROOF."), "accent": "PROOF.", "align": "left", "crab": (1530, 760)},
     {"start": 145, "end": 176, "lines": ("INIT ONCE", "PER PROJECT.", "KEEP USING", "YOUR AGENTS."), "accent": "KEEP USING", "align": "right", "crab": (370, 760)},
-    {"start": 176, "end": 207, "kind": "outro", "crab": (1530, 760)},
+    {"start": 176, "end": 207, "kind": "outro", "crab": (1590, 795)},
 ]
 
 
@@ -74,9 +126,21 @@ def tracking(draw: ImageDraw.ImageDraw, x: float, y: float, message: str, fnt: I
         xx += draw.textlength(ch, font=fnt) + spacing
 
 
-_MASCOT = Image.open(BytesIO(cairosvg.svg2png(
-    url=str(ROOT / "mascot.svg"), output_width=1040, output_height=880
-))).convert("RGBA")
+def _load_mascot() -> Image.Image:
+    if cairosvg is not None:
+        return Image.open(BytesIO(cairosvg.svg2png(
+            url=str(ROOT / "mascot.svg"), output_width=1040, output_height=880
+        ))).convert("RGBA")
+    mascot_png = ROOT / "mascot.png"
+    if not mascot_png.is_file():
+        raise SystemExit("Neither native libcairo nor canonical assets/mascot.png is available")
+    actual = hashlib.sha256(mascot_png.read_bytes()).hexdigest()
+    if actual != EXPECTED_MASCOT_PNG_SHA256:
+        raise SystemExit(f"Canonical mascot.png SHA-256 mismatch: {actual}")
+    return Image.open(mascot_png).convert("RGBA")
+
+
+_MASCOT = _load_mascot()
 
 
 def crab_sprite(frame: int, scale: float, tilt: float = 0) -> Image.Image:
@@ -122,7 +186,8 @@ def put_crab(im: Image.Image, scene: dict, frame: int):
     # Floor-contact shadow follows the mascot through entry and exit.
     shadow = Image.new("RGBA", (480, 110), (0,0,0,0))
     sd = ImageDraw.Draw(shadow)
-    sd.ellipse((60, 36, 420, 81), fill=(14, 17, 20, 35))
+    shadow_alpha = 95 if scene.get("kind") == "outro" else 35
+    sd.ellipse((60, 36, 420, 81), fill=(0, 0, 0, shadow_alpha))
     shadow = shadow.filter(ImageFilter.GaussianBlur(25))
     im.paste(shadow, (int(x-240), 846), shadow)
     sprite = crab_sprite(frame, 0.43*sc if scene.get("kind") != "outro" else 0.39*sc, rot)
@@ -140,6 +205,15 @@ def text_fade(frame: int, scene: dict) -> tuple[float,int]:
     return min(enter,exit), int((1-enter)*59 - (1-exit)*34)
 
 
+def _fade_rgba(im: Image.Image, alpha_scale: float) -> Image.Image:
+    if alpha_scale >= 0.999:
+        return im
+    out = im.copy()
+    alpha = out.getchannel("A").point(lambda p: round(p * alpha_scale))
+    out.putalpha(alpha)
+    return out
+
+
 def layer_text(im: Image.Image, scene: dict, frame: int):
     a, yshift = text_fade(frame,scene)
     if a < 0.005: return
@@ -147,24 +221,48 @@ def layer_text(im: Image.Image, scene: dict, frame: int):
     draw = ImageDraw.Draw(layer)
     opacity = int(255*a)
     ink = (*INK, opacity)
-    gray = (*GRAY, opacity)
     if scene.get("kind") in ("brand", "outro"):
-        is_outro = scene["kind"] == "outro"
-        title = "DECAPOD"
-        f = font(FONT_HEAVY, 205 if is_outro else 228)
-        box = draw.textbbox((0,0),title,font=f,anchor="lt")
-        tw = box[2]-box[0]
-        y = (342 if is_outro else 358) + yshift
-        draw.text(((WIDTH-tw)/2,y),title,font=f,fill=ink,anchor="lt")
-        cap = "HARNESS AI" if is_outro else "A GOVERNANCE KERNEL FOR AI AGENTS"
-        ff = font(FONT_MED, 39)
-        width = sum(draw.textlength(ch,font=ff)+5 for ch in cap)
-        tracking(draw,(WIDTH-width)/2,608+yshift,cap,ff,(*CORAL,opacity) if is_outro else (*GRAY,opacity),5)
-        if is_outro:
-            cmd = "github.com/DecapodLabs/decapod"
-            small=font(FONT_REG,38)
-            cbox = draw.textbbox((0,0),cmd,font=small,anchor="lt")
-            draw.text(((WIDTH-(cbox[2]-cbox[0]))/2,792+yshift),cmd,font=small,fill=(*CORAL,opacity),anchor="lt")
+        # Subtle obsidian architectural frame and registration ticks.
+        pad = 56
+        draw.rounded_rectangle(
+            (pad, pad, WIDTH - pad, HEIGHT - pad),
+            radius=28,
+            outline=(246, 245, 241, int(34 * a)),
+            width=2,
+        )
+        tick = 26
+        for (x0, y0, dx, dy) in (
+            (pad + 30, pad + 30, 1, 1),
+            (WIDTH - pad - 30, pad + 30, -1, 1),
+            (pad + 30, HEIGHT - pad - 30, 1, -1),
+            (WIDTH - pad - 30, HEIGHT - pad - 30, -1, -1),
+        ):
+            draw.line([(x0, y0), (x0 + dx * tick, y0)], fill=(*CORAL_BRIGHT, int(190 * a)), width=3)
+            draw.line([(x0, y0), (x0, y0 + dy * tick)], fill=(*CORAL_BRIGHT, int(190 * a)), width=3)
+
+        # Official verified wordmark composited cleanly with generous clear space.
+        wm = _fade_rgba(_OUTRO_WORDMARK, a)
+        wm_x = (WIDTH - wm.width) // 2
+        wm_y = 286 + yshift
+        layer.alpha_composite(wm, (wm_x, wm_y))
+
+        # Precision vermilion divider beneath wordmark.
+        div_y = wm_y + wm.height + 44
+        draw.line([(WIDTH // 2 - 44, div_y), (WIDTH // 2 + 44, div_y)], fill=(*CORAL_BRIGHT, opacity), width=4)
+
+        # Plain-English capability closing copy.
+        cap = "Govern how agents work. Prove what ships."
+        ff = font(FONT_MED, 44)
+        cbox = draw.textbbox((0, 0), cap, font=ff, anchor="lt")
+        cap_w = cbox[2] - cbox[0]
+        draw.text(((WIDTH - cap_w) / 2, div_y + 36), cap, font=ff, fill=(*INK_LIGHT, opacity), anchor="lt")
+
+        # Domain and repository destination (kept cleanly above the crab exit lane).
+        url = "decapodlabs.ai  ·  github.com/DecapodLabs/decapod"
+        small = font(FONT_REG, 32)
+        ubox = draw.textbbox((0, 0), url, font=small, anchor="lt")
+        url_w = ubox[2] - ubox[0]
+        draw.text(((WIDTH - url_w) / 2, div_y + 114), url, font=small, fill=(*CORAL_BRIGHT, opacity), anchor="lt")
     else:
         lines=scene["lines"]
         side=scene["align"]
@@ -189,7 +287,8 @@ def layer_text(im: Image.Image, scene: dict, frame: int):
 
 def frame_image(frame: int) -> Image.Image:
     s=scene_for_frame(frame)
-    im=Image.new("RGBA",(WIDTH,HEIGHT),WHITE+(255,))
+    bg = OBSIDIAN if s.get("kind") == "outro" else WHITE
+    im=Image.new("RGBA",(WIDTH,HEIGHT),bg+(255,))
     layer_text(im,s,frame)
     put_crab(im,s,frame)
     return im.convert("RGB")
@@ -256,26 +355,26 @@ def synth_audio(path: Path):
 def run():
     parser=argparse.ArgumentParser()
     parser.add_argument("--preview",action="store_true",help="render only poster/storyboard frames")
+    parser.add_argument("--regenerate-mascot",action="store_true",help="overwrite pinned mascot.png and mascot-github-avatar.png")
     args=parser.parse_args()
     OUT.mkdir(parents=True,exist_ok=True)
-    # Render a matching high-resolution transparent PNG from the authored SVG.
-    _MASCOT.save(ROOT / "mascot.png", optimize=True)
-    # Separate social avatar: square transparent canvas with safe circular
-    # margins for GitHub organization avatars. Preserve the complete SVG and
-    # full-res mascot PNG as the canonical illustration.
-    bounds = _MASCOT.getchannel("A").getbbox()
-    if bounds is None:
-        raise RuntimeError("mascot.svg rendered no visible pixels")
-    cropped = _MASCOT.crop(bounds)
-    avatar_width = 748
-    avatar_height = round(cropped.height * avatar_width / cropped.width)
-    scaled = cropped.resize((avatar_width, avatar_height), Image.Resampling.LANCZOS)
-    avatar = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
-    avatar.alpha_composite(scaled, (
-        (1024-avatar_width)//2,
-        (1024-avatar_height)//2,
-    ))
-    avatar.save(ROOT / "mascot-github-avatar.png", optimize=True)
+    # Preserve pinned canonical mascot exports unless missing or explicitly regenerated.
+    if args.regenerate_mascot or not (ROOT / "mascot.png").is_file():
+        _MASCOT.save(ROOT / "mascot.png", optimize=True)
+    if args.regenerate_mascot or not (ROOT / "mascot-github-avatar.png").is_file():
+        bounds = _MASCOT.getchannel("A").getbbox()
+        if bounds is None:
+            raise RuntimeError("mascot.svg rendered no visible pixels")
+        cropped = _MASCOT.crop(bounds)
+        avatar_width = 748
+        avatar_height = round(cropped.height * avatar_width / cropped.width)
+        scaled = cropped.resize((avatar_width, avatar_height), Image.Resampling.LANCZOS)
+        avatar = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
+        avatar.alpha_composite(scaled, (
+            (1024-avatar_width)//2,
+            (1024-avatar_height)//2,
+        ))
+        avatar.save(ROOT / "mascot-github-avatar.png", optimize=True)
     # Poster is the exact stationary final frame after the mascot has exited.
     poster=frame_image(FRAMES-1)
     poster.save(OUT/"decapod-poster.png",optimize=True)
