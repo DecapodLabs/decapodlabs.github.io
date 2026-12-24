@@ -120,12 +120,12 @@
     </nav>
     <div class="docs-prose">
       <h1 id="introduction">Introduction</h1>
-<p>Decapod is a local-first metacognitive governance kernel for AI coding agents. It binds intent, reflection, worktree custody, and exact-commit proof.</p>
+<p>Decapod keeps AI coding agents aligned with your repository's intent, isolates parallel branches into dedicated Git worktrees, and requires exact-commit proof before work is marked ready for review. When a session ends or another agent takes over, plans, decisions, task ownership, and failed check evidence remain in Git rather than disappearing with a chat window.</p>
 <div class="docs-code-block"><div class="docs-code-head"><span>text</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>Models produce intelligence.
 Agents perform work.
 Repositories preserve state.
 Decapod governs the transition from intent to proof.</code></pre></div>
-<p>Decapod operates as an <strong>agent-agnostic, daemonless metacognitive governance kernel</strong>. Coding agents invoke its CLI and structured RPC interface to orient decisions against human intent, run bounded reflection, coordinate task custody, isolate workspaces, and validate exact candidate commits. Each call exits; <code>.decapod/</code> and Git preserve governance state and proof across agents and sessions.</p>
+<p>Under the hood, Decapod operates as an <strong>agent-agnostic, daemonless metacognitive governance kernel</strong>. Coding agents invoke its CLI and structured RPC interface to orient decisions against human intent, run bounded reflection, coordinate task custody, isolate workspaces, and validate exact candidate commits. Each call exits; <code>.decapod/</code> and Git preserve governance state and proof across agents and sessions.</p>
 <h2 id="bring-your-own-coding-agents-byoa">Bring Your Own Coding Agents (BYOA)<a class="docs-anchor" href="#bring-your-own-coding-agents-byoa" aria-label="Link to Bring Your Own Coding Agents (BYOA)">#</a></h2>
 <p>One engineering project rarely uses a single agent tool forever. A single engineer may switch between <strong>Cursor</strong> and <strong>Claude Code</strong> on the same repository, while teammates run <strong>Codex</strong>, <strong>Antigravity</strong>, or custom CLI agents in parallel.</p>
 <p>Decapod treats agent tools as interchangeable consumers of a common repository kernel:</p>

@@ -120,17 +120,20 @@
     </nav>
     <div class="docs-prose">
       <h1 id="quickstart">Quickstart</h1>
-<p>Initialize Decapod's metacognitive governance kernel in your repo once, then let Codex, Claude Code, Cursor, or Antigravity ship proof-gated commits.</p>
+<p>Set up Decapod in your repository once so Codex, Claude Code, Cursor, Antigravity, or custom coding agents keep task ownership, isolated Git worktrees, living specs, and exact-commit proof gates in Git. Under the hood, those workflows run on Decapod's local-first metacognitive governance kernel.</p>
 <blockquote><p><strong>Who runs what:</strong> A <strong>human operator</strong> installs <code>decapod</code> and runs <code>decapod init</code> once per repository. After initialization, <strong>your coding agent</strong> (Codex, Claude Code, Cursor, Antigravity, or a custom agent client) invokes the remaining commands automatically via the generated repository entrypoints (<code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>CODEX.md</code>, <code>GEMINI.md</code>).</p></blockquote>
 <hr>
 <span class="docs-legacy-anchor" id="1-installation-human" aria-hidden="true"></span>
 <h2 id="1-install-the-binary-human">1. Install the binary (Human)<a class="docs-anchor" href="#1-install-the-binary-human" aria-label="Link to 1. Install the binary (Human)">#</a></h2>
-<p>Install via Homebrew (primary distribution for macOS Apple Silicon/Intel and Linux ARM64/x86_64; no Rust toolchain required):</p>
-<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code># Recommended: Homebrew (macOS / Linux)
+<p>Install with Homebrew (recommended on macOS and Linux), or install via Cargo (<code>cargo binstall</code> or building from source):</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code># Recommended: prebuilt binary via Homebrew
 brew install decapodlabs/tap/decapod
 
 # Or prebuilt binary via cargo-binstall (requires Rust/Cargo + cargo-binstall):
 cargo binstall decapod
+
+# Or install via Homebrew (macOS / Linux):
+brew install decapodlabs/tap/decapod
 
 # Or compile directly from crates.io with locked dependencies:
 cargo install decapod --locked</code></pre></div>
