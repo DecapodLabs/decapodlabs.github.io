@@ -1449,6 +1449,70 @@
       head.appendChild(headLeft);
       head.appendChild(headRight);
 
+      const body = document.createElement("div");
+      body.className = "dl-talk-body";
+
+      const dossier = document.createElement("aside");
+      dossier.className = "dl-talk-dossier";
+      dossier.setAttribute("aria-label", "Founder discovery call overview");
+
+      const founderRow = document.createElement("div");
+      founderRow.className = "dl-talk-founder";
+      const avatar = document.createElement("img");
+      avatar.className = "dl-founder-avatar dl-founder-avatar-lg";
+      avatar.src = "/assets/founder-alex-raber.webp";
+      avatar.alt = "Alex H. Raber";
+      avatar.width = 54;
+      avatar.height = 54;
+      const founderMeta = document.createElement("div");
+      founderMeta.className = "dl-talk-founder-meta";
+      const founderName = document.createElement("strong");
+      founderName.textContent = "Alex H. Raber";
+      const founderRole = document.createElement("span");
+      founderRole.textContent = "Founder · Decapod Labs";
+      founderMeta.appendChild(founderName);
+      founderMeta.appendChild(founderRole);
+      founderRow.appendChild(avatar);
+      founderRow.appendChild(founderMeta);
+
+      const lead = document.createElement("p");
+      lead.className = "dl-talk-dossier-lead";
+      lead.textContent = "30-minute engineering conversation on multi-agent repository governance, Darkmatter Pro shared custody, Memoria, or your first team rollout.";
+
+      const specs = document.createElement("div");
+      specs.className = "dl-talk-specs";
+      for (const pillText of ["30 MIN", "GOOGLE MEET", "ZERO SIGNUP"]) {
+        const pill = document.createElement("span");
+        pill.className = "dl-talk-spec-pill";
+        pill.textContent = pillText;
+        specs.appendChild(pill);
+      }
+
+      const agenda = document.createElement("ul");
+      agenda.className = "dl-talk-agenda";
+      for (const itemText of [
+        "Govern coding, security research, and autonomous remediation agents under one commit-bound proof plane.",
+        "Plan Darkmatter Pro shared custody ($50/mo Contributor, $20/mo Observer).",
+        "Scope free bounded guided setup for your first shared repository."
+      ]) {
+        const li = document.createElement("li");
+        li.textContent = itemText;
+        agenda.appendChild(li);
+      }
+
+      const dossierFoot = document.createElement("div");
+      dossierFoot.className = "dl-talk-dossier-foot";
+      const dossierNote = document.createElement("p");
+      dossierNote.className = "dl-talk-dossier-lead";
+      dossierNote.textContent = "No Decapod account required. Google Meet link and calendar invite arrive immediately after booking.";
+      dossierFoot.appendChild(dossierNote);
+
+      dossier.appendChild(founderRow);
+      dossier.appendChild(lead);
+      dossier.appendChild(specs);
+      dossier.appendChild(agenda);
+      dossier.appendChild(dossierFoot);
+
       const frameWrap = document.createElement("div");
       frameWrap.className = "dl-talk-frame-wrap";
       frameWrap.id = "dlTalkFrameWrap";
@@ -1458,6 +1522,9 @@
       loadingMsg.id = "dlTalkLoading";
       loadingMsg.textContent = "Loading live Google Calendar availability...";
       frameWrap.appendChild(loadingMsg);
+
+      body.appendChild(dossier);
+      body.appendChild(frameWrap);
 
       const foot = document.createElement("div");
       foot.className = "dl-talk-foot";
@@ -1485,7 +1552,7 @@
       foot.appendChild(footActions);
 
       talkDrawer.appendChild(head);
-      talkDrawer.appendChild(frameWrap);
+      talkDrawer.appendChild(body);
       talkDrawer.appendChild(foot);
 
       document.body.appendChild(talkBackdrop);

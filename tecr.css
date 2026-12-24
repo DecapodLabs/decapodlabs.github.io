@@ -329,8 +329,31 @@ body.tecr-page {
   background-size: 100% 100%, 100% 100%, 72px 72px, 72px 72px, 100% 100%;
 }
 
+.letter-closing {
+  margin-top: 44px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(11, 13, 17, 0.11);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.letter-closing .dl-founder-avatar {
+  border-color: rgba(11, 13, 17, 0.16);
+  box-shadow: 0 6px 20px rgba(11, 13, 17, 0.14);
+}
+
 .letter-date {
   font-variant-numeric: tabular-nums;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.letter-date .dl-founder-avatar-xs {
+  margin-right: 0;
+  vertical-align: middle;
 }
 
 .letter-body p {

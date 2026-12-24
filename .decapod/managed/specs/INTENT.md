@@ -1,5 +1,12 @@
 # Intent
 
+## Obsidian Calendar Concierge Skin, Research Colophon Contrast Fix, Founder Headshot Identity & 2027 Security Remediation Positioning (`cicd_01mak5xns0b1tsf6`)
+
+Eliminate the harsh white Google Calendar embed chrome across `decapodlabs.ai`, restore high-contrast obsidian framing on `/research/#company`, surface the self-hosted founder portrait alongside every mention of **Alex H. Raber**, and articulate Decapod's positioning for 2027 autonomous security research and remediation workflows:
+- **Bespoke 2-Column Obsidian Calendar Concierge (`main.js`, `styles.css`, `contact/index.html`, `contact/booking.js`):** Wrap the live founder Google Calendar Appointment Schedule (`https://calendar.app.google/2L9E96tMC2EVGoQR8`) inside a calibrated dark-obsidian optical skin (`invert(0.935) hue-rotate(180deg) saturate(0.84) contrast(1.06) brightness(0.96)`), zero-white-flash fade-in on `load`, desktop header crop (`-232px` / `+464px`) keeping the clicked booking dialog vertically centered while hiding Google's redundant header and inverted avatar, and a native left-hand Decapod Labs founder dossier column.
+- **Research Colophon Obsidian Contrast Fix (`styles.css`, `research/index.html`):** Ensure explicit dark `background-color: #090d16` and layered gradient beneath corner registration reticles on `.research-colophon` (and all dark reticle surfaces) plus scoped `.research-colophon a:not(.btn):not(.btn-dm-blue)` so `.btn-dm-blue` and `.btn-ghost-dark` buttons never regress to white-on-white.
+- **Self-Hosted Founder Portrait & Security Remediation Positioning (`assets/founder-alex-raber.{webp,jpg}`, `enterprise/index.html`, `main.js`, `contact/index.html`, `research/index.html`, `decapod.html`, `index.html`, `films/index.html`, `ltaw/index.html`, `trwa.html`, `teea.html`, `tbop.html`, `tecr.html`, `tiai.html`):** Host optimized `256x256` WebP (`7.0 KB`) and JPEG fallback portraits locally (zero external image requests) wherever Alex H. Raber appears, and communicate that Decapod's product line is built for organizations spending as much on LLMs for security research and remediation as coding in 2027.
+
 ## Site-Wide Editorial Craft, Anti-Slop Numbering Purge, Cmd+K Command Palette & Monograph Polish (`docs_01mak30z0atp6mj4`)
 
 Elevate every public page of `decapodlabs.ai` (`index.html`, `products.html`, `decapod.html`, `research/`, `research/rollback/`, `research/rollback/brand/`, `research/benchmarks/`, `research/cases/authorization-repair/`, `films/`, `enterprise/`, `trust/`, `assurance/`, `clack/`, `specs/`, `docs/`, and all 6 founder essays `ltaw/`, `trwa.html`, `teea.html`, `tbop.html`, `tecr.html`, `tiai.html`) to a unified, muted, razor-sharp architectural craft floor while keeping all established Decapod Labs brand identities, Darkmatter Pro `$50/mo` conversion paths, live Google Calendar `Talk to us` drawer, zero-script `/specs/` pages, and signed `cloud-app-manifest.json` portal assets intact:
@@ -443,7 +450,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9f4d32af5860ae5b5baba8aad9572aa3a387596b74f4f9a86f3cf9b2d25abc14`
+- Repository signal fingerprint: `d49aeea645af182641aad102601bc35feeb601293dc6f9434bb868ae83729a4e`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (15 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
