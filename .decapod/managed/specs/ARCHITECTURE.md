@@ -1,5 +1,11 @@
 # Architecture
 
+## Experiential Motion Engine, Universal Copy-Bar System & Obsidian Products Gallery (`cicd_01majw8808cfewjq`)
+
+- **Damped Spring & Kinetic Runtime (`main.js`):** Adds a zero-dependency damped harmonic spring solver (`createSpring`) that cancels `requestAnimationFrame` on convergence (`|dx| < 0.001 && |v| < 0.001`) for 0Hz idle behavior, guarded cleanly for headless Deno DOM test stubs (`hasRealDom`). Powers spring-gliding tab indicators (`.dl-copybar-glider`), pointer-tracked obsidian spotlights (`[data-dl-spotlight]`), hover-scoped 3D cinema tilt (`[data-dl-tilt]` toggling `.is-tilting` so idle frames hold zero unnecessary GPU compositing layers), choreographed viewport reveals (`[data-dl-reveal]` via `IntersectionObserver`), and the Retina `#productsManifoldCanvas` orbital manifold (pausing via `IntersectionObserver` and `visibilitychange`, rendering a single static frame under `prefers-reduced-motion`).
+- **Universal Machined Copy Bars (`styles.css`, `main.js`, `docs/docs.css`, `docs/docs.js`):** Introduces `.dl-copybar` (`.dl-copybar-head`, `.dl-copybar-tabs`, `.dl-copybar-glider`, `.dl-copybar-shell`, `.dl-copybar-btn`) with lightweight command token tinting (`highlightCommand`) and auto-enhances plain `<pre><code>` blocks (`.context-cli-pre`, `.dl-code-block`) into `.dl-code-chrome` wrappers on interactive pages while keeping `/specs/` zero-script (`tests/open_specs_235_test.ts`). Upgrades `index.html#quickstart` (`.hero-console`, `.install-shell.is-copied`), adds `#memoria` install copy bar on `index.html`, adds copy bars to `products.html`, `status/index.html`, and `assurance/index.html`, and upgrades `.docs-code-block` / `.docs-copy-btn` in `docs/docs.css` and `docs/docs.js` across all `/docs/` pages with inline SVG copy-to-checkmark feedback.
+- **Monumental Products Gallery (`products.html`, `styles.css`):** Replaces the 3-column white grid with full-width obsidian showcase stages (`.products-chapters`, `.product-stage-grid`, `.product-stage-grid.is-reversed`, `.product-tier-split`, `.product-visual-frame`, `.products-concierge`) maintaining exact `1.14fr / 0.86fr` copy-column proportion across alternating layouts so all three primary install copy bars render with `0px` horizontal clipping at `1440px` and stack cleanly with `0px` horizontal overflow at `390px`.
+
 ## Architectural Obsidian Design System, Fail-Closed Booking, Live Status & Evidence Templates (`#311`-`#318`)
 
 - **Shared Visual Primitives & Original Artwork (`styles.css`, `assets/art/`, `docs/design-system/art-direction-and-tokens.md`):** Adds scoped `.dl-*` obsidian architectural surface classes, rectangular high-contrast controls, 3-stage vector pipeline diagrams, metric strips, accessible bar-chart + `<table>` templates, and responsive `<picture>` WebP/JPEG commissioned plates (`hero-observatory-1920.webp` 37 KB, `strata-architecture-1600.webp` 67 KB, `obsidian-relief-1600.webp` 7.9 KB) without disturbing the signed `cloud-app-manifest.json` bundle or Darkmatter runtime.
@@ -415,7 +421,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3ef7bac0113e4ecc61fe7acf1a1672745e20bd1b2c0c310e0254867fa66841aa`
+- Repository signal fingerprint: `79f281c22867aa349097392f0114c8ef0ec231c154fbcd51d70bedcaf3ff0317`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (15 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

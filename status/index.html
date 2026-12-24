@@ -24,7 +24,8 @@
 <link rel="canonical" href="https://decapodlabs.ai/status/">
 <link rel="describedby" href="/llms.txt" type="text/plain">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/styles.css?v=20261223-uplift311">
+<link rel="stylesheet" href="/styles.css?v=20261223-kinetic">
+<script src="/main.js?v=20261223-kinetic" defer></script>
 <script src="/status/status.js?v=20261223-uplift311" defer></script>
 <script type="application/ld+json">
 {
@@ -136,6 +137,19 @@
       <div class="dl-panel dl-panel-spaced">
         <p class="dl-kicker">METHOD &amp; OPERATIONAL SUPPORT</p>
         <h3>How to verify or report an issue</h3>
+        <div class="dl-copybar" data-dl-copybar data-dl-spotlight data-dl-command="curl -fsS https://api.decapodlabs.ai/functions/v1/decapod-onboarding/readyz" style="margin: 14px 0 20px;">
+          <div class="dl-copybar-shell">
+            <span class="dl-copybar-prompt" aria-hidden="true">$</span>
+            <div class="dl-copybar-scroll">
+              <code class="dl-copybar-code" data-dl-copy-code>curl -fsS https://api.decapodlabs.ai/functions/v1/decapod-onboarding/readyz</code>
+            </div>
+            <button type="button" class="dl-copybar-btn" data-dl-copy-btn aria-label="Copy readiness probe command">
+              <svg class="cb-ico cb-ico-copy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6"/><path d="M3.5 10.5H3a1.5 1.5 0 0 1-1.5-1.5V3A1.5 1.5 0 0 1 3 1.5h6A1.5 1.5 0 0 1 10.5 3v.5"/></svg>
+              <svg class="cb-ico cb-ico-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4 6.4 11.6 12.8 4.6"/></svg>
+              <span data-dl-copy-label>Copy</span>
+            </button>
+          </div>
+        </div>
         <ul class="dl-clean-list">
           <li><strong>Direct CLI probe:</strong> <code>curl -fsS https://api.decapodlabs.ai/functions/v1/decapod-onboarding/readyz</code> returns <code>{"status":"ready","version":1}</code> when the hosted onboarding and shared-custody control plane is ready.</li>
           <li><strong>Distinct failure states:</strong> This page separates <em>Operational</em>, <em>Degraded</em>, <em>Service Disruption</em>, <em>Observation Stale</em>, and <em>Status Unavailable</em> (browser/network reachability failure) without ever turning an unreachable probe into a healthy badge.</li>

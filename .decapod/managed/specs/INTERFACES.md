@@ -1,5 +1,11 @@
 # Interfaces
 
+## Products Gallery, Site-Wide Machined Copy Bars & Kinetic Runtime (`cicd_01majw8808cfewjq`)
+
+- **`GET /products.html` (`styles.css?v=20261223-kinetic`, `main.js?v=20261223-kinetic`):** Exposes `#productsHeroHeading`, `#productsManifoldCanvas`, chapter dock links (`#darkmatter`, `#decapod`, `#clack`, `#memoria-product`), interactive `[data-dl-copybar]` install bars for Darkmatter (`brew install decapodlabs/tap/darkmatter && darkmatter`), Decapod (`Homebrew`, `Cargo binstall`, `Cargo`, `Nix`), and Memoria (`Homebrew`, `Nix`), Clack Siltwick showcase (`/clack/siltwick.webp`), and guided setup finale (`.products-concierge`) while preserving every required free-local and Darkmatter Pro contract disclosure (`tests/product_walkthrough_205_206_207_test.ts`, `tests/site_uplift_311_318_test.ts`).
+- **Site-Wide Copy-Bar Attributes (`main.js`, `styles.css`, `index.html`, `status/index.html`, `assurance/index.html`, `decapod.html`):** Standardizes `[data-dl-copybar]`, `[data-dl-copy-tab]` (`data-dl-cmd`, `data-dl-note`), `[data-dl-copy-code]`, `[data-dl-copy-btn]`, and `[data-dl-copy-label]`, while preserving `#quickstart` IDs (`#installHomebrew`..`#installNix`, `#installCommand`, `#copyBtn` `'Copy'`/`'Copied ✓'`/`'Select text'`, `#copyStatus`, `#installSource`) and auto-enhancing `<pre.context-cli-pre>` / `<pre.dl-code-block>` into `.dl-code-chrome` without injecting scripts into zero-script `/specs/` pages.
+- **Unified Docs Copy Bars (`docs/docs.css`, `docs/docs.js`):** Retains `.docs-code-block` and `.docs-copy-btn` contracts (`tests/docs_portal_test.ts`) while upgrading all rendered `/docs/` code blocks to machined obsidian styling with inline SVG copy/check icons and `.is-copied` state feedback.
+
 ## Public Commercial, Status, Enterprise & Technical Evaluation Routes (`#311`-`#318`)
 
 - **`GET /contact/` & `contact/booking.js` (`DecapodBookingSurface`):** Exposes `#discovery-call`, `#bookingSurface`, `#bookingTimezone`, `#bookingStateNotice`, `#bookingEmbedHost`, `#bookingFallbackPanel`, `#guided-setup`, and `#channels`, plus pure JS API `validateProviderUrl`, `formatSlotInTimezone`, `validateBookingContextInput`, `createSubmissionGuard`, and `evaluateBookingSurfaceState`.
@@ -480,7 +486,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3ef7bac0113e4ecc61fe7acf1a1672745e20bd1b2c0c310e0254867fa66841aa`
+- Repository signal fingerprint: `79f281c22867aa349097392f0114c8ef0ec231c154fbcd51d70bedcaf3ff0317`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (15 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

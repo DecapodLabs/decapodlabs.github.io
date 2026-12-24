@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#07080a">
+<meta name="theme-color" content="#050608">
 <title>Products · Decapod Labs</title>
 <meta name="description" content="Use Darkmatter and Decapod free locally. Add Darkmatter Pro seats for shared repository custody, starting at $50/mo per Contributor and $20/mo per Observer / Operator.">
 <meta property="og:type" content="website">
@@ -15,17 +15,18 @@
 <meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Decapod Labs: Darkmatter, Decapod governance kernel, and Clack.">
+<meta property="og:image:alt" content="Decapod Labs: Darkmatter, Decapod governance kernel, Clack, and Memoria.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Products · Decapod Labs">
 <meta name="twitter:description" content="Use Darkmatter and Decapod free locally. Add Darkmatter Pro seats for shared repository custody, starting at $50/mo per Contributor and $20/mo per Observer / Operator.">
 <meta name="twitter:image" content="https://decapodlabs.ai/assets/social-preview.png">
-<meta name="twitter:image:alt" content="Decapod Labs: Darkmatter, Decapod governance kernel, and Clack.">
+<meta name="twitter:image:alt" content="Decapod Labs: Darkmatter, Decapod governance kernel, Clack, and Memoria.">
 <link rel="canonical" href="https://decapodlabs.ai/products.html">
 <link rel="describedby" href="/llms.txt" type="text/plain">
 <link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/styles.css?v=20261219-uplift">
+<link rel="stylesheet" href="/styles.css?v=20261223-kinetic">
+<script src="/main.js?v=20261223-kinetic" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -33,7 +34,7 @@
   "@id": "https://decapodlabs.ai/products.html#collection",
   "name": "Products · Decapod Labs",
   "url": "https://decapodlabs.ai/products.html",
-  "description": "Decapod Labs products: Darkmatter spatial workspace, Decapod local-first governance kernel, and Clack for macOS.",
+  "description": "Decapod Labs products: Darkmatter spatial workspace, Decapod local-first governance kernel, Clack for macOS, and Memoria Git-native second brain.",
   "inLanguage": "en-US",
   "publisher": {
     "@type": "Organization",
@@ -61,6 +62,13 @@
       "url": "https://decapodlabs.ai/clack/",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "macOS 14+ (Apple silicon)"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "Memoria",
+      "url": "https://decapodlabs.ai/docs/memoria/",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "macOS, Linux"
     }
   ]
 }
@@ -108,105 +116,353 @@
 </header>
 
 <main id="main" class="products-main">
-  <section class="products-cover">
+  <section class="products-cover" aria-labelledby="productsHeroHeading">
+    <picture class="products-hero-art" aria-hidden="true">
+      <source type="image/webp" srcset="/assets/art/hero-observatory-960.webp 960w, /assets/art/hero-observatory-1920.webp 1920w" sizes="100vw">
+      <img src="/assets/art/hero-observatory-1920.jpg" srcset="/assets/art/hero-observatory-960.jpg 960w, /assets/art/hero-observatory-1920.jpg 1920w" sizes="100vw" width="1920" height="1080" alt="" fetchpriority="high" decoding="async">
+    </picture>
+    <div class="products-hero-scrim" aria-hidden="true"></div>
+    <canvas id="productsManifoldCanvas" class="products-manifold-canvas" aria-hidden="true"></canvas>
     <div class="wrap">
       <header class="products-header">
         <p class="hero-kicker"><span class="hero-kicker-dot" aria-hidden="true"></span>PRODUCTS · DECAPOD LABS</p>
-        <h1>Products</h1>
+        <h1 id="productsHeroHeading">Software you can see.<span>Agents you can trust.</span></h1>
         <p class="products-lead">Explore code in Darkmatter (Know your software.) and keep project rules and checks in Decapod. Both are free to run locally. Paid access is required for hosted Decapod.</p>
+        <nav class="products-dock" aria-label="Jump to product">
+          <a class="products-dock-pill" href="#darkmatter"><span class="products-dock-dot" aria-hidden="true"></span><span class="products-dock-num">01</span> Darkmatter</a>
+          <a class="products-dock-pill is-neutral" href="#decapod"><span class="products-dock-dot" aria-hidden="true"></span><span class="products-dock-num">02</span> Decapod</a>
+          <a class="products-dock-pill is-teal" href="#clack"><span class="products-dock-dot" aria-hidden="true"></span><span class="products-dock-num">03</span> Clack</a>
+          <a class="products-dock-pill is-indigo" href="#memoria-product"><span class="products-dock-dot" aria-hidden="true"></span><span class="products-dock-num">04</span> Memoria</a>
+        </nav>
       </header>
     </div>
   </section>
+
   <div class="wrap products-body-wrap">
+    <section class="products-chapters" aria-label="Decapod Labs products">
 
-    <section class="products-grid products-grid-three" aria-label="Decapod Labs products">
-      <article class="product-hub-card is-darkmatter" id="darkmatter" aria-labelledby="productDarkmatterHeading">
-        <div class="product-hub-top">
-          <span class="product-hub-mark" aria-hidden="true"><svg viewBox="0 0 28 28" width="26" height="26" fill="none"><circle cx="14" cy="14" r="9.5" stroke="#e04826" stroke-width="1.6" stroke-dasharray="3 2.5"/><ellipse cx="14" cy="14" rx="11" ry="4.5" transform="rotate(-28 14 14)" stroke="#f4f3ef" stroke-width="1.5"/><circle cx="14" cy="14" r="3" fill="#e04826"/></svg></span>
-          <div>
-            <span class="product-hub-badge">SPATIAL WORKSPACE · WEB + APPLE SILICON</span>
-            <h2 id="productDarkmatterHeading">Darkmatter</h2>
+      <!-- 01 · DARKMATTER -->
+      <article class="product-hub-card is-darkmatter" id="darkmatter" data-dl-spotlight data-dl-reveal aria-labelledby="productDarkmatterHeading">
+        <div class="product-stage-grid">
+          <div class="product-stage-copy">
+            <div class="product-hub-top">
+              <span class="product-hub-mark" aria-hidden="true">
+                <svg viewBox="0 0 28 28" width="28" height="28" fill="none">
+                  <circle cx="14" cy="14" r="9.5" stroke="#ff5a36" stroke-width="1.6" stroke-dasharray="3 2.5"/>
+                  <ellipse cx="14" cy="14" rx="11" ry="4.5" transform="rotate(-28 14 14)" stroke="#f4f3ef" stroke-width="1.5"/>
+                  <circle cx="14" cy="14" r="3" fill="#ff5a36"/>
+                </svg>
+              </span>
+              <div>
+                <span class="product-hub-badge">01 · SPATIAL WORKSPACE · WEB + APPLE SILICON</span>
+                <h2 id="productDarkmatterHeading">Darkmatter</h2>
+              </div>
+            </div>
+
+            <p class="product-stage-tagline">Darkmatter brings Git history, dependencies, and Decapod decisions and checks into one spatial view. <strong>Use it free on the web or desktop.</strong></p>
+
+            <div class="dl-copybar" data-dl-copybar data-dl-spotlight data-dl-command="brew install decapodlabs/tap/darkmatter && darkmatter">
+              <div class="dl-copybar-head">
+                <span class="dl-copybar-tag">HOMEBREW · MACOS APPLE SILICON</span>
+                <span class="dl-copybar-tag">LOCAL &amp; FREE</span>
+              </div>
+              <div class="dl-copybar-shell">
+                <span class="dl-copybar-prompt" aria-hidden="true">$</span>
+                <div class="dl-copybar-scroll">
+                  <code class="dl-copybar-code" data-dl-copy-code>brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter</code>
+                </div>
+                <button type="button" class="dl-copybar-btn" data-dl-copy-btn aria-label="Copy Darkmatter Homebrew install command">
+                  <svg class="cb-ico cb-ico-copy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6"/><path d="M3.5 10.5H3a1.5 1.5 0 0 1-1.5-1.5V3A1.5 1.5 0 0 1 3 1.5h6A1.5 1.5 0 0 1 10.5 3v.5"/></svg>
+                  <svg class="cb-ico cb-ico-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4 6.4 11.6 12.8 4.6"/></svg>
+                  <span data-dl-copy-label>Copy</span>
+                </button>
+              </div>
+              <p class="dl-copybar-note" data-dl-copy-note>Then tell Amnion to <code>initialize decapod</code> in any repo. Read-only structural inspection never mutates repository source.</p>
+            </div>
+
+            <div class="product-tier-split">
+              <div class="product-tier-tile">
+                <span class="product-tier-label">SOLO &amp; LOCAL</span>
+                <div class="product-tier-price">$0 <span>forever locally</span></div>
+                <p>Use all of open-source Decapod locally for free with your agents, without an account or a cloud connection.</p>
+              </div>
+              <div class="product-tier-tile is-pro">
+                <span class="product-tier-label">SHARED REPOSITORY CUSTODY</span>
+                <div class="product-tier-price">$50/mo <span>Contributor · $20/mo Observer</span></div>
+                <p><strong>Darkmatter Pro</strong> is available today for teams sharing a repository: <strong>Contributor</strong> ($50/mo · $552/yr) and <strong>Observer / Operator</strong> ($20/mo · $220.80/yr), per person per repository (<a href="/#pricing">see Pricing →</a>).</p>
+              </div>
+            </div>
+
+            <ul class="product-stage-notes">
+              <li><strong>Contributor</strong> lets you and your agents record shared tasks, decisions, and commit-bound proof. The first purchase for each shared repository must include at least one Contributor.</li>
+              <li><strong>Observer / Operator</strong> gives read-only organizational visibility into shared work. Free bounded guided setup is included (<a href="/contact/#guided-setup">request guided setup →</a>).</li>
+            </ul>
+
+            <div class="product-hub-actions">
+              <a class="btn btn-primary" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>
+              <a class="btn btn-outline" href="/#darkmatter-film">Watch film</a>
+            </div>
+
+            <div class="product-hub-sublinks" aria-label="Darkmatter sections">
+              <a href="/#pricing">Pricing →</a>
+              <a href="/contact/#guided-setup">Free guided setup →</a>
+              <a href="/assurance/">Assurance →</a>
+              <a href="/trust/index.html">Trust &amp; Privacy →</a>
+            </div>
           </div>
-        </div>
-        <p>Darkmatter brings Git history, dependencies, and Decapod decisions and checks into one view. Use it free on the web or desktop.</p>
-        <ul class="product-hub-list">
-          <li><strong>Run locally via Homebrew:</strong> Install with <code>brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter</code> and tell Amnion to <code>initialize decapod</code> in any repo. Working solo? Use all of open-source Decapod locally for free with your agents, without an account or a cloud connection.</li>
-          <li><strong>Darkmatter Pro</strong> is available today for teams sharing a repository: <strong>Contributor</strong> seats are <strong>$50/mo</strong> ($552/yr) and <strong>Observer / Operator</strong> seats are <strong>$20/mo</strong> ($220.80/yr), per person per repository (<a href="/#pricing">see Pricing →</a>).</li>
-          <li><strong>Contributor</strong> lets you and your agents record shared tasks, decisions, and commit-bound proof in that repository. The first purchase for each shared repository must include at least one Contributor.</li>
-          <li><strong>Observer / Operator</strong> gives read-only organizational visibility into shared work. Free bounded guided setup for your first shared repository is included with Darkmatter Pro (<a href="/contact/#guided-setup">request guided setup →</a>).</li>
-          <li><strong>Read-only discipline:</strong> Inspects structural observations and verification records without mutating repository source or transferring stale checks across commits.</li>
-        </ul>
-        <div class="product-hub-sublinks" aria-label="Darkmatter sections">
-          <a href="/#pricing">Pricing →</a>
-          <a href="/contact/#guided-setup">Free guided setup →</a>
-          <a href="/assurance/">Assurance →</a>
-          <a href="/trust/index.html">Trust &amp; Privacy →</a>
-        </div>
-        <div class="product-hub-actions">
-          <a class="btn btn-primary" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>
-          <a class="btn btn-outline" href="/#darkmatter-film">Watch film</a>
+
+          <div class="product-stage-visual">
+            <div class="product-visual-frame" data-dl-tilt>
+              <div class="product-visual-screen">
+                <img src="/assets/darkmatter-v5.0.0-whole-system.webp" width="1600" height="1000" alt="Darkmatter spatial topology workspace inspecting repository modules, dependencies, and commit-bound governance checks" loading="eager" decoding="sync">
+                <div class="product-visual-kinetic" aria-hidden="true">
+                  <svg viewBox="0 0 800 500" fill="none">
+                    <circle cx="655" cy="112" r="56" stroke="rgba(255,90,54,0.22)" stroke-width="1"/>
+                    <circle cx="655" cy="112" r="56" stroke="#ff5a36" stroke-width="1.6" class="dl-kinetic-arc"/>
+                    <circle cx="655" cy="112" r="4" fill="#ff5a36"/>
+                  </svg>
+                </div>
+                <span class="product-visual-chip"><span class="product-visual-chip-dot" aria-hidden="true"></span>SPATIAL MANIFOLD · READ-ONLY PROOF</span>
+              </div>
+            </div>
+          </div>
         </div>
       </article>
 
-      <article class="product-hub-card" id="decapod" aria-labelledby="productDecapodHeading">
-        <div class="product-hub-top">
-          <span class="product-hub-mark" aria-hidden="true"><svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="#f4f3ef" stroke-width="1.7"><rect x="4" y="4" width="8" height="8" rx="1.8"/><rect x="16" y="4" width="8" height="8" rx="1.8" stroke="#e04826"/><rect x="4" y="16" width="8" height="8" rx="1.8"/><rect x="16" y="16" width="8" height="8" rx="1.8"/></svg></span>
-          <div>
-            <span class="product-hub-badge">METACOGNITIVE KERNEL · LOCAL + DARKMATTER</span>
-            <h2 id="productDecapodHeading">Decapod</h2>
+      <!-- 02 · DECAPOD -->
+      <article class="product-hub-card is-decapod" id="decapod" data-dl-spotlight data-dl-reveal aria-labelledby="productDecapodHeading">
+        <div class="product-stage-grid is-reversed">
+          <div class="product-stage-copy">
+            <div class="product-hub-top">
+              <span class="product-hub-mark" aria-hidden="true">
+                <svg viewBox="0 0 28 28" width="26" height="26" fill="none" stroke="#f4f3ef" stroke-width="1.7">
+                  <rect x="4" y="4" width="8" height="8" rx="1.8"/>
+                  <rect x="16" y="4" width="8" height="8" rx="1.8" stroke="#ff5a36"/>
+                  <rect x="4" y="16" width="8" height="8" rx="1.8"/>
+                  <rect x="16" y="16" width="8" height="8" rx="1.8"/>
+                </svg>
+              </span>
+              <div>
+                <span class="product-hub-badge">02 · METACOGNITIVE KERNEL · LOCAL + DARKMATTER</span>
+                <h2 id="productDecapodHeading">Decapod</h2>
+              </div>
+            </div>
+
+            <p class="product-stage-tagline">The local-first Rust governance kernel gives your coding agents one way to check project rules, isolate worktrees, and prove the exact commit they intend to deliver. <strong>Decapod Local is free forever.</strong></p>
+
+            <div class="dl-copybar" data-dl-copybar data-dl-spotlight data-dl-command="brew install decapodlabs/tap/decapod && decapod init">
+              <div class="dl-copybar-head">
+                <div class="dl-copybar-tabs" role="group" aria-label="Decapod install method">
+                  <button type="button" class="dl-copybar-tab is-active" aria-pressed="true" data-dl-copy-tab data-dl-cmd="brew install decapodlabs/tap/decapod && decapod init" data-dl-note="macOS (Apple Silicon &amp; Intel) and Linux (ARM64 &amp; x86_64). Daemonless, zero signup.">Homebrew</button>
+                  <button type="button" class="dl-copybar-tab" aria-pressed="false" data-dl-copy-tab data-dl-cmd="cargo binstall decapod && decapod init" data-dl-note="Prebuilt Rust binary via cargo-binstall. Initializes .decapod/ once per repo.">Cargo binstall</button>
+                  <button type="button" class="dl-copybar-tab" aria-pressed="false" data-dl-copy-tab data-dl-cmd="cargo install decapod --locked && decapod init" data-dl-note="Locked source build from crates.io. One initialization per repository.">Cargo</button>
+                  <button type="button" class="dl-copybar-tab" aria-pressed="false" data-dl-copy-tab data-dl-cmd="nix profile install github:DecapodLabs/decapod && decapod init" data-dl-note="Reproducible Nix flake install (optional Cachix substituter).">Nix</button>
+                </div>
+                <span class="dl-copybar-tag">CLI · RPC · MCP</span>
+              </div>
+              <div class="dl-copybar-shell">
+                <span class="dl-copybar-prompt" aria-hidden="true">$</span>
+                <div class="dl-copybar-scroll">
+                  <code class="dl-copybar-code" data-dl-copy-code>brew install decapodlabs/tap/decapod &amp;&amp; decapod init</code>
+                </div>
+                <button type="button" class="dl-copybar-btn" data-dl-copy-btn aria-label="Copy Decapod install command">
+                  <svg class="cb-ico cb-ico-copy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6"/><path d="M3.5 10.5H3a1.5 1.5 0 0 1-1.5-1.5V3A1.5 1.5 0 0 1 3 1.5h6A1.5 1.5 0 0 1 10.5 3v.5"/></svg>
+                  <svg class="cb-ico cb-ico-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4 6.4 11.6 12.8 4.6"/></svg>
+                  <span data-dl-copy-label>Copy</span>
+                </button>
+              </div>
+              <p class="dl-copybar-note" data-dl-copy-note>macOS (Apple Silicon &amp; Intel) and Linux (ARM64 &amp; x86_64). Daemonless, zero signup.</p>
+            </div>
+
+            <div class="product-pill-row" aria-label="Compatible coding agents">
+              <span class="product-pill">Codex</span>
+              <span class="product-pill">Claude Code</span>
+              <span class="product-pill">Cursor</span>
+              <span class="product-pill">Antigravity</span>
+              <span class="product-pill">Pi</span>
+            </div>
+
+            <ul class="product-stage-notes">
+              <li>Run multiple agents in isolated Git worktrees with no signup or network connection required for local governance.</li>
+              <li><a href="/decapod.html#proof">See how an agent repaired a failed authorization check →</a></li>
+            </ul>
+
+            <div class="product-hub-actions">
+              <a class="btn-light-solid" href="/decapod.html">Explore Decapod <span aria-hidden="true">→</span></a>
+              <a class="btn btn-outline" href="/#quickstart">Install locally</a>
+            </div>
+
+            <div class="product-hub-sublinks" aria-label="Decapod sections">
+              <a href="/decapod.html#thesis">Thesis →</a>
+              <a href="/decapod.html#proof">Proof &amp; Evaluation →</a>
+              <a href="/research/">Research &amp; Essays →</a>
+              <a href="https://decapodlabs.ai/darkmatter/">Darkmatter →</a>
+            </div>
           </div>
-        </div>
-        <p>The local-first governance kernel gives your coding agents a common way to check project rules, coordinate changes, and verify the exact commit they intend to deliver.</p>
-        <ul class="product-hub-list">
-          <li><strong>Install via Homebrew:</strong> Run <code>brew install decapodlabs/tap/decapod &amp;&amp; decapod init</code> (macOS Apple Silicon/Intel &amp; Linux ARM64/x86_64; Cargo and Nix also supported).</li>
-          <li>Works with Codex, Claude Code, Cursor, Antigravity, and Pi through one CLI and structured RPC.</li>
-          <li>Decapod Local is free forever. Run multiple agents in isolated Git worktrees with no signup or network connection required for local governance.</li>
-          <li><a class="text-link" href="/decapod.html#proof">See how an agent repaired a failed authorization check →</a></li>
-        </ul>
-        <div class="product-hub-sublinks" aria-label="Decapod sections">
-          <a href="/decapod.html#thesis">Thesis →</a>
-          <a href="/decapod.html#proof">Proof &amp; Evaluation →</a>
-          <a href="/research/">Research &amp; Essays →</a>
-          <a href="https://decapodlabs.ai/darkmatter/">Darkmatter →</a>
-        </div>
-        <div class="product-hub-actions">
-          <a class="btn btn-dark" href="/decapod.html">Explore Decapod <span aria-hidden="true">→</span></a>
-          <a class="btn btn-outline" href="/#quickstart">Install locally</a>
+
+          <div class="product-stage-visual">
+            <div class="product-visual-frame" data-dl-tilt>
+              <div class="product-visual-screen">
+                <picture>
+                  <source type="image/webp" srcset="/assets/art/strata-architecture-960.webp 960w, /assets/art/strata-architecture-1600.webp 1600w" sizes="(max-width: 980px) 100vw, 46vw">
+                  <img src="/assets/art/strata-architecture-1600.jpg" width="1600" height="1000" alt="Decapod layered governance strata illustrating intent, isolated custody, trajectory, and commit-bound verification" loading="eager" decoding="sync">
+                </picture>
+                <div class="product-visual-kinetic" aria-hidden="true">
+                  <svg viewBox="0 0 800 500" fill="none">
+                    <circle cx="400" cy="250" r="142" stroke="rgba(244,243,239,0.14)" stroke-width="1"/>
+                    <circle cx="400" cy="250" r="142" stroke="rgba(255,90,54,0.85)" stroke-width="1.8" class="dl-kinetic-arc"/>
+                    <circle cx="400" cy="250" r="96" stroke="rgba(244,243,239,0.12)" stroke-width="1"/>
+                    <circle cx="400" cy="250" r="96" stroke="#f4f3ef" stroke-width="1.3" class="dl-kinetic-arc-slow"/>
+                  </svg>
+                </div>
+                <span class="product-visual-chip"><span class="product-visual-chip-dot" aria-hidden="true"></span>INTENT · CUSTODY · TRAJECTORY · PROOF</span>
+              </div>
+            </div>
+          </div>
         </div>
       </article>
 
-      <article class="product-hub-card is-clack" id="clack" aria-labelledby="productClackHeading">
-        <div class="product-hub-top">
-          <img class="product-hub-icon" src="/clack/icon.png" alt="Clack app icon" width="52" height="52">
-          <div>
-            <span class="product-hub-badge">NATIVE MACOS APP · APPLE SILICON</span>
-            <h2 id="productClackHeading">Clack</h2>
+      <!-- 03 · CLACK -->
+      <article class="product-hub-card is-clack" id="clack" data-dl-spotlight data-dl-reveal aria-labelledby="productClackHeading">
+        <div class="product-stage-grid">
+          <div class="product-stage-copy">
+            <div class="product-hub-top">
+              <img class="product-hub-icon" src="/clack/icon.png" alt="Clack app icon" width="54" height="54">
+              <div>
+                <span class="product-hub-badge">03 · NATIVE MACOS APP · APPLE SILICON</span>
+                <h2 id="productClackHeading">Clack</h2>
+              </div>
+            </div>
+
+            <p class="product-stage-tagline">A standalone native macOS multi-agent coding workshop set in the playable deep-sea town of <strong>Siltwick</strong>. Dispatch residents running Codex, Claude, Gemini, or local models, and review every diff in the Journal.</p>
+
+            <div class="product-pill-row" aria-label="Clack highlights">
+              <span class="product-pill">Native Apple Silicon</span>
+              <span class="product-pill">Human-Gated Diffs</span>
+              <span class="product-pill">Decapod Worktrees</span>
+            </div>
+
+            <ul class="product-stage-notes">
+              <li>Scoped local folders with every proposed diff gated for human review before apply.</li>
+              <li>Explore Siltwick, mine copper, and battle in the Pearl Ring while verification checks run.</li>
+              <li>Governed under the hood with Decapod custody, worktrees, and commit-bound verification.</li>
+            </ul>
+
+            <div class="product-hub-actions">
+              <a class="clack-btn-primary" href="/clack/index.html">Explore Clack <span aria-hidden="true">→</span></a>
+              <a class="clack-btn-secondary" href="https://github.com/DecapodLabs/decapodlabs.github.io/releases/download/clack-v0.11.2/Clack-0.11.2-macOS-arm64.dmg">Download DMG <span aria-hidden="true">↗</span></a>
+            </div>
+          </div>
+
+          <div class="product-stage-visual">
+            <div class="product-visual-frame" data-dl-tilt>
+              <div class="product-visual-screen">
+                <img src="/clack/siltwick.webp" width="1600" height="1138" alt="Clack native macOS multi-agent coding workshop in the deep-sea town of Siltwick" loading="eager" decoding="sync">
+                <div class="product-visual-kinetic" aria-hidden="true">
+                  <svg viewBox="0 0 800 500" fill="none">
+                    <circle cx="670" cy="116" r="34" stroke="rgba(56,242,194,0.6)" stroke-width="1.5" class="dl-kinetic-sonar"/>
+                    <circle cx="670" cy="116" r="4" fill="#38f2c2"/>
+                  </svg>
+                </div>
+                <span class="product-visual-chip"><span class="product-visual-chip-dot" aria-hidden="true"></span>SILTWICK · MACOS 14+ APPLE SILICON</span>
+              </div>
+            </div>
           </div>
         </div>
-        <p>A standalone native macOS multi-agent coding workspace set in the playable deep-sea town of Siltwick. Assign tasks to residents running Codex, Claude, Gemini, or local models and review proposed diffs in the Journal.</p>
-        <ul class="product-hub-list">
-          <li>Scoped local folders with every proposed diff gated for human review before apply.</li>
-          <li>Explore Siltwick, mine copper, and battle in the Pearl Ring while checks run.</li>
-          <li>Governed under the hood with Decapod custody, worktrees, and verification.</li>
-        </ul>
-        <div class="product-hub-actions">
-          <a class="clack-btn-primary" href="/clack/index.html">Explore Clack <span aria-hidden="true">→</span></a>
-          <a class="clack-btn-secondary" href="https://github.com/DecapodLabs/decapodlabs.github.io/releases/download/clack-v0.11.2/Clack-0.11.2-macOS-arm64.dmg">Download DMG <span aria-hidden="true">↗</span></a>
+      </article>
+
+      <!-- 04 · MEMORIA -->
+      <article class="product-hub-card is-memoria" id="memoria-product" data-dl-spotlight data-dl-reveal aria-labelledby="productMemoriaHeading">
+        <div class="product-stage-grid is-reversed">
+          <div class="product-stage-copy">
+            <div class="product-hub-top">
+              <span class="product-hub-mark" aria-hidden="true">
+                <svg viewBox="0 0 28 28" width="26" height="26" fill="none">
+                  <circle cx="14" cy="14" r="9" stroke="#95a8ff" stroke-width="1.5"/>
+                  <circle cx="14" cy="5" r="2.2" fill="#f4f3ef"/>
+                  <circle cx="21.8" cy="18.5" r="2.2" fill="#ff7e5f"/>
+                  <circle cx="6.2" cy="18.5" r="2.2" fill="#95a8ff"/>
+                </svg>
+              </span>
+              <div>
+                <span class="product-hub-badge">04 · GIT-NATIVE SECOND BRAIN · ZERO DATABASE</span>
+                <h2 id="productMemoriaHeading">Memoria</h2>
+              </div>
+            </div>
+
+            <p class="product-stage-tagline">Your second brain, stored in a private Git repository. <strong>Save a thought in one chat client and recall it months later in another</strong>: portable, auditable, and compiled to one standalone Rust binary.</p>
+
+            <div class="dl-copybar is-indigo" data-dl-copybar data-dl-spotlight data-dl-command="brew install decapodlabs/tap/memoria && memoria --version">
+              <div class="dl-copybar-head">
+                <div class="dl-copybar-tabs" role="group" aria-label="Memoria install method">
+                  <button type="button" class="dl-copybar-tab is-active" aria-pressed="true" data-dl-copy-tab data-dl-cmd="brew install decapodlabs/tap/memoria && memoria --version" data-dl-note="Standalone Rust binary via Homebrew. Zero external databases, private Git storage.">Homebrew</button>
+                  <button type="button" class="dl-copybar-tab" aria-pressed="false" data-dl-copy-tab data-dl-cmd="nix profile install --accept-flake-config github:DecapodLabs/memoria" data-dl-note="Nix flake installation with optional memoria.cachix.org binary substitution.">Nix</button>
+                </div>
+                <span class="dl-copybar-tag">OPEN SOURCE</span>
+              </div>
+              <div class="dl-copybar-shell">
+                <span class="dl-copybar-prompt" aria-hidden="true">$</span>
+                <div class="dl-copybar-scroll">
+                  <code class="dl-copybar-code" data-dl-copy-code>brew install decapodlabs/tap/memoria &amp;&amp; memoria --version</code>
+                </div>
+                <button type="button" class="dl-copybar-btn" data-dl-copy-btn aria-label="Copy Memoria install command">
+                  <svg class="cb-ico cb-ico-copy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6"/><path d="M3.5 10.5H3a1.5 1.5 0 0 1-1.5-1.5V3A1.5 1.5 0 0 1 3 1.5h6A1.5 1.5 0 0 1 10.5 3v.5"/></svg>
+                  <svg class="cb-ico cb-ico-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4 6.4 11.6 12.8 4.6"/></svg>
+                  <span data-dl-copy-label>Copy</span>
+                </button>
+              </div>
+              <p class="dl-copybar-note" data-dl-copy-note>Standalone Rust binary via Homebrew. Zero external databases, private Git storage.</p>
+            </div>
+
+            <div class="product-hub-actions">
+              <a class="btn-light-solid" href="/docs/memoria/">Read Memoria Docs <span aria-hidden="true">→</span></a>
+              <a class="btn btn-outline" href="/films/#flagship">Watch film</a>
+            </div>
+
+            <div class="product-hub-sublinks" aria-label="Memoria links">
+              <a href="/#memoria">Overview →</a>
+              <a href="/docs/memoria/installation/">Installation →</a>
+              <a href="https://buy.stripe.com/9B65kD9ws16ogDxb7483C00">Support Memoria ↗</a>
+            </div>
+          </div>
+
+          <div class="product-stage-visual">
+            <div class="product-visual-frame" data-dl-tilt>
+              <div class="product-visual-screen is-contain">
+                <img src="/assets/memoria.png" width="880" height="388" alt="Memoria orbital mark representing portable Git-backed memory across AI clients" loading="eager" decoding="sync">
+                <div class="product-visual-kinetic" aria-hidden="true">
+                  <svg viewBox="0 0 800 500" fill="none">
+                    <ellipse cx="400" cy="250" rx="230" ry="118" stroke="rgba(149,168,255,0.2)" stroke-width="1"/>
+                    <ellipse cx="400" cy="250" rx="230" ry="118" stroke="#95a8ff" stroke-width="1.5" class="dl-kinetic-arc-slow"/>
+                  </svg>
+                </div>
+                <span class="product-visual-chip"><span class="product-visual-chip-dot" aria-hidden="true"></span>PRIVATE GIT · CROSS-CLIENT RECALL</span>
+              </div>
+            </div>
+          </div>
         </div>
       </article>
+
     </section>
 
-    <aside class="decapod-next-actions" aria-label="Guided setup, documentation, and trust">
+    <aside class="products-concierge" data-dl-reveal aria-label="Guided setup, documentation, and trust">
+      <picture class="products-concierge-art" aria-hidden="true">
+        <source type="image/webp" srcset="/assets/art/obsidian-relief-1600.webp">
+        <img src="/assets/art/obsidian-relief-1600.jpg" width="1600" height="900" alt="" loading="eager" decoding="async">
+      </picture>
       <div>
+        <p class="hero-kicker"><span class="hero-kicker-dot" aria-hidden="true"></span>BOUNDED ONBOARDING · OPT-IN</p>
         <h2>Free guided setup with Darkmatter Pro</h2>
         <p>Rolling out Darkmatter Pro on your first shared repository? We help wire repository rules for Codex, Claude Code, Cursor, or Antigravity, isolated worktrees, and commit-bound verification gates at no extra cost (bounded initial onboarding for one shared repository; opt-in only).</p>
       </div>
-      <div class="decapod-next-buttons">
-        <a class="btn btn-primary" href="/contact/">Talk to us →</a>
-        <a class="btn btn-light" href="/enterprise/">For teams</a>
-        <a class="btn btn-light" href="/contact/#guided-setup">Request guided setup →</a>
-        <a class="btn btn-light" href="/#pricing">See Pricing</a>
-        <a class="btn btn-light" href="/assurance/">Assurance</a>
+      <div class="products-concierge-actions">
+        <a class="btn btn-primary" href="/contact/">Talk to us <span aria-hidden="true">→</span></a>
+        <div class="products-concierge-links">
+          <a href="/enterprise/">For teams →</a>
+          <a href="/contact/#guided-setup">Guided setup →</a>
+          <a href="/#pricing">Pricing →</a>
+          <a href="/assurance/">Assurance →</a>
+        </div>
       </div>
     </aside>
   </div>
@@ -227,6 +483,7 @@
           <li><a href="https://decapodlabs.ai/darkmatter/">Darkmatter →</a></li>
           <li><a href="/decapod.html">Decapod Kernel</a></li>
           <li><a href="/clack/index.html">Clack for macOS</a></li>
+          <li><a href="/docs/memoria/">Memoria →</a></li>
         </ul>
       </div>
       <div class="footer-col">

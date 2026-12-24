@@ -230,3 +230,26 @@ Deno.test('#315/#318 Original art assets stay within performance budgets and pre
     }
   }
 });
+
+Deno.test('Site-wide sleek machined copy bars and products.html obsidian gallery invariants hold', async () => {
+  const [productsHtml, indexHtml, statusHtml, assuranceHtml, stylesCss, mainJs, docsCss, docsJs] = await Promise.all([
+    Deno.readTextFile('products.html'),
+    Deno.readTextFile('index.html'),
+    Deno.readTextFile('status/index.html'),
+    Deno.readTextFile('assurance/index.html'),
+    Deno.readTextFile('styles.css'),
+    Deno.readTextFile('main.js'),
+    Deno.readTextFile('docs/docs.css'),
+    Deno.readTextFile('docs/docs.js'),
+  ]);
+
+  assert(productsHtml.includes('id="productsManifoldCanvas"'), 'products.html must include orbital manifold canvas');
+  assert(productsHtml.includes('data-dl-copybar'), 'products.html must render sleek machined copy bars');
+  assert(productsHtml.includes('/clack/siltwick.webp'), 'products.html must showcase Siltwick visual art for Clack');
+  assert(productsHtml.includes('id="memoria-product"'), 'products.html must showcase Memoria with install copy bar');
+  assert(indexHtml.includes('data-dl-copybar') && indexHtml.includes('brew install decapodlabs/tap/memoria'), 'index.html Memoria showcase must expose sleek copy bar');
+  assert(statusHtml.includes('data-dl-copybar'), 'status page must expose sleek copy bar for curl readiness check');
+  assert(assuranceHtml.includes('data-dl-copybar'), 'assurance page must expose sleek copy bar for local install');
+  assert(stylesCss.includes('.dl-copybar-glider') && mainJs.includes('createSpring'), 'damped spring motion & gliding copybar tabs must be present');
+  assert(docsCss.includes('.docs-code-block.is-copied') && docsJs.includes('CHECK_SVG'), 'docs copy blocks must use machined icon-to-check feedback');
+});
