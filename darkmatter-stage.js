@@ -176,11 +176,125 @@
     };
   }
 
+  // Deterministic gravitational-light typography field for the monumental Darkmatter title plane.
+  // Pointer proximity induces a local specular illumination / Einstein-ring lensing highlight and
+  // ultra-restrained spatial mass shift (<= 3.5px, zero layout shift). Under prefers-reduced-motion
+  // or when pointer is absent, the title remains static, sharp, and luminous at rest.
+  function computeGravitationalTitleField(pointer, rect, reducedMotion) {
+    const base = {
+      active: false,
+      nx: 0,
+      ny: 0,
+      strength: 0,
+      shiftX: 0,
+      shiftY: 0,
+      glowX: 50,
+      glowY: 50,
+      ringAngle: 0,
+      reducedMotion: Boolean(reducedMotion),
+    };
+    if (reducedMotion || !pointer || !rect || !(rect.width > 0) || !(rect.height > 0)) {
+      return base;
+    }
+    const px = Number(pointer.x);
+    const py = Number(pointer.y);
+    if (!Number.isFinite(px) || !Number.isFinite(py)) return base;
+
+    const cx = rect.left + rect.width * 0.5;
+    const cy = rect.top + rect.height * 0.5;
+    const rx = Math.max(rect.width * 0.62, 160);
+    const ry = Math.max(rect.height * 1.15, 110);
+    const dx = (px - cx) / rx;
+    const dy = (py - cy) / ry;
+    const radial = Math.sqrt(dx * dx + dy * dy);
+    const strength = clamp(1 - smoothstep(0.12, 1.35, radial), 0, 1);
+    if (strength <= 0.005) return base;
+
+    const nx = clamp((px - cx) / (rect.width * 0.5), -1, 1);
+    const ny = clamp((py - cy) / (rect.height * 0.5), -1, 1);
+    const glowX = clamp(((px - rect.left) / rect.width) * 100, 4, 96);
+    const glowY = clamp(((py - rect.top) / rect.height) * 100, 8, 92);
+    // Gentle gravitational pull toward mass center (subtle counter-shift <= 3.5px)
+    const shiftX = Number((-nx * 3.4 * strength).toFixed(2));
+    const shiftY = Number((-ny * 2.2 * strength).toFixed(2));
+    const ringAngle = Number(Math.atan2(py - cy, px - cx).toFixed(4));
+
+    return {
+      active: true,
+      nx: Number(nx.toFixed(4)),
+      ny: Number(ny.toFixed(4)),
+      strength: Number(strength.toFixed(4)),
+      shiftX,
+      shiftY,
+      glowX: Number(glowX.toFixed(2)),
+      glowY: Number(glowY.toFixed(2)),
+      ringAngle,
+      reducedMotion: false,
+    };
+  }
+
+  function buildModuleSourceUrl(ds, moduleId) {
+    if (!ds || !ds.repository || !ds.commit_sha) return "https://github.com/DecapodLabs/decapodlabs.github.io";
+    const base = `https://github.com/${ds.repository}/tree/${ds.commit_sha}`;
+    const clean = String(moduleId || "").trim().replace(/^\/+|\/+$/g, "");
+    if (!clean || clean === "repo/root") return base;
+    return `${base}/${clean.split("/").map(encodeURIComponent).join("/")}`;
+  }
+
+  function evaluateProjectionViewState(status, ds, reason) {
+    if (status === "verified" && ds) {
+      return {
+        state: "verified",
+        label: "Pinned export (verified)",
+        counts: `${ds.component_count} modules · ${ds.edge_count} edges · ${ds.producer_version}`,
+        commit: `${ds.repository} @ ${ds.commit_sha.slice(0, 8)}`,
+        digestShort: ds.overview_content_digest.slice(0, 23) + "…",
+        digestFull: ds.overview_content_digest,
+        sourceUrl: buildModuleSourceUrl(ds, ""),
+      };
+    }
+    if (status === "loading") {
+      return {
+        state: "loading",
+        label: "Loading pinned export…",
+        counts: null,
+        commit: null,
+        digestShort: null,
+        digestFull: null,
+        sourceUrl: null,
+      };
+    }
+    if (status === "failed") {
+      return {
+        state: "failed",
+        label: "Projection unavailable (fail-closed)",
+        reason: reason || "fetch_or_validation_failed",
+        counts: "Static topology not verified against live JSON fetch",
+        commit: "Unverified projection state",
+        digestShort: "unverified",
+        digestFull: "Projection JSON could not be loaded or validated; inspect /assets/site-darkmatter-projection.json directly.",
+        sourceUrl: "https://github.com/DecapodLabs/decapodlabs.github.io",
+      };
+    }
+    return {
+      state: "static_fallback",
+      label: "Pinned export (static fallback)",
+      counts: null,
+      commit: null,
+      digestShort: null,
+      digestFull: null,
+      sourceUrl: null,
+    };
+  }
+
   // Export deterministic helpers for automated Deno verification.
   globalThis.DecapodDarkmatterStage = Object.freeze({
     validateProjectionBundle,
     computeExpansionTransform,
     computeHeaderRevealState,
+    computeGravitationalTitleField,
+    buildModuleSourceUrl,
+    evaluateProjectionViewState,
     classifyModuleColor,
   });
 
@@ -209,6 +323,11 @@
   const hudCommitEl = document.getElementById("dmHudCommit");
   const hudCountEl = document.getElementById("dmHudCounts");
   const hudDigestEl = document.getElementById("dmHudDigest");
+  const provenanceBlockEl = document.getElementById("dmProvenanceBlock");
+  const projectionStateEl = document.getElementById("dmProjectionState");
+  const sourceRevLinkEl = document.getElementById("dmSourceRevLink");
+  const pinnedShaInlineEl = document.getElementById("dmPinnedShaInline");
+  const copyExportBtn = document.getElementById("dmCopyExportBtn");
   const matrixOverlay = document.getElementById("dmMatrixOverlay");
   const matrixGridEl = document.getElementById("dmMatrixGrid");
   const inspectorEl = document.getElementById("dmInspector");
@@ -217,10 +336,18 @@
   const inspectorMetaEl = document.getElementById("dmInspectorMeta");
   const inspectorEdgesEl = document.getElementById("dmInspectorEdges");
   const inspectorProofEl = document.getElementById("dmInspectorProof");
+  const inspectorSourceLinkEl = document.getElementById("dmInspectorSourceLink");
   const inspectorCopyBtn = document.getElementById("dmInspectorCopyBtn");
   const stageFieldWrap = document.getElementById("dmFieldBackdrop");
   const stageHudEl = document.getElementById("dmHudBar");
   const stageScrollCue = document.getElementById("dmScrollCue");
+  const monumentPlaneEl = document.getElementById("dmMonumentPlane");
+  const monumentWordEl = document.getElementById("dmMonumentWord");
+  const titleGravityCanvas = document.getElementById("dmTitleGravityCanvas");
+  const titleGravityCtx =
+    titleGravityCanvas && typeof titleGravityCanvas.getContext === "function"
+      ? titleGravityCanvas.getContext("2d")
+      : null;
   const heroInnerEl = stageSection.querySelector(".hero-inner");
 
   const state = {
@@ -247,7 +374,213 @@
     dragMoved: false,
     time: 0,
     rafId: 0,
+    gravityTarget: { active: false, strength: 0, shiftX: 0, shiftY: 0, glowX: 50, glowY: 50, ringAngle: 0 },
+    gravityCurrent: { strength: 0, shiftX: 0, shiftY: 0, glowX: 50, glowY: 50, ringAngle: 0 },
+    gravityWidth: 0,
+    gravityHeight: 0,
+    gravityRaf: 0,
   };
+
+  function applyProjectionUiState(status, ds, reason) {
+    const view = evaluateProjectionViewState(status, ds, reason);
+    if (provenanceBlockEl) {
+      provenanceBlockEl.setAttribute("data-projection-state", view.state);
+    }
+    if (projectionStateEl) {
+      projectionStateEl.textContent = view.label;
+    }
+    if (view.state === "verified" && ds) {
+      if (hudCommitEl) hudCommitEl.textContent = view.commit;
+      if (hudCountEl) hudCountEl.textContent = view.counts;
+      if (hudDigestEl) {
+        hudDigestEl.textContent = view.digestShort;
+        hudDigestEl.title = view.digestFull;
+      }
+      if (sourceRevLinkEl) {
+        sourceRevLinkEl.href = view.sourceUrl;
+        sourceRevLinkEl.textContent = `Source @ ${ds.commit_sha.slice(0, 8)} ↗`;
+      }
+      if (pinnedShaInlineEl) {
+        pinnedShaInlineEl.textContent = ds.commit_sha.slice(0, 8);
+      }
+      if (copyExportBtn) {
+        copyExportBtn.dataset.cmd = ds.reproduce_command;
+        copyExportBtn.textContent = "Copy export cmd";
+      }
+    } else if (view.state === "failed") {
+      if (hudCommitEl) hudCommitEl.textContent = view.commit;
+      if (hudCountEl) hudCountEl.textContent = view.counts;
+      if (hudDigestEl) {
+        hudDigestEl.textContent = view.digestShort;
+        hudDigestEl.title = view.digestFull;
+      }
+      state.nodes = [];
+      state.edges = [];
+    }
+  }
+
+  // Dedicated isolated decorative gravitational-light canvas for the monumental title plane.
+  // Renders warm ivory/silver lensing horizon arcs & subtle orbital starlight dust, visually
+  // distinct from the electric-blue/coral/mint repository architecture graph behind it.
+  function resizeTitleGravityCanvas() {
+    if (!titleGravityCanvas || !titleGravityCtx || !monumentPlaneEl) return;
+    const rect = monumentPlaneEl.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width));
+    const h = Math.max(1, Math.round(rect.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    state.gravityWidth = w;
+    state.gravityHeight = h;
+    titleGravityCanvas.width = Math.round(w * dpr);
+    titleGravityCanvas.height = Math.round(h * dpr);
+    titleGravityCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawTitleGravityField();
+  }
+
+  function drawTitleGravityField() {
+    if (!titleGravityCtx || !monumentPlaneEl) return;
+    const w = state.gravityWidth;
+    const h = state.gravityHeight;
+    if (!(w > 0 && h > 0)) return;
+    const g = state.gravityCurrent;
+    const reduced = Boolean(reducedMotionQuery.matches);
+
+    titleGravityCtx.clearRect(0, 0, w, h);
+
+    const cx = w * 0.5;
+    const cy = h * 0.54;
+    const rx = Math.min(w * 0.44, 520);
+    const ry = Math.max(h * 0.34, 48);
+
+    // 1. Calm at-rest gravitational horizon ellipse (warm silver-ivory, never competes with data blue)
+    const restAlpha = 0.11 + g.strength * 0.18;
+    titleGravityCtx.save();
+    titleGravityCtx.translate(cx + g.shiftX * 0.65, cy + g.shiftY * 0.65);
+    titleGravityCtx.strokeStyle = `rgba(247, 244, 236, ${restAlpha.toFixed(3)})`;
+    titleGravityCtx.lineWidth = 1;
+    titleGravityCtx.beginPath();
+    titleGravityCtx.ellipse(0, 0, rx, ry, -0.025, 0, Math.PI * 2);
+    titleGravityCtx.stroke();
+
+    // Secondary outer gravitational contour
+    titleGravityCtx.strokeStyle = `rgba(236, 231, 218, ${(0.055 + g.strength * 0.11).toFixed(3)})`;
+    titleGravityCtx.beginPath();
+    titleGravityCtx.ellipse(0, 0, rx * 1.12, ry * 1.18, 0.02, 0, Math.PI * 2);
+    titleGravityCtx.stroke();
+    titleGravityCtx.restore();
+
+    // 2. Pointer-responsive Einstein-ring lensing arc & luminous dust highlight (progressive enhancement)
+    if (!reduced && g.strength > 0.015) {
+      const lx = (g.glowX / 100) * w;
+      const ly = (g.glowY / 100) * h;
+
+      // Soft warm starlight caustic halo behind the lettering (strictly atmospheric, zero glyph blur)
+      const grad = titleGravityCtx.createRadialGradient(lx, ly, 4, lx, ly, Math.min(w * 0.32, 320));
+      grad.addColorStop(0, `rgba(255, 252, 242, ${(0.16 * g.strength).toFixed(3)})`);
+      grad.addColorStop(0.45, `rgba(232, 226, 210, ${(0.065 * g.strength).toFixed(3)})`);
+      grad.addColorStop(1, "rgba(232, 226, 210, 0)");
+      titleGravityCtx.fillStyle = grad;
+      titleGravityCtx.fillRect(0, 0, w, h);
+
+      // Focused curved gravitational lensing arc tangent to pointer bearing around the title mass
+      const arcSpan = 0.62 + g.strength * 0.45;
+      titleGravityCtx.save();
+      titleGravityCtx.translate(cx + g.shiftX, cy + g.shiftY);
+      titleGravityCtx.strokeStyle = `rgba(255, 252, 244, ${(0.42 * g.strength).toFixed(3)})`;
+      titleGravityCtx.lineWidth = 1.4;
+      titleGravityCtx.beginPath();
+      titleGravityCtx.ellipse(0, 0, rx, ry, -0.025, g.ringAngle - arcSpan * 0.5, g.ringAngle + arcSpan * 0.5);
+      titleGravityCtx.stroke();
+
+      // Subtle warm-ivory orbital micro-filaments curving around the mass rim
+      for (let i = -2; i <= 2; i++) {
+        const a = g.ringAngle + i * 0.24;
+        const ox = Math.cos(a) * rx * (1 + Math.abs(i) * 0.03);
+        const oy = Math.sin(a) * ry * (1 + Math.abs(i) * 0.03);
+        const dotAlpha = (0.52 - Math.abs(i) * 0.1) * g.strength;
+        titleGravityCtx.fillStyle = `rgba(255, 253, 245, ${Math.max(0.05, dotAlpha).toFixed(3)})`;
+        titleGravityCtx.beginPath();
+        titleGravityCtx.arc(ox, oy, i === 0 ? 2.1 : 1.35, 0, Math.PI * 2);
+        titleGravityCtx.fill();
+      }
+      titleGravityCtx.restore();
+    }
+
+    // Apply crisp CSS custom properties to the monumental title plane (zero layout shift)
+    monumentPlaneEl.style.setProperty("--dm-gx", g.glowX.toFixed(2) + "%");
+    monumentPlaneEl.style.setProperty("--dm-gy", g.glowY.toFixed(2) + "%");
+    monumentPlaneEl.style.setProperty("--dm-g-strength", g.strength.toFixed(4));
+    monumentPlaneEl.style.setProperty("--dm-shift-x", g.shiftX.toFixed(2) + "px");
+    monumentPlaneEl.style.setProperty("--dm-shift-y", g.shiftY.toFixed(2) + "px");
+  }
+
+  function stepTitleGravity() {
+    state.gravityRaf = 0;
+    const t = state.gravityTarget;
+    const c = state.gravityCurrent;
+    const ease = 0.16;
+    c.strength += (t.strength - c.strength) * ease;
+    c.shiftX += (t.shiftX - c.shiftX) * ease;
+    c.shiftY += (t.shiftY - c.shiftY) * ease;
+    c.glowX += (t.glowX - c.glowX) * ease;
+    c.glowY += (t.glowY - c.glowY) * ease;
+    // Shortest-angle interpolation for lensing arc orientation
+    let da = t.ringAngle - c.ringAngle;
+    while (da > Math.PI) da -= Math.PI * 2;
+    while (da < -Math.PI) da += Math.PI * 2;
+    c.ringAngle += da * ease;
+
+    drawTitleGravityField();
+
+    const delta =
+      Math.abs(t.strength - c.strength) +
+      Math.abs(t.shiftX - c.shiftX) * 0.1 +
+      Math.abs(t.shiftY - c.shiftY) * 0.1 +
+      Math.abs(t.glowX - c.glowX) * 0.01 +
+      Math.abs(t.glowY - c.glowY) * 0.01;
+    // 0Hz idle guarantee: stop scheduling frames once converged!
+    if (delta > 0.002) {
+      state.gravityRaf = window.requestAnimationFrame(stepTitleGravity);
+    } else {
+      c.strength = t.strength;
+      c.shiftX = t.shiftX;
+      c.shiftY = t.shiftY;
+      c.glowX = t.glowX;
+      c.glowY = t.glowY;
+      c.ringAngle = t.ringAngle;
+      drawTitleGravityField();
+    }
+  }
+
+  function scheduleTitleGravityStep() {
+    if (!state.gravityRaf) {
+      state.gravityRaf = window.requestAnimationFrame(stepTitleGravity);
+    }
+  }
+
+  function updateTitleGravityFromPointer(clientX, clientY) {
+    if (!monumentPlaneEl) return;
+    const rect = monumentPlaneEl.getBoundingClientRect();
+    const field = computeGravitationalTitleField(
+      { x: clientX, y: clientY },
+      rect,
+      Boolean(reducedMotionQuery.matches),
+    );
+    state.gravityTarget = field;
+    scheduleTitleGravityStep();
+  }
+
+  function resetTitleGravity() {
+    state.gravityTarget = {
+      active: false,
+      strength: 0,
+      shiftX: 0,
+      shiftY: 0,
+      glowX: 50,
+      glowY: 50,
+      ringAngle: state.gravityCurrent.ringAngle,
+    };
+    scheduleTitleGravityStep();
+  }
 
   function buildAmbientStars() {
     const count = state.width < 640 ? 115 : 210;
@@ -343,16 +676,7 @@
       }))
       .filter((pair) => pair.a && pair.b);
 
-    if (hudCommitEl) {
-      hudCommitEl.textContent = `${ds.repository} @ ${ds.commit_sha.slice(0, 8)}`;
-    }
-    if (hudCountEl) {
-      hudCountEl.textContent = `${ds.component_count} modules · ${ds.edge_count} edges · ${ds.producer_version}`;
-    }
-    if (hudDigestEl) {
-      hudDigestEl.textContent = ds.overview_content_digest.slice(0, 23) + "…";
-      hudDigestEl.title = ds.overview_content_digest;
-    }
+    applyProjectionUiState("verified", ds);
 
     for (const btn of hudDatasetBtns) {
       const active = btn.getAttribute("data-dm-dataset") === key;
@@ -483,6 +807,11 @@
     }
     if (inspectorProofEl) {
       inspectorProofEl.textContent = `commit ${ds.commit_sha.slice(0, 10)} · tree ${ds.tree_sha.slice(0, 10)} · ${ds.overview_content_digest.slice(0, 22)}…`;
+      inspectorProofEl.title = ds.overview_content_digest;
+    }
+    if (inspectorSourceLinkEl) {
+      inspectorSourceLinkEl.href = buildModuleSourceUrl(ds, comp.id);
+      inspectorSourceLinkEl.textContent = `Source @ ${ds.commit_sha.slice(0, 8)} ↗`;
     }
     if (inspectorCopyBtn) {
       inspectorCopyBtn.dataset.cmd = ds.reproduce_command;
@@ -506,6 +835,7 @@
     canvas.style.height = state.height + "px";
     ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
     buildAmbientStars();
+    resizeTitleGravityCanvas();
     if (state.bundle) {
       buildNodesForDataset(state.datasetKey);
     }
@@ -530,6 +860,13 @@
     }
     if (stageScrollCue) {
       stageScrollCue.style.opacity = String(clamp(1 - res.progress * 4.5, 0, 1));
+    }
+    if (monumentPlaneEl && !reducedMotionQuery.matches) {
+      const titleFade = clamp(1 - Math.max(0, res.progress - 0.08) * 1.65, 0, 1);
+      const titleLift = -res.progress * 44;
+      const titleScale = 1 + res.progress * 0.055;
+      monumentPlaneEl.style.opacity = String(titleFade);
+      monumentPlaneEl.style.transform = `translate3d(0, ${titleLift.toFixed(1)}px, 0) scale(${titleScale.toFixed(4)})`;
     }
     if (heroInnerEl && !reducedMotionQuery.matches) {
       const heroFade = clamp(1 - Math.max(0, res.progress - 0.14) * 1.45, 0, 1);
@@ -775,6 +1112,9 @@
 
   // Interactive handlers: NEVER preventDefault on vertical scroll!
   stageSection.addEventListener("pointermove", (ev) => {
+    if (state.scrollProgress < 0.24 && state.viewMode !== "matrix") {
+      updateTitleGravityFromPointer(ev.clientX, ev.clientY);
+    }
     if (state.scrollProgress >= 0.16 || state.viewMode === "matrix") return;
     if (state.dragging && ev.pointerType === "mouse") {
       const dx = ev.clientX - state.dragStartX;
@@ -786,6 +1126,19 @@
     state.hoveredId = hit ? hit.comp.id : null;
     stageSection.style.cursor = hit ? "pointer" : "";
   });
+
+  stageSection.addEventListener("pointerleave", () => {
+    resetTitleGravity();
+  });
+
+  if (monumentWordEl) {
+    monumentWordEl.addEventListener("focusin", () => {
+      if (!monumentPlaneEl) return;
+      const rect = monumentPlaneEl.getBoundingClientRect();
+      updateTitleGravityFromPointer(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5);
+    });
+    monumentWordEl.addEventListener("focusout", resetTitleGravity);
+  }
 
   stageSection.addEventListener("pointerdown", (ev) => {
     if (state.scrollProgress >= 0.16 || state.viewMode === "matrix") return;
@@ -839,6 +1192,23 @@
     });
   }
 
+  if (copyExportBtn) {
+    copyExportBtn.addEventListener("click", async () => {
+      const cmd = copyExportBtn.dataset.cmd || "";
+      if (!cmd) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(cmd);
+          copyExportBtn.textContent = "Copied export cmd ✓";
+        } else {
+          throw new Error("clipboard_unavailable");
+        }
+      } catch {
+        copyExportBtn.textContent = "Inspect JSON ↗";
+      }
+    });
+  }
+
   for (const btn of hudDatasetBtns) {
     btn.addEventListener("click", () => {
       const key = btn.getAttribute("data-dm-dataset");
@@ -867,16 +1237,32 @@
 
   resize();
   syncScrollState();
+  applyProjectionUiState("loading");
 
   fetch(PROJECTION_URL, { credentials: "same-origin" })
-    .then((r) => (r.ok ? r.json() : null))
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error("http_" + r.status))))
     .then((bundle) => {
       const verdict = validateProjectionBundle(bundle);
-      if (!verdict.ok) return;
+      if (!verdict.ok) {
+        applyProjectionUiState("failed", null, verdict.reason);
+        return;
+      }
       state.bundle = bundle;
-      buildNodesForDataset(bundle.default_dataset || "site");
+      const params = new URLSearchParams(window.location.search || "");
+      const reqDataset = params.get("dataset");
+      const activeKey =
+        reqDataset && bundle.datasets[reqDataset]
+          ? reqDataset
+          : bundle.default_dataset || "site";
+      buildNodesForDataset(activeKey);
+      const reqModule = params.get("module");
+      if (reqModule && bundle.datasets[activeKey].components.some((c) => c.id === reqModule)) {
+        selectModule(reqModule);
+      }
     })
-    .catch(() => {});
+    .catch((err) => {
+      applyProjectionUiState("failed", null, err && err.message ? err.message : "fetch_error");
+    });
 
   state.rafId = window.requestAnimationFrame(renderFrame);
 })();

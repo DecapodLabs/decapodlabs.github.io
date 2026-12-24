@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<meta name="description" content="GATE: Governance Across Transient Execution. Founder essay by Alex H. Raber on independent governance composition across Omnigent 0.27.0, Decapod 0.199.0, and Memoria with zero integration code.">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="GATE: Governance Across Transient Execution | Decapod Labs">
+<meta property="og:description" content="2/2 governed native Omnigent harnesses passed an external behavior oracle with zero integration code, zero default-branch edits, cold cross-host handoff, and 201/201 Memoria checks.">
+<meta property="og:url" content="https://decapodlabs.ai/gate/">
+<meta property="og:image" content="https://decapodlabs.ai/gate/gate-social.png">
+<meta property="og:image:secure_url" content="https://decapodlabs.ai/gate/gate-social.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="GATE: Governance Across Transient Execution. 2/2 governed native Omnigent harnesses, zero integration code, zero default-branch mutations, 201/201 Memoria checks. Alex H. Raber, Decapod Labs.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GATE: Governance Across Transient Execution | Decapod Labs">
+<meta name="twitter:description" content="2/2 governed native Omnigent harnesses passed an external behavior oracle with zero integration code, zero default-branch edits, cold cross-host handoff, and 201/201 Memoria checks.">
+<meta name="twitter:image" content="https://decapodlabs.ai/gate/gate-social.png">
+<meta name="twitter:image:alt" content="GATE: Governance Across Transient Execution. Independent composition proof evaluated on open-source Omnigent 0.27.0, Decapod 0.199.0, and Memoria.">
+<link rel="canonical" href="https://decapodlabs.ai/gate/">
+<link rel="describedby" href="/llms.txt" type="text/plain">
+<link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261224-dm2">
+<script src="/main.js?v=20261224-dm2" defer></script>
+<link rel="stylesheet" href="/tecr.css?v=20261223-cal">
+<title>GATE: Governance Across Transient Execution | Decapod Labs</title>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "@id": "https://decapodlabs.ai/gate/#article",
+  "headline": "GATE: Governance Across Transient Execution",
+  "description": "Independent composition proof across Omnigent 0.27.0, Decapod 0.199.0, and Memoria with zero integration code, zero default-branch mutations, cold cross-host handoff, and 201/201 Memoria validation checks.",
+  "datePublished": "2026-12-24",
+  "inLanguage": "en-US",
+  "url": "https://decapodlabs.ai/gate/",
+  "image": "https://decapodlabs.ai/gate/gate-social.png",
+  "author": {
+    "@type": "Person",
+    "name": "Alex H. Raber"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Decapod Labs",
+    "url": "https://decapodlabs.ai/"
+  },
+  "isPartOf": {
+    "@id": "https://decapodlabs.ai/decapod.html#research-collection"
+  }
+}
+</script>
+</head>
+<body class="tecr-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="https://decapodlabs.ai/darkmatter/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/darkmatter-mark.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Darkmatter</strong><span>Spatial workspace &amp; change provenance</span></span>
+          </a>
+          <a href="/decapod.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/decapod.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Decapod</strong><span>Local-first governance kernel</span></span>
+          </a>
+          <a href="/#memoria" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/memoria.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Memoria</strong><span>Your second brain, stored in Git</span></span>
+          </a>
+          <a href="/docs/darkmatter/amnion-and-tui/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/amnion.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Amnion</strong><span>Voice &amp; terminal AI operator</span></span>
+          </a>
+          <a href="/clack/index.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/clack.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Clack</strong><span>Native macOS agent workspace</span></span>
+          </a>
+        </div>
+      </div>
+      <a href="/enterprise/">For teams</a>
+      <a href="/research/" aria-current="page">Research</a>
+      <a href="https://decapodlabs.ai/docs/">Docs</a>
+      <a class="nav-pricing" href="/#pricing">Pricing</a>
+    </nav>
+    <div class="nav-right-actions">
+      <a class="nav-talk" href="/contact/">Talk to us</a>
+      <a class="nav-cta" href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <article class="letter" aria-labelledby="letter-title">
+    <div class="letter-masthead">
+      <div class="letter-masthead-inner">
+        <a class="writing-back-link" href="/research/">← Research</a>
+        <header class="letter-header">
+          <p class="letter-kicker">Decapod Labs Research · Founder Essay</p>
+          <h1 id="letter-title">GATE: Governance Across Transient Execution</h1>
+          <p class="letter-date"><time datetime="2026-12-24">December 24, 2026</time> · <img class="dl-founder-avatar dl-founder-avatar-xs" src="/assets/founder-alex-raber.webp" alt="Alex H. Raber" width="20" height="20"> Alex H. Raber · 2 min read</p>
+        </header>
+      </div>
+    </div>
+    <div class="letter-inner">
+      <div class="letter-body">
+        <p>An engineering organization will change models, harnesses, and execution platforms many times over the life of a codebase. It should not have to surrender authority over its work in the process.</p>
+
+        <p>I <a href="https://github.com/omnigent-ai/omnigent/discussions/19237">opened a discussion</a> in Databricks' Omnigent project about precisely this. Agents running through Omnigent 0.27.0 have since demonstrated that they can operate under the existing governance contract of Decapod 0.199.0.</p>
+
+        <p><strong>No integration code was required in either system.</strong></p>
+
+        <p>Across 2 native Omnigent harnesses, Codex and OpenCode, agents independently discovered the repository's engineering obligations, claimed work, and operated in isolated worktrees. Both passed an external behavioral oracle. Neither modified the default branch. Decapod retained responsibility for determining whether the work was ready to publish, keeping behavioral passes distinct from proven publication readiness.</p>
+
+        <p>The work also survived a change of execution host. A fresh Antigravity session recovered the prior commit, branch, and outstanding obligations with zero transferred conversation history. Through the released Memoria 0.1.1 CLI, agents on both sides exchanged durable knowledge and linked corrections with Omnigent's built-in memory disabled, alongside a separately qualified optional MCP server merged in the Memoria candidate.</p>
+
+        <p>We've published the evidence across 2 merged pull requests, including 201 passing validation checks on the Memoria candidate. The <a href="https://github.com/DecapodLabs/decapod/blob/e58e5f386641ca70ee6c7c0339f5dfd75494333f/docs/conformance/observed-omnigent-host-qualification-v0.199.md">Decapod report</a> and <a href="https://github.com/DecapodLabs/memoria/blob/22a4c789e7883c20ea6bcda7f06f269811e11020/docs/benchmarks/issue-212-omnigent-qualification.md">Memoria report</a> document the observed cooperative behavior, separately tested local OCI and Git enforcement boundaries, and what remains to be established in hosted infrastructure.</p>
+
+        <p>I'd like to bring this work into a Databricks-hosted environment. The significance isn't that Decapod can integrate with Omnigent. It's that Omnigent did not need to integrate with Decapod.</p>
+      </div>
+
+      <footer class="letter-closing">
+        <picture>
+          <source type="image/webp" srcset="/assets/founder-alex-raber.webp">
+          <img class="dl-founder-avatar dl-founder-avatar-md" src="/assets/founder-alex-raber.jpg" alt="Alex H. Raber" width="44" height="44">
+        </picture>
+        <p class="letter-signoff">God Bless You,<br>
+        Alex H. Raber<br>
+        Founder, Decapod Labs</p>
+      </footer>
+
+      <section class="letter-evidence" id="evidence" aria-labelledby="evidenceHeading" style="margin-top:42px;padding-top:26px;border-top:1px solid var(--border-strong);">
+        <h2 id="evidenceHeading" style="font-family:var(--font-sans);font-size:18px;font-weight:680;letter-spacing:-0.02em;margin:0 0 12px;color:var(--ink);">Evidence</h2>
+        <ul style="margin:0 0 14px;padding-left:20px;line-height:1.7;color:var(--ink-secondary);font-size:15.5px;">
+          <li><a href="https://github.com/omnigent-ai/omnigent/discussions/19237">Original Omnigent discussion</a></li>
+          <li><a href="https://github.com/DecapodLabs/decapod/blob/e58e5f386641ca70ee6c7c0339f5dfd75494333f/docs/conformance/observed-omnigent-host-qualification-v0.199.md">Decapod qualification report</a> (<code>e58e5f38</code>) · <a href="https://github.com/DecapodLabs/decapod/pull/2701">Merged PR #2701</a></li>
+          <li><a href="https://github.com/DecapodLabs/memoria/blob/22a4c789e7883c20ea6bcda7f06f269811e11020/docs/benchmarks/issue-212-omnigent-qualification.md">Memoria qualification report</a> (<code>22a4c789</code>) · <a href="https://github.com/DecapodLabs/memoria/pull/213">Merged PR #213</a></li>
+          <li><a href="https://github.com/DecapodLabs/decapod/issues/2694">Remaining hosted GitHub ruleset qualification (#2694)</a></li>
+        </ul>
+        <p style="margin:0;font-family:var(--font-mono);font-size:12px;line-height:1.55;color:var(--ink-secondary);">Scope note: Evidence of independent composition within the pinned open-source versions (Omnigent 0.27.0, Decapod 0.199.0, Memoria 0.1.1 CLI and v0.2.0 optional MCP). Not a Databricks endorsement, partnership, universal harness guarantee, or hosted protected-branch proof. Local OCI and Git pre-receive enforcement boundaries were tested separately from the native Omnigent runs; external fixture replay awaits publication of sanitized fixtures.</p>
+      </section>
+
+      <aside class="letter-next" aria-label="Continue exploring Decapod Labs">
+        <p class="letter-next-kicker">Continue Exploring</p>
+        <p>Inspect the full evidence classification ladder, or try Decapod, Memoria, and Darkmatter on one of your own repositories locally.</p>
+        <div class="letter-next-actions">
+          <a class="btn btn-dark" href="/#quickstart">Run locally · Free</a>
+          <a class="btn btn-outline" href="/research/">Evidence Ladder &amp; Research</a>
+          <a class="btn btn-outline" href="/decapod.html#proof">Recorded Proof →</a>
+        </div>
+        <nav class="letter-essay-nav" aria-label="Related essays">
+          <a class="letter-essay-link" href="/ltaw/">
+            <span>Companion essay</span>
+            <strong>Let the Agent Work.</strong>
+          </a>
+          <a class="letter-essay-link" href="/tiai.html">
+            <span>Earlier essay</span>
+            <strong>Layer 3: Accountable Intelligence.</strong>
+          </a>
+        </nav>
+      </aside>
+    </div>
+  </article>
+</main>
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-monument">
+      <div class="footer-brand-col">
+        <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+        <p class="footer-tagline">Accountable autonomous engineering infrastructure. Intent, custody, trajectory, and commit-bound proof.</p>
+      </div>
+      <div class="footer-col">
+        <h3>Products</h3>
+        <ul>
+          <li><a href="/products.html">All Products</a></li>
+          <li><a href="https://decapodlabs.ai/darkmatter/">Darkmatter →</a></li>
+          <li><a href="/decapod.html">Decapod Kernel</a></li>
+          <li><a href="/#memoria">Memoria</a></li>
+          <li><a href="/clack/index.html">Clack for macOS</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Platform</h3>
+        <ul>
+          <li><a href="/#architecture">Architecture</a></li>
+          <li><a href="/#features">Capabilities</a></li>
+          <li><a href="https://decapodlabs.ai/docs/">Documentation →</a></li>
+          <li><a href="/decapod.html#proof">Proof &amp; Evaluation</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Research</h3>
+        <ul>
+          <li><a href="/research/">Papers &amp; Studies</a></li>
+          <li><a href="/gate/" aria-current="page">GATE: Cross-Host Proof</a></li>
+          <li><a href="/ltaw/">Let the Agent Work</a></li>
+          <li><a href="/tiai.html">Layer 3</a></li>
+          <li><a href="/trwa.html">The Right to Walk Away</a></li>
+          <li><a href="/teea.html">Engineering Attention</a></li>
+          <li><a href="/tbop.html">The Burden of Proof</a></li>
+          <li><a href="/tecr.html">End of Continuous Rework</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Trust &amp; Agents</h3>
+        <ul>
+          <li><a href="/trust/index.html">Trust &amp; Privacy →</a></li>
+          <li><a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+          <li><a href="/llms.txt">For agents (llms.txt)</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 Decapod Labs</span>
+      <span class="footer-meta-note">Local-first · Zero covert analytics</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

@@ -1455,7 +1455,7 @@
 
       const who = document.createElement("span");
       who.className = "dl-talk-who";
-      who.textContent = "· Alex H. Raber · Google Meet";
+      who.textContent = "· Alex H. Raber · 30 min";
 
       headRow.appendChild(liveDot);
       headRow.appendChild(title);
@@ -1463,7 +1463,7 @@
 
       const sub = document.createElement("p");
       sub.className = "dl-talk-sub";
-      sub.textContent = "Governance, 2027 security remediation & Darkmatter Pro";
+      sub.textContent = "Architecture, agent governance, 2027 security remediation & Darkmatter Pro";
 
       headText.appendChild(headRow);
       headText.appendChild(sub);
@@ -1488,7 +1488,7 @@
       extLink.href = TALK_DIRECT_URL;
       extLink.target = "_blank";
       extLink.rel = "noopener noreferrer";
-      extLink.textContent = "Google Calendar ↗";
+      extLink.textContent = "New tab ↗";
 
       const closeBtn = document.createElement("button");
       closeBtn.type = "button";
@@ -1515,7 +1515,7 @@
       const loadingMsg = document.createElement("div");
       loadingMsg.className = "dl-talk-loading";
       loadingMsg.id = "dlTalkLoading";
-      loadingMsg.textContent = "Loading live Google Calendar availability...";
+      loadingMsg.textContent = "Loading live availability...";
       frameWrap.appendChild(loadingMsg);
 
       body.appendChild(frameWrap);
@@ -1540,19 +1540,76 @@
         talkFrameMounted = true;
         const wrap = document.getElementById("dlTalkFrameWrap");
         const loading = document.getElementById("dlTalkLoading");
-        if (wrap) {
+        const bookingApiMeta = document.querySelector('meta[name="decapod-booking-api"]');
+        const bookingApiUrl = (bookingApiMeta && bookingApiMeta.getAttribute("content")) ||
+          (window.__DECAPOD_BOOKING_CONFIG__ && window.__DECAPOD_BOOKING_CONFIG__.apiUrl) || "";
+
+        function mountCalFrameWithClackMasks() {
+          if (!wrap) return;
           const iframe = document.createElement("iframe");
           iframe.className = "dl-talk-frame";
-          iframe.title = "Decapod Labs Google Calendar discovery call booking";
+          iframe.title = "Decapod Labs founder discovery call scheduling";
           iframe.referrerPolicy = "strict-origin-when-cross-origin";
           iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox");
           iframe.src = TALK_EMBED_URL;
+
+          const clackClip = document.createElement("div");
+          clackClip.className = "dl-cal-mask dl-cal-mask-clack";
+          clackClip.setAttribute("aria-hidden", "true");
+          const clackImg = document.createElement("img");
+          clackImg.src = "/assets/mascot-github-avatar.png";
+          clackImg.alt = "";
+          clackImg.width = 44;
+          clackImg.height = 44;
+          const clackCopy = document.createElement("span");
+          clackCopy.className = "dl-cal-mask-clack-copy";
+          clackCopy.innerHTML = "<strong>Alex H. Raber</strong><span>Decapod Labs</span>";
+          clackClip.appendChild(clackImg);
+          clackClip.appendChild(clackCopy);
+
+          const brandClip = document.createElement("div");
+          brandClip.className = "dl-cal-mask dl-cal-mask-brand";
+          brandClip.setAttribute("aria-hidden", "true");
+          const brandImg = document.createElement("img");
+          brandImg.src = "/assets/logo-b.png?v=20261214-metacog";
+          brandImg.alt = "";
+          brandImg.width = 420;
+          brandImg.height = 140;
+          brandClip.appendChild(brandImg);
+
+          const footerClip = document.createElement("div");
+          footerClip.className = "dl-cal-mask dl-cal-mask-footer";
+          footerClip.innerHTML = "<span>30-min engineering discovery call · Direct video link sent on confirmation · No repository credentials requested</span>";
+
           iframe.addEventListener("load", () => {
             if (loading) loading.hidden = true;
             iframe.classList.add("is-loaded");
+            wrap.classList.add("is-loaded");
             syncTalkFrameScale();
           });
           wrap.appendChild(iframe);
+          wrap.appendChild(clackClip);
+          wrap.appendChild(brandClip);
+          wrap.appendChild(footerClip);
+        }
+
+        // First-class native backend scheduler path when decapod-booking-api is configured;
+        // fails closed into the Clack-masked zero-Google live schedule grid when unavailable.
+        if (bookingApiUrl && typeof fetch === "function") {
+          const tz = detectVisitorTimezone();
+          fetch(bookingApiUrl.replace(/\/+$/, "") + "/slots?tz=" + encodeURIComponent(tz), { credentials: "omit" })
+            .then(r => (r.ok ? r.json() : Promise.reject(new Error("booking_api_unavailable"))))
+            .then(data => {
+              if (!wrap || !data || !Array.isArray(data.slots) || data.slots.length === 0) {
+                mountCalFrameWithClackMasks();
+                return;
+              }
+              if (loading) loading.hidden = true;
+              renderNativeTalkScheduler(wrap, bookingApiUrl, data.slots, tz);
+            })
+            .catch(() => mountCalFrameWithClackMasks());
+        } else {
+          mountCalFrameWithClackMasks();
         }
       }
 
@@ -1567,6 +1624,110 @@
       });
       const closeBtn = talkDrawer.querySelector(".dl-talk-close");
       if (closeBtn && typeof closeBtn.focus === "function") closeBtn.focus();
+    }
+
+    function renderNativeTalkScheduler(host, apiBase, slots, tz) {
+      host.classList.add("is-native");
+      const grouped = new Map();
+      const dateFmt = new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "short", month: "short", day: "numeric" });
+      const timeFmt = new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" });
+      for (const slot of slots) {
+        const start = new Date(slot.start);
+        if (isNaN(start.getTime())) continue;
+        const dayKey = start.toLocaleDateString("en-CA", { timeZone: tz });
+        if (!grouped.has(dayKey)) grouped.set(dayKey, { label: dateFmt.format(start), items: [] });
+        grouped.get(dayKey).items.push({ start: slot.start, end: slot.end, label: timeFmt.format(start) });
+      }
+      const days = Array.from(grouped.entries());
+      if (!days.length) return;
+      let selectedDay = days[0][0];
+      let selectedSlot = null;
+
+      const shell = document.createElement("div");
+      shell.className = "dl-native-cal";
+      const rail = document.createElement("div");
+      rail.className = "dl-native-cal-days";
+      const grid = document.createElement("div");
+      grid.className = "dl-native-cal-slots";
+      const form = document.createElement("form");
+      form.className = "dl-native-cal-form";
+      form.hidden = true;
+      form.innerHTML =
+        '<div class="dl-native-cal-picked" data-picked></div>' +
+        '<label>Name<input name="name" required maxlength="120" autocomplete="name" placeholder="Your name"></label>' +
+        '<label>Work email<input name="email" type="email" required maxlength="200" autocomplete="email" placeholder="you@company.com"></label>' +
+        '<label>Topic (optional, no credentials)<input name="topic" maxlength="400" placeholder="Multi-agent governance, Darkmatter Pro, architecture"></label>' +
+        '<div class="dl-native-cal-form-actions"><button type="submit" class="btn btn-dm-blue">Confirm 30-min call →</button><span class="dl-native-cal-status" data-status role="status"></span></div>';
+
+      function paint() {
+        rail.replaceChildren();
+        for (const [k, d] of days) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "dl-native-day-btn" + (k === selectedDay ? " is-active" : "");
+          b.textContent = d.label;
+          b.addEventListener("click", () => { selectedDay = k; selectedSlot = null; form.hidden = true; paint(); });
+          rail.appendChild(b);
+        }
+        grid.replaceChildren();
+        const cur = grouped.get(selectedDay);
+        for (const it of cur ? cur.items : []) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "dl-native-slot-btn" + (selectedSlot && selectedSlot.start === it.start ? " is-active" : "");
+          b.textContent = it.label;
+          b.addEventListener("click", () => {
+            selectedSlot = it;
+            const picked = form.querySelector("[data-picked]");
+            if (picked) picked.textContent = cur.label + " · " + it.label + " (" + tz + ")";
+            form.hidden = false;
+            paint();
+          });
+          grid.appendChild(b);
+        }
+      }
+
+      form.addEventListener("submit", async ev => {
+        ev.preventDefault();
+        if (!selectedSlot) return;
+        const st = form.querySelector("[data-status]");
+        const fd = new FormData(form);
+        const payload = {
+          start: selectedSlot.start,
+          end: selectedSlot.end,
+          timeZone: tz,
+          name: String(fd.get("name") || "").trim(),
+          email: String(fd.get("email") || "").trim(),
+          topic: String(fd.get("topic") || "").trim(),
+          idempotencyKey: "dl_" + selectedSlot.start + "_" + String(fd.get("email") || "").trim().toLowerCase(),
+        };
+        if (st) st.textContent = "Scheduling…";
+        try {
+          const res = await fetch(apiBase.replace(/\/+$/, "") + "/book", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          if (!res.ok) throw new Error("booking_failed");
+          const out = await res.json();
+          if (st) st.textContent = out && out.meetingUrl ? "Confirmed. Invite sent." : "Confirmed. Calendar invite sent.";
+        } catch {
+          if (st) st.textContent = "Unable to confirm slot right now. Use Direct link above.";
+        }
+      });
+
+      const hostHead = document.createElement("div");
+      hostHead.className = "dl-native-cal-host";
+      hostHead.innerHTML =
+        '<img src="/assets/mascot-github-avatar.png" alt="Clack mascot" width="44" height="44">' +
+        '<div><strong>Decapod Labs · Engineering Discovery Call</strong><span>30 min · Live video link sent on confirmation · ' + tz + '</span></div>';
+
+      shell.appendChild(hostHead);
+      shell.appendChild(rail);
+      shell.appendChild(grid);
+      shell.appendChild(form);
+      host.replaceChildren(shell);
+      paint();
     }
 
     if (!isContactPage() && typeof document.addEventListener === "function" && typeof document.createElement === "function") {
@@ -1636,7 +1797,8 @@
         { title: "Install Darkmatter · Free Local", sub: "brew install decapodlabs/tap/darkmatter && darkmatter", tag: "INSTALL", href: "/#quickstart" },
         { title: "Explore Darkmatter in browser", sub: "Know your software · Live spatial engineering plane", tag: "ACTION", href: "https://decapodlabs.ai/darkmatter/" },
         { title: "Start Darkmatter Pro ($50/mo)", sub: "Per user x repo Contributor · $20/mo Observer", tag: "ACTION", href: "/#pricing" },
-        { title: "Book 30-min call (Google Meet)", sub: "Drop down live Google Calendar right here", tag: "ACTION", action: "talk" },
+        { title: "Book 30-min call", sub: "Drop down live scheduling drawer right here", tag: "ACTION", action: "talk" },
+        { title: "GATE: Cross-Host Governance Proof", sub: "Founder research essay · Omnigent + Decapod + Memoria", tag: "ESSAY", href: "/gate/" },
         { title: "Darkmatter", sub: "Spatial workspace & change provenance", tag: "PRODUCT", href: "https://decapodlabs.ai/darkmatter/" },
         { title: "Decapod Kernel", sub: "Local-first Rust metacognitive governance", tag: "PRODUCT", href: "/decapod.html" },
         { title: "Clack for macOS", sub: "Playable deep-sea multi-agent workshop", tag: "PRODUCT", href: "/clack/index.html" },

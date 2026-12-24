@@ -274,7 +274,39 @@
         embedHost.hidden = true;
         if (fallbackEl) fallbackEl.hidden = false;
       });
-      embedHost.replaceChildren(frame);
+      if (isGcal) {
+        var clackClip = document.createElement('div');
+        clackClip.className = 'dl-cal-mask dl-cal-mask-clack';
+        clackClip.setAttribute('aria-hidden', 'true');
+        var clackImg = document.createElement('img');
+        clackImg.src = '/assets/mascot-github-avatar.png';
+        clackImg.alt = '';
+        clackImg.width = 44;
+        clackImg.height = 44;
+        var clackCopy = document.createElement('span');
+        clackCopy.className = 'dl-cal-mask-clack-copy';
+        clackCopy.innerHTML = '<strong>Alex H. Raber</strong><span>Decapod Labs</span>';
+        clackClip.appendChild(clackImg);
+        clackClip.appendChild(clackCopy);
+
+        var brandClip = document.createElement('div');
+        brandClip.className = 'dl-cal-mask dl-cal-mask-brand';
+        brandClip.setAttribute('aria-hidden', 'true');
+        var brandImg = document.createElement('img');
+        brandImg.src = '/assets/logo-b.png?v=20261214-metacog';
+        brandImg.alt = '';
+        brandImg.width = 420;
+        brandImg.height = 140;
+        brandClip.appendChild(brandImg);
+
+        var footerClip = document.createElement('div');
+        footerClip.className = 'dl-cal-mask dl-cal-mask-footer';
+        footerClip.innerHTML = '<span>30-min engineering discovery call · Direct video link sent on confirmation · No repository credentials requested</span>';
+
+        embedHost.replaceChildren(frame, clackClip, brandClip, footerClip);
+      } else {
+        embedHost.replaceChildren(frame);
+      }
       syncEmbedScale();
       if (isGcal && typeof globalScope.addEventListener === 'function') {
         globalScope.addEventListener('resize', syncEmbedScale, { passive: true });

@@ -25,13 +25,13 @@
 <link rel="describedby" href="/llms.txt" type="text/plain">
 <link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="styles.css?v=20261224-dm1">
+<link rel="stylesheet" href="styles.css?v=20261224-dm2">
 <script>
 if (window.location.hash === "#tecr") window.location.replace("/tecr.html");
 else if (window.location.hash === "#thesis") window.location.replace("/decapod.html#thesis");
 </script>
-<script src="darkmatter-stage.js?v=20261224-dm1" defer></script>
-<script src="main.js?v=20261224-dm1" defer></script>
+<script src="darkmatter-stage.js?v=20261224-dm2" defer></script>
+<script src="main.js?v=20261224-dm2" defer></script>
 <title>Darkmatter by Decapod Labs | Know your software.</title>
 <script type="application/ld+json">
 {
@@ -232,7 +232,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
 
 <main id="main">
 <section class="hero-stage" id="darkmatter-entry" data-dm-gravity-stage="true" data-cinematic="true" aria-labelledby="heroHeading">
-  <div class="dm-hud-bar" id="dmHudBar" role="region" aria-label="Live Darkmatter spatial projection controls">
+  <div class="dm-hud-bar" id="dmHudBar" role="region" aria-label="Pinned Darkmatter structural projection controls">
     <div class="dm-hud-left">
       <picture class="dm-hud-mark">
         <source type="image/webp" srcset="/assets/icons/darkmatter-mark.webp">
@@ -240,7 +240,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
       </picture>
       <div class="dm-hud-identity">
         <span class="dm-hud-attribution">Darkmatter by Decapod Labs</span>
-        <span class="dm-hud-telemetry" id="dmHudCommit">DecapodLabs/decapodlabs.github.io @ 24738855</span>
+        <span class="dm-hud-telemetry" id="dmHudCommit">DecapodLabs/decapodlabs.github.io @ c10d7f73</span>
       </div>
     </div>
 
@@ -257,12 +257,23 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
     </div>
   </div>
 
-  <div class="wrap hero-inner dm-hero-inner">
-    <div class="dm-brand-lockup" aria-label="Darkmatter. Know your software.">
-      <span class="dm-brand-kicker">DARKMATTER BY DECAPOD LABS</span>
-      <div class="dm-brand-lines"><strong>Darkmatter</strong><span>Know your software.</span></div>
+  <div class="dm-monument-plane" id="dmMonumentPlane" data-dm-gravity-title="true">
+    <canvas id="dmTitleGravityCanvas" class="dm-monument-lens-canvas" aria-hidden="true"></canvas>
+    <div class="dm-monument-inner">
+      <div class="dm-monument-attribution">
+        <span class="dm-monument-rule" aria-hidden="true"></span>
+        <span>DARKMATTER BY DECAPOD LABS</span>
+        <span class="dm-monument-rule" aria-hidden="true"></span>
+      </div>
+      <div class="dm-monument-word" id="dmMonumentWord" aria-label="Darkmatter">
+        <span class="dm-monument-word-base">Darkmatter</span>
+        <span class="dm-monument-word-specular" aria-hidden="true">Darkmatter</span>
+      </div>
+      <div class="dm-monument-tagline">Know your software.</div>
     </div>
+  </div>
 
+  <div class="wrap hero-inner dm-hero-inner">
     <h1 id="heroHeading" class="hero-display">Scale autonomous engineering <span class="hero-accent">without losing control.</span></h1>
 
     <p class="hero-body">Decapod gives agents metacognitive autonomy. They check assumptions against project rules, correct mistakes, and verify the result. Darkmatter brings that fleet coherence into one spatial engineering plane, paired with Git-backed knowledge through Memoria.</p>
@@ -295,12 +306,26 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
       </div>
     </div>
 
-    <div class="dm-provenance-strip" aria-label="Falsifiable live projection proof">
-      <span class="dm-provenance-dot" aria-hidden="true"></span>
-      <span>Live projection: <strong id="dmHudCounts">53 modules · 39 edges · darkmatter/5.2.10</strong></span>
-      <span class="dm-provenance-sep" aria-hidden="true">·</span>
-      <code id="dmHudDigest" title="sha256:aac13f1e92e29e2a508fc284f0bf8fc4ec38d9f8512f89983a235933b419a716">sha256:aac13f1e92e29e2a…</code>
-      <a class="dm-provenance-link" href="/assets/site-darkmatter-projection.json">Inspect JSON ↗</a>
+    <div class="dm-provenance-block" id="dmProvenanceBlock" data-projection-state="static_fallback">
+      <div class="dm-provenance-strip" aria-label="Pinned structural projection provenance">
+        <span class="dm-provenance-dot" id="dmProjectionDot" aria-hidden="true"></span>
+        <span class="dm-provenance-state" id="dmProjectionState">Pinned export (static fallback)</span>
+        <span class="dm-provenance-sep" aria-hidden="true">·</span>
+        <strong id="dmHudCounts">53 modules · 38 edges · darkmatter/5.2.10</strong>
+        <span class="dm-provenance-sep" aria-hidden="true">·</span>
+        <code id="dmHudDigest" title="sha256:1ed64caf5f5f3768b972c5f096f1b707c76c1d50af187d2e1d28996613df2b3f">sha256:1ed64caf5f5f3768…</code>
+        <a class="dm-provenance-link" id="dmSourceRevLink" href="https://github.com/DecapodLabs/decapodlabs.github.io/tree/c10d7f7300c16b13001e7f52f51d8574b8b288c6" target="_blank" rel="noopener noreferrer">Source @ c10d7f73 ↗</a>
+        <a class="dm-provenance-link" href="/assets/site-darkmatter-projection.json">Projection JSON ↗</a>
+        <button type="button" class="dm-provenance-cmd-btn" id="dmCopyExportBtn" data-cmd="git clone https://github.com/DecapodLabs/decapodlabs.github.io &amp;&amp; cd decapodlabs.github.io &amp;&amp; darkmatter --repo . --rev c10d7f7300c16b13001e7f52f51d8574b8b288c6 --export-projection">Copy export cmd</button>
+      </div>
+      <div class="dm-provenance-explain" id="dmProvenanceExplain">
+        <span><strong>Explore the architecture behind this site.</strong> Recorded structural export pinned to source revision <code id="dmPinnedShaInline">c10d7f73</code> (distinct from deployed tip; overview content digest, not governance proof).</span>
+        <span class="dm-provenance-bridge">
+          <a href="/gate/">GATE cross-harness proof →</a>
+          <span aria-hidden="true">·</span>
+          <a href="/research/">Evidence &amp; research →</a>
+        </span>
+      </div>
     </div>
 
     <div class="dm-scroll-cue" id="dmScrollCue">
@@ -323,7 +348,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
   <aside class="dm-inspector" id="dmInspector" hidden aria-live="polite" aria-label="Selected module structural projection">
     <div class="dm-inspector-head">
       <div>
-        <span class="dm-inspector-kicker">FALSIFIABLE PROJECTION · DARKMATTER/5.2.10</span>
+        <span class="dm-inspector-kicker">PINNED STRUCTURAL PROJECTION · DARKMATTER/5.2.10</span>
         <h2 id="dmInspectorId" class="dm-inspector-title">.decapod/managed/specs</h2>
       </div>
       <button type="button" class="dm-inspector-close" id="dmInspectorClose" aria-label="Close module inspector">✕</button>
@@ -332,7 +357,11 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
     <div id="dmInspectorEdges" class="dm-inspector-edges"></div>
     <div class="dm-inspector-foot">
       <code id="dmInspectorProof" class="dm-inspector-proof"></code>
-      <button type="button" class="dm-inspector-copy" id="dmInspectorCopyBtn">Copy verify command</button>
+      <div class="dm-inspector-actions">
+        <a class="dm-inspector-source" id="dmInspectorSourceLink" href="https://github.com/DecapodLabs/decapodlabs.github.io/tree/c10d7f7300c16b13001e7f52f51d8574b8b288c6" target="_blank" rel="noopener noreferrer">View source @ revision ↗</a>
+        <button type="button" class="dm-inspector-copy" id="dmInspectorCopyBtn">Copy verify command</button>
+        <a class="dm-inspector-next" href="#quickstart">Try on your repo →</a>
+      </div>
     </div>
   </aside>
 </section>
@@ -346,7 +375,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
         <p class="eyebrow">ONE FLAGSHIP EXPERIENCE · THREE CAPABILITIES</p>
         <h2 id="capabilitiesHeading">See the estate.<br><span>Govern the fleet. Keep the knowledge.</span></h2>
       </div>
-      <p>Darkmatter by Decapod Labs unites spatial software inspection, Decapod's metacognitive governance kernel, and persistent Git-native knowledge so humans and coding agents stay coherent as work scales. <a class="text-link" href="/assurance/#capabilities">Inspect all 14 kernel capabilities →</a></p>
+      <p>One company, one thesis, three complementary capabilities: Decapod governs work, Memoria preserves intelligence, and Darkmatter makes complexity comprehensible. Darkmatter is the recommended interface, never a mandatory workflow: keep your existing coding harness, terminal, or TUI, or run standalone Decapod and Memoria directly. <a class="text-link" href="/assurance/#capabilities">Inspect all 14 kernel capabilities →</a></p>
     </div>
 
     <div class="pillar-outcomes-grid">
@@ -652,6 +681,11 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
           <a class="hero-text-link" id="installSource" href="https://github.com/DecapodLabs/homebrew-tap" target="_blank" rel="noopener noreferrer">Homebrew tap ↗</a>
           <p class="hero-install-finish">Run Decapod and Darkmatter <strong>free locally</strong> with multiple agents. Paid team access lets people and their agents share the same repository record.</p>
         </div>
+        <ol class="dm-first-outcome-rail" aria-label="First local outcome in three steps">
+          <li><strong>1. Inspect your repo offline</strong><span>Run <code>darkmatter --repo . --read-only</code> or <code>darkmatter tui</code> with zero upload.</span></li>
+          <li><strong>2. Govern a real change</strong><span>Install standalone <code>decapod</code> and tell your current agent <code>use decapod in this repo</code>.</span></li>
+          <li><strong>3. Carry proof &amp; recall</strong><span>See cross-harness evidence in <a href="/gate/">GATE →</a> or carry context in <a href="#memoria">Memoria</a>.</span></li>
+        </ol>
       </div>
   </div>
 </section>
@@ -930,6 +964,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
         <ul>
           <li><a href="/films/">Films &amp; engineering sessions</a> · <a href="/films/#social">Shorts</a></li>
           <li><a href="/research/">Papers &amp; Studies</a></li>
+          <li><a href="/gate/">GATE: Cross-Host Proof</a></li>
           <li><a href="/research/benchmarks/">Benchmarks &amp; Evaluations</a></li>
           <li><a href="/trwa.html">The Right to Walk Away</a></li>
           <li><a href="/teea.html">Engineering Attention</a></li>
