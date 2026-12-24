@@ -218,33 +218,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Refreshed 0.201.2 release-bound entrypoints and managed Dockerfile pin alongside Darkmatter flagship reenvisioning",
+          "reason": "Verified ARCHITECTURE.md against final candidate commit c2859f6",
           "reviewed_code_fingerprint": "a10939039363fae7f99b73b81ca861a091dbd2903d25aa3ec779ba24cf57c1af",
-          "reviewed_diff_fingerprint": "291086bc10795dac197cec4703ccf6550d6bd1fa7c23104f32760aac2786fdad",
+          "reviewed_diff_fingerprint": "d506f5e760ff46c2ae7900757c0fe68d890b135f849c226371df8add9fa599f6",
           "spec_material_hash": "46507fc75f428ff42230ffe55cfb1f8836097c4fe3fa5e8653a838df066fe3c5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Refreshed 0.201.2 release-bound entrypoints and managed Dockerfile pin alongside Darkmatter flagship reenvisioning",
+          "reason": "Verified INTERFACES.md against final candidate commit c2859f6",
           "reviewed_code_fingerprint": "a10939039363fae7f99b73b81ca861a091dbd2903d25aa3ec779ba24cf57c1af",
-          "reviewed_diff_fingerprint": "291086bc10795dac197cec4703ccf6550d6bd1fa7c23104f32760aac2786fdad",
+          "reviewed_diff_fingerprint": "d506f5e760ff46c2ae7900757c0fe68d890b135f849c226371df8add9fa599f6",
           "spec_material_hash": "807e5939f48130da3a1c28ee268444ad1ed564cae4d38e50fff51194d1dd7500"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Refreshed 0.201.2 release-bound entrypoints and managed Dockerfile pin alongside Darkmatter flagship reenvisioning",
+          "reason": "Verified OPERATIONS.md against final candidate commit c2859f6",
           "reviewed_code_fingerprint": "a10939039363fae7f99b73b81ca861a091dbd2903d25aa3ec779ba24cf57c1af",
-          "reviewed_diff_fingerprint": "291086bc10795dac197cec4703ccf6550d6bd1fa7c23104f32760aac2786fdad",
+          "reviewed_diff_fingerprint": "d506f5e760ff46c2ae7900757c0fe68d890b135f849c226371df8add9fa599f6",
           "spec_material_hash": "a2d82e6103aedc264baad7aae997e7ff9cc7d4d51881a9fd7e6e7a3d0e32eb02"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Refreshed 0.201.2 release-bound entrypoints and managed Dockerfile pin alongside Darkmatter flagship reenvisioning",
+          "reason": "Verified SECURITY.md against final candidate commit c2859f6",
           "reviewed_code_fingerprint": "a10939039363fae7f99b73b81ca861a091dbd2903d25aa3ec779ba24cf57c1af",
-          "reviewed_diff_fingerprint": "291086bc10795dac197cec4703ccf6550d6bd1fa7c23104f32760aac2786fdad",
+          "reviewed_diff_fingerprint": "d506f5e760ff46c2ae7900757c0fe68d890b135f849c226371df8add9fa599f6",
           "spec_material_hash": "193efdeca585ba77540bf7c4db6b33e054b223f3b7c14a05938b08e3238243ad"
         }
       ],
@@ -256,7 +256,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798136125Z"
+      "updated_at": "1798136563Z"
     },
     "trajectory": {
       "active_boundaries": [
