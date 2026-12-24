@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "bb243d7c4219db17146634e90f30755eec5282b9",
+    "accepted_commit": "80591214f2f2ffc34d0dda0f340058b198fa1f3d",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -143,19 +143,19 @@
     }
   },
   "change": {
-    "id": "change_01MAJYN1ARZF3M237JWCMHV3YQ",
-    "base_commit": "bb243d7c4219db17146634e90f30755eec5282b9",
+    "id": "change_01MAK14TZ5P5H1GX0QCD58MRJ7",
+    "base_commit": "80591214f2f2ffc34d0dda0f340058b198fa1f3d",
     "target_base": "origin/main"
   },
   "checkpoints": [
     {
-      "id": "cp_product_icons_single_line",
-      "summary": "Shipped five bespoke optimized product icons (Darkmatter, Decapod, Clack, Memoria, Amnion), nav dropdown icons, Memoria Saturn-Mobius stage visual, and single-line Darkmatter Pro pricing layout verified in Chrome at 1440px, 1280px, and 390px.",
-      "input_digest": "sha256:b40344464b2f516623b1bee69989515a545e2db1a8372413bc8f9ad884acdfea"
+      "id": "cp_brand_funnel_calendar",
+      "summary": "Aligned Darkmatter blue rotated diamond and Decapod orange kawaii mascot, added Amnion to Products dropdown site-wide (including Clack), fixed /enterprise/ white-on-white Talk to us button, wired live in-place Google Calendar/Meet dropdown across all pages without losing scroll position, and sharpened the $50/mo Darkmatter Pro conversion funnel.",
+      "input_digest": "sha256:15fd226558acb78727900ceef924278b1726fe9b0a5c19c774eac2d9076c064f"
     }
   ],
   "intents": {
-    "intent:change_01MAJYN1ARZF3M237JWCMHV3YQ": {
+    "intent:change_01MAK14TZ5P5H1GX0QCD58MRJ7": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -165,14 +165,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAJYN1ARZF3M237JWCMHV3YQ",
+      "id": "intent:change_01MAK14TZ5P5H1GX0QCD58MRJ7",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Commission bespoke high-craft product icons for Darkmatter, Decapod, and Memoria across decapodlabs.ai",
-      "refined_intent": "Commission bespoke high-craft product icons for Darkmatter, Decapod, and Memoria across decapodlabs.ai",
+      "raw_intent": "Restore Decapod mascot icon and Darkmatter rotated-diamond icon on decapodlabs.ai while keeping Clack, Memoria, and Amnion logos",
+      "refined_intent": "Restore Decapod mascot icon and Darkmatter rotated-diamond icon on decapodlabs.ai while keeping Clack, Memoria, and Amnion logos",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -185,7 +185,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Commission bespoke high-craft product icons for Darkmatter, Decapod, and Memoria across decapodlabs.ai",
+      "intent": "Restore Decapod mascot icon and Darkmatter rotated-diamond icon on decapodlabs.ai while keeping Clack, Memoria, and Amnion logos",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -195,58 +195,58 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented self-hosted product icons library (assets/icons/), machined squircle framing, nav dropdown marks, and single-line Darkmatter Pro pricing layout.",
-          "reviewed_code_fingerprint": "99698b92149f4dbbe9ab0f06c6744451e71f437f60faae624a60ddde0a6c0a33",
-          "reviewed_diff_fingerprint": "e0ee1ffb5ecd52a66ca241b8792c6057e3cbff25332e53031fff5cfb312c4057",
-          "spec_material_hash": "7f0431c8724364f658fb7b1cc5c2ad8746b83fd76f0a48b3597780ef0c2ef91b"
+          "reason": "Documented Darkmatter blue diamond and Decapod mascot icons, .dl-panel a:not(.dl-btn) contrast fix, and lazy in-place Google Calendar dropdown drawer.",
+          "reviewed_code_fingerprint": "74f107bdfd9526866eb2085ddaf4833f7f017274ca08c10141b5a7695ada6cea",
+          "reviewed_diff_fingerprint": "bc42191ceca23682366a2cd20f1332e9d368a5b2f191fcfb1c3a1debbd2bb405",
+          "spec_material_hash": "6e1cb68094f702a2fe310ec8ff36f705465e3929f12fda9125fd473880175f78"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented /assets/icons/* routes, products.html icon frames, Amnion inline badge, single-line .product-tier-price-pro contract, and nav dropdown icons.",
-          "reviewed_code_fingerprint": "99698b92149f4dbbe9ab0f06c6744451e71f437f60faae624a60ddde0a6c0a33",
-          "reviewed_diff_fingerprint": "e0ee1ffb5ecd52a66ca241b8792c6057e3cbff25332e53031fff5cfb312c4057",
-          "spec_material_hash": "d38e01176c64de8524d504c0328f794e37ca4701979e0c26c7d57f06ab1f14c4"
+          "reason": "Documented unified five-product nav dropdown (including Amnion), #dlTalkCalendarDrawer live Google Calendar embed contract, and Darkmatter Pro $50/mo conversion funnel controls.",
+          "reviewed_code_fingerprint": "74f107bdfd9526866eb2085ddaf4833f7f017274ca08c10141b5a7695ada6cea",
+          "reviewed_diff_fingerprint": "bc42191ceca23682366a2cd20f1332e9d368a5b2f191fcfb1c3a1debbd2bb405",
+          "spec_material_hash": "6d6eacd4ad7512866a52f342a9b453d918644648181d2fa5636b0019a28f0bc9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operational workflow or Pages deployment contract changes; static assets verified via check-site.ts and Deno suites.",
-          "reviewed_code_fingerprint": "99698b92149f4dbbe9ab0f06c6744451e71f437f60faae624a60ddde0a6c0a33",
-          "reviewed_diff_fingerprint": "e0ee1ffb5ecd52a66ca241b8792c6057e3cbff25332e53031fff5cfb312c4057",
+          "reason": "No deployment workflow or CI infrastructure changes; verified offline static checks, 52/52 Deno tests, and headless Chrome rendering.",
+          "reviewed_code_fingerprint": "74f107bdfd9526866eb2085ddaf4833f7f017274ca08c10141b5a7695ada6cea",
+          "reviewed_diff_fingerprint": "bc42191ceca23682366a2cd20f1332e9d368a5b2f191fcfb1c3a1debbd2bb405",
           "spec_material_hash": "69ce36b9c45ec15e2fa4484af38dd271466f3a4c2660ec3ee025688c20094911"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Static first-party image and CSS updates only; zero third-party CDNs, zero scripts added, cloud-app-manifest.json and renderer source-locator hygiene preserved.",
-          "reviewed_code_fingerprint": "99698b92149f4dbbe9ab0f06c6744451e71f437f60faae624a60ddde0a6c0a33",
-          "reviewed_diff_fingerprint": "e0ee1ffb5ecd52a66ca241b8792c6057e3cbff25332e53031fff5cfb312c4057",
+          "reason": "Only founder-approved Google Calendar appointment schedule origin (calendar.google.com/?gv=true) is lazy-embedded inside a sandboxed iframe on user click; zero third-party trackers, zero signed manifest edits.",
+          "reviewed_code_fingerprint": "74f107bdfd9526866eb2085ddaf4833f7f017274ca08c10141b5a7695ada6cea",
+          "reviewed_diff_fingerprint": "bc42191ceca23682366a2cd20f1332e9d368a5b2f191fcfb1c3a1debbd2bb405",
           "spec_material_hash": "b53e74deabadfc3d373e48332d96eb12a4cf479afb20739b99b5b27db7325b88"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Commission bespoke high-craft product icons for Darkmatter, Decapod, and Memoria across decapodlabs.ai",
+      "title": "Restore Decapod mascot icon and Darkmatter rotated-diamond icon on decapodlabs.ai while keeping Clack, Memoria, and Amnion logos",
       "todo_ids": [
-        "code_01majye4kr7dktfw"
+        "apis_01mak0bjc9985azb"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798080618Z"
+      "updated_at": "1798083135Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:8f1c1a47fc2e3ccd49d58322a8067d85eae3255e686491a4a6ebb8a55ef45e19",
+      "artifact_hash": "sha256:62055a991b0acb2c97929f3aa697db39f388393301470212fd15df70bc88a78b",
       "checks": [
         {
           "name": "check-site.ts",
           "status": "passed"
         },
         {
-          "name": "chrome-1440-1280-390-single-line-pricing",
+          "name": "chrome-enterprise-contrast-and-live-google-calendar-drawer",
           "status": "passed"
         },
         {
@@ -259,20 +259,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAJYN1ARZF3M237JWCMHV3YQ",
+            "intent_id": "intent:change_01MAK14TZ5P5H1GX0QCD58MRJ7",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAJYN1ARZF3M237JWCMHV3YQ",
+            "intent_id": "intent:change_01MAK14TZ5P5H1GX0QCD58MRJ7",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAJYN1FM7Q78J18EXP45TMM8",
+            "detail": "trajectory:branch_01MAK14V4E1GXCFHFC4M4C3EK9",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAJYN1ARZF3M237JWCMHV3YQ",
+            "intent_id": "intent:change_01MAK14TZ5P5H1GX0QCD58MRJ7",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -281,39 +281,47 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAJYN1FM7Q78J18EXP45TMM8": {
+          "branch_01MAK14V4E1GXCFHFC4M4C3EK9": {
             "evidence_only": true,
-            "id": "branch_01MAJYN1FM7Q78J18EXP45TMM8",
-            "intent_id": "intent:change_01MAJYN1ARZF3M237JWCMHV3YQ",
+            "id": "branch_01MAK14V4E1GXCFHFC4M4C3EK9",
+            "intent_id": "intent:change_01MAK14TZ5P5H1GX0QCD58MRJ7",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
                   "products.html",
-                  "styles.css",
                   "index.html",
-                  "decapod.html",
                   "clack/index.html",
-                  "tests/publication_provenance_test.ts",
-                  "tests/site_uplift_311_318_test.ts",
-                  "products.html",
+                  "enterprise/index.html",
+                  "contact/index.html",
+                  "contact/booking.js",
+                  "main.js",
                   "styles.css",
-                  "index.html",
-                  "decapod.html",
-                  "clack/index.html",
-                  "clack/icon.png",
                   "assets/icons/darkmatter-mark.webp",
+                  "assets/icons/darkmatter-mark.png",
                   "assets/icons/decapod.webp",
-                  "assets/icons/clack.webp",
-                  "assets/icons/memoria.webp",
-                  "assets/icons/amnion.webp",
+                  "assets/icons/decapod.png",
+                  "products.html",
+                  "index.html",
+                  "decapod.html",
+                  "clack/index.html",
+                  "enterprise/index.html",
+                  "contact/index.html",
+                  "contact/booking.js",
+                  "status/index.html",
+                  "assurance/index.html",
+                  "research/index.html",
+                  "research/benchmarks/index.html",
+                  "research/cases/authorization-repair/index.html",
+                  "main.js",
+                  "styles.css",
                   "tests/site_uplift_311_318_test.ts"
                 ],
                 "proof_refs": [
                   "check-site.ts",
                   "deno-tests-52",
-                  "chrome-1440-1280-390-single-line-pricing"
+                  "chrome-enterprise-contrast-and-live-google-calendar-drawer"
                 ],
                 "scope": [
                   "root"
@@ -330,25 +338,33 @@
       "evidence": [],
       "inspected_files": [
         "clack/index.html",
-        "decapod.html",
+        "contact/booking.js",
+        "contact/index.html",
+        "enterprise/index.html",
         "index.html",
+        "main.js",
         "products.html",
-        "styles.css",
-        "tests/publication_provenance_test.ts",
-        "tests/site_uplift_311_318_test.ts"
+        "styles.css"
       ],
-      "intent_id": "intent:change_01MAJYN1ARZF3M237JWCMHV3YQ",
+      "intent_id": "intent:change_01MAK14TZ5P5H1GX0QCD58MRJ7",
       "modified_files": [
-        "assets/icons/amnion.webp",
-        "assets/icons/clack.webp",
+        "assets/icons/darkmatter-mark.png",
         "assets/icons/darkmatter-mark.webp",
+        "assets/icons/decapod.png",
         "assets/icons/decapod.webp",
-        "assets/icons/memoria.webp",
-        "clack/icon.png",
+        "assurance/index.html",
         "clack/index.html",
+        "contact/booking.js",
+        "contact/index.html",
         "decapod.html",
+        "enterprise/index.html",
         "index.html",
+        "main.js",
         "products.html",
+        "research/benchmarks/index.html",
+        "research/cases/authorization-repair/index.html",
+        "research/index.html",
+        "status/index.html",
         "styles.css",
         "tests/site_uplift_311_318_test.ts"
       ],
@@ -358,10 +374,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAJYN1FM7Q78J18EXP45TMM8",
+      "run_id": "branch_01MAK14V4E1GXCFHFC4M4C3EK9",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01majye4kr7dktfw",
+      "task_id": "apis_01mak0bjc9985azb",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

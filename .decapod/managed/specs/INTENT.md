@@ -1,5 +1,14 @@
 # Intent
 
+## Brand Color Alignment, Site-Wide Amnion Dropdown, Enterprise CTA Contrast Fix, Live In-Place Google Calendar Dropdown & $50/mo Pro Funnel (`apis_01mak0bjc9985azb`)
+
+Align product brand identity across `decapodlabs.ai`, fix CTA readability on `/enterprise/`, bind the founder-approved Google Calendar appointment schedule into a zero-navigation in-place dropdown drawer, and sharpen the conversion funnel toward Darkmatter Pro (`$50/mo` per user x repository):
+- **Distinct 4-Product Color & Icon Architecture (`assets/icons/`, `products.html`, `styles.css`):** Assign **Darkmatter** electric observatory blue (`#38bdf8` / `#60a5fa`) paired with the exact 45-degree rotated rounded-square diamond from `decapodlabs.ai/darkmatter` (`darkmatter-mark.{webp,png}`); assign **Decapod** precision vermilion orange (`#ff5a36`) paired with the original kawaii crab mascot (`/assets/mascot.png` framed on warm obsidian in `decapod.{webp,png}`); preserve **Clack** (game app icon + Siltwick teal), **Memoria** (Saturn-Mobius + electric indigo/cyan), and **Amnion** (chamfered titanium delta monolith).
+- **Unified Five-Product Navigation Dropdown (`clack/index.html`, `products.html`, `index.html`, `decapod.html`, `enterprise/index.html`, `contact/index.html`, `status/index.html`, `assurance/index.html`, `research/`):** Include **Memoria**, **Darkmatter**, **Decapod**, **Clack**, and **Amnion** (`/docs/darkmatter/amnion-and-tui/`) with their `28x28` icons consistently across every canonical page.
+- **Enterprise White-on-White Button Fix (`styles.css`, `enterprise/index.html`):** Scope `.dl-panel a:not(.dl-btn)` and reinforce dark obsidian text on `.dl-btn-primary` so `Talk to us ->` renders at full contrast (`rgb(7, 8, 10)` on `rgb(246, 245, 241)`) across `/enterprise/` and `/contact/`.
+- **Live Site-Wide In-Place "Talk to us" Google Calendar Drawer (`main.js`, `styles.css`, `contact/index.html`, `contact/booking.js`):** Bind the founder-approved Google Calendar Appointment Schedule (`https://calendar.app.google/2L9E96tMC2EVGoQR8`, official embed `https://calendar.google.com/calendar/appointments/schedules/AcZssZ3UB_EkS1OHgkKCKw5lHN1I_A1AJp6u6R6jOw0MPBPFNP1ac2_cFV0bbK32nRgcpTVsj-blyxaK?gv=true`) into a floating in-place dropdown sheet triggered from any `Talk to us` button across the site without navigating away or losing scroll position, while keeping `/contact/` live as the direct/no-JS destination.
+- **Darkmatter Pro `$50/mo` Conversion Funnel (`index.html`, `products.html`, `enterprise/index.html`, `main.js`):** Spotlight Darkmatter Pro (`$50/mo` per user x repo Contributor, `$20/mo` Observer, free guided first-repo setup included) with electric-blue `Get Darkmatter Pro` / `Start Darkmatter Pro ($50/mo)` CTAs and an above-the-fold hero funnel strip while preserving every local-first free adoption path and test contract.
+
 ## Bespoke Product Icon Suite & Single-Line Darkmatter Pro Seat Pricing (`code_01majye4kr7dktfw`)
 
 Replace placeholder geometric SVGs and reused mascot icons across `decapodlabs.ai` with a cohesive, collector-grade suite of five original product marks while ensuring Darkmatter Pro's dual-seat pricing headline never wraps awkwardly across lines:
@@ -426,7 +435,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `99698b92149f4dbbe9ab0f06c6744451e71f437f60faae624a60ddde0a6c0a33`
+- Repository signal fingerprint: `74f107bdfd9526866eb2085ddaf4833f7f017274ca08c10141b5a7695ada6cea`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (15 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

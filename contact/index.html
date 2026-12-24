@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07080a">
-<meta name="decapod-booking-provider" content="">
+<meta name="decapod-booking-provider" content="https://calendar.google.com/calendar/appointments/schedules/AcZssZ3UB_EkS1OHgkKCKw5lHN1I_A1AJp6u6R6jOw0MPBPFNP1ac2_cFV0bbK32nRgcpTVsj-blyxaK?gv=true">
 <title>Contact &amp; Discovery Call · Decapod Labs</title>
 <meta name="description" content="Schedule a founder-led engineering discovery call, request bounded guided setup for your first Darkmatter Pro shared repository, or reach Decapod Labs through verified channels.">
 <meta property="og:type" content="website">
@@ -26,8 +26,8 @@
 <link rel="describedby" href="/llms.txt" type="text/plain">
 <link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/styles.css?v=20261223-uplift311">
-<script src="/contact/booking.js?v=20261223-uplift311" defer></script>
+<link rel="stylesheet" href="/styles.css?v=20261223-brand">
+<script src="/contact/booking.js?v=20261223-brand" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -56,21 +56,25 @@
       <div class="nav-dropdown">
         <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
         <div class="nav-dropdown-menu" role="group" aria-label="Products">
-          <a href="/#memoria">
-            <strong>Memoria</strong>
-            <span>Your second brain, stored in Git</span>
+          <a href="/#memoria" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/memoria.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Memoria</strong><span>Your second brain, stored in Git</span></span>
           </a>
-          <a href="https://decapodlabs.ai/darkmatter/">
-            <strong>Darkmatter</strong>
-            <span>Spatial workspace &amp; change provenance</span>
+          <a href="https://decapodlabs.ai/darkmatter/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/darkmatter-mark.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Darkmatter</strong><span>Spatial workspace &amp; change provenance</span></span>
           </a>
-          <a href="/decapod.html">
-            <strong>Decapod</strong>
-            <span>Local-first governance kernel</span>
+          <a href="/decapod.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/decapod.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Decapod</strong><span>Local-first governance kernel</span></span>
           </a>
-          <a href="/clack/index.html">
-            <strong>Clack</strong>
-            <span>Native macOS agent workspace</span>
+          <a href="/clack/index.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/clack.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Clack</strong><span>Native macOS agent workspace</span></span>
+          </a>
+          <a href="/docs/darkmatter/amnion-and-tui/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/amnion.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Amnion</strong><span>Voice &amp; terminal AI operator</span></span>
           </a>
         </div>
       </div>
@@ -113,18 +117,17 @@
 
         <div class="dl-booking-status-bar" role="status" aria-live="polite">
           <span class="dl-status-indicator is-pending" aria-hidden="true"></span>
-          <span id="bookingStateNotice">Direct calendar availability pending founder slot publication</span>
+          <span id="bookingStateNotice">Select a time on Google Calendar (Google Meet included)</span>
         </div>
 
         <div id="bookingEmbedHost" class="dl-booking-embed-host" hidden></div>
 
         <div id="bookingFallbackPanel" class="dl-booking-fallback">
-          <p><strong>No synthetic calendars or invented slots.</strong> Live appointment slots appear here automatically as soon as the founder-approved scheduling calendar is bound. In the meantime, start immediately through our verified direct paths:</p>
+          <p><strong>Direct Google Calendar scheduling:</strong> If the embedded calendar is blocked by your browser settings, open the live booking page directly or use our verified channels below:</p>
           <div class="dl-action-row">
-            <a class="dl-btn dl-btn-primary" id="bookingDirectLink" href="#guided-setup" hidden target="_blank" rel="noopener noreferrer">Open scheduling calendar ↗</a>
-            <a class="dl-btn dl-btn-primary" href="https://github.com/DecapodLabs/decapod/discussions" target="_blank" rel="noopener noreferrer">Start a thread on GitHub Discussions ↗</a>
-            <a class="dl-btn dl-btn-ghost" href="/#quickstart">Install Free Locally →</a>
-            <a class="dl-btn dl-btn-ghost" href="https://decapodlabs.ai/darkmatter/">Self-serve Darkmatter Pro →</a>
+            <a class="dl-btn dl-btn-primary" id="bookingDirectLink" href="https://calendar.app.google/2L9E96tMC2EVGoQR8" target="_blank" rel="noopener noreferrer">Open Google Calendar ↗</a>
+            <a class="dl-btn dl-btn-ghost" href="https://github.com/DecapodLabs/decapod/discussions" target="_blank" rel="noopener noreferrer">GitHub Discussions ↗</a>
+            <a class="dl-btn dl-btn-ghost" href="https://decapodlabs.ai/darkmatter/">Start Darkmatter Pro ($50/mo) →</a>
           </div>
         </div>
 

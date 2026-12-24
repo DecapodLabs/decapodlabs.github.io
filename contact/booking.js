@@ -225,8 +225,17 @@
     if (state.mode === 'provider_ready' && embedHost && state.directUrl) {
       if (fallbackEl) fallbackEl.hidden = true;
       embedHost.hidden = false;
+      var directHref = state.directUrl;
+      var embedUrl = new URL(state.directUrl);
+      if (embedUrl.origin === 'https://calendar.google.com') {
+        embedUrl.searchParams.set('gv', 'true');
+        directHref = 'https://calendar.app.google/2L9E96tMC2EVGoQR8';
+      } else {
+        embedUrl.searchParams.set('embed', 'true');
+        embedUrl.searchParams.set('timezone', tz);
+      }
       if (directLink) {
-        directLink.href = state.directUrl;
+        directLink.href = directHref;
         directLink.hidden = false;
       }
       var frame = document.createElement('iframe');
@@ -234,10 +243,7 @@
       frame.title = 'Decapod Labs founder discovery call scheduling';
       frame.loading = 'lazy';
       frame.referrerPolicy = 'strict-origin-when-cross-origin';
-      frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups');
-      var embedUrl = new URL(state.directUrl);
-      embedUrl.searchParams.set('embed', 'true');
-      embedUrl.searchParams.set('timezone', tz);
+      frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox');
       frame.src = embedUrl.href;
       var loaded = false;
       frame.addEventListener('load', function () {
