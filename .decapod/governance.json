@@ -152,6 +152,11 @@
       "id": "cicd_01man1h6xndftdn4",
       "summary": "Darkmatter Pro commercial experience convergence: desktop-to-web purchase intent parity, public purchasing estimator (/pricing/), enterprise procurement & trust (/trust/#procurement), and 81/81 Deno tests",
       "input_digest": "sha256:c8cafe4e3c7755ae47751b3feb3aa1d7ee81d7fa4279b5dd330133b37513d307"
+    },
+    {
+      "id": "cicd_01man1h6xndftdn4-approved",
+      "summary": "Approved governed plan and verified 81/81 Deno tests + static site checks",
+      "input_digest": "sha256:a4aa0d4af0bd80ede265df8bd859fe60f7b3c310809eb95257421ab929229bbf"
     }
   ],
   "intents": {
@@ -179,18 +184,27 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Darkmatter Pro commercial experience convergence: desktop-to-web purchase intent parity, public purchasing estimator, enterprise procurement/trust",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "state": "DRAFT",
+      "state": "APPROVED",
+      "stop_conditions": [],
       "title": "Darkmatter Pro commercial experience convergence: desktop-to-web purchase intent parity, public purchasing estimator, enterprise procurement/trust",
       "todo_ids": [
         "cicd_01man1h6xndftdn4"
       ],
-      "updated_at": "1798150743Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1798151344Z"
     },
     "trajectory": {
       "active_boundaries": [
