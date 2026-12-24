@@ -659,7 +659,7 @@ export async function buildProduct(
   const manifest: ProductManifest = JSON.parse(await io.readTextFile(manifestPath));
   manifest.badge = await resolveProductBadge(repoDir, manifest.badge, io);
   if (manifest.product === "decapod" && manifest.tagline === "Metacognition for AI coding agents.") {
-    manifest.tagline = "Keep coding agents aligned with repo rules and commit-bound proof. Metacognition for AI coding agents.";
+    manifest.tagline = "Keep coding agents aligned with repo rules and commit-bound proof.";
   }
   const flatPages: Array<{ section: string; page: ManifestPage; route: string }> = [];
   const fileToRoute = new Map<string, string>();

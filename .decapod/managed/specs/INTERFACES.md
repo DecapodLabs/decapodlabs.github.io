@@ -1,5 +1,12 @@
 # Interfaces
 
+## Epistemic Disclosure & Release Baseline Copy Contract (`bugs_01makjmv3q6ppv4m`)
+
+- **`GET /films/` & `GET /`:** `#walkthrough` displays `"The demo uses Memoria 0.1.1."` and `5:13` duration consistently across both `films/index.html` and `index.html`; `#announcing-darkmatter` visibly discloses `"Working sample dramatization."` matching JSON-LD; `#live-nine-agents` visibly discloses `"Dec 23, 2026 live engineering session."`.
+- **`GET /docs/decapod/` (`scripts/build-docs.ts`, `scripts/decapod-overview.md`):** Renders clean `<title>`, Open Graph/Twitter metadata, and `.docs-sidebar-tagline` (`"Keep coding agents aligned with repo rules and commit-bound proof."`) across all 33 Decapod documentation pages without the glued secondary tagline suffix.
+- **`GET /decapod.html`:** Identifies `#security-assurance` as `"Assurance matrix baseline Decapod v0.183.0 (current CLI release: v0.201.0)"` while retaining all `v0.183.0` release links and SHA-256 digests.
+- **`GET /enterprise/`:** Frames pre-enrollment evidence honestly as `"Review recorded evaluations and published benchmark protocols"` while leaving all published Darkmatter Pro pricing, zero-em-dash rules, `scripts/check-site.ts`, and `cloud-app-manifest.json` unchanged.
+
 ## Brand Provenance Manifest, Re-Rendered Media Assets, Docs Portal & Films Gallery Contracts (`bugs_01makbq3ehgecdzx`)
 
 - **`GET /assets/brand-provenance.json`:** Public machine-readable provenance manifest (`schema_version: "1.0.0"`) cataloging 16 canonical brand assets (`assets/logo-{a,b,c}.png`, `assets/mascot-github-avatar.png`, `assets/mascot.{png,svg}`, and `assets/icons/{decapod,darkmatter-mark,memoria,amnion,clack}.{webp,png}`) with exact git blob SHA-1, SHA-256, pixel dimensions, surface polarity, and usage rules; verified by `tests/brand_invariant_317_318_test.ts`. Removed unreferenced `assets/crab-mark.svg`.
@@ -533,7 +540,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c99fe581b98f5e22870aeaa52bc9f69a94cec8c2c18f72939f33ed9a1e5fdabb`
+- Repository signal fingerprint: `3b9ef92ea2fd08ec729b6a2db4b108c3569c50b42709bc454d53eeb4ff23136c`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (16 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

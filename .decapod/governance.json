@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "2ef18961f041f212f73809114bb4f3dad16853be",
+    "accepted_commit": "0cc4a2b5f0824a7953f449378a410f93e75ed47c",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -143,102 +143,33 @@
     }
   },
   "change": {
-    "id": "change_01MAKBS5GZ8N4CE3JKES838981",
-    "base_commit": "2ef18961f041f212f73809114bb4f3dad16853be",
+    "id": "change_01MAKJP9RWGRW2FR566AXPXECD",
+    "base_commit": "0cc4a2b5f0824a7953f449378a410f93e75ed47c",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim-brand-provenance": {
-      "statement": "Canonical brand assets are recorded in assets/brand-provenance.json with verified SHA-256 digests and enforced across site HTML and media scripts by tests/brand_invariant_317_318_test.ts.",
-      "falsifier": "Any brand asset hash mismatch, improvised DECAPOD LABS brand span on site-owned pages, or typeset substitute wordmark in media scripts causes tests/brand_invariant_317_318_test.ts to fail.",
+    "claim-comprehension-epistemic-fixes": {
+      "statement": "All four independent comprehension review epistemic and copy fixes are applied cleanly across films/index.html, index.html, scripts/build-docs.ts, scripts/decapod-overview.md, docs/decapod/**, decapod.html, and enterprise/index.html with regression assertions in tests/brand_invariant_317_318_test.ts, zero U+2014 em-dashes, untouched scripts/check-site.ts and cloud-app-manifest.json, and passing decapod validate.",
+      "falsifier": "Any missing disclosure or duration mismatch across films/index.html and index.html, residual glued tagline suffix in docs/decapod/**, contradictory release phrasing in decapod.html, overstated benchmark phrasing in enterprise/index.html, or any failure in deno test or decapod validate.",
       "status": "supported",
       "proof_refs": [
-        "assets/brand-provenance.json",
-        "tests/brand_invariant_317_318_test.ts"
-      ]
-    },
-    "claim-docs-and-editorial-uplift": {
-      "statement": "scripts/build-docs.ts emits 5-icon Products dropdown, official footer wordmark, zero em-dashes, and capability-first intros across regenerated /docs/, while index.html, enterprise/index.html, decapod.html, and products.html remove unverified stats/forecasts and keep all existing site contracts green.",
-      "falsifier": "deno test tests/ or scripts/check-site.ts fails or unverified counts/2027 forecast remain.",
-      "status": "supported",
-      "proof_refs": [
-        "scripts/check-site.ts",
-        "tests/docs_portal_test.ts",
-        "tests/site_uplift_311_318_test.ts"
-      ]
-    },
-    "claim-films-youtube-gallery": {
-      "statement": "/films/index.html renders a compact obsidian cinema gallery with verified youtube-nocookie.com embeds, preserved anchors (#flagship, #investor, #walkthrough, #social), zero MP4/VTT download links, zero autoplay, and official header/footer wordmarks while redundant MP4/VTT files are removed.",
-      "falsifier": "Any Download MP4 or VTT download link, autoplay=1, broken anchor, or privacy/em-dash regression exists in /films/index.html.",
-      "status": "supported",
-      "proof_refs": [
+        "decapod.html",
+        "enterprise/index.html",
         "films/index.html",
-        "tests/brand_invariant_317_318_test.ts",
-        "tests/trust_privacy_contract_test.ts"
-      ]
-    },
-    "claim-media-templates-rendered": {
-      "statement": "scripts/generate-social.py, scripts/render-showcase.py, and media/twelve/edit.py verify official logo SHA-256 digests before compositing and regenerated social-preview.png, decapod-poster.png, decapod-showcase.mp4, and decapod-showcase.gif pass visual and media checks.",
-      "falsifier": "Visual inspection shows clipping/typeset wordmarks or media duration/stream/dimension assertions fail.",
-      "status": "supported",
-      "proof_refs": [
-        "assets/decapod-poster.png",
-        "assets/decapod-showcase.gif",
-        "assets/decapod-showcase.mp4",
-        "assets/social-preview.png"
+        "scripts/build-docs.ts",
+        "tests/brand_invariant_317_318_test.ts"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-brand-editorial-films-01",
-      "summary": "Add canonical brand provenance manifest and automated gate, remediate media templates and regenerate social/showcase media, align docs portal chrome and rebuild /docs/, apply capability-first editorial uplift, and upgrade /films/ to an obsidian YouTube cinema gallery.",
-      "input_digest": "sha256:bd48070b808bec6c47aca19350a39cac06bb970bc9498dae2a26114b6f67e5b4",
-      "proof_refs": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests/ (71/71 passed)"
-      ]
-    },
-    {
-      "id": "cp-brand-editorial-films-02",
-      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml for updated media/docs helper scripts and bind claim proof references to repository artifacts.",
-      "input_digest": "sha256:83a19dc65e931dc7e72105a34ea372cf4c4f4c14c1d66d27c670763ec94e919b",
-      "proof_refs": [
-        "scripts/check-site.ts",
-        "tests/brand_invariant_317_318_test.ts"
-      ]
-    },
-    {
-      "id": "cp-brand-editorial-films-03",
-      "summary": "Commit refreshed .decapod/managed/.manifest.json matching reconciled .decapod/config.toml.",
-      "input_digest": "sha256:eec222a0e1c2d5561bc94f35ee705f6817cec9000ab7e8f04844065e406e8a77",
-      "proof_refs": [
-        ".decapod/managed/.manifest.json"
-      ]
-    },
-    {
-      "id": "cp-brand-editorial-films-final",
-      "summary": "Final checkpoint after living spec reviews, manifest refresh, and reviewed_sources_digest reconciliation",
-      "input_digest": "sha256:00d80a2dd5d0c6e5e55ab4e59bb0cb7eb6c1ba0d42186c703a6835544652ba6e"
-    },
-    {
-      "id": "cp-brand-editorial-films-reconciled",
-      "summary": "Final checkpoint after merging origin/main (#327), refreshing specs/manifest, recording living spec reviews, and verifying 72/72 Deno tests.",
-      "input_digest": "sha256:80cfb1355993fd85726de72220351eda66b8af60d176f2ec9fadcabac2681df9"
-    },
-    {
-      "id": "cp-brand-editorial-films-clean-v1",
-      "summary": "Single atomic checkpoint bound to complete brand provenance, media templates, docs parity, editorial uplift, YouTube films gallery, specs/manifest, and living spec reviews.",
-      "input_digest": "sha256:69560c404d6774bc885172c527dff8be71c45e2b6c510e071ac7209622882b60"
-    },
-    {
-      "id": "cp-brand-editorial-films-final-dm",
-      "summary": "Single atomic checkpoint bound to complete brand provenance, media templates, docs parity, mirrored Darkmatter banner, editorial uplift, YouTube films gallery, specs/manifest, and living spec reviews.",
-      "input_digest": "sha256:3cebee287d79ad55b77aabe52db8514517d784a2fa5ac8121b2fb4de9f813286"
+      "id": "cp-comprehension-epistemic-fixes-v1",
+      "summary": "Atomic checkpoint for all 4 independent comprehension review epistemic and copy fixes, docs/decapod sync, regression tests, config digest reconciliation, and living specs.",
+      "input_digest": "sha256:837660538951d68a15c8c40c482102d911be66aabf63c2e70119a6263c76f286"
     }
   ],
   "intents": {
-    "intent:change_01MAKBS5GZ8N4CE3JKES838981": {
+    "intent:change_01MAKJP9RWGRW2FR566AXPXECD": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -248,14 +179,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAKBS5GZ8N4CE3JKES838981",
+      "id": "intent:change_01MAKJP9RWGRW2FR566AXPXECD",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Enforce mandatory brand invariant, fix media templates, docs portal parity and capability-first editorial uplift (#311/#317/#318/#315/#312)",
-      "refined_intent": "Enforce mandatory brand invariant, fix media templates, docs portal parity and capability-first editorial uplift (#311/#317/#318/#315/#312)",
+      "raw_intent": "Apply independent comprehension review epistemic and copy fixes across films, docs, decapod.html, and enterprise",
+      "refined_intent": "Apply independent comprehension review epistemic and copy fixes across films, docs, decapod.html, and enterprise",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -268,7 +199,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Enforce canonical brand asset provenance across site pages and media scripts, regenerate social-preview and decapod-showcase media from verified official wordmarks, align docs portal header/footer and capability-first intros, upgrade /films/ to an obsidian YouTube cinema gallery without raw MP4/VTT download clutter, remove unverified stats/forecasts, and update living specs while preserving all existing site contracts and cloud-app-manifest integrity.",
+      "intent": "Restore Memoria 0.1.1 disclosure and 5:13 duration parity across /films/ and index.html, add honest dramatization and session-date disclosures on /films/, remove awkward glued tagline suffix on /docs/decapod/ via scripts/build-docs.ts, clarify v0.183.0 assurance matrix baseline vs current v0.201.0 CLI release on decapod.html, and tighten pre-results benchmark phrasing on enterprise/index.html without breaking any existing contracts.",
       "phases": [],
       "proof_hooks": [
         "decapod validate",
@@ -279,175 +210,122 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md covering canonical brand-provenance gate, cross-platform media pipeline, docs portal normalization, and obsidian YouTube cinema gallery alongside #327 calendar scaling.",
-          "reviewed_code_fingerprint": "c99fe581b98f5e22870aeaa52bc9f69a94cec8c2c18f72939f33ed9a1e5fdabb",
-          "reviewed_diff_fingerprint": "c535d06d6ba872ff5158dbf5beb5fab20b0ad528f68d71c1419d3934237d2bdf",
-          "spec_material_hash": "201f07e3759bf99908c479fabce415ac140049f0782b2c33a96c988087f2bc3d"
+          "reason": "Updated ARCHITECTURE.md covering Decapod docs tagline normalization and cross-page epistemic regression assertions.",
+          "reviewed_code_fingerprint": "3b9ef92ea2fd08ec729b6a2db4b108c3569c50b42709bc454d53eeb4ff23136c",
+          "reviewed_diff_fingerprint": "14053a2a5ee94220db8c45c0f713574f058d2f57632dbee0f84857e89e1ad761",
+          "spec_material_hash": "eb5b08fb02f5c6fc9aa2534cf3f41fc0e7a15059be66ea8f83ad81dfbd6083a6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md covering /assets/brand-provenance.json, re-rendered social/showcase media, /docs/ portal parity, mirrored Darkmatter banner, editorial claims updates, and /films/ YouTube anchors alongside #327.",
-          "reviewed_code_fingerprint": "c99fe581b98f5e22870aeaa52bc9f69a94cec8c2c18f72939f33ed9a1e5fdabb",
-          "reviewed_diff_fingerprint": "c535d06d6ba872ff5158dbf5beb5fab20b0ad528f68d71c1419d3934237d2bdf",
-          "spec_material_hash": "446e50fd481f505f3bb5598611fd6a5d1426f5670fcdf7dc231c58f414cde2df"
+          "reason": "Updated INTERFACES.md covering /films/ disclosures and 5:13 parity, /docs/decapod/ clean tagline, /decapod.html v0.183.0 baseline vs v0.201.0 CLI release clarification, and /enterprise/ benchmark protocol phrasing.",
+          "reviewed_code_fingerprint": "3b9ef92ea2fd08ec729b6a2db4b108c3569c50b42709bc454d53eeb4ff23136c",
+          "reviewed_diff_fingerprint": "14053a2a5ee94220db8c45c0f713574f058d2f57632dbee0f84857e89e1ad761",
+          "spec_material_hash": "c8856b8bd3aea2e26b9aa7d4e6e3d35012bfe719a836f0b559e8c4338a2c5663"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Existing CI workflows (site-bootstrap.yml, docs-publish.yml) remain unchanged and backward-compatible across runners.",
-          "reviewed_code_fingerprint": "c99fe581b98f5e22870aeaa52bc9f69a94cec8c2c18f72939f33ed9a1e5fdabb",
-          "reviewed_diff_fingerprint": "c535d06d6ba872ff5158dbf5beb5fab20b0ad528f68d71c1419d3934237d2bdf",
+          "reason": "CI workflows (site-bootstrap.yml, docs-publish.yml) remain unchanged; docs-publish.yml inherits the cleaned Decapod tagline automatically from scripts/build-docs.ts.",
+          "reviewed_code_fingerprint": "3b9ef92ea2fd08ec729b6a2db4b108c3569c50b42709bc454d53eeb4ff23136c",
+          "reviewed_diff_fingerprint": "14053a2a5ee94220db8c45c0f713574f058d2f57632dbee0f84857e89e1ad761",
           "spec_material_hash": "69ce36b9c45ec15e2fa4484af38dd271466f3a4c2660ec3ee025688c20094911"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No change to security posture, trust boundaries, cloud-app-manifest.json integrity, or zero-tracker privacy guarantees.",
-          "reviewed_code_fingerprint": "c99fe581b98f5e22870aeaa52bc9f69a94cec8c2c18f72939f33ed9a1e5fdabb",
-          "reviewed_diff_fingerprint": "c535d06d6ba872ff5158dbf5beb5fab20b0ad528f68d71c1419d3934237d2bdf",
+          "reason": "No change to security boundaries, trust posture, zero-tracker privacy, scripts/check-site.ts, or cloud-app-manifest.json.",
+          "reviewed_code_fingerprint": "3b9ef92ea2fd08ec729b6a2db4b108c3569c50b42709bc454d53eeb4ff23136c",
+          "reviewed_diff_fingerprint": "14053a2a5ee94220db8c45c0f713574f058d2f57632dbee0f84857e89e1ad761",
           "spec_material_hash": "b53e74deabadfc3d373e48332d96eb12a4cf479afb20739b99b5b27db7325b88"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Enforce mandatory brand invariant, fix media templates, docs portal parity, YouTube films gallery, and capability-first editorial uplift",
+      "title": "Apply independent comprehension review epistemic and copy fixes across films, docs, decapod.html, and enterprise",
       "todo_ids": [
-        "bugs_01makbq3ehgecdzx"
+        "bugs_01makjmv3q6ppv4m"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798097412Z"
+      "updated_at": "1798101315Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:d7f9f65e69df073bd706ead480776d71aa47a309586f5196e0ed658eacfec6d8",
+      "artifact_hash": "sha256:eb1329131c7b817501a0f759b4ffe5f10323944a4be5da907e601d36f09c6afe",
       "checks": [
         {
           "name": "check_site",
           "status": "passed"
         },
         {
-          "name": "check_site_static_source",
-          "status": "passed"
-        },
-        {
           "name": "deno_test",
-          "status": "passed"
-        },
-        {
-          "name": "deno_test_suite",
-          "status": "passed"
-        },
-        {
-          "name": "media_stream_and_visual_qa",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAKBS5GZ8N4CE3JKES838981",
+            "intent_id": "intent:change_01MAKJP9RWGRW2FR566AXPXECD",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAKBS5GZ8N4CE3JKES838981",
+            "intent_id": "intent:change_01MAKJP9RWGRW2FR566AXPXECD",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAKBS5QSF31TTWK1RBHNXK8A",
+            "detail": "trajectory:branch_01MAKJP9YYG3WKM5Z943Q19KR5",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAKBS5GZ8N4CE3JKES838981",
+            "intent_id": "intent:change_01MAKJP9RWGRW2FR566AXPXECD",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MAKBS5QSF31TTWK1RBHNXK8A",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MAKBS5GZ8N4CE3JKES838981",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAKBS5QSF31TTWK1RBHNXK8A": {
+          "branch_01MAKJP9YYG3WKM5Z943Q19KR5": {
             "evidence_only": true,
-            "id": "branch_01MAKBS5QSF31TTWK1RBHNXK8A",
-            "intent_id": "intent:change_01MAKBS5GZ8N4CE3JKES838981",
+            "id": "branch_01MAKJP9YYG3WKM5Z943Q19KR5",
+            "intent_id": "intent:change_01MAKJP9RWGRW2FR566AXPXECD",
             "steps": [
               {
-                "action": "verification",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "scripts/check-site.ts",
-                  "scripts/generate-social.py",
-                  "scripts/render-showcase.py",
-                  "scripts/render-essay-bookplates.py",
-                  "media/twelve/edit.py",
-                  "scripts/build-docs.ts",
-                  "index.html",
-                  "enterprise/index.html",
-                  "decapod.html",
-                  "products.html",
-                  "clack/index.html",
                   "films/index.html",
-                  "assets/brand-provenance.json",
-                  "tests/brand_invariant_317_318_test.ts",
-                  "scripts/generate-social.py",
-                  "scripts/render-showcase.py",
-                  "scripts/render-essay-bookplates.py",
-                  "media/twelve/edit.py",
-                  "assets/social-preview.png",
-                  "assets/decapod-poster.png",
-                  "assets/decapod-showcase.mp4",
-                  "assets/decapod-showcase.gif",
+                  "index.html",
                   "scripts/build-docs.ts",
                   "scripts/decapod-overview.md",
-                  "docs/docs.css",
-                  "index.html",
-                  "enterprise/index.html",
                   "decapod.html",
-                  "products.html",
-                  "clack/index.html",
-                  "research/rollback/brand/index.html",
+                  "enterprise/index.html",
                   "films/index.html",
-                  "71/71 Deno tests passed across 15 test suites including brand_invariant_317_318_test.ts; scripts/check-site.ts passed (670 local assets, 163 fragments, 72 sitemap URLs); regenerated social-preview.png, decapod-poster.png, decapod-showcase.{mp4,gif}, twelve end card, and headless Chrome screenshots visually verified."
+                  "index.html",
+                  "scripts/build-docs.ts",
+                  "scripts/decapod-overview.md",
+                  "docs/decapod/index.html",
+                  "decapod.html",
+                  "enterprise/index.html",
+                  "tests/brand_invariant_317_318_test.ts",
+                  ".decapod/config.toml",
+                  "Applied all 4 independent comprehension review fixes across films/index.html, index.html, scripts/build-docs.ts, scripts/decapod-overview.md, 33 docs/decapod/** pages, docs/search-index.json, decapod.html, and enterprise/index.html; reconciled reviewed_sources_digest; verified 72/72 Deno tests across 15 suites and scripts/check-site.ts (671 local assets, 163 fragments, 72 sitemap URLs)."
                 ],
                 "proof_refs": [
-                  "deno_test_suite",
-                  "check_site_static_source",
-                  "media_stream_and_visual_qa"
+                  "check_site",
+                  "deno_test"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "Merged origin/main (a2b8542, PR #327) cleanly, preserved all #327 calendar scaling changes and ?v=20261224-cal2 cache-busts across HTML pages including /films/, refreshed specs/manifest, and verified 72/72 Deno tests across 15 suites plus scripts/check-site.ts."
-                ],
-                "proof_refs": [
-                  "deno_test",
-                  "check_site"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -457,44 +335,26 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "71/71 Deno tests passed across 15 test suites including brand_invariant_317_318_test.ts; scripts/check-site.ts passed (670 local assets, 163 fragments, 72 sitemap URLs); regenerated social-preview.png, decapod-poster.png, decapod-showcase.{mp4,gif}, twelve end card, and headless Chrome screenshots visually verified.",
-        "Merged origin/main (a2b8542, PR #327) cleanly, preserved all #327 calendar scaling changes and ?v=20261224-cal2 cache-busts across HTML pages including /films/, refreshed specs/manifest, and verified 72/72 Deno tests across 15 suites plus scripts/check-site.ts."
+        "Applied all 4 independent comprehension review fixes across films/index.html, index.html, scripts/build-docs.ts, scripts/decapod-overview.md, 33 docs/decapod/** pages, docs/search-index.json, decapod.html, and enterprise/index.html; reconciled reviewed_sources_digest; verified 72/72 Deno tests across 15 suites and scripts/check-site.ts (671 local assets, 163 fragments, 72 sitemap URLs)."
       ],
       "inspected_files": [
-        "clack/index.html",
         "decapod.html",
         "enterprise/index.html",
         "films/index.html",
         "index.html",
-        "media/twelve/edit.py",
-        "products.html",
         "scripts/build-docs.ts",
-        "scripts/check-site.ts",
-        "scripts/generate-social.py",
-        "scripts/render-essay-bookplates.py",
-        "scripts/render-showcase.py"
+        "scripts/decapod-overview.md"
       ],
-      "intent_id": "intent:change_01MAKBS5GZ8N4CE3JKES838981",
+      "intent_id": "intent:change_01MAKJP9RWGRW2FR566AXPXECD",
       "modified_files": [
-        "assets/brand-provenance.json",
-        "assets/decapod-poster.png",
-        "assets/decapod-showcase.gif",
-        "assets/decapod-showcase.mp4",
-        "assets/social-preview.png",
-        "clack/index.html",
+        ".decapod/config.toml",
         "decapod.html",
-        "docs/docs.css",
+        "docs/decapod/index.html",
         "enterprise/index.html",
         "films/index.html",
         "index.html",
-        "media/twelve/edit.py",
-        "products.html",
-        "research/rollback/brand/index.html",
         "scripts/build-docs.ts",
         "scripts/decapod-overview.md",
-        "scripts/generate-social.py",
-        "scripts/render-essay-bookplates.py",
-        "scripts/render-showcase.py",
         "tests/brand_invariant_317_318_test.ts"
       ],
       "next_transitions": [
@@ -503,10 +363,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAKBS5QSF31TTWK1RBHNXK8A",
+      "run_id": "branch_01MAKJP9YYG3WKM5Z943Q19KR5",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01makbq3ehgecdzx",
+      "task_id": "bugs_01makjmv3q6ppv4m",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

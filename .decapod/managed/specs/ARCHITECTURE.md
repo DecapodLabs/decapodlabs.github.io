@@ -1,5 +1,10 @@
 # Architecture
 
+## Epistemic & Comprehension-Review Copy Alignment (`bugs_01makjmv3q6ppv4m`)
+
+- **Docs Builder Tagline Normalization (`scripts/build-docs.ts`, `scripts/decapod-overview.md`, `docs/decapod/**`):** Simplifies `buildProduct()`'s Decapod tagline rewrite to `"Keep coding agents aligned with repo rules and commit-bound proof."` (dropping the redundant glued suffix) and updates `scripts/decapod-overview.md` and all 33 generated `/docs/decapod/` pages plus `docs/search-index.json` coherently so `docs-publish.yml` rebuilds preserve the clean title/sidebar phrasing.
+- **Cross-Page Epistemic Regression Guard (`tests/brand_invariant_317_318_test.ts`):** Extends the brand-and-copy invariant suite to verify `Memoria 0.1.1` version disclosure and `5:13` duration parity across `films/index.html` and `index.html`, visible dramatization and live session date disclosures on `/films/`, clean `/docs/decapod/` tagline phrasing, explicit `v0.183.0` assurance baseline vs `v0.201.0` current CLI release distinction on `decapod.html`, and `"recorded evaluations and published benchmark protocols"` precision on `enterprise/index.html`.
+
 ## Brand Provenance Verification, Deterministic Media Rendering, Docs Builder Normalization & YouTube Cinema Architecture (`bugs_01makbq3ehgecdzx`)
 
 - **Canonical Brand Manifest & Site/Script Gate (`assets/brand-provenance.json`, `tests/brand_invariant_317_318_test.ts`):** Establishes a single machine-verifiable provenance ledger (`schema_version: "1.0.0"`, 16 canonical assets with git blob SHA-1, file SHA-256, pixel dimensions, surface polarity, and usage guidance). `tests/brand_invariant_317_318_test.ts` computes live SHA-256 digests across all 16 entries, scans every site-owned HTML route (excluding signed portal routes pinned in `cloud-app-manifest.json` and minimal redirect stubs) for `<header>` and final `<footer>` official wordmarks and zero improvised typeset `DECAPOD LABS` brand spans, and scans all five reusable Python media scripts (`scripts/generate-social.py`, `scripts/render-showcase.py`, `scripts/render-essay-bookplates.py`, `scripts/render-launch.py`, `media/twelve/edit.py`) to require canonical `assets/logo-*.png` compositing without substitute `draw.text` wordmarks.
@@ -464,7 +469,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c99fe581b98f5e22870aeaa52bc9f69a94cec8c2c18f72939f33ed9a1e5fdabb`
+- Repository signal fingerprint: `3b9ef92ea2fd08ec729b6a2db4b108c3569c50b42709bc454d53eeb4ff23136c`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (16 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

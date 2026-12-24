@@ -1,6 +1,6 @@
 # Decapod
 
-Keep project rules, task ownership, and commit-bound verification in Git so coding agents can work safely across sessions. Metacognition for AI coding agents: you describe a change, your agent claims the task in an isolated Git worktree, checks the candidate commit against the repository’s rules, and leaves evidence you can follow in [Darkmatter](/darkmatter/) before publication.
+Keep project rules, task ownership, and commit-bound verification in Git so coding agents can work safely across sessions. Describe a change, and your agent claims the task in an isolated Git worktree, checks the candidate commit against the repository’s rules, and leaves evidence you can follow in [Darkmatter](/darkmatter/) before publication.
 
 ## Quick install
 

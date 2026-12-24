@@ -1,5 +1,13 @@
 # Intent
 
+## Epistemic Disclosures, Version Alignment & Copy Precision (`bugs_01makjmv3q6ppv4m`)
+
+Close four concrete epistemic and comprehension-review gaps across `/films/`, `/`, `/docs/decapod/`, `/decapod.html`, and `/enterprise/` without disturbing any owner contracts, tests, `scripts/check-site.ts`, or signed `cloud-app-manifest.json` portal assets:
+- **Film Disclosures & Duration Parity (`films/index.html`, `index.html`):** Restore the explicit `"The demo uses Memoria 0.1.1."` version disclosure on `#walkthrough`, align `#walkthrough` duration to `5:13` across both `films/index.html` and `index.html`, and visibly surface `"Working sample dramatization."` on `#announcing-darkmatter` (matching JSON-LD) and `"Dec 23, 2026 live engineering session."` on `#live-nine-agents`.
+- **Clean Decapod Docs Tagline & Overview (`scripts/build-docs.ts`, `scripts/decapod-overview.md`, `docs/decapod/**`):** Remove the awkward glued `"Metacognition for AI coding agents."` suffix after `"Keep coding agents aligned with repo rules and commit-bound proof."` across the docs builder and generated `/docs/decapod/**` pages while preserving `"Decapod gives agents metacognitive autonomy."` verbatim once in `index.html`.
+- **Release Baseline Clarity (`decapod.html`):** Distinguish the `"Assurance matrix baseline Decapod v0.183.0 (current CLI release: v0.201.0)"` from the active CLI version shown in `/docs/decapod/` while preserving every `v0.183.0` tagged release link, archive SHA-256 digest, and assurance test contract.
+- **Pre-Results Benchmark Honesty (`enterprise/index.html`):** Replace `"Review recorded benchmark evaluations"` with `"Review recorded evaluations and published benchmark protocols"` so pre-results benchmark suites are never overstated.
+
 ## Mandatory Brand Provenance, Media Template Remediation, Docs Portal Parity, YouTube Films Cinema Gallery & Capability-First Editorial Uplift (`#311`/`#312`/`#315`/`#317`/`#318`, `bugs_01makbq3ehgecdzx`)
 
 Enforce canonical Decapod Labs visual identity across every site-owned HTML route and reusable media generator, elevate `/films/` into a sleek YouTube-powered obsidian cinema gallery without raw MP4/VTT download clutter, align the generated `/docs/` portal with the five-product navigation and official footer lockup, and ground front-door product copy in plain-English capabilities and verifiable claims while keeping `cloud-app-manifest.json` portal bundles and `scripts/check-site.ts` untouched:
@@ -472,7 +480,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c99fe581b98f5e22870aeaa52bc9f69a94cec8c2c18f72939f33ed9a1e5fdabb`
+- Repository signal fingerprint: `3b9ef92ea2fd08ec729b6a2db4b108c3569c50b42709bc454d53eeb4ff23136c`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (16 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
