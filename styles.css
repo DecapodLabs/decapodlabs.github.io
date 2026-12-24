@@ -5465,14 +5465,14 @@ a.dl-btn-ghost:hover {
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 12px;
   overflow: hidden;
-  background: #0d0f14;
+  background: #0a0a0a;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
   height: 760px;
   --dl-cal-scale: 0.5556;
 }
 
 .dl-booking-embed-host::before {
-  content: "Loading live Google Calendar availability...";
+  content: "Loading live availability...";
   position: absolute;
   inset: 0;
   display: flex;
@@ -5799,7 +5799,7 @@ html.dl-talk-open {
   flex: 1 1 auto;
   min-height: 0;
   overflow: hidden;
-  background: #0d0f14;
+  background: #0a0a0a;
 }
 
 .dl-talk-frame-wrap {
@@ -5807,9 +5807,264 @@ html.dl-talk-open {
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;
-  background: #0d0f14;
+  background: #0a0a0a;
   overflow: hidden;
   --dl-cal-scale: 0.596;
+}
+
+/* Pixel-calibrated un-inverted Obsidian mask plates:
+ * 1) Clips cleanly over the color-inverted Google profile photo & replaces it with Clack mascot
+ * 2) Replaces the rainbow Google Calendar logo with official Decapod Labs logo-b.png
+ * 3) Replaces the bottom Google Calendar footer with a clean obsidian status bar */
+.dl-cal-mask {
+  position: absolute;
+  z-index: 5;
+  background: #0a0a0a;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.24s ease;
+}
+
+.dl-talk-frame-wrap.is-loaded .dl-cal-mask,
+.dl-booking-embed-host.is-loaded .dl-cal-mask {
+  opacity: 1;
+}
+
+.dl-cal-mask-clack {
+  left: 0;
+  top: 0;
+  width: calc(220px * var(--dl-cal-scale, 0.596));
+  height: calc(88px * var(--dl-cal-scale, 0.596));
+  padding-left: calc(28px * var(--dl-cal-scale, 0.596));
+  padding-top: calc(16px * var(--dl-cal-scale, 0.596));
+  display: flex;
+  align-items: center;
+  gap: calc(14px * var(--dl-cal-scale, 0.596));
+}
+
+.dl-cal-mask-clack img {
+  width: calc(48px * var(--dl-cal-scale, 0.596));
+  height: calc(48px * var(--dl-cal-scale, 0.596));
+  min-width: 28px;
+  min-height: 28px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 90, 54, 0.72);
+  background: #0f1522;
+  box-shadow: 0 0 18px rgba(255, 90, 54, 0.3);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.dl-cal-mask-clack-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.dl-cal-mask-clack-copy strong {
+  font-size: max(11px, calc(18px * var(--dl-cal-scale, 0.596)));
+  font-weight: 640;
+  color: #f7f5ee;
+  letter-spacing: -0.015em;
+}
+
+.dl-cal-mask-clack-copy span {
+  font-family: var(--font-mono);
+  font-size: max(9px, calc(12px * var(--dl-cal-scale, 0.596)));
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(235, 232, 222, 0.62);
+}
+
+.dl-cal-mask-brand {
+  right: 0;
+  top: 0;
+  width: calc(352px * var(--dl-cal-scale, 0.596));
+  height: calc(74px * var(--dl-cal-scale, 0.596));
+  padding-right: calc(32px * var(--dl-cal-scale, 0.596));
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.dl-cal-mask-brand img {
+  width: auto;
+  height: max(18px, calc(36px * var(--dl-cal-scale, 0.596)));
+  display: block;
+  opacity: 0.92;
+}
+
+.dl-cal-mask-footer {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(146px * var(--dl-cal-scale, 0.596));
+  min-height: 44px;
+  padding: 0 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.dl-cal-mask-footer span {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: rgba(235, 232, 222, 0.54);
+}
+
+@media (max-width: 720px) {
+  .dl-cal-mask-clack {
+    width: 158px;
+    height: 58px;
+    padding: 8px 0 0 12px;
+    gap: 8px;
+  }
+  .dl-cal-mask-clack img {
+    width: 34px;
+    height: 34px;
+  }
+  .dl-cal-mask-brand {
+    width: 164px;
+    height: 54px;
+    padding-right: 12px;
+  }
+  .dl-cal-mask-brand img {
+    height: 20px;
+  }
+  .dl-cal-mask-footer {
+    height: 48px;
+    padding: 0 12px;
+  }
+}
+
+/* Native Obsidian Backend-Driven Scheduler UI (activates automatically when decapod-booking-api is enabled) */
+.dl-talk-frame-wrap.is-native {
+  overflow-y: auto;
+  padding: 22px 24px;
+  background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(56, 189, 248, 0.08), transparent 60%), #090c13;
+}
+
+.dl-native-cal {
+  display: grid;
+  gap: 18px;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.dl-native-cal-host {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dl-native-cal-host img {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 90, 54, 0.68);
+  background: #101624;
+}
+
+.dl-native-cal-host strong {
+  display: block;
+  font-size: 16px;
+  color: #f8f6ef;
+}
+
+.dl-native-cal-host span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: rgba(235, 232, 222, 0.64);
+}
+
+.dl-native-cal-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dl-native-day-btn,
+.dl-native-slot-btn {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.03);
+  color: #edeae0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 9px 13px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.dl-native-day-btn:hover,
+.dl-native-slot-btn:hover {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(56, 189, 248, 0.1);
+}
+
+.dl-native-day-btn.is-active,
+.dl-native-slot-btn.is-active {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.22);
+  color: #ffffff;
+}
+
+.dl-native-cal-slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px;
+}
+
+.dl-native-cal-form {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.dl-native-cal-picked {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #7dd3fc;
+}
+
+.dl-native-cal-form label {
+  display: grid;
+  gap: 5px;
+  font-size: 12.5px;
+  color: rgba(244, 243, 239, 0.8);
+}
+
+.dl-native-cal-form input {
+  padding: 9px 12px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #070a10;
+  color: #f8f6ef;
+  font-size: 14px;
+}
+
+.dl-native-cal-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dl-native-cal-status {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: #bae6fd;
 }
 
 @media (max-height: 860px) {
@@ -7636,13 +7891,144 @@ body.home-obsidian.has-dm-stage > header.nav.is-dm-revealed {
   border-color: rgba(56, 189, 248, 0.65);
 }
 
-/* Interactive Darkmatter Hero Foreground */
+/* Monumental Darkmatter Spatial Title Plane + Gravitational Typography (#315 / #737)
+ * Liberates Darkmatter from the diminutive eyebrow into its own universe-scale typographic
+ * plane above the untouched conversion composition. High-luminance ivory over a local calm
+ * dark negative-space field (>12:1 contrast), spectacular at rest, gravitational-light
+ * progressive enhancement on pointer proximity, and 100% static under reduced-motion/no-JS. */
+.dm-monument-plane {
+  position: relative;
+  z-index: 4;
+  width: min(1320px, calc(100% - 36px));
+  margin: clamp(14px, 2.4vh, 30px) auto clamp(6px, 1.4vh, 18px);
+  padding: clamp(16px, 2.4vh, 28px) clamp(12px, 2.5vw, 32px) clamp(14px, 2vh, 22px);
+  text-align: center;
+  pointer-events: none;
+  isolation: isolate;
+  --dm-gx: 50%;
+  --dm-gy: 50%;
+  --dm-g-strength: 0;
+  --dm-shift-x: 0px;
+  --dm-shift-y: 0px;
+  will-change: transform, opacity;
+}
+
+/* Dedicated calm dark negative-space gravitational halo so bright constellation nodes
+ * around the plane never visually compete with the luminous ivory glyphs */
+.dm-monument-plane::before {
+  content: "";
+  position: absolute;
+  inset: -18px -28px;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse 68% 66% at 50% 52%, rgba(4, 6, 12, 0.88) 0%, rgba(4, 6, 12, 0.62) 48%, rgba(4, 6, 12, 0.18) 76%, transparent 100%);
+  pointer-events: none;
+}
+
+.dm-monument-lens-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  display: block;
+}
+
+.dm-monument-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: translate3d(var(--dm-shift-x, 0px), var(--dm-shift-y, 0px), 0);
+}
+
+.dm-monument-attribution {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 0 0 clamp(10px, 1.4vh, 16px);
+  font-family: var(--font-mono);
+  font-size: clamp(11.5px, 0.98vw, 14px);
+  font-weight: 650;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #ede9df;
+  line-height: 1.3;
+  text-shadow: 0 2px 14px rgba(3, 5, 10, 0.95);
+}
+
+.dm-monument-rule {
+  display: inline-block;
+  width: clamp(20px, 3.6vw, 54px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(237, 233, 223, 0.56), transparent);
+  flex-shrink: 0;
+}
+
+.dm-monument-word {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: clamp(50px, 10.6vw, 154px);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.052em;
+  user-select: text;
+  pointer-events: auto;
+}
+
+.dm-monument-word-base {
+  grid-area: 1 / 1;
+  color: #f8f6ef;
+  background: linear-gradient(180deg, #fffdf8 0%, #f5f2e8 58%, #dad4c5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 10px 32px rgba(3, 5, 11, 0.92)) drop-shadow(0 0 42px rgba(248, 245, 236, 0.14));
+}
+
+/* Pointer-responsive specular Einstein-ring illumination layer (crisp masked light, ZERO glyph blur) */
+.dm-monument-word-specular {
+  grid-area: 1 / 1;
+  pointer-events: none;
+  user-select: none;
+  color: transparent;
+  background-image: radial-gradient(
+    circle 260px at var(--dm-gx, 50%) var(--dm-gy, 50%),
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(255, 250, 236, 0.65) 34%,
+    rgba(255, 255, 255, 0) 72%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  opacity: calc(0.18 + var(--dm-g-strength, 0) * 0.82);
+  transition: opacity 0.2s ease;
+}
+
+.dm-monument-tagline {
+  margin-top: clamp(12px, 1.5vh, 20px);
+  font-family: var(--font-sans);
+  font-size: clamp(20px, 2.3vw, 33px);
+  font-weight: 560;
+  letter-spacing: -0.025em;
+  line-height: 1.22;
+  color: #ece8dc;
+  text-shadow: 0 4px 24px rgba(3, 5, 10, 0.95);
+}
+
+/* Interactive Darkmatter Hero Foreground (UNTOUCHED conversion composition) */
 .dm-hero-inner {
   position: relative;
   z-index: 4;
-  margin-top: auto;
+  margin-top: clamp(4px, 1vh, 12px);
   margin-bottom: auto;
-  padding: clamp(16px, 2.8vh, 34px) 0 0;
+  padding: clamp(8px, 1.4vh, 18px) 0 0;
   max-width: 860px;
   will-change: transform, opacity;
 }
@@ -7650,56 +8036,18 @@ body.home-obsidian.has-dm-stage > header.nav.is-dm-revealed {
 .dm-hero-inner::before {
   content: "";
   position: absolute;
-  inset: -28px -42px;
+  inset: -20px -28px;
   z-index: -1;
-  background: radial-gradient(ellipse 78% 72% at 34% 48%, rgba(5, 8, 16, 0.72) 0%, rgba(5, 8, 16, 0.34) 56%, transparent 100%);
+  background: radial-gradient(ellipse 78% 72% at 34% 48%, rgba(5, 8, 16, 0.76) 0%, rgba(5, 8, 16, 0.36) 56%, transparent 100%);
   pointer-events: none;
 }
 
-.dm-brand-lockup {
-  margin-bottom: 10px;
-}
-
-.dm-brand-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  color: #7dd3fc;
-  margin-bottom: 6px;
-}
-
-.dm-brand-lines {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  line-height: 1.06;
-}
-
-.dm-brand-lines strong {
-  font-size: clamp(19px, 2vw, 24px);
-  font-weight: 700;
-  letter-spacing: -0.025em;
-  color: #ffffff;
-}
-
-.dm-brand-lines span {
-  font-size: clamp(15px, 1.55vw, 19px);
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  color: #7dd3fc;
-}
-
 #darkmatter-entry .hero-display {
-  font-size: clamp(38px, 4.25vw, 58px);
-  line-height: 1.03;
+  font-size: clamp(32px, 3.65vw, 50px);
+  line-height: 1.04;
   letter-spacing: -0.036em;
-  max-width: 19ch;
-  margin: 0 0 14px;
+  max-width: 21ch;
+  margin: 0 0 12px;
   text-shadow: 0 8px 36px rgba(5, 7, 13, 0.85);
 }
 
@@ -7740,22 +8088,39 @@ body.home-obsidian.has-dm-stage > header.nav.is-dm-revealed {
   gap: 10px 16px;
 }
 
+.dm-provenance-block {
+  margin-top: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-width: 100%;
+}
+
 .dm-provenance-strip {
-  margin-top: 14px;
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 10px;
-  padding: 7px 12px;
+  gap: 5px 8px;
+  padding: 6px 10px;
   border-radius: 9px;
-  background: rgba(7, 11, 20, 0.78);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(7, 11, 20, 0.82);
+  border: 1px solid rgba(148, 163, 184, 0.22);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   font-family: var(--font-mono);
-  font-size: 11px;
-  color: rgba(226, 232, 240, 0.84);
+  font-size: 10.5px;
+  color: rgba(226, 232, 240, 0.86);
   max-width: 100%;
+}
+
+.dm-provenance-block[data-projection-state="failed"] .dm-provenance-strip {
+  border-color: rgba(255, 90, 54, 0.55);
+  background: rgba(28, 12, 14, 0.88);
+}
+
+.dm-provenance-block[data-projection-state="failed"] .dm-provenance-dot {
+  background: #ff5a36;
+  box-shadow: 0 0 10px rgba(255, 90, 54, 0.85);
 }
 
 .dm-provenance-dot {
@@ -7765,6 +8130,11 @@ body.home-obsidian.has-dm-stage > header.nav.is-dm-revealed {
   background: #38bdf8;
   box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
   flex-shrink: 0;
+}
+
+.dm-provenance-state {
+  color: #e6e2d8;
+  font-weight: 600;
 }
 
 .dm-provenance-strip strong {
@@ -7785,6 +8155,276 @@ body.home-obsidian.has-dm-stage > header.nav.is-dm-revealed {
 
 .dm-provenance-link:hover {
   text-decoration: underline;
+}
+
+.dm-provenance-cmd-btn {
+  border: 1px solid rgba(125, 211, 252, 0.34);
+  background: rgba(56, 189, 248, 0.12);
+  color: #e0f2fe;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.dm-provenance-cmd-btn:hover {
+  background: rgba(56, 189, 248, 0.24);
+}
+
+.dm-provenance-explain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  padding: 2px 4px;
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: rgba(232, 229, 220, 0.78);
+}
+
+.dm-provenance-explain strong {
+  color: #f8f6ef;
+  font-weight: 620;
+}
+
+.dm-provenance-explain code {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: #bae6fd;
+}
+
+.dm-provenance-bridge {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.dm-provenance-bridge a {
+  color: #f8f6ef;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: rgba(248, 246, 239, 0.42);
+}
+
+.dm-provenance-bridge a:hover {
+  color: #7dd3fc;
+  text-decoration-color: #7dd3fc;
+}
+
+.dm-inspector-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.dm-inspector-source,
+.dm-inspector-next {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 7px;
+  text-decoration: none;
+}
+
+.dm-inspector-source {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8f6ef;
+}
+
+.dm-inspector-source:hover {
+  border-color: #7dd3fc;
+  color: #7dd3fc;
+}
+
+.dm-inspector-next {
+  border: 1px solid rgba(255, 90, 54, 0.42);
+  background: rgba(255, 90, 54, 0.14);
+  color: #ffedd5;
+}
+
+.dm-inspector-next:hover {
+  background: rgba(255, 90, 54, 0.26);
+}
+
+.dm-first-outcome-rail {
+  margin: 16px 0 0;
+  padding: 14px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.dm-first-outcome-rail li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: rgba(235, 232, 222, 0.78);
+}
+
+.dm-first-outcome-rail strong {
+  font-size: 12.5px;
+  color: #f8f6ef;
+  font-weight: 640;
+}
+
+.dm-first-outcome-rail a {
+  color: #7dd3fc;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 780px) {
+  .dm-first-outcome-rail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Evidence Classification Ladder on /research/ (#316 / #928) */
+.dl-evidence-ladder {
+  margin: 28px 0 36px;
+  padding: clamp(20px, 3vw, 30px);
+  border-radius: 14px;
+  background: #0b0e15;
+  color: #f4f3ef;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.dl-evidence-ladder-head {
+  margin-bottom: 18px;
+}
+
+.dl-evidence-ladder-head .kicker {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #ff8a6b;
+}
+
+.dl-evidence-ladder-head h2 {
+  margin: 0 0 8px;
+  font-size: clamp(22px, 2.5vw, 30px);
+  letter-spacing: -0.03em;
+  color: #f8f6ef;
+}
+
+.dl-evidence-ladder-head p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: rgba(244, 243, 239, 0.76);
+  max-width: 68ch;
+}
+
+.dl-evidence-tiers {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dl-evidence-tier {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dl-evidence-tier.is-published {
+  border-top: 2px solid #38bdf8;
+}
+
+.dl-evidence-tier.is-pending {
+  border-top: 2px solid rgba(255, 255, 255, 0.28);
+}
+
+.dl-evidence-tier-code {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+}
+
+.dl-evidence-tier.is-pending .dl-evidence-tier-code {
+  color: rgba(244, 243, 239, 0.56);
+}
+
+.dl-evidence-tier h3 {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.25;
+  color: #ffffff;
+}
+
+.dl-evidence-tier p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.48;
+  color: rgba(244, 243, 239, 0.72);
+}
+
+.dl-evidence-tier a {
+  margin-top: auto;
+  padding-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #7dd3fc;
+  text-decoration: none;
+}
+
+.dl-evidence-tier a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 1040px) {
+  .dl-evidence-tiers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .dl-evidence-tiers {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dm-monument-inner {
+    transform: none !important;
+  }
+  .dm-monument-word-specular {
+    opacity: 0 !important;
+  }
+  .dm-monument-word-base {
+    -webkit-text-fill-color: #f8f6ef;
+    color: #f8f6ef;
+  }
 }
 
 .dm-scroll-cue {
@@ -8487,35 +9127,94 @@ html.dl-mobile-nav-open {
   .wrap,
   .wrap-narrow {
     width: calc(100% - 28px);
+    max-width: calc(100vw - 28px);
+  }
+
+  #darkmatter-entry.hero-stage {
+    padding: 12px 0 28px;
+    overflow-x: clip;
   }
 
   .dm-hud-bar {
     width: calc(100% - 20px);
+    max-width: calc(100vw - 20px);
     padding: 8px 10px;
     gap: 6px;
+    box-sizing: border-box;
   }
 
   .dm-hud-telemetry {
-    max-width: 210px;
+    max-width: calc(100vw - 92px);
   }
 
   .dm-hud-controls {
     width: 100%;
+    max-width: 100%;
     justify-content: flex-start;
     gap: 6px;
+  }
+
+  .dm-hud-pill-group {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .dm-hud-pill {
+    padding: 5px 8px;
+    font-size: 10.5px;
   }
 
   .dm-hud-explore {
     display: none;
   }
 
+  .dm-monument-plane {
+    width: calc(100% - 20px);
+    max-width: calc(100vw - 20px);
+    margin: 12px auto 8px;
+    padding: 14px 8px 12px;
+    box-sizing: border-box;
+  }
+
+  .dm-monument-plane::before {
+    inset: -8px -10px;
+  }
+
+  .dm-monument-attribution {
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .dm-monument-rule {
+    width: 16px;
+  }
+
+  .dm-monument-word {
+    font-size: clamp(42px, 13.4vw, 62px);
+    letter-spacing: -0.048em;
+  }
+
+  .dm-monument-tagline {
+    margin-top: 9px;
+    font-size: clamp(17px, 5vw, 22px);
+  }
+
   .dm-hero-inner {
-    padding-top: 14px;
+    padding-top: 8px;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .dm-hero-inner::before {
+    inset: -12px -14px;
+    background: radial-gradient(ellipse 92% 84% at 50% 48%, rgba(5, 8, 16, 0.88) 0%, rgba(5, 8, 16, 0.62) 64%, transparent 100%);
   }
 
   #darkmatter-entry .hero-display {
-    font-size: clamp(28px, 8vw, 38px);
-    line-height: 1.05;
+    font-size: clamp(26px, 7.6vw, 36px);
+    line-height: 1.06;
     margin-bottom: 10px;
   }
 
@@ -8524,8 +9223,18 @@ html.dl-mobile-nav-open {
     line-height: 1.5;
   }
 
+  .dm-provenance-strip {
+    font-size: 10.5px;
+    padding: 7px 10px;
+  }
+
+  .dm-provenance-explain {
+    font-size: 12px;
+  }
+
   .dm-primary-install {
     margin-top: 14px;
+    max-width: 100%;
   }
 
   .decapod-jump-inner {

@@ -1,5 +1,11 @@
 # Operations
 
+## Authoritative Site Projection Re-Export, Multi-State Visual Qualification & GATE Publication (`feat_01mamvybff519p1k`)
+
+- **Re-Exporting & Keeping Static Fallback Parity (`assets/site-darkmatter-projection.json`, `index.html`):** Run `darkmatter --repo <site-repo> --rev <40-hex-sha> --export-projection` to refresh `datasets.site`, update `#dmHudCommit`, `#dmHudCounts`, `#dmHudDigest` (`title` + prefix), `#dmSourceRevLink`, and `#dmCopyExportBtn` in `index.html` directly from the same exported JSON, and verify exact byte parity with `tests/site_uplift_311_318_test.ts`.
+- **Rendering `/gate/` Official Social Card (`scripts/generate-gate-social.py`):** Run `uv run --with pillow python3 scripts/generate-gate-social.py` (verifies canonical `assets/logo-b.png` SHA-256 before writing `gate/gate-social.png`) and visually inspect the rendered `1200x630` PNG.
+- **Multi-State Browser, Contrast & Container Validation Gate:** Run untouched `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts`, all 15 Deno test suites (`77/77`), and headless Chrome CDP qualification across `1440x900`, `768x1024`, `390x844`, `320x568`, `200%` zoom, `prefers-reduced-motion: reduce`, no-JS, failed-fetch (HTTP 500 injection), pointer-hover gravitational typography, composited WCAG contrast measurement (`> 7:1`), and the Clack-masked `Talk to us` drawer + `/contact/` embed, followed by containerized Linux ARM64 `decapod validate --format json` prior to PR creation and post-merge live HTTPS readback.
+
 ## Refreshing the Live Homepage Darkmatter Structural Projection & Running Visual Qualification (`code_01mamj9yq4qzxwnz`)
 
 - **Reproducing `assets/site-darkmatter-projection.json`:** Export verbatim projections with the released `darkmatter` binary (`darkmatter --repo <site-repo> --rev <40-hex-sha> --export-projection` and `darkmatter --repo <darkmatter-repo> --rev <40-hex-sha> --export-projection`) and assemble `decapodlabs.site-darkmatter-projection.v1` preserving exact `commit_sha`, `tree_sha`, `overview_content_digest`, `components`, and `edges` without synthetic fabrication.
@@ -133,8 +139,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9a9e9dcd46908481e55f571ce428922f82a7285cfbca932614654dac74108dcb`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (16 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `d9c21bc78530b48923086f3d0eead3d0cab51191629b062f4d8b50ad5f1eb360`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (16 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

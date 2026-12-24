@@ -1,5 +1,11 @@
 # Security
 
+## Fail-Closed Projection States, Epistemic/Confidentiality Hygiene & Scheduling Boundaries (`feat_01mamvybff519p1k`)
+
+- **Fail-Closed Projection Verification & Safe Source Links (`darkmatter-stage.js`, `index.html`):** Failed HTTP fetches or invalid schema/digest payloads transition `#dmProvenanceBlock` to `data-projection-state="failed"` (`Projection unavailable (fail-closed)`) and clear graph state rather than presenting unverified data as live or verified. Module source URLs encode path segments cleanly under `https://github.com/<repository>/tree/<commit_sha>` without injecting raw HTML or external telemetry.
+- **Public-Only Research & GATE Redaction Boundary (`gate/index.html`, `gate/gate-social.png`, `research/index.html`, `tests/site_uplift_311_318_test.ts`):** `/gate/` cites solely immutable public GitHub URLs (`omnigent#19237`, `decapod@e58e5f38`, `memoria@22a4c789`, `decapod#2694`), excludes local workstation paths, raw private logs, third-party vendor logos, and private commercial coordination details, and verifies official `assets/logo-b.png` SHA-256 provenance before generating `gate/gate-social.png`.
+- **Scheduling Overlay & Portal Custody Boundary (`main.js`, `contact/booking.js`, `cloud-app-manifest.json`):** Clack and wordmark calendar overlay plates are strictly `pointer-events: none` presentation masks over the founder-approved appointment schedule without intercepting user input, storing credentials, or inventing fake availability; native backend booking remains explicitly gated behind `meta[name="decapod-booking-api"]`. All 83 files pinned in `cloud-app-manifest.json`, `scripts/check-site.ts`, and `.decapod/config.toml` remain byte-unchanged.
+
 ## Decapod Docs GitHub Sponsors Privacy & CSP Boundary (`#320`, `feat_01mams9xhnff5sn4`)
 
 - **Least-Privilege Embeds & Privacy Hygiene (`scripts/build-docs.ts`, `docs/docs.css`, `docs/website-egress-inventory.md`):** Voluntary GitHub Sponsors embeds are restricted strictly to official `https://github.com/sponsors/DecapodLabs/{button,card}` origins on `/docs/decapod/**` pages only, placed below the fold with `loading="lazy"` and `referrerpolicy="no-referrer"`, with zero third-party `<script>` tags, zero inline `style=` attributes, zero `srcdoc`, and zero elevated `allow=` iframe permissions. All styling lives in same-origin `docs/docs.css` so no CSP policy weakening or `unsafe-inline` exception is introduced.
@@ -264,8 +270,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9a9e9dcd46908481e55f571ce428922f82a7285cfbca932614654dac74108dcb`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (16 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `d9c21bc78530b48923086f3d0eead3d0cab51191629b062f4d8b50ad5f1eb360`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (16 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -347,14 +347,18 @@ Deno.test('Compact zero-scroll Talk to us calendar drawer and /contact/ booking 
   assert(
     mainJs.includes('syncTalkFrameScale') &&
       mainJs.includes('30-min Founder Call') &&
-      mainJs.includes('2027 security remediation') &&
+      mainJs.includes('dl-cal-mask-clack') &&
+      mainJs.includes('/assets/mascot-github-avatar.png') &&
+      mainJs.includes('renderNativeTalkScheduler') &&
+      !mainJs.includes('Google Calendar ↗') &&
       !mainJs.includes('dl-talk-dossier'),
-    'Talk to us drawer must use the compact single-bar obsidian header and dynamic zero-scroll scaling',
+    'Talk to us drawer must clip Clack mascot over calendar avatar, remove Google branding chrome, and support native backend scheduling',
   );
   assert(
     bookingJs.includes('syncEmbedScale') &&
+      bookingJs.includes('dl-cal-mask-clack') &&
       bookingJs.includes("embedUrl.searchParams.set('gv', 'true')"),
-    'contact/booking.js must preserve the real Google Calendar embed and synchronize zero-scroll optical scaling',
+    'contact/booking.js must preserve the real live schedule embed with Clack mascot mask and zero-scroll optical scaling',
   );
 });
 
@@ -369,6 +373,28 @@ interface DarkmatterStageApi {
     scrollY: number,
     stageHeight: number,
   ) => { progress: number; headerVisible: boolean; interactiveGravity: boolean };
+  computeGravitationalTitleField: (
+    pointer: { x: number; y: number } | null,
+    rect: { left: number; top: number; width: number; height: number } | null,
+    reducedMotion: boolean,
+  ) => {
+    active: boolean;
+    nx: number;
+    ny: number;
+    strength: number;
+    shiftX: number;
+    shiftY: number;
+    glowX: number;
+    glowY: number;
+    ringAngle: number;
+    reducedMotion: boolean;
+  };
+  buildModuleSourceUrl: (ds: { repository: string; commit_sha: string }, moduleId: string) => string;
+  evaluateProjectionViewState: (
+    status: string,
+    ds?: Record<string, unknown> | null,
+    reason?: string,
+  ) => { state: string; label: string; digestFull: string | null };
 }
 
 Deno.test('Darkmatter by Decapod Labs interactive 3D entrance, falsifiable v5.2.10 projection, cosmic expansion, component map, and mobile drawer hold', async () => {
@@ -438,4 +464,137 @@ Deno.test('Darkmatter by Decapod Labs interactive 3D entrance, falsifiable v5.2.
       stylesCss.includes('.dl-mobile-nav-drawer'),
     'site-wide mobile nav drawer, native touch-action scroll safety, and overflow-x: clip must be present',
   );
+});
+
+Deno.test('#315/#317 Monumental gravitational Darkmatter title plane and exact static-vs-JSON projection parity hold', async () => {
+  const [stageApi, projRaw, indexHtml, stylesCss] = await Promise.all([
+    loadBrowserScript<DarkmatterStageApi>('darkmatter-stage.js', 'DecapodDarkmatterStage'),
+    Deno.readTextFile('assets/site-darkmatter-projection.json'),
+    Deno.readTextFile('index.html'),
+    Deno.readTextFile('styles.css'),
+  ]);
+
+  const proj = JSON.parse(projRaw);
+  const site = proj.datasets.site;
+  const shortSha = site.commit_sha.slice(0, 8);
+  const shortDigest = site.overview_content_digest.slice(0, 23) + '…';
+
+  // Exact static/no-JS parity against authoritative exported JSON (#317 bug regression guard)
+  assert(indexHtml.includes(`id="dmHudCommit">${site.repository} @ ${shortSha}</span>`), 'static #dmHudCommit must match exported JSON commit SHA');
+  assert(
+    indexHtml.includes(`id="dmHudCounts">${site.component_count} modules · ${site.edge_count} edges · ${site.producer_version}</strong>`),
+    'static #dmHudCounts must match exported JSON component/edge counts verbatim',
+  );
+  assert(
+    indexHtml.includes(`id="dmHudDigest" title="${site.overview_content_digest}">${shortDigest}</code>`),
+    'static #dmHudDigest title and prefix must match exported JSON overview_content_digest byte-for-byte',
+  );
+  assert(
+    indexHtml.includes(`href="https://github.com/${site.repository}/tree/${site.commit_sha}"`),
+    'static #dmSourceRevLink must point to exact exported commit SHA on GitHub',
+  );
+  assert(!indexHtml.includes('Live projection:'), 'homepage must label pinned export honestly, never as a live continuously refreshed projection');
+  assert(indexHtml.includes('Explore the architecture behind this site.'), 'homepage provenance must include concise self-explanatory caption');
+
+  // Monumental Darkmatter title plane: liberated from .dm-hero-inner, 3 separated lines, luminous ivory, untouched conversion panel
+  const monumentIdx = indexHtml.indexOf('id="dmMonumentPlane"');
+  const heroInnerIdx = indexHtml.indexOf('class="wrap hero-inner dm-hero-inner"');
+  const heroHeadingIdx = indexHtml.indexOf('id="heroHeading"');
+  assert(monumentIdx > 0 && heroInnerIdx > monumentIdx && heroHeadingIdx > heroInnerIdx, 'monumental title plane must precede untouched .dm-hero-inner conversion composition');
+  assert(!indexHtml.includes('class="dm-brand-lockup"'), 'legacy diminutive .dm-brand-lockup must be removed from .dm-hero-inner');
+  const monumentSlice = indexHtml.slice(monumentIdx, heroInnerIdx);
+  assert(!/<p\b/i.test(monumentSlice), 'monumental title plane must not place any <p> ahead of .hero-body');
+  assert(
+    monumentSlice.includes('DARKMATTER BY DECAPOD LABS') &&
+      monumentSlice.includes('Darkmatter') &&
+      monumentSlice.includes('Know your software.'),
+    'monumental title plane must present exact attribution, Darkmatter display word, and separated tagline',
+  );
+  assert(
+    stylesCss.includes('.dm-monument-word-base') &&
+      stylesCss.includes('#f8f6ef') &&
+      stylesCss.includes('#ece8dc') &&
+      stylesCss.includes('.dm-monument-word-specular'),
+    'monumental title and tagline must use high-luminance ivory tokens with pointer-responsive specular layer',
+  );
+
+  // Gravitational typography field helper: at rest, pointer proximity, reduced-motion static fallback
+  const rect = { left: 100, top: 80, width: 1200, height: 260 };
+  const rest = stageApi.computeGravitationalTitleField(null, rect, false);
+  assert(rest.active === false && rest.strength === 0 && rest.shiftX === 0 && rest.shiftY === 0, 'at rest field must be stationary');
+
+  const hover = stageApi.computeGravitationalTitleField({ x: 860, y: 190 }, rect, false);
+  assert(
+    hover.active === true &&
+      hover.strength > 0.25 &&
+      Math.abs(hover.shiftX) <= 3.5 &&
+      Math.abs(hover.shiftY) <= 3.5 &&
+      hover.glowX > 55,
+    `pointer proximity must produce bounded gravitational shift and local illumination: ${JSON.stringify(hover)}`,
+  );
+
+  const reduced = stageApi.computeGravitationalTitleField({ x: 860, y: 190 }, rect, true);
+  assert(reduced.active === false && reduced.strength === 0 && reduced.shiftX === 0 && reduced.reducedMotion === true, 'prefers-reduced-motion must freeze gravitational typography');
+
+  // Projection state transitions: fail-closed on failure, verified on success, exact source URL generation
+  const failedState = stageApi.evaluateProjectionViewState('failed', null, 'http_500');
+  assert(failedState.state === 'failed' && failedState.label.includes('fail-closed'), 'failed fetch must report fail-closed state');
+  const verifiedState = stageApi.evaluateProjectionViewState('verified', site);
+  assert(verifiedState.state === 'verified' && verifiedState.digestFull === site.overview_content_digest, 'verified state must expose exact overview digest');
+  assert(
+    stageApi.buildModuleSourceUrl(site, '.decapod/managed/specs') ===
+      `https://github.com/${site.repository}/tree/${site.commit_sha}/.decapod/managed/specs`,
+    'module source URL must bind to exact commit SHA',
+  );
+  assert(
+    stageApi.buildModuleSourceUrl(site, 'repo/root') ===
+      `https://github.com/${site.repository}/tree/${site.commit_sha}`,
+    'repo/root source URL must resolve to repository root at exact commit SHA',
+  );
+});
+
+Deno.test('#329/#316 GATE founder essay, social card, and /research/ 5-tier evidence ladder satisfy epistemic and brand gates', async () => {
+  const [gateHtml, researchHtml, decapodHtml, sitemapXml, llmsTxt, gateSocialStat] = await Promise.all([
+    Deno.readTextFile('gate/index.html'),
+    Deno.readTextFile('research/index.html'),
+    Deno.readTextFile('decapod.html'),
+    Deno.readTextFile('sitemap.xml'),
+    Deno.readTextFile('llms.txt'),
+    Deno.stat('gate/gate-social.png'),
+  ]);
+
+  assert(gateSocialStat.isFile && gateSocialStat.size > 15_000, 'gate/gate-social.png official social card must exist');
+  assert(!gateHtml.includes('\u2014') && !researchHtml.includes('\u2014'), 'gate/index.html and research/index.html must contain zero U+2014 em-dashes');
+  assert(!gateHtml.includes('/Users/') && !gateHtml.includes('file://'), 'gate/index.html must never leak local workstation paths');
+  assert(
+    gateHtml.includes('<link rel="canonical" href="https://decapodlabs.ai/gate/">') &&
+      gateHtml.includes('https://decapodlabs.ai/gate/gate-social.png') &&
+      gateHtml.includes('https://github.com/omnigent-ai/omnigent/discussions/19237') &&
+      gateHtml.includes('e58e5f386641ca70ee6c7c0339f5dfd75494333f/docs/conformance/observed-omnigent-host-qualification-v0.199.md') &&
+      gateHtml.includes('22a4c789e7883c20ea6bcda7f06f269811e11020/docs/benchmarks/issue-212-omnigent-qualification.md') &&
+      gateHtml.includes('https://github.com/DecapodLabs/decapod/issues/2694') &&
+      gateHtml.includes('No integration code was required in either system.') &&
+      gateHtml.includes('God Bless You,<br>') &&
+      gateHtml.includes('Founder, Decapod Labs') &&
+      gateHtml.includes('201 passing validation checks') &&
+      gateHtml.includes('Not a Databricks endorsement'),
+    'gate/index.html must carry exact verified claims, immutable report URLs, founder signoff, and epistemic boundaries',
+  );
+
+  // Discovery across sitemap, llms.txt, /research/, and /decapod.html
+  assert(sitemapXml.includes('<loc>https://decapodlabs.ai/gate/</loc>'), 'sitemap.xml must index /gate/');
+  assert(llmsTxt.includes('https://decapodlabs.ai/gate/'), 'llms.txt must index /gate/');
+  assert(researchHtml.includes('href="/gate/"') && decapodHtml.includes('href="/gate/"'), '/research/ and /decapod.html must surface /gate/');
+
+  // #316 5-tier Evidence Classification Ladder with zero invented customer strip
+  for (const tier of [
+    'TIER A · RELEASED BEHAVIOR',
+    'TIER B · INTERNAL DOGFOOD',
+    'TIER C · SYNTHETIC CONTROLS',
+    'TIER D · CROSS-HOST EVALS',
+    'TIER E · EXTERNAL ADOPTION',
+    'Omitted until substantiated.',
+  ]) {
+    assert(researchHtml.includes(tier), `research/index.html missing evidence ladder tier: ${tier}`);
+  }
 });

@@ -1,5 +1,13 @@
 # Interfaces
 
+## Monumental Hero, Pinned Projection States, `/gate/` Route, Evidence Ladder & Clack-Masked Scheduler (`feat_01mamvybff519p1k`)
+
+- **`GET /` (`index.html`, `styles.css?v=20261224-dm2`, `darkmatter-stage.js?v=20261224-dm2`, `main.js?v=20261224-dm2`):** Exposes `#dmMonumentPlane` (`DARKMATTER BY DECAPOD LABS` / `Darkmatter` / `Know your software.`) with `#dmTitleGravityCanvas` above the unchanged `.dm-hero-inner` conversion panel, `#dmProvenanceBlock[data-projection-state]` (`static_fallback` | `loading` | `verified` | `failed`), `#dmSourceRevLink`, `#dmCopyExportBtn`, `#dmInspectorSourceLink`, and `.dm-first-outcome-rail` inside `#quickstart`.
+- **`GET /assets/site-darkmatter-projection.json`:** Updated verbatim `darkmatter/5.2.10` structural projection bundle pinning `DecapodLabs/decapodlabs.github.io` @ `c10d7f7300c16b13001e7f52f51d8574b8b288c6` (`53` components, `38` edges, `sha256:1ed64caf5f5f3768b972c5f096f1b707c76c1d50af187d2e1d28996613df2b3f`) and `DecapodLabs/darkmatter` `v5.2.10` (`39` components, `134` edges). `DecapodDarkmatterStage` exports `computeGravitationalTitleField`, `buildModuleSourceUrl`, and `evaluateProjectionViewState`.
+- **`GET /gate/` (`gate/index.html`, `gate/gate-social.png`):** Canonical founder research essay (`https://decapodlabs.ai/gate/`) with article-specific Open Graph/Twitter card (`1200x630` PNG rendered via `scripts/generate-gate-social.py`), JSON-LD `TechArticle`, immutable Omnigent qualification links (`e58e5f38`, `22a4c789`, `#2694`), and discovery integration across `/research/`, `/decapod.html`, `sitemap.xml` (`73` URLs), `llms.txt`, and `Cmd+K`.
+- **`GET /research/` (`research/index.html`):** Adds `#evidence-ladder` exposing Tiers A through E (`Released Behavior`, `Internal Dogfood`, `Synthetic Controls`, `Cross-Host Evaluations`, and `Independent Customer Outcomes` honestly omitted until substantiated) plus featured `/gate/` entry.
+- **`#dlTalkCalendarDrawer` & `GET /contact/` (`main.js`, `contact/booking.js`, `contact/index.html`):** Preserves `<meta name="decapod-booking-provider">` and `DecapodBookingSurface`, removes visible Google branding chrome, mounts scaled Clack mascot and official `logo-b.png` overlay masks (`.dl-cal-mask-clack`, `.dl-cal-mask-brand`, `.dl-cal-mask-footer`), and supports native backend scheduling via `meta[name="decapod-booking-api"]`.
+
 ## Decapod Documentation GitHub Sponsors Surface (`#320`, `feat_01mams9xhnff5sn4`)
 
 - **Builder Exports (`scripts/build-docs.ts`):** Exports `DECAPOD_SPONSOR_URL` (`"https://github.com/sponsors/DecapodLabs"`), `DECAPOD_SPONSOR_BUTTON_SRC` (`"https://github.com/sponsors/DecapodLabs/button"`), `DECAPOD_SPONSOR_CARD_SRC` (`"https://github.com/sponsors/DecapodLabs/card"`), `resolveDecapodSponsorVariant(product: string, slug: string): "card" | "button" | null`, and `renderDecapodSponsor(variant): string`. Advances docs stylesheet query version to `docs/docs.css?v=20261224-docs-sponsors-v1`.
@@ -562,8 +570,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9a9e9dcd46908481e55f571ce428922f82a7285cfbca932614654dac74108dcb`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (16 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `d9c21bc78530b48923086f3d0eead3d0cab51191629b062f4d8b50ad5f1eb360`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (16 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

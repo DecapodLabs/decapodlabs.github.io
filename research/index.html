@@ -23,8 +23,8 @@
 <link rel="canonical" href="https://decapodlabs.ai/research/">
 <link rel="describedby" href="/llms.txt" type="text/plain">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/styles.css?v=20261224-dm1">
-<script src="/main.js?v=20261224-dm1" defer></script>
+<link rel="stylesheet" href="/styles.css?v=20261224-dm2">
+<script src="/main.js?v=20261224-dm2" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -90,7 +90,54 @@
   </section>
 
   <div class="research-index-wrap" id="research">
+    <section class="dl-evidence-ladder" id="evidence-ladder" aria-labelledby="evidenceLadderHeading">
+      <div class="dl-evidence-ladder-head">
+        <p class="kicker">EVIDENCE CLASSIFICATION LADDER</p>
+        <h2 id="evidenceLadderHeading">How every claim is classified and bounded</h2>
+        <p>We separate released behavior, internal dogfood, synthetic controls, third-party host evaluations, and independently operated external adoption. A third-party host used in our own evaluation is never presented as a customer deployment or endorsement.</p>
+      </div>
+      <ol class="dl-evidence-tiers">
+        <li class="dl-evidence-tier is-published">
+          <span class="dl-evidence-tier-code">TIER A · RELEASED BEHAVIOR</span>
+          <h3>Shipped Binaries &amp; Pinned Exports</h3>
+          <p>Exact released versions (<code>darkmatter v5.2.10</code>, <code>decapod v0.201.x</code>, <code>memoria v0.2.0</code>) and verifiable repository exports.</p>
+          <a href="/#darkmatter-entry">Inspect pinned site export →</a>
+        </li>
+        <li class="dl-evidence-tier is-published">
+          <span class="dl-evidence-tier-code">TIER B · INTERNAL DOGFOOD</span>
+          <h3>Decapod Labs Engineering</h3>
+          <p>Decapod governing its own repositories, living specifications, and concurrent multi-agent swarms.</p>
+          <a href="/#swarms">View concurrent swarms →</a>
+        </li>
+        <li class="dl-evidence-tier is-published">
+          <span class="dl-evidence-tier-code">TIER C · SYNTHETIC CONTROLS</span>
+          <h3>Seeded Fixtures &amp; Negative Controls</h3>
+          <p>Offline rollback policies, seeded authorization repairs, and post-run invalidation ledgers.</p>
+          <a href="/research/benchmarks/">Open benchmarks &amp; controls →</a>
+        </li>
+        <li class="dl-evidence-tier is-published">
+          <span class="dl-evidence-tier-code">TIER D · CROSS-HOST EVALS</span>
+          <h3>Third-Party Host Composition</h3>
+          <p>Independent composition on open-source Omnigent 0.27.0 + Decapod 0.199.0 + Memoria. Not an endorsement or hosted proof.</p>
+          <a href="/gate/">Read GATE essay &amp; reports →</a>
+        </li>
+        <li class="dl-evidence-tier is-pending">
+          <span class="dl-evidence-tier-code">TIER E · EXTERNAL ADOPTION</span>
+          <h3>Independent Customer Outcomes</h3>
+          <p>Published only after independent operator execution, verified artifacts, and explicit participant consent. Omitted until substantiated.</p>
+          <a href="/#quickstart">Run locally on your repo →</a>
+        </li>
+      </ol>
+    </section>
+
     <div class="research-featured-grid">
+      <article class="research-featured-card" aria-labelledby="gateFeaturedHeading">
+        <p class="kicker">Third-party host composition · Dec 24, 2026</p>
+        <h2 id="gateFeaturedHeading"><a href="/gate/">GATE: Governance Across Transient Execution</a></h2>
+        <p>2/2 governed native Omnigent harnesses (Codex and OpenCode) passed an external behavior oracle under Decapod 0.199.0 with zero integration code, zero default-branch edits, cold Antigravity handoff, and 201/201 Memoria checks. Not a Databricks endorsement or hosted ruleset proof.</p>
+        <a class="research-card-link" href="/gate/">Read the GATE essay &amp; linked reports →</a>
+      </article>
+
       <article class="research-featured-card" aria-labelledby="benchmarkSuiteHeading">
         <p class="kicker">Reproducible evaluations &amp; controls</p>
         <h2 id="benchmarkSuiteHeading"><a href="/research/benchmarks/">Verification &amp; Policy Benchmark</a></h2>
@@ -145,6 +192,7 @@
     <section class="research-catalog-section" aria-labelledby="essaysHeading">
       <h2 id="essaysHeading">Founder essays</h2>
       <dl class="research-index-list">
+        <div><dt><a href="/gate/">GATE: Governance Across Transient Execution</a></dt><dd>Independent governance composition across Omnigent 0.27.0, Decapod 0.199.0, and Memoria with zero integration code.</dd></div>
         <div><dt><a href="/ltaw/">Let the Agent Work</a></dt><dd>How much orchestration software do we still need as agents improve?</dd></div>
         <div><dt><a href="/tiai.html">Layer 3</a></dt><dd>What should a project retain as its team adds more agents?</dd></div>
         <div><dt><a href="/trwa.html">The Right to Walk Away</a></dt><dd>What lets an engineer step away while work continues?</dd></div>
@@ -209,6 +257,7 @@
         <h3>Research</h3>
         <ul>
           <li><a href="/research/" aria-current="page">All Research</a></li>
+          <li><a href="/gate/">GATE: Cross-Host Proof</a></li>
           <li><a href="/research/benchmarks/">Benchmarks &amp; Evaluations</a></li>
           <li><a href="/research/cases/authorization-repair/">Authorization Repair Case</a></li>
           <li><a href="/research/rollback/">The last rollback</a></li>
