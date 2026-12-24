@@ -1,8 +1,13 @@
 // Verifies the unified documentation portal and its product guides.
 import {
   buildProduct,
+  DECAPOD_SPONSOR_BUTTON_SRC,
+  DECAPOD_SPONSOR_CARD_SRC,
+  DECAPOD_SPONSOR_URL,
   extractCargoVersion,
+  renderDecapodSponsor,
   renderHubCards,
+  resolveDecapodSponsorVariant,
   type BuildIo,
 } from "../scripts/build-docs.ts";
 
@@ -334,5 +339,147 @@ Deno.test("build-docs overrides stale manifest badge from Cargo.toml and falls b
 
   if (extractCargoVersion('[package]\nversion = "not-a-semver"\n') !== null) {
     throw new Error("extractCargoVersion must reject non-semver values");
+  }
+});
+
+Deno.test("#320 Decapod docs render responsive GitHub Sponsors card and button without duplication or leakage", async () => {
+  // Unit assertions on sponsor variant resolution and rendered markup
+  if (resolveDecapodSponsorVariant("decapod", "") !== "card") {
+    throw new Error("Decapod overview must resolve to card variant");
+  }
+  if (resolveDecapodSponsorVariant("decapod", "contributing") !== "card") {
+    throw new Error("Decapod contributing page must resolve to card variant");
+  }
+  if (resolveDecapodSponsorVariant("decapod", "reference/cli") !== "button") {
+    throw new Error("Decapod reference page must resolve to button variant");
+  }
+  if (resolveDecapodSponsorVariant("memoria", "") !== null ||
+      resolveDecapodSponsorVariant("darkmatter", "") !== null ||
+      resolveDecapodSponsorVariant("hub", "") !== null) {
+    throw new Error("Non-Decapod products must not emit Decapod sponsor embeds");
+  }
+  if (renderDecapodSponsor(null) !== "") {
+    throw new Error("Null sponsor variant must emit empty string");
+  }
+
+  const entries = JSON.parse(await Deno.readTextFile("docs/search-index.json")) as Array<{
+    product: string;
+    url: string;
+  }>;
+  const decapodPages = entries.filter((entry) => entry.product === "decapod");
+  if (decapodPages.length < 31) {
+    throw new Error(`Expected >= 31 Decapod pages, got ${decapodPages.length}`);
+  }
+
+  let cardCount = 0;
+  let buttonCount = 0;
+
+  for (const { url } of decapodPages) {
+    const filePath = url.slice(1) + "index.html";
+    const html = await Deno.readTextFile(filePath);
+    const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+    if (new Set(ids).size !== ids.length) {
+      throw new Error(`Duplicate id attribute found in ${filePath}`);
+    }
+
+    const cardIframes = html.match(/<iframe\b[^>]*src="https:\/\/github\.com\/sponsors\/DecapodLabs\/card"[^>]*>/g) ?? [];
+    const buttonIframes = html.match(/<iframe\b[^>]*src="https:\/\/github\.com\/sponsors\/DecapodLabs\/button"[^>]*>/g) ?? [];
+    const allSponsorIframes = [...cardIframes, ...buttonIframes];
+    const expectsCard = url === "/docs/decapod/" || url === "/docs/decapod/contributing/";
+
+    if (expectsCard) {
+      if (cardIframes.length !== 1 || buttonIframes.length !== 0) {
+        throw new Error(`${filePath} must render exactly 1 sponsor card iframe and 0 button iframes`);
+      }
+      const tag = cardIframes[0];
+      for (const req of [
+        `src="${DECAPOD_SPONSOR_CARD_SRC}"`,
+        'title="Sponsor DecapodLabs"',
+        'height="225"',
+        'width="600"',
+        'loading="lazy"',
+        'referrerpolicy="no-referrer"',
+      ]) {
+        if (!tag.includes(req)) {
+          throw new Error(`${filePath} card iframe missing ${req}`);
+        }
+      }
+      cardCount++;
+    } else {
+      if (buttonIframes.length !== 1 || cardIframes.length !== 0) {
+        throw new Error(`${filePath} must render exactly 1 sponsor button iframe and 0 card iframes`);
+      }
+      const tag = buttonIframes[0];
+      for (const req of [
+        `src="${DECAPOD_SPONSOR_BUTTON_SRC}"`,
+        'title="Sponsor DecapodLabs"',
+        'height="32"',
+        'width="114"',
+        'loading="lazy"',
+        'referrerpolicy="no-referrer"',
+      ]) {
+        if (!tag.includes(req)) {
+          throw new Error(`${filePath} button iframe missing ${req}`);
+        }
+      }
+      buttonCount++;
+    }
+
+    // Security & CSP hygiene: no inline style=, no allow= permissions, no third-party scripts
+    for (const tag of allSponsorIframes) {
+      if (/\bstyle=|\ballow=|\bsrcdoc=/i.test(tag)) {
+        throw new Error(`${filePath} sponsor iframe must not use inline style, allow permissions, or srcdoc`);
+      }
+    }
+
+    // Plain accessible fallback link works when frames are blocked
+    const fallbackRe = new RegExp(
+      `<a[^>]*class="docs-sponsor-fallback-link"[^>]*href="${DECAPOD_SPONSOR_URL.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"[^>]*rel="noopener noreferrer"`,
+    );
+    if (!fallbackRe.test(html)) {
+      throw new Error(`${filePath} missing accessible plain fallback link to ${DECAPOD_SPONSOR_URL}`);
+    }
+  }
+
+  if (cardCount !== 2 || buttonCount < 29) {
+    throw new Error(`Unexpected sponsor distribution: cards=${cardCount}, buttons=${buttonCount}`);
+  }
+
+  // Negative controls: no sponsor iframes on docs hub, Memoria, Darkmatter, or commercial/pricing pages
+  const nonSponsorPages = [
+    "docs/index.html",
+    "pricing.html",
+    "pricing/index.html",
+    "signup/index.html",
+    "darkmatter/index.html",
+    ...entries
+      .filter((entry) => entry.product !== "decapod")
+      .map((entry) => entry.url.slice(1) + "index.html"),
+  ];
+  for (const path of nonSponsorPages) {
+    const html = await Deno.readTextFile(path);
+    if (html.includes(DECAPOD_SPONSOR_CARD_SRC) || html.includes(DECAPOD_SPONSOR_BUTTON_SRC)) {
+      throw new Error(`Sponsor embed must not appear on non-Decapod or commercial route: ${path}`);
+    }
+  }
+
+  // Responsive containment CSS invariants in docs/docs.css
+  const docsCss = await Deno.readTextFile("docs/docs.css");
+  for (const rule of [
+    ".docs-sponsor {",
+    "max-width: 100%;",
+    ".docs-sponsor-frame-wrap-card {",
+    "max-width: 600px;",
+    "overflow: hidden;",
+    ".docs-sponsor-frame-card {",
+    "width: 100%;",
+    ".docs-sponsor-frame-button {",
+    "border-radius: 6px;",
+    ".docs-sponsor-fallback-link:focus-visible {",
+    "@media (max-width: 560px)",
+  ]) {
+    if (!docsCss.includes(rule)) {
+      throw new Error(`docs/docs.css missing responsive sponsor styling contract: ${rule}`);
+    }
   }
 });

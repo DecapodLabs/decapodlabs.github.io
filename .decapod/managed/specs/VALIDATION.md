@@ -1,5 +1,11 @@
 # Validation
 
+## Responsive GitHub Sponsors Embeds on Decapod Documentation Pages (`#320`, `feat_01mams9xhnff5sn4`)
+
+- **Static Source & Full Deno Test Suite:** Verified untouched `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` (`14` documents, `700` local assets, `173` fragment links, `11` JSON-LD blocks, `72` sitemap URLs, JS compiled) and `deno test --no-remote --no-npm --allow-read=. tests/` (`75 passed | 0 failed`), including the new `#320` test in `tests/docs_portal_test.ts` validating `resolveDecapodSponsorVariant` and `renderDecapodSponsor`, exact single-embed placement across all 34 Decapod pages (`2` cards on overview and contributing, `32` buttons on all remaining pages, `0` duplicates, unique HTML IDs), `loading="lazy"` + `referrerpolicy="no-referrer"`, zero inline `style=`/`allow=`/`srcdoc`, accessible fallback link presence, non-Decapod/commercial isolation negative controls, responsive CSS contract, zero U+2014 em-dashes, and zero third-party trackers.
+- **Real Headless Chrome Layout, Theme & Frames-Blocked Verification:** Served the worktree over loopback HTTP and inspected live headless Google Chrome renders across desktop (`1440x900` light and dark OS color schemes) and mobile (`375x812` and `320x700`) for `/docs/decapod/`, `/docs/decapod/contributing/`, `/docs/decapod/reference/cli/`, and negative control `/docs/memoria/`, plus CDP `Network.setBlockedURLs` (`https://github.com/sponsors/*`) frames-blocked runs: `0px` horizontal overflow (`scrollWidth === innerWidth`) across all 11 cases, zero horizontal clipping, light-theme iframe alignment under dark OS preference via `color-scheme: light`, and visible reachable fallback links when frames are blocked. Post-merge live GitHub Pages deployment remains separate from local loopback verification.
+- **Governed Qualification:** Refresh projections via `decapod rpc --op specs.refresh`, reconcile `.decapod/config.toml` `reviewed_sources_digest` if required by `scripts/build-docs.ts` changes, record canonical `review-spec` dispositions, update claims/duties/trajectory, stage and record a cumulative checkpoint, commit on the isolated branch, and pass plain `decapod validate` against `origin/main` before PR creation.
+
 ## Cohesive Design System, P0 Booking, Status, Benchmarks & Cross-Template Proof (`#311`-`#318`)
 
 - **Static Source & Fragment Contract (`deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts`):** Verified `19` canonical documents, `772` local assets, `205` fragment links, `16` JSON-LD blocks, `72` sitemap URLs, compiled JS, and `4` fragment-resolution negative controls.
@@ -286,7 +292,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f6b09ef4133f6c484e36fce44e1ee2630452975077349383f953d4323f48faf6`
+- Repository signal fingerprint: `9a9e9dcd46908481e55f571ce428922f82a7285cfbca932614654dac74108dcb`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (16 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

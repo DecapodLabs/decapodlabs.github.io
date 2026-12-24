@@ -19,7 +19,7 @@
 <link rel="canonical" href="https://decapodlabs.ai/docs/decapod/quickstart/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="stylesheet" href="/styles.css?v=20261223-cal">
-<link rel="stylesheet" href="/docs/docs.css?v=20261224-docs-brand-v2">
+<link rel="stylesheet" href="/docs/docs.css?v=20261224-docs-sponsors-v1">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Quickstart","description":"Install Decapod, initialize a repository, and run your first governed agent workflow.","url":"https://decapodlabs.ai/docs/decapod/quickstart/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
 </head>
 <body class="docs-page" data-docs-product="decapod">
@@ -82,7 +82,7 @@
 <main id="main" class="docs-shell">
   <aside id="docs-sidebar" class="docs-sidebar" aria-label="Decapod navigation">
   <div class="docs-sidebar-head">
-    <p class="docs-sidebar-title"><span>Decapod</span><span class="docs-badge docs-badge-accent">v0.201.1</span></p>
+    <p class="docs-sidebar-title"><span>Decapod</span><span class="docs-badge docs-badge-accent">v0.201.2</span></p>
     <p class="docs-sidebar-tagline">Keep coding agents aligned with repo rules and commit-bound proof.</p>
   </div>
 
@@ -107,7 +107,7 @@
   <div class="docs-nav-group">
     <p class="docs-nav-group-title">Reference</p>
     <ul class="docs-nav-list">
-      <li><a href="/docs/decapod/reference/config-toml/">Config (config.toml)</a></li><li><a href="/docs/decapod/reference/cli/">CLI Reference</a></li><li><a href="/docs/decapod/reference/propodus/">Darkmatter Boundary</a></li><li><a href="/docs/decapod/reference/cloud-projects/">Managed Cloud Projects</a></li><li><a href="/docs/decapod/reference/cloud-todo-recovery/">Cloud Todo Recovery</a></li><li><a href="/docs/decapod/reference/supabase-validation/">Supabase Consumer Validation</a></li><li><a href="/docs/decapod/reference/gatekeeper-context/">Gatekeeper Source Context</a></li><li><a href="/docs/decapod/reference/governance-artifacts/">Governance Artifact Inventory</a></li><li><a href="/docs/decapod/reference/errors/">Error Codes</a></li><li><a href="/docs/decapod/reference/artifacts/">Artifacts</a></li><li><a href="/docs/decapod/contributing/">Contributing</a></li><li><a href="/docs/decapod/reference/nix/">Nix Packaging</a></li>
+      <li><a href="/docs/decapod/reference/config-toml/">Config (config.toml)</a></li><li><a href="/docs/decapod/reference/cli/">CLI Reference</a></li><li><a href="/docs/decapod/reference/propodus/">Darkmatter Boundary</a></li><li><a href="/docs/decapod/reference/cloud-projects/">Managed Cloud Projects</a></li><li><a href="/docs/decapod/reference/cloud-todo-recovery/">Cloud Todo Recovery</a></li><li><a href="/docs/decapod/reference/supabase-validation/">Supabase Consumer Validation</a></li><li><a href="/docs/decapod/reference/gatekeeper-context/">Gatekeeper Source Context</a></li><li><a href="/docs/decapod/reference/governance-artifacts/">Governance Artifact Inventory</a></li><li><a href="/docs/decapod/reference/errors/">Error Codes</a></li><li><a href="/docs/decapod/reference/artifacts/">Artifacts</a></li><li><a href="/docs/decapod/reference/extensions/">Extension &amp; Observation Boundary</a></li><li><a href="/docs/decapod/reference/nix/">Nix Packaging</a></li><li><a href="/docs/decapod/contributing/">Contributing</a></li>
     </ul>
   </div>
 </aside>
@@ -126,9 +126,10 @@
 <span class="docs-legacy-anchor" id="1-installation-human" aria-hidden="true"></span>
 <h2 id="1-install-the-binary-human">1. Install the binary (Human)<a class="docs-anchor" href="#1-install-the-binary-human" aria-label="Link to 1. Install the binary (Human)">#</a></h2>
 <p>Install via Homebrew (primary distribution for macOS Apple Silicon/Intel and Linux ARM64/x86_64; no Rust toolchain required):</p>
-<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>brew install decapodlabs/tap/decapod</code></pre></div>
-<p>Secondary alternatives (Cargo or Nix; see <a href="/docs/decapod/reference/nix/">Nix Packaging</a>):</p>
-<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code># Fastest when cargo-binstall is installed (requires Rust/Cargo + cargo-binstall):
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code># Recommended: Homebrew (macOS / Linux)
+brew install decapodlabs/tap/decapod
+
+# Or prebuilt binary via cargo-binstall (requires Rust/Cargo + cargo-binstall):
 cargo binstall decapod
 
 # Or compile directly from crates.io with locked dependencies:
@@ -178,6 +179,15 @@ git commit -m &quot;Implement governed change&quot;</code></pre></div>
 decapod todo done --id &lt;task-id&gt; --validated</code></pre></div>
 <p><strong>Boundary of what proof establishes:</strong> <code>decapod validate</code> proves that the configured repository gates, specs, custody checks, and tests actually executed and passed against the exact candidate <code>HEAD</code> commit (not fabricated <code>record-proof</code> claims). It does <strong>not</strong> guarantee semantic correctness beyond the configured checks and human review, nor physical confinement of unrestricted host tools. See <a href="/docs/decapod/concepts/proof/">Proof &amp; Verification Gates</a>.</p>
     </div>
+    <aside class="docs-sponsor docs-sponsor-bar" aria-label="Sponsor DecapodLabs">
+      <div class="docs-sponsor-bar-copy">
+        <span class="docs-sponsor-bar-label">Support open-source Decapod</span>
+        <a class="docs-sponsor-fallback-link" href="https://github.com/sponsors/DecapodLabs" target="_blank" rel="noopener noreferrer">Sponsor DecapodLabs on GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="docs-sponsor-frame-wrap docs-sponsor-frame-wrap-button">
+        <iframe class="docs-sponsor-frame docs-sponsor-frame-button" src="https://github.com/sponsors/DecapodLabs/button" title="Sponsor DecapodLabs" height="32" width="114" loading="lazy" referrerpolicy="no-referrer"></iframe>
+      </div>
+    </aside>
     <div class="docs-article-meta">
       <span>Owned by <code>DecapodLabs/decapod</code></span>
       <a class="docs-edit-link" href="https://github.com/DecapodLabs/decapod/edit/master/docs/book/src/quickstart.md" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
@@ -226,6 +236,6 @@ decapod todo done --id &lt;task-id&gt; --validated</code></pre></div>
     <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
   </div>
 </div>
-<script src="/docs/docs.js?v=20261224-docs-brand-v2" defer></script>
+<script src="/docs/docs.js?v=20261224-docs-sponsors-v1" defer></script>
 </body>
 </html>

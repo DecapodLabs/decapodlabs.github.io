@@ -1,5 +1,12 @@
 # Intent
 
+## Responsive GitHub Sponsors Button and Card for Decapod Documentation Pages (`#320`, `feat_01mams9xhnff5sn4`)
+
+Expose voluntary GitHub sponsorship across the Decapod documentation portal (`/docs/decapod/**`) with restrained, accessible, zero-overflow placement that supports open-source maintenance without disrupting engineering workflows or overlapping Darkmatter pricing, checkout, or account boundaries:
+- **Reusable Generator Placement (`scripts/build-docs.ts`, `scripts/decapod-overview.md`):** Emit a single voluntary sponsor block per Decapod documentation page via `resolveDecapodSponsorVariant` and `renderDecapodSponsor` instead of hand-editing generated HTML. Render the official GitHub Sponsors card (`https://github.com/sponsors/DecapodLabs/card`, `width="600"`, `height="225"`) only on Decapod overview (`/docs/decapod/`) and contributing (`/docs/decapod/contributing/`), and render the compact button (`https://github.com/sponsors/DecapodLabs/button`, `width="114"`, `height="32"`) on all other Decapod pages so card and button are never duplicated on the same page. Keep Memoria, Darkmatter, Docs Hub, pricing, and signup routes free of Decapod sponsor embeds, and add a link to `contributing.md` under Core documentation in `scripts/decapod-overview.md`.
+- **Responsive Containment, Privacy, CSP & Fallback Accessibility (`docs/docs.css`, `docs/website-egress-inventory.md`):** Contain below-fold frames with `loading="lazy"`, `referrerpolicy="no-referrer"`, `color-scheme: light`, zero inline `style=` or `allow=` attributes, explicit width/height bounds (`max-width: 100%`, `overflow: hidden`) preventing horizontal overflow down to 320px viewports, and an always-visible plain accessible link to `https://github.com/sponsors/DecapodLabs` when frames are unavailable or blocked. Document the voluntary below-fold iframe destination in `docs/website-egress-inventory.md`.
+- **Deterministic Regeneration & Upstream Quickstart Resilience (`scripts/build-docs.ts`, `docs/**`, `tests/docs_portal_test.ts`):** Regenerate the unified documentation portal cleanly from upstream `DecapodLabs/decapod` (including companion `#2700` contributing support copy and `v0.201.2` badge) and `DecapodLabs/memoria`, normalize Homebrew-first ordering when upstream quickstart lists Cargo ahead of Homebrew, and add focused automated tests plus negative controls in `tests/docs_portal_test.ts`.
+
 ## Signed Portal Branding Bundle Publication & Full-Site Brand Invariant Closure (`20261224-portal-brand-assurance-1020`, `#311`/`#317`/`#318`, `code_01mamqywvrwpz8jd`)
 
 Publish the verified 83-file signed web portal bundle (`asset_release: 20261224-portal-brand-assurance-1020`, `source_revision: 6a882c8af99269066cbe6f57a402897448c58488`, `source_clean: true`) so every portal-owned route (`/404.html`, `/metrics/`, `/admin/`, `/cloud/admin/`, `/darkmatter/`, `/cloud/`, `/pricing`, `/pricing/`, `/signup/`) satisfies the exact same canonical Decapod Labs and Darkmatter brand invariants as site-owned marketing and documentation pages:
@@ -494,7 +501,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f6b09ef4133f6c484e36fce44e1ee2630452975077349383f953d4323f48faf6`
+- Repository signal fingerprint: `9a9e9dcd46908481e55f571ce428922f82a7285cfbca932614654dac74108dcb`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (16 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

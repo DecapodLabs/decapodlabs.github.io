@@ -1,5 +1,10 @@
 # Security
 
+## Decapod Docs GitHub Sponsors Privacy & CSP Boundary (`#320`, `feat_01mams9xhnff5sn4`)
+
+- **Least-Privilege Embeds & Privacy Hygiene (`scripts/build-docs.ts`, `docs/docs.css`, `docs/website-egress-inventory.md`):** Voluntary GitHub Sponsors embeds are restricted strictly to official `https://github.com/sponsors/DecapodLabs/{button,card}` origins on `/docs/decapod/**` pages only, placed below the fold with `loading="lazy"` and `referrerpolicy="no-referrer"`, with zero third-party `<script>` tags, zero inline `style=` attributes, zero `srcdoc`, and zero elevated `allow=` iframe permissions. All styling lives in same-origin `docs/docs.css` so no CSP policy weakening or `unsafe-inline` exception is introduced.
+- **Graceful Frame-Blocked Fallback & Commercial Separation:** Every Decapod docs page renders a plain, script-independent `<a class="docs-sponsor-fallback-link" href="https://github.com/sponsors/DecapodLabs" target="_blank" rel="noopener noreferrer">` link so sponsorship remains reachable when frames are blocked by browser settings, extensions, or CSP. Sponsorship remains strictly separated from Darkmatter pricing, signup, account access, and signed `cloud-app-manifest.json` portal assets (verified by negative controls in `tests/docs_portal_test.ts`, `tests/trust_privacy_contract_test.ts`, and `tests/publication_provenance_test.ts`).
+
 ## Falsifiable Darkmatter Spatial Projection & Mobile Drawer Security Boundary (`code_01mamj9yq4qzxwnz`)
 
 - **Fail-Closed Static Projection Verification (`darkmatter-stage.js`, `assets/site-darkmatter-projection.json`):** `darkmatter-stage.js` loads `/assets/site-darkmatter-projection.json` strictly same-origin (`credentials: "omit"`), validates schema version, exporter semver, 40-hex commit/tree SHAs, `sha256:` overview content digest, and component/edge counts via `validateProjectionBundle` before rendering, and updates all inspector and matrix DOM nodes strictly with `textContent` and `createElement` (zero `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval`, third-party trackers, or network egress).
@@ -259,7 +264,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f6b09ef4133f6c484e36fce44e1ee2630452975077349383f953d4323f48faf6`
+- Repository signal fingerprint: `9a9e9dcd46908481e55f571ce428922f82a7285cfbca932614654dac74108dcb`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (16 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

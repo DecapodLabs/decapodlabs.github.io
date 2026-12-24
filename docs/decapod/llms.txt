@@ -33,5 +33,6 @@
 - [Governance Artifact Inventory](https://decapodlabs.ai/docs/decapod/reference/governance-artifacts/): Tracked governance artifacts and checkpoints.
 - [Error Codes](https://decapodlabs.ai/docs/decapod/reference/errors/): Typed Decapod error codes and recovery instructions.
 - [Artifacts](https://decapodlabs.ai/docs/decapod/reference/artifacts/): Proof and trajectory artifact formats.
+- [Extension & Observation Boundary](https://decapodlabs.ai/docs/decapod/reference/extensions/): Provider-independent extension verification, default-deny egress, and zero-egress observation ingestion.
+- [Nix Packaging](https://decapodlabs.ai/docs/decapod/reference/nix/): Reproducible Nix flake builds, development shell, and Cachix binary cache.
 - [Contributing](https://decapodlabs.ai/docs/decapod/contributing/): Contributing to Decapod.
-- [Nix Packaging](https://decapodlabs.ai/docs/decapod/reference/nix/): Run or build Decapod with Nix and configure the binary cache.

@@ -46,3 +46,4 @@ Choose paid team sharing when people and agents on separate machines need the sa
 - [Multi-agent workflows](workflows/multi-agent.md) cover leases, `todo fleet`, and [workspace isolation](workflows/workspace-isolation.md). [External trackers](workflows/external-trackers.md) connect issues to tasks.
 - [CLI reference](reference/cli.md), [configuration](configuration.md), and [config.toml](reference/config-toml.md) cover command contracts, `.decapod/config.toml`, and upgrades from earlier versions.
 - [Errors and recovery](reference/errors.md) explains what to do when a check fails.
+- [Contributing](contributing.md) covers PR rules, local tooling, and voluntary open-source support.

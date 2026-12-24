@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<meta name="referrer" content="no-referrer">
+<title>Extension &amp; Observation Boundary · Decapod Docs | Decapod Labs</title>
+<meta name="description" content="Provider-independent extension verification, default-deny egress, and zero-egress observation ingestion.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="Extension &amp; Observation Boundary · Decapod Docs | Decapod Labs">
+<meta property="og:description" content="Provider-independent extension verification, default-deny egress, and zero-egress observation ingestion.">
+<meta property="og:url" content="https://decapodlabs.ai/docs/decapod/reference/extensions/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Extension &amp; Observation Boundary · Decapod Docs | Decapod Labs">
+<meta name="twitter:description" content="Provider-independent extension verification, default-deny egress, and zero-egress observation ingestion.">
+<link rel="canonical" href="https://decapodlabs.ai/docs/decapod/reference/extensions/">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="stylesheet" href="/styles.css?v=20261223-cal">
+<link rel="stylesheet" href="/docs/docs.css?v=20261224-docs-sponsors-v1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Extension & Observation Boundary","description":"Provider-independent extension verification, default-deny egress, and zero-egress observation ingestion.","url":"https://decapodlabs.ai/docs/decapod/reference/extensions/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
+</head>
+<body class="docs-page" data-docs-product="decapod">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/docs/memoria/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/memoria.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Memoria</strong><span>Your second brain, stored in Git</span></span>
+          </a>
+          <a href="https://decapodlabs.ai/darkmatter/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/darkmatter-mark.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Darkmatter</strong><span>Spatial workspace &amp; change provenance</span></span>
+          </a>
+          <a href="/decapod.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/decapod.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Decapod</strong><span>Local-first governance kernel</span></span>
+          </a>
+          <a href="/clack/index.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/clack.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Clack</strong><span>Native macOS agent workspace</span></span>
+          </a>
+          <a href="/docs/darkmatter/amnion-and-tui/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/amnion.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Amnion</strong><span>Voice &amp; terminal AI operator</span></span>
+          </a>
+        </div>
+      </div>
+      <a href="/enterprise/">For teams</a>
+      <a href="/research/">Research</a>
+      <a href="/docs/" aria-current="page">Docs</a>
+      <a href="/specs/">Specs</a>
+    </nav>
+    <div class="nav-right-actions">
+      <a class="nav-talk" href="/contact/">Talk to us</a>
+      <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</header>
+<div class="docs-subbar" role="region" aria-label="Documentation product switcher">
+  <div class="docs-subbar-inner">
+    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab" href="/docs/memoria/">Memoria</a><a class="docs-switch-tab is-active" href="/docs/decapod/" aria-current="page">Decapod</a><a class="docs-switch-tab" href="/docs/darkmatter/">Darkmatter</a></nav>
+    <div class="docs-subbar-actions">
+      <button type="button" class="docs-search-btn" data-docs-search-open aria-label="Search documentation">
+        <span aria-hidden="true">⌕</span>
+        <span class="docs-search-label">Search docs…</span>
+        <kbd class="docs-search-kbd">/</kbd>
+      </button>
+      <button type="button" id="docs-mobile-menu-btn" class="docs-mobile-menu-btn" aria-expanded="false" aria-controls="docs-sidebar">Menu</button>
+    </div>
+  </div>
+</div>
+<main id="main" class="docs-shell">
+  <aside id="docs-sidebar" class="docs-sidebar" aria-label="Decapod navigation">
+  <div class="docs-sidebar-head">
+    <p class="docs-sidebar-title"><span>Decapod</span><span class="docs-badge docs-badge-accent">v0.201.2</span></p>
+    <p class="docs-sidebar-tagline">Keep coding agents aligned with repo rules and commit-bound proof.</p>
+  </div>
+
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Start Here</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/">Welcome</a></li><li><a href="/docs/decapod/introduction/">Introduction</a></li><li><a href="/docs/decapod/quickstart/">Quickstart</a></li><li><a href="/docs/decapod/mental-model/">Mental Model</a></li><li><a href="/docs/decapod/configuration/">Configuration</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Workflows</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/workflows/single-agent/">Single-Agent Workflow</a></li><li><a href="/docs/decapod/workflows/multi-agent/">Multi-Agent Coordination</a></li><li><a href="/docs/decapod/workflows/clean-clone-continuity/">Clean-Clone Continuity</a></li><li><a href="/docs/decapod/workflows/external-trackers/">External Trackers</a></li><li><a href="/docs/decapod/workflows/workspace-isolation/">Workspace Isolation</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Concepts</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/concepts/agent-first/">Agent-First Architecture</a></li><li><a href="/docs/decapod/concepts/convergence/">Closed-Loop Metacognitive Governance</a></li><li><a href="/docs/decapod/concepts/interoperability/">BYOA &amp; Interoperability</a></li><li><a href="/docs/decapod/concepts/intent/">Intent</a></li><li><a href="/docs/decapod/concepts/workspaces/">Workspaces</a></li><li><a href="/docs/decapod/concepts/proof/">Proof</a></li><li><a href="/docs/decapod/concepts/faq/">Common Questions</a></li><li><a href="/docs/decapod/concepts/constitution/">Constitution</a></li><li><a href="/docs/decapod/concepts/constitution-history/">Constitution Provenance</a></li><li><a href="/docs/decapod/concepts/overrides/">Overrides</a></li><li><a href="/docs/decapod/concepts/mcp/">Model Context Protocol (MCP)</a></li>
+    </ul>
+  </div>
+  <div class="docs-nav-group">
+    <p class="docs-nav-group-title">Reference</p>
+    <ul class="docs-nav-list">
+      <li><a href="/docs/decapod/reference/config-toml/">Config (config.toml)</a></li><li><a href="/docs/decapod/reference/cli/">CLI Reference</a></li><li><a href="/docs/decapod/reference/propodus/">Darkmatter Boundary</a></li><li><a href="/docs/decapod/reference/cloud-projects/">Managed Cloud Projects</a></li><li><a href="/docs/decapod/reference/cloud-todo-recovery/">Cloud Todo Recovery</a></li><li><a href="/docs/decapod/reference/supabase-validation/">Supabase Consumer Validation</a></li><li><a href="/docs/decapod/reference/gatekeeper-context/">Gatekeeper Source Context</a></li><li><a href="/docs/decapod/reference/governance-artifacts/">Governance Artifact Inventory</a></li><li><a href="/docs/decapod/reference/errors/">Error Codes</a></li><li><a href="/docs/decapod/reference/artifacts/">Artifacts</a></li><li><a href="/docs/decapod/reference/extensions/" aria-current="page">Extension &amp; Observation Boundary</a></li><li><a href="/docs/decapod/reference/nix/">Nix Packaging</a></li><li><a href="/docs/decapod/contributing/">Contributing</a></li>
+    </ul>
+  </div>
+</aside>
+  <article class="docs-article">
+    <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a>
+      <span aria-hidden="true">/</span>
+      <a href="/docs/decapod/">Decapod</a>
+      <span aria-hidden="true">/</span><span>Reference</span>
+    </nav>
+    <div class="docs-prose">
+      <span class="docs-legacy-anchor" id="extension--observation-boundary" aria-hidden="true"></span>
+<h1 id="extension-observation-boundary">Extension &amp; Observation Boundary</h1>
+<p>Decapod separates external knowledge, search, and infrastructure integrations from the core governance kernel through a <strong>provider-independent, fail-closed extension and observation boundary</strong>. External providers plug in without adding core runtime dependencies, vendor lock-in, or weakening <code>decapod validate</code> proof authority.</p>
+<h2 id="core-guarantees">Core Guarantees<a class="docs-anchor" href="#core-guarantees" aria-label="Link to Core Guarantees">#</a></h2>
+<p>Every extension and ingested observation is governed by four invariants:</p>
+<ol><li><strong>Zero proof authority (<code>grants_readiness: false</code>):</strong> Extensions and external observations are strictly advisory. Neither extension execution nor observation ingestion can grant readiness, bypass <code>decapod validate</code>, or fabricate verification receipts.</li><li><strong>Confinement bounds:</strong> Extensions run either as sandboxed <code>wasm32-wasip2</code> components or over scrubbed stdio JSON-RPC (<code>decapod.plugin.rpc.v1</code>) without ambient host secrets.</li><li><strong>Default-deny egress &amp; canary redaction:</strong> Network egress is denied by default and checked against SSRF, IP-literal, cloud metadata (IMDS), and redirect negative vectors, alongside secret-canary redaction.</li><li><strong>Zero-egress local ingestion:</strong> Repository-side ingestion (<code>decapod observe ingest</code>) performs zero network egress, rejects raw secrets (<code>OBSERVATION_SECRET_DETECTED</code>), and enforces <code>CHECK(grants_readiness = 0)</code> at the SQLite DDL layer.</li></ol>
+<hr>
+<h2 id="verifying-an-extension-manifest-decapod-ext-verify">Verifying an Extension Manifest (<code>decapod ext verify</code>)<a class="docs-anchor" href="#verifying-an-extension-manifest-decapod-ext-verify" aria-label="Link to Verifying an Extension Manifest (decapod ext verify)">#</a></h2>
+<p>External providers declare their capabilities, runtime confinement, and egress declarations in a <code>decapod.extension-manifest.v1</code> JSON manifest. Verify a manifest (and optional artifact) against Decapod's adversarial conformance harness:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>decapod ext verify --manifest path/to/extension-manifest.json
+decapod ext verify --manifest path/to/extension-manifest.json --artifact path/to/plugin.wasm</code></pre></div>
+<ul><li><strong>RPC equivalent:</strong> <code>ext.verify</code></li><li><strong>What it enforces:</strong></li></ul>
+<ul><li><code>grants_readiness: false</code> (fails closed if any manifest or output claims readiness authority)</li><li><code>wasm32-wasip2</code> or scrubbed stdio JSON-RPC (<code>decapod.plugin.rpc.v1</code>) runtime bounds</li><li>Default-deny HTTPS egress (explicit host allowlists only; rejects IP literals, SSRF/IMDS targets, and unallowlisted redirects)</li><li>Secret-canary redaction and deterministic canonical digests</li></ul>
+<p>List shipped open-source reference infrastructure providers anchored to <code>decapod.infra.graph.v1</code> with:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>decapod ext providers</code></pre></div>
+<hr>
+<h2 id="zero-egress-observation-ingestion-decapod-observe-ingest">Zero-Egress Observation Ingestion (<code>decapod observe ingest</code>)<a class="docs-anchor" href="#zero-egress-observation-ingestion-decapod-observe-ingest" aria-label="Link to Zero-Egress Observation Ingestion (decapod observe ingest)">#</a></h2>
+<p>When an external provider or local wrapper collects research, search results, or telemetry outside the kernel, feed the bounded payload into Decapod through <code>decapod observe ingest</code>:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code># Ingest from a local JSON file
+decapod observe ingest --file observation.json
+
+# Or pipe from a scrubbed external provider wrapper over stdin
+provider-wrapper query &quot;rust async cancellation&quot; | decapod observe ingest --stdin</code></pre></div>
+<ul><li><strong>RPC equivalent:</strong> <code>observe.ingest</code></li><li><strong>Storage &amp; safety bounds:</strong></li></ul>
+<ul><li>Bounded payload size (<code>&lt;= 256 KiB</code>) and explicit TTL (<code>1..=31536000</code> seconds)</li><li>Keyed by composite <code>(extension_id, subject_key)</code> in lazily initialized local tables with SQLite <code>CHECK(grants_readiness = 0)</code></li><li>Payloads larger than <code>4 KiB</code> are externalized to <code>storage_components</code></li><li>Raw secrets and credentials are rejected fail-closed (<code>OBSERVATION_SECRET_DETECTED</code>)</li><li>Strictly zero network egress during ingestion; hosted remote backends fail closed (<code>OBSERVATION_REMOTE_TRANSPORT_DELEGATED</code>)</li></ul>
+<hr>
+<h2 id="plugging-in-external-knowledge-providers-eg-exa">Plugging In External Knowledge Providers (e.g., Exa)<a class="docs-anchor" href="#plugging-in-external-knowledge-providers-eg-exa" aria-label="Link to Plugging In External Knowledge Providers (e.g., Exa)">#</a></h2>
+<p>External search or knowledge providers, such as <strong>Exa</strong>, internal documentation indexes, or custom retrieval services, integrate cleanly without modifying Decapod's core binary or adding vendor SDK dependencies:</p>
+<ol><li><strong>Package the provider as a confined adapter:</strong> Wrap the provider behind a <code>wasm32-wasip2</code> component or scrubbed stdio JSON-RPC (<code>decapod.plugin.rpc.v1</code>) executable accompanied by a <code>decapod.extension-manifest.v1</code> manifest declaring only its required HTTPS host and <code>grants_readiness: false</code>.</li><li><strong>Verify before use:</strong> Run <code>decapod ext verify --manifest &lt;PATH&gt;</code> to confirm confinement, default-deny egress, and secret-canary invariants.</li><li><strong>Ingest observations with zero kernel egress:</strong> Pass retrieved snippets as bounded JSON payloads into <code>decapod observe ingest --stdin</code> (or <code>--file</code>). The retrieved context is stored locally as non-authoritative data (<code>grants_readiness = 0</code>) that agents can consult during orientation without conferring action authority or affecting <code>decapod validate</code> proof gates.</li></ol>
+    </div>
+    <aside class="docs-sponsor docs-sponsor-bar" aria-label="Sponsor DecapodLabs">
+      <div class="docs-sponsor-bar-copy">
+        <span class="docs-sponsor-bar-label">Support open-source Decapod</span>
+        <a class="docs-sponsor-fallback-link" href="https://github.com/sponsors/DecapodLabs" target="_blank" rel="noopener noreferrer">Sponsor DecapodLabs on GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="docs-sponsor-frame-wrap docs-sponsor-frame-wrap-button">
+        <iframe class="docs-sponsor-frame docs-sponsor-frame-button" src="https://github.com/sponsors/DecapodLabs/button" title="Sponsor DecapodLabs" height="32" width="114" loading="lazy" referrerpolicy="no-referrer"></iframe>
+      </div>
+    </aside>
+    <div class="docs-article-meta">
+      <span>Owned by <code>DecapodLabs/decapod</code></span>
+      <a class="docs-edit-link" href="https://github.com/DecapodLabs/decapod/edit/master/docs/book/src/reference/extensions.md" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
+    </div>
+    <nav class="docs-pager" aria-label="Page navigation">
+  <a class="docs-pager-card" href="/docs/decapod/reference/artifacts/"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">Artifacts</span></a>
+  <a class="docs-pager-card is-next" href="/docs/decapod/reference/nix/"><span class="docs-pager-label">Next →</span><span class="docs-pager-title">Nix Packaging</span></a>
+</nav>
+  </article>
+  <aside class="docs-toc" aria-label="On this page">
+  <p class="docs-toc-title">On this page</p>
+  <ul class="docs-toc-list">
+    <li class="is-h2"><a href="#core-guarantees">Core Guarantees</a></li><li class="is-h2"><a href="#verifying-an-extension-manifest-decapod-ext-verify">Verifying an Extension Manifest (decapod ext verify)</a></li><li class="is-h2"><a href="#zero-egress-observation-ingestion-decapod-observe-ingest">Zero-Egress Observation Ingestion (decapod observe ingest)</a></li><li class="is-h2"><a href="#plugging-in-external-knowledge-providers-eg-exa">Plugging In External Knowledge Providers (e.g., Exa)</a></li>
+  </ul>
+</aside>
+</main>
+<footer class="footer">
+  <div class="wrap footer-row docs-footer-row">
+    <div class="docs-footer-brand">
+      <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+      <p>&copy; Decapod Labs. Documentation is built reproducibly from each product repository.</p>
+    </div>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/docs/">Docs Hub</a>
+      <a href="/docs/memoria/">Memoria</a>
+      <a href="/docs/decapod/">Decapod</a>
+      <a href="/docs/darkmatter/">Darkmatter</a>
+      <a href="/specs/">Open Specs</a>
+      <a href="/status/">Status</a>
+      <a href="/trust/index.html">Trust &amp; Privacy</a>
+    </nav>
+  </div>
+</footer>
+<div id="docs-search-modal" class="docs-search-modal" role="dialog" aria-modal="true" aria-label="Search Decapod Labs documentation" hidden>
+  <div class="docs-search-dialog">
+    <div class="docs-search-input-row">
+      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or Darkmatter docs…" autocomplete="off" aria-label="Search documentation">
+      <button type="button" id="docs-search-close" class="docs-search-close" aria-label="Close search">Esc</button>
+    </div>
+    <div class="docs-search-scopes" role="group" aria-label="Filter search by product">
+      <button type="button" class="docs-scope-pill" data-docs-scope="all" aria-pressed="true">All Docs</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="memoria" aria-pressed="false">Memoria</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="decapod" aria-pressed="false">Decapod</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">Darkmatter</button>
+    </div>
+    <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
+  </div>
+</div>
+<script src="/docs/docs.js?v=20261224-docs-sponsors-v1" defer></script>
+</body>
+</html>

@@ -78,8 +78,50 @@ interface SearchEntry {
   snippet: string;
 }
 
-const CSS_VERSION = "20261224-docs-brand-v2";
+const CSS_VERSION = "20261224-docs-sponsors-v1";
 const SITE_ORIGIN = "https://decapodlabs.ai";
+export const DECAPOD_SPONSOR_URL = "https://github.com/sponsors/DecapodLabs";
+export const DECAPOD_SPONSOR_BUTTON_SRC = "https://github.com/sponsors/DecapodLabs/button";
+export const DECAPOD_SPONSOR_CARD_SRC = "https://github.com/sponsors/DecapodLabs/card";
+
+export type DecapodSponsorVariant = "card" | "button" | null;
+
+export function resolveDecapodSponsorVariant(
+  product: string,
+  slug: string,
+): DecapodSponsorVariant {
+  if (product !== "decapod") return null;
+  if (slug === "" || slug === "contributing") return "card";
+  return "button";
+}
+
+export function renderDecapodSponsor(variant: DecapodSponsorVariant): string {
+  if (variant === "card") {
+    return `<aside class="docs-sponsor docs-sponsor-card" aria-labelledby="docs-sponsor-heading">
+      <div class="docs-sponsor-head">
+        <p class="docs-sponsor-eyebrow">OPEN-SOURCE SUPPORT</p>
+        <h2 id="docs-sponsor-heading" class="docs-sponsor-title">Support open-source Decapod</h2>
+        <p class="docs-sponsor-copy">Decapod is free, local-first, and open source. Voluntary sponsorship via GitHub Sponsors supports ongoing maintenance and remains separate from Darkmatter team plans.</p>
+      </div>
+      <div class="docs-sponsor-frame-wrap docs-sponsor-frame-wrap-card">
+        <iframe class="docs-sponsor-frame docs-sponsor-frame-card" src="${DECAPOD_SPONSOR_CARD_SRC}" title="Sponsor DecapodLabs" height="225" width="600" loading="lazy" referrerpolicy="no-referrer"></iframe>
+      </div>
+      <p class="docs-sponsor-fallback">Embed unavailable or blocked? <a class="docs-sponsor-fallback-link" href="${DECAPOD_SPONSOR_URL}" target="_blank" rel="noopener noreferrer">Sponsor DecapodLabs on GitHub <span aria-hidden="true">↗</span></a>.</p>
+    </aside>`;
+  }
+  if (variant === "button") {
+    return `<aside class="docs-sponsor docs-sponsor-bar" aria-label="Sponsor DecapodLabs">
+      <div class="docs-sponsor-bar-copy">
+        <span class="docs-sponsor-bar-label">Support open-source Decapod</span>
+        <a class="docs-sponsor-fallback-link" href="${DECAPOD_SPONSOR_URL}" target="_blank" rel="noopener noreferrer">Sponsor DecapodLabs on GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="docs-sponsor-frame-wrap docs-sponsor-frame-wrap-button">
+        <iframe class="docs-sponsor-frame docs-sponsor-frame-button" src="${DECAPOD_SPONSOR_BUTTON_SRC}" title="Sponsor DecapodLabs" height="32" width="114" loading="lazy" referrerpolicy="no-referrer"></iframe>
+      </div>
+    </aside>`;
+  }
+  return "";
+}
 
 function sanitizeEmDashes(text: string): string {
   return text
@@ -744,12 +786,22 @@ export async function buildProduct(
     if (
       manifest.product === "decapod" &&
       page.slug === "quickstart" &&
-      !rawMd.includes("brew install decapodlabs/tap/decapod")
+      (!rawMd.includes("brew install decapodlabs/tap/decapod") ||
+        (rawMd.includes("cargo binstall decapod") &&
+          rawMd.indexOf("brew install decapodlabs/tap/decapod") >
+            rawMd.indexOf("cargo binstall decapod")))
     ) {
-      rawMd = rawMd.replace(
-        "Choose either prebuilt binary installation or building from source:",
-        "Install via Homebrew (primary distribution for macOS Apple Silicon/Intel and Linux ARM64/x86_64; no Rust toolchain required):\n\n```bash\nbrew install decapodlabs/tap/decapod\n```\n\nSecondary alternatives (Cargo or Nix; see [Nix Packaging](reference/nix.md)):",
-      );
+      if (!rawMd.includes("brew install decapodlabs/tap/decapod")) {
+        rawMd = rawMd.replace(
+          "Choose either prebuilt binary installation or building from source:",
+          "Install via Homebrew (primary distribution for macOS Apple Silicon/Intel and Linux ARM64/x86_64; no Rust toolchain required):\n\n```bash\nbrew install decapodlabs/tap/decapod\n```\n\nSecondary alternatives (Cargo or Nix; see [Nix Packaging](reference/nix.md)):",
+        );
+      } else {
+        rawMd = rawMd.replace(
+          /Choose a prebuilt binary \(Cargo `binstall` or Homebrew\) or build from source:\n\n```bash\n# Fastest when cargo-binstall is installed \(requires Rust\/Cargo \+ cargo-binstall\):\ncargo binstall decapod\n\n# Or install via Homebrew \(macOS \/ Linux\):\nbrew install decapodlabs\/tap\/decapod\n\n# Or compile directly from crates\.io with locked dependencies:\ncargo install decapod --locked\n```/,
+          "Install via Homebrew (primary distribution for macOS Apple Silicon/Intel and Linux ARM64/x86_64; no Rust toolchain required):\n\n```bash\n# Recommended: Homebrew (macOS / Linux)\nbrew install decapodlabs/tap/decapod\n\n# Or prebuilt binary via cargo-binstall (requires Rust/Cargo + cargo-binstall):\ncargo binstall decapod\n\n# Or compile directly from crates.io with locked dependencies:\ncargo install decapod --locked\n```",
+        );
+      }
     }
     if (manifest.product === "memoria") {
       rawMd = rawMd.replaceAll("DecapodLabs/tap/memoria", "decapodlabs/tap/memoria");
@@ -804,6 +856,10 @@ ${manifest.sections.map((sec) => `
 </nav>`
       : "";
 
+    const sponsorHtml = renderDecapodSponsor(
+      resolveDecapodSponsorVariant(manifest.product, page.slug),
+    );
+
     const body = `<main id="main" class="docs-shell">
   ${sidebarHtml}
   <article class="docs-article">
@@ -815,7 +871,7 @@ ${manifest.sections.map((sec) => `
     </nav>
     <div class="docs-prose">
       ${contentHtml}
-    </div>
+    </div>${sponsorHtml ? `\n    ${sponsorHtml}` : ""}
     <div class="docs-article-meta">
       <span>Owned by <code>${escapeHtml(owner)}</code></span>
       <a class="docs-edit-link" href="${escapeHtml(editUrl)}" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
