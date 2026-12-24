@@ -1642,29 +1642,29 @@
   border-radius: var(--ds-radius-md);
 }
 
-/* Darkmatter Unified Obsidian & Gallery Alabaster Design Tokens (100% cohesive with workspace.css) */
+/* Darkmatter Unified Electric Observatory Blue & Gallery Alabaster Design Tokens (100% cohesive with workspace.css) */
 .admin-page[data-theme="dark"] {
   color-scheme: dark;
   --ds-bg: #070b13;
   --ds-bg-subtle: rgba(12, 18, 31, 0.72);
   --ds-bg-muted: rgba(20, 31, 52, 0.72);
   --ds-bg-hover: rgba(28, 42, 68, 0.76);
-  --ds-surface: #0d1423;
-  --ds-surface-elevated: rgba(16, 24, 41, 0.94);
-  --ds-fg: #e8eff9;
+  --ds-surface: #0d1526;
+  --ds-surface-elevated: rgba(19, 30, 52, 0.94);
+  --ds-fg: #f1f5fb;
   --ds-fg-secondary: #b6c6de;
-  --ds-fg-muted: #8b9db8;
-  --ds-fg-subtle: #5e708b;
+  --ds-fg-muted: #9fb0c9;
+  --ds-fg-subtle: #8396b3;
   --ds-on-dark: #06141a;
-  --ds-border: rgba(148, 179, 224, 0.14);
-  --ds-border-strong: rgba(148, 179, 224, 0.26);
-  --ds-border-hover: rgba(148, 179, 224, 0.40);
-  --ds-border-focus: rgba(69, 211, 197, 0.55);
-  --ds-accent: #45d3c5;
-  --ds-accent-hover: #5ee3d6;
-  --ds-accent-ink: #45d3c5;
-  --ds-accent-soft: rgba(69, 211, 197, 0.14);
-  --ds-accent-border: rgba(69, 211, 197, 0.42);
+  --ds-border: rgba(186, 214, 255, 0.10);
+  --ds-border-strong: rgba(186, 214, 255, 0.19);
+  --ds-border-hover: rgba(186, 214, 255, 0.34);
+  --ds-border-focus: rgba(56, 189, 248, 0.55);
+  --ds-accent: #38bdf8;
+  --ds-accent-hover: #60a5fa;
+  --ds-accent-ink: #38bdf8;
+  --ds-accent-soft: rgba(56, 189, 248, 0.14);
+  --ds-accent-border: rgba(96, 165, 250, 0.44);
   --ds-success: #4ade80;
   --ds-success-bg: rgba(74, 222, 128, 0.12);
   --ds-success-border: rgba(74, 222, 128, 0.34);
@@ -1685,6 +1685,10 @@
   --ds-radius-lg: 14px;
   background: var(--ds-bg);
   color: var(--ds-fg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .admin-page[data-theme="dark"] .ds-card,
@@ -1846,26 +1850,26 @@
 
 .admin-page[data-theme="light"] {
   color-scheme: light;
-  --ds-bg: #f5f2ea;
-  --ds-bg-subtle: rgba(242, 238, 228, 0.85);
-  --ds-bg-muted: rgba(232, 227, 215, 0.82);
-  --ds-bg-hover: rgba(226, 220, 206, 0.85);
-  --ds-surface: #faf8f3;
-  --ds-surface-elevated: rgba(253, 252, 249, 0.96);
-  --ds-fg: #141b29;
+  --ds-bg: #f8f6f0;
+  --ds-bg-subtle: rgba(244, 240, 232, 0.86);
+  --ds-bg-muted: rgba(235, 230, 218, 0.84);
+  --ds-bg-hover: rgba(226, 220, 206, 0.86);
+  --ds-surface: #fcfbf7;
+  --ds-surface-elevated: rgba(254, 253, 250, 0.96);
+  --ds-fg: #121a28;
   --ds-fg-secondary: #344157;
-  --ds-fg-muted: #526077;
-  --ds-fg-subtle: #7c889d;
+  --ds-fg-muted: #425066;
+  --ds-fg-subtle: #55637a;
   --ds-on-dark: #ffffff;
-  --ds-border: rgba(20, 27, 41, 0.12);
-  --ds-border-strong: rgba(20, 27, 41, 0.24);
-  --ds-border-hover: rgba(20, 27, 41, 0.36);
-  --ds-border-focus: rgba(14, 124, 123, 0.45);
-  --ds-accent: #0e7c7b;
-  --ds-accent-hover: #0b6665;
-  --ds-accent-ink: #0e7c7b;
-  --ds-accent-soft: rgba(14, 124, 123, 0.11);
-  --ds-accent-border: rgba(14, 124, 123, 0.38);
+  --ds-border: rgba(18, 26, 40, 0.11);
+  --ds-border-strong: rgba(18, 26, 40, 0.22);
+  --ds-border-hover: rgba(18, 26, 40, 0.34);
+  --ds-border-focus: rgba(2, 132, 199, 0.45);
+  --ds-accent: #0369a1;
+  --ds-accent-hover: #0284c7;
+  --ds-accent-ink: #0369a1;
+  --ds-accent-soft: rgba(2, 132, 199, 0.11);
+  --ds-accent-border: rgba(2, 132, 199, 0.38);
   --ds-success: #15803d;
   --ds-success-bg: rgba(21, 128, 61, 0.10);
   --ds-success-border: rgba(21, 128, 61, 0.32);
@@ -1886,6 +1890,10 @@
   --ds-radius-lg: 14px;
   background: var(--ds-bg);
   color: var(--ds-fg);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .admin-page[data-theme="light"] .ds-card,
@@ -2781,8 +2789,8 @@ body.dm-unified-app {
 }
 
 body.dm-unified-app[data-theme="light"] {
-  background: var(--ds-bg, #f5f2ea);
-  color: var(--ds-fg, #141b29);
+  background: var(--ds-bg, #f8f6f0);
+  color: var(--ds-fg, #121a28);
 }
 
 .dm-stage-host {
@@ -2794,7 +2802,7 @@ body.dm-unified-app[data-theme="light"] {
 }
 
 body.dm-unified-app[data-theme="light"] .dm-stage-host {
-  background: var(--ds-bg, #f5f2ea);
+  background: var(--ds-bg, #f8f6f0);
 }
 
 .dm-stage-mount {
@@ -2967,12 +2975,12 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
 }
 
 .dm-access-shelf {
-  --dm-access-surface: #0d1423;
-  --dm-access-ink: #e8eff9;
-  --dm-access-muted: #a8b8ce;
+  --dm-access-surface: #0d1526;
+  --dm-access-ink: #f1f5fb;
+  --dm-access-muted: #9fb0c9;
   --dm-access-border: #304059;
-  --dm-access-accent: #45d3c5;
-  --dm-access-on-accent: #071b24;
+  --dm-access-accent: #38bdf8;
+  --dm-access-on-accent: #06141a;
   position: fixed;
   z-index: 35;
   inset: auto 0 0;
@@ -2988,11 +2996,11 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
 
 .dm-landing:has(.workspace-app[data-theme="light"]) .dm-access-shelf,
 .dm-landing[data-theme="light"]:not(:has(.workspace-app)) .dm-access-shelf {
-  --dm-access-surface: #faf8f3;
-  --dm-access-ink: #141b29;
-  --dm-access-muted: #526077;
+  --dm-access-surface: #fcfbf7;
+  --dm-access-ink: #121a28;
+  --dm-access-muted: #425066;
   --dm-access-border: #c8c6bf;
-  --dm-access-accent: #0e6767;
+  --dm-access-accent: #0369a1;
   --dm-access-on-accent: #fff;
 }
 
@@ -3201,18 +3209,18 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
   --dm-preview-dock-top: max(4.25rem, calc(env(safe-area-inset-top) + 3.5rem));
   --dm-preview-dock-edge: 1rem;
   --dm-preview-cluster-anchor: calc(50% - 1.15rem);
-  --dm-preview-surface: rgba(13, 20, 35, 0.90);
-  --dm-preview-ink: #e8eff9;
-  --dm-preview-border: rgba(148, 179, 224, 0.24);
-  --dm-preview-accent: #45d3c5;
+  --dm-preview-surface: rgba(13, 21, 38, 0.90);
+  --dm-preview-ink: #f1f5fb;
+  --dm-preview-border: rgba(186, 214, 255, 0.22);
+  --dm-preview-accent: #38bdf8;
 }
 
 .dm-landing:has(.workspace-app[data-theme="light"]):has(#dm-preview-access-popover),
 .dm-landing[data-theme="light"]:not(:has(.workspace-app)):has(#dm-preview-access-popover) {
-  --dm-preview-surface: rgba(250, 248, 243, 0.94);
-  --dm-preview-ink: #141b29;
-  --dm-preview-border: rgba(20, 27, 41, 0.18);
-  --dm-preview-accent: #0e7c7b;
+  --dm-preview-surface: rgba(252, 251, 247, 0.94);
+  --dm-preview-ink: #121a28;
+  --dm-preview-border: rgba(18, 26, 40, 0.18);
+  --dm-preview-accent: #0369a1;
 }
 
 .dm-landing:has(#dm-preview-access-popover) .dm-stage-host {
@@ -4351,10 +4359,10 @@ body.dm-unified-app[data-theme="light"] .dm-settings-drawer-backdrop {
   overflow-y: auto;
   border-radius: 0;
   border-left: 1px solid var(--ds-border-strong);
-  background: rgba(13, 20, 35, 0.94);
+  background: rgba(13, 21, 38, 0.94);
   backdrop-filter: blur(24px) saturate(145%);
   -webkit-backdrop-filter: blur(24px) saturate(145%);
-  box-shadow: -20px 0 60px rgba(0, 0, 0, 0.55), inset 1px 0 0 rgba(69, 211, 197, 0.14);
+  box-shadow: -20px 0 60px rgba(0, 0, 0, 0.55), inset 1px 0 0 rgba(56, 189, 248, 0.16);
   padding: 24px 24px 24px;
   box-sizing: border-box;
   display: flex;
@@ -4364,9 +4372,9 @@ body.dm-unified-app[data-theme="light"] .dm-settings-drawer-backdrop {
 }
 
 body.dm-unified-app[data-theme="light"] .dm-glass-drawer {
-  background: rgba(250, 248, 243, 0.96);
+  background: rgba(252, 251, 247, 0.96);
   border-left-color: var(--ds-border-strong);
-  box-shadow: -20px 0 50px rgba(20, 27, 41, 0.14), inset 1px 0 0 rgba(14, 124, 123, 0.14);
+  box-shadow: -20px 0 50px rgba(18, 26, 40, 0.14), inset 1px 0 0 rgba(2, 132, 199, 0.14);
 }
 
 .dm-drawer-head,
@@ -4387,20 +4395,20 @@ body.dm-unified-app[data-theme="light"] .dm-glass-drawer {
   width: min(1040px, 96vw);
   height: 100vh;
   overflow-y: auto;
-  background: rgba(13, 20, 35, 0.94);
+  background: rgba(13, 21, 38, 0.94);
   border-left: 1px solid var(--ds-border-strong);
   backdrop-filter: blur(26px) saturate(145%);
   -webkit-backdrop-filter: blur(26px) saturate(145%);
-  box-shadow: -22px 0 64px rgba(0, 0, 0, 0.58), inset 1px 0 0 rgba(69, 211, 197, 0.16);
+  box-shadow: -22px 0 64px rgba(0, 0, 0, 0.58), inset 1px 0 0 rgba(56, 189, 248, 0.18);
   padding: 24px 26px 28px;
   box-sizing: border-box;
   animation: dmDrawerSlideIn 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 body.dm-unified-app[data-theme="light"] .dm-settings-drawer-panel {
-  background: rgba(250, 248, 243, 0.96);
+  background: rgba(252, 251, 247, 0.96);
   border-left-color: var(--ds-border-strong);
-  box-shadow: -20px 0 52px rgba(20, 27, 41, 0.15), inset 1px 0 0 rgba(14, 124, 123, 0.14);
+  box-shadow: -20px 0 52px rgba(18, 26, 40, 0.15), inset 1px 0 0 rgba(2, 132, 199, 0.14);
 }
 
 .dm-drawer-footer-links {

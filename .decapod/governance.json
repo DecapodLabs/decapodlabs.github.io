@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "d5940204728ba234ee4796ace9f4c112114aeeb9",
+    "accepted_commit": "1c59755a14323027a22d0cb74fd1fee321a9d558",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -143,31 +143,36 @@
     }
   },
   "change": {
-    "id": "change_01MAK64KKDHNPPCQM8T27PPK0M",
-    "base_commit": "d5940204728ba234ee4796ace9f4c112114aeeb9",
+    "id": "change_01MAKAACQ8N9KKHR2E97FE4HSC",
+    "base_commit": "1c59755a14323027a22d0cb74fd1fee321a9d558",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim-calendar-skin-colophon-founder": {
-      "statement": "The Talk to us drawer and /contact/ calendar render inside a calibrated dark-obsidian optical skin with dead-centered slot booking modal, /research/#company renders dark obsidian (#090d16) with high-contrast buttons, and self-hosted founder-alex-raber.{webp,jpg} loads across every Alex H. Raber mention with 59/59 Deno tests green.",
-      "falsifier": "Any failure in scripts/check-site.ts, the 11 Deno test suites, white-on-white computed contrast on /research/#company, clipped booking modal in Chrome, or broken founder image.",
+    "darkmatter-136-observatory-bundle": {
+      "statement": "Published 81-file Darkmatter #136 (8cf166eb6ad750fe2cc0d4c35d70832c3e647131, Electric Observatory Blue) web portal bundle matches cloud-app-manifest.json (asset_release: 20261224-darkmatter-observatory-136, source_revision: f9bbfd226f5ce5f2fb31ba065e5ffda3d07f2b7a, source_clean: true) with 81/81 SHA-256 parity, zero em-dashes, zero confidentiality violations, 67/67 Deno tests passing, and clean static-source checks.",
+      "falsifier": "Any digest mismatch in verify-cloud-web-publication.mjs or tests/publication_provenance_test.ts, any em-dash or confidentiality violation, any failure in scripts/check-site.ts or deno test, or any blocker in decapod validate.",
       "status": "supported",
       "proof_refs": [
-        "chrome-cdp:talk-drawer-modal-centered-and-colophon-rgb-9-13-22",
-        "deno:11-suites=59/59-passed",
-        "deno:check-site.ts=passed"
+        "deno-test:67/67-passed",
+        "scripts/check-site.ts:passed",
+        "verify-cloud-web-publication.mjs:81/81-verified"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-calendar-skin-founder-v1",
-      "summary": "Obsidian 2-column Google Calendar concierge skin, /research/#company contrast fix, self-hosted Alex H. Raber founder headshot site-wide, and 2027 security research & remediation positioning verified by 59/59 tests and live Chrome QA",
-      "input_digest": "sha256:b07f67a9e8f81db0c4ccac8100d45f632c7df1232af7368d659f285ed23aa015"
+      "id": "dm136-observatory-publish",
+      "summary": "Publish Darkmatter #136 (8cf166e, Electric Observatory Blue) web portal bundle 20261224-darkmatter-observatory-136, update provenance test and living specs, and refresh Decapod 0.201.0 projections",
+      "input_digest": "sha256:8cd9f97434cf9b266a26a21bcb0266d4457c16ad31cbd790cf968513aca10ebb",
+      "proof_refs": [
+        "deno-test:67/67-passed",
+        "scripts/check-site.ts:passed",
+        "verify-cloud-web-publication.mjs:81/81-verified"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MAK64KKDHNPPCQM8T27PPK0M": {
+    "intent:change_01MAKAACQ8N9KKHR2E97FE4HSC": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -177,14 +182,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAK64KKDHNPPCQM8T27PPK0M",
+      "id": "intent:change_01MAKAACQ8N9KKHR2E97FE4HSC",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Obsidian bespoke skin and concierge framing for Talk to us and /contact/ Google Calendar",
-      "refined_intent": "Obsidian bespoke skin and concierge framing for Talk to us and /contact/ Google Calendar",
+      "raw_intent": "Publish Darkmatter #136 cloud web bundle (20261224-darkmatter-observatory-136)",
+      "refined_intent": "Publish Darkmatter #136 cloud web bundle (20261224-darkmatter-observatory-136)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -197,94 +202,96 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Obsidian bespoke skin and concierge framing for Talk to us and /contact/ Google Calendar",
+      "intent": "Publish the compiled 81-file Darkmatter #136 (8cf166eb6ad750fe2cc0d4c35d70832c3e647131, Electric Observatory Blue) web portal bundle (asset_release: 20261224-darkmatter-observatory-136, source_revision: f9bbfd226f5ce5f2fb31ba065e5ffda3d07f2b7a) to decapodlabs.github.io, update publication_provenance_test.ts to pin the new asset_release, update living specs, and verify full static, Deno, and decapod validate readiness.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "decapod validate",
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. tests/"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented calibrated dark-obsidian optical calendar skin with dead-centered modal crop, dark reticle background-color isolation fixing /research/#company contrast, and self-hosted founder portrait assets",
-          "reviewed_code_fingerprint": "d49aeea645af182641aad102601bc35feeb601293dc6f9434bb868ae83729a4e",
-          "reviewed_diff_fingerprint": "59ae1767ff7f77de9b36e2acd39211754a93d5b2bebdbd3ee9b203ec70ea351a",
-          "spec_material_hash": "05ffa0fecbc30b8d35d01fe60a2e461cf7c1ffba428efcfdb1dfeb14b9c60cd8"
+          "reason": "Documented manifest-bound 81-file bundle publication, revision-addressed morphogenesis continuity at 8cf166eb6ad750fe2cc0d4c35d70832c3e647131, Electric Observatory Blue token alignment, trajectory replay, knowledge inspection, and control plane collaboration section.",
+          "reviewed_code_fingerprint": "61d40b25d476d8c0bb03ab2e8eea11e61f906bebb03ee0b6b81867c25bdd7ee9",
+          "reviewed_diff_fingerprint": "5106e11bafbdf2d167205d289fb12dffd9d6e03fa4046ed4c80cfe4daf9ec01d",
+          "spec_material_hash": "99aa9aeae3c3f7b7db6fc7a249fa5470d24ddb30280e5a5a2a1f1312cc75f593"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented self-hosted /assets/founder-alex-raber.{webp,jpg}, cache-busted 20261223-cal assets, 2-column Talk to us concierge drawer, dark-skinned /contact/ embed, and 2027 security remediation copy",
-          "reviewed_code_fingerprint": "d49aeea645af182641aad102601bc35feeb601293dc6f9434bb868ae83729a4e",
-          "reviewed_diff_fingerprint": "59ae1767ff7f77de9b36e2acd39211754a93d5b2bebdbd3ee9b203ec70ea351a",
-          "spec_material_hash": "38b7b6d325b1142b8cd263c8d3a0368a2ec8df3f386606ac2fc3d9fccf43df54"
+          "reason": "Documented cloud-app-manifest.json 20261224-darkmatter-observatory-136 contract, /darkmatter/ and compatibility route asset bindings, superstructure sub-manifest pin at 8cf166eb6ad750fe2cc0d4c35d70832c3e647131, and updated publication_provenance_test.ts verification.",
+          "reviewed_code_fingerprint": "61d40b25d476d8c0bb03ab2e8eea11e61f906bebb03ee0b6b81867c25bdd7ee9",
+          "reviewed_diff_fingerprint": "5106e11bafbdf2d167205d289fb12dffd9d6e03fa4046ed4c80cfe4daf9ec01d",
+          "spec_material_hash": "2998cd0af085b684dc14edf9f1dd4f7f3c764c68cf8be1ec1c40339c38391e91"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No change to deployment workflow, endpoints, or operational status behavior",
-          "reviewed_code_fingerprint": "d49aeea645af182641aad102601bc35feeb601293dc6f9434bb868ae83729a4e",
-          "reviewed_diff_fingerprint": "59ae1767ff7f77de9b36e2acd39211754a93d5b2bebdbd3ee9b203ec70ea351a",
+          "reason": "Static GitHub Pages hosting and publication workflow unchanged for Darkmatter #136 bundle release 20261224-darkmatter-observatory-136; only generated attestation fingerprint refreshed.",
+          "reviewed_code_fingerprint": "61d40b25d476d8c0bb03ab2e8eea11e61f906bebb03ee0b6b81867c25bdd7ee9",
+          "reviewed_diff_fingerprint": "5106e11bafbdf2d167205d289fb12dffd9d6e03fa4046ed4c80cfe4daf9ec01d",
           "spec_material_hash": "69ce36b9c45ec15e2fa4484af38dd271466f3a4c2660ec3ee025688c20094911"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Founder headshot is strictly self-hosted under assets/ with zero third-party CDN/analytics requests; /specs/ remains zero-script and signed cloud-app-manifest.json is untouched",
-          "reviewed_code_fingerprint": "d49aeea645af182641aad102601bc35feeb601293dc6f9434bb868ae83729a4e",
-          "reviewed_diff_fingerprint": "59ae1767ff7f77de9b36e2acd39211754a93d5b2bebdbd3ee9b203ec70ea351a",
+          "reason": "Security posture unchanged: zero inline scripts, no-referrer metadata, SHA-256 manifest pinning, zero third-party trackers, and strict public confidentiality gate preserved and verified for 20261224-darkmatter-observatory-136.",
+          "reviewed_code_fingerprint": "61d40b25d476d8c0bb03ab2e8eea11e61f906bebb03ee0b6b81867c25bdd7ee9",
+          "reviewed_diff_fingerprint": "5106e11bafbdf2d167205d289fb12dffd9d6e03fa4046ed4c80cfe4daf9ec01d",
           "spec_material_hash": "b53e74deabadfc3d373e48332d96eb12a4cf479afb20739b99b5b27db7325b88"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Obsidian bespoke skin and concierge framing for Talk to us and /contact/ Google Calendar",
+      "title": "Publish Darkmatter #136 cloud web bundle (20261224-darkmatter-observatory-136)",
       "todo_ids": [
-        "cicd_01mak5xns0b1tsf6"
+        "fend_01maka8nf9t4yhyv"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798088248Z"
+      "updated_at": "1798092428Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:e6e1d13261ae6e92226b7e7dd8be19f86c1e1b2f9a3cb2ccf9c3e0b29547ae04",
+      "artifact_hash": "sha256:0e840c569508b9bde38684805c8df9614a516a6f34ae43d6bd7fe69e548da2a3",
       "checks": [
         {
-          "name": "chrome-cdp-calendar-colophon-founder",
+          "name": "bundle-publication-verify",
           "status": "passed"
         },
         {
-          "name": "deno-test-11-suites",
+          "name": "deno-test-suite",
           "status": "passed"
         },
         {
-          "name": "scripts/check-site.ts",
+          "name": "static-source",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verify",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAK64KKDHNPPCQM8T27PPK0M",
+            "intent_id": "intent:change_01MAKAACQ8N9KKHR2E97FE4HSC",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAK64KKDHNPPCQM8T27PPK0M",
+            "intent_id": "intent:change_01MAKAACQ8N9KKHR2E97FE4HSC",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAK64KS0XWV0BXRFB2QBKRVZ",
+            "detail": "trajectory:branch_01MAKAACTSP3V9ZZR9AQC2Z8QR",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAK64KKDHNPPCQM8T27PPK0M",
+            "intent_id": "intent:change_01MAKAACQ8N9KKHR2E97FE4HSC",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -293,45 +300,42 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAK64KS0XWV0BXRFB2QBKRVZ": {
+          "branch_01MAKAACTSP3V9ZZR9AQC2Z8QR": {
             "evidence_only": true,
-            "id": "branch_01MAK64KS0XWV0BXRFB2QBKRVZ",
-            "intent_id": "intent:change_01MAK64KKDHNPPCQM8T27PPK0M",
+            "id": "branch_01MAKAACTSP3V9ZZR9AQC2Z8QR",
+            "intent_id": "intent:change_01MAKAACQ8N9KKHR2E97FE4HSC",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "verify",
+                "command": "verify-cloud-web-publication.mjs --expected-source-revision f9bbfd226f5ce5f2fb31ba065e5ffda3d07f2b7a --verify-source --strict-no-extra-files",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "styles.css",
-                  "main.js",
-                  "contact/index.html",
-                  "contact/booking.js",
-                  "research/index.html",
-                  "assets/founder-alex-raber.webp",
-                  "assets/founder-alex-raber.jpg",
-                  "styles.css",
-                  "tecr.css",
-                  "main.js",
-                  "contact/index.html",
-                  "contact/booking.js",
-                  "research/index.html",
-                  "enterprise/index.html",
-                  "decapod.html",
-                  "index.html",
-                  "films/index.html",
-                  "ltaw/index.html",
-                  "trwa.html",
-                  "teea.html",
-                  "tbop.html",
-                  "tecr.html",
-                  "tiai.html",
-                  "tests/site_uplift_311_318_test.ts",
-                  "59/59 Deno tests passed; Chrome verified 2-column dark calendar drawer, dead-centered dark slot booking modal, /research/#company bg rgb(9,13,22) with high-contrast buttons, /contact/ obsidian calendar, and self-hosted 256x256 founder portrait"
+                  "cloud-app-manifest.json",
+                  "tests/publication_provenance_test.ts",
+                  "scripts/check-site.ts",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "cloud-app-manifest.json",
+                  "darkmatter/index.html",
+                  "admin/index.html",
+                  "cloud/admin/index.html",
+                  "admin/admin.css",
+                  "admin/admin.js",
+                  "darkmatter/morphogenesis/darkmatter-superstructure-manifest.json",
+                  "darkmatter/morphogenesis/8cf166eb6ad750fe2cc0d4c35d70832c3e647131/darkmatter-superstructure-manifest.json",
+                  "tests/publication_provenance_test.ts",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "verify-cloud-web-publication.mjs verified 81/81 files (79 text, 2 binary) with source_verified=true and extra_files_checked=true for asset_release 20261224-darkmatter-observatory-136 at source_revision f9bbfd226f5ce5f2fb31ba065e5ffda3d07f2b7a",
+                  "scripts/check-site.ts passed across 14 documents, 670 local assets, 163 fragment links, 11 JSON-LD blocks, 72 sitemap URLs",
+                  "deno test --no-remote --no-npm --allow-read=. tests/ passed 67 passed, 0 failed across all 14 test suites"
                 ],
                 "proof_refs": [
-                  "scripts/check-site.ts",
-                  "deno-test-11-suites",
-                  "chrome-cdp-calendar-colophon-founder"
+                  "bundle-publication-verify",
+                  "static-source",
+                  "deno-test-suite"
                 ],
                 "scope": [
                   "root"
@@ -343,50 +347,52 @@
           }
         }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "decapod rpc --op specs.refresh",
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. tests/",
+        "verify-cloud-web-publication.mjs --expected-source-revision f9bbfd226f5ce5f2fb31ba065e5ffda3d07f2b7a --verify-source --strict-no-extra-files"
+      ],
       "destination": "pull request",
       "evidence": [
-        "59/59 Deno tests passed; Chrome verified 2-column dark calendar drawer, dead-centered dark slot booking modal, /research/#company bg rgb(9,13,22) with high-contrast buttons, /contact/ obsidian calendar, and self-hosted 256x256 founder portrait"
+        "deno test --no-remote --no-npm --allow-read=. tests/ passed 67 passed, 0 failed across all 14 test suites",
+        "scripts/check-site.ts passed across 14 documents, 670 local assets, 163 fragment links, 11 JSON-LD blocks, 72 sitemap URLs",
+        "verify-cloud-web-publication.mjs verified 81/81 files (79 text, 2 binary) with source_verified=true and extra_files_checked=true for asset_release 20261224-darkmatter-observatory-136 at source_revision f9bbfd226f5ce5f2fb31ba065e5ffda3d07f2b7a"
       ],
       "inspected_files": [
-        "contact/booking.js",
-        "contact/index.html",
-        "main.js",
-        "research/index.html",
-        "styles.css"
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        "cloud-app-manifest.json",
+        "scripts/check-site.ts",
+        "tests/publication_provenance_test.ts"
       ],
-      "intent_id": "intent:change_01MAK64KKDHNPPCQM8T27PPK0M",
+      "intent_id": "intent:change_01MAKAACQ8N9KKHR2E97FE4HSC",
       "modified_files": [
-        "assets/founder-alex-raber.jpg",
-        "assets/founder-alex-raber.webp",
-        "contact/booking.js",
-        "contact/index.html",
-        "decapod.html",
-        "enterprise/index.html",
-        "films/index.html",
-        "index.html",
-        "ltaw/index.html",
-        "main.js",
-        "research/index.html",
-        "styles.css",
-        "tbop.html",
-        "tecr.css",
-        "tecr.html",
-        "teea.html",
-        "tests/site_uplift_311_318_test.ts",
-        "tiai.html",
-        "trwa.html"
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        "admin/admin.css",
+        "admin/admin.js",
+        "admin/index.html",
+        "cloud-app-manifest.json",
+        "cloud/admin/index.html",
+        "darkmatter/index.html",
+        "darkmatter/morphogenesis/8cf166eb6ad750fe2cc0d4c35d70832c3e647131/darkmatter-superstructure-manifest.json",
+        "darkmatter/morphogenesis/darkmatter-superstructure-manifest.json",
+        "tests/publication_provenance_test.ts"
       ],
       "next_transitions": [
+        "Commit checkpointed candidate and run decapod validate",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAK64KS0XWV0BXRFB2QBKRVZ",
+      "run_id": "branch_01MAKAACTSP3V9ZZR9AQC2Z8QR",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01mak5xns0b1tsf6",
+      "task_id": "fend_01maka8nf9t4yhyv",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

@@ -1,5 +1,12 @@
 # Intent
 
+## Darkmatter #136 Electric Observatory Blue Portal Bundle Publication (`20261224-darkmatter-observatory-136`, `fend_01maka8nf9t4yhyv`)
+
+Publish the compiled 81-file Darkmatter #136 web portal bundle (`asset_release: 20261224-darkmatter-observatory-136`, `source_revision: f9bbfd226f5ce5f2fb31ba065e5ffda3d07f2b7a`, `source_clean: true`, shared Morphogenesis frontend `8cf166eb6ad750fe2cc0d4c35d70832c3e647131`) so `https://decapodlabs.ai/darkmatter/` reflects Darkmatter #136 live while preserving all static marketing pages, documentation routes, founder essays, open specifications, and public/private boundaries:
+- **Electric Observatory Blue Craft & Typography (`admin/admin.css`, `darkmatter/morphogenesis/workspace.css`, `darkmatter/morphogenesis/superstructure.css`):** Align the live Darkmatter web application dark and light design tokens with the Electric Observatory Blue identity (`#38bdf8` / `#60a5fa` dark accents on `#070b13` / `#0d1526` obsidian surfaces, `#0369a1` / `#0284c7` light accents on `#f8f6f0` warm alabaster) with crisp optical typography (`font-synthesis: none`, `text-rendering: optimizeLegibility`) and tactile affective surfaces.
+- **Interactive Trajectory Replay, Knowledge Inspection & Control Plane Collaboration (`darkmatter/index.html`, `admin/index.html`, `cloud/admin/index.html`, `admin/admin.js`, `darkmatter/morphogenesis/{workspace_substrate,workspace_shell,workspace_planar,workspace_mesh3d,workspace_amnion,superstructure_controller}.js`):** Deliver interactive trajectory replay (`darkmatter.trajectory_replay.v1`), structured knowledge inspection (`darkmatter.knowledge_inspection.v1`), machined copy bars inside workspace and Amnion handoff surfaces, and the Control Plane `#control-plane-collaboration-section` for named shared spaces and separated 4-plane grants (`personal_store_linked = false`, `grants_execution = false`) while keeping the signed-out 16-repo open-source showcase, non-blocking orientation cue, and optional `#97` investigation preview intact.
+- **Manifest-Bound Provenance & Zero-Regression Verification (`cloud-app-manifest.json`, `tests/publication_provenance_test.ts`):** Pin all 81 published portal files and the revision-addressed `darkmatter/morphogenesis/8cf166eb6ad750fe2cc0d4c35d70832c3e647131/` snapshot to exact SHA-256 digests under `20261224-darkmatter-observatory-136`, retaining prior versioned directories for open browser sessions and advancing `tests/publication_provenance_test.ts` to enforce the new release key alongside zero em-dashes and confidentiality checks.
+
 ## Obsidian Calendar Concierge Skin, Research Colophon Contrast Fix, Founder Headshot Identity & 2027 Security Remediation Positioning (`cicd_01mak5xns0b1tsf6`)
 
 Eliminate the harsh white Google Calendar embed chrome across `decapodlabs.ai`, restore high-contrast obsidian framing on `/research/#company`, surface the self-hosted founder portrait alongside every mention of **Alex H. Raber**, and articulate Decapod's positioning for 2027 autonomous security research and remediation workflows:
@@ -442,7 +449,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 355 across `.github/` (2), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (300), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (9), `shared/` (1), `signup/` (1), `status/` (1), `tests/` (15), `whole-system/` (2)
+- Tracked significant codebase files: 370 across `.github/` (2), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (315), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (9), `shared/` (1), `signup/` (1), `status/` (1), `tests/` (15), `whole-system/` (2)
 - Core modules: 0 | Workflows: 2 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -450,8 +457,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d49aeea645af182641aad102601bc35feeb601293dc6f9434bb868ae83729a4e`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (15 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `61d40b25d476d8c0bb03ab2e8eea11e61f906bebb03ee0b6b81867c25bdd7ee9`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (15 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
