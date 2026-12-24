@@ -389,6 +389,28 @@ pre code {
   transition: background 0.14s ease;
 }
 
+.nav-dropdown-menu a.nav-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.nav-product-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
+.nav-dropdown-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
 .nav-dropdown-menu a:hover {
   background: var(--milk);
 }
@@ -2531,14 +2553,87 @@ pre code {
   border-color: rgba(255, 90, 54, 0.42);
 }
 
-.product-hub-icon {
-  width: 54px;
-  height: 54px;
-  border-radius: 14px;
-  object-fit: cover;
+.product-hub-icon-frame {
+  width: 58px;
+  height: 58px;
+  border-radius: 15px;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  border: 1px solid rgba(56, 242, 194, 0.32);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  background: #07080c;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 14px 32px rgba(0, 0, 0, 0.55);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.34s ease;
+}
+
+.product-hub-card:hover .product-hub-icon-frame {
+  transform: translateY(-1px) scale(1.03);
+}
+
+.product-hub-icon-frame.is-darkmatter {
+  border-color: rgba(255, 90, 54, 0.48);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 14px 32px rgba(0, 0, 0, 0.55), 0 0 24px rgba(255, 90, 54, 0.18);
+}
+
+.product-hub-icon-frame.is-decapod {
+  border-color: rgba(244, 243, 239, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 14px 32px rgba(0, 0, 0, 0.55), 0 0 22px rgba(255, 90, 54, 0.14);
+}
+
+.product-hub-icon-frame.is-clack {
+  border-color: rgba(158, 240, 210, 0.42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 14px 32px rgba(0, 0, 0, 0.55), 0 0 24px rgba(56, 242, 194, 0.18);
+}
+
+.product-hub-icon-frame.is-memoria {
+  border-color: rgba(0, 245, 196, 0.44);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 14px 32px rgba(0, 0, 0, 0.55), 0 0 26px rgba(123, 97, 255, 0.24);
+}
+
+.product-hub-icon {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.dl-amnion-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px 2px 3px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  vertical-align: -5px;
+  margin: 0 2px;
+}
+
+.dl-amnion-inline picture {
+  display: inline-flex;
+  line-height: 0;
+}
+
+.dl-amnion-inline img {
+  width: 19px;
+  height: 19px;
+  border-radius: 4.5px;
+  object-fit: cover;
+  display: block;
+}
+
+.dl-amnion-inline strong {
+  color: #ffffff;
+  font-weight: 640;
+  font-size: 12.2px;
+  letter-spacing: -0.01em;
+}
+
+.clack-install-icon {
+  border-radius: 26px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(158, 240, 210, 0.28);
 }
 
 .product-hub-badge {
@@ -2577,7 +2672,7 @@ pre code {
 /* Spacious 2-card access / seat split inside Darkmatter */
 .product-tier-split {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 0.76fr) minmax(0, 1.24fr);
   gap: 14px;
 }
 
@@ -2622,6 +2717,39 @@ pre code {
   color: rgba(244, 243, 239, 0.58);
 }
 
+.product-tier-price.product-tier-price-pro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 7px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.product-tier-price-pro .tier-rate {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+  font-size: 12.2px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: rgba(244, 243, 239, 0.68);
+}
+
+.product-tier-price-pro .tier-rate strong {
+  font-size: 15.5px;
+  font-weight: 720;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+
+.product-tier-price-pro .tier-sep {
+  color: rgba(255, 139, 112, 0.6);
+  font-weight: 600;
+  font-size: 13px;
+}
+
 .product-tier-tile p {
   margin: 0;
   font-size: 13.2px;
@@ -2637,6 +2765,7 @@ pre code {
   color: #ff9075;
   text-decoration: none;
   font-weight: 560;
+  white-space: nowrap;
 }
 
 .product-tier-tile a:hover {
@@ -2818,6 +2947,25 @@ pre code {
   object-fit: contain;
   padding: 28px;
   background: radial-gradient(circle at 50% 45%, rgba(149, 168, 255, 0.16), #070812 72%);
+}
+
+.product-visual-screen.is-memoria-stage {
+  background: #06070b;
+}
+
+.product-visual-screen.is-memoria-stage picture {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.product-visual-screen.is-memoria-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 12px;
 }
 
 .product-visual-kinetic {

@@ -1,5 +1,11 @@
 # Architecture
 
+## Bespoke Product Icon Assets, Navigation Marks & Single-Line Pricing Grid (`code_01majye4kr7dktfw`)
+
+- **Self-Hosted Optimized Icon Library (`assets/icons/`, `clack/icon.png`):** Stores paired `256x256` WebP primary and PNG fallback assets (`darkmatter-mark.{webp,png}`, `decapod.{webp,png}`, `clack.{webp,png}`, `memoria.{webp,png}`, `amnion.{webp,png}`) plus `768x768` `memoria-stage.webp` (`20.2 KB`), avoiding third-party CDNs while naming the Darkmatter mark `darkmatter-mark` to preserve strict private source-locator hygiene (`tests/publication_provenance_test.ts`). Updates `clack/icon.png` directly so the `/clack/` route inherits the new game app icon while leaving `/assets/mascot.png`, `/assets/mascot.svg`, and signed `cloud-app-manifest.json` files untouched.
+- **Machined Squircle Framing & Nav Dropdown Composition (`styles.css`, `products.html`, `index.html`, `decapod.html`, `clack/index.html`):** Introduces `.product-hub-icon-frame` (`is-darkmatter`, `is-decapod`, `is-clack`, `is-memoria`), `.dl-amnion-inline` for inline Amnion branding inside Darkmatter's copy-bar note, `.product-visual-screen.is-memoria-stage` for seamless pitch-obsidian framing of the Saturn-Mobius mark, `.clack-install-icon` (zero inline styles), and `<span>`-based `.nav-dropdown-item` / `.nav-product-icon` markup (zero nested `<div>` elements so dropdown regex checks in `tests/seo_discovery_201_test.ts` and `tests/open_specs_235_test.ts` stay intact).
+- **Non-Wrapping Pro Seat Pricing (`products.html`, `styles.css`):** Allocates `minmax(0, 0.76fr) minmax(0, 1.24fr)` to `.product-tier-split` and renders `.product-tier-price-pro` as a flex baseline row of `white-space: nowrap` `.tier-rate` spans (`$50/mo Contributor` and `$20/mo Observer`) with `white-space: nowrap` on `.product-tier-tile a`, verified in headless Chrome (`1440px`, `1280px`, `390px`) to occupy a single `21px` horizontal line with zero overflow.
+
 ## Experiential Motion Engine, Universal Copy-Bar System & Obsidian Products Gallery (`cicd_01majw8808cfewjq`)
 
 - **Damped Spring & Kinetic Runtime (`main.js`):** Adds a zero-dependency damped harmonic spring solver (`createSpring`) that cancels `requestAnimationFrame` on convergence (`|dx| < 0.001 && |v| < 0.001`) for 0Hz idle behavior, guarded cleanly for headless Deno DOM test stubs (`hasRealDom`). Powers spring-gliding tab indicators (`.dl-copybar-glider`), pointer-tracked obsidian spotlights (`[data-dl-spotlight]`), hover-scoped 3D cinema tilt (`[data-dl-tilt]` toggling `.is-tilting` so idle frames hold zero unnecessary GPU compositing layers), choreographed viewport reveals (`[data-dl-reveal]` via `IntersectionObserver`), and the Retina `#productsManifoldCanvas` orbital manifold (pausing via `IntersectionObserver` and `visibilitychange`, rendering a single static frame under `prefers-reduced-motion`).
@@ -421,7 +427,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `79f281c22867aa349097392f0114c8ef0ec231c154fbcd51d70bedcaf3ff0317`
+- Repository signal fingerprint: `99698b92149f4dbbe9ab0f06c6744451e71f437f60faae624a60ddde0a6c0a33`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (15 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

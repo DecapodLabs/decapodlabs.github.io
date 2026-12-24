@@ -1,5 +1,12 @@
 # Intent
 
+## Bespoke Product Icon Suite & Single-Line Darkmatter Pro Seat Pricing (`code_01majye4kr7dktfw`)
+
+Replace placeholder geometric SVGs and reused mascot icons across `decapodlabs.ai` with a cohesive, collector-grade suite of five original product marks while ensuring Darkmatter Pro's dual-seat pricing headline never wraps awkwardly across lines:
+- **Five Original Product Icons (`assets/icons/`, `clack/icon.png`):** Commission and optimize compact WebP and PNG icons (`2.7 KB` to `15.2 KB` WebP at `256x256`) for **Darkmatter** (`darkmatter-mark`, obsidian event-horizon sphere with vermilion and silver orbital rings), **Decapod** (`decapod`, brushed gunmetal-titanium armored carapace with glowing vermilion central kernel prism), **Clack** (`clack` and `clack/icon.png`, Apple Arcade-grade 3D-painterly Siltwick deep-sea crab game app icon), **Memoria** (`memoria` and `memoria-stage.webp`, high-contrast Neon-cyan and Linear-indigo tilted Saturn-orbital Mobius strip around an eclipsed core), and **Amnion** (`amnion`, chamfered satin-titanium delta monolith with inner vermilion aperture).
+- **Consistent Site-Wide Icon Surfacing (`products.html`, `index.html`, `decapod.html`, `clack/index.html`, `styles.css`):** Display the `58x58` squircle icons with product-keyed specular rims across all four chapters of `products.html`, upgrade Memoria's right-hand stage showcase to `memoria-stage.webp`, surface the Amnion monolith badge inline in Darkmatter's initialization note, add `30x30` product icons to the `Products` navigation dropdown without breaking test selectors, and upgrade `clack/index.html`'s favicon and install icon.
+- **Single-Line `$20/mo Observer` Seat Pricing (`products.html`, `styles.css`):** Rebalance `.product-tier-split` (`0.76fr / 1.24fr`) and structure `.product-tier-price-pro` with indivisible `white-space: nowrap` `.tier-rate` segments so `$50/mo Contributor · $20/mo Observer` renders cleanly on a single horizontal line across desktop (`1440px`, `1280px`) and mobile (`390px`) viewports without splitting `Observer` onto a second line.
+
 ## Monumental Products Gallery, Site-Wide Machined Copy Bars & Experiential Motion Runtime (`cicd_01majw8808cfewjq`)
 
 Elevate `https://decapodlabs.ai/products.html` from a dense three-column white grid into an all-obsidian, spacious, emotionally resonant editorial showcase while unifying every copy/paste command across `decapodlabs.ai` into a machined Cloudflare/Vercel-grade interactive copy bar and introducing a zero-CDN, 0Hz-idle damped-spring motion layer:
@@ -419,7 +426,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `79f281c22867aa349097392f0114c8ef0ec231c154fbcd51d70bedcaf3ff0317`
+- Repository signal fingerprint: `99698b92149f4dbbe9ab0f06c6744451e71f437f60faae624a60ddde0a6c0a33`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (15 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

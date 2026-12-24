@@ -1,5 +1,11 @@
 # Interfaces
 
+## Product Icon Assets, Navigation Dropdown Icons & Pricing Row Contract (`code_01majye4kr7dktfw`)
+
+- **`GET /assets/icons/{darkmatter-mark,decapod,clack,memoria,amnion}.{webp,png}` & `/assets/icons/memoria-stage.webp`:** Public self-hosted product icon endpoints served directly from GitHub Pages with `<picture>` WebP-first delivery and PNG fallback (`styles.css?v=20261223-icons`).
+- **`GET /products.html`:** Renders `58x58` squircle icons inside `.product-hub-icon-frame` for `#darkmatter`, `#decapod`, `#clack`, and `#memoria-product`, surfaces the `20x20` Amnion monolith icon inside `.dl-amnion-inline`, upgrades `#memoria-product` visual framing to `.product-visual-screen.is-memoria-stage`, and renders `.product-tier-price-pro` with indivisible `.tier-rate` spans (`$50/mo Contributor` and `$20/mo Observer`) preserving all required seat and free-local disclosure strings (`tests/product_walkthrough_205_206_207_test.ts`, `tests/site_uplift_311_318_test.ts`).
+- **`GET /`, `GET /decapod.html`, `GET /clack/index.html`:** Surface `28x28` `.nav-product-icon` marks inside `.nav-dropdown-menu` using `<span>`-only wrappers (`.nav-dropdown-copy`) preserving canonical Darkmatter-first ordering and regex hygiene; `/clack/index.html` links `/clack/icon.png?v=20261223-icons` with `.clack-install-icon`.
+
 ## Products Gallery, Site-Wide Machined Copy Bars & Kinetic Runtime (`cicd_01majw8808cfewjq`)
 
 - **`GET /products.html` (`styles.css?v=20261223-kinetic`, `main.js?v=20261223-kinetic`):** Exposes `#productsHeroHeading`, `#productsManifoldCanvas`, chapter dock links (`#darkmatter`, `#decapod`, `#clack`, `#memoria-product`), interactive `[data-dl-copybar]` install bars for Darkmatter (`brew install decapodlabs/tap/darkmatter && darkmatter`), Decapod (`Homebrew`, `Cargo binstall`, `Cargo`, `Nix`), and Memoria (`Homebrew`, `Nix`), Clack Siltwick showcase (`/clack/siltwick.webp`), and guided setup finale (`.products-concierge`) while preserving every required free-local and Darkmatter Pro contract disclosure (`tests/product_walkthrough_205_206_207_test.ts`, `tests/site_uplift_311_318_test.ts`).
@@ -486,7 +492,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `79f281c22867aa349097392f0114c8ef0ec231c154fbcd51d70bedcaf3ff0317`
+- Repository signal fingerprint: `99698b92149f4dbbe9ab0f06c6744451e71f437f60faae624a60ddde0a6c0a33`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (15 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

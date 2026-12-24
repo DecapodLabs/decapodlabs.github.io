@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "9af16bce2d26da6247d8be53425722177bc367e6",
+    "accepted_commit": "bb243d7c4219db17146634e90f30755eec5282b9",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -143,30 +143,19 @@
     }
   },
   "change": {
-    "id": "change_01MAJW92TX45WS8FFE1K12QMFX",
-    "base_commit": "9af16bce2d26da6247d8be53425722177bc367e6",
+    "id": "change_01MAJYN1ARZF3M237JWCMHV3YQ",
+    "base_commit": "bb243d7c4219db17146634e90f30755eec5282b9",
     "target_base": "origin/main"
   },
   "checkpoints": [
     {
-      "id": "chk-products-copybars-v1",
-      "summary": "Redesign products.html into monumental obsidian showcase, deploy sleek Cloudflare/Vercel copy bars site-wide, and add zero-CDN 0Hz-idle damped-spring motion runtime",
-      "input_digest": "sha256:9fef158ddc3537c92433d9231d3b8994e8f543dc09ec4652243b1d2ff519c88c",
-      "proof_refs": [
-        "tests/site_uplift_311_318_test.ts"
-      ]
-    },
-    {
-      "id": "chk-products-copybars-v2",
-      "summary": "Approve governance plan and bind canonical spec reviews for publication readiness",
-      "input_digest": "sha256:5337c89334d685cf656c617b2406b0b094d52ba7998c8dd18ff4de5279d39606",
-      "proof_refs": [
-        "tests/site_uplift_311_318_test.ts"
-      ]
+      "id": "cp_product_icons_single_line",
+      "summary": "Shipped five bespoke optimized product icons (Darkmatter, Decapod, Clack, Memoria, Amnion), nav dropdown icons, Memoria Saturn-Mobius stage visual, and single-line Darkmatter Pro pricing layout verified in Chrome at 1440px, 1280px, and 390px.",
+      "input_digest": "sha256:b40344464b2f516623b1bee69989515a545e2db1a8372413bc8f9ad884acdfea"
     }
   ],
   "intents": {
-    "intent:change_01MAJW92TX45WS8FFE1K12QMFX": {
+    "intent:change_01MAJYN1ARZF3M237JWCMHV3YQ": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -176,14 +165,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAJW92TX45WS8FFE1K12QMFX",
+      "id": "intent:change_01MAJYN1ARZF3M237JWCMHV3YQ",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Redesign products.html with bold editorial drama and deploy sleek Cloudflare/Vercel-grade copy bars site-wide",
-      "refined_intent": "Redesign products.html with bold editorial drama and deploy sleek Cloudflare/Vercel-grade copy bars site-wide",
+      "raw_intent": "Commission bespoke high-craft product icons for Darkmatter, Decapod, and Memoria across decapodlabs.ai",
+      "refined_intent": "Commission bespoke high-craft product icons for Darkmatter, Decapod, and Memoria across decapodlabs.ai",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -196,7 +185,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Redesign products.html with bold editorial drama and deploy sleek Cloudflare/Vercel-grade copy bars site-wide",
+      "intent": "Commission bespoke high-craft product icons for Darkmatter, Decapod, and Memoria across decapodlabs.ai",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -206,62 +195,62 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified canonical spec alignment with approved products gallery, copy-bar system, and 0Hz-idle spring motion commit",
-          "reviewed_code_fingerprint": "79f281c22867aa349097392f0114c8ef0ec231c154fbcd51d70bedcaf3ff0317",
-          "reviewed_diff_fingerprint": "4bda6747b0e51de826c34f9b83cc58f81d2d344e2b53323717ac998925698900",
-          "spec_material_hash": "4ff23714575735e625bb5e731ce4c3e2cc4eff710c0fed4e2c0f2581428742e6"
+          "reason": "Documented self-hosted product icons library (assets/icons/), machined squircle framing, nav dropdown marks, and single-line Darkmatter Pro pricing layout.",
+          "reviewed_code_fingerprint": "99698b92149f4dbbe9ab0f06c6744451e71f437f60faae624a60ddde0a6c0a33",
+          "reviewed_diff_fingerprint": "e0ee1ffb5ecd52a66ca241b8792c6057e3cbff25332e53031fff5cfb312c4057",
+          "spec_material_hash": "7f0431c8724364f658fb7b1cc5c2ad8746b83fd76f0a48b3597780ef0c2ef91b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified canonical spec alignment with approved products gallery, copy-bar system, and 0Hz-idle spring motion commit",
-          "reviewed_code_fingerprint": "79f281c22867aa349097392f0114c8ef0ec231c154fbcd51d70bedcaf3ff0317",
-          "reviewed_diff_fingerprint": "4bda6747b0e51de826c34f9b83cc58f81d2d344e2b53323717ac998925698900",
-          "spec_material_hash": "bf321c59d70c01fc4c716ae444dd7511b26fd9e771178da80687d93fb48b6b01"
+          "reason": "Documented /assets/icons/* routes, products.html icon frames, Amnion inline badge, single-line .product-tier-price-pro contract, and nav dropdown icons.",
+          "reviewed_code_fingerprint": "99698b92149f4dbbe9ab0f06c6744451e71f437f60faae624a60ddde0a6c0a33",
+          "reviewed_diff_fingerprint": "e0ee1ffb5ecd52a66ca241b8792c6057e3cbff25332e53031fff5cfb312c4057",
+          "spec_material_hash": "d38e01176c64de8524d504c0328f794e37ca4701979e0c26c7d57f06ab1f14c4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified canonical spec alignment with approved products gallery, copy-bar system, and 0Hz-idle spring motion commit",
-          "reviewed_code_fingerprint": "79f281c22867aa349097392f0114c8ef0ec231c154fbcd51d70bedcaf3ff0317",
-          "reviewed_diff_fingerprint": "4bda6747b0e51de826c34f9b83cc58f81d2d344e2b53323717ac998925698900",
+          "reason": "No operational workflow or Pages deployment contract changes; static assets verified via check-site.ts and Deno suites.",
+          "reviewed_code_fingerprint": "99698b92149f4dbbe9ab0f06c6744451e71f437f60faae624a60ddde0a6c0a33",
+          "reviewed_diff_fingerprint": "e0ee1ffb5ecd52a66ca241b8792c6057e3cbff25332e53031fff5cfb312c4057",
           "spec_material_hash": "69ce36b9c45ec15e2fa4484af38dd271466f3a4c2660ec3ee025688c20094911"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified canonical spec alignment with approved products gallery, copy-bar system, and 0Hz-idle spring motion commit",
-          "reviewed_code_fingerprint": "79f281c22867aa349097392f0114c8ef0ec231c154fbcd51d70bedcaf3ff0317",
-          "reviewed_diff_fingerprint": "4bda6747b0e51de826c34f9b83cc58f81d2d344e2b53323717ac998925698900",
+          "reason": "Static first-party image and CSS updates only; zero third-party CDNs, zero scripts added, cloud-app-manifest.json and renderer source-locator hygiene preserved.",
+          "reviewed_code_fingerprint": "99698b92149f4dbbe9ab0f06c6744451e71f437f60faae624a60ddde0a6c0a33",
+          "reviewed_diff_fingerprint": "e0ee1ffb5ecd52a66ca241b8792c6057e3cbff25332e53031fff5cfb312c4057",
           "spec_material_hash": "b53e74deabadfc3d373e48332d96eb12a4cf479afb20739b99b5b27db7325b88"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Redesign products.html with bold editorial drama and deploy sleek Cloudflare/Vercel-grade copy bars site-wide",
+      "title": "Commission bespoke high-craft product icons for Darkmatter, Decapod, and Memoria across decapodlabs.ai",
       "todo_ids": [
-        "cicd_01majw8808cfewjq"
+        "code_01majye4kr7dktfw"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798078422Z"
+      "updated_at": "1798080618Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:d4109f362d998d7017f3f1e76fb0da103ff9acbb67e416d9d08204143d11159c",
+      "artifact_hash": "sha256:8f1c1a47fc2e3ccd49d58322a8067d85eae3255e686491a4a6ebb8a55ef45e19",
       "checks": [
         {
-          "name": "check-site",
+          "name": "check-site.ts",
           "status": "passed"
         },
         {
-          "name": "chrome-desktop-mobile-visual",
+          "name": "chrome-1440-1280-390-single-line-pricing",
           "status": "passed"
         },
         {
-          "name": "deno-tests-43",
+          "name": "deno-tests-52",
           "status": "passed"
         }
       ],
@@ -270,20 +259,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAJW92TX45WS8FFE1K12QMFX",
+            "intent_id": "intent:change_01MAJYN1ARZF3M237JWCMHV3YQ",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAJW92TX45WS8FFE1K12QMFX",
+            "intent_id": "intent:change_01MAJYN1ARZF3M237JWCMHV3YQ",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAJW9309V45X9NHVG7K2VY36",
+            "detail": "trajectory:branch_01MAJYN1FM7Q78J18EXP45TMM8",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAJW92TX45WS8FFE1K12QMFX",
+            "intent_id": "intent:change_01MAJYN1ARZF3M237JWCMHV3YQ",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -292,10 +281,10 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAJW9309V45X9NHVG7K2VY36": {
+          "branch_01MAJYN1FM7Q78J18EXP45TMM8": {
             "evidence_only": true,
-            "id": "branch_01MAJW9309V45X9NHVG7K2VY36",
-            "intent_id": "intent:change_01MAJW92TX45WS8FFE1K12QMFX",
+            "id": "branch_01MAJYN1FM7Q78J18EXP45TMM8",
+            "intent_id": "intent:change_01MAJYN1ARZF3M237JWCMHV3YQ",
             "steps": [
               {
                 "action": "trajectory.record",
@@ -303,29 +292,28 @@
                 "observations": [
                   "products.html",
                   "styles.css",
-                  "main.js",
                   "index.html",
-                  "docs/docs.css",
-                  "docs/docs.js",
-                  "status/index.html",
-                  "assurance/index.html",
                   "decapod.html",
+                  "clack/index.html",
+                  "tests/publication_provenance_test.ts",
+                  "tests/site_uplift_311_318_test.ts",
                   "products.html",
                   "styles.css",
-                  "main.js",
                   "index.html",
-                  "docs/docs.css",
-                  "docs/docs.js",
-                  "status/index.html",
-                  "assurance/index.html",
                   "decapod.html",
-                  "tests/site_uplift_311_318_test.ts",
-                  "43/43 Deno tests PASS, check-site PASS, Chrome desktop (1440px) & mobile (390px) rendered with 0px overflow, 0 clipped copybars, 0 broken images, 0 JS errors."
+                  "clack/index.html",
+                  "clack/icon.png",
+                  "assets/icons/darkmatter-mark.webp",
+                  "assets/icons/decapod.webp",
+                  "assets/icons/clack.webp",
+                  "assets/icons/memoria.webp",
+                  "assets/icons/amnion.webp",
+                  "tests/site_uplift_311_318_test.ts"
                 ],
                 "proof_refs": [
-                  "check-site",
-                  "deno-tests-43",
-                  "chrome-desktop-mobile-visual"
+                  "check-site.ts",
+                  "deno-tests-52",
+                  "chrome-1440-1280-390-single-line-pricing"
                 ],
                 "scope": [
                   "root"
@@ -339,30 +327,28 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "43/43 Deno tests PASS, check-site PASS, Chrome desktop (1440px) & mobile (390px) rendered with 0px overflow, 0 clipped copybars, 0 broken images, 0 JS errors."
-      ],
+      "evidence": [],
       "inspected_files": [
-        "assurance/index.html",
+        "clack/index.html",
         "decapod.html",
-        "docs/docs.css",
-        "docs/docs.js",
         "index.html",
-        "main.js",
         "products.html",
-        "status/index.html",
-        "styles.css"
+        "styles.css",
+        "tests/publication_provenance_test.ts",
+        "tests/site_uplift_311_318_test.ts"
       ],
-      "intent_id": "intent:change_01MAJW92TX45WS8FFE1K12QMFX",
+      "intent_id": "intent:change_01MAJYN1ARZF3M237JWCMHV3YQ",
       "modified_files": [
-        "assurance/index.html",
+        "assets/icons/amnion.webp",
+        "assets/icons/clack.webp",
+        "assets/icons/darkmatter-mark.webp",
+        "assets/icons/decapod.webp",
+        "assets/icons/memoria.webp",
+        "clack/icon.png",
+        "clack/index.html",
         "decapod.html",
-        "docs/docs.css",
-        "docs/docs.js",
         "index.html",
-        "main.js",
         "products.html",
-        "status/index.html",
         "styles.css",
         "tests/site_uplift_311_318_test.ts"
       ],
@@ -372,10 +358,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAJW9309V45X9NHVG7K2VY36",
+      "run_id": "branch_01MAJYN1FM7Q78J18EXP45TMM8",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01majw8808cfewjq",
+      "task_id": "code_01majye4kr7dktfw",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
