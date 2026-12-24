@@ -252,4 +252,19 @@ Deno.test('Site-wide sleek machined copy bars and products.html obsidian gallery
   assert(assuranceHtml.includes('data-dl-copybar'), 'assurance page must expose sleek copy bar for local install');
   assert(stylesCss.includes('.dl-copybar-glider') && mainJs.includes('createSpring'), 'damped spring motion & gliding copybar tabs must be present');
   assert(docsCss.includes('.docs-code-block.is-copied') && docsJs.includes('CHECK_SVG'), 'docs copy blocks must use machined icon-to-check feedback');
+
+  for (const icon of ['darkmatter-mark', 'decapod', 'clack', 'memoria', 'amnion']) {
+    const webp = await Deno.stat(`assets/icons/${icon}.webp`);
+    const png = await Deno.stat(`assets/icons/${icon}.png`);
+    assert(webp.isFile && webp.size > 0 && webp.size < 30_000, `assets/icons/${icon}.webp must exist and stay under 30 KB`);
+    assert(png.isFile && png.size > 0, `assets/icons/${icon}.png must exist`);
+    assert(productsHtml.includes(`/assets/icons/${icon}.webp`), `products.html must reference /assets/icons/${icon}.webp`);
+  }
+  assert(
+    productsHtml.includes('class="product-tier-price product-tier-price-pro"') &&
+      productsHtml.includes('<span class="tier-rate"><strong>$20/mo</strong> Observer</span>') &&
+      stylesCss.includes('.product-tier-price-pro .tier-rate') &&
+      stylesCss.includes('white-space: nowrap;'),
+    'Darkmatter Pro seat pricing must keep $20/mo Observer on a single indivisible line',
+  );
 });
