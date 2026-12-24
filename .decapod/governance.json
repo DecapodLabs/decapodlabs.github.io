@@ -164,6 +164,11 @@
       "id": "checkpoint:darkmatter-flagship-single",
       "summary": "Darkmatter by Decapod Labs flagship reenvisioning with falsifiable darkmatter v5.2.10 3D entrance, cosmic scroll release, component map, site-wide mobile drawer, and 0.201.2 entrypoints verified across 73/73 Deno tests and headless Chrome CDP renders",
       "input_digest": "sha256:801277c17c07dc8e518fa543fc624e7cadd1b1ee50c9e38b75a8c64b1a3fa0d2"
+    },
+    {
+      "id": "checkpoint:darkmatter-flagship-spec-reviews",
+      "summary": "Bind verified 4-spec reviews to committed candidate c563271",
+      "input_digest": "sha256:1a2776aa231932994db5f7fdda4ba5844889e5fcd02848dcead4d6c6151ceedb"
     }
   ],
   "intents": {
@@ -209,7 +214,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented site-darkmatter-projection.json, darkmatter-stage.js cosmic expansion physics, site-wide mobile drawer, and 0.201.2 refreshed entrypoints",
+          "reason": "Verified ARCHITECTURE.md against committed candidate c563271",
           "reviewed_code_fingerprint": "a10939039363fae7f99b73b81ca861a091dbd2903d25aa3ec779ba24cf57c1af",
           "reviewed_diff_fingerprint": "291086bc10795dac197cec4703ccf6550d6bd1fa7c23104f32760aac2786fdad",
           "spec_material_hash": "46507fc75f428ff42230ffe55cfb1f8836097c4fe3fa5e8653a838df066fe3c5"
@@ -217,7 +222,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented public projection JSON, DecapodDarkmatterStage helpers, Darkmatter-first quickstart, mobile nav drawer, and 0.201.2 refreshed entrypoints",
+          "reason": "Verified INTERFACES.md against committed candidate c563271",
           "reviewed_code_fingerprint": "a10939039363fae7f99b73b81ca861a091dbd2903d25aa3ec779ba24cf57c1af",
           "reviewed_diff_fingerprint": "291086bc10795dac197cec4703ccf6550d6bd1fa7c23104f32760aac2786fdad",
           "spec_material_hash": "807e5939f48130da3a1c28ee268444ad1ed564cae4d38e50fff51194d1dd7500"
@@ -225,7 +230,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented darkmatter v5.2.10 projection reproduction and multi-viewport Chrome CDP visual qualification workflow",
+          "reason": "Verified OPERATIONS.md against committed candidate c563271",
           "reviewed_code_fingerprint": "a10939039363fae7f99b73b81ca861a091dbd2903d25aa3ec779ba24cf57c1af",
           "reviewed_diff_fingerprint": "291086bc10795dac197cec4703ccf6550d6bd1fa7c23104f32760aac2786fdad",
           "spec_material_hash": "a2d82e6103aedc264baad7aae997e7ff9cc7d4d51881a9fd7e6e7a3d0e32eb02"
@@ -233,7 +238,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented fail-closed projection verification, zero unsafe DOM sinks, and untouched portal manifest and check-site boundaries",
+          "reason": "Verified SECURITY.md against committed candidate c563271",
           "reviewed_code_fingerprint": "a10939039363fae7f99b73b81ca861a091dbd2903d25aa3ec779ba24cf57c1af",
           "reviewed_diff_fingerprint": "291086bc10795dac197cec4703ccf6550d6bd1fa7c23104f32760aac2786fdad",
           "spec_material_hash": "193efdeca585ba77540bf7c4db6b33e054b223f3b7c14a05938b08e3238243ad"
@@ -247,7 +252,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798137386Z"
+      "updated_at": "1798137703Z"
     },
     "trajectory": {
       "active_boundaries": [
