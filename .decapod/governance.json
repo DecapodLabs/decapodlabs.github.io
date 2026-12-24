@@ -157,6 +157,11 @@
       "id": "cicd_01man1h6xndftdn4-approved",
       "summary": "Approved governed plan and verified 81/81 Deno tests + static site checks",
       "input_digest": "sha256:a4aa0d4af0bd80ede265df8bd859fe60f7b3c310809eb95257421ab929229bbf"
+    },
+    {
+      "id": "cicd_01man1h6xndftdn4-spec-reviews",
+      "summary": "Bound canonical spec reviews for commercial convergence",
+      "input_digest": "sha256:d0b3596f1bccdb652ca2cfebff81963c651d5f4c691ccab6b256b3c95fdbdf1e"
     }
   ],
   "intents": {
@@ -196,6 +201,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Static GitHub Pages architecture and portal bundle structure unchanged; /pricing/ estimator and /trust/#procurement fit existing static/client-side architecture.",
+          "reviewed_code_fingerprint": "878b21123571a96f39b55fdaf0592dea572d0625abf119c0eff0a6e2a2353e01",
+          "reviewed_diff_fingerprint": "093ba7589c5899ff2bd02c5d05692a881a20d37a12c0a657354c238d2a9d18c5",
+          "spec_material_hash": "0c52a0d94258b22d65221d06d4711ec9802854cb13b787261072809ae30c371f"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated INTERFACES.md with cloud-flow.js purchase-intent contract, DecapodPurchasingEstimator (/pricing/), updated cloud-app-manifest.json digests, and /trust/#procurement.",
+          "reviewed_code_fingerprint": "878b21123571a96f39b55fdaf0592dea572d0625abf119c0eff0a6e2a2353e01",
+          "reviewed_diff_fingerprint": "093ba7589c5899ff2bd02c5d05692a881a20d37a12c0a657354c238d2a9d18c5",
+          "spec_material_hash": "21e77098885421826d5b1db80843d055e3f0c58a6c409c05847fd3c7defe2a09"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Deployment and GitHub Pages operational pipeline unchanged.",
+          "reviewed_code_fingerprint": "878b21123571a96f39b55fdaf0592dea572d0625abf119c0eff0a6e2a2353e01",
+          "reviewed_diff_fingerprint": "093ba7589c5899ff2bd02c5d05692a881a20d37a12c0a657354c238d2a9d18c5",
+          "spec_material_hash": "8ad70c2225b1d85c1ff747b64cc7d2cb8befa9dc4fd6fe2c02adb16d8c12c0e1"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Security boundaries preserved: zero third-party analytics, no-referrer enforced, fail-closed parameter parsing, zero unsafe DOM sinks.",
+          "reviewed_code_fingerprint": "878b21123571a96f39b55fdaf0592dea572d0625abf119c0eff0a6e2a2353e01",
+          "reviewed_diff_fingerprint": "093ba7589c5899ff2bd02c5d05692a881a20d37a12c0a657354c238d2a9d18c5",
+          "spec_material_hash": "c5f6ab935337a1996e23504af27b496487218b3023663e14427d8638daea5c61"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Darkmatter Pro commercial experience convergence: desktop-to-web purchase intent parity, public purchasing estimator, enterprise procurement/trust",
@@ -204,7 +243,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798151344Z"
+      "updated_at": "1798151563Z"
     },
     "trajectory": {
       "active_boundaries": [
