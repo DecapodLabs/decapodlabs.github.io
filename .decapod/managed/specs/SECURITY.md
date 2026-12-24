@@ -1,5 +1,10 @@
 # Security
 
+## Falsifiable Darkmatter Spatial Projection & Mobile Drawer Security Boundary (`code_01mamj9yq4qzxwnz`)
+
+- **Fail-Closed Static Projection Verification (`darkmatter-stage.js`, `assets/site-darkmatter-projection.json`):** `darkmatter-stage.js` loads `/assets/site-darkmatter-projection.json` strictly same-origin (`credentials: "omit"`), validates schema version, exporter semver, 40-hex commit/tree SHAs, `sha256:` overview content digest, and component/edge counts via `validateProjectionBundle` before rendering, and updates all inspector and matrix DOM nodes strictly with `textContent` and `createElement` (zero `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval`, third-party trackers, or network egress).
+- **Public-Only Data & Untouched Portal/Proof Custody:** The published projection bundle contains strictly public repository structural exports (`DecapodLabs/decapodlabs.github.io` and `DecapodLabs/darkmatter` `v5.2.10`), keeps all private architecture, billing internals, and strategy out of public assets and living specs (`tests/publication_provenance_test.ts`), preserves zero third-party analytics (`tests/trust_privacy_contract_test.ts`), keeps `/specs/**` strictly zero-script, and leaves all 81 `cloud-app-manifest.json` signed portal assets and `scripts/check-site.ts` byte-unchanged.
+
 ## Unified Documentation Portal Privacy & Static Boundary (`#288`)
 
 All generated pages under `/docs/` (`docs/index.html`, `docs/memoria/**`, `docs/decapod/`, `docs/darkmatter/`) enforce `<meta name="referrer" content="no-referrer">`, self-hosted Geist/Geist Mono fonts, zero third-party CDNs/analytics/beacons, zero inline scripts, and same-origin offline search against `/docs/search-index.json` (`docs/docs.js`). Markdown rendering in `scripts/build-docs.ts` HTML-escapes untrusted text and links, and `tests/docs_portal_test.ts` + `tests/trust_privacy_contract_test.ts` verify zero external trackers and zero links to `.decapod/managed/specs`.
@@ -254,8 +259,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3b9ef92ea2fd08ec729b6a2db4b108c3569c50b42709bc454d53eeb4ff23136c`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (16 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `a10939039363fae7f99b73b81ca861a091dbd2903d25aa3ec779ba24cf57c1af`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (16 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

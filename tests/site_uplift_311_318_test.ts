@@ -357,3 +357,85 @@ Deno.test('Compact zero-scroll Talk to us calendar drawer and /contact/ booking 
     'contact/booking.js must preserve the real Google Calendar embed and synchronize zero-scroll optical scaling',
   );
 });
+
+interface DarkmatterStageApi {
+  validateProjectionBundle: (bundle: unknown) => { ok: boolean; reason?: string };
+  computeExpansionTransform: (
+    point: { x: number; y: number; z: number },
+    progress: number,
+    reducedMotion: boolean,
+  ) => { sx: number; sy: number; scale: number; alpha: number; streak: number; behindCamera: boolean };
+  computeHeaderRevealState: (
+    scrollY: number,
+    stageHeight: number,
+  ) => { progress: number; headerVisible: boolean; interactiveGravity: boolean };
+}
+
+Deno.test('Darkmatter by Decapod Labs interactive 3D entrance, falsifiable v5.2.10 projection, cosmic expansion, component map, and mobile drawer hold', async () => {
+  const [stageApi, projRaw, indexHtml, stylesCss, mainJs] = await Promise.all([
+    loadBrowserScript<DarkmatterStageApi>('darkmatter-stage.js', 'DecapodDarkmatterStage'),
+    Deno.readTextFile('assets/site-darkmatter-projection.json'),
+    Deno.readTextFile('index.html'),
+    Deno.readTextFile('styles.css'),
+    Deno.readTextFile('main.js'),
+  ]);
+
+  const proj = JSON.parse(projRaw);
+  assert(stageApi.validateProjectionBundle(proj).ok === true, 'real darkmatter v5.2.10 projection bundle must validate');
+  assert(proj.datasets.site.components.length >= 40, 'site dataset must contain full exported component topology');
+  assert(proj.datasets.darkmatter.components.length >= 30, 'darkmatter dataset must contain full exported component topology');
+
+  // Negative controls on falsifiable projection bundle
+  assert(!stageApi.validateProjectionBundle(null).ok, 'null projection bundle must be rejected');
+  const badSha = structuredClone(proj);
+  badSha.datasets.site.commit_sha = 'not-a-sha';
+  assert(!stageApi.validateProjectionBundle(badSha).ok, 'invalid commit SHA must fail closed');
+  const badDigest = structuredClone(proj);
+  badDigest.datasets.site.overview_content_digest = 'md5:0000';
+  assert(!stageApi.validateProjectionBundle(badDigest).ok, 'non-sha256 overview digest must fail closed');
+  const emptyComps = structuredClone(proj);
+  emptyComps.datasets.darkmatter.components = [];
+  assert(!stageApi.validateProjectionBundle(emptyComps).ok, 'empty component array must fail closed');
+
+  // Cosmic 3D radial expansion physics: equilibrium at t=0, outward 3D expansion & foreground rush at mid-scroll, material fade to 0 at t=1
+  const fgPoint = { x: 180, y: -120, z: -260 };
+  const eq = stageApi.computeExpansionTransform(fgPoint, 0, false);
+  assert(Math.abs(eq.alpha - 1) < 1e-6 && eq.behindCamera === false && eq.scale > 1, 't=0 must preserve foreground orbital equilibrium');
+  const mid = stageApi.computeExpansionTransform(fgPoint, 0.45, false);
+  assert(Math.hypot(mid.sx, mid.sy) > Math.hypot(eq.sx, eq.sy) * 1.3, 'mid-scroll must expand stars radially outward in every direction');
+  assert(mid.scale > eq.scale * 1.15, 'foreground objects must rush toward the viewer during gravitational release');
+  assert(mid.alpha > 0.05 && mid.alpha < 0.9, 'mid-scroll must materially fade stars without a hard cutoff');
+  const end = stageApi.computeExpansionTransform(fgPoint, 1, false);
+  assert(end.alpha <= 0.05, 't=1 must dissolve into obsidian');
+  const reduced = stageApi.computeExpansionTransform(fgPoint, 0.45, true);
+  assert(Math.hypot(reduced.sx, reduced.sy) < Math.hypot(mid.sx, mid.sy), 'prefers-reduced-motion must attenuate cosmic radial motion');
+
+  // Header hidden inside Darkmatter viewport at y=0, glides in once scrolled past gravity release
+  const topState = stageApi.computeHeaderRevealState(0, 900);
+  assert(topState.headerVisible === false && topState.interactiveGravity === true, 'header must stay hidden while inside Darkmatter at y=0');
+  const pastState = stageApi.computeHeaderRevealState(720, 900);
+  assert(pastState.headerVisible === true && pastState.interactiveGravity === false, 'header must reveal once scrolled past Darkmatter');
+
+  // Homepage structure: falsifiable entry -> features -> components map -> standalone Memoria below
+  const entryIdx = indexHtml.indexOf('id="darkmatter-entry"');
+  const featuresIdx = indexHtml.indexOf('id="features"');
+  const componentsIdx = indexHtml.indexOf('id="components"');
+  const memoriaIdx = indexHtml.indexOf('id="memoria"');
+  assert(entryIdx > 0 && featuresIdx > entryIdx && componentsIdx > featuresIdx && memoriaIdx > componentsIdx, 'index.html must order Darkmatter entrance -> features -> individual components -> standalone Memoria');
+
+  const compSlice = indexHtml.slice(componentsIdx, memoriaIdx);
+  for (const name of ['Darkmatter', 'Decapod', 'Memoria', 'Amnion', 'Clack']) {
+    assert(compSlice.includes(`<h3>${name}</h3>`), `#components must explicitly map out ${name}`);
+  }
+
+  // Site-wide mobile navigation drawer & zero-overflow responsive rules
+  assert(
+    mainJs.includes('dlMobileNavBtn') &&
+      mainJs.includes('dlMobileNavDrawer') &&
+      mainJs.includes('dl-mobile-nav-ready') &&
+      stylesCss.includes('overflow-x: clip;') &&
+      stylesCss.includes('touch-action: pan-y;') &&
+      stylesCss.includes('.dl-mobile-nav-drawer'),
+    'site-wide mobile nav drawer, native touch-action scroll safety, and overflow-x: clip must be present',
+  );
+});
