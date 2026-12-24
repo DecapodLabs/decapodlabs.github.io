@@ -1,5 +1,12 @@
 # Interfaces
 
+## Decapod Documentation GitHub Sponsors Surface (`#320`, `feat_01mams9xhnff5sn4`)
+
+- **Builder Exports (`scripts/build-docs.ts`):** Exports `DECAPOD_SPONSOR_URL` (`"https://github.com/sponsors/DecapodLabs"`), `DECAPOD_SPONSOR_BUTTON_SRC` (`"https://github.com/sponsors/DecapodLabs/button"`), `DECAPOD_SPONSOR_CARD_SRC` (`"https://github.com/sponsors/DecapodLabs/card"`), `resolveDecapodSponsorVariant(product: string, slug: string): "card" | "button" | null`, and `renderDecapodSponsor(variant): string`. Advances docs stylesheet query version to `docs/docs.css?v=20261224-docs-sponsors-v1`.
+- **Overview & Contributing Card Surface (`GET /docs/decapod/`, `GET /docs/decapod/contributing/`):** Renders `<aside class="docs-sponsor docs-sponsor-card" aria-labelledby="docs-sponsor-heading">` containing one `<iframe class="docs-sponsor-frame docs-sponsor-frame-card" src="https://github.com/sponsors/DecapodLabs/card" title="Sponsor DecapodLabs" height="225" width="600" loading="lazy" referrerpolicy="no-referrer">` plus a plain accessible `<a class="docs-sponsor-fallback-link" href="https://github.com/sponsors/DecapodLabs" target="_blank" rel="noopener noreferrer">` fallback link, with zero button iframe duplication.
+- **Reference, Concept, Workflow & Start-Here Button Surface (`GET /docs/decapod/<slug>/` for all other 32 Decapod pages):** Renders `<aside class="docs-sponsor docs-sponsor-bar" aria-label="Sponsor DecapodLabs">` containing one `<iframe class="docs-sponsor-frame docs-sponsor-frame-button" src="https://github.com/sponsors/DecapodLabs/button" title="Sponsor DecapodLabs" height="32" width="114" loading="lazy" referrerpolicy="no-referrer">` paired with the same plain accessible fallback link, with zero card iframe duplication.
+- **Commercial & Product Isolation:** `/docs/`, `/docs/memoria/**`, `/docs/darkmatter/**`, `/darkmatter/`, `/pricing`, `/pricing/`, and `/signup/` emit zero GitHub Sponsors iframes; `docs/website-egress-inventory.md` documents the voluntary below-fold iframe destination alongside user frame-blocking controls.
+
 ## Portal Brand Bundle `20261224-portal-brand-assurance-1020` & Full-Site Brand Invariant Contract (`code_01mamqywvrwpz8jd`)
 
 - **`GET /cloud-app-manifest.json`:** Pins `version: 1`, `product: "decapod-cloud-web"`, `contract_version: 1`, `asset_release: "20261224-portal-brand-assurance-1020"`, `source_revision: "6a882c8af99269066cbe6f57a402897448c58488"`, `source_clean: true`, and exact SHA-256 digests across all 83 published portal files (now including `assets/logo-b.png` and `assets/icons/darkmatter-mark.webp` matching `assets/brand-provenance.json`).
@@ -555,7 +562,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f6b09ef4133f6c484e36fce44e1ee2630452975077349383f953d4323f48faf6`
+- Repository signal fingerprint: `9a9e9dcd46908481e55f571ce428922f82a7285cfbca932614654dac74108dcb`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (16 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
