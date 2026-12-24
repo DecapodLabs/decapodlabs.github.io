@@ -168,6 +168,11 @@
       "id": "checkpoint:darkmatter-flagship-v1",
       "summary": "Darkmatter by Decapod Labs flagship reenvisioning with falsifiable darkmatter v5.2.10 3D spatial entrance, cosmic scroll release, component map, and site-wide mobile responsiveness verified via 73/73 Deno tests and headless Chrome CDP renders",
       "input_digest": "sha256:ff90881468beeb1db378d7fb9e6261deb39fb68f8a7947e79f41dc80a3edffe8"
+    },
+    {
+      "id": "checkpoint:darkmatter-flagship-v2-02012",
+      "summary": "Include Decapod 0.201.2 refreshed entrypoints, Dockerfile pin, and specs manifest",
+      "input_digest": "sha256:a39a79ec539dfdba235876b15f96c48b890e1952f921744df591ab351a996f6d"
     }
   ],
   "intents": {
@@ -213,33 +218,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented site-darkmatter-projection.json, darkmatter-stage.js cosmic expansion physics, and site-wide mobile drawer architecture",
+          "reason": "Refreshed 0.201.2 release-bound entrypoints and managed Dockerfile pin alongside Darkmatter flagship reenvisioning",
           "reviewed_code_fingerprint": "a10939039363fae7f99b73b81ca861a091dbd2903d25aa3ec779ba24cf57c1af",
-          "reviewed_diff_fingerprint": "3dcd7218a1b46f7716b222e4a2c1430d09d41b8f162b6a2eb28a8bef3add6408",
+          "reviewed_diff_fingerprint": "291086bc10795dac197cec4703ccf6550d6bd1fa7c23104f32760aac2786fdad",
           "spec_material_hash": "46507fc75f428ff42230ffe55cfb1f8836097c4fe3fa5e8653a838df066fe3c5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented public projection JSON, DecapodDarkmatterStage helpers, Darkmatter-first quickstart, and mobile nav drawer interfaces",
+          "reason": "Refreshed 0.201.2 release-bound entrypoints and managed Dockerfile pin alongside Darkmatter flagship reenvisioning",
           "reviewed_code_fingerprint": "a10939039363fae7f99b73b81ca861a091dbd2903d25aa3ec779ba24cf57c1af",
-          "reviewed_diff_fingerprint": "3dcd7218a1b46f7716b222e4a2c1430d09d41b8f162b6a2eb28a8bef3add6408",
+          "reviewed_diff_fingerprint": "291086bc10795dac197cec4703ccf6550d6bd1fa7c23104f32760aac2786fdad",
           "spec_material_hash": "807e5939f48130da3a1c28ee268444ad1ed564cae4d38e50fff51194d1dd7500"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented darkmatter v5.2.10 projection reproduction and multi-viewport Chrome CDP visual qualification workflow",
+          "reason": "Refreshed 0.201.2 release-bound entrypoints and managed Dockerfile pin alongside Darkmatter flagship reenvisioning",
           "reviewed_code_fingerprint": "a10939039363fae7f99b73b81ca861a091dbd2903d25aa3ec779ba24cf57c1af",
-          "reviewed_diff_fingerprint": "3dcd7218a1b46f7716b222e4a2c1430d09d41b8f162b6a2eb28a8bef3add6408",
+          "reviewed_diff_fingerprint": "291086bc10795dac197cec4703ccf6550d6bd1fa7c23104f32760aac2786fdad",
           "spec_material_hash": "a2d82e6103aedc264baad7aae997e7ff9cc7d4d51881a9fd7e6e7a3d0e32eb02"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented fail-closed projection verification, zero unsafe DOM sinks, and untouched portal manifest and check-site boundaries",
+          "reason": "Refreshed 0.201.2 release-bound entrypoints and managed Dockerfile pin alongside Darkmatter flagship reenvisioning",
           "reviewed_code_fingerprint": "a10939039363fae7f99b73b81ca861a091dbd2903d25aa3ec779ba24cf57c1af",
-          "reviewed_diff_fingerprint": "3dcd7218a1b46f7716b222e4a2c1430d09d41b8f162b6a2eb28a8bef3add6408",
+          "reviewed_diff_fingerprint": "291086bc10795dac197cec4703ccf6550d6bd1fa7c23104f32760aac2786fdad",
           "spec_material_hash": "193efdeca585ba77540bf7c4db6b33e054b223f3b7c14a05938b08e3238243ad"
         }
       ],
@@ -251,7 +256,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798135992Z"
+      "updated_at": "1798136125Z"
     },
     "trajectory": {
       "active_boundaries": [
