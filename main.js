@@ -1546,5 +1546,247 @@
         }
       });
     }
+
+    // ------------------------------------------------------------------
+    // 7. Passive header elevation, long-form reading progress filament
+    //    (0Hz at rest), and zero-dependency Cmd+K command palette.
+    // ------------------------------------------------------------------
+    if (typeof document.addEventListener === "function" && typeof document.createElement === "function") {
+      const navEl = document.querySelector("header.nav");
+      const isLongForm = document.body && (
+        document.body.classList.contains("tecr-page") ||
+        document.body.classList.contains("decapod-page") ||
+        document.body.classList.contains("trust-page") ||
+        document.body.classList.contains("research-page") ||
+        document.body.classList.contains("rollback-page")
+      );
+      let progressBar = null;
+      if (isLongForm && !reducedMotion) {
+        progressBar = document.createElement("div");
+        progressBar.id = "dlReadProgress";
+        progressBar.className = "dl-read-progress";
+        progressBar.setAttribute("aria-hidden", "true");
+        document.body.appendChild(progressBar);
+      }
+
+      let scrollTicking = false;
+      function syncScrollChrome() {
+        scrollTicking = false;
+        const y = window.scrollY || 0;
+        if (navEl) navEl.classList.toggle("is-scrolled", y > 16);
+        if (progressBar) {
+          const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          const ratio = Math.max(0, Math.min(1, y / maxScroll));
+          progressBar.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+          progressBar.classList.toggle("is-active", y > 40);
+        }
+      }
+      window.addEventListener("scroll", () => {
+        if (scrollTicking) return;
+        scrollTicking = true;
+        if (hasRaf) requestAnimationFrame(syncScrollChrome);
+        else syncScrollChrome();
+      }, { passive: true });
+      syncScrollChrome();
+
+      // Zero-dependency Cmd+K / Ctrl+K command palette
+      const CMD_ITEMS = [
+        { title: "Start Darkmatter Pro ($50/mo)", sub: "Per user x repo Contributor · $20/mo Observer", tag: "ACTION", href: "https://decapodlabs.ai/darkmatter/" },
+        { title: "Book 30-min call (Google Meet)", sub: "Drop down live Google Calendar right here", tag: "ACTION", action: "talk" },
+        { title: "Darkmatter", sub: "Spatial workspace & change provenance", tag: "PRODUCT", href: "https://decapodlabs.ai/darkmatter/" },
+        { title: "Decapod Kernel", sub: "Local-first Rust metacognitive governance", tag: "PRODUCT", href: "/decapod.html" },
+        { title: "Clack for macOS", sub: "Playable deep-sea multi-agent workshop", tag: "PRODUCT", href: "/clack/index.html" },
+        { title: "Memoria", sub: "Git-native second brain across AI clients", tag: "PRODUCT", href: "/docs/memoria/" },
+        { title: "Amnion", sub: "Voice & terminal AI operator in Darkmatter", tag: "PRODUCT", href: "/docs/darkmatter/amnion-and-tui/" },
+        { title: "All Products", sub: "Compare Darkmatter, Decapod, Clack & Memoria", tag: "PAGE", href: "/products.html" },
+        { title: "For Engineering Teams", sub: "Shared custody rollout & commercial matrix", tag: "PAGE", href: "/enterprise/" },
+        { title: "Documentation Hub", sub: "Guides for Memoria, Decapod & Darkmatter", tag: "DOCS", href: "/docs/" },
+        { title: "Research & Essays", sub: "Technical reports, cases & founder thesis", tag: "RESEARCH", href: "/research/" },
+        { title: "The Last Rollback", sub: "Synthetic rollback policy study & replay", tag: "RESEARCH", href: "/research/rollback/" },
+        { title: "Benchmarks & Evaluations", sub: "Recorded benchmark & verification artifacts", tag: "RESEARCH", href: "/research/benchmarks/" },
+        { title: "Let the Agent Work.", sub: "Founder essay · Alex H. Raber", tag: "ESSAY", href: "/ltaw/" },
+        { title: "The Right to Walk Away.", sub: "Founder essay · Alex H. Raber", tag: "ESSAY", href: "/trwa.html" },
+        { title: "Memoria Films", sub: "Watch all four Memoria short films", tag: "FILMS", href: "/films/" },
+        { title: "Open Specifications", sub: "Extension SDK, Causal Inquisition & Crypto", tag: "SPECS", href: "/specs/" },
+        { title: "Trust & Privacy Contract", sub: "Zero covert analytics & declared egress", tag: "TRUST", href: "/trust/index.html" },
+        { title: "System Status", sub: "Live sanitized readiness readback", tag: "STATUS", href: "/status/" }
+      ];
+
+      let cmdBackdrop = null;
+      let cmdDialog = null;
+      let cmdInput = null;
+      let cmdList = null;
+      let cmdVisible = [];
+      let cmdIdx = 0;
+      let cmdReturnFocus = null;
+
+      function closeCmdPalette() {
+        if (!cmdDialog || !cmdBackdrop) return;
+        cmdBackdrop.hidden = true;
+        cmdDialog.hidden = true;
+        if (cmdReturnFocus && typeof cmdReturnFocus.focus === "function") cmdReturnFocus.focus();
+      }
+
+      function executeCmdItem(item) {
+        if (!item) return;
+        closeCmdPalette();
+        if (item.action === "talk") {
+          if (isContactPage()) {
+            const el = document.getElementById("discovery-call");
+            if (el) el.scrollIntoView({ behavior: "smooth" });
+          } else {
+            openTalkDrawer(cmdReturnFocus);
+          }
+          return;
+        }
+        if (item.href) window.location.href = item.href;
+      }
+
+      function renderCmdList(query) {
+        if (!cmdList) return;
+        const q = (query || "").trim().toLowerCase();
+        cmdVisible = !q ? CMD_ITEMS : CMD_ITEMS.filter(it =>
+          (it.title + " " + it.sub + " " + it.tag).toLowerCase().includes(q)
+        );
+        cmdIdx = 0;
+        cmdList.replaceChildren();
+        if (cmdVisible.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "dl-cmd-foot";
+          empty.textContent = "No matching destination. Press Esc to close.";
+          cmdList.appendChild(empty);
+          return;
+        }
+        cmdVisible.forEach((item, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "dl-cmd-item" + (i === 0 ? " is-selected" : "");
+          const left = document.createElement("span");
+          const t = document.createElement("span");
+          t.className = "dl-cmd-item-title";
+          t.textContent = item.title;
+          const s = document.createElement("span");
+          s.className = "dl-cmd-item-sub";
+          s.textContent = item.sub;
+          left.appendChild(t);
+          left.appendChild(s);
+          const tag = document.createElement("span");
+          tag.className = "dl-cmd-item-tag";
+          tag.textContent = item.tag;
+          btn.appendChild(left);
+          btn.appendChild(tag);
+          btn.addEventListener("mouseenter", () => {
+            cmdIdx = i;
+            highlightCmdSelection();
+          });
+          btn.addEventListener("click", () => executeCmdItem(item));
+          cmdList.appendChild(btn);
+        });
+      }
+
+      function highlightCmdSelection() {
+        if (!cmdList) return;
+        const items = cmdList.querySelectorAll(".dl-cmd-item");
+        items.forEach((el, i) => {
+          el.classList.toggle("is-selected", i === cmdIdx);
+          if (i === cmdIdx && typeof el.scrollIntoView === "function") {
+            el.scrollIntoView({ block: "nearest" });
+          }
+        });
+      }
+
+      function openCmdPalette(trigger) {
+        if (!cmdDialog) {
+          cmdBackdrop = document.createElement("div");
+          cmdBackdrop.id = "dlCmdBackdrop";
+          cmdBackdrop.className = "dl-cmd-backdrop";
+          cmdBackdrop.hidden = true;
+          cmdBackdrop.addEventListener("click", closeCmdPalette);
+
+          cmdDialog = document.createElement("section");
+          cmdDialog.id = "dlCmdDialog";
+          cmdDialog.className = "dl-cmd-dialog";
+          cmdDialog.setAttribute("role", "dialog");
+          cmdDialog.setAttribute("aria-modal", "true");
+          cmdDialog.setAttribute("aria-label", "Quick jump command palette");
+          cmdDialog.hidden = true;
+
+          const inputRow = document.createElement("div");
+          inputRow.className = "dl-cmd-input-row";
+          cmdInput = document.createElement("input");
+          cmdInput.type = "search";
+          cmdInput.className = "dl-cmd-input";
+          cmdInput.placeholder = "Jump to product, essay, research, or book a call...";
+          cmdInput.setAttribute("aria-label", "Filter destinations");
+          const escHint = document.createElement("span");
+          escHint.className = "dl-cmd-kbd";
+          escHint.textContent = "ESC";
+          inputRow.appendChild(cmdInput);
+          inputRow.appendChild(escHint);
+
+          cmdList = document.createElement("div");
+          cmdList.className = "dl-cmd-list";
+
+          const foot = document.createElement("div");
+          foot.className = "dl-cmd-foot";
+          foot.textContent = "↑↓ navigate · ↵ open · Cmd+K anywhere";
+
+          cmdDialog.appendChild(inputRow);
+          cmdDialog.appendChild(cmdList);
+          cmdDialog.appendChild(foot);
+          document.body.appendChild(cmdBackdrop);
+          document.body.appendChild(cmdDialog);
+
+          cmdInput.addEventListener("input", () => renderCmdList(cmdInput.value));
+          cmdInput.addEventListener("keydown", ev => {
+            if (ev.key === "ArrowDown") {
+              ev.preventDefault();
+              if (cmdVisible.length) { cmdIdx = (cmdIdx + 1) % cmdVisible.length; highlightCmdSelection(); }
+            } else if (ev.key === "ArrowUp") {
+              ev.preventDefault();
+              if (cmdVisible.length) { cmdIdx = (cmdIdx - 1 + cmdVisible.length) % cmdVisible.length; highlightCmdSelection(); }
+            } else if (ev.key === "Enter") {
+              ev.preventDefault();
+              executeCmdItem(cmdVisible[cmdIdx]);
+            } else if (ev.key === "Escape") {
+              ev.preventDefault();
+              closeCmdPalette();
+            }
+          });
+        }
+        cmdReturnFocus = trigger || document.activeElement;
+        cmdInput.value = "";
+        renderCmdList("");
+        cmdBackdrop.hidden = false;
+        cmdDialog.hidden = false;
+        cmdInput.focus();
+      }
+
+      // Subtle keyboard shortcut affordance in footer bottom bar
+      const footerBottom = document.querySelector(".footer-bottom");
+      if (footerBottom && !footerBottom.querySelector(".dl-cmd-footer-trigger")) {
+        const triggerBtn = document.createElement("button");
+        triggerBtn.type = "button";
+        triggerBtn.className = "dl-cmd-footer-trigger";
+        triggerBtn.setAttribute("aria-label", "Open quick jump command palette");
+        triggerBtn.textContent = "Jump · ⌘K";
+        triggerBtn.addEventListener("click", () => openCmdPalette(triggerBtn));
+        footerBottom.appendChild(triggerBtn);
+      }
+
+      document.addEventListener("keydown", ev => {
+        if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === "k") {
+          const active = document.activeElement;
+          const isInput = active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.isContentEditable);
+          if (isInput && active !== cmdInput) return;
+          ev.preventDefault();
+          if (cmdDialog && !cmdDialog.hidden) closeCmdPalette();
+          else openCmdPalette(active);
+        } else if (ev.key === "Escape" && cmdDialog && !cmdDialog.hidden) {
+          ev.preventDefault();
+          closeCmdPalette();
+        }
+      });
+    }
   }
 })();

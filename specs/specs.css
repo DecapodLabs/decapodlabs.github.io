@@ -681,3 +681,30 @@
     transition: none;
   }
 }
+
+/* Hallmark x Impeccable Open Specifications Typography & Surface Floor */
+.specs-page {
+  background: #faf9f5;
+  font-synthesis: none;
+}
+
+.specs-page h1,
+.specs-page h2,
+.specs-page h3 {
+  text-wrap: balance;
+}
+
+.specs-page p,
+.specs-page li {
+  text-wrap: pretty;
+}
+
+.specs-page table td,
+.specs-meta-list {
+  font-variant-numeric: tabular-nums;
+}
+
+.specs-cover-card,
+.specs-card-dark {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 22px 54px rgba(0, 0, 0, 0.42);
+}

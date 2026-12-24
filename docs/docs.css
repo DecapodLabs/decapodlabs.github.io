@@ -994,3 +994,62 @@ body.docs-page {
   outline: 2px solid var(--orange, #e54826);
   outline-offset: 2px;
 }
+
+/* Hallmark x Impeccable Documentation Typography & Surface Refinement */
+body.docs-page {
+  background: #faf9f5;
+  font-synthesis: none;
+}
+
+.docs-prose h1,
+.docs-prose h2,
+.docs-prose h3,
+.docs-hub-card h2 {
+  text-wrap: balance;
+}
+
+.docs-prose p,
+.docs-prose li,
+.docs-prose blockquote {
+  text-wrap: pretty;
+}
+
+.docs-prose table td,
+.docs-badge {
+  font-variant-numeric: tabular-nums;
+}
+
+.docs-hub-card,
+.docs-product-card {
+  transition: transform 0.18s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.18s ease, box-shadow 0.2s ease;
+}
+
+.docs-hub-card:hover,
+.docs-product-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(229, 72, 38, 0.42);
+  box-shadow: 0 16px 38px rgba(11, 13, 17, 0.08);
+}
+
+.docs-search-btn:active,
+.docs-switch-tab:active,
+.docs-copy-btn:active {
+  transform: scale(0.97);
+}
+
+.docs-prose blockquote {
+  border-left: 2.5px solid var(--orange, #e54826);
+  background: rgba(229, 72, 38, 0.035);
+  border-radius: 0 8px 8px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docs-hub-card,
+  .docs-product-card,
+  .docs-search-btn:active,
+  .docs-switch-tab:active,
+  .docs-copy-btn:active {
+    transition: none;
+    transform: none;
+  }
+}

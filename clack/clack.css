@@ -533,3 +533,65 @@
     grid-column: 1;
   }
 }
+
+/* Hallmark x Impeccable Deep-Sea Tactile Craft */
+.clack-site {
+  font-synthesis: none;
+}
+
+.clack-page h1,
+.clack-page h2,
+.clack-page h3 {
+  text-wrap: balance;
+}
+
+.clack-page p {
+  text-wrap: pretty;
+}
+
+.clack-requirements {
+  font-variant-numeric: tabular-nums;
+}
+
+.clack-key-art,
+.clack-example figure,
+.clack-workflow-steps li {
+  box-shadow: inset 0 1px 0 rgba(158, 240, 210, 0.14), 0 24px 64px rgba(2, 10, 14, 0.52);
+}
+
+.clack-download {
+  transition: transform 0.18s cubic-bezier(0.23, 1, 0.32, 1), background 0.16s ease, box-shadow 0.2s ease;
+}
+
+.clack-download:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 38px rgba(158, 240, 210, 0.24);
+}
+
+.clack-download:active,
+.clack-site .nav-talk:active {
+  transform: scale(0.97);
+}
+
+.clack-site .nav-talk {
+  color: var(--clack-text);
+  border-color: var(--clack-line);
+  background: rgba(158, 240, 210, 0.06);
+  transition: transform 0.16s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.clack-site .nav-talk:hover {
+  border-color: var(--clack-seaglass);
+  background: rgba(158, 240, 210, 0.14);
+  color: #ffffff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clack-download,
+  .clack-download:active,
+  .clack-site .nav-talk,
+  .clack-site .nav-talk:active {
+    transition: none;
+    transform: none;
+  }
+}

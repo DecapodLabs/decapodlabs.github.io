@@ -3,85 +3,140 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07090e">
 <title>Memoria films · Decapod Labs</title>
 <meta name="description" content="Watch four Memoria films about ownership, independent agents, engineering governance and recovering decisions from Git history.">
 <link rel="canonical" href="https://decapodlabs.ai/films/">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
 <meta property="og:image" content="https://decapodlabs.ai/films/flagship.jpg">
-<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/styles.css?v=20261223-taste">
+<script src="/main.js?v=20261223-taste" defer></script>
 <style>
-body{background:#101313;color:#f6f5ef;font-family:Geist,system-ui,sans-serif}
-main{width:min(1240px,90%);margin:auto;padding-block:2rem 6rem}
-nav,footer{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
-a{color:inherit;text-decoration:underline;text-underline-offset:.25em}
-a:hover,a:focus-visible,small{color:#f9bc87}
-h1{font-size:clamp(3rem,8vw,7rem);letter-spacing:-.065em;line-height:1;margin:8vh 0 2rem}
-nav,small{font:500 .85rem/1.6 "Geist Mono",monospace}
-article{border-top:1px solid #444b4b;display:grid;grid-template-columns:1fr 2fr;gap:4vw;align-items:center;padding:clamp(2rem,6vw,5rem) 0;scroll-margin-top:2vh}
-article:target{border-color:#f9bc87}
-h2{font-size:clamp(2rem,3.6vw,3.4rem);letter-spacing:-.05em;line-height:1.08;margin:1rem 0}
-p{line-height:1.55;color:#c6cdca;margin:1rem 0 1.5rem}
-video{display:block;width:100%;height:auto;max-height:74vh;background:black;object-fit:contain}
+body.films-page{background:#090b0f;color:#f6f5ef;font-family:Geist,system-ui,sans-serif;font-synthesis:none}
+.films-main{width:min(1240px,calc(100% - 48px));margin:auto;padding-block:clamp(2.5rem,5vw,4.5rem) 6rem}
+.films-subnav,.films-jump,.films-footer-links{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center}
+.films-jump{justify-content:flex-start;gap:10px 22px;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid rgba(255,255,255,0.12)}
+.films-main a{color:inherit;text-decoration:underline;text-underline-offset:.28em;text-decoration-color:rgba(246,245,239,0.34);transition:color .16s ease,text-decoration-color .16s ease}
+.films-main a:hover,.films-main a:focus-visible,.films-main small{color:#f9bc87;text-decoration-color:#f9bc87}
+.films-main h1{font-size:clamp(3rem,7.2vw,6.4rem);letter-spacing:-.058em;line-height:.98;margin:clamp(2rem,5vh,3.5rem) 0 1.6rem;text-wrap:balance}
+.films-jump,.films-main small{font:500 .82rem/1.6 "Geist Mono",monospace;font-variant-numeric:tabular-nums}
+.films-main article{border-top:1px solid rgba(255,255,255,0.12);display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.75fr);gap:clamp(1.75rem,4vw,4rem);align-items:center;padding:clamp(2.4rem,5.5vw,4.8rem) 0;scroll-margin-top:88px}
+.films-main article:first-of-type{border-top:0;padding-top:1.5rem}
+.films-main article:target{border-color:#f9bc87}
+.films-main h2{font-size:clamp(1.9rem,3.3vw,3.1rem);letter-spacing:-.046em;line-height:1.06;margin:.85rem 0 1rem;text-wrap:balance}
+.films-main p{line-height:1.62;color:rgba(246,245,239,0.74);margin:.9rem 0 1.5rem;text-wrap:pretty}
+.films-main video{display:block;width:100%;height:auto;max-height:74vh;background:#030406;object-fit:contain;border-radius:14px;border:1px solid rgba(255,255,255,0.12);box-shadow:inset 0 1px 0 rgba(255,255,255,0.1),0 28px 72px rgba(0,0,0,0.65)}
 #social video{width:min(100%,39vh);justify-self:center}
-footer{border-top:1px solid #444b4b;padding-top:2rem}
-@media(max-width:760px){article{grid-template-columns:1fr}article p{margin:.6rem 0}h2{margin:.4rem 0}}
+.films-footer-links{border-top:1px solid rgba(255,255,255,0.12);padding-top:2rem;margin-top:1rem}
+@media(max-width:760px){.films-main article{grid-template-columns:1fr}.films-main article p{margin:.6rem 0}.films-main h2{margin:.4rem 0}}
 </style>
 </head>
-<body>
-<main>
-<nav aria-label="Decapod Labs"><a href="/">← Decapod Labs</a><a href="/docs/memoria/">Memoria docs</a></nav>
-<h1>Memoria films</h1>
-<nav aria-label="Jump to film" style="margin-bottom:2rem">
-<a href="#flagship">01 Ownership</a><a href="#investor">02 Governance</a><a href="#social">03 Four labs</a><a href="#walkthrough">04 Walkthrough</a>
-</nav>
-<article id="flagship" aria-labelledby="flagship-title">
-  <div>
-    <small>01 &nbsp; / &nbsp; 1:56 &nbsp; / &nbsp; CC</small>
-    <h2 id="flagship-title">Your knowledge. Your agents.</h2>
-    <p>Muse writes a note without revealing its contents. Antigravity finds a library at dawn. What stays yours when the assistant changes?</p>
-    <a href="flagship.mp4" download>Download MP4</a> · <a href="flagship.vtt" download>English captions</a>
+<body class="films-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
+      <a href="/#architecture">Architecture</a>
+      <a href="/#features">Features</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/#memoria" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/memoria.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Memoria</strong><span>Your second brain, stored in Git</span></span>
+          </a>
+          <a href="https://decapodlabs.ai/darkmatter/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/darkmatter-mark.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Darkmatter</strong><span>Spatial workspace &amp; change provenance</span></span>
+          </a>
+          <a href="/decapod.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/decapod.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Decapod</strong><span>Local-first governance kernel</span></span>
+          </a>
+          <a href="/clack/index.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/clack.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Clack</strong><span>Native macOS agent workspace</span></span>
+          </a>
+          <a href="/docs/darkmatter/amnion-and-tui/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/amnion.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Amnion</strong><span>Voice &amp; terminal AI operator</span></span>
+          </a>
+        </div>
+      </div>
+      <a href="/enterprise/">For teams</a>
+      <a href="/research/">Research</a>
+      <a href="https://decapodlabs.ai/docs/">Docs</a>
+      <a class="nav-pricing" href="/#pricing">Pricing</a>
+    </nav>
+    <div class="nav-right-actions">
+      <a class="nav-talk" href="/contact/">Talk to us</a>
+      <a class="nav-cta" href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
   </div>
-  <video controls playsinline preload="none" width="1920" height="1080" poster="flagship.jpg" aria-labelledby="flagship-title">
-    <source src="flagship.mp4" type="video/mp4">
-    <track kind="captions" srclang="en" label="English" src="flagship.vtt">
-  </video>
-</article>
-<article id="investor" aria-labelledby="investor-title">
-  <div>
-    <small>02 &nbsp; / &nbsp; 2:55 &nbsp; / &nbsp; CC</small>
-    <h2 id="investor-title">Where does intelligence reside?</h2>
-    <p>A lead engineer boards a plane. Alex Raber asks what the team can still do and what evidence would show that the work met its requirements.</p>
-    <a href="investor.mp4" download>Download MP4</a> · <a href="investor.vtt" download>English captions</a>
+</header>
+<main id="main" class="films-main">
+  <div class="films-subnav"><a href="/">← Decapod Labs</a><a href="/docs/memoria/">Memoria docs</a></div>
+  <h1>Memoria films</h1>
+  <nav class="films-jump" aria-label="Jump to film">
+    <a href="#flagship">Ownership</a>
+    <a href="#investor">Governance</a>
+    <a href="#social">Four labs</a>
+    <a href="#walkthrough">Walkthrough</a>
+  </nav>
+  <article id="flagship" aria-labelledby="flagship-title">
+    <div>
+      <small>FILM · 1:56 · CC</small>
+      <h2 id="flagship-title">Your knowledge. Your agents.</h2>
+      <p>Muse writes a note without revealing its contents. Antigravity finds a library at dawn. What stays yours when the assistant changes?</p>
+      <a href="flagship.mp4" download>Download MP4</a> · <a href="flagship.vtt" download>English captions</a>
+    </div>
+    <video controls playsinline preload="none" width="1920" height="1080" poster="flagship.jpg" aria-labelledby="flagship-title">
+      <source src="flagship.mp4" type="video/mp4">
+      <track kind="captions" srclang="en" label="English" src="flagship.vtt">
+    </video>
+  </article>
+  <article id="investor" aria-labelledby="investor-title">
+    <div>
+      <small>FILM · 2:55 · CC</small>
+      <h2 id="investor-title">Where does intelligence reside?</h2>
+      <p>A lead engineer boards a plane. Alex Raber asks what the team can still do and what evidence would show that the work met its requirements.</p>
+      <a href="investor.mp4" download>Download MP4</a> · <a href="investor.vtt" download>English captions</a>
+    </div>
+    <video controls playsinline preload="none" width="1920" height="1080" poster="investor.jpg" aria-labelledby="investor-title">
+      <source src="investor.mp4" type="video/mp4">
+      <track kind="captions" srclang="en" label="English" src="investor.vtt">
+    </video>
+  </article>
+  <article id="social" aria-labelledby="social-title">
+    <div>
+      <small>SHORT · 0:45 · CC</small>
+      <h2 id="social-title">No lab owns the memory.</h2>
+      <p>Follow note #63 from Muse to Antigravity, then watch ChatGPT and Grok Bot join the exchange.</p>
+      <a href="social.mp4" download>Download MP4</a> · <a href="social.vtt" download>English captions</a>
+    </div>
+    <video controls playsinline preload="none" width="1080" height="1920" poster="social.jpg" aria-labelledby="social-title">
+      <source src="social.mp4" type="video/mp4">
+      <track kind="captions" srclang="en" label="English" src="social.vtt">
+    </video>
+  </article>
+  <article id="walkthrough" aria-labelledby="walkthrough-title">
+    <div>
+      <small>WALKTHROUGH · 5:12 · CC</small>
+      <h2 id="walkthrough-title">The anatomy of durable intelligence</h2>
+      <p>Trace a retry rule across Antigravity, Codex, Pi and OpenCode. Inspect the recorded decisions, rewind Git history and check the tests. The demo uses Memoria 0.1.1.</p>
+      <a href="walkthrough.mp4" download>Download MP4</a> · <a href="walkthrough.vtt" download>English captions</a>
+    </div>
+    <video controls playsinline preload="none" width="1920" height="1080" poster="walkthrough.jpg" aria-labelledby="walkthrough-title">
+      <source src="walkthrough.mp4" type="video/mp4">
+      <track kind="captions" srclang="en" label="English" src="walkthrough.vtt">
+    </video>
+  </article>
+  <div class="films-footer-links">
+    <a href="https://github.com/DecapodLabs/memoria">Get Memoria on GitHub</a>
+    <a href="https://decapodlabs.ai/darkmatter/">Start Darkmatter Pro ($50/mo) →</a>
+    <a href="/contact/" data-dl-talk-trigger>Talk with Decapod Labs</a>
   </div>
-  <video controls playsinline preload="none" width="1920" height="1080" poster="investor.jpg" aria-labelledby="investor-title">
-    <source src="investor.mp4" type="video/mp4">
-    <track kind="captions" srclang="en" label="English" src="investor.vtt">
-  </video>
-</article>
-<article id="social" aria-labelledby="social-title">
-  <div>
-    <small>03 &nbsp; / &nbsp; 0:45 &nbsp; / &nbsp; CC</small>
-    <h2 id="social-title">No lab owns the memory.</h2>
-    <p>Follow note #63 from Muse to Antigravity, then watch ChatGPT and Grok Bot join the exchange.</p>
-    <a href="social.mp4" download>Download MP4</a> · <a href="social.vtt" download>English captions</a>
-  </div>
-  <video controls playsinline preload="none" width="1080" height="1920" poster="social.jpg" aria-labelledby="social-title">
-    <source src="social.mp4" type="video/mp4">
-    <track kind="captions" srclang="en" label="English" src="social.vtt">
-  </video>
-</article>
-<article id="walkthrough" aria-labelledby="walkthrough-title">
-  <div>
-    <small>04 &nbsp; / &nbsp; 5:12 &nbsp; / &nbsp; CC</small>
-    <h2 id="walkthrough-title">The anatomy of durable intelligence</h2>
-    <p>Trace a retry rule across Antigravity, Codex, Pi and OpenCode. Inspect the recorded decisions, rewind Git history and check the tests. The demo uses Memoria 0.1.1.</p>
-    <a href="walkthrough.mp4" download>Download MP4</a> · <a href="walkthrough.vtt" download>English captions</a>
-  </div>
-  <video controls playsinline preload="none" width="1920" height="1080" poster="walkthrough.jpg" aria-labelledby="walkthrough-title">
-    <source src="walkthrough.mp4" type="video/mp4">
-    <track kind="captions" srclang="en" label="English" src="walkthrough.vtt">
-  </video>
-</article>
-<footer><a href="https://github.com/DecapodLabs/memoria">Get Memoria on GitHub</a><a href="/contact/">Talk with Decapod Labs</a></footer>
 </main>
 <script>
 document.addEventListener('play', event => {
