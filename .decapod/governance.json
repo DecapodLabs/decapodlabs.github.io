@@ -173,6 +173,11 @@
       "id": "checkpoint:darkmatter-flagship-v2-02012",
       "summary": "Include Decapod 0.201.2 refreshed entrypoints, Dockerfile pin, and specs manifest",
       "input_digest": "sha256:a39a79ec539dfdba235876b15f96c48b890e1952f921744df591ab351a996f6d"
+    },
+    {
+      "id": "checkpoint:darkmatter-flagship-v4-final",
+      "summary": "Final governance checkpoint bound to exact material tree and verified spec reviews on 2b3c0ad",
+      "input_digest": "sha256:e80ca8259d125b24c2c97898971141c03070de69efdd0af584f6a3aa20462b8a"
     }
   ],
   "intents": {
