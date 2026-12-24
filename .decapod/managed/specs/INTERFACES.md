@@ -1,5 +1,11 @@
 # Interfaces
 
+## Obsidian Calendar Concierge, Self-Hosted Founder Portrait & Security Remediation Copy (`cicd_01mak5xns0b1tsf6`)
+
+- **`GET /assets/founder-alex-raber.{webp,jpg}`:** Self-hosted `256x256` founder portrait rendered via `.dl-founder-avatar` across `#dlTalkCalendarDrawer` (`main.js`), `contact/index.html`, `research/index.html`, `decapod.html`, `index.html`, `films/index.html`, and all 6 founder essays (`ltaw/index.html`, `trwa.html`, `teea.html`, `tbop.html`, `tecr.html`, `tiai.html`).
+- **Cache-Busted Assets (`styles.css?v=20261223-cal`, `main.js?v=20261223-cal`, `tecr.css?v=20261223-cal`, `contact/booking.js?v=20261223-cal`):** Served across interactive pages while preserving `/specs/**` strictly zero-script with `/styles.css?v=20261214-metacog` and exact SHA-256 `specs/specs.css`.
+- **Booking Surfaces (`#dlTalkCalendarDrawer` & `GET /contact/#discovery-call`):** Expose the dark-skinned live Google Calendar embed (`is-gcal` / `is-loaded`) with native founder dossier and direct fallback (`https://calendar.app.google/2L9E96tMC2EVGoQR8`); `/enterprise/` and `#dlTalkCalendarDrawer` articulate coding plus 2027 security research and remediation governance under one commit-bound proof plane.
+
 ## Site-Wide Editorial Polish, Cmd+K Command Palette, Reading Filament & Monograph Routes (`docs_01mak30z0atp6mj4`)
 
 - **Cache-Busted Shared Assets (`styles.css?v=20261223-taste`, `main.js?v=20261223-taste`, `tecr.css?v=20261223-taste`, `trust/trust.css?v=20261223-taste`, `clack/clack.css?v=20261223-taste`):** Served across `index.html`, `products.html`, `decapod.html`, `enterprise/index.html`, `contact/index.html`, `status/index.html`, `assurance/index.html`, `clack/index.html`, `trust/index.html`, `films/index.html`, `research/**`, and all 6 founder essays (`ltaw/index.html`, `trwa.html`, `teea.html`, `tbop.html`, `tecr.html`, `tiai.html`). `/specs/**` remains strictly zero-script with `specs/specs.css?v=8546040475515a4353863c50d75046e4ae760f1b49333ee4bb367b112df90a4b` and `/styles.css?v=20261214-metacog`.
@@ -505,7 +511,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9f4d32af5860ae5b5baba8aad9572aa3a387596b74f4f9a86f3cf9b2d25abc14`
+- Repository signal fingerprint: `d49aeea645af182641aad102601bc35feeb601293dc6f9434bb868ae83729a4e`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (15 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

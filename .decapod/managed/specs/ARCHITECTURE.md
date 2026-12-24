@@ -1,5 +1,11 @@
 # Architecture
 
+## Obsidian Calendar Optical Skin, Dark Reticle Background Safety & Self-Hosted Founder Portrait (`cicd_01mak5xns0b1tsf6`)
+
+- **Calibrated Cross-Origin Calendar Skin (`styles.css`, `main.js`, `contact/booking.js`):** Renders `#dlTalkCalendarDrawer` as a 2-column sheet (`.dl-talk-body` = `288px` native `.dl-talk-dossier` + live `.dl-talk-frame-wrap`) and applies matching dark-mode CSS optical inversion + `opacity: 0 -> 1` load gating to both `.dl-talk-frame` and `.dl-booking-embed-host.is-gcal .booking-provider-frame` (`contact/index.html`), cropping Google's redundant top banner on desktop (`margin-top: -232px; height: calc(100% + 464px)`) so Google's centered slot-booking dialog remains centered inside the visible viewport with zero white flash or inverted human avatar.
+- **Layered Reticle Background Isolation (`styles.css`):** Declares explicit `background-color: #0a0e17` (and `#090d16` plus layered gradient on `.research-colophon`) beneath CSS linear-gradient corner reticles so light-paper parents (`#faf9f5`) never bleed through when `background-image` overrides a shorthand gradient; scopes `.research-colophon a:not(.btn):not(.btn-dm-blue)` so buttons retain high-contrast ink (`rgb(4, 17, 30)` on `rgb(56, 189, 248)` and `rgb(246, 245, 241)` on obsidian glass).
+- **Self-Hosted Founder Portrait Assets (`assets/founder-alex-raber.{webp,jpg}`, `styles.css`, `tecr.css`):** Serves local `256x256` WebP (`7.0 KB`) and JPEG fallback via `.dl-founder-avatar` tokens (`-lg`, `-md`, `-sm`, `-xs`) with zero third-party image egress (`tests/trust_privacy_contract_test.ts`), verified in headless Chrome across `/`, `/contact/`, `/research/`, `/trwa.html`, and all 11 Deno test suites (`59/59`).
+
 ## Site-Wide Optical Craft, Tactile Motion Physics, Research Monographs & Cmd+K Palette (`docs_01mak30z0atp6mj4`)
 
 - **Unified Optical Craft & Muted Precision Layer (`styles.css`, `tecr.css`, `trust/trust.css`, `docs/docs.css`, `clack/clack.css`, `specs/specs.css`):** Consolidates `font-synthesis: none`, balanced/pretty text wrapping, `tabular-nums`, warm `#faf9f5` reading paper, aerospace corner registration reticles via layered CSS linear gradients (avoiding pseudo-element collisions with `[data-dl-spotlight]`), origin-aware exponential ease-out (`cubic-bezier(0.23, 1, 0.32, 1)`) transitions on `.nav-dropdown-menu`, `.dl-talk-drawer`, and `.dl-cmd-dialog`, tactile `:active { transform: scale(0.97); }` press feedback, and a single consolidated `@media (prefers-reduced-motion: reduce)` block preserving the negative-control contract in `tests/product_walkthrough_205_206_207_test.ts`. Widens `.dl-memoria-copybar` (`604px`) so `brew install decapodlabs/tap/memoria && memoria --version` renders with zero horizontal clipping at desktop widths. Recomputes exact SHA-256 (`8546040475515a4353863c50d75046e4ae760f1b49333ee4bb367b112df90a4b`) for `specs/specs.css` across all 4 zero-script `/specs/` pages while keeping `/styles.css?v=20261214-metacog` as required by `tests/open_specs_235_test.ts`.
@@ -439,7 +445,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9f4d32af5860ae5b5baba8aad9572aa3a387596b74f4f9a86f3cf9b2d25abc14`
+- Repository signal fingerprint: `d49aeea645af182641aad102601bc35feeb601293dc6f9434bb868ae83729a4e`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (15 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

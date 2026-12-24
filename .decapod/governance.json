@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "a412aa70d437f49daa9c280a13f9be26f35147e9",
+    "accepted_commit": "d5940204728ba234ee4796ace9f4c112114aeeb9",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -143,17 +143,17 @@
     }
   },
   "change": {
-    "id": "change_01MAK3BPQ7FTNQD3Z802F03F8P",
-    "base_commit": "a412aa70d437f49daa9c280a13f9be26f35147e9",
+    "id": "change_01MAK64KKDHNPPCQM8T27PPK0M",
+    "base_commit": "d5940204728ba234ee4796ace9f4c112114aeeb9",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim-site-taste-craft": {
-      "statement": "Every public decapodlabs.ai route preserves all 59 automated test invariants, zero em-dashes, zero console/page errors, zero desktop/mobile horizontal overflow, zero broken images, and intact signed cloud-app-manifest.json digests while removing decorative 01/02/03/04 numbering and adding Cmd+K navigation, passive reading progress, and monograph polish.",
-      "falsifier": "Any failure in scripts/check-site.ts, any of the 11 Deno test suites, or any JS error, broken image, or horizontal overflow across 12 routes in headless Chrome CDP verification.",
+    "claim-calendar-skin-colophon-founder": {
+      "statement": "The Talk to us drawer and /contact/ calendar render inside a calibrated dark-obsidian optical skin with dead-centered slot booking modal, /research/#company renders dark obsidian (#090d16) with high-contrast buttons, and self-hosted founder-alex-raber.{webp,jpg} loads across every Alex H. Raber mention with 59/59 Deno tests green.",
+      "falsifier": "Any failure in scripts/check-site.ts, the 11 Deno test suites, white-on-white computed contrast on /research/#company, clipped booking modal in Chrome, or broken founder image.",
       "status": "supported",
       "proof_refs": [
-        "chrome-cdp:12-routes=0-errors-0px-overflow",
+        "chrome-cdp:talk-drawer-modal-centered-and-colophon-rgb-9-13-22",
         "deno:11-suites=59/59-passed",
         "deno:check-site.ts=passed"
       ]
@@ -161,13 +161,13 @@
   },
   "checkpoints": [
     {
-      "id": "chk-site-taste-craft-v1",
-      "summary": "Site-wide editorial craft floor, anti-slop numbering purge, muted empirical precision, Cmd+K palette, reading filament, and research/rollback/films/essay polish verified by 59/59 Deno tests and 12-route Chrome CDP QA",
-      "input_digest": "sha256:7d6b96c84552da64d024d00ff1dd8b84568b199f9a4ad9425631922b938f12cf"
+      "id": "chk-calendar-skin-founder-v1",
+      "summary": "Obsidian 2-column Google Calendar concierge skin, /research/#company contrast fix, self-hosted Alex H. Raber founder headshot site-wide, and 2027 security research & remediation positioning verified by 59/59 tests and live Chrome QA",
+      "input_digest": "sha256:b07f67a9e8f81db0c4ccac8100d45f632c7df1232af7368d659f285ed23aa015"
     }
   ],
   "intents": {
-    "intent:change_01MAK3BPQ7FTNQD3Z802F03F8P": {
+    "intent:change_01MAK64KKDHNPPCQM8T27PPK0M": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -177,14 +177,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAK3BPQ7FTNQD3Z802F03F8P",
+      "id": "intent:change_01MAK64KKDHNPPCQM8T27PPK0M",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Hallmark, Impeccable, and Taste-Skill craft pass across every decapodlabs.ai route, essay, research, film, docs, and Clack page",
-      "refined_intent": "Hallmark, Impeccable, and Taste-Skill craft pass across every decapodlabs.ai route, essay, research, film, docs, and Clack page",
+      "raw_intent": "Obsidian bespoke skin and concierge framing for Talk to us and /contact/ Google Calendar",
+      "refined_intent": "Obsidian bespoke skin and concierge framing for Talk to us and /contact/ Google Calendar",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -197,7 +197,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Hallmark, Impeccable, and Taste-Skill craft pass across every decapodlabs.ai route, essay, research, film, docs, and Clack page",
+      "intent": "Obsidian bespoke skin and concierge framing for Talk to us and /contact/ Google Calendar",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -207,54 +207,54 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented site-wide optical craft floor, tactile motion physics, anti-slop numbering purge, research monograph upgrades, Cmd+K palette, reading progress filament, and Memoria copybar width fix",
-          "reviewed_code_fingerprint": "9f4d32af5860ae5b5baba8aad9572aa3a387596b74f4f9a86f3cf9b2d25abc14",
-          "reviewed_diff_fingerprint": "f4e7be9bb587a163fb53570b06573b9a6f436032a058e413f44e2c1413ac49e3",
-          "spec_material_hash": "70fb74942c6e0c735bbaede3e9e6a118a1c836b99679f59c51196ca7402d78a8"
+          "reason": "Documented calibrated dark-obsidian optical calendar skin with dead-centered modal crop, dark reticle background-color isolation fixing /research/#company contrast, and self-hosted founder portrait assets",
+          "reviewed_code_fingerprint": "d49aeea645af182641aad102601bc35feeb601293dc6f9434bb868ae83729a4e",
+          "reviewed_diff_fingerprint": "59ae1767ff7f77de9b36e2acd39211754a93d5b2bebdbd3ee9b203ec70ea351a",
+          "spec_material_hash": "05ffa0fecbc30b8d35d01fe60a2e461cf7c1ffba428efcfdb1dfeb14b9c60cd8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented cache-busted taste assets, Cmd+K command palette contract, passive reading filament, zero-script /specs/ SHA-256 hash update, and upgraded research/rollback/films routes",
-          "reviewed_code_fingerprint": "9f4d32af5860ae5b5baba8aad9572aa3a387596b74f4f9a86f3cf9b2d25abc14",
-          "reviewed_diff_fingerprint": "f4e7be9bb587a163fb53570b06573b9a6f436032a058e413f44e2c1413ac49e3",
-          "spec_material_hash": "3578aafd2ba2a94f1f2946ffd9dc9eaa3ffe1868e0c726604b88d0ffc29aaf52"
+          "reason": "Documented self-hosted /assets/founder-alex-raber.{webp,jpg}, cache-busted 20261223-cal assets, 2-column Talk to us concierge drawer, dark-skinned /contact/ embed, and 2027 security remediation copy",
+          "reviewed_code_fingerprint": "d49aeea645af182641aad102601bc35feeb601293dc6f9434bb868ae83729a4e",
+          "reviewed_diff_fingerprint": "59ae1767ff7f77de9b36e2acd39211754a93d5b2bebdbd3ee9b203ec70ea351a",
+          "spec_material_hash": "38b7b6d325b1142b8cd263c8d3a0368a2ec8df3f386606ac2fc3d9fccf43df54"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Static GitHub Pages delivery, build pipelines, and status/booking operational endpoints are unchanged",
-          "reviewed_code_fingerprint": "9f4d32af5860ae5b5baba8aad9572aa3a387596b74f4f9a86f3cf9b2d25abc14",
-          "reviewed_diff_fingerprint": "f4e7be9bb587a163fb53570b06573b9a6f436032a058e413f44e2c1413ac49e3",
+          "reason": "No change to deployment workflow, endpoints, or operational status behavior",
+          "reviewed_code_fingerprint": "d49aeea645af182641aad102601bc35feeb601293dc6f9434bb868ae83729a4e",
+          "reviewed_diff_fingerprint": "59ae1767ff7f77de9b36e2acd39211754a93d5b2bebdbd3ee9b203ec70ea351a",
           "spec_material_hash": "69ce36b9c45ec15e2fa4484af38dd271466f3a4c2660ec3ee025688c20094911"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No change to security boundaries, zero third-party CDNs/analytics, signed cloud-app-manifest.json untouched, /specs/ remains strictly zero-script",
-          "reviewed_code_fingerprint": "9f4d32af5860ae5b5baba8aad9572aa3a387596b74f4f9a86f3cf9b2d25abc14",
-          "reviewed_diff_fingerprint": "f4e7be9bb587a163fb53570b06573b9a6f436032a058e413f44e2c1413ac49e3",
+          "reason": "Founder headshot is strictly self-hosted under assets/ with zero third-party CDN/analytics requests; /specs/ remains zero-script and signed cloud-app-manifest.json is untouched",
+          "reviewed_code_fingerprint": "d49aeea645af182641aad102601bc35feeb601293dc6f9434bb868ae83729a4e",
+          "reviewed_diff_fingerprint": "59ae1767ff7f77de9b36e2acd39211754a93d5b2bebdbd3ee9b203ec70ea351a",
           "spec_material_hash": "b53e74deabadfc3d373e48332d96eb12a4cf479afb20739b99b5b27db7325b88"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Hallmark, Impeccable, and Taste-Skill craft pass across every decapodlabs.ai route, essay, research, film, docs, and Clack page",
+      "title": "Obsidian bespoke skin and concierge framing for Talk to us and /contact/ Google Calendar",
       "todo_ids": [
-        "docs_01mak30z0atp6mj4"
+        "cicd_01mak5xns0b1tsf6"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798085861Z"
+      "updated_at": "1798088248Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:6b292859d2025ff4f49eabf5f927cc27605bfec506ac65ef3cf58c087ba86286",
+      "artifact_hash": "sha256:e6e1d13261ae6e92226b7e7dd8be19f86c1e1b2f9a3cb2ccf9c3e0b29547ae04",
       "checks": [
         {
-          "name": "chrome-cdp-12-routes",
+          "name": "chrome-cdp-calendar-colophon-founder",
           "status": "passed"
         },
         {
@@ -271,20 +271,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAK3BPQ7FTNQD3Z802F03F8P",
+            "intent_id": "intent:change_01MAK64KKDHNPPCQM8T27PPK0M",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAK3BPQ7FTNQD3Z802F03F8P",
+            "intent_id": "intent:change_01MAK64KKDHNPPCQM8T27PPK0M",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAK3BPWPWT2GW0FBCF2DTVPD",
+            "detail": "trajectory:branch_01MAK64KS0XWV0BXRFB2QBKRVZ",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAK3BPQ7FTNQD3Z802F03F8P",
+            "intent_id": "intent:change_01MAK64KKDHNPPCQM8T27PPK0M",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -293,10 +293,10 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAK3BPWPWT2GW0FBCF2DTVPD": {
+          "branch_01MAK64KS0XWV0BXRFB2QBKRVZ": {
             "evidence_only": true,
-            "id": "branch_01MAK3BPWPWT2GW0FBCF2DTVPD",
-            "intent_id": "intent:change_01MAK3BPQ7FTNQD3Z802F03F8P",
+            "id": "branch_01MAK64KS0XWV0BXRFB2QBKRVZ",
+            "intent_id": "intent:change_01MAK64KKDHNPPCQM8T27PPK0M",
             "steps": [
               {
                 "action": "trajectory.record",
@@ -304,35 +304,34 @@
                 "observations": [
                   "styles.css",
                   "main.js",
-                  "products.html",
+                  "contact/index.html",
+                  "contact/booking.js",
                   "research/index.html",
-                  "research/rollback/index.html",
-                  "films/index.html",
+                  "assets/founder-alex-raber.webp",
+                  "assets/founder-alex-raber.jpg",
                   "styles.css",
-                  "main.js",
                   "tecr.css",
-                  "trust/trust.css",
-                  "docs/docs.css",
-                  "clack/clack.css",
-                  "specs/specs.css",
-                  "products.html",
-                  "index.html",
-                  "decapod.html",
-                  "enterprise/index.html",
-                  "trust/index.html",
-                  "assurance/index.html",
-                  "films/index.html",
+                  "main.js",
+                  "contact/index.html",
+                  "contact/booking.js",
                   "research/index.html",
-                  "research/rollback/index.html",
-                  "research/rollback/brand/index.html",
-                  "research/benchmarks/index.html",
+                  "enterprise/index.html",
+                  "decapod.html",
+                  "index.html",
+                  "films/index.html",
+                  "ltaw/index.html",
+                  "trwa.html",
+                  "teea.html",
+                  "tbop.html",
+                  "tecr.html",
+                  "tiai.html",
                   "tests/site_uplift_311_318_test.ts",
-                  "59/59 Deno tests passed across 11 suites; 12/12 headless Chrome CDP routes passed with 0 JS errors, 0 broken images, 0px desktop/mobile overflow, and 0px Memoria copybar clipping"
+                  "59/59 Deno tests passed; Chrome verified 2-column dark calendar drawer, dead-centered dark slot booking modal, /research/#company bg rgb(9,13,22) with high-contrast buttons, /contact/ obsidian calendar, and self-hosted 256x256 founder portrait"
                 ],
                 "proof_refs": [
                   "scripts/check-site.ts",
                   "deno-test-11-suites",
-                  "chrome-cdp-12-routes"
+                  "chrome-cdp-calendar-colophon-founder"
                 ],
                 "scope": [
                   "root"
@@ -347,37 +346,36 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "59/59 Deno tests passed across 11 suites; 12/12 headless Chrome CDP routes passed with 0 JS errors, 0 broken images, 0px desktop/mobile overflow, and 0px Memoria copybar clipping"
+        "59/59 Deno tests passed; Chrome verified 2-column dark calendar drawer, dead-centered dark slot booking modal, /research/#company bg rgb(9,13,22) with high-contrast buttons, /contact/ obsidian calendar, and self-hosted 256x256 founder portrait"
       ],
       "inspected_files": [
-        "films/index.html",
+        "contact/booking.js",
+        "contact/index.html",
         "main.js",
-        "products.html",
         "research/index.html",
-        "research/rollback/index.html",
         "styles.css"
       ],
-      "intent_id": "intent:change_01MAK3BPQ7FTNQD3Z802F03F8P",
+      "intent_id": "intent:change_01MAK64KKDHNPPCQM8T27PPK0M",
       "modified_files": [
-        "assurance/index.html",
-        "clack/clack.css",
+        "assets/founder-alex-raber.jpg",
+        "assets/founder-alex-raber.webp",
+        "contact/booking.js",
+        "contact/index.html",
         "decapod.html",
-        "docs/docs.css",
         "enterprise/index.html",
         "films/index.html",
         "index.html",
+        "ltaw/index.html",
         "main.js",
-        "products.html",
-        "research/benchmarks/index.html",
         "research/index.html",
-        "research/rollback/brand/index.html",
-        "research/rollback/index.html",
-        "specs/specs.css",
         "styles.css",
+        "tbop.html",
         "tecr.css",
+        "tecr.html",
+        "teea.html",
         "tests/site_uplift_311_318_test.ts",
-        "trust/index.html",
-        "trust/trust.css"
+        "tiai.html",
+        "trwa.html"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -385,10 +383,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAK3BPWPWT2GW0FBCF2DTVPD",
+      "run_id": "branch_01MAK64KS0XWV0BXRFB2QBKRVZ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01mak30z0atp6mj4",
+      "task_id": "cicd_01mak5xns0b1tsf6",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

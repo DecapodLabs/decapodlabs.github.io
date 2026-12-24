@@ -230,6 +230,7 @@
       if (embedUrl.origin === 'https://calendar.google.com') {
         embedUrl.searchParams.set('gv', 'true');
         directHref = 'https://calendar.app.google/2L9E96tMC2EVGoQR8';
+        embedHost.classList.add('is-gcal');
       } else {
         embedUrl.searchParams.set('embed', 'true');
         embedUrl.searchParams.set('timezone', tz);
@@ -248,6 +249,8 @@
       var loaded = false;
       frame.addEventListener('load', function () {
         loaded = true;
+        frame.classList.add('is-loaded');
+        embedHost.classList.add('is-loaded');
         root.setAttribute('data-booking-loaded', 'true');
       });
       frame.addEventListener('error', function () {

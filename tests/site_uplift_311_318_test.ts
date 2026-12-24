@@ -301,4 +301,24 @@ Deno.test('Site-wide editorial craft, anti-slop numbering, Cmd+K palette, and re
   assert(rollbackHtml.includes('class="rollback-cover"') && rollbackHtml.includes('data-dl-copybar'), 'research/rollback/index.html must use monograph cover and machined copybar');
   assert(filmsHtml.includes('class="nav nav-obsidian"') && !filmsHtml.includes('>01 Ownership<'), 'films/index.html must carry unified obsidian header and deslopped jump links');
   assert(tecrCss.includes('font-synthesis: none;') && tecrCss.includes('#faf9f5'), 'founder essay stylesheet must apply archival warm-paper editorial floor');
+
+  // Founder portrait, dark-skinned calendar concierge, and /research/ colophon contrast guards
+  const founderWebp = await Deno.stat('assets/founder-alex-raber.webp');
+  const founderJpg = await Deno.stat('assets/founder-alex-raber.jpg');
+  assert(founderWebp.isFile && founderWebp.size > 0 && founderWebp.size < 30_000, 'founder-alex-raber.webp must exist under 30 KB');
+  assert(founderJpg.isFile && founderJpg.size > 0, 'founder-alex-raber.jpg fallback must exist');
+  assert(
+    stylesCss.includes('background-color: #090d16;') &&
+      stylesCss.includes('.research-colophon a:not(.btn):not(.btn-dm-blue)') &&
+      stylesCss.includes('.dl-talk-dossier') &&
+      stylesCss.includes('invert(0.935) hue-rotate(180deg)'),
+    'research colophon dark background/button contrast and obsidian calendar skin must stay intact',
+  );
+  assert(
+    mainJs.includes('/assets/founder-alex-raber.webp') &&
+      researchHtml.includes('/assets/founder-alex-raber.webp') &&
+      (await Deno.readTextFile('contact/index.html')).includes('/assets/founder-alex-raber.webp') &&
+      (await Deno.readTextFile('trwa.html')).includes('/assets/founder-alex-raber.webp'),
+    'self-hosted founder portrait must appear across Talk to us drawer, /contact/, /research/, and founder essays',
+  );
 });
