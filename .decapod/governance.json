@@ -167,6 +167,15 @@
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
         "deno test --no-remote --no-npm --allow-read=. tests/"
       ]
+    },
+    {
+      "id": "part-a-spec-reviews",
+      "summary": "Record current-content-bound spec reviews for ARCHITECTURE.md and INTERFACES.md for Part A",
+      "input_digest": "sha256:293e8866151f3533043f0e0f783e08b9b5860a9275dbf694f88d4d83ee8b3595",
+      "proof_refs": [
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. tests/"
+      ]
     }
   ],
   "intents": {
@@ -206,6 +215,24 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated ARCHITECTURE.md documenting Part A purchase-first CTA topology, mobile 1-tap drawer layout, zero-script /specs/ Pricing nav consistency, swarm asset hygiene, and 16-doc check-site.ts reconciliation.",
+          "reviewed_code_fingerprint": "f493b884e18d9e4ccb5bad40727dc59149821459d2f2c3f08fc1324eea4b286d",
+          "reviewed_diff_fingerprint": "3f1b61f98ae6c8f91902625759c7c3abd73d2055684a65162bf1b7c6b66663ac",
+          "spec_material_hash": "9c2cf0af468e9553a82e7aaa7ed33b5f06ad7c97b75403a63a08df6d4cf83c4e"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated INTERFACES.md specifying canonical purchase-intent checkout URLs across all site-owned pages and main.js surfaces, top-nav Pricing links, llms.txt/docs updates, and untouched 83-file portal bundle boundary.",
+          "reviewed_code_fingerprint": "f493b884e18d9e4ccb5bad40727dc59149821459d2f2c3f08fc1324eea4b286d",
+          "reviewed_diff_fingerprint": "3f1b61f98ae6c8f91902625759c7c3abd73d2055684a65162bf1b7c6b66663ac",
+          "spec_material_hash": "809c9d8fc519b046e139acb6e5dfd1d90d697fba0ca2c80f40b8f82f9c81855b"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Optimize Darkmatter Pro commercial funnel on decapodlabs.github.io marketing surfaces and mobile UX",
@@ -214,7 +241,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798154766Z"
+      "updated_at": "1798155106Z"
     },
     "trajectory": {
       "active_boundaries": [
