@@ -1,5 +1,12 @@
 # Interfaces
 
+## Darkmatter Pro Commercial Experience Convergence (`cicd_01man1h6xndftdn4`)
+
+- **Purchase-Intent Contract (`cloud-flow.js`, `shared/legacy-handoff.js`, `admin/admin.js`):** `DecapodCloudFlow` exports `parseObserverParam`, `parsePurchaseContractParam`, `parsePurchaseIntent`, and `buildPurchaseHandoffUrl` alongside updated `parseSourceParam` (`desktop`, `web`, `pricing`, `cli`, `admin`, `agent`), `parseSeatParam` (`seats` / `contributors`), `parseBillingParam` (`billing` / `cadence` normalized to `month` | `year`), `parseRepoSearch` (`repo` / `repository`), and `buildDarkmatterHandoffTarget`. `admin/admin.js` hydrates `incomingOnboardingIntent` via `flow.parsePurchaseIntent` and persists it in `sessionStorage` (`decapod:pending-purchase-intent`) across auth redirect, reload, and `checkout=canceled`.
+- **Public Purchasing Estimator (`GET /pricing/`, `pricing/index.html`, `pricing.html`, `pricing.js`, `pricing.css`, `sitemap.xml`, `cloud-app-manifest.json`):** `DecapodPurchasingEstimator` exports `calculateEstimate`, `formatEstimateMarkdown`, `formatEstimatePlainText`, `buildCheckoutHandoffUrl`, and `hydrateStateFromSearch`. `/pricing/` is indexable and listed in `sitemap.xml` (`74` URLs); `/pricing.html` serves the same estimator with `noindex,nofollow` canonicalized to `https://decapodlabs.ai/pricing/`. All 83 digests in `cloud-app-manifest.json` are refreshed to match exact SHA-256 bytes.
+- **Enterprise Procurement & Trust Brief (`GET /trust/`, `trust/index.html`):** Adds `#procurement` (`#procurement-entity`, `#procurement-terms`, `#procurement-data`, `#procurement-subprocessors`) and `#permission-boundaries` role matrix while preserving all existing contract v1.0.2 metadata, 9 permanent trust invariants, and zero third-party analytics guarantees.
+- **Verification Surface:** Verified by untouched `scripts/check-site.ts` (`731` local assets, `185` fragment links, `74` sitemap URLs) and all 16 Deno test suites (`81/81` passing including `tests/commercial_convergence_test.ts`).
+
 ## Monumental Hero, Pinned Projection States, `/gate/` Route, Evidence Ladder & Clack-Masked Scheduler (`feat_01mamvybff519p1k`)
 
 - **`GET /` (`index.html`, `styles.css?v=20261224-dm2`, `darkmatter-stage.js?v=20261224-dm2`, `main.js?v=20261224-dm2`):** Exposes `#dmMonumentPlane` (`DARKMATTER BY DECAPOD LABS` / `Darkmatter` / `Know your software.`) with `#dmTitleGravityCanvas` above the unchanged `.dm-hero-inner` conversion panel, `#dmProvenanceBlock[data-projection-state]` (`static_fallback` | `loading` | `verified` | `failed`), `#dmSourceRevLink`, `#dmCopyExportBtn`, `#dmInspectorSourceLink`, and `.dm-first-outcome-rail` inside `#quickstart`.
@@ -570,8 +577,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d9c21bc78530b48923086f3d0eead3d0cab51191629b062f4d8b50ad5f1eb360`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (16 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `878b21123571a96f39b55fdaf0592dea572d0625abf119c0eff0a6e2a2353e01`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (17 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

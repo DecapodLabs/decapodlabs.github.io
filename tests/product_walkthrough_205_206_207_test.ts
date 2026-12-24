@@ -367,9 +367,9 @@ function verifyNoPublicPricingLeaks(indexHtml: string, productsHtml: string, llm
 
   assert(
     pricingHtml.includes('<meta name="robots" content="noindex,nofollow">') &&
-      pricingHtml.includes('<link rel="canonical" href="https://decapodlabs.ai/darkmatter/">') &&
-      pricingHtml.includes('href="/darkmatter/index.html"'),
-    'pricing.html must remain a canonical noindex handoff to Darkmatter',
+      pricingHtml.includes('<link rel="canonical" href="https://decapodlabs.ai/pricing/">') &&
+      pricingHtml.includes('id="dm-estimator-app"'),
+    'pricing.html must remain a canonical noindex handoff to Darkmatter pricing',
   );
 }
 

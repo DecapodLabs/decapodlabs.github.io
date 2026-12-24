@@ -143,6 +143,7 @@ Deno.test('#201 Legacy compatibility, redirect stubs, preview fixtures, sitemap,
   for (const requiredUrl of [
     'https://decapodlabs.ai/',
     'https://decapodlabs.ai/products.html',
+    'https://decapodlabs.ai/pricing/',
     'https://decapodlabs.ai/assurance/',
     'https://decapodlabs.ai/contact/',
     'https://decapodlabs.ai/docs/',
@@ -156,7 +157,7 @@ Deno.test('#201 Legacy compatibility, redirect stubs, preview fixtures, sitemap,
   ]) {
     assert(sitemap.includes(`<loc>${requiredUrl}</loc>`), `sitemap.xml missing canonical URL ${requiredUrl}`);
   }
-  for (const excluded of ['/pricing', '/signup', '/admin', '/cloud/', '/whole-system']) {
+  for (const excluded of ['/pricing.html', '/signup', '/admin', '/cloud/', '/whole-system']) {
     assert(!sitemap.includes(excluded), `sitemap.xml must exclude legacy/private path ${excluded}`);
   }
   assert(robots.includes('Sitemap: https://decapodlabs.ai/sitemap.xml'), 'robots.txt declares root sitemap');

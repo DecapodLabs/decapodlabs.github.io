@@ -11,9 +11,16 @@
     "continuation",
     "session_id",
     "repo",
+    "repository",
+    "repos",
     "source",
     "seats",
+    "contributors",
+    "observers",
+    "overseer_seats",
     "billing",
+    "cadence",
+    "purchase_contract",
     "org",
     "invitation_id",
     "admin_invitation_id",
@@ -82,12 +89,28 @@
       var value = vals[0];
       var badChars = key === "error_description" ? /[\u0000-\u001f\u007f]/.test(value) : hasControlOrSpace(value);
       if (typeof value === "string" && value.length <= 2048 && !badChars) {
-        out.set(key, value);
+        if (key === "contributors") {
+          if (!out.has("seats")) out.set("seats", value);
+        } else if (key === "cadence") {
+          if (!out.has("billing")) {
+            var normCadence = value.trim().toLowerCase();
+            if (normCadence === "monthly" || normCadence === "month") out.set("billing", "month");
+            else if (normCadence === "annual" || normCadence === "yearly" || normCadence === "year") out.set("billing", "year");
+            else out.set("billing", value);
+          }
+        } else if (key === "repository") {
+          if (!out.has("repo")) out.set("repo", value);
+        } else if (key === "overseer_seats") {
+          if (!out.has("observers")) out.set("observers", value);
+        } else {
+          out.set(key, value);
+        }
       }
     }
 
     var isSignupRoute = pathname === "/signup" || pathname === "/signup/" || pathname === "/signup/index.html";
-    if (isSignupRoute && !out.has("checkout") && !out.has("code") && !out.has("intent")) {
+    var hasExplicitPurchaseSignal = out.get("source") === "desktop" || out.has("purchase_contract");
+    if ((isSignupRoute || hasExplicitPurchaseSignal) && !out.has("checkout") && !out.has("code") && !out.has("intent")) {
       out.set("intent", "onboard");
     }
 

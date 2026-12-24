@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "c10d7f7300c16b13001e7f52f51d8574b8b288c6",
+    "accepted_commit": "d4e292c445f584a2307b576b5474123092d625ec",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -143,36 +143,29 @@
     }
   },
   "change": {
-    "id": "change_01MAMWBPXF512VQH94HC66ZWPW",
-    "base_commit": "c10d7f7300c16b13001e7f52f51d8574b8b288c6",
+    "id": "change_01MAN25S4BPQM3BRZHTGC79QG6",
+    "base_commit": "d4e292c445f584a2307b576b5474123092d625ec",
     "target_base": "origin/main"
-  },
-  "claims": {
-    "clm_monumental_gate_uplift": {
-      "statement": "Monumental luminous ivory Darkmatter title plane with gravitational typography, authoritative c10d7f73 v5.2.10 projection static-vs-JSON parity, /gate/ founder essay with official social card, /research/ 5-tier evidence ladder, and Clack-masked zero-Google Talk to us scheduler pass check-site.ts, 77/77 Deno tests, and 16/16 headless Chrome multi-viewport, contrast, no-JS, and failed-fetch checks.",
-      "falsifier": "Any failure in scripts/check-site.ts, tests/*, Chrome overflow/contrast/fail-closed checks, or containerized decapod validate.",
-      "status": "supported",
-      "proof_refs": [
-        "qual-monumental.mjs:16_of_16_pass_wcag_aaa",
-        "scripts/check-site.ts",
-        "tests/site_uplift_311_318_test.ts"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "chk_monumental_gate_uplift_1",
-      "summary": "Monumental gravitational Darkmatter hero, authoritative v5.2.10 projection parity, /gate/ essay, 5-tier evidence ladder, Clack-masked Talk to us scheduler, and updated living specs",
-      "input_digest": "sha256:e4cd022dbcfbd56a96f06d9721eff359dd050d0848d6cf584217768bbe65ed0b"
+      "id": "cicd_01man1h6xndftdn4",
+      "summary": "Darkmatter Pro commercial experience convergence: desktop-to-web purchase intent parity, public purchasing estimator (/pricing/), enterprise procurement & trust (/trust/#procurement), and 81/81 Deno tests",
+      "input_digest": "sha256:c8cafe4e3c7755ae47751b3feb3aa1d7ee81d7fa4279b5dd330133b37513d307"
     },
     {
-      "id": "chk_monumental_gate_uplift_2",
-      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml for scripts/generate-gate-social.py without weakening any proof obligation",
-      "input_digest": "sha256:3503ba3e9f8e55caf8fe145f0940031d8e16e887549415d96e7f4e9096a2b66f"
+      "id": "cicd_01man1h6xndftdn4-approved",
+      "summary": "Approved governed plan and verified 81/81 Deno tests + static site checks",
+      "input_digest": "sha256:a4aa0d4af0bd80ede265df8bd859fe60f7b3c310809eb95257421ab929229bbf"
+    },
+    {
+      "id": "cicd_01man1h6xndftdn4-spec-reviews",
+      "summary": "Bound canonical spec reviews for commercial convergence",
+      "input_digest": "sha256:d0b3596f1bccdb652ca2cfebff81963c651d5f4c691ccab6b256b3c95fdbdf1e"
     }
   ],
   "intents": {
-    "intent:change_01MAMWBPXF512VQH94HC66ZWPW": {
+    "intent:change_01MAN25S4BPQM3BRZHTGC79QG6": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -182,393 +175,119 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAMWBPXF512VQH94HC66ZWPW",
+      "id": "intent:change_01MAN25S4BPQM3BRZHTGC79QG6",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Uplift decapodlabs.ai with monumental gravitational Darkmatter title plane, authoritative projection provenance & proof-to-use flow, GATE essay (/gate/), and evidence ladder (#311/#315/#316/#317/#329/#306)",
-      "refined_intent": "Uplift decapodlabs.ai with monumental gravitational Darkmatter title plane, authoritative projection provenance & proof-to-use flow, GATE essay (/gate/), and evidence ladder (#311/#315/#316/#317/#329/#306)",
+      "raw_intent": "Darkmatter Pro commercial experience convergence: desktop-to-web purchase intent parity, public purchasing estimator, enterprise procurement/trust",
+      "refined_intent": "Darkmatter Pro commercial experience convergence: desktop-to-web purchase intent parity, public purchasing estimator, enterprise procurement/trust",
       "status": "refined",
       "updated_sequence": 3
     }
   },
   "sections": {
     "plan": {
-      "accepted_user_outcome": "Uplift decapodlabs.ai against public #311/#315/#316/#317/#329/#306 plus founder directive to clip over Google Calendar photo in Talk to us with Clack mascot, preserving merged #331 conversion composition, portal manifest, and official brand assets",
       "constraints": {
         "file_touch_budget": null,
-        "forbidden_paths": [
-          "scripts/check-site.ts",
-          "cloud-app-manifest.json"
-        ]
+        "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:58ec014eabc05cf87bea3488b72d1a627a85dc3519aaf6a0d53ef4e840a35b2c",
-        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "await_human_pr_merge_authority"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": true,
-        "standing_delegation_source": "accepted_repo_pr_workflow"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
-          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:outcome_acceptance_criteria",
-          "evidence_kind": "behavior_regression_test",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Uplift decapodlabs.ai against public #311/#315/#316/#317/#329/#306 plus founder directive to clip over Google Calendar photo in Talk to us with Clack mascot, preserving merged #331 conversion composition, portal manifest, and official brand assets | Monumental gravitational Darkmatter title plane, authoritative projection states, GATE essay, evidence ladder, and Clack mascot overlay in Talk to us calendar",
-          "owner": "antigravity-site-monumental",
-          "policy_revision": "sha256:58ec014eabc05cf87bea3488b72d1a627a85dc3519aaf6a0d53ef4e840a35b2c",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "c10d7f7300c16b13001e7f52f51d8574b8b288c6"
-        },
-        {
-          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
-          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:architecture_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Uplift decapodlabs.ai against public #311/#315/#316/#317/#329/#306 plus founder directive to clip over Google Calendar photo in Talk to us with Clack mascot, preserving merged #331 conversion composition, portal manifest, and official brand assets | Monumental gravitational Darkmatter title plane, authoritative projection states, GATE essay, evidence ladder, and Clack mascot overlay in Talk to us calendar",
-          "owner": "antigravity-site-monumental",
-          "policy_revision": "sha256:58ec014eabc05cf87bea3488b72d1a627a85dc3519aaf6a0d53ef4e840a35b2c",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "c10d7f7300c16b13001e7f52f51d8574b8b288c6"
-        },
-        {
-          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
-          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:behavior_relevant_tests",
-          "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Uplift decapodlabs.ai against public #311/#315/#316/#317/#329/#306 plus founder directive to clip over Google Calendar photo in Talk to us with Clack mascot, preserving merged #331 conversion composition, portal manifest, and official brand assets | Monumental gravitational Darkmatter title plane, authoritative projection states, GATE essay, evidence ladder, and Clack mascot overlay in Talk to us calendar",
-          "owner": "antigravity-site-monumental",
-          "policy_revision": "sha256:58ec014eabc05cf87bea3488b72d1a627a85dc3519aaf6a0d53ef4e840a35b2c",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "c10d7f7300c16b13001e7f52f51d8574b8b288c6"
-        },
-        {
-          "acceptance_condition": "Trust/custody invariants remain verified.",
-          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:secops:trust_and_recovery_boundaries",
-          "evidence_kind": "behavior_regression_test",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Uplift decapodlabs.ai against public #311/#315/#316/#317/#329/#306 plus founder directive to clip over Google Calendar photo in Talk to us with Clack mascot, preserving merged #331 conversion composition, portal manifest, and official brand assets | Monumental gravitational Darkmatter title plane, authoritative projection states, GATE essay, evidence ladder, and Clack mascot overlay in Talk to us calendar",
-          "owner": "antigravity-site-monumental",
-          "policy_revision": "sha256:58ec014eabc05cf87bea3488b72d1a627a85dc3519aaf6a0d53ef4e840a35b2c",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "c10d7f7300c16b13001e7f52f51d8574b8b288c6"
-        },
-        {
-          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
-          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:affected_interface_docs",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Uplift decapodlabs.ai against public #311/#315/#316/#317/#329/#306 plus founder directive to clip over Google Calendar photo in Talk to us with Clack mascot, preserving merged #331 conversion composition, portal manifest, and official brand assets | Monumental gravitational Darkmatter title plane, authoritative projection states, GATE essay, evidence ladder, and Clack mascot overlay in Talk to us calendar",
-          "owner": "antigravity-site-monumental",
-          "policy_revision": "sha256:58ec014eabc05cf87bea3488b72d1a627a85dc3519aaf6a0d53ef4e840a35b2c",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "c10d7f7300c16b13001e7f52f51d8574b8b288c6"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "Uplift decapodlabs.ai against public #311/#315/#316/#317/#329/#306 plus founder directive to clip over Google Calendar photo in Talk to us with Clack mascot, preserving merged #331 conversion composition, portal manifest, and official brand assets | Monumental gravitational Darkmatter title plane, authoritative projection states, GATE essay, evidence ladder, and Clack mascot overlay in Talk to us calendar",
-          "owner": "antigravity-site-monumental",
-          "policy_revision": "sha256:58ec014eabc05cf87bea3488b72d1a627a85dc3519aaf6a0d53ef4e840a35b2c",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "c10d7f7300c16b13001e7f52f51d8574b8b288c6"
-        }
-      ],
       "human_questions": [],
-      "intent": "Uplift decapodlabs.ai against public #311/#315/#316/#317/#329/#306 plus founder directive to clip over Google Calendar photo in Talk to us with Clack mascot, preserving merged #331 conversion composition, portal manifest, and official brand assets",
-      "original_request": "Uplift decapodlabs.ai against public #311/#315/#316/#317/#329/#306 plus founder directive to clip over Google Calendar photo in Talk to us with Clack mascot, preserving merged #331 conversion composition, portal manifest, and official brand assets",
+      "intent": "Darkmatter Pro commercial experience convergence: desktop-to-web purchase intent parity, public purchasing estimator, enterprise procurement/trust",
       "phases": [],
       "proof_hooks": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests/",
-        "Headless Chrome multi-viewport, contrast, no-JS, failed-fetch, Talk to us calendar Clack overlay, keyboard, 200% zoom, and reduced-motion qualification",
-        "Containerized Linux ARM64 decapod validate --format json"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified canonical spec currency after non-weakening reviewed_sources_digest reconciliation for scripts/generate-gate-social.py",
-          "reviewed_code_fingerprint": "d9c21bc78530b48923086f3d0eead3d0cab51191629b062f4d8b50ad5f1eb360",
-          "reviewed_diff_fingerprint": "e9f36b04542cb9f031bcc3e530c5065a3e19d23a708131d789aa67af70db634d",
+          "reason": "Static GitHub Pages architecture and portal bundle structure unchanged; /pricing/ estimator and /trust/#procurement fit existing static/client-side architecture.",
+          "reviewed_code_fingerprint": "878b21123571a96f39b55fdaf0592dea572d0625abf119c0eff0a6e2a2353e01",
+          "reviewed_diff_fingerprint": "093ba7589c5899ff2bd02c5d05692a881a20d37a12c0a657354c238d2a9d18c5",
           "spec_material_hash": "0c52a0d94258b22d65221d06d4711ec9802854cb13b787261072809ae30c371f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified canonical spec currency after non-weakening reviewed_sources_digest reconciliation for scripts/generate-gate-social.py",
-          "reviewed_code_fingerprint": "d9c21bc78530b48923086f3d0eead3d0cab51191629b062f4d8b50ad5f1eb360",
-          "reviewed_diff_fingerprint": "e9f36b04542cb9f031bcc3e530c5065a3e19d23a708131d789aa67af70db634d",
-          "spec_material_hash": "f3bfeac087d74774eac46844890075ebae3f75229dd921bd37e3f4400c984723"
+          "reason": "Updated INTERFACES.md with cloud-flow.js purchase-intent contract, DecapodPurchasingEstimator (/pricing/), updated cloud-app-manifest.json digests, and /trust/#procurement.",
+          "reviewed_code_fingerprint": "878b21123571a96f39b55fdaf0592dea572d0625abf119c0eff0a6e2a2353e01",
+          "reviewed_diff_fingerprint": "093ba7589c5899ff2bd02c5d05692a881a20d37a12c0a657354c238d2a9d18c5",
+          "spec_material_hash": "21e77098885421826d5b1db80843d055e3f0c58a6c409c05847fd3c7defe2a09"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified canonical spec currency after non-weakening reviewed_sources_digest reconciliation for scripts/generate-gate-social.py",
-          "reviewed_code_fingerprint": "d9c21bc78530b48923086f3d0eead3d0cab51191629b062f4d8b50ad5f1eb360",
-          "reviewed_diff_fingerprint": "e9f36b04542cb9f031bcc3e530c5065a3e19d23a708131d789aa67af70db634d",
+          "reason": "Deployment and GitHub Pages operational pipeline unchanged.",
+          "reviewed_code_fingerprint": "878b21123571a96f39b55fdaf0592dea572d0625abf119c0eff0a6e2a2353e01",
+          "reviewed_diff_fingerprint": "093ba7589c5899ff2bd02c5d05692a881a20d37a12c0a657354c238d2a9d18c5",
           "spec_material_hash": "8ad70c2225b1d85c1ff747b64cc7d2cb8befa9dc4fd6fe2c02adb16d8c12c0e1"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified canonical spec currency after non-weakening reviewed_sources_digest reconciliation for scripts/generate-gate-social.py",
-          "reviewed_code_fingerprint": "d9c21bc78530b48923086f3d0eead3d0cab51191629b062f4d8b50ad5f1eb360",
-          "reviewed_diff_fingerprint": "e9f36b04542cb9f031bcc3e530c5065a3e19d23a708131d789aa67af70db634d",
+          "reason": "Security boundaries preserved: zero third-party analytics, no-referrer enforced, fail-closed parameter parsing, zero unsafe DOM sinks.",
+          "reviewed_code_fingerprint": "878b21123571a96f39b55fdaf0592dea572d0625abf119c0eff0a6e2a2353e01",
+          "reviewed_diff_fingerprint": "093ba7589c5899ff2bd02c5d05692a881a20d37a12c0a657354c238d2a9d18c5",
           "spec_material_hash": "c5f6ab935337a1996e23504af27b496487218b3023663e14427d8638daea5c61"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Monumental gravitational Darkmatter title plane, authoritative projection states, GATE essay, evidence ladder, and Clack mascot overlay in Talk to us calendar",
+      "title": "Darkmatter Pro commercial experience convergence: desktop-to-web purchase intent parity, public purchasing estimator, enterprise procurement/trust",
       "todo_ids": [
-        "feat_01mamvybff519p1k"
+        "cicd_01man1h6xndftdn4"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798146509Z"
+      "updated_at": "1798151563Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:2583e17551a3ecd098cdc8e31cbb118b2dfeacdd632513d3468a83a039e1d81d",
-      "checks": [
-        {
-          "name": "chrome_cdp_16_checks_wcag_aaa",
-          "status": "passed"
-        },
-        {
-          "name": "deno_test_77_of_77",
-          "status": "passed"
-        },
-        {
-          "name": "proof_profile_reconciliation",
-          "status": "passed"
-        },
-        {
-          "name": "scripts/check-site.ts",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:7c8497e6f5ce0cb6f320db06026d55598fe80614f81805f2b42e153dc9377b06",
+      "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAMWBPXF512VQH94HC66ZWPW",
+            "intent_id": "intent:change_01MAN25S4BPQM3BRZHTGC79QG6",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAMWBPXF512VQH94HC66ZWPW",
+            "intent_id": "intent:change_01MAN25S4BPQM3BRZHTGC79QG6",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01MAMWBQ7ADGENPM96YFEJ026H",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01MAMWBPXF512VQH94HC66ZWPW",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MAMWBQ7ADGENPM96YFEJ026H",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MAMWBPXF512VQH94HC66ZWPW",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01MAMWBQ7ADGENPM96YFEJ026H": {
-            "evidence_only": true,
-            "id": "branch_01MAMWBQ7ADGENPM96YFEJ026H",
-            "intent_id": "intent:change_01MAMWBPXF512VQH94HC66ZWPW",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "index.html",
-                  "styles.css",
-                  "darkmatter-stage.js",
-                  "main.js",
-                  "contact/booking.js",
-                  "research/index.html",
-                  "ltaw/index.html",
-                  "index.html",
-                  "styles.css",
-                  "darkmatter-stage.js",
-                  "main.js",
-                  "contact/index.html",
-                  "contact/booking.js",
-                  "assets/site-darkmatter-projection.json",
-                  "gate/index.html",
-                  "gate/gate-social.png",
-                  "scripts/generate-gate-social.py",
-                  "research/index.html",
-                  "decapod.html",
-                  "sitemap.xml",
-                  "llms.txt",
-                  "tests/site_uplift_311_318_test.ts",
-                  "scripts/check-site.ts:14_docs_709_assets_73_sitemap_urls",
-                  "deno_test:77_passed_0_failed",
-                  "chrome_cdp:16_checks_0_failures_wcag_aaa_14.82_to_1_title_14.09_to_1_attr_11.57_to_1_tagline"
-                ],
-                "proof_refs": [
-                  "scripts/check-site.ts",
-                  "deno_test_77_of_77",
-                  "chrome_cdp_16_checks_wcag_aaa"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:5",
-                "observations": [
-                  ".decapod/config.toml"
-                ],
-                "proof_refs": [
-                  "proof_profile_reconciliation"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "chrome_cdp:16_checks_0_failures_wcag_aaa_14.82_to_1_title_14.09_to_1_attr_11.57_to_1_tagline",
-        "deno_test:77_passed_0_failed",
-        "scripts/check-site.ts:14_docs_709_assets_73_sitemap_urls"
-      ],
-      "inspected_files": [
-        "contact/booking.js",
-        "darkmatter-stage.js",
-        "index.html",
-        "ltaw/index.html",
-        "main.js",
-        "research/index.html",
-        "styles.css"
-      ],
-      "intent_id": "intent:change_01MAMWBPXF512VQH94HC66ZWPW",
-      "modified_files": [
-        ".decapod/config.toml",
-        "assets/site-darkmatter-projection.json",
-        "contact/booking.js",
-        "contact/index.html",
-        "darkmatter-stage.js",
-        "decapod.html",
-        "gate/gate-social.png",
-        "gate/index.html",
-        "index.html",
-        "llms.txt",
-        "main.js",
-        "research/index.html",
-        "scripts/generate-gate-social.py",
-        "sitemap.xml",
-        "styles.css",
-        "tests/site_uplift_311_318_test.ts"
-      ],
+      "evidence": [],
+      "inspected_files": [],
+      "intent_id": "intent:change_01MAN25S4BPQM3BRZHTGC79QG6",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAMWBQ7ADGENPM96YFEJ026H",
+      "run_id": "branch_01MAN25SF851ZR20GGWKBJGABM",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01mamvybff519p1k",
+      "task_id": "cicd_01man1h6xndftdn4",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

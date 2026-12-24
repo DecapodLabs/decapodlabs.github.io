@@ -15359,14 +15359,43 @@
       var govReqParam = query.get("governance_request");
       var govProjParam = query.get("project_id");
 
-      // Parse inline onboarding & checkout return parameters (#613 / #454).
+      // Parse inline onboarding & checkout return parameters (#613 / #454 / desktop-to-web purchase convergence).
+      var parsedPurchase = typeof flow.parsePurchaseIntent === "function" ? flow.parsePurchaseIntent(query) : null;
       var parsedRepoParam = typeof flow.parseRepoSearch === "function" ? flow.parseRepoSearch(query) : { valid: false };
       var parsedSourceParam = typeof flow.parseSourceParam === "function" ? flow.parseSourceParam(query) : { valid: false };
       var parsedSeatParam = typeof flow.parseSeatParam === "function" ? flow.parseSeatParam(query) : { valid: false };
+      var parsedObserverParam = typeof flow.parseObserverParam === "function" ? flow.parseObserverParam(query) : { valid: false };
       var parsedBillingParam = typeof flow.parseBillingParam === "function" ? flow.parseBillingParam(query) : { valid: false };
+      var parsedRepoCountParam = typeof flow.parseRepoCountParam === "function" ? flow.parseRepoCountParam(query) : { valid: false };
       var parsedContParam = typeof flow.parseContinuationParam === "function" ? flow.parseContinuationParam(query) : { valid: false };
       var checkoutParam = query.get("checkout");
       var intentParam = query.get("intent");
+
+      function savePendingPurchaseIntent(intentObj) {
+        if (!intentObj) return;
+        try {
+          if (typeof sessionStorage !== "undefined") {
+            sessionStorage.setItem("decapod:pending-purchase-intent", JSON.stringify({
+              savedAt: nowSec(),
+              intent: intentObj
+            }));
+          }
+        } catch (_) {}
+      }
+
+      function loadPendingPurchaseIntent() {
+        try {
+          if (typeof sessionStorage === "undefined") return null;
+          var raw = sessionStorage.getItem("decapod:pending-purchase-intent");
+          if (!raw || raw.length > 8192) return null;
+          var parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object" || !parsed.intent || typeof parsed.intent !== "object") return null;
+          if (!Number.isSafeInteger(parsed.savedAt) || (nowSec() - parsed.savedAt) > 3600) return null;
+          return parsed.intent;
+        } catch (_) {
+          return null;
+        }
+      }
 
       if (checkoutParam === "returned" && parsedContParam.valid) {
         incomingCheckoutReturn = { checkout: "returned", continuation: parsedContParam.continuation };
@@ -15374,19 +15403,33 @@
         incomingCheckoutReturn = { checkout: checkoutParam, continuation: parsedContParam.valid ? parsedContParam.continuation : null };
       } else if (checkoutParam === "canceled") {
         incomingCheckoutReturn = { checkout: "canceled", continuation: parsedContParam.continuation };
-      } else if (parsedRepoParam.valid || intentParam === "onboard" || parsedSourceParam.source === "cli") {
+        var restoredCanceledIntent = loadPendingPurchaseIntent();
+        if (restoredCanceledIntent) {
+          incomingOnboardingIntent = restoredCanceledIntent;
+        }
+      } else if ((parsedPurchase && parsedPurchase.present) || parsedRepoParam.valid || intentParam === "onboard" || parsedSourceParam.source === "cli" || parsedSourceParam.source === "desktop") {
         var rawOverseerParam = query.get("overseer_seats") || query.get("observers") || "";
-        var parsedOverseerSeats = /^[0-9]{1,4}$/.test(rawOverseerParam.trim())
-          ? Math.min(1000, Math.max(0, Number(rawOverseerParam.trim())))
-          : 0;
+        var parsedOverseerSeats = parsedObserverParam.valid
+          ? parsedObserverParam.observers
+          : (/^[0-9]{1,4}$/.test(rawOverseerParam.trim())
+            ? Math.min(1000, Math.max(0, Number(rawOverseerParam.trim())))
+            : 0);
         incomingOnboardingIntent = {
           step: "verify",
           repo: parsedRepoParam.valid ? parsedRepoParam.slug : "",
+          repos: parsedRepoCountParam.valid ? parsedRepoCountParam.repos : (parsedRepoParam.valid ? 1 : null),
           source: parsedSourceParam.valid ? parsedSourceParam.source : null,
+          purchaseContract: parsedPurchase && parsedPurchase.purchaseContract ? parsedPurchase.purchaseContract : "darkmatter_pro",
           seats: parsedSeatParam.valid ? parsedSeatParam.seats : 1,
           overseerSeats: parsedOverseerSeats,
           billing: parsedBillingParam.valid ? parsedBillingParam.billing : "month"
         };
+        savePendingPurchaseIntent(incomingOnboardingIntent);
+      } else if (!requestedTeamOptions && !query.has("code") && !query.has("error")) {
+        var restoredReloadIntent = loadPendingPurchaseIntent();
+        if (restoredReloadIntent && (restoredReloadIntent.source === "desktop" || restoredReloadIntent.source === "pricing" || restoredReloadIntent.purchaseContract === "darkmatter_pro")) {
+          incomingOnboardingIntent = restoredReloadIntent;
+        }
       }
 
       if (govReqParam && govProjParam && flow.UUID_PATTERN.test(govReqParam) && govProjParam.length <= 1024) {

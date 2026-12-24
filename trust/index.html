@@ -104,6 +104,8 @@
           <a href="#surface-scope-heading">What stays local?</a>
           <a href="#egress-table">What does Darkmatter send?</a>
           <a href="#relay-transparency">What do providers &amp; edge see?</a>
+          <a href="#procurement">Enterprise procurement</a>
+          <a href="#permission-boundaries">Role &amp; permission boundaries</a>
           <a href="#invariants">9 permanent guarantees</a>
           <a href="#incident-accountability">Revocation &amp; reporting</a>
         </nav>
@@ -279,12 +281,117 @@
     </div>
   </section>
 
+  <section class="trust-section" id="procurement" aria-labelledby="procurement-heading">
+    <div class="wrap">
+      <div class="trust-section-heading">
+        <p class="trust-eyebrow">ENTERPRISE PROCUREMENT &amp; COMMERCIAL GOVERNANCE</p>
+        <h2 id="procurement-heading">Purchasing terms, data handling, subprocessors &amp; boundaries.</h2>
+        <p>This procurement brief summarizes commercial, legal, security, and operational terms for evaluating and purchasing <strong>Darkmatter Pro</strong>. Where an enterprise requires custom terms, tax forms, or security questionnaires, those items are explicitly marked as subject to enterprise review and written agreement.</p>
+      </div>
+
+      <div class="trust-grid-2">
+        <article class="trust-card" id="procurement-entity">
+          <span class="trust-card-tag">CONTRACTING ENTITY &amp; CONTACT</span>
+          <h3>Who you contract with and how to reach us</h3>
+          <ul>
+            <li><strong>Contracting entity:</strong> Decapod Labs (<code>https://decapodlabs.ai</code>). Formal legal entity registration details, W-9 / tax documentation, and executed order forms are provided upon request during enterprise procurement review.</li>
+            <li><strong>Procurement &amp; architecture contact:</strong> Schedule a founder discovery or procurement review via <a href="/contact/">Contact &amp; Discovery Call</a>.</li>
+            <li><strong>Security &amp; privacy disclosures:</strong> Submit confidential reports via <a href="https://github.com/DecapodLabs/decapod/security/advisories/new">GitHub Security Advisories ↗</a>; non-sensitive questions via <a href="https://github.com/DecapodLabs/decapod/issues">DecapodLabs/decapod ↗</a>.</li>
+            <li><strong>Public pricing model:</strong> Model team budgets without signing in on the <a href="/pricing/">Darkmatter Pro Purchasing Estimator</a>.</li>
+          </ul>
+        </article>
+
+        <article class="trust-card" id="procurement-terms">
+          <span class="trust-card-tag">PURCHASING, RENEWAL &amp; PAYMENTS</span>
+          <h3>Catalog terms, billing cadence &amp; jurisdictions</h3>
+          <ul>
+            <li><strong>Published rates (USD, before tax):</strong> Contributor seats are <strong>$50/mo</strong> or <strong>$552/yr</strong> (8% annual discount); Observer / Operator seats are <strong>$20/mo</strong> or <strong>$220.80/yr</strong> (8% annual discount), per person per explicitly enrolled repository. Each enrolled shared repository requires at least 1 Contributor seat.</li>
+            <li><strong>Cancellation &amp; renewal:</strong> Subscriptions renew automatically on the selected monthly or annual cadence until canceled by a billing-authorized administrator in Darkmatter Billing. Cancellation stops future renewals at the end of the current paid period. Paid overages remain OFF by default (<code>$0</code> automatic overage spend).</li>
+            <li><strong>Invoices &amp; payment methods:</strong> Self-serve checkout, receipts, invoices, and card/supported payment methods are processed by Stripe. Custom invoicing, purchase orders (PO), net payment terms, or custom MSAs are <strong>subject to enterprise review and written agreement</strong>.</li>
+            <li><strong>Supported jurisdictions:</strong> Self-serve checkout is available in jurisdictions supported by Stripe and subject to applicable export control and sanctions compliance. Region-specific tax or data residency requirements are subject to enterprise review.</li>
+          </ul>
+        </article>
+
+        <article class="trust-card" id="procurement-data">
+          <span class="trust-card-tag">DATA HANDLING, RETENTION &amp; EXPORT</span>
+          <h3>Source code stays local; governance records stay portable</h3>
+          <ul>
+            <li><strong>Repository source boundary:</strong> Darkmatter Pro does not require uploading your source tree. Hosted storage carries repository-scoped governance records, tasks, decisions, trajectories, and commit-bound proof metadata.</li>
+            <li><strong>Local export &amp; portability:</strong> Local Decapod and Darkmatter Local state lives in <code>.decapod/</code> inside your own Git repository and is directly inspectable and portable at any time.</li>
+            <li><strong>Retention &amp; deletion:</strong> Hosted metadata follows explicit lifecycle separation (Invariant 03): sensitive payloads can be redacted and garbage-collected without falsifying structural audit digests. Organization administrators can export workspace records and request repository or account deletion via Darkmatter controls or <a href="/contact/">Contact</a>. Custom retention schedules or Data Processing Addenda (DPAs) are <strong>subject to enterprise review and written agreement</strong>.</li>
+          </ul>
+        </article>
+
+        <article class="trust-card" id="procurement-subprocessors">
+          <span class="trust-card-tag">HOSTING, SUBPROCESSORS &amp; COMPLIANCE POSTURE</span>
+          <h3>Declared infrastructure &amp; honest compliance scope</h3>
+          <ul>
+            <li><strong>Infrastructure subprocessors:</strong> Cloudflare (stateless Workers API relay and edge static delivery with zero Worker KV/D1/R2/Cache persistence), Supabase (hosted authentication, tenant-scoped PostgreSQL with Row-Level Security, and Edge Functions), Stripe (payment processing, invoicing, and subscription billing), and GitHub / GitLab (user-authorized OAuth identity and repository permission verification; provider tokens used in memory and never persisted).</li>
+            <li><strong>Security architecture:</strong> HTTPS-only transport, RFC 9449 DPoP proof-of-possession device keys, AAL2 MFA step-up for sensitive administrative changes, tenant-scoped RLS, immediate revocation, and zero third-party analytics or tracking pixels.</li>
+            <li><strong>Compliance &amp; SLA posture:</strong> Decapod Labs does <strong>not</strong> claim third-party certifications (such as SOC 2, ISO 27001, HIPAA, or FedRAMP) or guaranteed uptime SLAs on self-serve plans. Security questionnaires, custom compliance reviews, and contractual SLAs are <strong>subject to enterprise review and written agreement</strong>.</li>
+            <li><strong>Operational status &amp; support:</strong> Inspect live sanitized readiness probes on <a href="/status/">System Status</a> (zero fabricated uptime percentages). Bounded <a href="/contact/#guided-setup">free guided setup</a> is included for your first Darkmatter Pro shared repository; custom support tiers are subject to enterprise agreement.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="trust-section-heading" id="permission-boundaries" style="margin-top:40px">
+        <p class="trust-eyebrow">SEPARATION OF DUTIES</p>
+        <h3>Role &amp; permission boundaries</h3>
+        <p>Darkmatter separates engineering repository access from commercial purchasing authority so procurement, finance, and engineering teams never need excessive privileges.</p>
+      </div>
+
+      <div class="trust-table-wrap">
+        <table class="trust-table">
+          <thead>
+            <tr>
+              <th>Role</th>
+              <th>Primary Responsibilities</th>
+              <th>Explicit Boundary</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>CTO / Technical Evaluator</strong></td>
+              <td>Reviews architecture, trust disclosures, and team budgets using the public <a href="/pricing/">Purchasing Estimator</a></td>
+              <td>Requires zero account creation and zero GitHub/GitLab repository authorization</td>
+            </tr>
+            <tr>
+              <td><strong>Procurement / Finance / Billing Admin</strong></td>
+              <td>Manages subscriptions, invoices, payment methods, and seat capacity in Darkmatter Billing</td>
+              <td>Needs <strong>zero GitHub repository admin privileges</strong>; billing authority does not grant source-code write access</td>
+            </tr>
+            <tr>
+              <td><strong>GitHub Repository Admin</strong></td>
+              <td>Verifies repository ownership and explicitly enrolls selected repositories into shared custody</td>
+              <td>Repository admin status does <strong>not</strong> automatically grant organization financial or billing authority</td>
+            </tr>
+            <tr>
+              <td><strong>Organization Admin</strong></td>
+              <td>Manages organization settings, member role assignments, and governance policy in the console</td>
+              <td>Console and billing management requires <strong>no unnecessary paid Contributor seats</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Contributor ($50/mo · $552/yr)</strong></td>
+              <td>Claims shared tasks, records decisions, and submits commit-bound proof on enrolled repositories</td>
+              <td>Scoped strictly to explicitly enrolled repositories; minimum 1 Contributor per enrolled repo</td>
+            </tr>
+            <tr>
+              <td><strong>Observer / Operator ($20/mo · $220.80/yr)</strong></td>
+              <td>Read-only organizational visibility into shared repository work, decisions, and evidence</td>
+              <td>Cannot claim tasks, mutate governance state, or acquire billing authority</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
   <section class="trust-section trust-section-alt" id="invariants" aria-labelledby="invariants-heading">
     <div class="wrap">
       <div class="trust-section-heading">
         <p class="trust-eyebrow">PERMANENT GUARANTEES</p>
         <h2 id="invariants-heading">Nine permanent trust invariants.</h2>
-        <p>These invariants govern architecture, engineering reviews, and automated verification across Decapod, Dactyl, Propodus, Clack, and decapodlabs.ai.</p>
+        <p>These invariants govern architecture, engineering reviews, and automated verification across Decapod, Dactyl, Darkmatter, Clack, and decapodlabs.ai.</p>
       </div>
       <div class="trust-invariants">
         <article class="trust-invariant"><span>DATA SCOPE</span><h3>Purpose minimization</h3><p>Only fields strictly needed for the selected action are transmitted. Ambient home-directory secrets and unrelated repositories are never read or uploaded.</p></article>
