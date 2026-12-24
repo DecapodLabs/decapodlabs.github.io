@@ -310,7 +310,7 @@ Deno.test('Site-wide editorial craft, anti-slop numbering, Cmd+K palette, and re
   assert(
     stylesCss.includes('background-color: #090d16;') &&
       stylesCss.includes('.research-colophon a:not(.btn):not(.btn-dm-blue)') &&
-      stylesCss.includes('.dl-talk-dossier') &&
+      stylesCss.includes('.dl-talk-head-copy') &&
       stylesCss.includes('invert(0.935) hue-rotate(180deg)'),
     'research colophon dark background/button contrast and obsidian calendar skin must stay intact',
   );
@@ -320,5 +320,40 @@ Deno.test('Site-wide editorial craft, anti-slop numbering, Cmd+K palette, and re
       (await Deno.readTextFile('contact/index.html')).includes('/assets/founder-alex-raber.webp') &&
       (await Deno.readTextFile('trwa.html')).includes('/assets/founder-alex-raber.webp'),
     'self-hosted founder portrait must appear across Talk to us drawer, /contact/, /research/, and founder essays',
+  );
+});
+
+Deno.test('Compact zero-scroll Talk to us calendar drawer and /contact/ booking embed forbid negative-margin iframe cropping', async () => {
+  const [stylesCss, mainJs, bookingJs] = await Promise.all([
+    Deno.readTextFile('styles.css'),
+    Deno.readTextFile('main.js'),
+    Deno.readTextFile('contact/booking.js'),
+  ]);
+
+  assert(!stylesCss.includes('margin-top: -232px'), 'styles.css must never crop Google Calendar with negative -232px margin-top');
+  assert(!stylesCss.includes('calc(100% + 464px)'), 'styles.css must never inflate iframe height by +464px crop hack');
+  assert(
+    stylesCss.includes('.dl-talk-drawer') &&
+      stylesCss.includes('max-height: calc(100vh - 28px);') &&
+      stylesCss.includes('overflow: hidden;') &&
+      stylesCss.includes('transform: scale(var(--dl-cal-scale'),
+    'Talk to us drawer must fit within viewport with overflow: hidden and calibrated zero-scroll optical scaling',
+  );
+  assert(
+    stylesCss.includes('.dl-booking-embed-host.is-gcal .booking-provider-frame') &&
+      stylesCss.includes('transform-origin: 0 0;'),
+    '/contact/ Google Calendar embed must scale cleanly from origin 0 0 without top cutoff',
+  );
+  assert(
+    mainJs.includes('syncTalkFrameScale') &&
+      mainJs.includes('30-min Founder Call') &&
+      mainJs.includes('2027 security remediation') &&
+      !mainJs.includes('dl-talk-dossier'),
+    'Talk to us drawer must use the compact single-bar obsidian header and dynamic zero-scroll scaling',
+  );
+  assert(
+    bookingJs.includes('syncEmbedScale') &&
+      bookingJs.includes("embedUrl.searchParams.set('gv', 'true')"),
+    'contact/booking.js must preserve the real Google Calendar embed and synchronize zero-scroll optical scaling',
   );
 });

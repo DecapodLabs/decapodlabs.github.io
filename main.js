@@ -1368,6 +1368,22 @@
     let talkDrawer = null;
     let talkFrameMounted = false;
     let lastTalkTrigger = null;
+    const GCAL_VIRTUAL_HEIGHT = 1368;
+
+    function syncTalkFrameScale() {
+      if (!talkDrawer || talkDrawer.hidden) return;
+      const wrap = document.getElementById("dlTalkFrameWrap");
+      if (!wrap || typeof wrap.getBoundingClientRect !== "function") return;
+      if (typeof window !== "undefined" && window.innerWidth <= 720) {
+        wrap.style.removeProperty("--dl-cal-scale");
+        return;
+      }
+      const rect = wrap.getBoundingClientRect();
+      if (rect && rect.height > 120) {
+        const scale = Math.min(0.76, Math.max(0.46, rect.height / GCAL_VIRTUAL_HEIGHT));
+        wrap.style.setProperty("--dl-cal-scale", scale.toFixed(4));
+      }
+    }
 
     function closeTalkDrawer() {
       if (!talkBackdrop || !talkDrawer) return;
@@ -1405,21 +1421,46 @@
 
       const headLeft = document.createElement("div");
       headLeft.className = "dl-talk-head-copy";
-      const kicker = document.createElement("span");
-      kicker.className = "dl-talk-kicker";
+
+      const avatar = document.createElement("img");
+      avatar.className = "dl-founder-avatar dl-founder-avatar-sm";
+      avatar.src = "/assets/founder-alex-raber.webp";
+      avatar.alt = "Alex H. Raber";
+      avatar.width = 32;
+      avatar.height = 32;
+
+      const headText = document.createElement("div");
+      headText.className = "dl-talk-head-text";
+
+      const headRow = document.createElement("div");
+      headRow.className = "dl-talk-head-row";
+
       const liveDot = document.createElement("span");
       liveDot.className = "dl-talk-dot";
       liveDot.setAttribute("aria-hidden", "true");
-      kicker.appendChild(liveDot);
-      kicker.appendChild(document.createTextNode("FOUNDER DISCOVERY CALL · 30 MIN · GOOGLE MEET"));
 
       const title = document.createElement("h2");
       title.id = "dlTalkDrawerTitle";
       title.className = "dl-talk-title";
-      title.textContent = "Schedule directly on Google Calendar";
+      title.textContent = "30-min Founder Call";
 
-      headLeft.appendChild(kicker);
-      headLeft.appendChild(title);
+      const who = document.createElement("span");
+      who.className = "dl-talk-who";
+      who.textContent = "· Alex H. Raber · Google Meet";
+
+      headRow.appendChild(liveDot);
+      headRow.appendChild(title);
+      headRow.appendChild(who);
+
+      const sub = document.createElement("p");
+      sub.className = "dl-talk-sub";
+      sub.textContent = "Governance, 2027 security remediation & Darkmatter Pro";
+
+      headText.appendChild(headRow);
+      headText.appendChild(sub);
+
+      headLeft.appendChild(avatar);
+      headLeft.appendChild(headText);
 
       const headRight = document.createElement("div");
       headRight.className = "dl-talk-head-actions";
@@ -1428,12 +1469,17 @@
       tzChip.className = "dl-talk-tz";
       tzChip.textContent = tz;
 
+      const startPro = document.createElement("a");
+      startPro.className = "dl-talk-pro-cta";
+      startPro.href = "https://decapodlabs.ai/darkmatter/";
+      startPro.textContent = "Start Darkmatter Pro ($50/mo) →";
+
       const extLink = document.createElement("a");
       extLink.className = "dl-talk-ext";
       extLink.href = TALK_DIRECT_URL;
       extLink.target = "_blank";
       extLink.rel = "noopener noreferrer";
-      extLink.textContent = "Open in Google Calendar ↗";
+      extLink.textContent = "Google Calendar ↗";
 
       const closeBtn = document.createElement("button");
       closeBtn.type = "button";
@@ -1443,6 +1489,7 @@
       closeBtn.addEventListener("click", closeTalkDrawer);
 
       headRight.appendChild(tzChip);
+      headRight.appendChild(startPro);
       headRight.appendChild(extLink);
       headRight.appendChild(closeBtn);
 
@@ -1451,67 +1498,6 @@
 
       const body = document.createElement("div");
       body.className = "dl-talk-body";
-
-      const dossier = document.createElement("aside");
-      dossier.className = "dl-talk-dossier";
-      dossier.setAttribute("aria-label", "Founder discovery call overview");
-
-      const founderRow = document.createElement("div");
-      founderRow.className = "dl-talk-founder";
-      const avatar = document.createElement("img");
-      avatar.className = "dl-founder-avatar dl-founder-avatar-lg";
-      avatar.src = "/assets/founder-alex-raber.webp";
-      avatar.alt = "Alex H. Raber";
-      avatar.width = 54;
-      avatar.height = 54;
-      const founderMeta = document.createElement("div");
-      founderMeta.className = "dl-talk-founder-meta";
-      const founderName = document.createElement("strong");
-      founderName.textContent = "Alex H. Raber";
-      const founderRole = document.createElement("span");
-      founderRole.textContent = "Founder · Decapod Labs";
-      founderMeta.appendChild(founderName);
-      founderMeta.appendChild(founderRole);
-      founderRow.appendChild(avatar);
-      founderRow.appendChild(founderMeta);
-
-      const lead = document.createElement("p");
-      lead.className = "dl-talk-dossier-lead";
-      lead.textContent = "30-minute engineering conversation on multi-agent repository governance, Darkmatter Pro shared custody, Memoria, or your first team rollout.";
-
-      const specs = document.createElement("div");
-      specs.className = "dl-talk-specs";
-      for (const pillText of ["30 MIN", "GOOGLE MEET", "ZERO SIGNUP"]) {
-        const pill = document.createElement("span");
-        pill.className = "dl-talk-spec-pill";
-        pill.textContent = pillText;
-        specs.appendChild(pill);
-      }
-
-      const agenda = document.createElement("ul");
-      agenda.className = "dl-talk-agenda";
-      for (const itemText of [
-        "Govern coding, security research, and autonomous remediation agents under one commit-bound proof plane.",
-        "Plan Darkmatter Pro shared custody ($50/mo Contributor, $20/mo Observer).",
-        "Scope free bounded guided setup for your first shared repository."
-      ]) {
-        const li = document.createElement("li");
-        li.textContent = itemText;
-        agenda.appendChild(li);
-      }
-
-      const dossierFoot = document.createElement("div");
-      dossierFoot.className = "dl-talk-dossier-foot";
-      const dossierNote = document.createElement("p");
-      dossierNote.className = "dl-talk-dossier-lead";
-      dossierNote.textContent = "No Decapod account required. Google Meet link and calendar invite arrive immediately after booking.";
-      dossierFoot.appendChild(dossierNote);
-
-      dossier.appendChild(founderRow);
-      dossier.appendChild(lead);
-      dossier.appendChild(specs);
-      dossier.appendChild(agenda);
-      dossier.appendChild(dossierFoot);
 
       const frameWrap = document.createElement("div");
       frameWrap.className = "dl-talk-frame-wrap";
@@ -1523,40 +1509,17 @@
       loadingMsg.textContent = "Loading live Google Calendar availability...";
       frameWrap.appendChild(loadingMsg);
 
-      body.appendChild(dossier);
       body.appendChild(frameWrap);
-
-      const foot = document.createElement("div");
-      foot.className = "dl-talk-foot";
-
-      const footNote = document.createElement("span");
-      footNote.className = "dl-talk-foot-note";
-      footNote.innerHTML = "Ready to start self-serve? <strong>Darkmatter Pro</strong> is <strong>$50/mo</strong> per user × repo (Contributor) · <strong>$20/mo</strong> Observer.";
-
-      const footActions = document.createElement("div");
-      footActions.className = "dl-talk-foot-actions";
-
-      const startPro = document.createElement("a");
-      startPro.className = "dl-talk-pro-cta";
-      startPro.href = "https://decapodlabs.ai/darkmatter/";
-      startPro.textContent = "Start Darkmatter Pro ($50/mo) →";
-
-      const fullContact = document.createElement("a");
-      fullContact.className = "dl-talk-secondary-link";
-      fullContact.href = "/contact/#guided-setup";
-      fullContact.textContent = "Guided setup details →";
-
-      footActions.appendChild(fullContact);
-      footActions.appendChild(startPro);
-      foot.appendChild(footNote);
-      foot.appendChild(footActions);
 
       talkDrawer.appendChild(head);
       talkDrawer.appendChild(body);
-      talkDrawer.appendChild(foot);
 
       document.body.appendChild(talkBackdrop);
       document.body.appendChild(talkDrawer);
+
+      if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+        window.addEventListener("resize", syncTalkFrameScale, { passive: true });
+      }
     }
 
     function openTalkDrawer(trigger) {
@@ -1578,6 +1541,7 @@
           iframe.addEventListener("load", () => {
             if (loading) loading.hidden = true;
             iframe.classList.add("is-loaded");
+            syncTalkFrameScale();
           });
           wrap.appendChild(iframe);
         }
@@ -1586,7 +1550,9 @@
       talkBackdrop.hidden = false;
       talkDrawer.hidden = false;
       document.documentElement.classList.add("dl-talk-open");
+      syncTalkFrameScale();
       requestAnimationFrame(() => {
+        syncTalkFrameScale();
         if (talkBackdrop) talkBackdrop.classList.add("is-open");
         if (talkDrawer) talkDrawer.classList.add("is-open");
       });
