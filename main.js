@@ -121,7 +121,11 @@
       sourceLink.href = item.href;
       sourceLink.textContent = item.label;
     }
-    if (copy) copy.textContent = "Copy";
+    if (copy) {
+      copy.textContent = "Copy";
+      copy.classList?.remove?.("is-copied");
+      copy.closest?.(".install-shell")?.classList?.remove?.("is-copied");
+    }
     if (copyStatus) copyStatus.textContent = item.note;
   }
 
@@ -139,6 +143,8 @@
       }
       await navigator.clipboard.writeText(command);
       copy.textContent = "Copied ✓";
+      copy.classList?.add?.("is-copied");
+      copy.closest?.(".install-shell")?.classList?.add?.("is-copied");
       if (copyStatus) copyStatus.textContent = "Copied to clipboard. Run this inside your repository.";
     } catch {
       if (commandNode) {
@@ -823,6 +829,513 @@
         .catch(() => {
           showPricingUnavailable();
         });
+    }
+  }
+
+  // =========================================================================
+  // DECAPOD LABS KINETIC MOTION ENGINE & SLEEK CLOUDFLARE/VERCEL COPY BARS
+  // Zero CDN · 0Hz Idle Sleep · Honors prefers-reduced-motion
+  // =========================================================================
+  const hasRealDom =
+    typeof document !== "undefined" &&
+    typeof document.createElement === "function" &&
+    typeof document.querySelectorAll === "function";
+
+  if (hasRealDom) {
+    const hasRaf = typeof requestAnimationFrame === "function" && typeof cancelAnimationFrame === "function";
+
+    // Damped harmonic spring solver (Ola / Motion / Shifty inspired) with 0Hz idle sleep
+    function createSpring(initial, opts = {}) {
+      const stiffness = opts.stiffness ?? 260;
+      const damping = opts.damping ?? 26;
+      const mass = opts.mass ?? 1;
+      const precision = opts.precision ?? 0.001;
+      let value = initial;
+      let target = initial;
+      let velocity = 0;
+      let rafId = 0;
+      let lastTs = 0;
+
+      function step(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min((ts - lastTs) / 1000, 0.04);
+        lastTs = ts;
+        const force = -stiffness * (value - target);
+        const damper = -damping * velocity;
+        const accel = (force + damper) / mass;
+        velocity += accel * dt;
+        value += velocity * dt;
+        if (Math.abs(value - target) < precision && Math.abs(velocity) < precision) {
+          value = target;
+          velocity = 0;
+          rafId = 0;
+          lastTs = 0;
+          if (opts.onUpdate) opts.onUpdate(value);
+          return;
+        }
+        if (opts.onUpdate) opts.onUpdate(value);
+        rafId = requestAnimationFrame(step);
+      }
+
+      return {
+        set(next, immediate = false) {
+          target = next;
+          if (immediate || reducedMotion || !hasRaf) {
+            if (rafId) cancelAnimationFrame(rafId);
+            rafId = 0;
+            lastTs = 0;
+            value = next;
+            velocity = 0;
+            if (opts.onUpdate) opts.onUpdate(value);
+            return;
+          }
+          if (!rafId) {
+            lastTs = 0;
+            rafId = requestAnimationFrame(step);
+          }
+        },
+        get() { return value; }
+      };
+    }
+
+    const COPY_ICON_SVG =
+      '<svg class="cb-ico cb-ico-copy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<rect x="5.5" y="5.5" width="8" height="8" rx="1.6"/>' +
+      '<path d="M3.5 10.5H3a1.5 1.5 0 0 1-1.5-1.5V3A1.5 1.5 0 0 1 3 1.5h6A1.5 1.5 0 0 1 10.5 3v.5"/>' +
+      '</svg>' +
+      '<svg class="cb-ico cb-ico-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="M3.2 8.4 6.4 11.6 12.8 4.6"/>' +
+      '</svg>';
+
+    async function copyPlainText(text, fallbackEl) {
+      try {
+        if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+          throw new Error("clipboard_unavailable");
+        }
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        if (fallbackEl && typeof window.getSelection === "function" && typeof document.createRange === "function") {
+          const sel = window.getSelection();
+          if (sel) {
+            const range = document.createRange();
+            range.selectNodeContents(fallbackEl);
+            sel.removeAllRanges();
+            sel.addRange(range);
+          }
+        }
+        return false;
+      }
+    }
+
+    function escapeCmdHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function highlightCommand(cmd) {
+      const tokens = String(cmd || "").split(/(\s+|&&|\|)/);
+      let expectBin = true;
+      return tokens.map(tok => {
+        if (!tok) return "";
+        if (/^\s+$/.test(tok)) return tok;
+        if (tok === "&&" || tok === "|") {
+          expectBin = true;
+          return `<span class="cb-op">${escapeCmdHtml(tok)}</span>`;
+        }
+        if (expectBin) {
+          expectBin = false;
+          return `<span class="cb-bin">${escapeCmdHtml(tok)}</span>`;
+        }
+        return `<span class="cb-arg">${escapeCmdHtml(tok)}</span>`;
+      }).join("");
+    }
+
+    // 1. Wire all .dl-copybar instances (with optional spring-gliding tabs)
+    const copybars = Array.from(document.querySelectorAll("[data-dl-copybar]"));
+    for (const bar of copybars) {
+      const codeEl = bar.querySelector("[data-dl-copy-code]");
+      const btn = bar.querySelector("[data-dl-copy-btn]");
+      const labelEl = btn ? btn.querySelector("[data-dl-copy-label]") : null;
+      const shell = bar.querySelector(".dl-copybar-shell");
+      const noteEl = bar.querySelector("[data-dl-copy-note]");
+      const tabsWrap = bar.querySelector(".dl-copybar-tabs");
+      const tabs = Array.from(bar.querySelectorAll("[data-dl-copy-tab]"));
+      let resetTimer = 0;
+
+      let currentCommand = (bar.getAttribute("data-dl-command") || (codeEl ? codeEl.textContent : "") || "").trim();
+      if (codeEl && currentCommand && !codeEl.querySelector("span")) {
+        codeEl.innerHTML = highlightCommand(currentCommand);
+      }
+
+      // Spring-gliding tab pill
+      if (tabsWrap && tabs.length > 1) {
+        const glider = document.createElement("span");
+        glider.className = "dl-copybar-glider";
+        glider.setAttribute("aria-hidden", "true");
+        tabsWrap.prepend(glider);
+        tabsWrap.classList.add("has-glider");
+
+        const xSpring = createSpring(0, {
+          stiffness: 360,
+          damping: 30,
+          onUpdate(v) { glider.style.transform = `translate3d(${v.toFixed(2)}px, 0, 0)`; }
+        });
+        const wSpring = createSpring(0, {
+          stiffness: 360,
+          damping: 30,
+          onUpdate(v) { glider.style.width = `${Math.max(0, v).toFixed(2)}px`; }
+        });
+
+        function moveGlider(activeTab, immediate = false) {
+          if (!activeTab) return;
+          const wrapRect = tabsWrap.getBoundingClientRect();
+          const tabRect = activeTab.getBoundingClientRect();
+          if (tabRect.width <= 0) return;
+          const nextX = tabRect.left - wrapRect.left - 2;
+          xSpring.set(nextX, immediate);
+          wSpring.set(tabRect.width, immediate);
+          glider.classList.add("is-ready");
+        }
+
+        const initialActive = tabs.find(t => t.classList.contains("is-active")) || tabs[0];
+        if (hasRaf) requestAnimationFrame(() => moveGlider(initialActive, true));
+        window.addEventListener("resize", () => {
+          const cur = tabs.find(t => t.classList.contains("is-active")) || tabs[0];
+          moveGlider(cur, true);
+        });
+
+        for (const tab of tabs) {
+          tab.addEventListener("click", () => {
+            const nextCmd = (tab.getAttribute("data-dl-cmd") || "").trim();
+            const nextNote = tab.getAttribute("data-dl-note") || "";
+            if (nextCmd) {
+              currentCommand = nextCmd;
+              bar.setAttribute("data-dl-command", nextCmd);
+              if (codeEl) codeEl.innerHTML = highlightCommand(nextCmd);
+            }
+            if (noteEl && nextNote) noteEl.textContent = nextNote;
+            for (const other of tabs) {
+              const isCurrent = other === tab;
+              other.classList.toggle("is-active", isCurrent);
+              other.setAttribute("aria-pressed", String(isCurrent));
+            }
+            bar.classList.remove("is-copied");
+            if (labelEl) labelEl.textContent = "Copy";
+            moveGlider(tab, false);
+          });
+        }
+      }
+
+      async function triggerCopy(ev) {
+        if (ev) ev.stopPropagation();
+        const ok = await copyPlainText(currentCommand, codeEl);
+        if (resetTimer) clearTimeout(resetTimer);
+        if (ok) {
+          bar.classList.add("is-copied");
+          if (labelEl) labelEl.textContent = "Copied";
+          if (btn) btn.setAttribute("aria-label", "Copied command to clipboard");
+          resetTimer = setTimeout(() => {
+            bar.classList.remove("is-copied");
+            if (labelEl) labelEl.textContent = "Copy";
+            if (btn) btn.setAttribute("aria-label", "Copy command");
+          }, 1900);
+        } else {
+          if (labelEl) labelEl.textContent = "Select";
+          resetTimer = setTimeout(() => {
+            if (labelEl) labelEl.textContent = "Copy";
+          }, 2200);
+        }
+      }
+
+      btn?.addEventListener("click", triggerCopy);
+      shell?.addEventListener("click", ev => {
+        if (ev.target instanceof Element && ev.target.closest("button")) return;
+        const sel = window.getSelection ? String(window.getSelection()) : "";
+        if (sel.length > 0) return;
+        triggerCopy(ev);
+      });
+    }
+
+    // 2. Auto-enhance plain <pre><code> blocks across decapod.html, status, specs, assurance
+    const rawPres = Array.from(document.querySelectorAll("pre.context-cli-pre, pre.dl-code-block, .specs-code pre, .specs-article pre"));
+    for (const pre of rawPres) {
+      if (pre.closest(".dl-code-chrome") || pre.closest(".docs-code-block") || pre.closest("[data-dl-copybar]")) continue;
+      const code = pre.querySelector("code");
+      if (!code || !pre.parentNode) continue;
+      const wrapper = document.createElement("div");
+      wrapper.className = "dl-code-chrome";
+      const head = document.createElement("div");
+      head.className = "dl-code-chrome-head";
+      const text = (code.textContent || "").trim();
+      const langLabel = text.startsWith("{") ? "json" : (text.startsWith("curl ") || text.startsWith("decapod ") || text.startsWith("brew ")) ? "sh" : "code";
+      const langEl = document.createElement("span");
+      langEl.className = "dl-code-chrome-lang";
+      langEl.textContent = langLabel;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "dl-copybar-btn";
+      btn.setAttribute("aria-label", "Copy snippet");
+      btn.innerHTML = `${COPY_ICON_SVG}<span data-dl-copy-label>Copy</span>`;
+      head.appendChild(langEl);
+      head.appendChild(btn);
+      pre.parentNode.insertBefore(wrapper, pre);
+      wrapper.appendChild(head);
+      wrapper.appendChild(pre);
+
+      let timer = 0;
+      btn.addEventListener("click", async () => {
+        const ok = await copyPlainText(code.textContent || "", code);
+        const lbl = btn.querySelector("[data-dl-copy-label]");
+        if (timer) clearTimeout(timer);
+        if (ok) {
+          btn.classList.add("is-copied");
+          if (lbl) lbl.textContent = "Copied";
+          timer = setTimeout(() => {
+            btn.classList.remove("is-copied");
+            if (lbl) lbl.textContent = "Copy";
+          }, 1800);
+        } else if (lbl) {
+          lbl.textContent = "Select";
+          timer = setTimeout(() => { lbl.textContent = "Copy"; }, 1800);
+        }
+      });
+    }
+
+    // 3. AffectUI / Lume damped spring pointer spotlight & subtle 3D cinema tilt (0Hz idle)
+    const finePointer =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+    if (!reducedMotion && finePointer) {
+      for (const el of document.querySelectorAll("[data-dl-spotlight]")) {
+        const sx = createSpring(50, { stiffness: 180, damping: 24, onUpdate: v => el.style.setProperty("--mx", `${v.toFixed(1)}%`) });
+        const sy = createSpring(20, { stiffness: 180, damping: 24, onUpdate: v => el.style.setProperty("--my", `${v.toFixed(1)}%`) });
+        el.addEventListener("pointermove", ev => {
+          const r = el.getBoundingClientRect();
+          if (r.width <= 0 || r.height <= 0) return;
+          sx.set(((ev.clientX - r.left) / r.width) * 100);
+          sy.set(((ev.clientY - r.top) / r.height) * 100);
+        });
+      }
+
+      for (const frame of document.querySelectorAll("[data-dl-tilt]")) {
+        let activeTilt = false;
+        const rx = createSpring(0, {
+          stiffness: 210,
+          damping: 24,
+          onUpdate(v) {
+            frame.style.setProperty("--rx", `${v.toFixed(2)}deg`);
+            if (!activeTilt && Math.abs(v) < 0.02 && Math.abs(ry.get()) < 0.02) frame.classList.remove("is-tilting");
+          }
+        });
+        const ry = createSpring(0, {
+          stiffness: 210,
+          damping: 24,
+          onUpdate(v) {
+            frame.style.setProperty("--ry", `${v.toFixed(2)}deg`);
+            if (!activeTilt && Math.abs(v) < 0.02 && Math.abs(rx.get()) < 0.02) frame.classList.remove("is-tilting");
+          }
+        });
+        frame.addEventListener("pointermove", ev => {
+          const r = frame.getBoundingClientRect();
+          if (r.width <= 0 || r.height <= 0) return;
+          activeTilt = true;
+          frame.classList.add("is-tilting");
+          const nx = ((ev.clientX - r.left) / r.width - 0.5) * 2;
+          const ny = ((ev.clientY - r.top) / r.height - 0.5) * 2;
+          rx.set(-ny * 4.2);
+          ry.set(nx * 5.2);
+        });
+        frame.addEventListener("pointerleave", () => {
+          activeTilt = false;
+          rx.set(0);
+          ry.set(0);
+        });
+      }
+    }
+
+    // 4. Choreographed viewport entrance reveals (Anime / Motion inspired)
+    const revealEls = Array.from(document.querySelectorAll("[data-dl-reveal]"));
+    if (revealEls.length > 0 && !reducedMotion && typeof IntersectionObserver === "function") {
+      document.documentElement.classList.add("dl-motion-ready");
+      const revObserver = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-in");
+            revObserver.unobserve(entry.target);
+          }
+        }
+      }, { threshold: 0.08, rootMargin: "0px 0px -36px 0px" });
+      for (const el of revealEls) revObserver.observe(el);
+    }
+
+    // 5. Manim / Two.js Procedural Orbital Provenance Manifold Canvas (products.html hero)
+    const manifoldCanvas = document.getElementById("productsManifoldCanvas");
+    if (manifoldCanvas && typeof manifoldCanvas.getContext === "function") {
+      const ctx = manifoldCanvas.getContext("2d");
+      if (ctx) {
+        let width = 0;
+        let height = 0;
+        let dpr = 1;
+        let running = false;
+        let rafId = 0;
+        let pointerX = 0;
+        let pointerY = 0;
+        let smoothX = 0;
+        let smoothY = 0;
+
+        const nodes = [
+          { r: 0.22, speed: 0.16, angle: 0.35, color: "#ff5a36", size: 4.5 },
+          { r: 0.22, speed: 0.16, angle: 3.45, color: "#f7f6f2", size: 3.2 },
+          { r: 0.34, speed: -0.11, angle: 1.2, color: "#ff7e5f", size: 4.0 },
+          { r: 0.34, speed: -0.11, angle: 4.1, color: "#95a8ff", size: 3.5 },
+          { r: 0.46, speed: 0.08, angle: 2.35, color: "#38f2c2", size: 4.2 },
+          { r: 0.46, speed: 0.08, angle: 5.45, color: "#f7f6f2", size: 3.0 }
+        ];
+
+        function resizeCanvas() {
+          const rect = manifoldCanvas.getBoundingClientRect();
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = Math.max(1, Math.floor(rect.width));
+          height = Math.max(1, Math.floor(rect.height));
+          manifoldCanvas.width = Math.floor(width * dpr);
+          manifoldCanvas.height = Math.floor(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function drawFrame(tSec) {
+          ctx.clearRect(0, 0, width, height);
+          smoothX += (pointerX - smoothX) * 0.06;
+          smoothY += (pointerY - smoothY) * 0.06;
+
+          const cx = width * 0.74 + smoothX * 22;
+          const cy = height * 0.48 + smoothY * 16;
+          const baseR = Math.min(width, height) * 0.86;
+
+          // Concentric architectural proof rings
+          for (const ratio of [0.22, 0.34, 0.46, 0.58]) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, baseR * ratio, 0, Math.PI * 2);
+            ctx.strokeStyle = ratio === 0.34 ? "rgba(255, 90, 54, 0.19)" : "rgba(255, 255, 255, 0.075)";
+            ctx.lineWidth = ratio === 0.34 ? 1.25 : 1;
+            ctx.stroke();
+          }
+
+          // Compute live orbital node positions
+          const pts = nodes.map(n => {
+            const a = n.angle + tSec * n.speed;
+            return {
+              x: cx + Math.cos(a) * baseR * n.r,
+              y: cy + Math.sin(a) * baseR * n.r * 0.86,
+              color: n.color,
+              size: n.size
+            };
+          });
+
+          // Causal Bezier geodesics connecting nodes + traveling proof pulses
+          const edges = [[0, 2], [2, 4], [1, 3], [3, 5], [0, 3], [2, 5]];
+          for (let i = 0; i < edges.length; i++) {
+            const a = pts[edges[i][0]];
+            const b = pts[edges[i][1]];
+            const mx = (a.x + b.x) * 0.5 + (cx - (a.x + b.x) * 0.5) * 0.25;
+            const my = (a.y + b.y) * 0.5 + (cy - (a.y + b.y) * 0.5) * 0.25;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.quadraticCurveTo(mx, my, b.x, b.y);
+            ctx.strokeStyle = i % 2 === 0 ? "rgba(255, 90, 54, 0.22)" : "rgba(244, 243, 239, 0.11)";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            // Traveling kinetic proof pulse along Bezier geodesic
+            const p = (tSec * (0.28 + i * 0.04) + i * 0.31) % 1;
+            const inv = 1 - p;
+            const px = inv * inv * a.x + 2 * inv * p * mx + p * p * b.x;
+            const py = inv * inv * a.y + 2 * inv * p * my + p * p * b.y;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+            ctx.fillStyle = i % 2 === 0 ? "rgba(255, 118, 86, 0.9)" : "rgba(56, 242, 194, 0.78)";
+            ctx.fill();
+          }
+
+          // Center kernel core + orbital nodes
+          const coreGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, 26);
+          coreGrad.addColorStop(0, "rgba(255, 90, 54, 0.65)");
+          coreGrad.addColorStop(1, "rgba(255, 90, 54, 0)");
+          ctx.beginPath();
+          ctx.arc(cx, cy, 26, 0, Math.PI * 2);
+          ctx.fillStyle = coreGrad;
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = "#ff5a36";
+          ctx.fill();
+
+          for (const pt of pts) {
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.size + 4, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+            ctx.fillStyle = pt.color;
+            ctx.fill();
+          }
+        }
+
+        function tick(ms) {
+          if (!running) return;
+          drawFrame(ms * 0.001);
+          rafId = requestAnimationFrame(tick);
+        }
+
+        function start() {
+          if (running || reducedMotion || !hasRaf) return;
+          running = true;
+          rafId = requestAnimationFrame(tick);
+        }
+
+        function stop() {
+          running = false;
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+
+        resizeCanvas();
+        drawFrame(1.4);
+        window.addEventListener("resize", () => {
+          resizeCanvas();
+          if (reducedMotion || !running) drawFrame(1.4);
+        });
+
+        const heroEl = manifoldCanvas.parentElement;
+        if (heroEl && finePointer && !reducedMotion) {
+          heroEl.addEventListener("pointermove", ev => {
+            const r = heroEl.getBoundingClientRect();
+            if (r.width > 0 && r.height > 0) {
+              pointerX = ((ev.clientX - r.left) / r.width - 0.5) * 2;
+              pointerY = ((ev.clientY - r.top) / r.height - 0.5) * 2;
+            }
+          });
+        }
+
+        if (!reducedMotion && typeof IntersectionObserver === "function") {
+          const canvasObs = new IntersectionObserver(entries => {
+            for (const entry of entries) {
+              if (entry.isIntersecting && !document.hidden) start();
+              else stop();
+            }
+          }, { threshold: 0.05 });
+          canvasObs.observe(manifoldCanvas);
+          document.addEventListener("visibilitychange", () => {
+            if (document.hidden) stop();
+            else start();
+          });
+        }
+      }
     }
   }
 })();

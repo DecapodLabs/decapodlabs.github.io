@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "b7c793a7cd4d4a658af1e0817f366d8116fecba6",
+    "accepted_commit": "9af16bce2d26da6247d8be53425722177bc367e6",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -143,58 +143,30 @@
     }
   },
   "change": {
-    "id": "change_01MAJDN94D6AK6VSYZPM64V13W",
-    "base_commit": "b7c793a7cd4d4a658af1e0817f366d8116fecba6",
+    "id": "change_01MAJW92TX45WS8FFE1K12QMFX",
+    "base_commit": "9af16bce2d26da6247d8be53425722177bc367e6",
     "target_base": "origin/main"
-  },
-  "claims": {
-    "claim-site-311-design-qa": {
-      "statement": "Original obsidian-and-vermilion design system, homepage/products/enterprise uplift, real-artifact benchmarks/case studies, and docs alignment pass all 65 Deno tests, check-site.ts, and headless Chrome desktop/mobile checks",
-      "falsifier": "Any failed static/Deno check, U+2014 em-dash, covert analytics, or content/manifest regression",
-      "status": "supported",
-      "proof_refs": [
-        "scripts/check-site.ts",
-        "tests/site_uplift_311_318_test.ts"
-      ]
-    },
-    "claim-site-313-booking": {
-      "statement": "P0 /contact/ discovery-call booking enforces approved scheduling origin allowlist, timezone/DST formatting, double-submit guard, credential rejection, and fail-closed unconfigured fallback with zero fake calendar",
-      "falsifier": "Any fake calendar rendered while unconfigured, unapproved provider URL accepted, or credential token accepted",
-      "status": "supported",
-      "proof_refs": [
-        "contact/booking.js",
-        "tests/site_uplift_311_318_test.ts"
-      ]
-    },
-    "claim-site-314-status": {
-      "statement": "Public /status/ surface queries sanitized api.decapodlabs.ai endpoints and classifies operational, degraded, outage, stale, and unavailable distinctly with zero fabricated uptime",
-      "falsifier": "Any fabricated uptime percentage, fake operational status on probe failure, or private backend exposure",
-      "status": "supported",
-      "proof_refs": [
-        "status/status.js",
-        "tests/site_uplift_311_318_test.ts"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "cp-site-311-318-final",
-      "summary": "Ship #311/#313/#314/#318/#315/#316/#312/#317 Decapod Labs architectural uplift, P0 booking shell, live status surface, enterprise journey, real-artifact benchmarks/case studies, and 65/65 tests",
-      "input_digest": "sha256:38905630c286498dddf65cd0abb995ef22f35e3215b394bf49f47925e1285433"
+      "id": "chk-products-copybars-v1",
+      "summary": "Redesign products.html into monumental obsidian showcase, deploy sleek Cloudflare/Vercel copy bars site-wide, and add zero-CDN 0Hz-idle damped-spring motion runtime",
+      "input_digest": "sha256:9fef158ddc3537c92433d9231d3b8994e8f543dc09ec4652243b1d2ff519c88c",
+      "proof_refs": [
+        "tests/site_uplift_311_318_test.ts"
+      ]
     },
     {
-      "id": "chk-311-revert-pinned-scripts",
-      "summary": "Restore pinned scripts/check-site.ts and scripts/build-docs.ts verbatim to origin/main b7c793a so reviewed_sources_digest matches; 65/65 Deno tests and check-site.ts pass",
-      "input_digest": "sha256:bdda48939780de13b951f1d59cdb59b207d09cfa39573fb61079c7c992b58f3e"
-    },
-    {
-      "id": "chk-311-spec-review-final",
-      "summary": "Re-verified all four living spec reviews against exact candidate commit 4e5c4f3",
-      "input_digest": "sha256:5f28bb0aa7bf5c1ad2e6d50263090ad96003e869b4690b6266141f053804c456"
+      "id": "chk-products-copybars-v2",
+      "summary": "Approve governance plan and bind canonical spec reviews for publication readiness",
+      "input_digest": "sha256:5337c89334d685cf656c617b2406b0b094d52ba7998c8dd18ff4de5279d39606",
+      "proof_refs": [
+        "tests/site_uplift_311_318_test.ts"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MAJDN94D6AK6VSYZPM64V13W": {
+    "intent:change_01MAJW92TX45WS8FFE1K12QMFX": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -204,14 +176,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAJDN94D6AK6VSYZPM64V13W",
+      "id": "intent:change_01MAJW92TX45WS8FFE1K12QMFX",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Execute #311/#313/#318/#315/#316/#312/#314/#317 Decapod Labs visual uplift, booking and truthful status",
-      "refined_intent": "Execute #311/#313/#318/#315/#316/#312/#314/#317 Decapod Labs visual uplift, booking and truthful status",
+      "raw_intent": "Redesign products.html with bold editorial drama and deploy sleek Cloudflare/Vercel-grade copy bars site-wide",
+      "refined_intent": "Redesign products.html with bold editorial drama and deploy sleek Cloudflare/Vercel-grade copy bars site-wide",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -224,7 +196,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Execute #311/#313/#318/#315/#316/#312/#314/#317 Decapod Labs visual uplift, booking and truthful status",
+      "intent": "Redesign products.html with bold editorial drama and deploy sleek Cloudflare/Vercel-grade copy bars site-wide",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -234,62 +206,62 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified after restoring pinned scripts/check-site.ts and scripts/build-docs.ts to origin/main b7c793a; 65/65 Deno tests pass",
-          "reviewed_code_fingerprint": "3ef7bac0113e4ecc61fe7acf1a1672745e20bd1b2c0c310e0254867fa66841aa",
-          "reviewed_diff_fingerprint": "411fede38de8c93132ac4188b076c27ff5006c939c9c1e94f00143327be0f43b",
-          "spec_material_hash": "f9213ced39ee8700ac2eca4c67b0a83b2086374ac0033eacd9cfc8bc21ef8af6"
+          "reason": "Verified canonical spec alignment with approved products gallery, copy-bar system, and 0Hz-idle spring motion commit",
+          "reviewed_code_fingerprint": "79f281c22867aa349097392f0114c8ef0ec231c154fbcd51d70bedcaf3ff0317",
+          "reviewed_diff_fingerprint": "4bda6747b0e51de826c34f9b83cc58f81d2d344e2b53323717ac998925698900",
+          "spec_material_hash": "4ff23714575735e625bb5e731ce4c3e2cc4eff710c0fed4e2c0f2581428742e6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified public routes, booking allowlist, and live status contracts against exact candidate commit 4e5c4f3",
-          "reviewed_code_fingerprint": "3ef7bac0113e4ecc61fe7acf1a1672745e20bd1b2c0c310e0254867fa66841aa",
-          "reviewed_diff_fingerprint": "411fede38de8c93132ac4188b076c27ff5006c939c9c1e94f00143327be0f43b",
-          "spec_material_hash": "cdf804808c1f52db6832fc2936864d5f0da2cedf5dcf050f4c4e1c61c669ead0"
+          "reason": "Verified canonical spec alignment with approved products gallery, copy-bar system, and 0Hz-idle spring motion commit",
+          "reviewed_code_fingerprint": "79f281c22867aa349097392f0114c8ef0ec231c154fbcd51d70bedcaf3ff0317",
+          "reviewed_diff_fingerprint": "4bda6747b0e51de826c34f9b83cc58f81d2d344e2b53323717ac998925698900",
+          "spec_material_hash": "bf321c59d70c01fc4c716ae444dd7511b26fd9e771178da80687d93fb48b6b01"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Pinned offline check-site and docs verification contracts preserved verbatim",
-          "reviewed_code_fingerprint": "3ef7bac0113e4ecc61fe7acf1a1672745e20bd1b2c0c310e0254867fa66841aa",
-          "reviewed_diff_fingerprint": "411fede38de8c93132ac4188b076c27ff5006c939c9c1e94f00143327be0f43b",
+          "reason": "Verified canonical spec alignment with approved products gallery, copy-bar system, and 0Hz-idle spring motion commit",
+          "reviewed_code_fingerprint": "79f281c22867aa349097392f0114c8ef0ec231c154fbcd51d70bedcaf3ff0317",
+          "reviewed_diff_fingerprint": "4bda6747b0e51de826c34f9b83cc58f81d2d344e2b53323717ac998925698900",
           "spec_material_hash": "69ce36b9c45ec15e2fa4484af38dd271466f3a4c2660ec3ee025688c20094911"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Zero analytics, fail-closed booking provider, credential refusal, and signed cloud-app-manifest untouched",
-          "reviewed_code_fingerprint": "3ef7bac0113e4ecc61fe7acf1a1672745e20bd1b2c0c310e0254867fa66841aa",
-          "reviewed_diff_fingerprint": "411fede38de8c93132ac4188b076c27ff5006c939c9c1e94f00143327be0f43b",
+          "reason": "Verified canonical spec alignment with approved products gallery, copy-bar system, and 0Hz-idle spring motion commit",
+          "reviewed_code_fingerprint": "79f281c22867aa349097392f0114c8ef0ec231c154fbcd51d70bedcaf3ff0317",
+          "reviewed_diff_fingerprint": "4bda6747b0e51de826c34f9b83cc58f81d2d344e2b53323717ac998925698900",
           "spec_material_hash": "b53e74deabadfc3d373e48332d96eb12a4cf479afb20739b99b5b27db7325b88"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Execute #311/#313/#318/#315/#316/#312/#314/#317 Decapod Labs visual uplift, booking and truthful status",
+      "title": "Redesign products.html with bold editorial drama and deploy sleek Cloudflare/Vercel-grade copy bars site-wide",
       "todo_ids": [
-        "code_01majdkkm379e8sn"
+        "cicd_01majw8808cfewjq"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798063523Z"
+      "updated_at": "1798078422Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:e16352d73feff6b7ccbb3cf0b9bb928b95a3c0e1192397d61700e5b1d161965e",
+      "artifact_hash": "sha256:d4109f362d998d7017f3f1e76fb0da103ff9acbb67e416d9d08204143d11159c",
       "checks": [
         {
           "name": "check-site",
           "status": "passed"
         },
         {
-          "name": "chrome-desktop-mobile-renders",
+          "name": "chrome-desktop-mobile-visual",
           "status": "passed"
         },
         {
-          "name": "deno-tests-65",
+          "name": "deno-tests-43",
           "status": "passed"
         }
       ],
@@ -298,20 +270,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAJDN94D6AK6VSYZPM64V13W",
+            "intent_id": "intent:change_01MAJW92TX45WS8FFE1K12QMFX",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAJDN94D6AK6VSYZPM64V13W",
+            "intent_id": "intent:change_01MAJW92TX45WS8FFE1K12QMFX",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAJDN9A74Z7Z0XMM5H4GF2K3",
+            "detail": "trajectory:branch_01MAJW9309V45X9NHVG7K2VY36",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAJDN94D6AK6VSYZPM64V13W",
+            "intent_id": "intent:change_01MAJW92TX45WS8FFE1K12QMFX",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -320,29 +292,40 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAJDN9A74Z7Z0XMM5H4GF2K3": {
+          "branch_01MAJW9309V45X9NHVG7K2VY36": {
             "evidence_only": true,
-            "id": "branch_01MAJDN9A74Z7Z0XMM5H4GF2K3",
-            "intent_id": "intent:change_01MAJDN94D6AK6VSYZPM64V13W",
+            "id": "branch_01MAJW9309V45X9NHVG7K2VY36",
+            "intent_id": "intent:change_01MAJW92TX45WS8FFE1K12QMFX",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "contact/index.html",
-                  "contact/booking.js",
-                  "status/index.html",
-                  "status/status.js",
-                  "enterprise/index.html",
-                  "research/benchmarks/index.html",
-                  "research/cases/authorization-repair/index.html",
+                  "products.html",
                   "styles.css",
-                  "index.html"
+                  "main.js",
+                  "index.html",
+                  "docs/docs.css",
+                  "docs/docs.js",
+                  "status/index.html",
+                  "assurance/index.html",
+                  "decapod.html",
+                  "products.html",
+                  "styles.css",
+                  "main.js",
+                  "index.html",
+                  "docs/docs.css",
+                  "docs/docs.js",
+                  "status/index.html",
+                  "assurance/index.html",
+                  "decapod.html",
+                  "tests/site_uplift_311_318_test.ts",
+                  "43/43 Deno tests PASS, check-site PASS, Chrome desktop (1440px) & mobile (390px) rendered with 0px overflow, 0 clipped copybars, 0 broken images, 0 JS errors."
                 ],
                 "proof_refs": [
                   "check-site",
-                  "deno-tests-65",
-                  "chrome-desktop-mobile-renders"
+                  "deno-tests-43",
+                  "chrome-desktop-mobile-visual"
                 ],
                 "scope": [
                   "root"
@@ -356,30 +339,43 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "43/43 Deno tests PASS, check-site PASS, Chrome desktop (1440px) & mobile (390px) rendered with 0px overflow, 0 clipped copybars, 0 broken images, 0 JS errors."
+      ],
       "inspected_files": [
-        "contact/booking.js",
-        "contact/index.html",
-        "enterprise/index.html",
+        "assurance/index.html",
+        "decapod.html",
+        "docs/docs.css",
+        "docs/docs.js",
         "index.html",
-        "research/benchmarks/index.html",
-        "research/cases/authorization-repair/index.html",
+        "main.js",
+        "products.html",
         "status/index.html",
-        "status/status.js",
         "styles.css"
       ],
-      "intent_id": "intent:change_01MAJDN94D6AK6VSYZPM64V13W",
-      "modified_files": [],
+      "intent_id": "intent:change_01MAJW92TX45WS8FFE1K12QMFX",
+      "modified_files": [
+        "assurance/index.html",
+        "decapod.html",
+        "docs/docs.css",
+        "docs/docs.js",
+        "index.html",
+        "main.js",
+        "products.html",
+        "status/index.html",
+        "styles.css",
+        "tests/site_uplift_311_318_test.ts"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAJDN9A74Z7Z0XMM5H4GF2K3",
+      "run_id": "branch_01MAJW9309V45X9NHVG7K2VY36",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01majdkkm379e8sn",
+      "task_id": "cicd_01majw8808cfewjq",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

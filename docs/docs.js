@@ -4,7 +4,23 @@
 (() => {
   'use strict';
 
-  // 1. Copyable code blocks
+  // 1. Sleek Cloudflare/Vercel-grade copyable code blocks across all /docs/ pages
+  const COPY_SVG =
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<rect x="5.5" y="5.5" width="8" height="8" rx="1.6"/>' +
+    '<path d="M3.5 10.5H3a1.5 1.5 0 0 1-1.5-1.5V3A1.5 1.5 0 0 1 3 1.5h6A1.5 1.5 0 0 1 10.5 3v.5"/>' +
+    '</svg>';
+  const CHECK_SVG =
+    '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M3.2 8.4 6.4 11.6 12.8 4.6"/>' +
+    '</svg>';
+
+  document.querySelectorAll('.docs-copy-btn').forEach((btn) => {
+    if (!btn.querySelector('svg')) {
+      btn.innerHTML = `${COPY_SVG}<span>Copy</span>`;
+    }
+  });
+
   document.addEventListener('click', async (event) => {
     const btn = event.target instanceof Element ? event.target.closest('.docs-copy-btn') : null;
     if (!btn) return;
@@ -14,16 +30,21 @@
     const text = code.textContent || '';
     try {
       await navigator.clipboard.writeText(text);
-      const prev = btn.textContent;
-      btn.textContent = 'Copied';
+      btn.innerHTML = `${CHECK_SVG}<span>Copied</span>`;
+      btn.classList.add('is-copied');
+      if (block) block.classList.add('is-copied');
       btn.setAttribute('aria-label', 'Copied to clipboard');
       setTimeout(() => {
-        btn.textContent = prev || 'Copy';
+        btn.innerHTML = `${COPY_SVG}<span>Copy</span>`;
+        btn.classList.remove('is-copied');
+        if (block) block.classList.remove('is-copied');
         btn.setAttribute('aria-label', 'Copy code example');
-      }, 1600);
+      }, 1800);
     } catch {
-      btn.textContent = 'Select & Copy';
-      setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
+      btn.innerHTML = `${COPY_SVG}<span>Select</span>`;
+      setTimeout(() => {
+        btn.innerHTML = `${COPY_SVG}<span>Copy</span>`;
+      }, 1800);
     }
   });
 

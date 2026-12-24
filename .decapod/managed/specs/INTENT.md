@@ -1,5 +1,12 @@
 # Intent
 
+## Monumental Products Gallery, Site-Wide Machined Copy Bars & Experiential Motion Runtime (`cicd_01majw8808cfewjq`)
+
+Elevate `https://decapodlabs.ai/products.html` from a dense three-column white grid into an all-obsidian, spacious, emotionally resonant editorial showcase while unifying every copy/paste command across `decapodlabs.ai` into a machined Cloudflare/Vercel-grade interactive copy bar and introducing a zero-CDN, 0Hz-idle damped-spring motion layer:
+- **Spacious All-Obsidian Products Gallery (`products.html`, `styles.css`):** Replace cramped side-by-side cards with four generous, full-width alternating showcase monoliths (`#darkmatter` -> `#decapod` -> `#clack` -> `#memoria-product`) set on `#050608` obsidian with commissioned artwork (`hero-observatory`, `strata-architecture`, `obsidian-relief`), Darkmatter whole-system topology, Clack Siltwick artwork (`/clack/siltwick.webp`), and the Memoria emblem, while preserving every required free-local vs. Darkmatter Pro commercial contract string and zero-em-dash hygiene.
+- **Unified Site-Wide Machined Copy Bars (`styles.css`, `main.js`, `products.html`, `index.html`, `status/index.html`, `assurance/index.html`, `decapod.html`, `docs/docs.css`, `docs/docs.js`):** Provide one cohesive dark-glass copy-bar experience with subtle specular rim lighting, syntax-tinted commands, spring-gliding package-manager tab pills (`Homebrew | Cargo binstall | Cargo | Nix`), click-to-copy shell surface, inline SVG copy-to-checkmark feedback with emerald confirmation glow, and clipboard-unavailable text-selection fallback across editorial pages and all `/docs/` code blocks.
+- **Zero-CDN Experiential Motion Runtime (`main.js`, `styles.css`):** Implement a self-contained damped spring integrator (`createSpring`, settling cleanly to 0Hz at rest), pointer-tracked specular spotlights (`[data-dl-spotlight]`), hover-only 3D tilt cinema frames (`[data-dl-tilt]`), choreographed scroll reveals (`[data-dl-reveal]`), and a Retina procedural orbital provenance manifold (`#productsManifoldCanvas`) pausing automatically when off-screen or hidden and honoring `prefers-reduced-motion: reduce`.
+
 ## Cohesive Decapod Labs Architectural Design System, P0 Discovery-Call Booking, Truthful Status & Evidence Templates (`#311`-`#318`)
 
 Give `decapodlabs.ai` the visual restraint, architectural gravity, and technical clarity of a serious AI systems engineering lab while preserving every owner-approved copy contract (`#103`, `#104`, `#106`, `#186`, `#201`, `#259`, `#274`), local-first free adoption, and exact published Darkmatter Pro commercial terms:
@@ -412,7 +419,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3ef7bac0113e4ecc61fe7acf1a1672745e20bd1b2c0c310e0254867fa66841aa`
+- Repository signal fingerprint: `79f281c22867aa349097392f0114c8ef0ec231c154fbcd51d70bedcaf3ff0317`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (15 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
