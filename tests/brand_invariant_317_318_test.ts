@@ -256,10 +256,35 @@ Deno.test('#312/#315/#317 Docs parity, editorial source-backed claims, and YouTu
     'docs/index.html must match site nav and capability-first hub heading',
   );
   const decapodCapabilityIdx = docsDecapodHtml.indexOf('Keep project rules, task ownership, and commit-bound verification in Git');
-  const decapodMetacogIdx = docsDecapodHtml.indexOf('Metacognition for AI coding agents.');
   assert(
-    decapodCapabilityIdx > 0 && decapodMetacogIdx > 0,
-    'docs/decapod/index.html must present plain-English capability alongside Metacognition for AI coding agents.',
+    decapodCapabilityIdx > 0 &&
+      docsDecapodHtml.includes('Keep coding agents aligned with repo rules and commit-bound proof.') &&
+      !docsDecapodHtml.includes('Keep coding agents aligned with repo rules and commit-bound proof. Metacognition for AI coding agents.'),
+    'docs/decapod/index.html must lead with clean plain-English capability without the awkward glued tagline suffix',
+  );
+
+  // Epistemic & comprehension-review disclosures across films, index, decapod.html, and enterprise/index.html.
+  assert(
+    filmsHtml.includes('The demo uses Memoria 0.1.1.') &&
+      filmsHtml.includes('5:13 · CC') &&
+      indexHtml.includes('Technical walkthrough · 5:13') &&
+      !indexHtml.includes('Technical walkthrough · 5:12'),
+    'films/index.html and index.html must preserve the Memoria 0.1.1 disclosure and aligned 5:13 duration',
+  );
+  assert(
+    filmsHtml.includes('Working sample dramatization.') &&
+      filmsHtml.includes('Dec 23, 2026 live engineering session.'),
+    'films/index.html must visibly surface dramatization and live session date disclosures',
+  );
+  assert(
+    !decapodHtml.includes('Current official release <a href="https://github.com/DecapodLabs/decapod/releases/tag/v0.183.0">Decapod v0.183.0</a>') &&
+      decapodHtml.includes('Assurance matrix baseline <a href="https://github.com/DecapodLabs/decapod/releases/tag/v0.183.0">Decapod v0.183.0</a> (current CLI release:'),
+    'decapod.html must distinguish the v0.183.0 assurance matrix baseline from the current CLI release',
+  );
+  assert(
+    !enterpriseHtml.includes('Review recorded benchmark evaluations') &&
+      enterpriseHtml.includes('Review recorded evaluations and published benchmark protocols'),
+    'enterprise/index.html must distinguish recorded evaluations from published benchmark protocols',
   );
 
   // /films/ YouTube cinema gallery checks: zero MP4/VTT downloads, zero autoplay, verified YouTube embeds & anchors.
