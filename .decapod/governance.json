@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "80591214f2f2ffc34d0dda0f340058b198fa1f3d",
+    "accepted_commit": "a412aa70d437f49daa9c280a13f9be26f35147e9",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -143,19 +143,31 @@
     }
   },
   "change": {
-    "id": "change_01MAK14TZ5P5H1GX0QCD58MRJ7",
-    "base_commit": "80591214f2f2ffc34d0dda0f340058b198fa1f3d",
+    "id": "change_01MAK3BPQ7FTNQD3Z802F03F8P",
+    "base_commit": "a412aa70d437f49daa9c280a13f9be26f35147e9",
     "target_base": "origin/main"
+  },
+  "claims": {
+    "claim-site-taste-craft": {
+      "statement": "Every public decapodlabs.ai route preserves all 59 automated test invariants, zero em-dashes, zero console/page errors, zero desktop/mobile horizontal overflow, zero broken images, and intact signed cloud-app-manifest.json digests while removing decorative 01/02/03/04 numbering and adding Cmd+K navigation, passive reading progress, and monograph polish.",
+      "falsifier": "Any failure in scripts/check-site.ts, any of the 11 Deno test suites, or any JS error, broken image, or horizontal overflow across 12 routes in headless Chrome CDP verification.",
+      "status": "supported",
+      "proof_refs": [
+        "chrome-cdp:12-routes=0-errors-0px-overflow",
+        "deno:11-suites=59/59-passed",
+        "deno:check-site.ts=passed"
+      ]
+    }
   },
   "checkpoints": [
     {
-      "id": "cp_brand_funnel_calendar",
-      "summary": "Aligned Darkmatter blue rotated diamond and Decapod orange kawaii mascot, added Amnion to Products dropdown site-wide (including Clack), fixed /enterprise/ white-on-white Talk to us button, wired live in-place Google Calendar/Meet dropdown across all pages without losing scroll position, and sharpened the $50/mo Darkmatter Pro conversion funnel.",
-      "input_digest": "sha256:15fd226558acb78727900ceef924278b1726fe9b0a5c19c774eac2d9076c064f"
+      "id": "chk-site-taste-craft-v1",
+      "summary": "Site-wide editorial craft floor, anti-slop numbering purge, muted empirical precision, Cmd+K palette, reading filament, and research/rollback/films/essay polish verified by 59/59 Deno tests and 12-route Chrome CDP QA",
+      "input_digest": "sha256:7d6b96c84552da64d024d00ff1dd8b84568b199f9a4ad9425631922b938f12cf"
     }
   ],
   "intents": {
-    "intent:change_01MAK14TZ5P5H1GX0QCD58MRJ7": {
+    "intent:change_01MAK3BPQ7FTNQD3Z802F03F8P": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -165,14 +177,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAK14TZ5P5H1GX0QCD58MRJ7",
+      "id": "intent:change_01MAK3BPQ7FTNQD3Z802F03F8P",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Restore Decapod mascot icon and Darkmatter rotated-diamond icon on decapodlabs.ai while keeping Clack, Memoria, and Amnion logos",
-      "refined_intent": "Restore Decapod mascot icon and Darkmatter rotated-diamond icon on decapodlabs.ai while keeping Clack, Memoria, and Amnion logos",
+      "raw_intent": "Hallmark, Impeccable, and Taste-Skill craft pass across every decapodlabs.ai route, essay, research, film, docs, and Clack page",
+      "refined_intent": "Hallmark, Impeccable, and Taste-Skill craft pass across every decapodlabs.ai route, essay, research, film, docs, and Clack page",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -185,7 +197,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Restore Decapod mascot icon and Darkmatter rotated-diamond icon on decapodlabs.ai while keeping Clack, Memoria, and Amnion logos",
+      "intent": "Hallmark, Impeccable, and Taste-Skill craft pass across every decapodlabs.ai route, essay, research, film, docs, and Clack page",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -195,62 +207,62 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented Darkmatter blue diamond and Decapod mascot icons, .dl-panel a:not(.dl-btn) contrast fix, and lazy in-place Google Calendar dropdown drawer.",
-          "reviewed_code_fingerprint": "74f107bdfd9526866eb2085ddaf4833f7f017274ca08c10141b5a7695ada6cea",
-          "reviewed_diff_fingerprint": "bc42191ceca23682366a2cd20f1332e9d368a5b2f191fcfb1c3a1debbd2bb405",
-          "spec_material_hash": "6e1cb68094f702a2fe310ec8ff36f705465e3929f12fda9125fd473880175f78"
+          "reason": "Documented site-wide optical craft floor, tactile motion physics, anti-slop numbering purge, research monograph upgrades, Cmd+K palette, reading progress filament, and Memoria copybar width fix",
+          "reviewed_code_fingerprint": "9f4d32af5860ae5b5baba8aad9572aa3a387596b74f4f9a86f3cf9b2d25abc14",
+          "reviewed_diff_fingerprint": "f4e7be9bb587a163fb53570b06573b9a6f436032a058e413f44e2c1413ac49e3",
+          "spec_material_hash": "70fb74942c6e0c735bbaede3e9e6a118a1c836b99679f59c51196ca7402d78a8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented unified five-product nav dropdown (including Amnion), #dlTalkCalendarDrawer live Google Calendar embed contract, and Darkmatter Pro $50/mo conversion funnel controls.",
-          "reviewed_code_fingerprint": "74f107bdfd9526866eb2085ddaf4833f7f017274ca08c10141b5a7695ada6cea",
-          "reviewed_diff_fingerprint": "bc42191ceca23682366a2cd20f1332e9d368a5b2f191fcfb1c3a1debbd2bb405",
-          "spec_material_hash": "6d6eacd4ad7512866a52f342a9b453d918644648181d2fa5636b0019a28f0bc9"
+          "reason": "Documented cache-busted taste assets, Cmd+K command palette contract, passive reading filament, zero-script /specs/ SHA-256 hash update, and upgraded research/rollback/films routes",
+          "reviewed_code_fingerprint": "9f4d32af5860ae5b5baba8aad9572aa3a387596b74f4f9a86f3cf9b2d25abc14",
+          "reviewed_diff_fingerprint": "f4e7be9bb587a163fb53570b06573b9a6f436032a058e413f44e2c1413ac49e3",
+          "spec_material_hash": "3578aafd2ba2a94f1f2946ffd9dc9eaa3ffe1868e0c726604b88d0ffc29aaf52"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment workflow or CI infrastructure changes; verified offline static checks, 52/52 Deno tests, and headless Chrome rendering.",
-          "reviewed_code_fingerprint": "74f107bdfd9526866eb2085ddaf4833f7f017274ca08c10141b5a7695ada6cea",
-          "reviewed_diff_fingerprint": "bc42191ceca23682366a2cd20f1332e9d368a5b2f191fcfb1c3a1debbd2bb405",
+          "reason": "Static GitHub Pages delivery, build pipelines, and status/booking operational endpoints are unchanged",
+          "reviewed_code_fingerprint": "9f4d32af5860ae5b5baba8aad9572aa3a387596b74f4f9a86f3cf9b2d25abc14",
+          "reviewed_diff_fingerprint": "f4e7be9bb587a163fb53570b06573b9a6f436032a058e413f44e2c1413ac49e3",
           "spec_material_hash": "69ce36b9c45ec15e2fa4484af38dd271466f3a4c2660ec3ee025688c20094911"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Only founder-approved Google Calendar appointment schedule origin (calendar.google.com/?gv=true) is lazy-embedded inside a sandboxed iframe on user click; zero third-party trackers, zero signed manifest edits.",
-          "reviewed_code_fingerprint": "74f107bdfd9526866eb2085ddaf4833f7f017274ca08c10141b5a7695ada6cea",
-          "reviewed_diff_fingerprint": "bc42191ceca23682366a2cd20f1332e9d368a5b2f191fcfb1c3a1debbd2bb405",
+          "reason": "No change to security boundaries, zero third-party CDNs/analytics, signed cloud-app-manifest.json untouched, /specs/ remains strictly zero-script",
+          "reviewed_code_fingerprint": "9f4d32af5860ae5b5baba8aad9572aa3a387596b74f4f9a86f3cf9b2d25abc14",
+          "reviewed_diff_fingerprint": "f4e7be9bb587a163fb53570b06573b9a6f436032a058e413f44e2c1413ac49e3",
           "spec_material_hash": "b53e74deabadfc3d373e48332d96eb12a4cf479afb20739b99b5b27db7325b88"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Restore Decapod mascot icon and Darkmatter rotated-diamond icon on decapodlabs.ai while keeping Clack, Memoria, and Amnion logos",
+      "title": "Hallmark, Impeccable, and Taste-Skill craft pass across every decapodlabs.ai route, essay, research, film, docs, and Clack page",
       "todo_ids": [
-        "apis_01mak0bjc9985azb"
+        "docs_01mak30z0atp6mj4"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798083135Z"
+      "updated_at": "1798085861Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:62055a991b0acb2c97929f3aa697db39f388393301470212fd15df70bc88a78b",
+      "artifact_hash": "sha256:6b292859d2025ff4f49eabf5f927cc27605bfec506ac65ef3cf58c087ba86286",
       "checks": [
         {
-          "name": "check-site.ts",
+          "name": "chrome-cdp-12-routes",
           "status": "passed"
         },
         {
-          "name": "chrome-enterprise-contrast-and-live-google-calendar-drawer",
+          "name": "deno-test-11-suites",
           "status": "passed"
         },
         {
-          "name": "deno-tests-52",
+          "name": "scripts/check-site.ts",
           "status": "passed"
         }
       ],
@@ -259,20 +271,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAK14TZ5P5H1GX0QCD58MRJ7",
+            "intent_id": "intent:change_01MAK3BPQ7FTNQD3Z802F03F8P",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAK14TZ5P5H1GX0QCD58MRJ7",
+            "intent_id": "intent:change_01MAK3BPQ7FTNQD3Z802F03F8P",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAK14V4E1GXCFHFC4M4C3EK9",
+            "detail": "trajectory:branch_01MAK3BPWPWT2GW0FBCF2DTVPD",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAK14TZ5P5H1GX0QCD58MRJ7",
+            "intent_id": "intent:change_01MAK3BPQ7FTNQD3Z802F03F8P",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -281,47 +293,46 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAK14V4E1GXCFHFC4M4C3EK9": {
+          "branch_01MAK3BPWPWT2GW0FBCF2DTVPD": {
             "evidence_only": true,
-            "id": "branch_01MAK14V4E1GXCFHFC4M4C3EK9",
-            "intent_id": "intent:change_01MAK14TZ5P5H1GX0QCD58MRJ7",
+            "id": "branch_01MAK3BPWPWT2GW0FBCF2DTVPD",
+            "intent_id": "intent:change_01MAK3BPQ7FTNQD3Z802F03F8P",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "products.html",
-                  "index.html",
-                  "clack/index.html",
-                  "enterprise/index.html",
-                  "contact/index.html",
-                  "contact/booking.js",
-                  "main.js",
                   "styles.css",
-                  "assets/icons/darkmatter-mark.webp",
-                  "assets/icons/darkmatter-mark.png",
-                  "assets/icons/decapod.webp",
-                  "assets/icons/decapod.png",
+                  "main.js",
+                  "products.html",
+                  "research/index.html",
+                  "research/rollback/index.html",
+                  "films/index.html",
+                  "styles.css",
+                  "main.js",
+                  "tecr.css",
+                  "trust/trust.css",
+                  "docs/docs.css",
+                  "clack/clack.css",
+                  "specs/specs.css",
                   "products.html",
                   "index.html",
                   "decapod.html",
-                  "clack/index.html",
                   "enterprise/index.html",
-                  "contact/index.html",
-                  "contact/booking.js",
-                  "status/index.html",
+                  "trust/index.html",
                   "assurance/index.html",
+                  "films/index.html",
                   "research/index.html",
+                  "research/rollback/index.html",
+                  "research/rollback/brand/index.html",
                   "research/benchmarks/index.html",
-                  "research/cases/authorization-repair/index.html",
-                  "main.js",
-                  "styles.css",
-                  "tests/site_uplift_311_318_test.ts"
+                  "tests/site_uplift_311_318_test.ts",
+                  "59/59 Deno tests passed across 11 suites; 12/12 headless Chrome CDP routes passed with 0 JS errors, 0 broken images, 0px desktop/mobile overflow, and 0px Memoria copybar clipping"
                 ],
                 "proof_refs": [
-                  "check-site.ts",
-                  "deno-tests-52",
-                  "chrome-enterprise-contrast-and-live-google-calendar-drawer"
+                  "scripts/check-site.ts",
+                  "deno-test-11-suites",
+                  "chrome-cdp-12-routes"
                 ],
                 "scope": [
                   "root"
@@ -335,38 +346,38 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "59/59 Deno tests passed across 11 suites; 12/12 headless Chrome CDP routes passed with 0 JS errors, 0 broken images, 0px desktop/mobile overflow, and 0px Memoria copybar clipping"
+      ],
       "inspected_files": [
-        "clack/index.html",
-        "contact/booking.js",
-        "contact/index.html",
-        "enterprise/index.html",
-        "index.html",
+        "films/index.html",
         "main.js",
         "products.html",
+        "research/index.html",
+        "research/rollback/index.html",
         "styles.css"
       ],
-      "intent_id": "intent:change_01MAK14TZ5P5H1GX0QCD58MRJ7",
+      "intent_id": "intent:change_01MAK3BPQ7FTNQD3Z802F03F8P",
       "modified_files": [
-        "assets/icons/darkmatter-mark.png",
-        "assets/icons/darkmatter-mark.webp",
-        "assets/icons/decapod.png",
-        "assets/icons/decapod.webp",
         "assurance/index.html",
-        "clack/index.html",
-        "contact/booking.js",
-        "contact/index.html",
+        "clack/clack.css",
         "decapod.html",
+        "docs/docs.css",
         "enterprise/index.html",
+        "films/index.html",
         "index.html",
         "main.js",
         "products.html",
         "research/benchmarks/index.html",
-        "research/cases/authorization-repair/index.html",
         "research/index.html",
-        "status/index.html",
+        "research/rollback/brand/index.html",
+        "research/rollback/index.html",
+        "specs/specs.css",
         "styles.css",
-        "tests/site_uplift_311_318_test.ts"
+        "tecr.css",
+        "tests/site_uplift_311_318_test.ts",
+        "trust/index.html",
+        "trust/trust.css"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -374,10 +385,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAK14V4E1GXCFHFC4M4C3EK9",
+      "run_id": "branch_01MAK3BPWPWT2GW0FBCF2DTVPD",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "apis_01mak0bjc9985azb",
+      "task_id": "docs_01mak30z0atp6mj4",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

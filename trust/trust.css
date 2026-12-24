@@ -508,3 +508,35 @@
     padding: 6px 11px;
   }
 }
+
+/* Hallmark x Impeccable Trust Surface Polish */
+.trust-page {
+  background: #faf9f5;
+  font-synthesis: none;
+}
+
+.trust-meta-card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 24px 60px rgba(0, 0, 0, 0.42);
+}
+
+.trust-meta-list,
+.trust-table td {
+  font-variant-numeric: tabular-nums;
+}
+
+.trust-card {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.22s ease;
+}
+
+.trust-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(229, 72, 38, 0.36);
+  box-shadow: 0 14px 36px rgba(11, 13, 17, 0.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trust-card {
+    transition: none;
+    transform: none;
+  }
+}

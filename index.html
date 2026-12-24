@@ -25,12 +25,12 @@
 <link rel="describedby" href="/llms.txt" type="text/plain">
 <link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="styles.css?v=20261223-brand">
+<link rel="stylesheet" href="styles.css?v=20261223-taste">
 <script>
 if (window.location.hash === "#tecr") window.location.replace("/tecr.html");
 else if (window.location.hash === "#thesis") window.location.replace("/decapod.html#thesis");
 </script>
-<script src="main.js?v=20261223-brand" defer></script>
+<script src="main.js?v=20261223-taste" defer></script>
 <title>Decapod Labs | Scale Autonomous Engineering Without Losing Control</title>
 <script type="application/ld+json">
 {
@@ -386,28 +386,28 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
 
       <ol class="flow-stack" aria-label="Operating model: you set the outcome, your coding agents perform work, Decapod governs transitions and proof, and the repository and CI preserve state and checks.">
         <li class="flow-layer">
-          <span class="flow-layer-num">01</span>
+          <span class="flow-layer-num">INTENT</span>
           <div>
             <b>Your idea</b>
             <span class="flow-layer-sub">Outcome, project constraints, and reserved decisions</span>
           </div>
         </li>
         <li class="flow-layer">
-          <span class="flow-layer-num">02</span>
+          <span class="flow-layer-num">AGENTS</span>
           <div>
             <b>Your coding agents</b>
             <span class="flow-layer-sub">Reason, edit, repair, and run in your preferred CLI or IDE</span>
           </div>
         </li>
         <li class="flow-layer is-kernel">
-          <span class="flow-layer-num">03</span>
+          <span class="flow-layer-num">KERNEL</span>
           <div>
             <b>Decapod metacognitive kernel</b>
             <span class="flow-layer-sub">Intent · Custody · Trajectory · Proof</span>
           </div>
         </li>
         <li class="flow-layer">
-          <span class="flow-layer-num">04</span>
+          <span class="flow-layer-num">LEDGER</span>
           <div>
             <b>Repository &amp; CI</b>
             <span class="flow-layer-sub">Versioned .decapod/ state, Git worktrees, and verification checks</span>
@@ -465,22 +465,22 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
 
     <div class="pillar-band" aria-label="Four architectural foundations">
       <article class="pillar-cell">
-        <span class="pillar-num">01</span>
+        <span class="pillar-num">STATE</span>
         <h3>Persistent<br>State.</h3>
         <p>Living specs, recorded intent, task claims, and work history give each session a durable basis for continuing the project.</p>
       </article>
       <article class="pillar-cell">
-        <span class="pillar-num">02</span>
+        <span class="pillar-num">ISOLATION</span>
         <h3>Scoped<br>Boundaries.</h3>
         <p>Isolated branches and Git worktrees give agents room to work independently. Repository policy governs progression through the permitted delivery path.</p>
       </article>
       <article class="pillar-cell">
-        <span class="pillar-num">03</span>
+        <span class="pillar-num">VERIFICATION</span>
         <h3>Commit-Bound<br>Proof.</h3>
         <p>Validation binds the configured checks to the exact candidate and target base. A changed candidate or base requires current evidence.</p>
       </article>
       <article class="pillar-cell">
-        <span class="pillar-num">04</span>
+        <span class="pillar-num">INTEROP</span>
         <h3>Bring Your<br>Own Agents.</h3>
         <p>Keep Codex, Claude Code, Cursor, Antigravity, or Pi. Different agents coordinate on one project through one CLI, structured RPC, and optional MCP or A2A interfaces.</p>
       </article>
@@ -501,21 +501,21 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
 
     <div class="pillar-outcomes-grid">
       <article class="capability-cell is-featured">
-        <span class="capability-index">01 / ACCOUNTABLE EXECUTION</span>
+        <span class="capability-index">ACCOUNTABLE EXECUTION</span>
         <h3>Accountable Execution</h3>
         <p>Keep explicit intent, living specifications, scoped boundaries, and commit-bound proof tied to the exact candidate commit and target base. If either changes, stale evidence is invalidated before publication.</p>
         <p class="pillar-qualification">Qualification: checks run within your repository's configured verification suite and host execution boundary (<a href="/assurance/">Assurance &amp; limits →</a>).</p>
         <a class="capability-link" href="https://decapodlabs.ai/docs/decapod/concepts/proof/">Proof &amp; verification <span aria-hidden="true">→</span></a>
       </article>
       <article class="capability-cell is-featured is-constitution">
-        <span class="capability-index">02 / FLEET COHERENCE</span>
+        <span class="capability-index">FLEET COHERENCE</span>
         <h3>Fleet Coherence</h3>
         <p>Coordinate parallel coding agents across Codex, Claude Code, Cursor, Antigravity, and Pi through exclusive task claims, isolated Git worktrees, and durable handoffs so concurrent work converges instead of colliding.</p>
         <p class="pillar-qualification">Qualification: multi-agent local concurrency is free offline; multi-machine team custody uses explicit <a href="/#pricing">Darkmatter Pro</a> enrollment (no vendor lock-in).</p>
         <a class="capability-link" href="https://decapodlabs.ai/docs/decapod/workflows/multi-agent/">Multi-agent workflows <span aria-hidden="true">→</span></a>
       </article>
       <article class="capability-cell is-featured is-metacognition">
-        <span class="capability-index">03 / KNOW YOUR SOFTWARE</span>
+        <span class="capability-index">KNOW YOUR SOFTWARE</span>
         <h3>Know Your Software</h3>
         <p>Inspect repository architecture, dependencies, recorded engineering decisions, and commit-bound evidence across revisions in Darkmatter so humans and agents understand what was built and why.</p>
         <p class="pillar-qualification">Qualification: local and web exploration stay read-only and source-local with zero automatic repository upload (<a href="/trust/index.html">Trust &amp; Privacy →</a>).</p>

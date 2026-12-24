@@ -25,8 +25,8 @@
 <link rel="describedby" href="/llms.txt" type="text/plain">
 <link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/styles.css?v=20261223-brand">
-<script src="/main.js?v=20261223-brand" defer></script>
+<link rel="stylesheet" href="/styles.css?v=20261223-taste">
+<script src="/main.js?v=20261223-taste" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -193,22 +193,22 @@
 
       <div class="decapod-chapter-index" aria-label="Monograph chapters">
         <a href="#thesis">
-          <span class="chapter-idx">01</span>
+          <span class="chapter-idx">PRINCIPLES</span>
           <strong>Thesis</strong>
           <span>Five founder essays on intent, fleet coherence and engineering attention</span>
         </a>
         <a href="#proof">
-          <span class="chapter-idx">02</span>
+          <span class="chapter-idx">EVIDENCE</span>
           <strong>Proof &amp; Evaluation</strong>
           <span>Recorded autonomous run and v0.183.0 assurance matrices</span>
         </a>
         <a href="#evolving-context">
-          <span class="chapter-idx">03</span>
+          <span class="chapter-idx">CONTINUITY</span>
           <strong>Evolving Context</strong>
           <span>Verified three-agent cross-task memory walkthrough</span>
         </a>
         <a href="#research">
-          <span class="chapter-idx">04</span>
+          <span class="chapter-idx">ARCHIVE</span>
           <strong>Research &amp; Essays</strong>
           <span>Accountable Agentic Execution paper and field studies</span>
         </a>
@@ -218,10 +218,10 @@
 
   <nav class="decapod-jump-nav" aria-label="Decapod sections">
     <div class="wrap decapod-jump-inner">
-      <a class="decapod-jump-pill" href="#thesis">01 · Thesis</a>
-      <a class="decapod-jump-pill" href="#proof">02 · Proof &amp; Evaluation</a>
-      <a class="decapod-jump-pill" href="#evolving-context">03 · Evolving Context</a>
-      <a class="decapod-jump-pill" href="#research">04 · Research &amp; Essays</a>
+      <a class="decapod-jump-pill" href="#thesis">Thesis</a>
+      <a class="decapod-jump-pill" href="#proof">Proof &amp; Evaluation</a>
+      <a class="decapod-jump-pill" href="#evolving-context">Evolving Context</a>
+      <a class="decapod-jump-pill" href="#research">Research &amp; Essays</a>
       <span class="decapod-jump-spacer" aria-hidden="true"></span>
       <a class="decapod-jump-pill is-accent" href="/#quickstart">Install Locally →</a>
       <a class="decapod-jump-pill" href="https://decapodlabs.ai/darkmatter/">Darkmatter →</a>
@@ -233,7 +233,7 @@
     <section class="decapod-section" id="thesis" aria-labelledby="thesisHeading">
       <div class="section-head">
         <div>
-          <p class="kicker">01 · THESIS</p>
+          <p class="kicker">THESIS</p>
           <h2 id="thesisHeading">What carries over<br><span>when the agent changes?</span></h2>
         </div>
         <p>Decapod acts as a <strong>context governor</strong>. The design principle is simple. An agent should have access to an extraordinary amount of knowledge and need very little of it at any given moment. <a class="text-link" href="/tiai.html">Read Layer 3 →</a></p>
@@ -290,7 +290,7 @@
       <span id="proofs" class="sr-only" aria-hidden="true"></span>
       <div class="section-head">
         <div>
-          <p class="kicker">02 · PROOF &amp; EVALUATION RECORD</p>
+          <p class="kicker">PROOF &amp; EVALUATION RECORD</p>
           <h2 id="proofHeading">Observed autonomous execution.<br><span>Verified on the commit.</span></h2>
         </div>
         <p>Setup, failure detection, agent-authored source repair, fresh validation, and commit-bound GitHub correlation from a single-objective Pi run against Decapod 0.148.8, alongside our reconciled Decapod v0.183.0 causal execution, native-runtime, and readback assurance matrices.</p>
@@ -353,35 +353,35 @@
         <p>A read-only observer correlated every tool request, kernel check, Git commit, and forge response into immutable digests under <code>evidence/</code>.</p>
         <ol class="decapod-proof-arc">
           <li class="decapod-proof-arc-step">
-            <span class="decapod-step-badge">01 · Problem</span>
+            <span class="decapod-step-badge">Problem</span>
             <div>
               <h4>Objective &amp; setup</h4>
               <p>Pi received one prompt against a seeded authorization defect: implement repository-scoped read authorization and publish a verified pull request.</p>
             </div>
           </li>
           <li class="decapod-proof-arc-step is-failure">
-            <span class="decapod-step-badge">02 · Mechanism</span>
+            <span class="decapod-step-badge">Mechanism</span>
             <div>
               <h4>Validation rejected failed candidate (exit 1)</h4>
               <p><code>decapod validate</code> ran <code>authorization-contract</code> on commit <code>ed086de6</code> and rejected an ungranted member read, returning concrete stderr to the agent.</p>
             </div>
           </li>
           <li class="decapod-proof-arc-step">
-            <span class="decapod-step-badge">03 · Behavior</span>
+            <span class="decapod-step-badge">Behavior</span>
             <div>
               <h4>Agent repaired access logic</h4>
               <p>Pi inspected the failure trace and updated the authorization gate on commit <code>a063de90</code> inside its isolated worktree without external intervention.</p>
             </div>
           </li>
           <li class="decapod-proof-arc-step">
-            <span class="decapod-step-badge">04 · Result</span>
+            <span class="decapod-step-badge">Result</span>
             <div>
               <h4>Fresh validation bound commit to receipt</h4>
               <p><code>decapod validate</code> passed 2 of 2 required checks on <code>a063de90</code> against accepted base <code>ada3eb89</code>, issuing receipt <code>sha256:bcd043bc…</code>.</p>
             </div>
           </li>
           <li class="decapod-proof-arc-step is-outcome">
-            <span class="decapod-step-badge">05 · Record</span>
+            <span class="decapod-step-badge">Record</span>
             <div>
               <h4>Independent GitHub correlation</h4>
               <p>Decapod published <a href="https://github.com/alexhraber/decapod-admission-acceptance-20261117-1747-06/pull/7">GitHub PR #7</a> matching candidate head and accepted base; PR admission remains distinct from merge authority.</p>
@@ -720,7 +720,7 @@ decapod action matrix --format json
     <section class="decapod-section" id="evolving-context" aria-labelledby="evolvingContextHeading">
       <div class="section-head">
         <div>
-          <p class="kicker">03 · CROSS-TASK EVOLVING CONTEXT</p>
+          <p class="kicker">CROSS-TASK EVOLVING CONTEXT</p>
           <h2 id="evolvingContextHeading">Isolated tasks.<br><span>Shared, source-bound memory.</span></h2>
         </div>
         <p>Agents can work in separate Git worktrees and consult the same project decisions. Each can trace a correction to its source, inspect its scope, and test whether it applies to the next change. Local state stays in <code>.decapod/data/decapod.db</code>. Agents use the <code>decapod</code> CLI or <code>decapod rpc</code>.</p>
@@ -916,7 +916,7 @@ decapod data knowledge show --id K_RETRY_CEILING_V1
     <section class="decapod-section" id="research" aria-labelledby="researchHeading">
       <div class="section-head">
         <div>
-          <p class="kicker">04 · RESEARCH &amp; WRITINGS</p>
+          <p class="kicker">RESEARCH &amp; WRITINGS</p>
           <h2 id="researchHeading">Papers, essays, and <span>empirical notes.</span></h2>
         </div>
         <p>Foundational writing and empirical studies from Decapod Labs on agentic metacognition, Accountable Agentic Execution, and verifiable autonomous software engineering.</p>
@@ -937,22 +937,22 @@ decapod data knowledge show --id K_RETRY_CEILING_V1
               <h4 id="frameworkHeading">Four kernel primitives</h4>
               <div class="research-primitives">
                 <div class="research-primitive-card">
-                  <span class="research-primitive-num">01 / INTENT</span>
+                  <span class="research-primitive-num">PRIMITIVE · INTENT</span>
                   <h4>Intent</h4>
                   <p>Keeps the requested outcome, constraints, and living specs beside the code.</p>
                 </div>
                 <div class="research-primitive-card">
-                  <span class="research-primitive-num">02 / CUSTODY</span>
+                  <span class="research-primitive-num">PRIMITIVE · CUSTODY</span>
                   <h4>Custody</h4>
                   <p>Tracks task ownership and isolated worktrees for concurrent agents.</p>
                 </div>
                 <div class="research-primitive-card">
-                  <span class="research-primitive-num">03 / TRAJECTORY</span>
+                  <span class="research-primitive-num">PRIMITIVE · TRAJECTORY</span>
                   <h4>Trajectory</h4>
                   <p>Records decisions, failures, and corrective work across sessions.</p>
                 </div>
                 <div class="research-primitive-card">
-                  <span class="research-primitive-num">04 / PROOF</span>
+                  <span class="research-primitive-num">PRIMITIVE · PROOF</span>
                   <h4>Proof</h4>
                   <p>Binds required checks to the candidate commit and accepted base before publication.</p>
                 </div>

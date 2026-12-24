@@ -24,8 +24,8 @@
 <link rel="canonical" href="https://decapodlabs.ai/research/benchmarks/">
 <link rel="describedby" href="/llms.txt" type="text/plain">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/styles.css?v=20261223-brand">
-<script src="/main.js?v=20261223-brand" defer></script>
+<link rel="stylesheet" href="/styles.css?v=20261223-taste">
+<script src="/main.js?v=20261223-taste" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -130,17 +130,17 @@
 
   <nav class="dl-section-tabs" aria-label="Benchmark sections">
     <div class="wrap dl-section-tabs-inner">
-      <a href="#results"><span>01</span> Results</a>
-      <a href="#controls"><span>02</span> Admission Controls</a>
-      <a href="#method"><span>03</span> Method &amp; Artifacts</a>
-      <a href="#limitations"><span>04</span> Limitations</a>
+      <a href="#results">Results</a>
+      <a href="#controls">Admission Controls</a>
+      <a href="#method">Method &amp; Artifacts</a>
+      <a href="#limitations">Limitations</a>
     </div>
   </nav>
 
   <section class="dl-band" id="results" aria-labelledby="resultsHeading">
     <div class="wrap">
       <div class="dl-section-head">
-        <p class="dl-kicker">01 · SCRIPTED SYNTHETIC FIXTURE · THE LAST ROLLBACK</p>
+        <p class="dl-kicker">SCRIPTED SYNTHETIC FIXTURE · THE LAST ROLLBACK</p>
         <h2 id="resultsHeading">Policy comparison across both execution orderings.</h2>
         <p>Two concurrent cleanup proposals each observed the other rollback copy before a lost reply forced replacement. Only the recheck policy preserved restorability at every step while completing safe cleanup.</p>
       </div>
@@ -215,7 +215,7 @@
   <section class="dl-band dl-band-bordered" id="controls" aria-labelledby="controlsHeading">
     <div class="wrap">
       <div class="dl-section-head">
-        <p class="dl-kicker">02 · RECORDED REAL-FORGE NEGATIVE CONTROLS · PI-1758-20261117-01</p>
+        <p class="dl-kicker">RECORDED REAL-FORGE NEGATIVE CONTROLS · PI-1758-20261117-01</p>
         <h2 id="controlsHeading">4 of 4 admission invalidation controls failed closed.</h2>
         <p>Following the autonomous Pi <code>0.73.1</code> + Decapod <code>0.148.8</code> run, the controller independently tested four post-run invalidation conditions on a real GitHub forge repository. Every tampered or stale candidate exited <code>1</code> with explicit machine reason codes and <code>merge_authorized: false</code>.</p>
       </div>
@@ -270,7 +270,7 @@
     <div class="wrap">
       <div class="dl-two-col">
         <article class="dl-panel">
-          <p class="dl-kicker">03 · PINNED SOURCE ARTIFACTS</p>
+          <p class="dl-kicker">PINNED SOURCE ARTIFACTS</p>
           <h2 id="methodHeading">Inspect &amp; reproduce without an account.</h2>
           <ul class="dl-clean-list">
             <li><strong>Rollback dataset:</strong> <a href="/research/rollback/recorded.json"><code>/research/rollback/recorded.json</code></a> (<code>scripted_synthetic_fixture</code>, build <code>25e8620ab6cff2ff</code>, offline archive <a href="/research/rollback/rollback-offline.zip"><code>rollback-offline.zip</code></a>).</li>
@@ -281,7 +281,7 @@
         </article>
 
         <article class="dl-panel" id="limitations">
-          <p class="dl-kicker">04 · EXPLICIT LIMITATIONS &amp; QUALIFICATION</p>
+          <p class="dl-kicker">EXPLICIT LIMITATIONS &amp; QUALIFICATION</p>
           <h2>What these measurements do and do not claim.</h2>
           <ul class="dl-clean-list">
             <li><strong>Synthetic vs. production:</strong> <em>The last rollback</em> is a deterministic <code>scripted_synthetic_fixture</code> (6 trials), and <code>pi-1758-20261117-01</code> is a recorded test-repository exercise with a seeded authorization defect ending in an unmerged PR. Neither represents a paying customer deployment.</li>

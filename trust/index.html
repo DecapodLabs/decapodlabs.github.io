@@ -18,8 +18,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://decapodlabs.ai/trust/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
-<link rel="stylesheet" href="/trust/trust.css?v=20261214-metacog">
+<link rel="stylesheet" href="/styles.css?v=20261223-taste">
+<script src="/main.js?v=20261223-taste" defer></script>
+<link rel="stylesheet" href="/trust/trust.css?v=20261223-taste">
 <title>Trust &amp; Privacy Contract | Decapod Labs</title>
 
 <link rel="describedby" href="/llms.txt" type="text/plain">
@@ -60,24 +61,35 @@
       <div class="nav-dropdown">
         <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
         <div class="nav-dropdown-menu" role="group" aria-label="Products">
-          <a href="https://decapodlabs.ai/darkmatter/">
-            <strong>Darkmatter</strong>
-            <span>Spatial workspace &amp; change provenance</span>
+          <a href="/#memoria" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/memoria.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Memoria</strong><span>Your second brain, stored in Git</span></span>
           </a>
-          <a href="/decapod.html">
-            <strong>Decapod</strong>
-            <span>Metacognitive governance kernel</span>
+          <a href="https://decapodlabs.ai/darkmatter/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/darkmatter-mark.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Darkmatter</strong><span>Spatial workspace &amp; change provenance</span></span>
           </a>
-          <a href="/clack/index.html">
-            <strong>Clack</strong>
-            <span>Native macOS agent workspace</span>
+          <a href="/decapod.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/decapod.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Decapod</strong><span>Local-first governance kernel</span></span>
+          </a>
+          <a href="/clack/index.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/clack.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Clack</strong><span>Native macOS agent workspace</span></span>
+          </a>
+          <a href="/docs/darkmatter/amnion-and-tui/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/amnion.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Amnion</strong><span>Voice &amp; terminal AI operator</span></span>
           </a>
         </div>
       </div>
       <a href="https://decapodlabs.ai/docs/">Docs</a>
       <a class="nav-pricing" href="https://decapodlabs.ai/darkmatter/">Darkmatter</a>
     </nav>
-    <a class="nav-cta" href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    <div class="nav-right-actions">
+      <a class="nav-talk" href="/contact/">Talk to us</a>
+      <a class="nav-cta" href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
   </div>
 </header>
 
@@ -111,13 +123,13 @@
   <section class="trust-section" aria-labelledby="surface-scope-heading">
     <div class="wrap">
       <div class="trust-section-heading">
-        <p class="trust-eyebrow">01 · WHAT STAYS LOCAL VS WHAT TOUCHES THE NETWORK</p>
+        <p class="trust-eyebrow">WHAT STAYS LOCAL VS WHAT TOUCHES THE NETWORK</p>
         <h2 id="surface-scope-heading">Product boundaries and explicit defaults.</h2>
         <p>We distinguish strictly between offline local-first products and explicitly enabled hosted services. We never claim a hosted service observes nothing, and we never advertise unqualified zero-network claims for cloud features.</p>
       </div>
       <div class="trust-grid-2">
         <article class="trust-card" id="scope-local-decapod">
-          <span class="trust-card-tag">01 / DECAPOD LOCAL CLI &amp; CORE</span>
+          <span class="trust-card-tag">DECAPOD LOCAL CLI &amp; CORE</span>
           <h3>Default-local, no default telemetry or analytics.</h3>
           <p>Running <code>decapod</code> in default <code>local</code> mode stores governance state, SQLite databases, trajectories, causal execution witnesses, and proofs strictly inside your local repository.</p>
           <ul>
@@ -127,7 +139,7 @@
           </ul>
         </article>
         <article class="trust-card" id="scope-decapod-cloud">
-          <span class="trust-card-tag">02 / DARKMATTER (HOSTED)</span>
+          <span class="trust-card-tag">DARKMATTER (HOSTED)</span>
           <h3>Strictly declared service endpoints.</h3>
           <p>When you opt in to Darkmatter, hosted APIs necessarily process authenticated identity, repository-scoped task/proof traffic, and billing state.</p>
           <ul>
@@ -137,7 +149,7 @@
           </ul>
         </article>
         <article class="trust-card" id="scope-dactyl">
-          <span class="trust-card-tag">03 / DACTYL STORAGE ADAPTER</span>
+          <span class="trust-card-tag">DACTYL STORAGE ADAPTER</span>
           <h3>Local SQLite = zero egress.</h3>
           <p>Dactyl provides bounded, origin-validated storage transport with explicit backend selection.</p>
           <ul>
@@ -146,7 +158,7 @@
           </ul>
         </article>
         <article class="trust-card" id="scope-clack">
-          <span class="trust-card-tag">04 / CLACK FOR MACOS</span>
+          <span class="trust-card-tag">CLACK FOR MACOS</span>
           <h3>Local workspace isolation &amp; opt-in boundaries.</h3>
           <p>Clack keeps project files and home-directory state local while making external integrations explicit user choices.</p>
           <ul>
@@ -176,7 +188,7 @@
   <section class="trust-section trust-section-alt" id="egress-table" aria-labelledby="endpoints-heading">
     <div class="wrap">
       <div class="trust-section-heading">
-        <p class="trust-eyebrow">02 · WHAT DARKMATTER TRANSMITS</p>
+        <p class="trust-eyebrow">WHAT DARKMATTER TRANSMITS</p>
         <h2 id="endpoints-heading">Declared outbound destinations and consent rules.</h2>
         <p>The Darkmatter film on the homepage uses YouTube’s privacy-enhanced player. When the player loads, your browser contacts YouTube. YouTube handles playback, captions and fullscreen controls.</p>
         <p>Automated build and test gates fail if undocumented third-party analytics, tracking beacons, or undeclared outbound origins are introduced. Paid overages remain OFF by default (<code>$0</code> automatic overage spend).</p>
@@ -228,7 +240,7 @@
   <section class="trust-section trust-section-dark" id="relay-transparency" aria-labelledby="relay-heading">
     <div class="wrap">
       <div class="trust-section-heading">
-        <p class="trust-eyebrow">03 · CLOUDFLARE WORKERS RELAY TRANSPARENCY</p>
+        <p class="trust-eyebrow">CLOUDFLARE WORKERS RELAY TRANSPARENCY</p>
         <h2 id="relay-heading">What our API gateway sees, forwards, and refuses to keep.</h2>
         <p>Public API traffic at <code>https://api.decapodlabs.ai</code> passes through a stateless Cloudflare Worker relay to our primary Supabase backend. No Worker KV, D1, R2, or Cache persistence is bound.</p>
       </div>
@@ -270,20 +282,20 @@
   <section class="trust-section trust-section-alt" id="invariants" aria-labelledby="invariants-heading">
     <div class="wrap">
       <div class="trust-section-heading">
-        <p class="trust-eyebrow">04 · PERMANENT GUARANTEES</p>
+        <p class="trust-eyebrow">PERMANENT GUARANTEES</p>
         <h2 id="invariants-heading">Nine permanent trust invariants.</h2>
         <p>These invariants govern architecture, engineering reviews, and automated verification across Decapod, Dactyl, Propodus, Clack, and decapodlabs.ai.</p>
       </div>
       <div class="trust-invariants">
-        <article class="trust-invariant"><span>01 / DATA SCOPE</span><h3>Purpose minimization</h3><p>Only fields strictly needed for the selected action are transmitted. Ambient home-directory secrets and unrelated repositories are never read or uploaded.</p></article>
-        <article class="trust-invariant"><span>02 / AUTHORIZATION</span><h3>Fail-closed boundaries</h3><p>Darkmatter operations require verified JWT + local AAL2 MFA step-up for sensitive changes, RFC 9449 DPoP proof-of-possession, and tenant-scoped RLS.</p></article>
-        <article class="trust-invariant"><span>03 / RETENTION</span><h3>Explicit lifecycle separation</h3><p>Sensitive payloads can be redacted and garbage-collected without falsifying immutable structural audit digests. Legal retention stays governed by explicit policy.</p></article>
-        <article class="trust-invariant"><span>04 / CONSENT</span><h3>Default-OFF paid overages</h3><p>Paid overages are off by default with zero silent spend. Enabling overages requires an explicit billing-admin action, versioned terms consent, and a finite spend cap.</p></article>
-        <article class="trust-invariant"><span>05 / REVOCATION</span><h3>Effective immediately</h3><p>Revoking a device key, session, provider link, or repository grant takes immediate effect at the control plane; refresh token reuse revokes the entire session family.</p></article>
-        <article class="trust-invariant"><span>06 / SOVEREIGNTY</span><h3>Identity sovereignty</h3><p>Accounts across GitHub, Google, and GitLab are never silently auto-merged. Linking requires live authenticated session continuity and explicit user confirmation.</p></article>
-        <article class="trust-invariant"><span>07 / NO FINGERPRINTING</span><h3>Zero cross-site tracking</h3><p>Zero browser fingerprinting, zero third-party analytics, zero ad pixels, and zero cross-tenant correlation via unhashed identifiers.</p></article>
-        <article class="trust-invariant"><span>08 / CREDENTIAL ISOLATION</span><h3>Strict key boundaries</h3><p>Provider tokens stay isolated to their fixed origin; billing keys are pinned to Stripe; administrative DB credentials are forbidden in routine operations.</p></article>
-        <article class="trust-invariant"><span>09 / INTEGRITY &amp; ACCOUNTABILITY</span><h3>Verifiable artifacts</h3><p>Release downloads include SHA-256 checksums, commits are cryptographically signed, backups are AES-256-GCM verified, and outbound egress gates enforce fail-closed zero-leak checks.</p></article>
+        <article class="trust-invariant"><span>DATA SCOPE</span><h3>Purpose minimization</h3><p>Only fields strictly needed for the selected action are transmitted. Ambient home-directory secrets and unrelated repositories are never read or uploaded.</p></article>
+        <article class="trust-invariant"><span>AUTHORIZATION</span><h3>Fail-closed boundaries</h3><p>Darkmatter operations require verified JWT + local AAL2 MFA step-up for sensitive changes, RFC 9449 DPoP proof-of-possession, and tenant-scoped RLS.</p></article>
+        <article class="trust-invariant"><span>RETENTION</span><h3>Explicit lifecycle separation</h3><p>Sensitive payloads can be redacted and garbage-collected without falsifying immutable structural audit digests. Legal retention stays governed by explicit policy.</p></article>
+        <article class="trust-invariant"><span>CONSENT</span><h3>Default-OFF paid overages</h3><p>Paid overages are off by default with zero silent spend. Enabling overages requires an explicit billing-admin action, versioned terms consent, and a finite spend cap.</p></article>
+        <article class="trust-invariant"><span>REVOCATION</span><h3>Effective immediately</h3><p>Revoking a device key, session, provider link, or repository grant takes immediate effect at the control plane; refresh token reuse revokes the entire session family.</p></article>
+        <article class="trust-invariant"><span>SOVEREIGNTY</span><h3>Identity sovereignty</h3><p>Accounts across GitHub, Google, and GitLab are never silently auto-merged. Linking requires live authenticated session continuity and explicit user confirmation.</p></article>
+        <article class="trust-invariant"><span>NO FINGERPRINTING</span><h3>Zero cross-site tracking</h3><p>Zero browser fingerprinting, zero third-party analytics, zero ad pixels, and zero cross-tenant correlation via unhashed identifiers.</p></article>
+        <article class="trust-invariant"><span>CREDENTIAL ISOLATION</span><h3>Strict key boundaries</h3><p>Provider tokens stay isolated to their fixed origin; billing keys are pinned to Stripe; administrative DB credentials are forbidden in routine operations.</p></article>
+        <article class="trust-invariant"><span>INTEGRITY &amp; ACCOUNTABILITY</span><h3>Verifiable artifacts</h3><p>Release downloads include SHA-256 checksums, commits are cryptographically signed, backups are AES-256-GCM verified, and outbound egress gates enforce fail-closed zero-leak checks.</p></article>
       </div>
     </div>
   </section>
@@ -292,7 +304,7 @@
     <div class="wrap trust-grid-2">
       <div>
         <div class="trust-section-heading">
-          <p class="trust-eyebrow">05 · INCIDENT ACCOUNTABILITY &amp; REVOCATION</p>
+          <p class="trust-eyebrow">INCIDENT ACCOUNTABILITY &amp; REVOCATION</p>
           <h2 id="incident-heading">How to report a concern or revoke access.</h2>
           <p>Security disclosures, privacy questions, and suspected credential exposures are handled directly by Decapod Labs maintainers with deterministic containment and commit-bound evidence.</p>
         </div>

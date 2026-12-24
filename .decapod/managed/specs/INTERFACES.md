@@ -1,5 +1,12 @@
 # Interfaces
 
+## Site-Wide Editorial Polish, Cmd+K Command Palette, Reading Filament & Monograph Routes (`docs_01mak30z0atp6mj4`)
+
+- **Cache-Busted Shared Assets (`styles.css?v=20261223-taste`, `main.js?v=20261223-taste`, `tecr.css?v=20261223-taste`, `trust/trust.css?v=20261223-taste`, `clack/clack.css?v=20261223-taste`):** Served across `index.html`, `products.html`, `decapod.html`, `enterprise/index.html`, `contact/index.html`, `status/index.html`, `assurance/index.html`, `clack/index.html`, `trust/index.html`, `films/index.html`, `research/**`, and all 6 founder essays (`ltaw/index.html`, `trwa.html`, `teea.html`, `tbop.html`, `tecr.html`, `tiai.html`). `/specs/**` remains strictly zero-script with `specs/specs.css?v=8546040475515a4353863c50d75046e4ae760f1b49333ee4bb367b112df90a4b` and `/styles.css?v=20261214-metacog`.
+- **`Cmd+K` Command Palette (`#dlCmdDialog`, `.dl-cmd-footer-trigger`, `main.js`):** Accessible via `Cmd+K` / `Ctrl+K` anywhere on interactive routes or the footer `Jump · Cmd+K` button; filters and jumps to all products, essays, research studies, docs, `Start Darkmatter Pro ($50/mo)`, and `Book 30-min call (Google Meet)` (opening `#dlTalkCalendarDrawer` in place).
+- **Reading Progress Filament (`#dlReadProgress`, `main.js`, `styles.css`):** Passive 1.5px vermilion hairline anchored beneath the sticky header on reading pages (`research`, `rollback`, `trust`, `tecr` essays), hidden under `prefers-reduced-motion: reduce`.
+- **Upgraded Research, Rollback & Films Routes (`GET /research/`, `GET /research/rollback/`, `GET /research/rollback/brand/`, `GET /films/`):** Preserve all canonical IDs (`#research`, `#benchmarkSuiteHeading`, `#rollbackStudy`, `#recordedCase`, `#reportsHeading`, `#essaysHeading`, `#company`, `#shareHeading`, `#ink`, `#cards`, `#flagship`, `#investor`, `#social`, `#walkthrough`), direct `download` links, and fixture SHA-256 digests (`tests/rollback_share_test.ts`, `tests/rollback_brand_test.ts`, `tests/site_uplift_311_318_test.ts`) with decorative `01`/`02`/`03`/`04` prefixes removed across public navigation and section headers.
+
 ## Unified Five-Product Dropdown, Live Google Calendar Booking & Darkmatter Pro Funnel (`apis_01mak0bjc9985azb`)
 
 - **Shared `Products` Dropdown (`index.html`, `products.html`, `decapod.html`, `clack/index.html`, `enterprise/index.html`, `contact/index.html`, `status/index.html`, `assurance/index.html`, `research/**`):** Exposes all five products in canonical order (`Memoria`, `Darkmatter`, `Decapod`, `Clack`, `Amnion` -> `/docs/darkmatter/amnion-and-tui/`) with `28x28` icons and `styles.css?v=20261223-brand` + `main.js?v=20261223-brand` (zero scripts added to `/specs/`).
@@ -498,7 +505,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `74f107bdfd9526866eb2085ddaf4833f7f017274ca08c10141b5a7695ada6cea`
+- Repository signal fingerprint: `9f4d32af5860ae5b5baba8aad9572aa3a387596b74f4f9a86f3cf9b2d25abc14`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (15 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

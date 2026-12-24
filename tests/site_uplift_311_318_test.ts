@@ -281,3 +281,24 @@ Deno.test('Site-wide sleek machined copy bars and products.html obsidian gallery
   const clackHtml = await Deno.readTextFile('clack/index.html');
   assert(clackHtml.includes('/docs/darkmatter/amnion-and-tui/') && clackHtml.includes('<strong>Amnion</strong>'), 'Clack page Products dropdown must include Amnion');
 });
+
+Deno.test('Site-wide editorial craft, anti-slop numbering, Cmd+K palette, and reading progress invariants hold', async () => {
+  const [stylesCss, mainJs, productsHtml, researchHtml, rollbackHtml, filmsHtml, tecrCss] = await Promise.all([
+    Deno.readTextFile('styles.css'),
+    Deno.readTextFile('main.js'),
+    Deno.readTextFile('products.html'),
+    Deno.readTextFile('research/index.html'),
+    Deno.readTextFile('research/rollback/index.html'),
+    Deno.readTextFile('films/index.html'),
+    Deno.readTextFile('tecr.css'),
+  ]);
+
+  assert(stylesCss.includes('font-synthesis: none;') && stylesCss.includes('text-wrap: balance;') && stylesCss.includes('tabular-nums'), 'optical typography baseline must be present in styles.css');
+  assert(stylesCss.includes('transform: scale(0.97);') && stylesCss.includes('cubic-bezier(0.23, 1, 0.32, 1)'), 'tactile press physics and exponential ease-out must be present');
+  assert(mainJs.includes('dlCmdDialog') && mainJs.includes('dlReadProgress'), 'Cmd+K command palette and reading progress filament must be wired in main.js');
+  assert(!productsHtml.includes('products-dock-num') && !productsHtml.includes('01 · SPATIAL WORKSPACE'), 'products.html must stay free of decorative 01/02/03/04 numbering');
+  assert(researchHtml.includes('class="research-cover"') && researchHtml.includes('class="research-featured-grid"'), 'research/index.html must use distinguished editorial cover and featured grid');
+  assert(rollbackHtml.includes('class="rollback-cover"') && rollbackHtml.includes('data-dl-copybar'), 'research/rollback/index.html must use monograph cover and machined copybar');
+  assert(filmsHtml.includes('class="nav nav-obsidian"') && !filmsHtml.includes('>01 Ownership<'), 'films/index.html must carry unified obsidian header and deslopped jump links');
+  assert(tecrCss.includes('font-synthesis: none;') && tecrCss.includes('#faf9f5'), 'founder essay stylesheet must apply archival warm-paper editorial floor');
+});

@@ -312,3 +312,69 @@ body.tecr-page {
     line-height: 1.5;
   }
 }
+
+/* Hallmark x Impeccable Literary Monograph Finishing Pass */
+body.tecr-page {
+  background: #faf9f5;
+  font-synthesis: none;
+}
+
+.letter-masthead {
+  background:
+    radial-gradient(ellipse 64% 52% at 18% 0%, rgba(229, 72, 38, 0.16), transparent 70%),
+    radial-gradient(ellipse 46% 44% at 88% 12%, rgba(56, 189, 248, 0.08), transparent 72%),
+    linear-gradient(rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+    #07090e;
+  background-size: 100% 100%, 100% 100%, 72px 72px, 72px 72px, 100% 100%;
+}
+
+.letter-date {
+  font-variant-numeric: tabular-nums;
+}
+
+.letter-body p {
+  text-wrap: pretty;
+}
+
+.letter-body > p:first-child {
+  position: relative;
+  padding-left: 18px;
+  border-left: 2px solid var(--orange);
+}
+
+.letter-body a {
+  color: var(--ink);
+  text-decoration-color: rgba(229, 72, 38, 0.42);
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.25px;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.letter-body a:hover {
+  color: var(--accent-ink);
+  text-decoration-color: var(--orange);
+}
+
+.letter-body figure {
+  margin: 36px 0;
+}
+
+.letter-body figure img {
+  border-radius: 12px;
+  border: 1px solid rgba(11, 13, 17, 0.12);
+  box-shadow: 0 22px 54px rgba(11, 13, 17, 0.12);
+}
+
+.letter-next {
+  background: linear-gradient(155deg, #0d111a 0%, #07090e 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), var(--shadow-dark);
+}
+
+.letter-essay-link {
+  transition: background 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.letter-essay-link:hover strong {
+  color: #7dd3fc;
+}
