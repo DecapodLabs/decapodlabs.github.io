@@ -55,37 +55,42 @@
   }
 
   const installMeta = Object.freeze({
-    homebrew: {
-      command: "brew install decapodlabs/tap/decapod && decapod init",
-      note: "One initialization per project. No daemon, no signup. macOS (Apple Silicon & Intel) and Linux (ARM64 & x86_64).",
+    brew: {
+      command: "brew install decapodlabs/tap/darkmatter && darkmatter",
+      note: "Verified macOS 14+ Apple Silicon bundle (darkmatter v5.2.10 with Decapod, Amnion, and Pincher). Offline read-only mode: darkmatter --repo . --read-only.",
       href: "https://github.com/DecapodLabs/homebrew-tap",
       label: "Homebrew tap ↗"
     },
-    brew: {
-      command: "brew install decapodlabs/tap/darkmatter && darkmatter",
-      note: "Runs Darkmatter and Decapod locally. Tell Darkmatter Amnion to 'initialize decapod' in your repo.",
-      href: "https://decapodlabs.ai/darkmatter/",
-      label: "Darkmatter →"
+    homebrew: {
+      command: "brew install DecapodLabs/tap/decapod",
+      note: "Standalone Decapod CLI (macOS & Linux). Then open your preferred coding agent in your repo and paste: use decapod in this repo",
+      href: "https://github.com/DecapodLabs/homebrew-tap",
+      label: "Homebrew tap ↗"
+    },
+    memoria: {
+      command: "brew install decapodlabs/tap/memoria && memoria --version",
+      note: "Standalone Git-native knowledge graph (v0.2.0, macOS & Linux). Zero external database; initialize locally with memoria init ~/my-memoria --local-only.",
+      href: "https://decapodlabs.ai/docs/memoria/installation/",
+      label: "Memoria install docs →"
     },
     binstall: {
-      command: "cargo binstall decapod && decapod init",
-      note: "Secondary prebuilt Rust binary via cargo-binstall. One initialization per project. No daemon, no signup.",
+      command: "cargo binstall decapod",
+      note: "Secondary prebuilt Rust binary via cargo-binstall. Then paste 'use decapod in this repo' in your coding agent.",
       href: "https://crates.io/crates/decapod",
       label: "Crates.io ↗"
     },
     cargo: {
-      command: "cargo install decapod --locked && decapod init",
-      note: "Secondary source build from crates.io with locked dependencies. Initializes .decapod/ once per repo.",
+      command: "cargo install decapod --locked",
+      note: "Secondary source build from crates.io with locked dependencies. Then paste 'use decapod in this repo' in your coding agent.",
       href: "https://crates.io/crates/decapod",
       label: "Crates.io ↗"
     },
     nix: {
       command: [
         "nix run nixpkgs#cachix -- use decapod &&",
-        "nix profile install github:DecapodLabs/decapod &&",
-        "decapod init"
+        "nix profile install github:DecapodLabs/decapod"
       ].join("\n"),
-      note: "Secondary Nix flake install via Cachix. Initializes .decapod/ once per project.",
+      note: "Secondary Nix flake install via Cachix. Then paste 'use decapod in this repo' in your coding agent.",
       href: "https://app.cachix.org/organization/decapodlabs/cache/decapod#pull",
       label: "Decapod Cachix ↗"
     }
@@ -96,24 +101,27 @@
   const commandNode = document.getElementById("installCommand");
   const homebrewButton = document.getElementById("installHomebrew");
   const brewButton = document.getElementById("installBrew");
+  const memoriaButton = document.getElementById("installMemoria");
   const binstallButton = document.getElementById("installBinstall");
   const cargoButton = document.getElementById("installCargo");
   const nixButton = document.getElementById("installNix");
   const sourceLink = document.getElementById("installSource");
-  let selectedInstall = "homebrew";
+  let selectedInstall = brewButton?.classList?.contains?.("is-active") ? "brew" : "homebrew";
 
   function selectInstall(method) {
     if (!Object.prototype.hasOwnProperty.call(installMeta, method)) return;
     selectedInstall = method;
     const item = installMeta[method];
     if (commandNode) commandNode.textContent = item.command;
-    homebrewButton?.classList.toggle("is-active", method === "homebrew");
     brewButton?.classList.toggle("is-active", method === "brew");
+    homebrewButton?.classList.toggle("is-active", method === "homebrew");
+    memoriaButton?.classList.toggle("is-active", method === "memoria");
     binstallButton?.classList.toggle("is-active", method === "binstall");
     cargoButton?.classList.toggle("is-active", method === "cargo");
     nixButton?.classList.toggle("is-active", method === "nix");
-    homebrewButton?.setAttribute("aria-pressed", String(method === "homebrew"));
     brewButton?.setAttribute("aria-pressed", String(method === "brew"));
+    homebrewButton?.setAttribute("aria-pressed", String(method === "homebrew"));
+    memoriaButton?.setAttribute("aria-pressed", String(method === "memoria"));
     binstallButton?.setAttribute("aria-pressed", String(method === "binstall"));
     cargoButton?.setAttribute("aria-pressed", String(method === "cargo"));
     nixButton?.setAttribute("aria-pressed", String(method === "nix"));
@@ -129,8 +137,9 @@
     if (copyStatus) copyStatus.textContent = item.note;
   }
 
-  homebrewButton?.addEventListener("click", () => selectInstall("homebrew"));
   brewButton?.addEventListener("click", () => selectInstall("brew"));
+  homebrewButton?.addEventListener("click", () => selectInstall("homebrew"));
+  memoriaButton?.addEventListener("click", () => selectInstall("memoria"));
   binstallButton?.addEventListener("click", () => selectInstall("binstall"));
   cargoButton?.addEventListener("click", () => selectInstall("cargo"));
   nixButton?.addEventListener("click", () => selectInstall("nix"));
@@ -1624,7 +1633,9 @@
 
       // Zero-dependency Cmd+K / Ctrl+K command palette
       const CMD_ITEMS = [
-        { title: "Start Darkmatter Pro ($50/mo)", sub: "Per user x repo Contributor · $20/mo Observer", tag: "ACTION", href: "https://decapodlabs.ai/darkmatter/" },
+        { title: "Install Darkmatter · Free Local", sub: "brew install decapodlabs/tap/darkmatter && darkmatter", tag: "INSTALL", href: "/#quickstart" },
+        { title: "Explore Darkmatter in browser", sub: "Know your software · Live spatial engineering plane", tag: "ACTION", href: "https://decapodlabs.ai/darkmatter/" },
+        { title: "Start Darkmatter Pro ($50/mo)", sub: "Per user x repo Contributor · $20/mo Observer", tag: "ACTION", href: "/#pricing" },
         { title: "Book 30-min call (Google Meet)", sub: "Drop down live Google Calendar right here", tag: "ACTION", action: "talk" },
         { title: "Darkmatter", sub: "Spatial workspace & change provenance", tag: "PRODUCT", href: "https://decapodlabs.ai/darkmatter/" },
         { title: "Decapod Kernel", sub: "Local-first Rust metacognitive governance", tag: "PRODUCT", href: "/decapod.html" },
@@ -1820,6 +1831,144 @@
           closeCmdPalette();
         }
       });
+
+      // ------------------------------------------------------------------
+      // 8. Site-wide responsive mobile navigation drawer (<= 960px).
+      //    Progressive enhancement: works across every site-owned HTML page
+      //    while keeping full navigation accessible when JavaScript is off.
+      // ------------------------------------------------------------------
+      if (
+        navEl &&
+        typeof navEl.querySelector === "function" &&
+        document.body &&
+        typeof document.body.appendChild === "function" &&
+        document.documentElement &&
+        document.documentElement.classList
+      ) {
+        const navContent = navEl.querySelector(".nav-content");
+        const navLinksEl = navEl.querySelector(".nav-links");
+        const navRightEl = navEl.querySelector(".nav-right-actions");
+        if (navContent && navLinksEl && !document.getElementById("dlMobileNavBtn")) {
+          document.documentElement.classList.add("dl-mobile-nav-ready");
+
+          const mobileBtn = document.createElement("button");
+          mobileBtn.type = "button";
+          mobileBtn.id = "dlMobileNavBtn";
+          mobileBtn.className = "dl-mobile-nav-btn";
+          mobileBtn.setAttribute("aria-label", "Open site menu");
+          mobileBtn.setAttribute("aria-expanded", "false");
+          mobileBtn.setAttribute("aria-controls", "dlMobileNavDrawer");
+          mobileBtn.innerHTML =
+            '<span class="dl-burger-lines" aria-hidden="true"><span></span><span></span><span></span></span><span class="dl-burger-label">Menu</span>';
+
+          if (navRightEl) {
+            navRightEl.appendChild(mobileBtn);
+          } else {
+            navContent.appendChild(mobileBtn);
+          }
+
+          const mobileBackdrop = document.createElement("div");
+          mobileBackdrop.id = "dlMobileNavBackdrop";
+          mobileBackdrop.className = "dl-mobile-nav-backdrop";
+          mobileBackdrop.hidden = true;
+
+          const mobileDrawer = document.createElement("nav");
+          mobileDrawer.id = "dlMobileNavDrawer";
+          mobileDrawer.className = "dl-mobile-nav-drawer";
+          mobileDrawer.setAttribute("aria-label", "Mobile navigation");
+          mobileDrawer.hidden = true;
+
+          const drawerHead = document.createElement("div");
+          drawerHead.className = "dl-mobile-nav-head";
+          drawerHead.innerHTML =
+            '<a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>' +
+            '<button type="button" class="dl-mobile-nav-close" aria-label="Close site menu">✕</button>';
+
+          const drawerBody = document.createElement("div");
+          drawerBody.className = "dl-mobile-nav-body";
+
+          const primarySection = document.createElement("div");
+          primarySection.className = "dl-mobile-nav-group";
+          primarySection.innerHTML =
+            '<span class="dl-mobile-nav-eyebrow">NAVIGATE</span>' +
+            '<div class="dl-mobile-nav-links">' +
+              '<a href="/#quickstart">Install Darkmatter · Free</a>' +
+              '<a href="/#features">Capabilities</a>' +
+              '<a href="/#architecture">Architecture</a>' +
+              '<a href="/products.html">All Products</a>' +
+              '<a href="/enterprise/">For Teams</a>' +
+              '<a href="/research/">Research &amp; Proof</a>' +
+              '<a href="https://decapodlabs.ai/docs/">Documentation</a>' +
+              '<a href="/#pricing">Pricing (Local vs Pro)</a>' +
+            '</div>';
+
+          const componentsSection = document.createElement("div");
+          componentsSection.className = "dl-mobile-nav-group";
+          componentsSection.innerHTML =
+            '<span class="dl-mobile-nav-eyebrow">COMPONENTS</span>' +
+            '<div class="dl-mobile-nav-products">' +
+              '<a href="https://decapodlabs.ai/darkmatter/"><img src="/assets/icons/darkmatter-mark.webp" alt="" width="24" height="24"><span><strong>Darkmatter</strong><small>Spatial workspace &amp; provenance</small></span></a>' +
+              '<a href="/decapod.html"><img src="/assets/icons/decapod.webp" alt="" width="24" height="24"><span><strong>Decapod</strong><small>Local-first governance kernel</small></span></a>' +
+              '<a href="/#memoria"><img src="/assets/icons/memoria.webp" alt="" width="24" height="24"><span><strong>Memoria</strong><small>Git-native second brain</small></span></a>' +
+              '<a href="/docs/darkmatter/amnion-and-tui/"><img src="/assets/icons/amnion.webp" alt="" width="24" height="24"><span><strong>Amnion</strong><small>Voice &amp; terminal AI operator</small></span></a>' +
+              '<a href="/clack/index.html"><img src="/assets/icons/clack.webp" alt="" width="24" height="24"><span><strong>Clack</strong><small>Native macOS workshop</small></span></a>' +
+            '</div>';
+
+          const ctaSection = document.createElement("div");
+          ctaSection.className = "dl-mobile-nav-cta";
+          ctaSection.innerHTML =
+            '<a class="btn btn-dm-blue" href="https://decapodlabs.ai/darkmatter/">Explore in browser →</a>' +
+            '<a class="btn btn-ghost-dark" href="/contact/" data-dl-mobile-talk>Talk to us →</a>';
+
+          drawerBody.appendChild(primarySection);
+          drawerBody.appendChild(componentsSection);
+          drawerBody.appendChild(ctaSection);
+          mobileDrawer.appendChild(drawerHead);
+          mobileDrawer.appendChild(drawerBody);
+          document.body.appendChild(mobileBackdrop);
+          document.body.appendChild(mobileDrawer);
+
+          function closeMobileNav() {
+            mobileBackdrop.hidden = true;
+            mobileDrawer.hidden = true;
+            mobileBtn.setAttribute("aria-expanded", "false");
+            document.documentElement.classList.remove("dl-mobile-nav-open");
+          }
+
+          function openMobileNav() {
+            mobileBackdrop.hidden = false;
+            mobileDrawer.hidden = false;
+            mobileBtn.setAttribute("aria-expanded", "true");
+            document.documentElement.classList.add("dl-mobile-nav-open");
+          }
+
+          mobileBtn.addEventListener("click", () => {
+            if (mobileDrawer.hidden) openMobileNav();
+            else closeMobileNav();
+          });
+          mobileBackdrop.addEventListener("click", closeMobileNav);
+          const closeBtn = drawerHead.querySelector(".dl-mobile-nav-close");
+          if (closeBtn) closeBtn.addEventListener("click", closeMobileNav);
+
+          const mobileTalkLink = mobileDrawer.querySelector("[data-dl-mobile-talk]");
+          if (mobileTalkLink && !isContactPage()) {
+            mobileTalkLink.addEventListener("click", ev => {
+              ev.preventDefault();
+              closeMobileNav();
+              openTalkDrawer(mobileBtn);
+            });
+          }
+          for (const link of mobileDrawer.querySelectorAll("a:not([data-dl-mobile-talk])")) {
+            link.addEventListener("click", closeMobileNav);
+          }
+          document.addEventListener("keydown", ev => {
+            if (ev.key === "Escape" && !mobileDrawer.hidden) {
+              closeMobileNav();
+              mobileBtn.focus();
+            }
+          });
+        }
+      }
     }
   }
 })();

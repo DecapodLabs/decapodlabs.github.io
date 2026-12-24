@@ -201,9 +201,10 @@ function verifyHomepageNavDarkmatterAndNoAutoplay(indexHtml: string) {
   const hero = indexHtml.match(/<section\b[^>]*class="hero-stage"[^>]*>[\s\S]*?<\/section>/)?.[0];
   assert(hero, 'index.html has hero section');
   for (const required of [
-    'href="#quickstart">Install Free Locally <span aria-hidden="true">→</span></a>',
-    'href="#pricing">Get Darkmatter Pro <span aria-hidden="true">→</span></a>',
-    'href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>',
+    'href="#quickstart">Install Darkmatter · Free <span aria-hidden="true">→</span></a>',
+    'href="https://decapodlabs.ai/darkmatter/">Explore in browser <span aria-hidden="true">→</span></a>',
+    'href="#pricing">Darkmatter Pro ($50/mo) <span aria-hidden="true">→</span></a>',
+    'brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter',
   ]) {
     assert(hero!.includes(required), `index.html hero missing CTA destination: ${required}`);
   }
@@ -220,29 +221,30 @@ function verifyHomepageLocalInstallMarkup(indexHtml: string) {
   for (const required of [
     'id="quickstart"',
     'id="install"',
-    'id="installHomebrew"',
     'id="installBrew"',
+    'id="installHomebrew"',
+    'id="installMemoria"',
     'id="installBinstall"',
     'id="installCargo"',
     'id="installNix"',
-    'class="install-method is-active" id="installHomebrew" aria-pressed="true">Homebrew</button>',
-    'id="installCommand">brew install decapodlabs/tap/decapod &amp;&amp; decapod init</code>',
+    'class="install-method is-active" id="installBrew" aria-pressed="true">Darkmatter Brew</button>',
+    'id="installCommand">brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter</code>',
     'id="copyBtn"',
     'id="copyStatus"',
     'id="installSource" href="https://github.com/DecapodLabs/homebrew-tap"',
-    'One initialization per project. No daemon, no signup.',
   ]) {
     assert(indexHtml.includes(required), `index.html missing local install markup: ${required}`);
   }
 
-  const homebrewIdx = indexHtml.indexOf('id="installHomebrew"');
   const brewIdx = indexHtml.indexOf('id="installBrew"');
+  const homebrewIdx = indexHtml.indexOf('id="installHomebrew"');
+  const memoriaIdx = indexHtml.indexOf('id="installMemoria"');
   const binstallIdx = indexHtml.indexOf('id="installBinstall"');
   const cargoIdx = indexHtml.indexOf('id="installCargo"');
   const nixIdx = indexHtml.indexOf('id="installNix"');
   assert(
-    homebrewIdx > 0 && brewIdx > homebrewIdx && binstallIdx > brewIdx && cargoIdx > binstallIdx && nixIdx > cargoIdx,
-    'index.html #quickstart must order Homebrew, Darkmatter Brew, Cargo binstall, Cargo source, Nix + Cachix',
+    brewIdx > 0 && homebrewIdx > brewIdx && memoriaIdx > homebrewIdx && binstallIdx > memoriaIdx && cargoIdx > binstallIdx && nixIdx > cargoIdx,
+    'index.html #quickstart must order Darkmatter Brew, Decapod Brew, Memoria Brew, Cargo binstall, Cargo source, Nix + Cachix',
   );
 }
 
@@ -396,23 +398,24 @@ Deno.test('#205 Homepage navigation and Darkmatter destinations preserve canonic
   verifyHomepageNavDarkmatterAndNoAutoplay(indexHtml);
 });
 
-Deno.test('#205 Homepage #quickstart exposes Homebrew first plus all secondary local install methods and main.js switches commands and copy fallback cleanly', async () => {
+Deno.test('#205 Homepage #quickstart exposes Darkmatter Brew first plus standalone Decapod, Memoria, and secondary local install methods cleanly', async () => {
   const indexHtml = await Deno.readTextFile('index.html');
   verifyHomepageLocalInstallMarkup(indexHtml);
 
   // Wire interactive element stubs to exercise main.js install switcher & copy fallback behavior.
-  const homebrewBtn = createStubElement('installHomebrew', 'Homebrew');
-  homebrewBtn.classList.add('is-active');
-  homebrewBtn.setAttribute('aria-pressed', 'true');
-  const brewBtn = createStubElement('installBrew', 'Darkmatter Brew');
+  const brewBtn = createStubElement('installBrew', 'Darkmatter (Brew)');
+  brewBtn.classList.add('is-active');
+  brewBtn.setAttribute('aria-pressed', 'true');
+  const homebrewBtn = createStubElement('installHomebrew', 'Decapod (Brew)');
+  const memoriaBtn = createStubElement('installMemoria', 'Memoria (Brew)');
   const binstallBtn = createStubElement('installBinstall', 'Cargo binstall');
   const cargoBtn = createStubElement('installCargo', 'Cargo source');
   const nixBtn = createStubElement('installNix', 'Nix + Cachix');
-  const commandNode = createStubElement('installCommand', 'brew install decapodlabs/tap/decapod && decapod init');
+  const commandNode = createStubElement('installCommand', 'brew install decapodlabs/tap/darkmatter && darkmatter');
   const copyBtn = createStubElement('copyBtn', 'Copy');
   const copyStatus = createStubElement(
     'copyStatus',
-    'One initialization per project. No daemon, no signup. macOS (Apple Silicon & Intel) and Linux (ARM64 & x86_64).',
+    'Free local desktop + web UI (macOS 14+ Apple Silicon, darkmatter v5.2.10). Includes Amnion and Decapod.',
   );
   const sourceLink = createStubElement('installSource', 'Homebrew tap ↗');
   sourceLink.href = 'https://github.com/DecapodLabs/homebrew-tap';
@@ -420,8 +423,9 @@ Deno.test('#205 Homepage #quickstart exposes Homebrew first plus all secondary l
   const copied: string[] = [];
   await loadMainRuntime({
     elementsById: {
-      installHomebrew: homebrewBtn,
       installBrew: brewBtn,
+      installHomebrew: homebrewBtn,
+      installMemoria: memoriaBtn,
       installBinstall: binstallBtn,
       installCargo: cargoBtn,
       installNix: nixBtn,
@@ -435,29 +439,32 @@ Deno.test('#205 Homepage #quickstart exposes Homebrew first plus all secondary l
     },
   });
 
-  // Default copy button copies Homebrew command immediately without switching tabs.
+  // Default copy button copies Darkmatter Homebrew command immediately without switching tabs.
   await copyBtn.dispatch('click');
-  assert(copied.length === 1 && copied[0] === 'brew install decapodlabs/tap/decapod && decapod init', 'default copy copies Homebrew Decapod command');
+  assert(copied.length === 1 && copied[0] === 'brew install decapodlabs/tap/darkmatter && darkmatter', 'default copy copies Darkmatter Homebrew command');
   assert(copyBtn.textContent === 'Copied ✓', 'default copy shows confirmation');
 
-  await brewBtn.dispatch('click');
-  assert(commandNode.textContent === 'brew install decapodlabs/tap/darkmatter && darkmatter', 'brew switch updates Darkmatter command');
-  assert(brewBtn.getAttribute('aria-pressed') === 'true' && brewBtn.classList.contains('is-active'), 'brew button marked active');
-  assert(homebrewBtn.getAttribute('aria-pressed') === 'false' && !homebrewBtn.classList.contains('is-active'), 'homebrew button cleared');
-  assert(sourceLink.href === 'https://decapodlabs.ai/darkmatter/', 'brew switch updates source link to Darkmatter');
-  assert(copyStatus.textContent.includes('initialize decapod'), 'brew switch guidance mentions initialize decapod');
+  await homebrewBtn.dispatch('click');
+  assert(commandNode.textContent === 'brew install DecapodLabs/tap/decapod', 'homebrew switch updates agent-first Decapod command');
+  assert(homebrewBtn.getAttribute('aria-pressed') === 'true' && homebrewBtn.classList.contains('is-active'), 'homebrew button marked active');
+  assert(brewBtn.getAttribute('aria-pressed') === 'false' && !brewBtn.classList.contains('is-active'), 'brew button cleared');
+  assert(copyStatus.textContent.includes('use decapod in this repo'), 'homebrew switch guides agent-first onboarding');
   assert(copyBtn.textContent === 'Copy', 'switching method resets copy button text');
 
   await copyBtn.dispatch('click');
-  assert(copied.length === 2 && copied[1] === 'brew install decapodlabs/tap/darkmatter && darkmatter', 'copy button copies currently selected install command');
+  assert(copied.length === 2 && copied[1] === 'brew install DecapodLabs/tap/decapod', 'copy button copies currently selected Decapod install command');
+
+  await memoriaBtn.dispatch('click');
+  assert(commandNode.textContent === 'brew install decapodlabs/tap/memoria && memoria --version', 'memoria switch updates standalone Memoria command');
+  assert(memoriaBtn.getAttribute('aria-pressed') === 'true' && memoriaBtn.classList.contains('is-active'), 'memoria button marked active');
 
   await binstallBtn.dispatch('click');
-  assert(commandNode.textContent === 'cargo binstall decapod && decapod init', 'binstall switch updates secondary cargo-binstall command');
+  assert(commandNode.textContent === 'cargo binstall decapod', 'binstall switch updates secondary cargo-binstall command');
   assert(binstallBtn.getAttribute('aria-pressed') === 'true' && binstallBtn.classList.contains('is-active'), 'binstall button marked active');
   assert(sourceLink.href === 'https://crates.io/crates/decapod', 'binstall switch updates source link to Crates.io');
 
   await cargoBtn.dispatch('click');
-  assert(commandNode.textContent === 'cargo install decapod --locked && decapod init', 'cargo switch updates command');
+  assert(commandNode.textContent === 'cargo install decapod --locked', 'cargo switch updates command');
   assert(cargoBtn.getAttribute('aria-pressed') === 'true' && cargoBtn.classList.contains('is-active'), 'cargo button marked active');
   assert(binstallBtn.getAttribute('aria-pressed') === 'false' && !binstallBtn.classList.contains('is-active'), 'binstall button cleared');
   assert(sourceLink.href === 'https://crates.io/crates/decapod', 'cargo switch keeps crates.io link');
@@ -465,21 +472,20 @@ Deno.test('#205 Homepage #quickstart exposes Homebrew first plus all secondary l
   await nixBtn.dispatch('click');
   assert(
     commandNode.textContent.includes('nix run nixpkgs#cachix -- use decapod') &&
-      commandNode.textContent.includes('nix profile install github:DecapodLabs/decapod') &&
-      commandNode.textContent.includes('decapod init'),
+      commandNode.textContent.includes('nix profile install github:DecapodLabs/decapod'),
     'nix switch updates multi-line Cachix + flake command',
   );
   assert(nixBtn.getAttribute('aria-pressed') === 'true', 'nix button pressed');
   assert(sourceLink.href === 'https://app.cachix.org/organization/decapodlabs/cache/decapod#pull', 'nix switch updates source link to Cachix');
 
-  await homebrewBtn.dispatch('click');
-  assert(commandNode.textContent === 'brew install decapodlabs/tap/decapod && decapod init', 'homebrew switch restores default command');
-  assert(homebrewBtn.getAttribute('aria-pressed') === 'true' && homebrewBtn.classList.contains('is-active'), 'homebrew button restored active');
-  assert(sourceLink.href === 'https://github.com/DecapodLabs/homebrew-tap', 'homebrew switch restores Homebrew tap link');
+  await brewBtn.dispatch('click');
+  assert(commandNode.textContent === 'brew install decapodlabs/tap/darkmatter && darkmatter', 'brew switch restores Darkmatter default command');
+  assert(brewBtn.getAttribute('aria-pressed') === 'true' && brewBtn.classList.contains('is-active'), 'brew button restored active');
+  assert(sourceLink.href === 'https://github.com/DecapodLabs/homebrew-tap', 'brew switch restores Homebrew tap link');
   assert(copyBtn.textContent === 'Copy', 'switching back resets copy button text');
 
   // Verify clipboard-unavailable fallback highlights command node cleanly.
-  const fallbackCmd = createStubElement('installCommand', 'brew install decapodlabs/tap/decapod && decapod init');
+  const fallbackCmd = createStubElement('installCommand', 'brew install decapodlabs/tap/darkmatter && darkmatter');
   const fallbackCopy = createStubElement('copyBtn', 'Copy');
   const fallbackStatus = createStubElement('copyStatus', '');
   const fallbackRuntime = await loadMainRuntime({
@@ -713,7 +719,7 @@ Deno.test('#205/#206/#207 Negative controls fail cleanly when a required destina
   ]);
 
   assertThrows(
-    () => verifyHomepageNavDarkmatterAndNoAutoplay(indexHtml.replace('href="https://decapodlabs.ai/darkmatter/">', 'href="/removed">')),
+    () => verifyHomepageNavDarkmatterAndNoAutoplay(indexHtml.replaceAll('https://decapodlabs.ai/darkmatter/', '/removed')),
     'https://decapodlabs.ai/darkmatter/',
     'removed header Darkmatter nav link',
   );
@@ -775,7 +781,7 @@ Deno.test('#205/#206/#207 Negative controls fail cleanly when a required destina
   );
 
   assertThrows(
-    () => verifyResponsiveAndReducedMotionCss(css.replace('@media (prefers-reduced-motion: reduce)', '@media (print)')),
+    () => verifyResponsiveAndReducedMotionCss(css.replaceAll('@media (prefers-reduced-motion: reduce)', '@media (print)')),
     'prefers-reduced-motion',
     'removed prefers-reduced-motion CSS rule',
   );

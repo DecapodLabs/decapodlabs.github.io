@@ -44,8 +44,10 @@ function verifyHomepageNavInstallAndIds(home: string) {
     'Pricing and Darkmatter navigation entries preserved in <header>',
   );
   const install = home.match(/<div\b[^>]*\bid="quickstart"[^>]*>[\s\S]*?<code\b[^>]*id="installCommand"[^>]*>([^<]+)<\/code>/);
-  assert(install?.[1] === 'brew install decapodlabs/tap/decapod &amp;&amp; decapod init',
-    'Homebrew primary local install path preserved under #quickstart');
+  assert(install?.[1] === 'brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter',
+    'Darkmatter Homebrew primary local install path preserved under #quickstart');
+  assert(home.includes('id="installHomebrew"') && home.includes('id="installMemoria"'),
+    'Independent Decapod and Memoria local install methods preserved under #quickstart');
   const homeIds = [...home.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
   assert(new Set(homeIds).size === homeIds.length, 'duplicate ID in index.html');
 }
@@ -67,8 +69,8 @@ function verifyHomepageLocalVsTeamSeparation(home: string) {
   for (const required of [
     'LOCAL AND TEAM ACCESS',
     'Free local use.',
-    'brew install decapodlabs/tap/decapod &amp;&amp; decapod init',
     'brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter',
+    'brew install DecapodLabs/tap/decapod',
     'Unlimited local repositories and multiple agents offline with no account or signup.',
     'Darkmatter Pro for shared team custody.',
     'href="/#pricing">Darkmatter Pro</a>',

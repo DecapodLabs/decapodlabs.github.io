@@ -1,5 +1,13 @@
 # Intent
 
+## Darkmatter by Decapod Labs Flagship Reenvisioning, Falsifiable 3D Spatial Entry, Cosmic Scroll Release & Site-Wide Mobile Responsiveness (`code_01mamj9yq4qzxwnz`)
+
+Reenvision `DecapodLabs.ai` around **Darkmatter by Decapod Labs (Know your software.)**, uniting three capabilities into one flagship engineering experience while preserving independent open-source access to every individual component, official brand provenance, exact published Darkmatter Pro commercial terms, untouched `cloud-app-manifest.json` portal bundles, and untouched `scripts/check-site.ts`:
+- **Put the Visitor Inside Darkmatter (`index.html`, `darkmatter-stage.js`, `assets/site-darkmatter-projection.json`, `styles.css`):** Open `DecapodLabs.ai` at `y = 0` inside an interactive, falsifiable 3D Darkmatter spatial constellation loaded verbatim from real `darkmatter v5.2.10 --export-projection` output for the website repository itself (`DecapodLabs/decapodlabs.github.io`, 53 modules, 39 recorded edges) plus a live toggle to `DecapodLabs/darkmatter` (`v5.2.10`, 39 modules, 134 recorded edges). Keep the conventional site `<header>` hidden until the visitor scrolls past the Darkmatter viewport, never hijack vertical scroll (`touch-action: pan-y`, zero wheel `preventDefault()`), and execute a seamless 3D radial cosmic expansion and material fade into `#07080a` obsidian with zero straight-line cut border and full `prefers-reduced-motion: reduce` support.
+- **Darkmatter-First Conversion & Honest Local-vs-Pro Separation (`index.html`, `products.html`, `enterprise/index.html`, `llms.txt`):** Make installing Darkmatter (`brew install decapodlabs/tap/darkmatter && darkmatter`, verified macOS 14+ Apple Silicon binary + direct release archive fallback; reproducible source build on Intel Mac and Linux) the primary CTA immediately available inside the Darkmatter viewport, with browser exploration (`https://decapodlabs.ai/darkmatter/`) as secondary CTA. Present Darkmatter Local (`$0` forever, unlimited local repositories, offline `--read-only`/`--air-gap`/`tui`, zero forced signup/upload) cleanly alongside Darkmatter Pro (`$50/mo` or `$552/yr` Contributor, `$20/mo` or `$220.80/yr` Observer / Operator per person per repository, free guided setup for first shared repo, and truthfully marked upcoming native adaptable Memoria integration).
+- **Explicit Individual Component Map & Streamlined Agent-First Onboarding (`index.html#components`, `index.html#quickstart`, `products.html`, `main.js`):** Preserve standalone mapping to every individual component (`Darkmatter`, `Decapod`, `Memoria`, `Amnion`, `Clack`) with official verified icons (`assets/brand-provenance.json`), move standalone Memoria (`#memoria` + `orbit.js`) below the flagship Darkmatter entrance and `#components`, order `#quickstart` with Darkmatter Brew first followed by agent-first standalone Decapod (`brew install DecapodLabs/tap/decapod` -> paste `"use decapod in this repo"`), Memoria Brew (`v0.2.0`), Cargo binstall, Cargo source, and Nix + Cachix.
+- **Site-Wide Mobile Responsiveness Overhaul (`styles.css`, `main.js`, all interactive HTML routes):** Eliminate mobile horizontal overflow (`overflow-x: clip`, `min-width: 0` across all grid/flex tracks, horizontal scroll wrappers for wide tables/bars) and progressively enhance a site-wide `<= 960px` obsidian slide-out mobile navigation drawer (`#dlMobileNavBtn` / `#dlMobileNavDrawer`) across `index.html`, `products.html`, `enterprise/`, `decapod.html`, `contact/`, `research/**`, `films/`, `status/`, `assurance/`, `trust/`, `clack/`, and founder essays, verified with `0px` horizontal overflow across `320px`, `390px`, `768px`, and `1440px` real headless Chrome renders.
+
 ## Epistemic Disclosures, Version Alignment & Copy Precision (`bugs_01makjmv3q6ppv4m`)
 
 Close four concrete epistemic and comprehension-review gaps across `/films/`, `/`, `/docs/decapod/`, `/decapod.html`, and `/enterprise/` without disturbing any owner contracts, tests, `scripts/check-site.ts`, or signed `cloud-app-manifest.json` portal assets:
@@ -472,7 +480,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 371 across `.github/` (2), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (315), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (9), `shared/` (1), `signup/` (1), `status/` (1), `tests/` (16), `whole-system/` (2)
+- Tracked significant codebase files: 372 across `.github/` (2), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (315), `darkmatter-stage.js/` (1), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (9), `shared/` (1), `signup/` (1), `status/` (1), `tests/` (16), `whole-system/` (2)
 - Core modules: 0 | Workflows: 2 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -480,8 +488,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3b9ef92ea2fd08ec729b6a2db4b108c3569c50b42709bc454d53eeb4ff23136c`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (16 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `a10939039363fae7f99b73b81ca861a091dbd2903d25aa3ec779ba24cf57c1af`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (16 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

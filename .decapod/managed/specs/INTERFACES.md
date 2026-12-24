@@ -1,5 +1,13 @@
 # Interfaces
 
+## Darkmatter by Decapod Labs Spatial Entrance, Projection Bundle & Site-Wide Mobile Drawer Contract (`code_01mamj9yq4qzxwnz`)
+
+- **`GET /assets/site-darkmatter-projection.json`:** Public `decapodlabs.site-darkmatter-projection.v1` JSON payload exported by `darkmatter/5.2.10` (`source_schema: "darkmatter.structural_projection.bundle.v1"`), exposing verified `commit_sha`, `tree_sha`, `overview_content_digest`, `reproduce_command`, `components`, and recorded `edges` for `site` (`DecapodLabs/decapodlabs.github.io`) and `darkmatter` (`DecapodLabs/darkmatter` `v5.2.10`).
+- **`GET /darkmatter-stage.js?v=20261224-dm1` (`globalThis.DecapodDarkmatterStage`):** Exposes pure verification and motion helpers (`validateProjectionBundle`, `computeExpansionTransform`, `computeHeaderRevealState`, `classifyModuleColor`), binds `#dmSpatialCanvas`, `#dmHudBar` (`[data-dm-dataset]`, `[data-dm-view]`), `#dmInspector`, `#dmMatrixOverlay`, and `.has-dm-stage > header.nav.is-dm-revealed` on `index.html`.
+- **`GET /` (`index.html`), `/products.html`, `/enterprise/`, `/llms.txt`:** Present **Darkmatter by Decapod Labs (Know your software.)** with primary Darkmatter install (`brew install decapodlabs/tap/darkmatter && darkmatter`, direct Apple Silicon release archive link), secondary browser workspace (`https://decapodlabs.ai/darkmatter/`), verbatim single-occurrence `"Decapod gives agents metacognitive autonomy."` hero lead, unified `#features` obsidian three-capability showcase, `#pricing` Darkmatter Local (`$0`) vs Darkmatter Pro (`$50/mo` / `$552/yr` Contributor; `$20/mo` / `$220.80/yr` Observer / Operator), Darkmatter-first `#quickstart` (`#installBrew`, `#installHomebrew`, `#installMemoria`, `#installBinstall`, `#installCargo`, `#installNix`), explicit `#components` map (`Darkmatter`, `Decapod`, `Memoria`, `Amnion`, `Clack`), and standalone `#memoria` below `#components`.
+- **Site-Wide Mobile Navigation & Cache-Busted Assets (`styles.css?v=20261224-dm1`, `main.js?v=20261224-dm1`):** Served across all interactive site-owned routes (including `/contact/`), mounting `#dlMobileNavBtn` and `#dlMobileNavDrawer` at `<= 960px` while leaving zero-script `/specs/**`, `scripts/check-site.ts`, and all 81 `cloud-app-manifest.json` portal assets unchanged.
+- **Verification Surface:** Verified by untouched `scripts/check-site.ts`, all 15 Deno test suites (`73/73` passing including projection positive/negative controls, cosmic expansion math, header reveal thresholds, component mapping, and zero em-dash/confidentiality gates), and real headless Chrome CDP rendering across `1440x900`, `768x1024`, `390x844`, and `320x568` (`0px` horizontal overflow, `0` JS/console errors).
+
 ## Epistemic Disclosure & Release Baseline Copy Contract (`bugs_01makjmv3q6ppv4m`)
 
 - **`GET /films/` & `GET /`:** `#walkthrough` displays `"The demo uses Memoria 0.1.1."` and `5:13` duration consistently across both `films/index.html` and `index.html`; `#announcing-darkmatter` visibly discloses `"Working sample dramatization."` matching JSON-LD; `#live-nine-agents` visibly discloses `"Dec 23, 2026 live engineering session."`.
@@ -540,8 +548,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3b9ef92ea2fd08ec729b6a2db4b108c3569c50b42709bc454d53eeb4ff23136c`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (16 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `a10939039363fae7f99b73b81ca861a091dbd2903d25aa3ec779ba24cf57c1af`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (16 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

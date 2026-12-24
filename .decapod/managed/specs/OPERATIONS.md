@@ -1,5 +1,10 @@
 # Operations
 
+## Refreshing the Live Homepage Darkmatter Structural Projection & Running Visual Qualification (`code_01mamj9yq4qzxwnz`)
+
+- **Reproducing `assets/site-darkmatter-projection.json`:** Export verbatim projections with the released `darkmatter` binary (`darkmatter --repo <site-repo> --rev <40-hex-sha> --export-projection` and `darkmatter --repo <darkmatter-repo> --rev <40-hex-sha> --export-projection`) and assemble `decapodlabs.site-darkmatter-projection.v1` preserving exact `commit_sha`, `tree_sha`, `overview_content_digest`, `components`, and `edges` without synthetic fabrication.
+- **Verification & Visual Qualification Gate:** Run untouched `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts`, run all 15 Deno suites (`deno test --no-remote --no-npm --allow-read=. tests/`), run headless Chrome CDP checks across desktop (`1440x900`), tablet (`768x1024`), and mobile (`390x844`, `320x568`) verifying `0px` horizontal overflow, header hide/reveal behavior, Matrix and module inspector interactions, and zero JS/console errors, inspect rendered screenshots, then run governed `decapod validate` before PR creation and post-merge live GitHub Pages readback.
+
 ## Unified Documentation Build & Publication (`.github/workflows/docs-publish.yml`, `#288`)
 
 - Reconcile `.decapod/config.toml` `reviewed_sources_digest` and `reviewed_commands_digest` for `scripts/build-docs.ts` and `.github/workflows/docs-publish.yml` (`source_coverage` entry `ci_only = true`).
@@ -128,8 +133,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3b9ef92ea2fd08ec729b6a2db4b108c3569c50b42709bc454d53eeb4ff23136c`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (16 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `a10939039363fae7f99b73b81ca861a091dbd2903d25aa3ec779ba24cf57c1af`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (16 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
