@@ -155,6 +155,14 @@
       "proof_refs": [
         "tests/site_uplift_311_318_test.ts"
       ]
+    },
+    {
+      "id": "chk-products-copybars-v2",
+      "summary": "Approve governance plan and bind canonical spec reviews for publication readiness",
+      "input_digest": "sha256:5337c89334d685cf656c617b2406b0b094d52ba7998c8dd18ff4de5279d39606",
+      "proof_refs": [
+        "tests/site_uplift_311_318_test.ts"
+      ]
     }
   ],
   "intents": {
@@ -198,7 +206,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed and aligned with products.html obsidian gallery, site-wide machined copy bars, and zero-CDN damped-spring kinetic runtime",
+          "reason": "Verified canonical spec alignment with approved products gallery, copy-bar system, and 0Hz-idle spring motion commit",
           "reviewed_code_fingerprint": "79f281c22867aa349097392f0114c8ef0ec231c154fbcd51d70bedcaf3ff0317",
           "reviewed_diff_fingerprint": "4bda6747b0e51de826c34f9b83cc58f81d2d344e2b53323717ac998925698900",
           "spec_material_hash": "4ff23714575735e625bb5e731ce4c3e2cc4eff710c0fed4e2c0f2581428742e6"
@@ -206,7 +214,7 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reviewed and aligned with products.html obsidian gallery, site-wide machined copy bars, and zero-CDN damped-spring kinetic runtime",
+          "reason": "Verified canonical spec alignment with approved products gallery, copy-bar system, and 0Hz-idle spring motion commit",
           "reviewed_code_fingerprint": "79f281c22867aa349097392f0114c8ef0ec231c154fbcd51d70bedcaf3ff0317",
           "reviewed_diff_fingerprint": "4bda6747b0e51de826c34f9b83cc58f81d2d344e2b53323717ac998925698900",
           "spec_material_hash": "bf321c59d70c01fc4c716ae444dd7511b26fd9e771178da80687d93fb48b6b01"
@@ -214,7 +222,7 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed and aligned with products.html obsidian gallery, site-wide machined copy bars, and zero-CDN damped-spring kinetic runtime",
+          "reason": "Verified canonical spec alignment with approved products gallery, copy-bar system, and 0Hz-idle spring motion commit",
           "reviewed_code_fingerprint": "79f281c22867aa349097392f0114c8ef0ec231c154fbcd51d70bedcaf3ff0317",
           "reviewed_diff_fingerprint": "4bda6747b0e51de826c34f9b83cc58f81d2d344e2b53323717ac998925698900",
           "spec_material_hash": "69ce36b9c45ec15e2fa4484af38dd271466f3a4c2660ec3ee025688c20094911"
@@ -222,13 +230,13 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed and aligned with products.html obsidian gallery, site-wide machined copy bars, and zero-CDN damped-spring kinetic runtime",
+          "reason": "Verified canonical spec alignment with approved products gallery, copy-bar system, and 0Hz-idle spring motion commit",
           "reviewed_code_fingerprint": "79f281c22867aa349097392f0114c8ef0ec231c154fbcd51d70bedcaf3ff0317",
           "reviewed_diff_fingerprint": "4bda6747b0e51de826c34f9b83cc58f81d2d344e2b53323717ac998925698900",
           "spec_material_hash": "b53e74deabadfc3d373e48332d96eb12a4cf479afb20739b99b5b27db7325b88"
         }
       ],
-      "state": "DRAFT",
+      "state": "APPROVED",
       "stop_conditions": [],
       "title": "Redesign products.html with bold editorial drama and deploy sleek Cloudflare/Vercel-grade copy bars site-wide",
       "todo_ids": [
@@ -236,7 +244,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798078261Z"
+      "updated_at": "1798078422Z"
     },
     "trajectory": {
       "active_boundaries": [
