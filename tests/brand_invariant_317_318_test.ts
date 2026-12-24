@@ -323,3 +323,102 @@ Deno.test('#312/#315/#317 Docs parity, editorial source-backed claims, and YouTu
     );
   }
 });
+
+Deno.test('#317/#318 All portal-owned routes enforce official Decapod Labs wordmarks and Darkmatter product icons with zero improvised CSS marks or mascot leaks', async () => {
+  const [
+    notFoundHtml,
+    metricsHtml,
+    metricsCss,
+    adminHtml,
+    cloudAdminHtml,
+    darkmatterHtml,
+    cloudHandoffHtml,
+    pricingHtml,
+    pricingDirHtml,
+    signupHtml,
+    cloudManifestRaw,
+    brandProvenanceRaw,
+  ] = await Promise.all([
+    Deno.readTextFile('404.html'),
+    Deno.readTextFile('metrics/index.html'),
+    Deno.readTextFile('metrics/metrics.css'),
+    Deno.readTextFile('admin/index.html'),
+    Deno.readTextFile('cloud/admin/index.html'),
+    Deno.readTextFile('darkmatter/index.html'),
+    Deno.readTextFile('cloud/index.html'),
+    Deno.readTextFile('pricing.html'),
+    Deno.readTextFile('pricing/index.html'),
+    Deno.readTextFile('signup/index.html'),
+    Deno.readTextFile('cloud-app-manifest.json'),
+    Deno.readTextFile('assets/brand-provenance.json'),
+  ]);
+
+  // 404.html: official /assets/logo-b.png in header and main card, zero mascot.png, zero improvised DECAPOD LABS brand span.
+  assert(
+    notFoundHtml.includes('src="/assets/logo-b.png"') &&
+      !notFoundHtml.includes('mascot.png') &&
+      !/class="(?:[^"]*\s)?(?:mark|gate-mark)(?:\s[^"]*)?"/i.test(notFoundHtml),
+    '404.html must use official /assets/logo-b.png without mascot.png or improvised CSS .mark',
+  );
+  assert(
+    (notFoundHtml.match(/src="\/assets\/logo-b\.png"/g) ?? []).length >= 2,
+    '404.html must render official /assets/logo-b.png in both header and main card',
+  );
+
+  // metrics/index.html & metrics/metrics.css: official /assets/logo-b.png in header and gate, img-src 'self' CSP, zero improvised .mark/.gate-mark or typeset DECAPOD LABS span.
+  assert(
+    metricsHtml.includes("img-src 'self'") &&
+      (metricsHtml.match(/src="\/assets\/logo-b\.png"/g) ?? []).length >= 2 &&
+      !/class="(?:[^"]*\s)?(?:mark|gate-mark)(?:\s[^"]*)?"/i.test(metricsHtml) &&
+      !/>DECAPOD LABS<\/a>/i.test(metricsHtml) &&
+      !metricsHtml.includes('mascot.png'),
+    'metrics/index.html must use official /assets/logo-b.png with img-src self CSP and zero improvised marks or typeset DECAPOD LABS',
+  );
+  assert(
+    metricsCss.includes('.site-wordmark') &&
+      metricsCss.includes('.gate-wordmark') &&
+      !/(?:^|[\s,])\.(?:mark|gate-mark)(?::|\s|\{)/m.test(metricsCss),
+    'metrics/metrics.css must define .site-wordmark/.gate-wordmark and contain zero improvised .mark or .gate-mark rules',
+  );
+
+  // Darkmatter unified portal routes (/darkmatter/, /admin/, /cloud/admin/): official /assets/icons/darkmatter-mark.webp and zero /assets/mascot.png.
+  for (const [route, html] of [
+    ['admin/index.html', adminHtml],
+    ['cloud/admin/index.html', cloudAdminHtml],
+    ['darkmatter/index.html', darkmatterHtml],
+  ] as const) {
+    assert(
+      html.includes('id="admin-brand-link"') &&
+        html.includes('src="/assets/icons/darkmatter-mark.webp"') &&
+        !html.includes('mascot.png') &&
+        !/class="(?:[^"]*\s)?(?:mark|gate-mark)(?:\s[^"]*)?"/i.test(html),
+      `${route} must use official /assets/icons/darkmatter-mark.webp with zero mascot.png or improvised CSS marks`,
+    );
+  }
+
+  // Legacy handoff portal routes (/cloud/, /pricing, /pricing/, /signup/): official darkmatter-mark.webp + logo-b.png, zero mascot.png.
+  for (const [route, html] of [
+    ['cloud/index.html', cloudHandoffHtml],
+    ['pricing.html', pricingHtml],
+    ['pricing/index.html', pricingDirHtml],
+    ['signup/index.html', signupHtml],
+  ] as const) {
+    assert(
+      html.includes('src="/assets/icons/darkmatter-mark.webp"') &&
+        html.includes('src="/assets/logo-b.png"') &&
+        !html.includes('mascot.png'),
+      `${route} must use official /assets/icons/darkmatter-mark.webp and /assets/logo-b.png with zero mascot.png`,
+    );
+  }
+
+  // Cross-manifest provenance parity: cloud-app-manifest.json digests for canonical brand assets must match assets/brand-provenance.json verbatim.
+  const cloudManifest = JSON.parse(cloudManifestRaw) as { files: Record<string, string> };
+  const brandProvenance = JSON.parse(brandProvenanceRaw) as BrandProvenanceManifest;
+  const provByPath = new Map(brandProvenance.assets.map((a) => [a.path, a.sha256]));
+  for (const brandAsset of ['assets/logo-b.png', 'assets/icons/darkmatter-mark.webp']) {
+    assert(
+      cloudManifest.files[brandAsset] && cloudManifest.files[brandAsset] === provByPath.get(brandAsset),
+      `cloud-app-manifest.json SHA-256 for ${brandAsset} must match assets/brand-provenance.json`,
+    );
+  }
+});

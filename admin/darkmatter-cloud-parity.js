@@ -1144,7 +1144,7 @@
     };
   }
 
-  const FULL_GIT_SHA = /^[0-9a-f]{40}$/;
+  const FULL_GIT_SHA = /^[0-9a-f]{40}([0-9a-f]{24})?$/;
 
   // Canonical proof applicability check (#712): NEVER accepts prefix agreement,
   // NEVER promotes an unpinned or abbreviated target to verified_current,
@@ -1164,7 +1164,7 @@
 
     if (state === 'revoked' || state === 'superseded' || STALE_PROOF_STATES.has(state)) return 'proven_stale';
     if (VERIFIED_PROOF_STATES.has(state)) {
-      // Exact full 40-char object identity is mandatory for both target and candidate.
+      // Exact full 40-hex SHA-1 or 64-hex SHA-256 Git object identity is mandatory.
       if (!FULL_GIT_SHA.test(target) || !FULL_GIT_SHA.test(candCommit)) {
         return 'observed_unproven';
       }

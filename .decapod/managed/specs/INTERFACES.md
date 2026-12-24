@@ -1,5 +1,12 @@
 # Interfaces
 
+## Portal Brand Bundle `20261224-portal-brand-assurance-1020` & Full-Site Brand Invariant Contract (`code_01mamqywvrwpz8jd`)
+
+- **`GET /cloud-app-manifest.json`:** Pins `version: 1`, `product: "decapod-cloud-web"`, `contract_version: 1`, `asset_release: "20261224-portal-brand-assurance-1020"`, `source_revision: "6a882c8af99269066cbe6f57a402897448c58488"`, `source_clean: true`, and exact SHA-256 digests across all 83 published portal files (now including `assets/logo-b.png` and `assets/icons/darkmatter-mark.webp` matching `assets/brand-provenance.json`).
+- **`GET /404.html` & `GET /metrics/`:** Serve official `/assets/logo-b.png` (`420x140`) in header and primary cards with zero `/assets/mascot.png`, zero typeset `DECAPOD LABS` brand spans, zero improvised CSS `.mark`/`.gate-mark` rules, and `img-src 'self'` declared in `/metrics/`'s CSP.
+- **`GET /darkmatter/`, `/admin/`, `/cloud/admin/`, `/cloud/`, `/pricing`, `/pricing/`, `/signup/`:** Advance `<meta name="decapod-asset-release" content="20261224-portal-brand-assurance-1020">` and versioned asset URLs coherently, serve official `/assets/icons/darkmatter-mark.webp` in `#admin-brand-link` and handoff headers (plus `/assets/logo-b.png` on legacy handoffs) with zero `/assets/mascot.png` on Darkmatter routes.
+- **Verification Surface:** Verified by signed source bundle verification (`83/83` files, `79` text, `4` binary, `source_verified: true`), untouched `scripts/check-site.ts`, all 15 Deno test suites (including tightened `tests/brand_invariant_317_318_test.ts` portal brand assertions and 83-file `tests/publication_provenance_test.ts`), and `decapod validate`.
+
 ## Darkmatter by Decapod Labs Spatial Entrance, Projection Bundle & Site-Wide Mobile Drawer Contract (`code_01mamj9yq4qzxwnz`)
 
 - **`GET /assets/site-darkmatter-projection.json`:** Public `decapodlabs.site-darkmatter-projection.v1` JSON payload exported by `darkmatter/5.2.10` (`source_schema: "darkmatter.structural_projection.bundle.v1"`), exposing verified `commit_sha`, `tree_sha`, `overview_content_digest`, `reproduce_command`, `components`, and recorded `edges` for `site` (`DecapodLabs/decapodlabs.github.io`) and `darkmatter` (`DecapodLabs/darkmatter` `v5.2.10`).
@@ -548,7 +555,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a10939039363fae7f99b73b81ca861a091dbd2903d25aa3ec779ba24cf57c1af`
+- Repository signal fingerprint: `f6b09ef4133f6c484e36fce44e1ee2630452975077349383f953d4323f48faf6`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (16 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

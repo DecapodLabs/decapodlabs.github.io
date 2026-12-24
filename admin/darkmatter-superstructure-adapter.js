@@ -9,12 +9,12 @@
  * projection epochs and explicit source-unavailable disclosures for source, diff, and symbols.
  */
 
-import { createBrowserGitHubWorkspace, openGitHubRepository } from './darkmatter-repository.js?v=20261224-darkmatter-observatory-136';
+import { createBrowserGitHubWorkspace, openGitHubRepository } from './darkmatter-repository.js?v=20261224-portal-brand-assurance-1020';
 import {
   compareTrackedContext,
   corroborateTrackedWithDatabase,
   resolveTrackedAssociations,
-} from './darkmatter-git-evidence.js?v=20261224-darkmatter-observatory-136';
+} from './darkmatter-git-evidence.js?v=20261224-portal-brand-assurance-1020';
 
 export const SUPERSTRUCTURE_HOST_CONTRACT = 'darkmatter.superstructure.host.v1';
 export const EXPECTED_SUPERSTRUCTURE_VERSION = '5.0.0';
@@ -544,6 +544,10 @@ export const CONTROL_PLANE_DOMAIN_SPECS = Object.freeze([
     admin_redacted_for_non_admin: true,
     actions: Object.freeze([
       Object.freeze({ action_id: 'upsert_outbound_issuer', label: 'Configure OIDC/WIF Issuer', description: 'Configure short-lived federated workload issuer trust.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: false }),
+      Object.freeze({ action_id: 'issue_golden_key', label: 'Issue Golden Key', description: 'Provision a repository golden key in isolated custody and publish epoch 1.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: true }),
+      Object.freeze({ action_id: 'verify_golden_key_target', label: 'Verify Target Protection', description: 'Confirm independent negative-control rejection before marking repository Protected.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: true }),
+      Object.freeze({ action_id: 'rotate_golden_key', label: 'Rotate Golden Key', description: 'Atomically publish the next key epoch while preserving prior epoch history.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: true }),
+      Object.freeze({ action_id: 'revoke_golden_key', label: 'Revoke Golden Key', description: 'Immediately revoke the active key epoch and block fresh admission.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: true }),
     ]),
   }),
   Object.freeze({
