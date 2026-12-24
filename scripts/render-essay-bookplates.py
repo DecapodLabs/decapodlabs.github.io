@@ -5,22 +5,46 @@ The official Decapod wordmark and the exact crab mascot used on the Clack
 homepage are imported from this repository. Do not draw or invent substitutes.
 Requires Pillow and CairoSVG, already installed in site-bootstrap.yml.
 """
-from pathlib import Path
-from math import cos, sin, pi
+import hashlib
 from io import BytesIO
+from math import cos, pi, sin
+from pathlib import Path
 import random
 
 from PIL import Image, ImageDraw, ImageFont
-import cairosvg
+try:
+    import cairosvg
+except OSError:
+    cairosvg = None
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets"
 CANVAS = (1200, 630)
-SERIF = "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"
-SANS = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
+SERIF_CANDIDATES = (
+    Path("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"),
+    Path("/System/Library/Fonts/Supplemental/Georgia.ttf"),
+    Path("/System/Library/Fonts/Supplemental/Times New Roman.ttf"),
+)
+SANS_CANDIDATES = (
+    Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+    ASSETS / "fonts" / "Lato-Regular.ttf",
+    Path("/System/Library/Fonts/Supplemental/Arial.ttf"),
+)
 
 LOGO = ASSETS / "logo-a.png"  # Official high-contrast wordmark on light paper
+EXPECTED_LOGO_A_SHA256 = "d8709478c718a204e8e35bd989709b856077c52b7256b472677fbe8ea6b74499"
 CLACK_MASCOT = ASSETS / "mascot.svg"  # Exact asset used by /clack/index.html
+
+
+def _resolve_font(candidates):
+    for candidate in candidates:
+        if candidate.is_file():
+            return str(candidate)
+    raise SystemExit(f"Required font missing; checked: {[str(c) for c in candidates]}")
+
+
+SERIF = _resolve_font(SERIF_CANDIDATES)
+SANS = _resolve_font(SANS_CANDIDATES)
 
 
 def font(path, size):
@@ -80,16 +104,21 @@ def draw_garden(draw, flip=False):
 
 
 def official_art():
+    actual_sha = hashlib.sha256(LOGO.read_bytes()).hexdigest()
+    assert actual_sha == EXPECTED_LOGO_A_SHA256, f"Official logo-a.png digest mismatch: {actual_sha}"
     wordmark = Image.open(LOGO).convert("RGBA")
     bbox = wordmark.getchannel("A").getbbox()
     assert bbox is not None, "Official wordmark has no opaque pixels"
     wordmark = wordmark.crop(bbox)
     wordmark.thumbnail((290, 86), Image.Resampling.LANCZOS)
 
-    svg_bytes = CLACK_MASCOT.read_bytes()
-    mascot_png = cairosvg.svg2png(bytestring=svg_bytes, output_width=180,
-                                 output_height=150)
-    mascot = Image.open(BytesIO(mascot_png)).convert("RGBA")
+    if cairosvg is not None:
+        svg_bytes = CLACK_MASCOT.read_bytes()
+        mascot_png = cairosvg.svg2png(bytestring=svg_bytes, output_width=180,
+                                     output_height=150)
+        mascot = Image.open(BytesIO(mascot_png)).convert("RGBA")
+    else:
+        mascot = Image.open(ASSETS / "mascot.png").convert("RGBA")
     bbox = mascot.getchannel("A").getbbox()
     assert bbox is not None, "Official Clack mascot has no opaque pixels"
     mascot = mascot.crop(bbox)

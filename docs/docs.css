@@ -1043,6 +1043,57 @@ body.docs-page {
   border-radius: 0 8px 8px 0;
 }
 
+.docs-footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 28px;
+}
+
+.docs-footer-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.docs-footer-brand .footer-brand {
+  display: inline-flex;
+  align-items: center;
+}
+
+.docs-footer-brand .site-wordmark {
+  height: 30px;
+  width: auto;
+}
+
+.docs-footer-brand p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: rgba(246, 245, 241, 0.62);
+}
+
+.docs-footer-row .footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+}
+
+.docs-footer-row .footer-links a {
+  font-size: 0.86rem;
+  color: rgba(246, 245, 241, 0.74);
+  text-decoration: none;
+  transition: color 140ms ease;
+}
+
+.docs-footer-row .footer-links a:hover,
+.docs-footer-row .footer-links a:focus-visible {
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .docs-hub-card,
   .docs-product-card,

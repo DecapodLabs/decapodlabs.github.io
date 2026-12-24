@@ -18,8 +18,8 @@
 <meta name="twitter:description" content="Capture conversations, articles, bookmarks, and notes, then recall them months later.">
 <link rel="canonical" href="https://decapodlabs.ai/docs/memoria/capturing-and-recalling/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
-<link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
+<link rel="stylesheet" href="/styles.css?v=20261223-cal">
+<link rel="stylesheet" href="/docs/docs.css?v=20261224-docs-brand-v2">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Capturing, Searching & Recalling","description":"Capture conversations, articles, bookmarks, and notes, then recall them months later.","url":"https://decapodlabs.ai/docs/memoria/capturing-and-recalling/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
 </head>
 <body class="docs-page" data-docs-product="memoria">
@@ -27,35 +27,43 @@
 <header class="nav nav-obsidian">
   <div class="wrap nav-content">
     <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
-    <nav class="nav-links" aria-label="Site navigation">
+    <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
       <a href="/#architecture">Architecture</a>
       <a href="/#features">Features</a>
       <div class="nav-dropdown">
         <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
         <div class="nav-dropdown-menu" role="group" aria-label="Products">
-          <a href="/docs/memoria/">
-            <strong>Memoria</strong>
-            <span>Git-native personal knowledge graph</span>
+          <a href="/docs/memoria/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/memoria.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Memoria</strong><span>Your second brain, stored in Git</span></span>
           </a>
-          <a href="/darkmatter/">
-            <strong>Darkmatter</strong>
-            <span>Spatial workspace &amp; change provenance</span>
+          <a href="https://decapodlabs.ai/darkmatter/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/darkmatter-mark.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Darkmatter</strong><span>Spatial workspace &amp; change provenance</span></span>
           </a>
-          <a href="/decapod.html">
-            <strong>Decapod</strong>
-            <span>Metacognitive governance kernel</span>
+          <a href="/decapod.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/decapod.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Decapod</strong><span>Local-first governance kernel</span></span>
           </a>
-          <a href="/clack/">
-            <strong>Clack</strong>
-            <span>Native macOS agent workspace</span>
+          <a href="/clack/index.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/clack.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Clack</strong><span>Native macOS agent workspace</span></span>
+          </a>
+          <a href="/docs/darkmatter/amnion-and-tui/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/amnion.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Amnion</strong><span>Voice &amp; terminal AI operator</span></span>
           </a>
         </div>
       </div>
+      <a href="/enterprise/">For teams</a>
       <a href="/research/">Research</a>
       <a href="/docs/" aria-current="page">Docs</a>
       <a href="/specs/">Specs</a>
     </nav>
-    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    <div class="nav-right-actions">
+      <a class="nav-talk" href="/contact/">Talk to us</a>
+      <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
   </div>
 </header>
 <div class="docs-subbar" role="region" aria-label="Documentation product switcher">
@@ -117,7 +125,7 @@
 <h2 id="what-you-can-capture">What You Can Capture<a class="docs-anchor" href="#what-you-can-capture" aria-label="Link to What You Can Capture">#</a></h2>
 <p>Talk to your agent about anything worth keeping:</p>
 <ul><li><strong>Conversations and decisions:</strong> &quot;We chose PostgreSQL over SQLite for the billing service because we need concurrent multi-writer transactions across three workers.&quot;</li><li><strong>Articles and research takeaways:</strong> Paste an excerpt or summarize a paper; your agent splits compound insights into linked atomic notes with source provenance.</li><li><strong>Everyday observations and ideas:</strong> Recommendations, troubleshooting fixes, book highlights, design ideas, meeting outcomes.</li><li><strong>Bookmarks (bulk import):</strong> Import Netscape HTML or Chrome JSON bookmark exports via <code>memoria import-bookmarks &lt;path&gt;</code> (every URL is SSRF-validated offline before staging).</li><li><strong>Messages &amp; email archives:</strong> Import RFC 5322 <code>mbox</code> files or JSON message arrays via <code>memoria import-messages &lt;path&gt;</code>.</li><li><strong>Large attachments &amp; documents:</strong> Store binary files or large documents up to 64 MiB as content-addressed SHA-256 blobs via <code>memoria blob-put &lt;path&gt;</code>, then reference the SHA-256 digest from your atomic notes.</li></ul>
-<blockquote><p><strong>Why atomic notes?</strong> Each Memoria node holds a 16-byte header plus 1–240 UTF-8 bytes of payload (256 bytes total). Your agent automatically splits long notes into linked, atomic claims - which makes cross-referencing, partial supersession, and dependency tracking far more accurate than monolithic Markdown files.</p></blockquote>
+<blockquote><p><strong>Why atomic notes?</strong> Each Memoria node holds a 16-byte header plus 1–240 UTF-8 bytes of payload (256 bytes total). Your agent automatically splits long notes into linked, atomic claims, which makes cross-referencing, partial supersession, and dependency tracking far more accurate than monolithic Markdown files.</p></blockquote>
 <hr>
 <h2 id="how-capture-works-under-the-hood">How Capture Works Under the Hood<a class="docs-anchor" href="#how-capture-works-under-the-hood" aria-label="Link to How Capture Works Under the Hood">#</a></h2>
 <p>When you ask your agent to remember something, it pipes structured JSON to <code>memoria capture</code>:</p>
@@ -126,16 +134,39 @@
   &quot;version&quot;: 2,
   &quot;base&quot;: &quot;&lt;current-HEAD-sha&gt;&quot;,
   &quot;branch&quot;: &quot;capture-postgres-vacuum&quot;,
-  &quot;sources&quot;: [&quot;Postgres Internals Paper (2026)&quot;],
-  &quot;times&quot;: [&quot;2026-03-14&quot;],
-  &quot;labels&quot;: [&quot;postgres&quot;, &quot;database&quot;, &quot;monday-reports&quot;],
+  &quot;sources&quot;: { &quot;1&quot;: &quot;Postgres Internals Paper (2026)&quot; },
+  &quot;times&quot;: { &quot;1&quot;: &quot;2026-03-14&quot; },
+  &quot;labels&quot;: { &quot;1&quot;: &quot;postgres&quot;, &quot;2&quot;: &quot;database&quot;, &quot;3&quot;: &quot;monday-reports&quot; },
   &quot;nodes&quot;: [
     {
-      &quot;text&quot;: &quot;Long-running analytics queries hold MVCC snapshots open, stalling Postgres autovacuum and slowing Monday morning writes.&quot;,
-      &quot;labels&quot;: [&quot;postgres&quot;, &quot;database&quot;, &quot;monday-reports&quot;],
-      &quot;importance&quot;: 3,
-      &quot;confidence&quot;: 3,
-      &quot;durability&quot;: 3
+      &quot;id&quot;: 1,
+      &quot;payload&quot;: &quot;Long-running analytics queries hold MVCC snapshots open, stalling Postgres autovacuum and slowing Monday morning writes.&quot;,
+      &quot;source&quot;: 1,
+      &quot;time&quot;: 1,
+      &quot;context&quot;: {
+        &quot;provenance&quot;: &quot;Postgres Internals Paper (2026)&quot;,
+        &quot;labels&quot;: [1, 2, 3],
+        &quot;edges&quot;: []
+      },
+      &quot;classification&quot;: {
+        &quot;schema_version&quot;: 2,
+        &quot;fields&quot;: {
+          &quot;importance&quot;: 3,
+          &quot;priority&quot;: 1,
+          &quot;relation_weight&quot;: 1,
+          &quot;relation_depth&quot;: 1,
+          &quot;source_value&quot;: 2,
+          &quot;confidence&quot;: 3,
+          &quot;durability&quot;: 3,
+          &quot;sensitivity&quot;: 1,
+          &quot;node_kind&quot;: 1,
+          &quot;source_kind&quot;: 0,
+          &quot;knowledge_kind&quot;: 0,
+          &quot;temporal_kind&quot;: 2,
+          &quot;derivation_kind&quot;: 0,
+          &quot;maintenance_state&quot;: 0
+        }
+      }
     }
   ]
 }
@@ -143,7 +174,7 @@ EOF</code></pre></div>
 <ul><li>Memoria writes directly to Git via <code>git fast-import</code> onto <code>refs/heads/memoria/&lt;branch&gt;</code> without touching your working tree.</li><li>Running <code>memoria sync</code> (or setting <code>auto_merge: true</code> / <code>auto_push: true</code>) reconciles pending branches into <code>main</code> and pushes to your private remote.</li></ul>
 <hr>
 <h2 id="searching-recalling-connecting-knowledge">Searching, Recalling &amp; Connecting Knowledge<a class="docs-anchor" href="#searching-recalling-connecting-knowledge" aria-label="Link to Searching, Recalling &amp; Connecting Knowledge">#</a></h2>
-<p>Memoria provides five complementary ways to retrieve knowledge - all completely offline:</p>
+<p>Memoria provides five complementary ways to retrieve knowledge, all completely offline:</p>
 <h3 id="1-ranked-hybrid-search-memoria-rank">1. Ranked Hybrid Search (<code>memoria rank</code>)<a class="docs-anchor" href="#1-ranked-hybrid-search-memoria-rank" aria-label="Link to 1. Ranked Hybrid Search (memoria rank)">#</a></h3>
 <p>The default <code>local_hybrid</code> mode combines <strong>BM25 lexical scoring</strong> with <strong>local character-trigram similarity</strong>, plus optional time windows (<code>time_from</code>, <code>time_to</code>), label filters, and graph-hop expansion (<code>include_graph_hops</code>).</p>
 <div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>cat &lt;&lt;'EOF' | memoria rank
@@ -161,7 +192,7 @@ EOF</code></pre></div>
 <p>Start from any label and walk up to <strong>3 hops</strong> across connected notes:</p>
 <div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria lookup HEAD postgres 2</code></pre></div>
 <h3 id="4-exact-id-retrieval-memoria-get">4. Exact-ID Retrieval (<code>memoria get</code>)<a class="docs-anchor" href="#4-exact-id-retrieval-memoria-get" aria-label="Link to 4. Exact-ID Retrieval (memoria get)">#</a></h3>
-<p>When your agent already has a note ID (for example, from a citation or dependency edge), <code>memoria get HEAD &lt;id&gt;</code> retrieves it directly - even inside a 50-million-record Glacier archive, inflating at most one compressed block.</p>
+<p>When your agent already has a note ID (for example, from a citation or dependency edge), <code>memoria get HEAD &lt;id&gt;</code> retrieves it directly, even inside a 50-million-record Glacier archive, inflating at most one compressed block.</p>
 <h3 id="5-contextual-resurfacing-memoria-resurface-memoria-resurface-context">5. Contextual Resurfacing (<code>memoria resurface</code> &amp; <code>memoria resurface-context</code>)<a class="docs-anchor" href="#5-contextual-resurfacing-memoria-resurface-memoria-resurface-context" aria-label="Link to 5. Contextual Resurfacing (memoria resurface &amp; memoria resurface-context)">#</a></h3>
 <p>Ask your agent what you should revisit right now:</p>
 <blockquote class="docs-dialogue"><p><strong>You:</strong> &quot;Before my architecture review, resurface anything I saved about caching or read replicas that I haven't dismissed.&quot;</p>
@@ -169,7 +200,7 @@ EOF</code></pre></div>
 <hr>
 <h2 id="the-months-later-recall-journey">The Months-Later Recall Journey<a class="docs-anchor" href="#the-months-later-recall-journey" aria-label="Link to The Months-Later Recall Journey">#</a></h2>
 <p>Here is what happens when you don't remember the original words, author, or date:</p>
-<blockquote class="docs-dialogue"><p><strong>You:</strong> &quot;A while back I read something about how to keep small teams from drowning in meeting status updates - something about writing a short weekly narrative instead of live standups. Who was that from and what was the exact format?&quot;</p>
+<blockquote class="docs-dialogue"><p><strong>You:</strong> &quot;A while back I read something about how to keep small teams from drowning in meeting status updates, something about writing a short weekly narrative instead of live standups. Who was that from and what was the exact format?&quot;</p>
 <p><strong>Your Agent:</strong></p>
 <ol><li>Runs <code>memoria rank</code> with <code>local_hybrid</code> + 2 graph hops around <code>weekly</code>, <code>narrative</code>, <code>standups</code>, <code>status updates</code>.</li><li>Runs <code>memoria evidence</code> to check whether you later revised or superseded your opinion on that format.</li><li>Answers with the exact note, the author/source recorded in <code>sources</code>, the date you captured it, and a follow-up note you added two months later noting that you kept a 10-minute blocker check alongside the written update.</li></ol></blockquote>
 <hr>
@@ -219,7 +250,7 @@ EOF</code></pre></div>
 <p>The original source bytes (<code>source_sha256</code>) and T0 rationale remain byte-for-byte intact.</p>
 <h3 id="3-limits-of-automatic-interpretation">3. Limits of Automatic Interpretation<a class="docs-anchor" href="#3-limits-of-automatic-interpretation" aria-label="Link to 3. Limits of Automatic Interpretation">#</a></h3>
 <p>Memoria is explicit about what automatic relevance can and cannot claim:</p>
-<ul><li><strong>Unknown over fabrication:</strong> When your library is empty or has no credible overlap with permitted prior notes, <code>reason_state</code> is explicitly <code>&quot;unknown&quot;</code> with empty highlights and citations - Memoria never invents a rationale.</li><li><strong>Agent inferences never become user statements:</strong> Repeating <code>why-now</code> or re-ingesting never writes to <code>user_commentary</code>, and attempting to promote an agent interpretation into a user statement is structurally rejected (<code>FORBIDDEN_ATTRIBUTION_PROMOTION</code>).</li><li><strong>Offline, lexical/trigram evidence only:</strong> Attribution runs locally without an LLM, remote embeddings, or live URL fetching; nuanced conceptual connections that share no vocabulary with your notes will remain <code>&quot;unknown&quot;</code> until you add explicit <code>user_commentary</code>.</li><li><strong>Strict store isolation:</strong> Separate Git repositories never share relevance records or warm-cache entries, and contradicting or withdrawing a prior note immediately stops it from driving <code>why-now</code> suggestions.</li></ul>
+<ul><li><strong>Unknown over fabrication:</strong> When your library is empty or has no credible overlap with permitted prior notes, <code>reason_state</code> is explicitly <code>&quot;unknown&quot;</code> with empty highlights and citations, Memoria never invents a rationale.</li><li><strong>Agent inferences never become user statements:</strong> Repeating <code>why-now</code> or re-ingesting never writes to <code>user_commentary</code>, and attempting to promote an agent interpretation into a user statement is structurally rejected (<code>FORBIDDEN_ATTRIBUTION_PROMOTION</code>).</li><li><strong>Offline, lexical/trigram evidence only:</strong> Attribution runs locally without an LLM, remote embeddings, or live URL fetching; nuanced conceptual connections that share no vocabulary with your notes will remain <code>&quot;unknown&quot;</code> until you add explicit <code>user_commentary</code>.</li><li><strong>Strict store isolation:</strong> Separate Git repositories never share relevance records or warm-cache entries, and contradicting or withdrawing a prior note immediately stops it from driving <code>why-now</code> suggestions.</li></ul>
     </div>
     <div class="docs-article-meta">
       <span>Owned by <code>DecapodLabs/memoria</code></span>
@@ -238,15 +269,19 @@ EOF</code></pre></div>
 </aside>
 </main>
 <footer class="footer">
-  <div class="wrap footer-row">
-    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+  <div class="wrap footer-row docs-footer-row">
+    <div class="docs-footer-brand">
+      <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+      <p>&copy; Decapod Labs. Documentation is built reproducibly from each product repository.</p>
+    </div>
     <nav class="footer-links" aria-label="Footer">
       <a href="/docs/">Docs Hub</a>
       <a href="/docs/memoria/">Memoria</a>
       <a href="/docs/decapod/">Decapod</a>
       <a href="/docs/darkmatter/">Darkmatter</a>
       <a href="/specs/">Open Specs</a>
-      <a href="/trust/">Trust</a>
+      <a href="/status/">Status</a>
+      <a href="/trust/index.html">Trust &amp; Privacy</a>
     </nav>
   </div>
 </footer>
@@ -265,6 +300,6 @@ EOF</code></pre></div>
     <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
   </div>
 </div>
-<script src="/docs/docs.js?v=20261220-unified-docs-v1" defer></script>
+<script src="/docs/docs.js?v=20261224-docs-brand-v2" defer></script>
 </body>
 </html>

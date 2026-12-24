@@ -1,0 +1,300 @@
+// Automated brand-invariant & provenance gate (#317 / #318).
+//
+// Enforces:
+// 1. Every asset listed in assets/brand-provenance.json exists and matches its exact SHA-256 digest.
+// 2. Every site-owned HTML page uses official logo-b.png / logo-a.png wordmarks in header and footer
+//    with ZERO improvised typeset "DECAPOD LABS" brand spans or deprecated crab-mark.svg substitutes.
+//    (Portal-owned routes tracked in cloud-app-manifest.json: 404.html, metrics/, admin/, cloud/,
+//    pricing*, signup/, darkmatter/ are verified separately via signed bundle provenance.)
+// 3. Every reusable media-production script loads canonical assets/logo-*.png and NEVER typesets
+//    "DECAPOD LABS" or "DECAPOD" as a substitute wordmark via draw.text.
+// 4. /films/index.html ships clean youtube-nocookie.com embeds without raw MP4/VTT download clutter
+//    or autoplay=1, and preserves required anchors (#flagship, #investor, #walkthrough, #social).
+
+const assert = (cond: unknown, msg: string) => {
+  if (!cond) throw new Error('brand_invariant_317_318_failed: ' + msg);
+};
+
+async function sha256Hex(bytes: Uint8Array): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', bytes as BufferSource);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+interface BrandProvenanceAsset {
+  id: string;
+  path: string;
+  git_blob_sha1: string;
+  sha256: string;
+  width: number;
+  height: number;
+  surface_polarity: 'dark' | 'light' | 'warm' | 'product';
+  usage: string;
+}
+
+interface BrandProvenanceManifest {
+  schema_version: string;
+  repository: string;
+  baseline_commit: string;
+  assets: BrandProvenanceAsset[];
+}
+
+// Redirect stubs and interactive iframe/replay helpers that intentionally omit full site chrome.
+const NON_CHROME_HTML_STUBS = new Set([
+  'offerings.html',
+  'proof.html',
+  'research/engineering-attention.html',
+  'research/rollback/replay.html',
+  'whole-system/index.html',
+  'writing/index.html',
+]);
+
+// Reusable media-production scripts audited for canonical brand loading and zero substitute wordmarks.
+const MEDIA_PRODUCTION_SCRIPTS = [
+  'scripts/generate-social.py',
+  'scripts/render-showcase.py',
+  'scripts/render-essay-bookplates.py',
+  'scripts/render-launch.py',
+  'media/twelve/edit.py',
+];
+
+function extractLastFooter(html: string): string {
+  const matches = [...html.matchAll(/<footer\b[^>]*>[\s\S]*?<\/footer>/gi)];
+  return matches.length > 0 ? matches[matches.length - 1][0] : '';
+}
+
+export function auditSiteHtmlBrand(path: string, html: string): string[] {
+  const errors: string[] = [];
+  const header = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/i)?.[0] ?? '';
+  const footer = extractLastFooter(html);
+
+  if (!header) {
+    errors.push(`${path}: missing <header>`);
+  } else if (!/\/assets\/logo-[ab]\.png(?:\?[^"']*)?/i.test(header)) {
+    errors.push(`${path}: <header> missing official /assets/logo-b.png or /assets/logo-a.png wordmark`);
+  }
+
+  if (!footer) {
+    errors.push(`${path}: missing site <footer>`);
+  } else if (!/\/assets\/logo-[ab]\.png(?:\?[^"']*)?/i.test(footer)) {
+    errors.push(`${path}: site <footer> missing official /assets/logo-b.png or /assets/logo-a.png wordmark`);
+  }
+
+  // Reject improvised typeset "DECAPOD LABS" brand lockups inside brand/wordmark elements.
+  const improvisedBrandPattern =
+    /<(?:a|span|div|h1|p)\b[^>]*\bclass="[^"]*\b(?:brand|wordmark|logo)\b[^"]*"[^>]*>\s*(?:<[^>]+>\s*)*DECAPOD\s+LABS\s*(?:<\/[^>]+>\s*)*<\/(?:a|span|div|h1|p)>/i;
+  if (improvisedBrandPattern.test(html)) {
+    errors.push(`${path}: improvised typeset DECAPOD LABS brand span detected`);
+  }
+
+  // Reject removed unofficial substitute crab mark.
+  if (html.includes('crab-mark.svg')) {
+    errors.push(`${path}: references removed unofficial crab-mark.svg`);
+  }
+
+  return errors;
+}
+
+export function auditMediaScriptBrand(path: string, source: string): string[] {
+  const errors: string[] = [];
+
+  if (!/logo-[abc]\.png/.test(source)) {
+    errors.push(`${path}: does not load canonical assets/logo-*.png wordmark`);
+  }
+
+  // Reject drawing "DECAPOD LABS" or standalone "DECAPOD" via Pillow draw.text() as a substitute wordmark.
+  if (/draw\.text\([^\n]*["']DECAPOD(?:\s+LABS)?["']/i.test(source)) {
+    errors.push(`${path}: typesets DECAPOD / DECAPOD LABS via draw.text instead of compositing canonical logo`);
+  }
+  if (/title\s*=\s*["']DECAPOD["'][\s\S]{0,240}draw\.text\(/i.test(source)) {
+    errors.push(`${path}: typesets title="DECAPOD" via draw.text instead of compositing canonical logo`);
+  }
+  if ((path === 'scripts/generate-social.py' || path === 'scripts/render-showcase.py') && /HARNESS AI/i.test(source)) {
+    errors.push(`${path}: retains retired HARNESS AI badge/caption`);
+  }
+
+  return errors;
+}
+
+Deno.test('#317/#318 Canonical brand provenance manifest matches exact SHA-256 digests and unreferenced crab-mark.svg stays removed', async () => {
+  const manifest = JSON.parse(await Deno.readTextFile('assets/brand-provenance.json')) as BrandProvenanceManifest;
+  assert(manifest.schema_version === '1.0.0', 'brand provenance schema_version must be 1.0.0');
+  assert(manifest.repository === 'DecapodLabs/decapodlabs.github.io', 'repository field must identify public site repo');
+  assert(Array.isArray(manifest.assets) && manifest.assets.length >= 16, 'manifest must catalog canonical logos, mascots, and product icons');
+
+  const seenPaths = new Set<string>();
+  for (const asset of manifest.assets) {
+    assert(!seenPaths.has(asset.path), `duplicate manifest entry: ${asset.path}`);
+    seenPaths.add(asset.path);
+    assert(/^[a-f0-9]{64}$/.test(asset.sha256), `invalid sha256 format for ${asset.path}`);
+    assert(/^[a-f0-9]{40}$/.test(asset.git_blob_sha1), `invalid git_blob_sha1 format for ${asset.path}`);
+    assert(asset.width > 0 && asset.height > 0, `invalid pixel dimensions for ${asset.path}`);
+
+    const bytes = await Deno.readFile(asset.path);
+    const actualSha256 = await sha256Hex(bytes);
+    assert(
+      actualSha256 === asset.sha256,
+      `SHA-256 mismatch for ${asset.path}: expected ${asset.sha256}, got ${actualSha256}`,
+    );
+  }
+
+  for (const required of [
+    'assets/logo-b.png',
+    'assets/logo-a.png',
+    'assets/logo-c.png',
+    'assets/mascot-github-avatar.png',
+    'assets/icons/decapod.webp',
+    'assets/icons/darkmatter-mark.webp',
+    'assets/icons/memoria.webp',
+    'assets/icons/amnion.webp',
+    'assets/icons/clack.webp',
+  ]) {
+    assert(seenPaths.has(required), `required canonical asset missing from manifest: ${required}`);
+  }
+
+  let crabMarkExists = true;
+  try {
+    await Deno.lstat('assets/crab-mark.svg');
+  } catch (err) {
+    if (err instanceof Deno.errors.NotFound) crabMarkExists = false;
+    else throw err;
+  }
+  assert(!crabMarkExists, 'unreferenced assets/crab-mark.svg must remain removed');
+});
+
+Deno.test('#317/#318 All site-owned HTML pages use official Decapod Labs wordmarks in headers and footers with zero improvised brand spans', async () => {
+  // Portal-owned routes (404.html, metrics/, admin/, cloud/, pricing*, signup/, darkmatter/) are
+  // governed by cloud-app-manifest.json and updated via signed portal bundle syncs.
+  const cloudManifest = JSON.parse(await Deno.readTextFile('cloud-app-manifest.json'));
+  const portalOwnedHtml = new Set<string>(
+    Object.keys(cloudManifest.files).filter((p) => p.endsWith('.html')),
+  );
+
+  const siteHtmlFiles: string[] = [];
+  async function walk(dir: string) {
+    for await (const entry of Deno.readDir(dir)) {
+      if (entry.name === '.git' || entry.name === '.decapod' || entry.name === 'node_modules' || entry.name === 'evidence') {
+        continue;
+      }
+      const rel = dir === '.' ? entry.name : `${dir}/${entry.name}`;
+      if (entry.isDirectory) {
+        await walk(rel);
+      } else if (entry.isFile && entry.name.endsWith('.html')) {
+        if (!portalOwnedHtml.has(rel) && !NON_CHROME_HTML_STUBS.has(rel)) {
+          siteHtmlFiles.push(rel);
+        }
+      }
+    }
+  }
+  await walk('.');
+
+  assert(siteHtmlFiles.length >= 70, `expected >= 70 site-owned HTML documents, found ${siteHtmlFiles.length}`);
+
+  const allErrors: string[] = [];
+  for (const rel of siteHtmlFiles.sort()) {
+    const html = await Deno.readTextFile(rel);
+    allErrors.push(...auditSiteHtmlBrand(rel, html));
+  }
+  assert(allErrors.length === 0, `site-owned HTML brand invariant violations:\n${allErrors.join('\n')}`);
+
+  // Confirm clack/index.html header logo version aligns with footer and rest of site.
+  const clackHtml = await Deno.readTextFile('clack/index.html');
+  assert(!clackHtml.includes('logo-b.png?v=20261127-uplift'), 'clack/index.html must align header logo-b.png cache version');
+
+  // Negative controls: catch improvised DECAPOD LABS brand span and missing footer wordmark.
+  const badSpanErrors = auditSiteHtmlBrand(
+    'synthetic.html',
+    '<header><a class="brand" href="/">DECAPOD LABS</a></header><footer class="footer"><p>Copyright</p></footer>',
+  );
+  assert(badSpanErrors.length >= 2, 'negative control must flag improvised DECAPOD LABS brand and missing wordmarks');
+});
+
+Deno.test('#317/#318 All reusable media-production scripts load canonical wordmarks and never typeset substitute logos', async () => {
+  const allErrors: string[] = [];
+  for (const scriptPath of MEDIA_PRODUCTION_SCRIPTS) {
+    const source = await Deno.readTextFile(scriptPath);
+    allErrors.push(...auditMediaScriptBrand(scriptPath, source));
+  }
+  assert(allErrors.length === 0, `media script brand invariant violations:\n${allErrors.join('\n')}`);
+
+  // Negative controls: reject draw.text("DECAPOD LABS") and missing canonical logo load.
+  const badScriptErrors = auditMediaScriptBrand(
+    'scripts/generate-social.py',
+    'draw.text((105, 104), "DECAPOD LABS", font=f)\ndraw.text((123, 172), "HARNESS AI", font=f)',
+  );
+  assert(badScriptErrors.length >= 3, 'negative control must catch missing logo load, typeset DECAPOD LABS, and HARNESS AI');
+});
+
+Deno.test('#312/#315/#317 Docs parity, editorial source-backed claims, and YouTube /films/ gallery invariants hold', async () => {
+  const [indexHtml, enterpriseHtml, decapodHtml, productsHtml, docsHubHtml, docsDecapodHtml, filmsHtml] = await Promise.all([
+    Deno.readTextFile('index.html'),
+    Deno.readTextFile('enterprise/index.html'),
+    Deno.readTextFile('decapod.html'),
+    Deno.readTextFile('products.html'),
+    Deno.readTextFile('docs/index.html'),
+    Deno.readTextFile('docs/decapod/index.html'),
+    Deno.readTextFile('films/index.html'),
+  ]);
+
+  // Source-backed editorial audit: remove undated download count and uncited 2027 forecast.
+  assert(!indexHtml.includes('16,500+ crates.io downloads'), 'index.html must not contain undated 16,500+ crates.io downloads claim');
+  assert(
+    !enterpriseHtml.includes('spend as much on LLMs for security research and remediation as they do for coding in 2027'),
+    'enterprise/index.html must not contain uncited 2027 security spend forecast',
+  );
+  assert(!decapodHtml.includes('DECAPOD · METACOGNITIVE GOVERNANCE KERNEL'), 'decapod.html hero kicker must lead with plain-English capability');
+  assert(!productsHtml.includes('METACOGNITIVE KERNEL · LOCAL + DARKMATTER'), 'products.html Decapod badge must lead with plain-English capability');
+
+  // Docs portal parity: 5 product icons including Amnion, For teams, Talk to us, footer wordmark, capability-first intros.
+  for (const icon of ['memoria', 'darkmatter-mark', 'decapod', 'clack', 'amnion']) {
+    assert(docsHubHtml.includes(`/assets/icons/${icon}.webp`), `docs/index.html missing ${icon}.webp in Products dropdown`);
+    assert(docsDecapodHtml.includes(`/assets/icons/${icon}.webp`), `docs/decapod/index.html missing ${icon}.webp in Products dropdown`);
+  }
+  assert(
+    docsHubHtml.includes('href="/enterprise/">For teams</a>') &&
+      docsHubHtml.includes('href="/contact/">Talk to us</a>') &&
+      docsHubHtml.includes('Guides and reference for Decapod Labs tools.'),
+    'docs/index.html must match site nav and capability-first hub heading',
+  );
+  const decapodCapabilityIdx = docsDecapodHtml.indexOf('Keep project rules, task ownership, and commit-bound verification in Git');
+  const decapodMetacogIdx = docsDecapodHtml.indexOf('Metacognition for AI coding agents.');
+  assert(
+    decapodCapabilityIdx > 0 && decapodMetacogIdx > 0,
+    'docs/decapod/index.html must present plain-English capability alongside Metacognition for AI coding agents.',
+  );
+
+  // /films/ YouTube cinema gallery checks: zero MP4/VTT downloads, zero autoplay, verified YouTube embeds & anchors.
+  assert(!/Download MP4|English captions<\/a>|\.vtt"\s+download/i.test(filmsHtml), 'films/index.html must not expose MP4 or VTT download links');
+  assert(!/autoplay=1/i.test(filmsHtml), 'films/index.html YouTube embeds must not autoplay');
+  for (const id of [
+    'id="investor"',
+    'id="six-seconds"',
+    'id="walkthrough"',
+    'id="announcing-darkmatter"',
+    'id="intro"',
+    'id="flagship"',
+    'id="social"',
+    'id="skills-wrong-abstraction"',
+    'id="infrastructure-short"',
+    'id="live-nine-agents"',
+    'id="four-labs-demo"',
+  ]) {
+    assert(filmsHtml.includes(id), `films/index.html missing required anchor ${id}`);
+  }
+  for (const ytId of [
+    'qMs--lw3rJc',
+    'sH_FTn5pFNM',
+    'I9803veT-e4',
+    'W18x8oClXEk',
+    '1Zv8iEUgJvo',
+    'YsoQ7I9TOaU',
+    'OBwh8sTv3CA',
+    'QVm91n05heE',
+    'n7_CfdqlsB0',
+    'mB17EOXnIwo',
+  ]) {
+    assert(
+      filmsHtml.includes(`https://www.youtube-nocookie.com/embed/${ytId}?rel=0&amp;cc_load_policy=1`),
+      `films/index.html missing privacy-enhanced YouTube embed for ${ytId}`,
+    );
+  }
+});

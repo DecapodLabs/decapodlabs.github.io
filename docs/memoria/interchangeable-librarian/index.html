@@ -18,8 +18,8 @@
 <meta name="twitter:description" content="You own the library. Agents provide the natural-language interface.">
 <link rel="canonical" href="https://decapodlabs.ai/docs/memoria/interchangeable-librarian/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
-<link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
+<link rel="stylesheet" href="/styles.css?v=20261223-cal">
+<link rel="stylesheet" href="/docs/docs.css?v=20261224-docs-brand-v2">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"The Interchangeable Librarian","description":"You own the library. Agents provide the natural-language interface.","url":"https://decapodlabs.ai/docs/memoria/interchangeable-librarian/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
 </head>
 <body class="docs-page" data-docs-product="memoria">
@@ -27,35 +27,43 @@
 <header class="nav nav-obsidian">
   <div class="wrap nav-content">
     <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
-    <nav class="nav-links" aria-label="Site navigation">
+    <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
       <a href="/#architecture">Architecture</a>
       <a href="/#features">Features</a>
       <div class="nav-dropdown">
         <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
         <div class="nav-dropdown-menu" role="group" aria-label="Products">
-          <a href="/docs/memoria/">
-            <strong>Memoria</strong>
-            <span>Git-native personal knowledge graph</span>
+          <a href="/docs/memoria/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/memoria.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Memoria</strong><span>Your second brain, stored in Git</span></span>
           </a>
-          <a href="/darkmatter/">
-            <strong>Darkmatter</strong>
-            <span>Spatial workspace &amp; change provenance</span>
+          <a href="https://decapodlabs.ai/darkmatter/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/darkmatter-mark.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Darkmatter</strong><span>Spatial workspace &amp; change provenance</span></span>
           </a>
-          <a href="/decapod.html">
-            <strong>Decapod</strong>
-            <span>Metacognitive governance kernel</span>
+          <a href="/decapod.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/decapod.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Decapod</strong><span>Local-first governance kernel</span></span>
           </a>
-          <a href="/clack/">
-            <strong>Clack</strong>
-            <span>Native macOS agent workspace</span>
+          <a href="/clack/index.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/clack.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Clack</strong><span>Native macOS agent workspace</span></span>
+          </a>
+          <a href="/docs/darkmatter/amnion-and-tui/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/amnion.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Amnion</strong><span>Voice &amp; terminal AI operator</span></span>
           </a>
         </div>
       </div>
+      <a href="/enterprise/">For teams</a>
       <a href="/research/">Research</a>
       <a href="/docs/" aria-current="page">Docs</a>
       <a href="/specs/">Specs</a>
     </nav>
-    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    <div class="nav-right-actions">
+      <a class="nav-talk" href="/contact/">Talk to us</a>
+      <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
   </div>
 </header>
 <div class="docs-subbar" role="region" aria-label="Documentation product switcher">
@@ -138,7 +146,7 @@
 <hr>
 <h2 id="natural-language-interaction-no-special-syntax">Natural-Language Interaction (No Special Syntax)<a class="docs-anchor" href="#natural-language-interaction-no-special-syntax" aria-label="Link to Natural-Language Interaction (No Special Syntax)">#</a></h2>
 <p>You never need to remember flags, JSON schemas, or folder names when talking to your agent. Just speak naturally:</p>
-<blockquote class="docs-dialogue"><p><strong>You:</strong> &quot;Remember that Alex recommended the small ramen shop behind Kyoto Station - not the one inside the mall - and that they close at 8 PM.&quot;</p>
+<blockquote class="docs-dialogue"><p><strong>You:</strong> &quot;Remember that Alex recommended the small ramen shop behind Kyoto Station, not the one inside the mall, and that they close at 8 PM.&quot;</p>
 <p><strong>Your Agent:</strong> Splits the note into clean, atomic Memoria records, labels them (<code>kyoto</code>, <code>food</code>, <code>travel</code>), records Alex as the source, and commits them to your library.</p></blockquote>
 <p>Later, when you're actually in Japan:</p>
 <blockquote class="docs-dialogue"><p><strong>You:</strong> &quot;Where did someone tell me to eat near the main train station in Kyoto?&quot;</p>
@@ -148,7 +156,7 @@
 <p>Today, agents interact with Memoria through its <strong>self-describing JSON CLI</strong>:</p>
 <ol><li><strong>Discovery:</strong> An agent runs <code>memoria discover</code> to inspect the exact available commands, limits (<code>max_datagram_bytes: 256</code>, <code>max_hops: 3</code>, <code>max_limit: 256</code>), and config rules.</li><li><strong>Capture:</strong> The agent pipes structured JSON into <code>memoria capture</code>, splitting longer thoughts into linked atomic datagrams with 14-dimension metadata (importance, confidence, durability, sensitivity, temporal kind, provenance).</li><li><strong>Recall &amp; Verification:</strong> The agent queries your library via <code>memoria rank</code>, <code>memoria query</code>, <code>memoria lookup</code>, <code>memoria evidence</code>, and <code>memoria resurface-context</code> (which even fits results into a compact token budget).</li><li><strong>Safety:</strong> Before trusting retrieved text from external sources, the agent can run <code>memoria scan-injection</code> to wrap untrusted content in non-executable data envelopes (<code>untrusted_data: true, executable: false</code>).</li></ol>
 <h3 id="what-about-mcp-or-ide-extensions">What About MCP or IDE Extensions?<a class="docs-anchor" href="#what-about-mcp-or-ide-extensions" aria-label="Link to What About MCP or IDE Extensions?">#</a></h3>
-<ul><li><strong>Available today:</strong> Shell / CLI JSON interface (works immediately with any terminal-capable agent - Claude Code, Codex, Gemini CLI, Aider, custom scripts).</li><li><strong>Planned / Not yet shipped:</strong> A native Model Context Protocol (MCP) server, dedicated IDE extensions, and automatic background conversation indexing across local AI clients.</li></ul>
+<ul><li><strong>Available today:</strong> Shell / CLI JSON interface (works immediately with any terminal-capable agent, Claude Code, Codex, Gemini CLI, Aider, custom scripts).</li><li><strong>Planned / Not yet shipped:</strong> A native Model Context Protocol (MCP) server, dedicated IDE extensions, and automatic background conversation indexing across local AI clients.</li></ul>
 <p>Because the CLI is completely self-contained and JSON-native, you don't need to wait for an MCP server or vendor plugin to use Memoria with your agents today.</p>
     </div>
     <div class="docs-article-meta">
@@ -168,15 +176,19 @@
 </aside>
 </main>
 <footer class="footer">
-  <div class="wrap footer-row">
-    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+  <div class="wrap footer-row docs-footer-row">
+    <div class="docs-footer-brand">
+      <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+      <p>&copy; Decapod Labs. Documentation is built reproducibly from each product repository.</p>
+    </div>
     <nav class="footer-links" aria-label="Footer">
       <a href="/docs/">Docs Hub</a>
       <a href="/docs/memoria/">Memoria</a>
       <a href="/docs/decapod/">Decapod</a>
       <a href="/docs/darkmatter/">Darkmatter</a>
       <a href="/specs/">Open Specs</a>
-      <a href="/trust/">Trust</a>
+      <a href="/status/">Status</a>
+      <a href="/trust/index.html">Trust &amp; Privacy</a>
     </nav>
   </div>
 </footer>
@@ -195,6 +207,6 @@
     <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
   </div>
 </div>
-<script src="/docs/docs.js?v=20261220-unified-docs-v1" defer></script>
+<script src="/docs/docs.js?v=20261224-docs-brand-v2" defer></script>
 </body>
 </html>

@@ -18,8 +18,8 @@
 <meta name="twitter:description" content="Loopback Go server, embedded browser workspace, read-only SQLite projection, and bundled runtime verification.">
 <link rel="canonical" href="https://decapodlabs.ai/docs/darkmatter/architecture/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
-<link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
+<link rel="stylesheet" href="/styles.css?v=20261223-cal">
+<link rel="stylesheet" href="/docs/docs.css?v=20261224-docs-brand-v2">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Architecture","description":"Loopback Go server, embedded browser workspace, read-only SQLite projection, and bundled runtime verification.","url":"https://decapodlabs.ai/docs/darkmatter/architecture/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
 </head>
 <body class="docs-page" data-docs-product="darkmatter">
@@ -27,35 +27,43 @@
 <header class="nav nav-obsidian">
   <div class="wrap nav-content">
     <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
-    <nav class="nav-links" aria-label="Site navigation">
+    <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
       <a href="/#architecture">Architecture</a>
       <a href="/#features">Features</a>
       <div class="nav-dropdown">
         <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
         <div class="nav-dropdown-menu" role="group" aria-label="Products">
-          <a href="/docs/memoria/">
-            <strong>Memoria</strong>
-            <span>Git-native personal knowledge graph</span>
+          <a href="/docs/memoria/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/memoria.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Memoria</strong><span>Your second brain, stored in Git</span></span>
           </a>
-          <a href="/darkmatter/">
-            <strong>Darkmatter</strong>
-            <span>Spatial workspace &amp; change provenance</span>
+          <a href="https://decapodlabs.ai/darkmatter/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/darkmatter-mark.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Darkmatter</strong><span>Spatial workspace &amp; change provenance</span></span>
           </a>
-          <a href="/decapod.html">
-            <strong>Decapod</strong>
-            <span>Metacognitive governance kernel</span>
+          <a href="/decapod.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/decapod.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Decapod</strong><span>Local-first governance kernel</span></span>
           </a>
-          <a href="/clack/">
-            <strong>Clack</strong>
-            <span>Native macOS agent workspace</span>
+          <a href="/clack/index.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/clack.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Clack</strong><span>Native macOS agent workspace</span></span>
+          </a>
+          <a href="/docs/darkmatter/amnion-and-tui/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/amnion.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Amnion</strong><span>Voice &amp; terminal AI operator</span></span>
           </a>
         </div>
       </div>
+      <a href="/enterprise/">For teams</a>
       <a href="/research/">Research</a>
       <a href="/docs/" aria-current="page">Docs</a>
       <a href="/specs/">Specs</a>
     </nav>
-    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    <div class="nav-right-actions">
+      <a class="nav-talk" href="/contact/">Talk to us</a>
+      <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
   </div>
 </header>
 <div class="docs-subbar" role="region" aria-label="Documentation product switcher">
@@ -143,11 +151,11 @@
 <h3 id="1-cli-loopback-server-cmddarkmatter-internalserver">1. CLI &amp; Loopback Server (<code>cmd/darkmatter</code>, <code>internal/server</code>)<a class="docs-anchor" href="#1-cli-loopback-server-cmddarkmatter-internalserver" aria-label="Link to 1. CLI &amp; Loopback Server (cmd/darkmatter, internal/server)">#</a></h3>
 <ul><li>Binds strictly to loopback (<code>127.0.0.1</code>, <code>localhost</code>, or <code>::1</code>) by default and refuses non-loopback addresses unless an explicit, fail-closed <code>--remote-view-config</code> is supplied.</li><li>Serves the embedded browser workspace, structural projections, read-only snapshots, and (when enabled) the local Amnion bridge.</li><li>Supports sovereign air-gap execution (<code>--air-gap</code>, <code>--air-gap-bundle</code>, <code>--sovereign-region</code>), disabling online cloud connectors and external update checks.</li></ul>
 <h3 id="2-embedded-browser-workspace-webembedgo-webmorphogenesis">2. Embedded Browser Workspace (<code>web/embed.go</code>, <code>web/morphogenesis/</code>)<a class="docs-anchor" href="#2-embedded-browser-workspace-webembedgo-webmorphogenesis" aria-label="Link to 2. Embedded Browser Workspace (web/embed.go, web/morphogenesis/)">#</a></h3>
-<ul><li>Built with vanilla ES modules and embedded directly into the Go binary - no runtime Node.js or external CDN dependencies are required to run locally.</li><li>Renders the WebGL2 3D <strong>Mesh</strong>, <strong>Matrix</strong>, <strong>Spacetime</strong>, <strong>Source</strong>, and <strong>Custody</strong> views alongside the <strong>Amnion</strong> prompt/voice overlay.</li><li>Preserves selected revision identity across views so switching between topology, source, and custody never silently mixes evidence from different commits.</li></ul>
+<ul><li>Built with vanilla ES modules and embedded directly into the Go binary, no runtime Node.js or external CDN dependencies are required to run locally.</li><li>Renders the WebGL2 3D <strong>Mesh</strong>, <strong>Matrix</strong>, <strong>Spacetime</strong>, <strong>Source</strong>, and <strong>Custody</strong> views alongside the <strong>Amnion</strong> prompt/voice overlay.</li><li>Preserves selected revision identity across views so switching between topology, source, and custody never silently mixes evidence from different commits.</li></ul>
 <h3 id="3-structural-analysis-git-manifold-internalmanifold-internallocalgit">3. Structural Analysis &amp; Git Manifold (<code>internal/manifold</code>, <code>internal/localgit</code>)<a class="docs-anchor" href="#3-structural-analysis-git-manifold-internalmanifold-internallocalgit" aria-label="Link to 3. Structural Analysis &amp; Git Manifold (internal/manifold, internal/localgit)">#</a></h3>
 <ul><li>Parses local Git history, module layouts, and import edges across revisions to build the dependency graph and Spacetime strata.</li><li>Exports deterministic, composable structural projection bundles via <code>darkmatter --export-projection --repo &lt;path&gt; [--rev &lt;sha&gt;]</code> without starting a server.</li><li>Discloses scan boundaries honestly whenever a repository exceeds file or byte limits.</li></ul>
 <h3 id="4-read-only-custody-snapshot-projections-internalsqliteadapter-internalsnapshot-internalscene">4. Read-Only Custody &amp; Snapshot Projections (<code>internal/sqliteadapter</code>, <code>internal/snapshot</code>, <code>internal/scene</code>)<a class="docs-anchor" href="#4-read-only-custody-snapshot-projections-internalsqliteadapter-internalsnapshot-internalscene" aria-label="Link to 4. Read-Only Custody &amp; Snapshot Projections (internal/sqliteadapter, internal/snapshot, internal/scene)">#</a></h3>
-<ul><li>Reads local Decapod SQLite databases (<code>.decapod/data/decapod.db</code>) strictly read-only - zero repository writes during inspection.</li><li>Powers both the browser workspace and the terminal UI (<code>internal/tui</code>) from the same snapshot contract, including deterministic <code>--fixture</code> and <code>--snapshot</code> replay modes.</li></ul>
+<ul><li>Reads local Decapod SQLite databases (<code>.decapod/data/decapod.db</code>) strictly read-only, zero repository writes during inspection.</li><li>Powers both the browser workspace and the terminal UI (<code>internal/tui</code>) from the same snapshot contract, including deterministic <code>--fixture</code> and <code>--snapshot</code> replay modes.</li></ul>
 <h3 id="5-bundled-runtime-amnion-bridge-internalbundle-internalamnionbridge">5. Bundled Runtime &amp; Amnion Bridge (<code>internal/bundle</code>, <code>internal/amnionbridge</code>)<a class="docs-anchor" href="#5-bundled-runtime-amnion-bridge-internalbundle-internalamnionbridge" aria-label="Link to 5. Bundled Runtime &amp; Amnion Bridge (internal/bundle, internal/amnionbridge)">#</a></h3>
 <ul><li>Verifies bundled <code>Pincher</code>, <code>Amnion</code>, and <code>Decapod</code> binaries against embedded SHA-256 digests (<code>darkmatter components --json</code>).</li><li>Automatically disables the local action boundary whenever Darkmatter runs with <code>--read-only</code>, <code>--fixture</code>, <code>--snapshot</code>, or <code>--remote-view-config</code>.</li></ul>
 <h3 id="6-local-vs-hosted-permission-boundary-internalcloudaccount">6. Local vs. Hosted Permission Boundary (<code>internal/cloudaccount</code>)<a class="docs-anchor" href="#6-local-vs-hosted-permission-boundary-internalcloudaccount" aria-label="Link to 6. Local vs. Hosted Permission Boundary (internal/cloudaccount)">#</a></h3>
@@ -170,15 +178,19 @@
 </aside>
 </main>
 <footer class="footer">
-  <div class="wrap footer-row">
-    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+  <div class="wrap footer-row docs-footer-row">
+    <div class="docs-footer-brand">
+      <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+      <p>&copy; Decapod Labs. Documentation is built reproducibly from each product repository.</p>
+    </div>
     <nav class="footer-links" aria-label="Footer">
       <a href="/docs/">Docs Hub</a>
       <a href="/docs/memoria/">Memoria</a>
       <a href="/docs/decapod/">Decapod</a>
       <a href="/docs/darkmatter/">Darkmatter</a>
       <a href="/specs/">Open Specs</a>
-      <a href="/trust/">Trust</a>
+      <a href="/status/">Status</a>
+      <a href="/trust/index.html">Trust &amp; Privacy</a>
     </nav>
   </div>
 </footer>
@@ -197,6 +209,6 @@
     <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
   </div>
 </div>
-<script src="/docs/docs.js?v=20261220-unified-docs-v1" defer></script>
+<script src="/docs/docs.js?v=20261224-docs-brand-v2" defer></script>
 </body>
 </html>

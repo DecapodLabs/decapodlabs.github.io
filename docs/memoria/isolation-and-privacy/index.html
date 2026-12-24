@@ -18,8 +18,8 @@
 <meta name="twitter:description" content="Private GitHub templates, local-only directories, sensitivity controls, and redaction.">
 <link rel="canonical" href="https://decapodlabs.ai/docs/memoria/isolation-and-privacy/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
-<link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
+<link rel="stylesheet" href="/styles.css?v=20261223-cal">
+<link rel="stylesheet" href="/docs/docs.css?v=20261224-docs-brand-v2">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Isolation, Privacy & Git Repos","description":"Private GitHub templates, local-only directories, sensitivity controls, and redaction.","url":"https://decapodlabs.ai/docs/memoria/isolation-and-privacy/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
 </head>
 <body class="docs-page" data-docs-product="memoria">
@@ -27,35 +27,43 @@
 <header class="nav nav-obsidian">
   <div class="wrap nav-content">
     <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
-    <nav class="nav-links" aria-label="Site navigation">
+    <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
       <a href="/#architecture">Architecture</a>
       <a href="/#features">Features</a>
       <div class="nav-dropdown">
         <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
         <div class="nav-dropdown-menu" role="group" aria-label="Products">
-          <a href="/docs/memoria/">
-            <strong>Memoria</strong>
-            <span>Git-native personal knowledge graph</span>
+          <a href="/docs/memoria/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/memoria.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Memoria</strong><span>Your second brain, stored in Git</span></span>
           </a>
-          <a href="/darkmatter/">
-            <strong>Darkmatter</strong>
-            <span>Spatial workspace &amp; change provenance</span>
+          <a href="https://decapodlabs.ai/darkmatter/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/darkmatter-mark.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Darkmatter</strong><span>Spatial workspace &amp; change provenance</span></span>
           </a>
-          <a href="/decapod.html">
-            <strong>Decapod</strong>
-            <span>Metacognitive governance kernel</span>
+          <a href="/decapod.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/decapod.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Decapod</strong><span>Local-first governance kernel</span></span>
           </a>
-          <a href="/clack/">
-            <strong>Clack</strong>
-            <span>Native macOS agent workspace</span>
+          <a href="/clack/index.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/clack.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Clack</strong><span>Native macOS agent workspace</span></span>
+          </a>
+          <a href="/docs/darkmatter/amnion-and-tui/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/amnion.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Amnion</strong><span>Voice &amp; terminal AI operator</span></span>
           </a>
         </div>
       </div>
+      <a href="/enterprise/">For teams</a>
       <a href="/research/">Research</a>
       <a href="/docs/" aria-current="page">Docs</a>
       <a href="/specs/">Specs</a>
     </nav>
-    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    <div class="nav-right-actions">
+      <a class="nav-talk" href="/contact/">Talk to us</a>
+      <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
   </div>
 </header>
 <div class="docs-subbar" role="region" aria-label="Documentation product switcher">
@@ -117,17 +125,17 @@
 <h2 id="private-github-template-privacy-implications">Private GitHub Template &amp; Privacy Implications<a class="docs-anchor" href="#private-github-template-privacy-implications" aria-label="Link to Private GitHub Template &amp; Privacy Implications">#</a></h2>
 <p>When you click the one-click install link:</p>
 <p><a href="https://github.com/new?template_owner=DecapodLabs&amp;template_name=memoria&amp;visibility=private&amp;name=memoria&amp;owner=%40me" target="_blank" rel="noopener noreferrer">Create Private Memoria Repository →</a></p>
-<p>GitHub pre-selects <strong><code>visibility=private</code></strong>, creating a fresh, independent repository under your own account - not a public fork.</p>
+<p>GitHub pre-selects <strong><code>visibility=private</code></strong>, creating a fresh, independent repository under your own account, not a public fork.</p>
 <h3 id="what-github-sees-vs-what-decapod-labs-sees">What GitHub Sees vs. What Decapod Labs Sees<a class="docs-anchor" href="#what-github-sees-vs-what-decapod-labs-sees" aria-label="Link to What GitHub Sees vs. What Decapod Labs Sees">#</a></h3>
-<ul><li><strong>Decapod Labs sees nothing.</strong> There is no Decapod Labs server, telemetry endpoint, analytics beacon, or cloud sync service.</li><li><strong>GitHub hosts your private repo</strong> (if you choose to sync to GitHub), subject to your GitHub account security, SSH keys, and repository access controls.</li><li><strong>Want zero third-party hosting?</strong> Use a <a href="/docs/memoria/installation/#option-2-local-only-directory-no-github-required">Local-Only Directory</a> with no remote, or push to your own self-hosted Git server (Gitea, Forgejo, bare SSH server).</li></ul>
+<ul><li><strong>Decapod Labs sees nothing.</strong> There is no Decapod Labs server, telemetry endpoint, analytics beacon, or cloud sync service.</li><li><strong>GitHub hosts your private repo</strong> (if you choose to sync to GitHub), subject to your GitHub account security, SSH keys, and repository access controls.</li><li><strong>Want zero third-party hosting?</strong> Use a <a href="/docs/memoria/installation/#path-a-local-only-directory-zero-account-100-offline">Local-Only Directory</a> with no remote, or push to your own self-hosted Git server (Gitea, Forgejo, bare SSH server).</li></ul>
 <h3 id="built-in-privacy-safeguards-in-memoria">Built-In Privacy Safeguards in Memoria<a class="docs-anchor" href="#built-in-privacy-safeguards-in-memoria" aria-label="Link to Built-In Privacy Safeguards in Memoria">#</a></h3>
 <p>Memoria enforces multiple fail-closed privacy guards in code:</p>
 <ol><li><strong>Hard block on public upstream pushes:</strong> <code>memoria sync</code> refuses to push to <code>DecapodLabs/memoria</code> (<code>src/config.rs::is_public_memoria_url</code>).</li><li><strong>Verified private visibility before PRs:</strong> When a protected branch requires a PR fallback (<code>src/pr_publish.rs</code>), Memoria runs <code>gh repo view --json isPrivate</code>. If the repo is <code>Public</code>, it aborts with an error. If visibility is <code>Unknown</code>, it keeps changes local (<code>privacy_unverified</code>).</li><li><strong>Zero-PII CI verification:</strong> Both <code>memoria status</code> and <code>memoria check-ci-diff</code> validate graph integrity and report counts without printing note text to logs or CI output.</li><li><strong>Redacted config output:</strong> <code>memoria config --redacted</code> masks your <code>remote_url</code> before sharing diagnostics.</li></ol>
 <hr>
 <h2 id="personal-organizational-project-specific-isolation">Personal, Organizational &amp; Project-Specific Isolation<a class="docs-anchor" href="#personal-organizational-project-specific-isolation" aria-label="Link to Personal, Organizational &amp; Project-Specific Isolation">#</a></h2>
 <p>In Memoria, <strong>one Git repository = one isolated knowledge library</strong> at the repository-ACL boundary.</p>
-<p>Be explicit about what each isolation layer enforces - and what it does <strong>not</strong> enforce:</p>
-<ol><li><strong>Git repository ACLs:</strong> Anyone who can clone a Git repository can read every reachable object in its Git history. Repository separation prevents accidental cross-repo leakage, but Git itself does <strong>not</strong> provide record-level access control inside a single cloned repository.</li><li><strong>In-process capability grants (<code>LibrarianGrant</code>):</strong> Enforce fail-closed monotonic scope intersections (<code>stores</code>, <code>roots</code>, <code>projects</code>, <code>audiences</code>, <code>sensitivity</code>, <code>allowed_actions</code>, and <code>expires_at</code>) before candidate ranking and again at delivery time.</li><li><strong>Independently mediated access (<code>memoria librarian-mediated</code> / <code>HostAuthorityProvider</code>):</strong> Resolves grants, revocations, and wall-clock time outside agent-controlled input. By contrast, direct owner-local CLI commands (<code>memoria librarian</code>, unmediated <code>derived-view query/export</code>) trust the local owner invoking them.</li><li><strong>OS / container filesystem isolation (required when sharing a host UID):</strong> Any unsandboxed process running under the same OS user account can directly open local files, indexes, or Git clones on disk bypassing Memoria's API. Scoped agents MUST run under separate OS principals, containers, or restricted mount namespaces where raw private stores and host authority files are unreadable.</li><li><strong>Disclosure, publication &amp; irrevocable copies:</strong> Knowledge recall never grants write, approval, execution, or publication authority. Once content is disclosed to a recipient or copied into an external system, revoking a future grant stops subsequent deliveries - it cannot recall bytes already copied.</li></ol>
+<p>Be explicit about what each isolation layer enforces, and what it does <strong>not</strong> enforce:</p>
+<ol><li><strong>Git repository ACLs:</strong> Anyone who can clone a Git repository can read every reachable object in its Git history. Repository separation prevents accidental cross-repo leakage, but Git itself does <strong>not</strong> provide record-level access control inside a single cloned repository.</li><li><strong>In-process capability grants (<code>LibrarianGrant</code>):</strong> Enforce fail-closed monotonic scope intersections (<code>stores</code>, <code>roots</code>, <code>projects</code>, <code>audiences</code>, <code>sensitivity</code>, <code>allowed_actions</code>, and <code>expires_at</code>) before candidate ranking and again at delivery time.</li><li><strong>Independently mediated access (<code>memoria librarian-mediated</code> / <code>HostAuthorityProvider</code>):</strong> Resolves grants, revocations, and wall-clock time outside agent-controlled input. By contrast, direct owner-local CLI commands (<code>memoria librarian</code>, unmediated <code>derived-view query/export</code>) trust the local owner invoking them.</li><li><strong>OS / container filesystem isolation (required when sharing a host UID):</strong> Any unsandboxed process running under the same OS user account can directly open local files, indexes, or Git clones on disk bypassing Memoria's API. Scoped agents MUST run under separate OS principals, containers, or restricted mount namespaces where raw private stores and host authority files are unreadable.</li><li><strong>Disclosure, publication &amp; irrevocable copies:</strong> Knowledge recall never grants write, approval, execution, or publication authority. Once content is disclosed to a recipient or copied into an external system, revoking a future grant stops subsequent deliveries, it cannot recall bytes already copied.</li></ol>
 <div class="docs-table-wrap"><table><thead><tr><th>Library</th><th>Where It Lives</th><th>Access Control</th></tr></thead><tbody><tr><td><strong>Personal Second Brain</strong></td><td>Private personal GitHub repo (<code>github.com/&lt;you&gt;/memoria</code>) or local-only folder</td><td>Only you (Git repo ACL + OS file permissions)</td></tr><tr><td><strong>Team / Organization Knowledge</strong></td><td>Private org GitHub repo (<code>github.com/&lt;org&gt;/team-memoria</code>)</td><td>Org GitHub teams &amp; branch protection</td></tr><tr><td><strong>Project-Specific Knowledge</strong></td><td>Dedicated private repo per client or project (<code>github.com/&lt;org&gt;/project-x-memoria</code>)</td><td>Project collaborators only</td></tr></tbody></table></div>
 <p><em>(Note: Multi-store read-only research recovery is available via <code>memoria recover-research</code> with per-store <code>repo_path</code>, <code>filter</code>, and <code>permitted</code> flags so denied stores are never opened or scored. See <a href="/docs/memoria/shared-second-brains/">Shared Second Brains</a> for the reproducible two-human, two-client walkthrough.)</em></p>
 <hr>
@@ -148,7 +156,7 @@
 <p>If you need to remove a sensitive note from active recall and exports:</p>
 <div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>memoria redact HEAD &lt;node-id&gt; redact-cleanup</code></pre></div>
 <ul><li>Replaces the node's payload and provenance with <code>[REDACTED]</code>.</li><li>Marks the node <code>Superseded</code> and <code>Dismissed</code>, and blocks accidental resurrection.</li><li>Reports any <code>unresolved_dependent_copies</code> (by ID only, never payload).</li></ul>
-<blockquote><p><strong>Important Git reality:</strong> Because Git history is append-only, <code>memoria redact</code> prevents the note from ever appearing in future searches, resurfacing, or exports - but <strong>prior Git commits still contain the historical bytes</strong>. If you accidentally committed a secret or legally sensitive record that must be purged from history completely, run a filtered <code>memoria export</code>, initialize a brand-new repository from that clean export, and delete the old repository and all clones.</p></blockquote>
+<blockquote><p><strong>Important Git reality:</strong> Because Git history is append-only, <code>memoria redact</code> prevents the note from ever appearing in future searches, resurfacing, or exports, but <strong>prior Git commits still contain the historical bytes</strong>. If you accidentally committed a secret or legally sensitive record that must be purged from history completely, run a filtered <code>memoria export</code>, initialize a brand-new repository from that clean export, and delete the old repository and all clones.</p></blockquote>
     </div>
     <div class="docs-article-meta">
       <span>Owned by <code>DecapodLabs/memoria</code></span>
@@ -167,15 +175,19 @@
 </aside>
 </main>
 <footer class="footer">
-  <div class="wrap footer-row">
-    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+  <div class="wrap footer-row docs-footer-row">
+    <div class="docs-footer-brand">
+      <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+      <p>&copy; Decapod Labs. Documentation is built reproducibly from each product repository.</p>
+    </div>
     <nav class="footer-links" aria-label="Footer">
       <a href="/docs/">Docs Hub</a>
       <a href="/docs/memoria/">Memoria</a>
       <a href="/docs/decapod/">Decapod</a>
       <a href="/docs/darkmatter/">Darkmatter</a>
       <a href="/specs/">Open Specs</a>
-      <a href="/trust/">Trust</a>
+      <a href="/status/">Status</a>
+      <a href="/trust/index.html">Trust &amp; Privacy</a>
     </nav>
   </div>
 </footer>
@@ -194,6 +206,6 @@
     <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
   </div>
 </div>
-<script src="/docs/docs.js?v=20261220-unified-docs-v1" defer></script>
+<script src="/docs/docs.js?v=20261224-docs-brand-v2" defer></script>
 </body>
 </html>

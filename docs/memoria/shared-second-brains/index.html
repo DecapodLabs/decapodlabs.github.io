@@ -18,8 +18,8 @@
 <meta name="twitter:description" content="Collaborate across independently owned personal and shared Git stores with SSH provenance, strict boundaries, and offline safety.">
 <link rel="canonical" href="https://decapodlabs.ai/docs/memoria/shared-second-brains/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/styles.css?v=20261214-metacog">
-<link rel="stylesheet" href="/docs/docs.css?v=20261220-unified-docs-v1">
+<link rel="stylesheet" href="/styles.css?v=20261223-cal">
+<link rel="stylesheet" href="/docs/docs.css?v=20261224-docs-brand-v2">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Shared Second Brains","description":"Collaborate across independently owned personal and shared Git stores with SSH provenance, strict boundaries, and offline safety.","url":"https://decapodlabs.ai/docs/memoria/shared-second-brains/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
 </head>
 <body class="docs-page" data-docs-product="memoria">
@@ -27,35 +27,43 @@
 <header class="nav nav-obsidian">
   <div class="wrap nav-content">
     <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
-    <nav class="nav-links" aria-label="Site navigation">
+    <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
       <a href="/#architecture">Architecture</a>
       <a href="/#features">Features</a>
       <div class="nav-dropdown">
         <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
         <div class="nav-dropdown-menu" role="group" aria-label="Products">
-          <a href="/docs/memoria/">
-            <strong>Memoria</strong>
-            <span>Git-native personal knowledge graph</span>
+          <a href="/docs/memoria/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/memoria.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Memoria</strong><span>Your second brain, stored in Git</span></span>
           </a>
-          <a href="/darkmatter/">
-            <strong>Darkmatter</strong>
-            <span>Spatial workspace &amp; change provenance</span>
+          <a href="https://decapodlabs.ai/darkmatter/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/darkmatter-mark.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Darkmatter</strong><span>Spatial workspace &amp; change provenance</span></span>
           </a>
-          <a href="/decapod.html">
-            <strong>Decapod</strong>
-            <span>Metacognitive governance kernel</span>
+          <a href="/decapod.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/decapod.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Decapod</strong><span>Local-first governance kernel</span></span>
           </a>
-          <a href="/clack/">
-            <strong>Clack</strong>
-            <span>Native macOS agent workspace</span>
+          <a href="/clack/index.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/clack.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Clack</strong><span>Native macOS agent workspace</span></span>
+          </a>
+          <a href="/docs/darkmatter/amnion-and-tui/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/amnion.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Amnion</strong><span>Voice &amp; terminal AI operator</span></span>
           </a>
         </div>
       </div>
+      <a href="/enterprise/">For teams</a>
       <a href="/research/">Research</a>
       <a href="/docs/" aria-current="page">Docs</a>
       <a href="/specs/">Specs</a>
     </nav>
-    <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    <div class="nav-right-actions">
+      <a class="nav-talk" href="/contact/">Talk to us</a>
+      <a class="nav-cta" href="https://github.com/DecapodLabs" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
   </div>
 </header>
 <div class="docs-subbar" role="region" aria-label="Documentation product switcher">
@@ -121,7 +129,7 @@
 <p>Memoria explicitly distinguishes <strong>five principal roles</strong> (inspectable via <code>memoria store-boundaries</code>, <code>memoria setup</code>, and <code>memoria verify-provenance</code>):</p>
 <ol><li><strong><code>store_owner</code></strong>: Human or organization controlling repository hosting, host ACLs, branch protection, signing trust anchors, and retention.</li><li><strong><code>repository_principal</code></strong>: Authenticated Git transport/hosting credential authorized to fetch and/or push commits.</li><li><strong><code>delegated_agent</code></strong>: Ephemeral AI client operating on a local checkout (<code>agent_identity: null</code> in Git verification; never authenticated by a shared commit signer or asserted text).</li><li><strong><code>recipient_identity</code></strong>: Reader receiving a share, citation, or forwarded bundle.</li><li><strong><code>verified_signing_principal</code> (<code>verified_writer</code>)</strong>: Cryptographic SSH commit signer verified locally against an out-of-tree <code>memoria.writerAllowedSigners</code> trust anchor on the exact introducing commit.</li></ol>
 <p><strong>Non-negotiable authority invariants:</strong></p>
-<ul><li>A handle, message, signature, or invitation reference alone grants <strong>zero</strong> read, write, or admin authority.</li><li>Reading or writing shared store <code>S</code> grants <strong>zero</strong> authority in personal stores <code>A</code> or <code>B</code> or any external system (<code>non_transferable_authority: true</code>).</li><li>An asserted <code>source</code> string never proves a writer (<code>writer_verified: false</code>), and a valid signature proves who signed a commit - not that the prose is factually true (<code>signature_establishes_truth: false</code>).</li></ul>
+<ul><li>A handle, message, signature, or invitation reference alone grants <strong>zero</strong> read, write, or admin authority.</li><li>Reading or writing shared store <code>S</code> grants <strong>zero</strong> authority in personal stores <code>A</code> or <code>B</code> or any external system (<code>non_transferable_authority: true</code>).</li><li>An asserted <code>source</code> string never proves a writer (<code>writer_verified: false</code>), and a valid signature proves who signed a commit, not that the prose is factually true (<code>signature_establishes_truth: false</code>).</li></ul>
 <hr>
 <h2 id="honest-git-clone-revocation-boundaries">Honest Git Clone &amp; Revocation Boundaries<a class="docs-anchor" href="#honest-git-clone-revocation-boundaries" aria-label="Link to Honest Git Clone &amp; Revocation Boundaries">#</a></h2>
 <p>Run <code>memoria store-boundaries</code> to inspect the machine-readable boundary contract (<code>memoria.store_boundaries.v1</code>):</p>
@@ -152,7 +160,7 @@ for name in personal-a personal-b shared-s; do
   git clone --bare &quot;$WORK/seed-$name&quot; &quot;$WORK/$name.git&quot;
   rm -rf &quot;$WORK/seed-$name&quot;
 done</code></pre></div>
-<p>For real host write enforcement on <code>shared-s.git</code>, configure Git hosting ACLs/branch protection - or for local testing, install a <code>hooks/pre-receive</code> script in <code>$WORK/shared-s.git</code> that verifies <code>git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile=&quot;$WORK/allowed_signers&quot; log -1 --format=%G? &quot;$newrev&quot;</code> equals <code>G</code> on <code>refs/heads/main</code>.</p>
+<p>For real host write enforcement on <code>shared-s.git</code>, configure Git hosting ACLs/branch protection, or for local testing, install a <code>hooks/pre-receive</code> script in <code>$WORK/shared-s.git</code> that verifies <code>git -c gpg.format=ssh -c gpg.ssh.allowedSignersFile=&quot;$WORK/allowed_signers&quot; log -1 --format=%G? &quot;$newrev&quot;</code> equals <code>G</code> on <code>refs/heads/main</code>.</p>
 <h3 id="2-clone-and-bind-clients-explicitly">2. Clone and Bind Clients Explicitly<a class="docs-anchor" href="#2-clone-and-bind-clients-explicitly" aria-label="Link to 2. Clone and Bind Clients Explicitly">#</a></h3>
 <div class="docs-code-block"><div class="docs-code-head"><span>sh</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>git clone &quot;$WORK/personal-a.git&quot; &quot;$WORK/client1-a&quot;
 git clone &quot;$WORK/shared-s.git&quot;   &quot;$WORK/client1-s&quot;
@@ -236,7 +244,7 @@ memoria --store &quot;$WORK/client3-s&quot; provenance 1 | jq '{evidence}' \
 <ol><li><strong>Read-only participant refused:</strong> Local <code>participantRole = read_only</code> rejects writes immediately (<code>READ_ONLY_ROLE_DENIED</code>); even if local config is modified, host ACLs / <code>pre-receive</code> hooks reject unauthorized pushes without advancing remote <code>main</code>.</li><li><strong>Unsupported enforcement rejected:</strong> Requests claiming <code>per_record_acl_in_full_clone</code>, unenforceable <code>write_limited_in_shared_branch</code>, or <code>require_copy_recall_on_revocation</code> fail closed with <code>UNSUPPORTED_ENFORCEMENT</code>.</li><li><strong>Revocation honesty:</strong> Removing Human B's key from host and reader <code>allowed_signers</code> immediately blocks future pushes and sets <code>verified_signing_principal: null</code> on re-verification while honestly preserving <code>prior_copies_non_recallable: true</code>.</li><li><strong>Wrong-store and ambiguous-destination refusal:</strong> Omitting destination binding on a shared store (<code>AMBIGUOUS_DESTINATION</code>), passing a mismatched <code>expected_store_id</code> (<code>WRONG_STORE_ID</code>), or passing the wrong <code>audience</code> (<code>AUDIENCE_MISMATCH</code>) fails closed before any Git mutation with zero PII echoed in diagnostics.</li><li><strong>Forwarded references grant zero authority:</strong> Presenting <code>memoria.inclusion.v1</code> evidence, receipts, store IDs, handles, invitations, or signatures against a wrong store, revoked signer, or unauthorized reader fails closed uniformly via <code>verify-forwarded-reference</code> (<code>FORWARDED_REFERENCE_DENIED</code>) with zero existence or count oracle.</li><li><strong>Zero cross-store inference &amp; zero leakage:</strong> Multi-repository <code>recover-research</code> skips denied stores (<code>permitted: false</code>) before any Git or DF/IDF read; <code>recall</code> enforces <code>filter</code> across ranking, label fallback, and <code>evidence</code>; Glacier <code>rank</code> excludes <code>denied_sources</code> before scoring; shared-store <code>lineage</code> and <code>export</code> redact omitted sensitivity counts to <code>null</code>; pending branches and stale pre-redaction indexes never answer accepted <code>main</code> recall.</li></ol>
 <hr>
 <h2 id="selective-publication-independent-following">Selective Publication &amp; Independent Following<a class="docs-anchor" href="#selective-publication-independent-following" aria-label="Link to Selective Publication &amp; Independent Following">#</a></h2>
-<p>When you want to publish a curated subset of notes from a private store into an independent public or restricted-group repository - or follow published Memoria stores across multiple independent owners without granting reciprocal access - see <a href="/docs/memoria/selective-publication-and-following/">Selective Publication &amp; Following</a> (<code>publish-preview</code>, <code>publish-apply</code>, <code>publish-withdraw</code>, <code>follow-add</code>, <code>follow-list</code>, <code>follow-remove</code>, <code>follow-refresh</code>, <code>follow-recall</code>, <code>follow-import</code>).</p>
+<p>When you want to publish a curated subset of notes from a private store into an independent public or restricted-group repository, or follow published Memoria stores across multiple independent owners without granting reciprocal access, see <a href="/docs/memoria/selective-publication-and-following/">Selective Publication &amp; Following</a> (<code>publish-preview</code>, <code>publish-apply</code>, <code>publish-withdraw</code>, <code>follow-add</code>, <code>follow-list</code>, <code>follow-remove</code>, <code>follow-refresh</code>, <code>follow-recall</code>, <code>follow-import</code>).</p>
     </div>
     <div class="docs-article-meta">
       <span>Owned by <code>DecapodLabs/memoria</code></span>
@@ -255,15 +263,19 @@ memoria --store &quot;$WORK/client3-s&quot; provenance 1 | jq '{evidence}' \
 </aside>
 </main>
 <footer class="footer">
-  <div class="wrap footer-row">
-    <p>&copy; Decapod Labs. Documentation is owned by each product repository and published reproducibly.</p>
+  <div class="wrap footer-row docs-footer-row">
+    <div class="docs-footer-brand">
+      <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+      <p>&copy; Decapod Labs. Documentation is built reproducibly from each product repository.</p>
+    </div>
     <nav class="footer-links" aria-label="Footer">
       <a href="/docs/">Docs Hub</a>
       <a href="/docs/memoria/">Memoria</a>
       <a href="/docs/decapod/">Decapod</a>
       <a href="/docs/darkmatter/">Darkmatter</a>
       <a href="/specs/">Open Specs</a>
-      <a href="/trust/">Trust</a>
+      <a href="/status/">Status</a>
+      <a href="/trust/index.html">Trust &amp; Privacy</a>
     </nav>
   </div>
 </footer>
@@ -282,6 +294,6 @@ memoria --store &quot;$WORK/client3-s&quot; provenance 1 | jq '{evidence}' \
     <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
   </div>
 </div>
-<script src="/docs/docs.js?v=20261220-unified-docs-v1" defer></script>
+<script src="/docs/docs.js?v=20261224-docs-brand-v2" defer></script>
 </body>
 </html>
