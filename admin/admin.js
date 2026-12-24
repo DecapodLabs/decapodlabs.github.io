@@ -9152,6 +9152,12 @@
       var niSummaryEl = byId("control-plane-noninteractive-summary");
       var niGrantsListEl = byId("control-plane-noninteractive-grants-list");
       var niSshKeysListEl = byId("control-plane-ssh-keys-list");
+      var collabSummaryEl = byId("control-plane-collaboration-summary");
+      var collabStatusEl = byId("control-plane-collaboration-status");
+      var collabSpacesListEl = byId("control-plane-collaboration-spaces-list");
+      var collabGrantsListEl = byId("control-plane-collaboration-grants-list");
+      var collabInvitesListEl = byId("control-plane-collaboration-invites-list");
+      var collabAdvisoriesEl = byId("control-plane-collaboration-advisories-status");
       var auditSectionEl = byId("control-plane-audit-section");
       var auditListEl = byId("control-plane-audit-list");
       var refreshBtn = byId("control-plane-refresh-btn");
@@ -9265,6 +9271,53 @@
               }
               niSshKeysListEl.replaceChildren.apply(niSshKeysListEl, kNodes);
             }
+          }
+
+          if (collabSpacesListEl || collabGrantsListEl || collabInvitesListEl || collabAdvisoriesEl) {
+            var collabPosture = (manifest && manifest.collaboration && typeof manifest.collaboration === "object")
+              ? manifest.collaboration
+              : { spaces: [], grants: [], pending_invitations: [], advisories: {} };
+            renderCollaborationSpacesPanel(doc, {
+              summaryEl: collabSummaryEl,
+              statusEl: collabStatusEl,
+              spacesListEl: collabSpacesListEl,
+              grantsListEl: collabGrantsListEl,
+              invitesListEl: collabInvitesListEl,
+              advisoriesEl: collabAdvisoriesEl
+            }, collabPosture, {
+              onRevokeGrant: async function (grantId) {
+                if (!isActiveContext(ctx) || !grantId) return;
+                if (collabStatusEl) collabStatusEl.textContent = "Revoking collaboration plane grant...";
+                try {
+                  await edgePost("collaboration-spaces", {
+                    version: 1,
+                    action: "revoke_grant",
+                    organization_id: ctx.orgId,
+                    grant_id: grantId
+                  }, orgReqOpts(ctx));
+                  if (collabStatusEl) collabStatusEl.textContent = "Collaboration grant revoked. Refreshing posture...";
+                  await refreshDrawer();
+                } catch (_err) {
+                  if (collabStatusEl) collabStatusEl.textContent = "Grant revocation refused by server policy.";
+                }
+              },
+              onRevokeInvitation: async function (invitationId) {
+                if (!isActiveContext(ctx) || !invitationId) return;
+                if (collabStatusEl) collabStatusEl.textContent = "Revoking pending invitation...";
+                try {
+                  await edgePost("collaboration-spaces", {
+                    version: 1,
+                    action: "revoke_invitation",
+                    organization_id: ctx.orgId,
+                    invitation_id: invitationId
+                  }, orgReqOpts(ctx));
+                  if (collabStatusEl) collabStatusEl.textContent = "Pending invitation revoked. Refreshing posture...";
+                  await refreshDrawer();
+                } catch (_err) {
+                  if (collabStatusEl) collabStatusEl.textContent = "Invitation revocation refused by server policy.";
+                }
+              }
+            });
           }
 
           if (auditSectionEl) auditSectionEl.hidden = !isAdmin;
@@ -18344,10 +18397,177 @@
     };
   }
 
+  var COLLABORATION_PLANES = Object.freeze({
+    shared_knowledge: Object.freeze({
+      plane: "shared_knowledge",
+      label: "Plane 1: Shared Knowledge",
+      boundary: "Deliberate shared notes only; never grants repo, governance, custody, or proof authority."
+    }),
+    governance_observe: Object.freeze({
+      plane: "governance_observe",
+      label: "Plane 2: Governance Observe",
+      boundary: "Read-only repository governance observation; never grants shared knowledge or writes."
+    }),
+    delegated_contribute: Object.freeze({
+      plane: "delegated_contribute",
+      label: "Plane 3: Delegated Contribute",
+      boundary: "Scoped delegated contribution; never grants proof acceptance or ungranted shared spaces."
+    }),
+    review_accept: Object.freeze({
+      plane: "review_accept",
+      label: "Plane 4: Review & Accept",
+      boundary: "Independent review and acceptance where permitted; never implies shared knowledge or billing admin."
+    })
+  });
+
+  function renderCollaborationSpacesPanel(docObj, containers, posture, handlers) {
+    if (!docObj || !containers || typeof containers !== "object") return { spacesCount: 0, grantsCount: 0, invitesCount: 0 };
+    var data = (posture && typeof posture === "object") ? posture : {};
+    var spaces = Array.isArray(data.spaces) ? data.spaces : [];
+    var grants = Array.isArray(data.grants) ? data.grants : [];
+    var invites = Array.isArray(data.pending_invitations) ? data.pending_invitations : [];
+    var advisories = (data.advisories && typeof data.advisories === "object") ? data.advisories : {};
+    var onRevokeGrant = handlers && typeof handlers.onRevokeGrant === "function" ? handlers.onRevokeGrant : null;
+    var onRevokeInvitation = handlers && typeof handlers.onRevokeInvitation === "function" ? handlers.onRevokeInvitation : null;
+
+    var activeGrantCount = 0;
+    for (var agi = 0; agi < grants.length; agi++) {
+      if (grants[agi] && String(grants[agi].status || "") === "active") activeGrantCount++;
+    }
+    if (containers.summaryEl) {
+      containers.summaryEl.textContent =
+        String(spaces.length) + " accepted space(s) · " +
+        String(activeGrantCount) + " active plane grant(s) · " +
+        String(invites.length) + " pending recipient-bound invite(s). Personal stores remain isolated (personal_store_linked = false, grants_readiness = false).";
+    }
+
+    if (containers.spacesListEl) {
+      var sNodes = [];
+      for (var si = 0; si < spaces.length; si++) {
+        var sp = spaces[si];
+        if (!sp || typeof sp !== "object") continue;
+        var sli = docObj.createElement("li");
+        var sst = docObj.createElement("strong");
+        sst.textContent = String(sp.display_name || sp.space_id || "space");
+        var ssp = docObj.createElement("span");
+        var scopeText = sp.repo_id ? ("repo: " + String(sp.repo_id)) : "shared-knowledge-only (no repo bound)";
+        ssp.textContent = " · " + scopeText + " · policy v" + String(sp.policy_version || 1) + " · epoch " + String(sp.revocation_epoch || 1) + " · " + String(sp.status || "active");
+        sli.appendChild(sst);
+        sli.appendChild(ssp);
+        sNodes.push(sli);
+      }
+      if (sNodes.length === 0) {
+        var emptyS = docObj.createElement("li");
+        emptyS.textContent = "No accepted collaboration spaces in this organization.";
+        sNodes.push(emptyS);
+      }
+      containers.spacesListEl.replaceChildren.apply(containers.spacesListEl, sNodes);
+    }
+
+    if (containers.grantsListEl) {
+      var gNodes = [];
+      for (var gi = 0; gi < grants.length; gi++) {
+        var gr = grants[gi];
+        if (!gr || typeof gr !== "object") continue;
+        var gli = docObj.createElement("li");
+        var planeKey = String(gr.grant_plane || "");
+        var planeMeta = Object.prototype.hasOwnProperty.call(COLLABORATION_PLANES, planeKey)
+          ? COLLABORATION_PLANES[planeKey]
+          : { label: planeKey || "unknown_plane" };
+        var gst = docObj.createElement("strong");
+        gst.textContent = String(planeMeta.label);
+        var gsp = docObj.createElement("span");
+        var actions = Array.isArray(gr.allowed_actions) ? gr.allowed_actions.join(", ") : "";
+        var statusStr = String(gr.status || "active");
+        var expStr = gr.expires_at ? (" · expires " + String(gr.expires_at)) : "";
+        var scopeStr = gr.repo_id ? (" · repo " + String(gr.repo_id)) : " · space-only";
+        gsp.textContent = " · " + String(gr.principal || "member") + scopeStr + (actions ? (" · actions: " + actions) : "") + expStr + " · " + statusStr;
+        gli.appendChild(gst);
+        gli.appendChild(gsp);
+        if (statusStr === "active" && gr.grant_id && onRevokeGrant) {
+          var revBtn = docObj.createElement("button");
+          revBtn.type = "button";
+          revBtn.className = "ds-btn ds-btn-ghost ds-btn-sm";
+          revBtn.textContent = "Revoke grant";
+          (function (gid) {
+            revBtn.addEventListener("click", function () { onRevokeGrant(gid); });
+          })(String(gr.grant_id));
+          gli.appendChild(revBtn);
+        }
+        gNodes.push(gli);
+      }
+      if (gNodes.length === 0) {
+        var emptyG = docObj.createElement("li");
+        emptyG.textContent = "No separate plane grants active for this scope.";
+        gNodes.push(emptyG);
+      }
+      containers.grantsListEl.replaceChildren.apply(containers.grantsListEl, gNodes);
+    }
+
+    if (containers.invitesListEl) {
+      var iNodes = [];
+      for (var ii = 0; ii < invites.length; ii++) {
+        var inv = invites[ii];
+        if (!inv || typeof inv !== "object") continue;
+        var ili = docObj.createElement("li");
+        var iPlaneKey = String(inv.requested_grant_plane || "");
+        var iPlaneMeta = Object.prototype.hasOwnProperty.call(COLLABORATION_PLANES, iPlaneKey)
+          ? COLLABORATION_PLANES[iPlaneKey]
+          : { label: iPlaneKey || "plane" };
+        var ist = docObj.createElement("strong");
+        ist.textContent = String(iPlaneMeta.label);
+        var isp = docObj.createElement("span");
+        var recipientLabel = inv.recipient_provider
+          ? (String(inv.recipient_provider) + " recipient")
+          : "verified account recipient";
+        // Strictly never render secret_hash or invitation_secret.
+        isp.textContent = " · " + recipientLabel + " · non-bearer · expires " + String(inv.expires_at || "unknown") + " · " + String(inv.status || "pending");
+        ili.appendChild(ist);
+        ili.appendChild(isp);
+        if (String(inv.status || "pending") === "pending" && inv.invitation_id && onRevokeInvitation) {
+          var revInvBtn = docObj.createElement("button");
+          revInvBtn.type = "button";
+          revInvBtn.className = "ds-btn ds-btn-ghost ds-btn-sm";
+          revInvBtn.textContent = "Revoke invite";
+          (function (iid) {
+            revInvBtn.addEventListener("click", function () { onRevokeInvitation(iid); });
+          })(String(inv.invitation_id));
+          ili.appendChild(revInvBtn);
+        }
+        iNodes.push(ili);
+      }
+      if (iNodes.length === 0) {
+        var emptyI = docObj.createElement("li");
+        emptyI.textContent = "No pending recipient-bound invitations.";
+        iNodes.push(emptyI);
+      }
+      containers.invitesListEl.replaceChildren.apply(containers.invitesListEl, iNodes);
+    }
+
+    if (containers.advisoriesEl) {
+      var totalAdv = Number(advisories.total_for_viewer || 0);
+      var ackedAdv = Number(advisories.acked_for_viewer || 0);
+      var pendingAdv = Number(advisories.pending_for_viewer || 0);
+      containers.advisoriesEl.textContent =
+        "Advisories: " + String(totalAdv) + " total · " +
+        String(ackedAdv) + " acked · " +
+        String(pendingAdv) + " pending. Non-authoritative pointers only (grants_execution = false, grants_policy_promotion = false, understanding_claimed = false).";
+    }
+
+    return {
+      spacesCount: spaces.length,
+      grantsCount: grants.length,
+      activeGrantCount: activeGrantCount,
+      invitesCount: invites.length
+    };
+  }
+
   root.DecapodAdminApp = Object.freeze({
     LIFECYCLE_STATES: LIFECYCLE_STATES,
     SEAT_ROLE_GLOSSARY: SEAT_ROLE_GLOSSARY,
+    COLLABORATION_PLANES: COLLABORATION_PLANES,
     formatSeatRoleLabel: formatSeatRoleLabel,
+    renderCollaborationSpacesPanel: renderCollaborationSpacesPanel,
     resolveSupportedPurchaseMatrix: resolveSupportedPurchaseMatrix,
     deriveBillingLifecycleView: deriveBillingLifecycleView,
     buildClientSupportReceipt: buildClientSupportReceipt,

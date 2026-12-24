@@ -1,5 +1,12 @@
 # Interfaces
 
+## Darkmatter #136 Portal Bundle & Manifest Contract (`20261224-darkmatter-observatory-136`, `fend_01maka8nf9t4yhyv`)
+
+- **`GET /cloud-app-manifest.json`:** Pins `version: 1`, `product: "decapod-cloud-web"`, `contract_version: 1`, `asset_release: "20261224-darkmatter-observatory-136"`, `source_revision: "f9bbfd226f5ce5f2fb31ba065e5ffda3d07f2b7a"`, `source_clean: true`, and exact SHA-256 digests across all 81 published static portal assets.
+- **`GET /darkmatter/` (`darkmatter/index.html`) & compatibility aliases (`admin/index.html`, `cloud/admin/index.html`):** Emit `<meta name="decapod-asset-release" content="20261224-darkmatter-observatory-136">` and `<meta name="darkmatter-shared-source" content="8cf166eb6ad750fe2cc0d4c35d70832c3e647131">`, load versioned `/darkmatter/morphogenesis/8cf166eb6ad750fe2cc0d4c35d70832c3e647131/{superstructure,workspace}.css?v=20261224-darkmatter-observatory-136` and `/admin/admin.{css,js}?v=20261224-darkmatter-observatory-136&amp;preview=film-dock`, expose `#control-plane-collaboration-section` (`#control-plane-collaboration-spaces-list`, active plane grants, and live revocation status) inside `#drawer-control-plane`, and preserve Open Graph/Twitter tags, `<meta name="referrer" content="no-referrer">`, zero inline `<script>` tags, and all signed-out `#dm-preview-*` controls.
+- **`GET /darkmatter/morphogenesis/darkmatter-superstructure-manifest.json` & `/darkmatter/morphogenesis/8cf166eb6ad750fe2cc0d4c35d70832c3e647131/darkmatter-superstructure-manifest.json`:** Pin `darkmatter_version: "5.0.0"`, `source_commit: "8cf166eb6ad750fe2cc0d4c35d70832c3e647131"`, and exact SHA-256 digests and byte lengths for all 17 allowlisted shared renderer and spatial workspace modules (including `TRAJECTORY_REPLAY_SCHEMA`, `createTrajectoryReplayController`, `mountTrajectoryReplayPanel`, `KNOWLEDGE_INSPECTION_SCHEMA`, and Electric Observatory Blue `workspace.css` / `superstructure.css`).
+- **Sibling Versioned Routes & Provenance Gate (`cloud/index.html`, `pricing.html`, `pricing/index.html`, `pricing.js`, `signup/index.html`, `metrics/index.html`, `404.html`, `cloud-flow.js`, `tests/publication_provenance_test.ts`):** Advance all cache-busted asset query strings (`?v=20261224-darkmatter-observatory-136`) and release metadata coherently across the 81-file bundle, verified by `scripts/check-site.ts` and all 14 Deno test suites (`67/67` passing, including `tests/publication_provenance_test.ts` digest, zero-em-dash, and confidentiality checks).
+
 ## Obsidian Calendar Concierge, Self-Hosted Founder Portrait & Security Remediation Copy (`cicd_01mak5xns0b1tsf6`)
 
 - **`GET /assets/founder-alex-raber.{webp,jpg}`:** Self-hosted `256x256` founder portrait rendered via `.dl-founder-avatar` across `#dlTalkCalendarDrawer` (`main.js`), `contact/index.html`, `research/index.html`, `decapod.html`, `index.html`, `films/index.html`, and all 6 founder essays (`ltaw/index.html`, `trwa.html`, `teea.html`, `tbop.html`, `tecr.html`, `tiai.html`).
@@ -511,8 +518,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d49aeea645af182641aad102601bc35feeb601293dc6f9434bb868ae83729a4e`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (300 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (15 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `61d40b25d476d8c0bb03ab2e8eea11e61f906bebb03ee0b6b81867c25bdd7ee9`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (15 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

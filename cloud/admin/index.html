@@ -7,21 +7,21 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="decapod-flow-contract" content="1">
-<meta name="decapod-asset-release" content="20261221-commercial-readiness-980">
-<meta name="darkmatter-shared-source" content="d6d064a02d7ab9a16b2845af2701d7da8556c7bb">
+<meta name="decapod-asset-release" content="20261224-darkmatter-observatory-136">
+<meta name="darkmatter-shared-source" content="8cf166eb6ad750fe2cc0d4c35d70832c3e647131">
 <meta name="description" content="Explore a sample repository in Darkmatter, connect your own with GitHub, or install the spatial workspace on Apple Silicon.">
 <link rel="canonical" href="https://decapodlabs.ai/darkmatter/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261221-commercial-readiness-980">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/d6d064a02d7ab9a16b2845af2701d7da8556c7bb/superstructure.css?v=20261221-commercial-readiness-980">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/d6d064a02d7ab9a16b2845af2701d7da8556c7bb/workspace.css?v=20261221-commercial-readiness-980">
-<link rel="stylesheet" href="/admin/admin.css?v=20261221-commercial-readiness-980&amp;preview=film-dock">
-<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261221-commercial-readiness-980">
-<script src="/cloud-flow.js?v=20261221-commercial-readiness-980" defer></script>
-<script src="/admin/darkmatter-cloud-parity.js?v=20261221-commercial-readiness-980" defer></script>
-<script src="/admin/darkmatter-ui.js?v=20261221-commercial-readiness-980" defer></script>
-<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261221-commercial-readiness-980"></script>
-<script src="/admin/admin.js?v=20261221-commercial-readiness-980&amp;preview=film-dock" defer></script>
+<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261224-darkmatter-observatory-136">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/8cf166eb6ad750fe2cc0d4c35d70832c3e647131/superstructure.css?v=20261224-darkmatter-observatory-136">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/8cf166eb6ad750fe2cc0d4c35d70832c3e647131/workspace.css?v=20261224-darkmatter-observatory-136">
+<link rel="stylesheet" href="/admin/admin.css?v=20261224-darkmatter-observatory-136&amp;preview=film-dock">
+<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261224-darkmatter-observatory-136">
+<script src="/cloud-flow.js?v=20261224-darkmatter-observatory-136" defer></script>
+<script src="/admin/darkmatter-cloud-parity.js?v=20261224-darkmatter-observatory-136" defer></script>
+<script src="/admin/darkmatter-ui.js?v=20261224-darkmatter-observatory-136" defer></script>
+<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261224-darkmatter-observatory-136"></script>
+<script src="/admin/admin.js?v=20261224-darkmatter-observatory-136&amp;preview=film-dock" defer></script>
 <title>Darkmatter · Know your software.</title>
 </head>
 <body class="ds-body admin-page dm-unified-app dm-landing" data-theme="dark" data-team-offers="enabled">
@@ -487,6 +487,19 @@
                 <p class="ds-hint" id="control-plane-noninteractive-summary" style="margin:4px 0 10px">Per-user admin-approved grants scoped strictly to live seats and assigned repositories (zero static keys, grants_readiness = false).</p>
                 <ul class="ds-list" id="control-plane-noninteractive-grants-list"></ul>
                 <ul class="ds-list" id="control-plane-ssh-keys-list" style="margin-top:8px"></ul>
+              </article>
+              <article class="ds-card" id="control-plane-collaboration-section" style="margin-top:14px">
+                <h3 class="ds-section-title">Collaboration &amp; Shared Spaces</h3>
+                <p class="ds-hint" id="control-plane-collaboration-summary" style="margin:4px 0 10px">Named shared spaces with strictly separated 4-plane grants, live revocation, and non-authoritative advisories (personal_store_linked = false, grants_execution = false).</p>
+                <p class="ds-hint" id="control-plane-collaboration-status" role="status" aria-live="polite" style="margin:4px 0 8px"></p>
+                <h4 class="ds-eyebrow" style="margin:8px 0 4px">Accepted Spaces &amp; Scope</h4>
+                <ul class="ds-list" id="control-plane-collaboration-spaces-list"></ul>
+                <h4 class="ds-eyebrow" style="margin:10px 0 4px">Active Plane Grants &amp; Expirations</h4>
+                <ul class="ds-list" id="control-plane-collaboration-grants-list"></ul>
+                <h4 class="ds-eyebrow" style="margin:10px 0 4px">Pending Recipient-Bound Invitations</h4>
+                <ul class="ds-list" id="control-plane-collaboration-invites-list"></ul>
+                <h4 class="ds-eyebrow" style="margin:10px 0 4px">Advisory &amp; ACK Posture</h4>
+                <p class="ds-hint" id="control-plane-collaboration-advisories-status" style="margin:4px 0 0">Advisories are non-authoritative pointers only (grants_execution = false, grants_policy_promotion = false, understanding_claimed = false).</p>
               </article>
               <article class="ds-card" id="control-plane-audit-section" hidden style="margin-top:14px">
                 <h3 class="ds-section-title">Control-Plane Mutation Audit Receipts</h3>
