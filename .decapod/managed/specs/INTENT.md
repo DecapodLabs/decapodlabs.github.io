@@ -1,5 +1,12 @@
 # Intent
 
+## Site-Wide Darkmatter Pro Commercial Funnel Unification & Mobile UX Optimization (`cicd_01man5qr4x6svfx8`, Part A)
+
+Unify every site-owned marketing, product, navigation, command-palette, and mobile drawer surface on `decapodlabs.ai` so any willing buyer on desktop or mobile reaches the purchase-first Darkmatter Pro checkout (`https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=web&seats=1&billing=month`) or the public purchasing estimator (`/pricing/`) immediately from any page while preserving free local install (`brew install decapodlabs/tap/darkmatter && darkmatter`), free web exploration (`/darkmatter/`), official brand provenance, and untouched portal-bundle files (`cloud-app-manifest.json` 83 files held for atomic portal sync):
+- **Unified Purchase-First Pro CTAs & Mobile 1-Tap Access (`products.html`, `contact/index.html`, `research/index.html`, `index.html`, `main.js`):** Add first-class purchase-intent `Get Darkmatter Pro ($50/mo) ->` / `Get Darkmatter Pro ->` and `Estimate team cost` (`/pricing/`) actions on `products.html` and `index.html`'s closing CTA band; update `Start Darkmatter Pro ($50/mo) ->` on `contact/index.html`, `research/index.html`, and `main.js`'s in-place `Talk to us` drawer and `Cmd+K` palette to carry explicit `intent=onboard&purchase_contract=darkmatter_pro`; and place `Get Darkmatter Pro ->` and `Estimate team cost ->` at the top of the `<= 960px` mobile navigation drawer (`#dlMobileNavDrawer`) so mobile buyers reach checkout in 1 tap.
+- **Consistent Top-Nav Pricing Discovery (`trust/index.html`, `decapod.html`, `tbop.html`, `tecr.html`, `teea.html`, `trwa.html`, `tiai.html`, `clack/index.html`, `ltaw/index.html`, `specs/**`):** Expose a consistent `Pricing` (`/pricing/`) top-navigation link across trust, product, essay, Clack, and open-specification pages without adding scripts to zero-script `/specs/**` pages or altering homepage test contracts.
+- **Contradiction & Internal Leak Scrub (`enterprise/index.html`, `index.html`, `main.js`, `assets/swarm-platform-delivery.webp`, `docs/cloud-app-publication.md`, `llms.txt`, `scripts/check-site.ts`):** Remove the disabled 24-month prepaid statement on `enterprise/index.html`, rename and scrub internal codename references in `index.html` and `main.js` (`assets/swarm-platform-delivery.webp`, `PLATFORM DELIVERY`), update `docs/cloud-app-publication.md` and `llms.txt` to accurately index `/pricing/` and `/trust/#procurement`, and add `pricing/index.html` and `enterprise/index.html` to `scripts/check-site.ts`'s `checkedDocs`.
+
 ## Darkmatter Pro Commercial Experience Convergence: Desktop-to-Web Purchase Intent Parity, Public Purchasing Estimator & Enterprise Procurement/Trust (`cicd_01man1h6xndftdn4`)
 
 Converge the public commercial buying, estimation, and enterprise procurement surfaces for **Darkmatter Pro** on `decapodlabs.ai` while preserving the merged `#331`/`#335` *Darkmatter by Decapod Labs (Know your software.)* direction, official brand assets, approved catalog pricing (`$50/mo` or `$552/yr` Contributor; `$20/mo` or `$220.80/yr` Observer / Operator), zero fabricated certifications or SLAs, and zero internal leaks:
@@ -516,7 +523,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `878b21123571a96f39b55fdaf0592dea572d0625abf119c0eff0a6e2a2353e01`
+- Repository signal fingerprint: `f493b884e18d9e4ccb5bad40727dc59149821459d2f2c3f08fc1324eea4b286d`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (17 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

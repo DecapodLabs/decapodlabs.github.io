@@ -67,7 +67,7 @@ source = ".github/workflows/docs-publish.yml"
 
 [proof.required_profile]
 id = "repo.pr-readiness.v1"
-reviewed_sources_digest = "sha256:d4f2c46d32ed63f2a9c6ad04b31bbf35cd335addb008f58cc5fb26c1d5c4a00e"
+reviewed_sources_digest = "sha256:c99eb40e6b02e9af03345375d4264ef77cbd187621fb2d231855c93db79e8fa1"
 
 [repo]
 architecture_direction = "Architecture is not established by repository shape; inspect entrypoints, components, and their interactions."

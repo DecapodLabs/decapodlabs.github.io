@@ -231,7 +231,7 @@
     const slides = [
       { label: "DECAPOD KERNEL", title: "Issues in motion.", body: "Parallel issue work, revalidation after upstream merges, and independent verification." },
       { label: "DECAPOD DELIVERY", title: "Checks before merges.", body: "Review, governed publication, and merge coordination across multiple active issues." },
-      { label: "PROPODUS DELIVERY", title: "Product work ships.", body: "Billing, identity, limits, and deployment work moving in parallel with validation and review." }
+      { label: "PLATFORM DELIVERY", title: "Product work ships.", body: "Billing, identity, limits, and deployment work moving in parallel with validation and review." }
     ];
     let current = 0;
     let wheelAt = 0;
@@ -1480,7 +1480,7 @@
 
       const startPro = document.createElement("a");
       startPro.className = "dl-talk-pro-cta";
-      startPro.href = "https://decapodlabs.ai/darkmatter/";
+      startPro.href = "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=web&seats=1&billing=month";
       startPro.textContent = "Start Darkmatter Pro ($50/mo) →";
 
       const extLink = document.createElement("a");
@@ -1795,8 +1795,9 @@
       // Zero-dependency Cmd+K / Ctrl+K command palette
       const CMD_ITEMS = [
         { title: "Install Darkmatter · Free Local", sub: "brew install decapodlabs/tap/darkmatter && darkmatter", tag: "INSTALL", href: "/#quickstart" },
+        { title: "Start Darkmatter Pro ($50/mo)", sub: "Direct purchase checkout · $50/mo Contributor · $20/mo Observer", tag: "ACTION", href: "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=web&seats=1&billing=month" },
+        { title: "Pricing & Purchasing Estimator", sub: "Model multi-repo seats, annual 8% savings & approval briefs", tag: "PRICING", href: "/pricing/" },
         { title: "Explore Darkmatter in browser", sub: "Know your software · Live spatial engineering plane", tag: "ACTION", href: "https://decapodlabs.ai/darkmatter/" },
-        { title: "Start Darkmatter Pro ($50/mo)", sub: "Per user x repo Contributor · $20/mo Observer", tag: "ACTION", href: "/#pricing" },
         { title: "Book 30-min call", sub: "Drop down live scheduling drawer right here", tag: "ACTION", action: "talk" },
         { title: "GATE: Cross-Host Governance Proof", sub: "Founder research essay · Omnigent + Decapod + Memoria", tag: "ESSAY", href: "/gate/" },
         { title: "Darkmatter", sub: "Spatial workspace & change provenance", tag: "PRODUCT", href: "https://decapodlabs.ai/darkmatter/" },
@@ -2059,9 +2060,10 @@
               '<a href="/#architecture">Architecture</a>' +
               '<a href="/products.html">All Products</a>' +
               '<a href="/enterprise/">For Teams</a>' +
+              '<a href="/pricing/">Pricing &amp; Estimator</a>' +
               '<a href="/research/">Research &amp; Proof</a>' +
               '<a href="https://decapodlabs.ai/docs/">Documentation</a>' +
-              '<a href="/#pricing">Pricing (Local vs Pro)</a>' +
+              '<a href="/trust/index.html#procurement">Procurement &amp; Trust</a>' +
             '</div>';
 
           const componentsSection = document.createElement("div");
@@ -2079,12 +2081,14 @@
           const ctaSection = document.createElement("div");
           ctaSection.className = "dl-mobile-nav-cta";
           ctaSection.innerHTML =
-            '<a class="btn btn-dm-blue" href="https://decapodlabs.ai/darkmatter/">Explore in browser →</a>' +
+            '<a class="btn btn-dm-blue" href="https://decapodlabs.ai/darkmatter/?intent=onboard&amp;purchase_contract=darkmatter_pro&amp;source=web&amp;seats=1&amp;billing=month">Get Darkmatter Pro →</a>' +
+            '<a class="btn btn-ghost-dark" href="/pricing/">Estimate team cost →</a>' +
+            '<a class="btn btn-ghost-dark" href="https://decapodlabs.ai/darkmatter/">Explore in browser →</a>' +
             '<a class="btn btn-ghost-dark" href="/contact/" data-dl-mobile-talk>Talk to us →</a>';
 
+          drawerBody.appendChild(ctaSection);
           drawerBody.appendChild(primarySection);
           drawerBody.appendChild(componentsSection);
-          drawerBody.appendChild(ctaSection);
           mobileDrawer.appendChild(drawerHead);
           mobileDrawer.appendChild(drawerBody);
           document.body.appendChild(mobileBackdrop);

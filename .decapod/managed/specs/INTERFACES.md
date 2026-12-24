@@ -1,5 +1,11 @@
 # Interfaces
 
+## Site-Owned Darkmatter Pro Funnel & Navigation Contract (`cicd_01man5qr4x6svfx8`, Part A)
+
+- **Canonical Web Purchase-Intent Target (`index.html`, `products.html`, `enterprise/index.html`, `contact/index.html`, `research/index.html`, `main.js?v=20261224-pro1`):** All site-owned Darkmatter Pro CTAs (homepage `#pricing` and `.closing-stage`, `products.html` `#darkmatter`, `enterprise/index.html` hero, `contact/index.html` `#bookingFallbackPanel`, `research/index.html` `.research-colophon`, `main.js` `#dlTalkCalendarDrawer`, `Cmd+K` palette, and `#dlMobileNavDrawer`) link directly to `https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=web&seats=1&billing=month` alongside relative `/pricing/` estimator links (`Estimate team cost` / `Pricing & Purchasing Estimator`).
+- **Top-Nav `Pricing` Surface (`trust/index.html`, `decapod.html`, `tbop.html`, `tecr.html`, `teea.html`, `trwa.html`, `tiai.html`, `clack/index.html`, `ltaw/index.html`, `specs/**`):** Exposes `<a class="nav-pricing" href="/pricing/">Pricing</a>` in `nav[aria-label="Site navigation"]` while preserving `index.html`'s `<a class="nav-pricing" href="/#pricing">Pricing</a>`, `Products` dropdown ordering, and zero-script `/specs/**` boundaries.
+- **Public Discovery, Asset Hygiene & Static Gate (`assets/swarm-platform-delivery.webp`, `llms.txt`, `docs/cloud-app-publication.md`, `scripts/check-site.ts`, `tests/commercial_convergence_test.ts`):** Replaces the internal-codename swarm asset path/labels with `assets/swarm-platform-delivery.webp` and `PLATFORM DELIVERY`, indexes `https://decapodlabs.ai/pricing/` and `https://decapodlabs.ai/trust/#procurement` in `llms.txt`, documents `/pricing/` accurately in `docs/cloud-app-publication.md`, and verifies 16 static documents (including `pricing/index.html` and `enterprise/index.html`) in `scripts/check-site.ts` without touching any of the 83 `cloud-app-manifest.json` portal files in Part A.
+
 ## Darkmatter Pro Commercial Experience Convergence (`cicd_01man1h6xndftdn4`)
 
 - **Purchase-Intent Contract (`cloud-flow.js`, `shared/legacy-handoff.js`, `admin/admin.js`):** `DecapodCloudFlow` exports `parseObserverParam`, `parsePurchaseContractParam`, `parsePurchaseIntent`, and `buildPurchaseHandoffUrl` alongside updated `parseSourceParam` (`desktop`, `web`, `pricing`, `cli`, `admin`, `agent`), `parseSeatParam` (`seats` / `contributors`), `parseBillingParam` (`billing` / `cadence` normalized to `month` | `year`), `parseRepoSearch` (`repo` / `repository`), and `buildDarkmatterHandoffTarget`. `admin/admin.js` hydrates `incomingOnboardingIntent` via `flow.parsePurchaseIntent` and persists it in `sessionStorage` (`decapod:pending-purchase-intent`) across auth redirect, reload, and `checkout=canceled`.
@@ -577,7 +583,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `878b21123571a96f39b55fdaf0592dea572d0625abf119c0eff0a6e2a2353e01`
+- Repository signal fingerprint: `f493b884e18d9e4ccb5bad40727dc59149821459d2f2c3f08fc1324eea4b286d`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (17 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
