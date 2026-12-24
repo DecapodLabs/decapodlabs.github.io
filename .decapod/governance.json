@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "0cc4a2b5f0824a7953f449378a410f93e75ed47c",
+    "accepted_commit": "24738855a8f1170678fabefaa2fb3654a0ed4160",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -143,33 +143,31 @@
     }
   },
   "change": {
-    "id": "change_01MAKJP9RWGRW2FR566AXPXECD",
-    "base_commit": "0cc4a2b5f0824a7953f449378a410f93e75ed47c",
+    "id": "change_01MAMNCANMM007EKAY7RE5YFYS",
+    "base_commit": "24738855a8f1170678fabefaa2fb3654a0ed4160",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim-comprehension-epistemic-fixes": {
-      "statement": "All four independent comprehension review epistemic and copy fixes are applied cleanly across films/index.html, index.html, scripts/build-docs.ts, scripts/decapod-overview.md, docs/decapod/**, decapod.html, and enterprise/index.html with regression assertions in tests/brand_invariant_317_318_test.ts, zero U+2014 em-dashes, untouched scripts/check-site.ts and cloud-app-manifest.json, and passing decapod validate.",
-      "falsifier": "Any missing disclosure or duration mismatch across films/index.html and index.html, residual glued tagline suffix in docs/decapod/**, contradictory release phrasing in decapod.html, overstated benchmark phrasing in enterprise/index.html, or any failure in deno test or decapod validate.",
+    "claim:darkmatter-flagship-site-reenvision": {
+      "statement": "DecapodLabs.ai opens inside a falsifiable darkmatter v5.2.10 structural projection with gravitational cosmic scroll release, unified Darkmatter by Decapod Labs flagship positioning, explicit individual component mapping, and 0px mobile horizontal overflow across 320px/390px/768px/1440px viewports",
+      "falsifier": "Any projection digest/count mismatch, non-zero mobile horizontal overflow, header visible at y=0, em-dash regression, portal manifest mutation, or Deno/check-site failure",
       "status": "supported",
       "proof_refs": [
-        "decapod.html",
-        "enterprise/index.html",
-        "films/index.html",
-        "scripts/build-docs.ts",
-        "tests/brand_invariant_317_318_test.ts"
+        "assets/site-darkmatter-projection.json",
+        "scripts/check-site.ts",
+        "tests/site_uplift_311_318_test.ts"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-comprehension-epistemic-fixes-v1",
-      "summary": "Atomic checkpoint for all 4 independent comprehension review epistemic and copy fixes, docs/decapod sync, regression tests, config digest reconciliation, and living specs.",
-      "input_digest": "sha256:837660538951d68a15c8c40c482102d911be66aabf63c2e70119a6263c76f286"
+      "id": "checkpoint:darkmatter-flagship-single",
+      "summary": "Darkmatter by Decapod Labs flagship reenvisioning with falsifiable darkmatter v5.2.10 3D entrance, cosmic scroll release, component map, site-wide mobile drawer, and 0.201.2 entrypoints verified across 73/73 Deno tests and headless Chrome CDP renders",
+      "input_digest": "sha256:801277c17c07dc8e518fa543fc624e7cadd1b1ee50c9e38b75a8c64b1a3fa0d2"
     }
   ],
   "intents": {
-    "intent:change_01MAKJP9RWGRW2FR566AXPXECD": {
+    "intent:change_01MAMNCANMM007EKAY7RE5YFYS": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -179,14 +177,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAKJP9RWGRW2FR566AXPXECD",
+      "id": "intent:change_01MAMNCANMM007EKAY7RE5YFYS",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Apply independent comprehension review epistemic and copy fixes across films, docs, decapod.html, and enterprise",
-      "refined_intent": "Apply independent comprehension review epistemic and copy fixes across films, docs, decapod.html, and enterprise",
+      "raw_intent": "Reenvision DecapodLabs.ai around Darkmatter by Decapod Labs (Know your software.) unifying Decapod fleet coherence, Darkmatter spatial engineering plane, and Memoria shared knowledge (#311, #315, #316, #317, #318, #306, #259)",
+      "refined_intent": "Reenvision DecapodLabs.ai around Darkmatter by Decapod Labs (Know your software.) unifying Decapod fleet coherence, Darkmatter spatial engineering plane, and Memoria shared knowledge (#311, #315, #316, #317, #318, #306, #259)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -199,69 +197,78 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Restore Memoria 0.1.1 disclosure and 5:13 duration parity across /films/ and index.html, add honest dramatization and session-date disclosures on /films/, remove awkward glued tagline suffix on /docs/decapod/ via scripts/build-docs.ts, clarify v0.183.0 assurance matrix baseline vs current v0.201.0 CLI release on decapod.html, and tighten pre-results benchmark phrasing on enterprise/index.html without breaking any existing contracts.",
+      "intent": "Reenvision DecapodLabs.ai around Darkmatter by Decapod Labs (Know your software.) with interactive falsifiable 3D scroll-expanding Darkmatter entry (zero header until scrolled past, radial cosmic expansion dissolve), unified 3-capability narrative, Install Darkmatter primary CTA, truthful Darkmatter Local vs Pro access, explicit map out to individual components, and full mobile responsiveness.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate",
-        "deno test --no-remote --no-npm --allow-read=. tests/"
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. tests/",
+        "decapod validate --format json"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md covering Decapod docs tagline normalization and cross-page epistemic regression assertions.",
-          "reviewed_code_fingerprint": "3b9ef92ea2fd08ec729b6a2db4b108c3569c50b42709bc454d53eeb4ff23136c",
-          "reviewed_diff_fingerprint": "14053a2a5ee94220db8c45c0f713574f058d2f57632dbee0f84857e89e1ad761",
-          "spec_material_hash": "eb5b08fb02f5c6fc9aa2534cf3f41fc0e7a15059be66ea8f83ad81dfbd6083a6"
+          "reason": "Documented site-darkmatter-projection.json, darkmatter-stage.js cosmic expansion physics, site-wide mobile drawer, and 0.201.2 refreshed entrypoints",
+          "reviewed_code_fingerprint": "a10939039363fae7f99b73b81ca861a091dbd2903d25aa3ec779ba24cf57c1af",
+          "reviewed_diff_fingerprint": "291086bc10795dac197cec4703ccf6550d6bd1fa7c23104f32760aac2786fdad",
+          "spec_material_hash": "46507fc75f428ff42230ffe55cfb1f8836097c4fe3fa5e8653a838df066fe3c5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md covering /films/ disclosures and 5:13 parity, /docs/decapod/ clean tagline, /decapod.html v0.183.0 baseline vs v0.201.0 CLI release clarification, and /enterprise/ benchmark protocol phrasing.",
-          "reviewed_code_fingerprint": "3b9ef92ea2fd08ec729b6a2db4b108c3569c50b42709bc454d53eeb4ff23136c",
-          "reviewed_diff_fingerprint": "14053a2a5ee94220db8c45c0f713574f058d2f57632dbee0f84857e89e1ad761",
-          "spec_material_hash": "c8856b8bd3aea2e26b9aa7d4e6e3d35012bfe719a836f0b559e8c4338a2c5663"
+          "reason": "Documented public projection JSON, DecapodDarkmatterStage helpers, Darkmatter-first quickstart, mobile nav drawer, and 0.201.2 refreshed entrypoints",
+          "reviewed_code_fingerprint": "a10939039363fae7f99b73b81ca861a091dbd2903d25aa3ec779ba24cf57c1af",
+          "reviewed_diff_fingerprint": "291086bc10795dac197cec4703ccf6550d6bd1fa7c23104f32760aac2786fdad",
+          "spec_material_hash": "807e5939f48130da3a1c28ee268444ad1ed564cae4d38e50fff51194d1dd7500"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "CI workflows (site-bootstrap.yml, docs-publish.yml) remain unchanged; docs-publish.yml inherits the cleaned Decapod tagline automatically from scripts/build-docs.ts.",
-          "reviewed_code_fingerprint": "3b9ef92ea2fd08ec729b6a2db4b108c3569c50b42709bc454d53eeb4ff23136c",
-          "reviewed_diff_fingerprint": "14053a2a5ee94220db8c45c0f713574f058d2f57632dbee0f84857e89e1ad761",
-          "spec_material_hash": "69ce36b9c45ec15e2fa4484af38dd271466f3a4c2660ec3ee025688c20094911"
+          "reason": "Documented darkmatter v5.2.10 projection reproduction and multi-viewport Chrome CDP visual qualification workflow",
+          "reviewed_code_fingerprint": "a10939039363fae7f99b73b81ca861a091dbd2903d25aa3ec779ba24cf57c1af",
+          "reviewed_diff_fingerprint": "291086bc10795dac197cec4703ccf6550d6bd1fa7c23104f32760aac2786fdad",
+          "spec_material_hash": "a2d82e6103aedc264baad7aae997e7ff9cc7d4d51881a9fd7e6e7a3d0e32eb02"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No change to security boundaries, trust posture, zero-tracker privacy, scripts/check-site.ts, or cloud-app-manifest.json.",
-          "reviewed_code_fingerprint": "3b9ef92ea2fd08ec729b6a2db4b108c3569c50b42709bc454d53eeb4ff23136c",
-          "reviewed_diff_fingerprint": "14053a2a5ee94220db8c45c0f713574f058d2f57632dbee0f84857e89e1ad761",
-          "spec_material_hash": "b53e74deabadfc3d373e48332d96eb12a4cf479afb20739b99b5b27db7325b88"
+          "reason": "Documented fail-closed projection verification, zero unsafe DOM sinks, and untouched portal manifest and check-site boundaries",
+          "reviewed_code_fingerprint": "a10939039363fae7f99b73b81ca861a091dbd2903d25aa3ec779ba24cf57c1af",
+          "reviewed_diff_fingerprint": "291086bc10795dac197cec4703ccf6550d6bd1fa7c23104f32760aac2786fdad",
+          "spec_material_hash": "193efdeca585ba77540bf7c4db6b33e054b223f3b7c14a05938b08e3238243ad"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Apply independent comprehension review epistemic and copy fixes across films, docs, decapod.html, and enterprise",
+      "title": "Reenvision DecapodLabs.ai around Darkmatter by Decapod Labs (Know your software.) unifying Decapod fleet coherence, Darkmatter spatial engineering plane, and Memoria shared knowledge (#311, #315, #316, #317, #318, #306, #259)",
       "todo_ids": [
-        "bugs_01makjmv3q6ppv4m"
+        "code_01mamj9yq4qzxwnz"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798101315Z"
+      "updated_at": "1798137386Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:eb1329131c7b817501a0f759b4ffe5f10323944a4be5da907e601d36f09c6afe",
+      "artifact_hash": "sha256:2f3d9987977d1b8eec0414bc580556fb7184ed1fc35e7d9e34f3483513ba32ea",
       "checks": [
         {
-          "name": "check_site",
+          "name": "chrome-cdp-desktop-mobile-0px-overflow",
           "status": "passed"
         },
         {
-          "name": "deno_test",
+          "name": "darkmatter-v5.2.10-offline-first-outcome",
+          "status": "passed"
+        },
+        {
+          "name": "deno-tests-73-of-73",
+          "status": "passed"
+        },
+        {
+          "name": "scripts/check-site.ts",
           "status": "passed"
         }
       ],
@@ -270,20 +277,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAKJP9RWGRW2FR566AXPXECD",
+            "intent_id": "intent:change_01MAMNCANMM007EKAY7RE5YFYS",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAKJP9RWGRW2FR566AXPXECD",
+            "intent_id": "intent:change_01MAMNCANMM007EKAY7RE5YFYS",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAKJP9YYG3WKM5Z943Q19KR5",
+            "detail": "trajectory:branch_01MAMNCATA28SBWQZYTZ6YYCX3",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAKJP9RWGRW2FR566AXPXECD",
+            "intent_id": "intent:change_01MAMNCANMM007EKAY7RE5YFYS",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -292,35 +299,39 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAKJP9YYG3WKM5Z943Q19KR5": {
+          "branch_01MAMNCATA28SBWQZYTZ6YYCX3": {
             "evidence_only": true,
-            "id": "branch_01MAKJP9YYG3WKM5Z943Q19KR5",
-            "intent_id": "intent:change_01MAKJP9RWGRW2FR566AXPXECD",
+            "id": "branch_01MAMNCATA28SBWQZYTZ6YYCX3",
+            "intent_id": "intent:change_01MAMNCANMM007EKAY7RE5YFYS",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "films/index.html",
                   "index.html",
-                  "scripts/build-docs.ts",
-                  "scripts/decapod-overview.md",
-                  "decapod.html",
+                  "products.html",
                   "enterprise/index.html",
-                  "films/index.html",
+                  "styles.css",
+                  "main.js",
+                  "darkmatter-stage.js",
+                  "assets/site-darkmatter-projection.json",
                   "index.html",
-                  "scripts/build-docs.ts",
-                  "scripts/decapod-overview.md",
-                  "docs/decapod/index.html",
-                  "decapod.html",
+                  "products.html",
                   "enterprise/index.html",
-                  "tests/brand_invariant_317_318_test.ts",
-                  ".decapod/config.toml",
-                  "Applied all 4 independent comprehension review fixes across films/index.html, index.html, scripts/build-docs.ts, scripts/decapod-overview.md, 33 docs/decapod/** pages, docs/search-index.json, decapod.html, and enterprise/index.html; reconciled reviewed_sources_digest; verified 72/72 Deno tests across 15 suites and scripts/check-site.ts (671 local assets, 163 fragments, 72 sitemap URLs)."
+                  "contact/index.html",
+                  "llms.txt",
+                  "styles.css",
+                  "main.js",
+                  "darkmatter-stage.js",
+                  "assets/site-darkmatter-projection.json",
+                  "assets/site-darkmatter-projection.json#sha256:aac13f1e92e29e2a5dc67137592b286cab0ac388811c439a4a3a5991eecacfde",
+                  "tests/site_uplift_311_318_test.ts#DarkmatterStageApi"
                 ],
                 "proof_refs": [
-                  "check_site",
-                  "deno_test"
+                  "scripts/check-site.ts",
+                  "deno-tests-73-of-73",
+                  "chrome-cdp-desktop-mobile-0px-overflow",
+                  "darkmatter-v5.2.10-offline-first-outcome"
                 ],
                 "scope": [
                   "root"
@@ -335,27 +346,29 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Applied all 4 independent comprehension review fixes across films/index.html, index.html, scripts/build-docs.ts, scripts/decapod-overview.md, 33 docs/decapod/** pages, docs/search-index.json, decapod.html, and enterprise/index.html; reconciled reviewed_sources_digest; verified 72/72 Deno tests across 15 suites and scripts/check-site.ts (671 local assets, 163 fragments, 72 sitemap URLs)."
+        "assets/site-darkmatter-projection.json#sha256:aac13f1e92e29e2a5dc67137592b286cab0ac388811c439a4a3a5991eecacfde",
+        "tests/site_uplift_311_318_test.ts#DarkmatterStageApi"
       ],
       "inspected_files": [
-        "decapod.html",
+        "assets/site-darkmatter-projection.json",
+        "darkmatter-stage.js",
         "enterprise/index.html",
-        "films/index.html",
         "index.html",
-        "scripts/build-docs.ts",
-        "scripts/decapod-overview.md"
+        "main.js",
+        "products.html",
+        "styles.css"
       ],
-      "intent_id": "intent:change_01MAKJP9RWGRW2FR566AXPXECD",
+      "intent_id": "intent:change_01MAMNCANMM007EKAY7RE5YFYS",
       "modified_files": [
-        ".decapod/config.toml",
-        "decapod.html",
-        "docs/decapod/index.html",
+        "assets/site-darkmatter-projection.json",
+        "contact/index.html",
+        "darkmatter-stage.js",
         "enterprise/index.html",
-        "films/index.html",
         "index.html",
-        "scripts/build-docs.ts",
-        "scripts/decapod-overview.md",
-        "tests/brand_invariant_317_318_test.ts"
+        "llms.txt",
+        "main.js",
+        "products.html",
+        "styles.css"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -363,10 +376,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAKJP9YYG3WKM5Z943Q19KR5",
+      "run_id": "branch_01MAMNCATA28SBWQZYTZ6YYCX3",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01makjmv3q6ppv4m",
+      "task_id": "code_01mamj9yq4qzxwnz",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
