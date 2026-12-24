@@ -1,5 +1,11 @@
 # Architecture
 
+## Compact Zero-Scroll Calendar Scaling & Uncropped Obsidian Framing (`code_01makbxb5bjb35j4`)
+
+- **Removal of Negative-Margin Crop Hack (`styles.css`, `tests/site_uplift_311_318_test.ts`):** Deletes `margin-top: -232px; height: calc(100% + 464px);` from both `.dl-talk-frame` and `.dl-booking-embed-host.is-gcal .booking-provider-frame` and guards against regression via a dedicated Deno test. Keeps the calibrated obsidian optical skin (`filter: invert(0.935) hue-rotate(180deg) saturate(0.84) contrast(1.06) brightness(0.96)` plus `opacity: 0 -> 1` load gating) while leaving Google's full appointment title and description visible from `y = 0` with zero overscroll bounce-back.
+- **Single-Bar Centered Obsidian Drawer & Dynamic Optical Scale (`main.js`, `styles.css`, `contact/booking.js`):** Replaces the 2-column `.dl-talk-dossier` + `.dl-talk-foot` layout with a centered `inset: 0; margin: auto;` drawer (`width: min(1020px, calc(100vw - 32px))`, `height: min(868px, calc(100vh - 28px))`, `overflow: hidden`, preserving `prefers-reduced-motion: reduce` centering) topped by a `52px` single-bar `.dl-talk-head` with uninverted founder avatar (`32x32`). On desktop (`> 720px`), `syncTalkFrameScale()` in `main.js` and `syncEmbedScale()` in `contact/booking.js` compute `--dl-cal-scale = clamp(0.46, 0.76, hostHeight / 1368)` and transform the iframe from `transform-origin: 0 0` with `width/height: calc(100% / var(--dl-cal-scale))`, guaranteeing `1368px` internal virtual height (`>= 1355px` measured Google Calendar `scrollHeight`) so neither the outer drawer nor the embedded iframe scrolls at `1440x900` or `1280x800`. Mobile (`<= 720px`) resets scaling to native responsive `100%` width.
+- **Contact Page Booking Host Parity (`styles.css`, `contact/index.html`, `contact/booking.js`):** Widens `.contact-page #discovery-call .wrap-narrow` to `min(1020px, calc(100% - 48px))`, tightens `.dl-booking-shell` padding, and sizes `.dl-booking-embed-host` to `760px` (`--dl-cal-scale: 0.5556`) so `/contact/#discovery-call` displays the full uncropped appointment header, description, mini-month, and slots without internal scrolling while preserving all `#313` allowlist, timezone, secret-refusal, and blocked-embed fallback invariants.
+
 ## Darkmatter #136 Electric Observatory Blue Bundle & Shared Workspace Architecture (`20261224-darkmatter-observatory-136`, `fend_01maka8nf9t4yhyv`)
 
 - **Manifest-Bound 81-File Publication & Versioned Continuity (`cloud-app-manifest.json`, `darkmatter/morphogenesis/8cf166eb6ad750fe2cc0d4c35d70832c3e647131/`):** Publishes the verbatim 81-file `decapod-cloud-web` bundle (`asset_release: "20261224-darkmatter-observatory-136"`, `source_revision: "f9bbfd226f5ce5f2fb31ba065e5ffda3d07f2b7a"`, `source_clean: true`, verified 81/81 SHA-256 and strict no-extra-files prior to copy). Advances the shared v5.0.0 Morphogenesis sub-manifest (`darkmatter/morphogenesis/darkmatter-superstructure-manifest.json`) to `source_commit: "8cf166eb6ad750fe2cc0d4c35d70832c3e647131"` and adds the matching immutable revision-addressed directory alongside all earlier commit directories (`d6d064a0...` and predecessors) so active browser sessions finish loading without asset skew.
@@ -451,7 +457,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `61d40b25d476d8c0bb03ab2e8eea11e61f906bebb03ee0b6b81867c25bdd7ee9`
+- Repository signal fingerprint: `c637dc77c7a674e47d2dcbefd63cbca69371e693eb50a82e032a059352f5f6f0`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (15 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

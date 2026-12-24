@@ -5394,35 +5394,41 @@ a.dl-btn-ghost:hover {
 }
 
 /* P0 Discovery-Call Booking Shell (#313) */
+.contact-page #discovery-call .wrap-narrow {
+  width: min(1020px, calc(100% - 48px));
+}
+
 .dl-booking-shell {
   background: var(--obsidian-surface);
   border: 1px solid var(--obsidian-border-strong);
-  padding: clamp(24px, 3.6vw, 40px);
+  padding: clamp(18px, 2.4vw, 28px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .dl-booking-head {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 20px;
+  align-items: center;
+  gap: 16px;
   flex-wrap: wrap;
 }
 
 .dl-booking-head h2 {
   margin: 0;
-  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
-  font-weight: 500;
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  font-weight: 560;
   letter-spacing: -0.025em;
 }
 
 .dl-booking-meta {
-  padding: 10px 14px;
+  padding: 8px 12px;
   border: 1px solid var(--obsidian-border);
   background: var(--obsidian);
 }
 
 .dl-booking-copy {
-  margin: 16px 0 20px;
+  margin: 12px 0 14px;
+  font-size: 0.94rem;
   color: var(--obsidian-secondary);
 }
 
@@ -5430,11 +5436,11 @@ a.dl-btn-ghost:hover {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 12px 14px;
+  padding: 9px 12px;
   border: 1px solid var(--obsidian-border);
   background: var(--obsidian);
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--obsidian-ink);
 }
 
@@ -5447,20 +5453,22 @@ a.dl-btn-ghost:hover {
 }
 
 .dl-booking-fallback {
-  margin-top: 20px;
-  padding-top: 20px;
+  margin-top: 16px;
+  padding-top: 16px;
   border-top: 1px solid var(--obsidian-border);
   color: var(--obsidian-secondary);
 }
 
 .dl-booking-embed-host {
   position: relative;
-  margin-top: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  margin-top: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 12px;
   overflow: hidden;
   background: #0d0f14;
-  height: 580px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  height: 760px;
+  --dl-cal-scale: 0.5556;
 }
 
 .dl-booking-embed-host::before {
@@ -5485,7 +5493,7 @@ a.dl-btn-ghost:hover {
   position: relative;
   z-index: 2;
   width: 100%;
-  height: 580px;
+  height: 100%;
   border: 0;
   display: block;
   background: #ffffff;
@@ -5500,8 +5508,16 @@ a.dl-btn-ghost:hover {
 
 @media (min-width: 721px) {
   .dl-booking-embed-host.is-gcal .booking-provider-frame {
-    margin-top: -232px;
-    height: calc(100% + 464px);
+    width: calc(100% / var(--dl-cal-scale, 0.5556));
+    height: calc(100% / var(--dl-cal-scale, 0.5556));
+    transform: scale(var(--dl-cal-scale, 0.5556));
+    transform-origin: 0 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .dl-booking-embed-host {
+    height: 640px;
   }
 }
 
@@ -5578,15 +5594,19 @@ a.dl-btn-ghost:hover {
   text-underline-offset: 3px;
 }
 
+html.dl-talk-open {
+  overflow: hidden;
+}
+
 .dl-talk-backdrop {
   position: fixed;
   inset: 0;
   z-index: 940;
-  background: rgba(3, 5, 10, 0.74);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: rgba(3, 5, 10, 0.76);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   opacity: 0;
-  transition: opacity 0.22s ease;
+  transition: opacity 0.2s ease;
 }
 
 .dl-talk-backdrop.is-open {
@@ -5595,24 +5615,25 @@ a.dl-btn-ghost:hover {
 
 .dl-talk-drawer {
   position: fixed;
-  top: 72px;
-  right: max(16px, calc((100vw - 1220px) / 2));
+  inset: 0;
+  margin: auto;
   z-index: 950;
-  width: min(1040px, calc(100vw - 32px));
-  max-height: calc(100vh - 96px);
+  width: min(1020px, calc(100vw - 32px));
+  height: min(868px, calc(100vh - 28px));
+  max-height: calc(100vh - 28px);
   display: flex;
   flex-direction: column;
-  border-radius: 16px;
+  border-radius: 14px;
   overflow: hidden;
   background: #090c13;
   -webkit-backdrop-filter: saturate(180%) blur(24px);
   backdrop-filter: saturate(180%) blur(24px);
   color: #f6f5f1;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 36px 96px rgba(0, 0, 0, 0.84), 0 0 0 1px rgba(125, 211, 252, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 36px 96px rgba(0, 0, 0, 0.86), 0 0 0 1px rgba(125, 211, 252, 0.16);
   opacity: 0;
-  transform-origin: top right;
-  transform: translateY(-10px) scale(0.965);
+  transform-origin: center center;
+  transform: translateY(-8px) scale(0.975);
   transition: opacity 0.19s cubic-bezier(0.23, 1, 0.32, 1), transform 0.22s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -5625,67 +5646,119 @@ a.dl-btn-ghost:hover {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 13px 20px;
-  background: linear-gradient(180deg, #101521 0%, #0a0d14 100%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 14px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #101624 0%, #0a0e16 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .dl-talk-head-copy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   min-width: 0;
 }
 
-.dl-talk-kicker {
-  display: inline-flex;
+.dl-talk-head-copy .dl-founder-avatar {
+  width: 32px;
+  height: 32px;
+  border-color: rgba(125, 211, 252, 0.45);
+  flex-shrink: 0;
+}
+
+.dl-talk-head-text {
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+}
+
+.dl-talk-head-row {
+  display: flex;
   align-items: center;
-  gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #7dd3fc;
+  gap: 7px;
+  min-width: 0;
 }
 
 .dl-talk-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: #22c55e;
-  box-shadow: 0 0 8px rgba(34, 197, 94, 0.65);
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+  flex-shrink: 0;
 }
 
 .dl-talk-title {
-  margin: 3px 0 0;
-  font-size: 15.5px;
-  font-weight: 630;
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 640;
   letter-spacing: -0.02em;
   color: #ffffff;
-  line-height: 1.25;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.dl-talk-who {
+  font-size: 11.5px;
+  color: rgba(246, 245, 241, 0.64);
+  white-space: nowrap;
+}
+
+.dl-talk-sub {
+  margin: 0;
+  font-size: 11.2px;
+  line-height: 1.3;
+  color: rgba(246, 245, 241, 0.56);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .dl-talk-head-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
   flex-shrink: 0;
 }
 
 .dl-talk-tz {
   font-family: var(--font-mono);
-  font-size: 11px;
-  padding: 4px 9px;
-  border-radius: 6px;
+  font-size: 10.5px;
+  padding: 4px 8px;
+  border-radius: 5px;
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.11);
   color: rgba(244, 243, 239, 0.72);
+  white-space: nowrap;
+}
+
+.dl-talk-pro-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: #38bdf8;
+  color: #04111e;
+  font-size: 11.5px;
+  font-weight: 660;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s ease, transform 0.12s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.dl-talk-pro-cta:hover {
+  background: #7dd3fc;
+  color: #04111e;
 }
 
 .dl-talk-ext {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 560;
-  padding: 6px 10px;
+  padding: 5px 9px;
   border-radius: 6px;
   color: #bae6fd;
   border: 1px solid rgba(125, 211, 252, 0.28);
@@ -5700,13 +5773,13 @@ a.dl-btn-ghost:hover {
 }
 
 .dl-talk-close {
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
   background: rgba(255, 255, 255, 0.05);
   color: #f6f5f1;
-  font-size: 20px;
+  font-size: 18px;
   line-height: 1;
   cursor: pointer;
   display: inline-flex;
@@ -5716,127 +5789,39 @@ a.dl-btn-ghost:hover {
 }
 
 .dl-talk-close:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.32);
 }
 
 .dl-talk-body {
-  display: grid;
-  grid-template-columns: 288px minmax(0, 1fr);
-  flex: 1 1 auto;
-  min-height: 0;
-  background: #0d0f14;
-}
-
-.dl-talk-dossier {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 22px 22px 18px;
-  background:
-    linear-gradient(to right, rgba(125, 211, 252, 0.32) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(125, 211, 252, 0.32) 1px, transparent 1px),
-    linear-gradient(180deg, #0b0f18 0%, #080b11 100%);
-  background-size: 10px 10px, 10px 10px, 100% 100%;
-  background-position: 10px 10px, 10px 10px, 0 0;
-  background-repeat: no-repeat;
-  border-right: 1px solid rgba(255, 255, 255, 0.09);
-  overflow-y: auto;
-}
-
-.dl-talk-founder {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.dl-talk-founder-meta {
-  display: grid;
-  gap: 2px;
-}
-
-.dl-talk-founder-meta strong {
-  font-size: 14.5px;
-  font-weight: 640;
-  color: #ffffff;
-  letter-spacing: -0.015em;
-}
-
-.dl-talk-founder-meta span {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(246, 245, 241, 0.56);
-}
-
-.dl-talk-dossier-lead {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.56;
-  color: rgba(246, 245, 241, 0.72);
-}
-
-.dl-talk-specs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.dl-talk-spec-pill {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 560;
-  padding: 4px 8px;
-  border-radius: 5px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  color: rgba(246, 245, 241, 0.8);
-}
-
-.dl-talk-agenda {
-  margin: 0;
-  padding: 14px 0 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  list-style: none;
-  display: grid;
-  gap: 9px;
-  font-size: 12.8px;
-  line-height: 1.48;
-  color: rgba(246, 245, 241, 0.72);
-}
-
-.dl-talk-agenda li {
-  position: relative;
-  padding-left: 14px;
-}
-
-.dl-talk-agenda li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 7px;
-  width: 5px;
-  height: 5px;
-  border-radius: 1px;
-  background: #38bdf8;
-}
-
-.dl-talk-dossier-foot {
-  margin-top: auto;
-  padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  display: grid;
-  gap: 10px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  background: #0d0f14;
 }
 
 .dl-talk-frame-wrap {
   position: relative;
   flex: 1 1 auto;
-  min-height: 510px;
-  height: min(600px, calc(100vh - 205px));
+  min-height: 0;
+  width: 100%;
   background: #0d0f14;
   overflow: hidden;
+  --dl-cal-scale: 0.596;
+}
+
+@media (max-height: 860px) {
+  .dl-talk-frame-wrap {
+    --dl-cal-scale: 0.56;
+  }
+}
+
+@media (max-height: 810px) {
+  .dl-talk-frame-wrap {
+    --dl-cal-scale: 0.525;
+  }
 }
 
 .dl-talk-loading {
@@ -5871,96 +5856,33 @@ a.dl-btn-ghost:hover {
 
 @media (min-width: 721px) {
   .dl-talk-frame {
-    margin-top: -232px;
-    height: calc(100% + 464px);
+    width: calc(100% / var(--dl-cal-scale, 0.596));
+    height: calc(100% / var(--dl-cal-scale, 0.596));
+    transform: scale(var(--dl-cal-scale, 0.596));
+    transform-origin: 0 0;
   }
 }
 
-.dl-talk-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
-  padding: 12px 20px;
-  background: #080b11;
-  border-top: 1px solid rgba(255, 255, 255, 0.09);
-}
-
-.dl-talk-foot-note {
-  font-size: 12.5px;
-  color: rgba(244, 243, 239, 0.68);
-}
-
-.dl-talk-foot-note strong {
-  color: #ffffff;
-}
-
-.dl-talk-foot-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
-
-.dl-talk-secondary-link {
-  font-size: 12.5px;
-  font-weight: 560;
-  color: rgba(244, 243, 239, 0.68);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.dl-talk-secondary-link:hover {
-  color: #ffffff;
-}
-
-.dl-talk-pro-cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 14px;
-  border-radius: 7px;
-  background: #38bdf8;
-  color: #04111e;
-  font-size: 12.5px;
-  font-weight: 660;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.dl-talk-pro-cta:hover {
-  background: #7dd3fc;
-  color: #04111e;
-}
-
-@media (max-width: 860px) {
-  .dl-talk-body {
-    grid-template-columns: 1fr;
-  }
-  .dl-talk-dossier {
+@media (max-width: 960px) {
+  .dl-talk-tz {
     display: none;
   }
 }
 
 @media (max-width: 720px) {
   .dl-talk-drawer {
-    top: 12px;
-    right: 10px;
-    left: 10px;
-    width: auto;
-    max-height: calc(100vh - 24px);
+    width: calc(100vw - 20px);
+    height: calc(100vh - 20px);
+    max-height: calc(100vh - 20px);
   }
   .dl-talk-head {
     flex-wrap: wrap;
-    padding: 12px 14px;
+    padding: 10px 12px;
   }
-  .dl-talk-tz {
+  .dl-talk-who,
+  .dl-talk-sub,
+  .dl-talk-pro-cta {
     display: none;
-  }
-  .dl-talk-frame-wrap {
-    min-height: 430px;
-    height: calc(100vh - 210px);
   }
 }
 

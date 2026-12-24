@@ -1,5 +1,11 @@
 # Intent
 
+## Compact Zero-Scroll Obsidian Calendar Drawer & Uncropped `/contact/` Booking Embed (`code_01makbxb5bjb35j4`)
+
+Eliminate top-banner cropping, scroll-up bounce-back, and inner/outer scrollbars on the site-wide `Talk to us` Google Calendar drawer and `/contact/#discovery-call` embed while preserving the `#313` strict fail-closed scheduling contract (real Google Appointment Schedule only, zero invented availability or synthetic slots):
+- **Zero-Crop Compact Obsidian Calendar Concierge (`main.js`, `styles.css`, `contact/booking.js`, `contact/index.html`):** Remove the `-232px` negative top margin and `calc(100% + 464px)` height hack that clipped Google Calendar's appointment title and description and caused overscroll bounce-back. Replace the bloated 288px left dossier column and redundant bottom footer bar with a single razor-sharp `52px` obsidian header bar carrying Alex H. Raber's uninverted headshot (`/assets/founder-alex-raber.webp`), live title (`30-min Founder Call`), 1-line description (`Governance, 2027 security remediation & Darkmatter Pro`), detected IANA timezone pill, `Start Darkmatter Pro ($50/mo) ->`, `Google Calendar`, and close `×`.
+- **Viewport-Calibrated Zero-Scroll Optical Fit (`styles.css`, `main.js`, `contact/booking.js`, `tests/site_uplift_311_318_test.ts`):** Center `#dlTalkCalendarDrawer` via `inset: 0; margin: auto;` (`overflow: hidden`, `max-height: calc(100vh - 28px)`) and dynamically synchronize `--dl-cal-scale` (`syncTalkFrameScale`, `syncEmbedScale`) against the measured `1368px` full Google Calendar vertical span so the full appointment title, full description, December 2026 mini-calendar, all 7 visible days, and all open time slots render cleanly in one zero-scroll obsidian frame across `1440x900` and `1280x800` viewports, with clicked slot booking modals opening dead-center and unobstructed. Bump cache-bust query strings (`?v=20261224-cal2`) across all 21 interactive HTML pages while leaving `/specs/**` and `cloud-app-manifest.json` portal assets untouched.
+
 ## Darkmatter #136 Electric Observatory Blue Portal Bundle Publication (`20261224-darkmatter-observatory-136`, `fend_01maka8nf9t4yhyv`)
 
 Publish the compiled 81-file Darkmatter #136 web portal bundle (`asset_release: 20261224-darkmatter-observatory-136`, `source_revision: f9bbfd226f5ce5f2fb31ba065e5ffda3d07f2b7a`, `source_clean: true`, shared Morphogenesis frontend `8cf166eb6ad750fe2cc0d4c35d70832c3e647131`) so `https://decapodlabs.ai/darkmatter/` reflects Darkmatter #136 live while preserving all static marketing pages, documentation routes, founder essays, open specifications, and public/private boundaries:
@@ -457,7 +463,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `61d40b25d476d8c0bb03ab2e8eea11e61f906bebb03ee0b6b81867c25bdd7ee9`
+- Repository signal fingerprint: `c637dc77c7a674e47d2dcbefd63cbca69371e693eb50a82e032a059352f5f6f0`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (15 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

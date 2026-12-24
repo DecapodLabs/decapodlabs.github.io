@@ -227,13 +227,26 @@
       embedHost.hidden = false;
       var directHref = state.directUrl;
       var embedUrl = new URL(state.directUrl);
-      if (embedUrl.origin === 'https://calendar.google.com') {
+      var isGcal = embedUrl.origin === 'https://calendar.google.com';
+      if (isGcal) {
         embedUrl.searchParams.set('gv', 'true');
         directHref = 'https://calendar.app.google/2L9E96tMC2EVGoQR8';
         embedHost.classList.add('is-gcal');
       } else {
         embedUrl.searchParams.set('embed', 'true');
         embedUrl.searchParams.set('timezone', tz);
+      }
+      function syncEmbedScale() {
+        if (!isGcal || !embedHost || typeof embedHost.getBoundingClientRect !== 'function') return;
+        if (typeof globalScope.innerWidth === 'number' && globalScope.innerWidth <= 720) {
+          embedHost.style.removeProperty('--dl-cal-scale');
+          return;
+        }
+        var rect = embedHost.getBoundingClientRect();
+        if (rect && rect.height > 120) {
+          var scale = Math.min(0.76, Math.max(0.46, rect.height / 1368));
+          embedHost.style.setProperty('--dl-cal-scale', scale.toFixed(4));
+        }
       }
       if (directLink) {
         directLink.href = directHref;
@@ -252,6 +265,7 @@
         frame.classList.add('is-loaded');
         embedHost.classList.add('is-loaded');
         root.setAttribute('data-booking-loaded', 'true');
+        syncEmbedScale();
       });
       frame.addEventListener('error', function () {
         var degraded = evaluateBookingSurfaceState({ providerUrl: providerUrl, timeZone: tz, embedBlocked: true });
@@ -261,6 +275,10 @@
         if (fallbackEl) fallbackEl.hidden = false;
       });
       embedHost.replaceChildren(frame);
+      syncEmbedScale();
+      if (isGcal && typeof globalScope.addEventListener === 'function') {
+        globalScope.addEventListener('resize', syncEmbedScale, { passive: true });
+      }
       globalScope.setTimeout(function () {
         if (!loaded && root.getAttribute('data-booking-mode') === 'provider_ready') {
           var degraded = evaluateBookingSurfaceState({ providerUrl: providerUrl, timeZone: tz, embedBlocked: true });

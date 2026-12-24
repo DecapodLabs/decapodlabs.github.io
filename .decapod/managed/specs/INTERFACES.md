@@ -1,5 +1,11 @@
 # Interfaces
 
+## Compact Zero-Scroll Calendar Drawer & `/contact/` Embed Contract (`code_01makbxb5bjb35j4`)
+
+- **Cache-Busted Interactive Assets (`styles.css?v=20261224-cal2`, `main.js?v=20261224-cal2`, `contact/booking.js?v=20261224-cal2`):** Updated across all 21 interactive HTML pages (`index.html`, `products.html`, `decapod.html`, `contact/index.html`, `enterprise/index.html`, `status/index.html`, `assurance/index.html`, `trust/index.html`, `clack/index.html`, `films/index.html`, `research/**`, and all 6 founder essays) while leaving `/specs/**` strictly zero-script at `/styles.css?v=20261214-metacog` and all 81 `cloud-app-manifest.json` portal assets unchanged.
+- **In-Place `Talk to us` Dialog (`#dlTalkCalendarDrawer`, `main.js`, `styles.css`):** Exposes `#dlTalkDrawerTitle` (`30-min Founder Call`), uninverted `/assets/founder-alex-raber.webp` avatar, 1-line subtitle (`Governance, 2027 security remediation & Darkmatter Pro`), `.dl-talk-tz`, `.dl-talk-pro-cta` (`https://decapodlabs.ai/darkmatter/`), `.dl-talk-ext` (`https://calendar.app.google/2L9E96tMC2EVGoQR8`), `.dl-talk-close`, and `#dlTalkFrameWrap` running `syncTalkFrameScale()` over the live uncropped Google Appointment Schedule (`?gv=true`).
+- **Contact Booking Embed (`GET /contact/#discovery-call`, `contact/booking.js`, `styles.css`):** Preserves `DecapodBookingSurface` (`validateProviderUrl`, `formatSlotInTimezone`, `validateBookingContextInput`, `createSubmissionGuard`, `evaluateBookingSurfaceState`, `initBrowserBookingSurface`) and synchronizes `--dl-cal-scale` via `syncEmbedScale()` inside `#bookingEmbedHost.is-gcal` with zero negative-margin cropping, verified by `scripts/check-site.ts`, all 14 Deno test suites (`68/68` passing), and headless Chrome CDP inspections at `1440x900` and `1280x800`.
+
 ## Darkmatter #136 Portal Bundle & Manifest Contract (`20261224-darkmatter-observatory-136`, `fend_01maka8nf9t4yhyv`)
 
 - **`GET /cloud-app-manifest.json`:** Pins `version: 1`, `product: "decapod-cloud-web"`, `contract_version: 1`, `asset_release: "20261224-darkmatter-observatory-136"`, `source_revision: "f9bbfd226f5ce5f2fb31ba065e5ffda3d07f2b7a"`, `source_clean: true`, and exact SHA-256 digests across all 81 published static portal assets.
@@ -518,7 +524,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `61d40b25d476d8c0bb03ab2e8eea11e61f906bebb03ee0b6b81867c25bdd7ee9`
+- Repository signal fingerprint: `c637dc77c7a674e47d2dcbefd63cbca69371e693eb50a82e032a059352f5f6f0`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (15 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
