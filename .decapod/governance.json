@@ -169,6 +169,15 @@
         "deno test --no-remote --no-npm --allow-read=. tests/",
         "headless-chrome-cdp:11/11-cases-0px-overflow-and-frames-blocked-fallback"
       ]
+    },
+    {
+      "id": "cp-reconcile-sources-digest-320",
+      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml after scripts/build-docs.ts and scripts/decapod-overview.md updates, refresh specs manifest, and re-bind living-spec reviews (#320).",
+      "input_digest": "sha256:79e5530fd304991adee67c915746db0fda03ec0456d9954e24b8bc510a07bfd5",
+      "proof_refs": [
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. tests/"
+      ]
     }
   ],
   "intents": {
@@ -214,33 +223,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented single-slot Decapod docs GitHub Sponsors generator architecture, responsive zero-overflow CSS containment with color-scheme: light, and deterministic rebuilds for #320.",
+          "reason": "Re-bound living-spec review after reconciling reviewed_sources_digest for scripts/build-docs.ts and scripts/decapod-overview.md (#320).",
           "reviewed_code_fingerprint": "9a9e9dcd46908481e55f571ce428922f82a7285cfbca932614654dac74108dcb",
-          "reviewed_diff_fingerprint": "bd2c093a786d764d7c40d571613698ea51899719b06f7290d84f876770a9f35e",
+          "reviewed_diff_fingerprint": "43cd4ac4c923dbb6b2d64a4d2b7f0dd3a63cd022e46f113b70a4502307f278c1",
           "spec_material_hash": "ce48d57a6828d38b281c61bf5bd2273a542f15edefd221e9744d3040b3db0b6d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented scripts/build-docs.ts sponsor exports, /docs/decapod/ card/button surfaces, fallback link contract, and non-Decapod/commercial isolation for #320.",
+          "reason": "Re-bound living-spec review after reconciling reviewed_sources_digest for scripts/build-docs.ts and scripts/decapod-overview.md (#320).",
           "reviewed_code_fingerprint": "9a9e9dcd46908481e55f571ce428922f82a7285cfbca932614654dac74108dcb",
-          "reviewed_diff_fingerprint": "bd2c093a786d764d7c40d571613698ea51899719b06f7290d84f876770a9f35e",
+          "reviewed_diff_fingerprint": "43cd4ac4c923dbb6b2d64a4d2b7f0dd3a63cd022e46f113b70a4502307f278c1",
           "spec_material_hash": "592925aebdcdb1d3af779095859868860c65f843e217726f3db5cc4567018f8b"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No deployment workflow, infrastructure, monitoring, or incident-response operational changes; existing docs-publish.yml rebuilds static docs/ deterministically from scripts/build-docs.ts and docs/docs.css.",
+          "reason": "No deployment workflow or operational changes; only reviewed_sources_digest reconciled for scripts/build-docs.ts and scripts/decapod-overview.md.",
           "reviewed_code_fingerprint": "9a9e9dcd46908481e55f571ce428922f82a7285cfbca932614654dac74108dcb",
-          "reviewed_diff_fingerprint": "bd2c093a786d764d7c40d571613698ea51899719b06f7290d84f876770a9f35e",
+          "reviewed_diff_fingerprint": "43cd4ac4c923dbb6b2d64a4d2b7f0dd3a63cd022e46f113b70a4502307f278c1",
           "spec_material_hash": "a2d82e6103aedc264baad7aae997e7ff9cc7d4d51881a9fd7e6e7a3d0e32eb02"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented lazy-loaded no-referrer least-privilege GitHub Sponsors embeds, CSP-safe external CSS without inline styles or allow permissions, frame-blocked fallback link, and commercial isolation for #320.",
+          "reason": "Re-bound living-spec review after reconciling reviewed_sources_digest for scripts/build-docs.ts and scripts/decapod-overview.md (#320).",
           "reviewed_code_fingerprint": "9a9e9dcd46908481e55f571ce428922f82a7285cfbca932614654dac74108dcb",
-          "reviewed_diff_fingerprint": "bd2c093a786d764d7c40d571613698ea51899719b06f7290d84f876770a9f35e",
+          "reviewed_diff_fingerprint": "43cd4ac4c923dbb6b2d64a4d2b7f0dd3a63cd022e46f113b70a4502307f278c1",
           "spec_material_hash": "fae1ca31dd4f30e56e50320bb5ca25b4b959fa74ac0b394d282dfd68f78147de"
         }
       ],
@@ -252,7 +261,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798142538Z"
+      "updated_at": "1798142830Z"
     },
     "trajectory": {
       "active_boundaries": [
