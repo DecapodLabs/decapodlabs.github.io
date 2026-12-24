@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "24738855a8f1170678fabefaa2fb3654a0ed4160",
+    "accepted_commit": "507b8ce48bc4e42a982d2b3d17f1c6bbf6ece1e2",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -143,36 +143,34 @@
     }
   },
   "change": {
-    "id": "change_01MAMNCANMM007EKAY7RE5YFYS",
-    "base_commit": "24738855a8f1170678fabefaa2fb3654a0ed4160",
+    "id": "change_01MAMR01S0SG1XXA1MVXHKMZ63",
+    "base_commit": "507b8ce48bc4e42a982d2b3d17f1c6bbf6ece1e2",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim:darkmatter-flagship-site-reenvision": {
-      "statement": "DecapodLabs.ai opens inside a falsifiable darkmatter v5.2.10 structural projection with gravitational cosmic scroll release, unified Darkmatter by Decapod Labs flagship positioning, explicit individual component mapping, and 0px mobile horizontal overflow across 320px/390px/768px/1440px viewports",
-      "falsifier": "Any projection digest/count mismatch, non-zero mobile horizontal overflow, header visible at y=0, em-dash regression, portal manifest mutation, or Deno/check-site failure",
+    "claim-portal-brand-assurance-1020": {
+      "statement": "The 83-file signed portal bundle (20261224-portal-brand-assurance-1020, source_revision 6a882c8af99269066cbe6f57a402897448c58488) is published verbatim with 83/83 SHA-256 verification, permanent portal brand invariants enforced in tests/brand_invariant_317_318_test.ts, zero em-dashes, zero private references, untouched scripts/check-site.ts, and passing decapod validate.",
+      "falsifier": "Any SHA-256 mismatch in cloud-app-manifest.json, any missing official wordmark or Darkmatter icon on portal routes, any residual .mark/.gate-mark CSS rule or mascot.png on Darkmatter/404, any private reference or em-dash, or any failure in deno test or decapod validate.",
       "status": "supported",
       "proof_refs": [
-        "assets/site-darkmatter-projection.json",
-        "scripts/check-site.ts",
-        "tests/site_uplift_311_318_test.ts"
+        "404.html",
+        "cloud-app-manifest.json",
+        "darkmatter/index.html",
+        "metrics/index.html",
+        "tests/brand_invariant_317_318_test.ts",
+        "tests/publication_provenance_test.ts"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "checkpoint:darkmatter-flagship-single",
-      "summary": "Darkmatter by Decapod Labs flagship reenvisioning with falsifiable darkmatter v5.2.10 3D entrance, cosmic scroll release, component map, site-wide mobile drawer, and 0.201.2 entrypoints verified across 73/73 Deno tests and headless Chrome CDP renders",
-      "input_digest": "sha256:801277c17c07dc8e518fa543fc624e7cadd1b1ee50c9e38b75a8c64b1a3fa0d2"
-    },
-    {
-      "id": "checkpoint:darkmatter-flagship-spec-reviews",
-      "summary": "Bind verified 4-spec reviews to committed candidate c563271",
-      "input_digest": "sha256:1a2776aa231932994db5f7fdda4ba5844889e5fcd02848dcead4d6c6151ceedb"
+      "id": "cp-portal-brand-bundle-1020",
+      "summary": "Atomic checkpoint for 83-file portal brand bundle 20261224-portal-brand-assurance-1020, tightened portal brand invariants, 74/74 Deno tests, and living specs.",
+      "input_digest": "sha256:cd331b6e58bb4346e1eae7c9c8a865ade7ffcbea57a36bea152a35c4d42eded3"
     }
   ],
   "intents": {
-    "intent:change_01MAMNCANMM007EKAY7RE5YFYS": {
+    "intent:change_01MAMR01S0SG1XXA1MVXHKMZ63": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -182,14 +180,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAMNCANMM007EKAY7RE5YFYS",
+      "id": "intent:change_01MAMR01S0SG1XXA1MVXHKMZ63",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Reenvision DecapodLabs.ai around Darkmatter by Decapod Labs (Know your software.) unifying Decapod fleet coherence, Darkmatter spatial engineering plane, and Memoria shared knowledge (#311, #315, #316, #317, #318, #306, #259)",
-      "refined_intent": "Reenvision DecapodLabs.ai around Darkmatter by Decapod Labs (Know your software.) unifying Decapod fleet coherence, Darkmatter spatial engineering plane, and Memoria shared knowledge (#311, #315, #316, #317, #318, #306, #259)",
+      "raw_intent": "Publish signed portal branding bundle 20261224-portal-brand-assurance-1020 and enforce portal brand invariants",
+      "refined_intent": "Publish signed portal branding bundle 20261224-portal-brand-assurance-1020 and enforce portal brand invariants",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -202,78 +200,73 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Reenvision DecapodLabs.ai around Darkmatter by Decapod Labs (Know your software.) with interactive falsifiable 3D scroll-expanding Darkmatter entry (zero header until scrolled past, radial cosmic expansion dissolve), unified 3-capability narrative, Install Darkmatter primary CTA, truthful Darkmatter Local vs Pro access, explicit map out to individual components, and full mobile responsiveness.",
+      "intent": "Publish the verified 83-file decapod-cloud-web portal bundle (asset_release 20261224-portal-brand-assurance-1020, source_revision 6a882c8af99269066cbe6f57a402897448c58488, source_clean true) bringing canonical logo-b.png and darkmatter-mark.webp branding across 404.html, metrics/, admin/, cloud/admin/, darkmatter/, cloud/, pricing*, and signup/; update tests/publication_provenance_test.ts for the 83-file bundle; tighten tests/brand_invariant_317_318_test.ts to permanently enforce portal route brand compliance and cross-manifest SHA-256 parity; update living specs; and validate.",
       "phases": [],
       "proof_hooks": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests/",
-        "decapod validate --format json"
+        "decapod validate",
+        "deno test --no-remote --no-npm --allow-read=. tests/"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md against committed candidate c563271",
-          "reviewed_code_fingerprint": "a10939039363fae7f99b73b81ca861a091dbd2903d25aa3ec779ba24cf57c1af",
-          "reviewed_diff_fingerprint": "291086bc10795dac197cec4703ccf6550d6bd1fa7c23104f32760aac2786fdad",
-          "spec_material_hash": "46507fc75f428ff42230ffe55cfb1f8836097c4fe3fa5e8653a838df066fe3c5"
+          "reason": "Updated ARCHITECTURE.md documenting the 83-file 20261224-portal-brand-assurance-1020 portal bundle, /metrics/ CSP img-src self + wordmark transition, Darkmatter mark migration, and cross-manifest brand provenance test closure.",
+          "reviewed_code_fingerprint": "f6b09ef4133f6c484e36fce44e1ee2630452975077349383f953d4323f48faf6",
+          "reviewed_diff_fingerprint": "c1f399d0bdcda81650513e42d2049a334e06d10b7cffdc019c25d3dff70d31e6",
+          "spec_material_hash": "9e37b73c0506e8e8790dc72eb9060f4b2eaaf0ee7e8470e4f6ab9c5ac3269d46"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md against committed candidate c563271",
-          "reviewed_code_fingerprint": "a10939039363fae7f99b73b81ca861a091dbd2903d25aa3ec779ba24cf57c1af",
-          "reviewed_diff_fingerprint": "291086bc10795dac197cec4703ccf6550d6bd1fa7c23104f32760aac2786fdad",
-          "spec_material_hash": "807e5939f48130da3a1c28ee268444ad1ed564cae4d38e50fff51194d1dd7500"
+          "reason": "Updated INTERFACES.md documenting cloud-app-manifest.json (83 files), updated /404.html, /metrics/, /darkmatter/, /admin/, /cloud/admin/, and legacy handoff brand contracts.",
+          "reviewed_code_fingerprint": "f6b09ef4133f6c484e36fce44e1ee2630452975077349383f953d4323f48faf6",
+          "reviewed_diff_fingerprint": "c1f399d0bdcda81650513e42d2049a334e06d10b7cffdc019c25d3dff70d31e6",
+          "spec_material_hash": "41bb620187e37b38e3d2f12e5d1be12ed18d10ce12df6b3557c78693eee09ae5"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified OPERATIONS.md against committed candidate c563271",
-          "reviewed_code_fingerprint": "a10939039363fae7f99b73b81ca861a091dbd2903d25aa3ec779ba24cf57c1af",
-          "reviewed_diff_fingerprint": "291086bc10795dac197cec4703ccf6550d6bd1fa7c23104f32760aac2786fdad",
+          "reason": "Existing CI workflows (site-bootstrap.yml, docs-publish.yml) and publication process remain unchanged.",
+          "reviewed_code_fingerprint": "f6b09ef4133f6c484e36fce44e1ee2630452975077349383f953d4323f48faf6",
+          "reviewed_diff_fingerprint": "c1f399d0bdcda81650513e42d2049a334e06d10b7cffdc019c25d3dff70d31e6",
           "spec_material_hash": "a2d82e6103aedc264baad7aae997e7ff9cc7d4d51881a9fd7e6e7a3d0e32eb02"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md against committed candidate c563271",
-          "reviewed_code_fingerprint": "a10939039363fae7f99b73b81ca861a091dbd2903d25aa3ec779ba24cf57c1af",
-          "reviewed_diff_fingerprint": "291086bc10795dac197cec4703ccf6550d6bd1fa7c23104f32760aac2786fdad",
+          "reason": "Security posture preserved: /metrics/ CSP restricts images strictly to img-src 'self', zero inline scripts or third-party trackers introduced, and all 83 portal files remain SHA-256 manifest-pinned.",
+          "reviewed_code_fingerprint": "f6b09ef4133f6c484e36fce44e1ee2630452975077349383f953d4323f48faf6",
+          "reviewed_diff_fingerprint": "c1f399d0bdcda81650513e42d2049a334e06d10b7cffdc019c25d3dff70d31e6",
           "spec_material_hash": "193efdeca585ba77540bf7c4db6b33e054b223f3b7c14a05938b08e3238243ad"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Reenvision DecapodLabs.ai around Darkmatter by Decapod Labs (Know your software.) unifying Decapod fleet coherence, Darkmatter spatial engineering plane, and Memoria shared knowledge (#311, #315, #316, #317, #318, #306, #259)",
+      "title": "Publish signed portal branding bundle 20261224-portal-brand-assurance-1020 and enforce portal brand invariants",
       "todo_ids": [
-        "code_01mamj9yq4qzxwnz"
+        "code_01mamqywvrwpz8jd"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798137703Z"
+      "updated_at": "1798140309Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:2f3d9987977d1b8eec0414bc580556fb7184ed1fc35e7d9e34f3483513ba32ea",
+      "artifact_hash": "sha256:685448e7d8362748cf1d0104843712477d5f736b729419c34dcba2dbf578c6f9",
       "checks": [
         {
-          "name": "chrome-cdp-desktop-mobile-0px-overflow",
+          "name": "check_site",
           "status": "passed"
         },
         {
-          "name": "darkmatter-v5.2.10-offline-first-outcome",
+          "name": "deno_test",
           "status": "passed"
         },
         {
-          "name": "deno-tests-73-of-73",
-          "status": "passed"
-        },
-        {
-          "name": "scripts/check-site.ts",
+          "name": "portal_bundle_verify",
           "status": "passed"
         }
       ],
@@ -282,20 +275,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAMNCANMM007EKAY7RE5YFYS",
+            "intent_id": "intent:change_01MAMR01S0SG1XXA1MVXHKMZ63",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAMNCANMM007EKAY7RE5YFYS",
+            "intent_id": "intent:change_01MAMR01S0SG1XXA1MVXHKMZ63",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAMNCATA28SBWQZYTZ6YYCX3",
+            "detail": "trajectory:branch_01MAMR01YJ814VSSPK5HEJD8T4",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAMNCANMM007EKAY7RE5YFYS",
+            "intent_id": "intent:change_01MAMR01S0SG1XXA1MVXHKMZ63",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -304,39 +297,42 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAMNCATA28SBWQZYTZ6YYCX3": {
+          "branch_01MAMR01YJ814VSSPK5HEJD8T4": {
             "evidence_only": true,
-            "id": "branch_01MAMNCATA28SBWQZYTZ6YYCX3",
-            "intent_id": "intent:change_01MAMNCANMM007EKAY7RE5YFYS",
+            "id": "branch_01MAMR01YJ814VSSPK5HEJD8T4",
+            "intent_id": "intent:change_01MAMR01S0SG1XXA1MVXHKMZ63",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "index.html",
-                  "products.html",
-                  "enterprise/index.html",
-                  "styles.css",
-                  "main.js",
-                  "darkmatter-stage.js",
-                  "assets/site-darkmatter-projection.json",
-                  "index.html",
-                  "products.html",
-                  "enterprise/index.html",
-                  "contact/index.html",
-                  "llms.txt",
-                  "styles.css",
-                  "main.js",
-                  "darkmatter-stage.js",
-                  "assets/site-darkmatter-projection.json",
-                  "assets/site-darkmatter-projection.json#sha256:aac13f1e92e29e2a5dc67137592b286cab0ac388811c439a4a3a5991eecacfde",
-                  "tests/site_uplift_311_318_test.ts#DarkmatterStageApi"
+                  "cloud-app-manifest.json",
+                  "404.html",
+                  "metrics/index.html",
+                  "metrics/metrics.css",
+                  "admin/index.html",
+                  "darkmatter/index.html",
+                  "tests/publication_provenance_test.ts",
+                  "tests/brand_invariant_317_318_test.ts",
+                  "cloud-app-manifest.json",
+                  "404.html",
+                  "metrics/index.html",
+                  "metrics/metrics.css",
+                  "admin/index.html",
+                  "cloud/admin/index.html",
+                  "darkmatter/index.html",
+                  "cloud/index.html",
+                  "pricing.html",
+                  "pricing/index.html",
+                  "signup/index.html",
+                  "tests/publication_provenance_test.ts",
+                  "tests/brand_invariant_317_318_test.ts",
+                  "Verified 83/83 portal bundle files (79 text, 4 binary, source_verified=true) for 20261224-portal-brand-assurance-1020; scripts/check-site.ts passed (700 local assets, 173 fragments, 72 sitemap URLs); all 74/74 Deno tests across 15 suites passed including new portal brand invariant test; zero private references and zero em-dashes."
                 ],
                 "proof_refs": [
-                  "scripts/check-site.ts",
-                  "deno-tests-73-of-73",
-                  "chrome-cdp-desktop-mobile-0px-overflow",
-                  "darkmatter-v5.2.10-offline-first-outcome"
+                  "portal_bundle_verify",
+                  "check_site",
+                  "deno_test"
                 ],
                 "scope": [
                   "root"
@@ -351,29 +347,33 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "assets/site-darkmatter-projection.json#sha256:aac13f1e92e29e2a5dc67137592b286cab0ac388811c439a4a3a5991eecacfde",
-        "tests/site_uplift_311_318_test.ts#DarkmatterStageApi"
+        "Verified 83/83 portal bundle files (79 text, 4 binary, source_verified=true) for 20261224-portal-brand-assurance-1020; scripts/check-site.ts passed (700 local assets, 173 fragments, 72 sitemap URLs); all 74/74 Deno tests across 15 suites passed including new portal brand invariant test; zero private references and zero em-dashes."
       ],
       "inspected_files": [
-        "assets/site-darkmatter-projection.json",
-        "darkmatter-stage.js",
-        "enterprise/index.html",
-        "index.html",
-        "main.js",
-        "products.html",
-        "styles.css"
+        "404.html",
+        "admin/index.html",
+        "cloud-app-manifest.json",
+        "darkmatter/index.html",
+        "metrics/index.html",
+        "metrics/metrics.css",
+        "tests/brand_invariant_317_318_test.ts",
+        "tests/publication_provenance_test.ts"
       ],
-      "intent_id": "intent:change_01MAMNCANMM007EKAY7RE5YFYS",
+      "intent_id": "intent:change_01MAMR01S0SG1XXA1MVXHKMZ63",
       "modified_files": [
-        "assets/site-darkmatter-projection.json",
-        "contact/index.html",
-        "darkmatter-stage.js",
-        "enterprise/index.html",
-        "index.html",
-        "llms.txt",
-        "main.js",
-        "products.html",
-        "styles.css"
+        "404.html",
+        "admin/index.html",
+        "cloud-app-manifest.json",
+        "cloud/admin/index.html",
+        "cloud/index.html",
+        "darkmatter/index.html",
+        "metrics/index.html",
+        "metrics/metrics.css",
+        "pricing.html",
+        "pricing/index.html",
+        "signup/index.html",
+        "tests/brand_invariant_317_318_test.ts",
+        "tests/publication_provenance_test.ts"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -381,10 +381,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAMNCATA28SBWQZYTZ6YYCX3",
+      "run_id": "branch_01MAMR01YJ814VSSPK5HEJD8T4",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01mamj9yq4qzxwnz",
+      "task_id": "code_01mamqywvrwpz8jd",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

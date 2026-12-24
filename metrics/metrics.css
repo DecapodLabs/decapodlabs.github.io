@@ -84,25 +84,16 @@ a {
   letter-spacing: .1em;
   white-space: nowrap;
 }
-.mark,
-.gate-mark {
-  display: inline-block;
-  width: 25px;
-  height: 25px;
-  border-radius: 8px;
-  background: linear-gradient(135deg,#e0d7ff,#9576fe 60%,#5e48bf);
-  box-shadow: 0 0 23px #9c7dff56;
-  position: relative;
+.site-wordmark {
+  display: block;
+  height: 30px;
+  width: auto;
 }
-.mark::after,
-.gate-mark::after {
-  content: "";
-  position: absolute;
-  inset: 29%;
-  border: 2px solid #201647;
-  border-top-color: transparent;
-  border-radius: 50%;
-  transform: rotate(-35deg);
+.gate-wordmark {
+  display: block;
+  height: 36px;
+  width: auto;
+  margin-bottom: 1rem;
 }
 .divider {
   width: 1px;
@@ -155,12 +146,6 @@ a {
   border-radius: 22px;
   background: #11131ee8;
   box-shadow: 0 24px 96px #0005;
-}
-.gate-mark {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
-  margin-bottom: 1rem;
 }
 .gate h1,
 .page-head h1 {

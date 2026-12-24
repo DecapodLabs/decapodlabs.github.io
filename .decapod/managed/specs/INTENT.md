@@ -1,5 +1,11 @@
 # Intent
 
+## Signed Portal Branding Bundle Publication & Full-Site Brand Invariant Closure (`20261224-portal-brand-assurance-1020`, `#311`/`#317`/`#318`, `code_01mamqywvrwpz8jd`)
+
+Publish the verified 83-file signed web portal bundle (`asset_release: 20261224-portal-brand-assurance-1020`, `source_revision: 6a882c8af99269066cbe6f57a402897448c58488`, `source_clean: true`) so every portal-owned route (`/404.html`, `/metrics/`, `/admin/`, `/cloud/admin/`, `/darkmatter/`, `/cloud/`, `/pricing`, `/pricing/`, `/signup/`) satisfies the exact same canonical Decapod Labs and Darkmatter brand invariants as site-owned marketing and documentation pages:
+- **Canonical Wordmarks & Product Marks Across All Portal Routes (`404.html`, `metrics/index.html`, `metrics/metrics.css`, `admin/index.html`, `cloud/admin/index.html`, `darkmatter/index.html`, `cloud/index.html`, `pricing.html`, `pricing/index.html`, `signup/index.html`):** Replace improvised CSS `.mark`/`.gate-mark` emblems and typeset `DECAPOD LABS` spans on `/metrics/` with official `/assets/logo-b.png` (`img-src 'self'` added to CSP), replace mascot lockups on `/404.html` with official `/assets/logo-b.png`, replace `/assets/mascot.png` on `/darkmatter/`, `/admin/`, and `/cloud/admin/` with official `/assets/icons/darkmatter-mark.webp`, and pin both brand assets (`assets/logo-b.png`, `assets/icons/darkmatter-mark.webp`) inside `cloud-app-manifest.json` (`83` verified files).
+- **Permanent Automated Brand & Provenance Enforcement (`tests/publication_provenance_test.ts`, `tests/brand_invariant_317_318_test.ts`):** Advance `tests/publication_provenance_test.ts` to enforce the exact 83-file `20261224-portal-brand-assurance-1020` manifest and tighten `tests/brand_invariant_317_318_test.ts` so every portal route is permanently audited for official wordmarks/product icons, zero improvised CSS `.mark` rules, zero `mascot.png` regressions on Darkmatter/404, and cross-manifest SHA-256 parity with `assets/brand-provenance.json`, while leaving `scripts/check-site.ts` and all static marketing/docs/specs pages untouched.
+
 ## Darkmatter by Decapod Labs Flagship Reenvisioning, Falsifiable 3D Spatial Entry, Cosmic Scroll Release & Site-Wide Mobile Responsiveness (`code_01mamj9yq4qzxwnz`)
 
 Reenvision `DecapodLabs.ai` around **Darkmatter by Decapod Labs (Know your software.)**, uniting three capabilities into one flagship engineering experience while preserving independent open-source access to every individual component, official brand provenance, exact published Darkmatter Pro commercial terms, untouched `cloud-app-manifest.json` portal bundles, and untouched `scripts/check-site.ts`:
@@ -488,7 +494,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a10939039363fae7f99b73b81ca861a091dbd2903d25aa3ec779ba24cf57c1af`
+- Repository signal fingerprint: `f6b09ef4133f6c484e36fce44e1ee2630452975077349383f953d4323f48faf6`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (16 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

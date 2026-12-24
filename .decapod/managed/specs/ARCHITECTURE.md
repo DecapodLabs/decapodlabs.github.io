@@ -1,5 +1,11 @@
 # Architecture
 
+## Signed 83-File Portal Brand Bundle & Cross-Manifest Provenance Architecture (`20261224-portal-brand-assurance-1020`, `code_01mamqywvrwpz8jd`)
+
+- **Manifest-Bound 83-File Portal Publication (`cloud-app-manifest.json`, `404.html`, `metrics/`, `admin/`, `cloud/`, `darkmatter/`, `pricing*`, `signup/`):** Advances `cloud-app-manifest.json` from 81 to 83 verified files by pinning canonical `assets/logo-b.png` (`sha256:59ffd1daee89d8270555c06643f3856a895a184ef1f11f14cc3adce95464e640`) and `assets/icons/darkmatter-mark.webp` (`sha256:0f7328c8ffacc8a146d0bc583db3bbf0f665155692d5740cfed109007111cc34`) under `asset_release: "20261224-portal-brand-assurance-1020"` (`source_revision: "6a882c8af99269066cbe6f57a402897448c58488"`, `source_clean: true`), rotating all portal asset query strings and ES module imports coherently (`cloud-flow.js`, `admin/darkmatter-{cloud-parity,repository,superstructure-adapter}.js`, `pricing.js`).
+- **CSP-Safe Operations Wordmark & Darkmatter Icon Isolation (`metrics/index.html`, `metrics/metrics.css`, `404.html`, `darkmatter/index.html`, `admin/index.html`, `cloud/admin/index.html`):** Adds `img-src 'self'` to `/metrics/`'s strict Content-Security-Policy, deletes legacy `.mark` / `.gate-mark` CSS emblem rules in favor of `.site-wordmark` and `.gate-wordmark`, renders official `/assets/logo-b.png` on `/404.html` and `/metrics/`, and renders `/assets/icons/darkmatter-mark.webp` across `/darkmatter/`, `/admin/`, `/cloud/admin/`, and legacy handoff routes (`/cloud/`, `/pricing*`, `/signup/`).
+- **Unified Site + Portal Brand-Invariant Test Closure (`tests/brand_invariant_317_318_test.ts`, `tests/publication_provenance_test.ts`):** Eliminates the portal-route deferral from `#317`/`#318` by adding permanent portal brand assertions alongside the 83-file SHA-256 provenance gate, cross-verifying that `cloud-app-manifest.json` brand asset digests agree verbatim with `assets/brand-provenance.json`.
+
 ## Falsifiable 3D Darkmatter Entrance, Cosmic Release Physics & Mobile Navigation Runtime (`code_01mamj9yq4qzxwnz`)
 
 - **Verbatim Structural Projection Artifact (`assets/site-darkmatter-projection.json`):** Stores `decapodlabs.site-darkmatter-projection.v1` exported verbatim from real `darkmatter v5.2.10 --export-projection` (`source_schema: "darkmatter.structural_projection.bundle.v1"`, `layout_revision: "manifold-v3.1"`) for two public repositories (`DecapodLabs/decapodlabs.github.io` @ `24738855a8f1170678fabefaa2fb3654a0ed4160`, 53 components / 39 edges, `sha256:aac13f1e92e29e2a...`; and `DecapodLabs/darkmatter` @ `f064b596699ffbbcebcc39034046b272c89d37ba`, 39 components / 134 edges, `sha256:c3e21b3c86ef1540...`) together with exact copyable local reproduction commands (`darkmatter --repo . --rev <sha> --export-projection`).
@@ -475,7 +481,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a10939039363fae7f99b73b81ca861a091dbd2903d25aa3ec779ba24cf57c1af`
+- Repository signal fingerprint: `f6b09ef4133f6c484e36fce44e1ee2630452975077349383f953d4323f48faf6`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (9 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (16 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
