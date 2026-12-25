@@ -27,7 +27,7 @@
 <link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="stylesheet" href="/styles.css?v=20261214-metacog">
-<link rel="stylesheet" href="/specs/specs.css?v=8546040475515a4353863c50d75046e4ae760f1b49333ee4bb367b112df90a4b">
+<link rel="stylesheet" href="/specs/specs.css?v=d17f72881b65064f951fcdf7953fc629eced5ac9bab79599413ecfe11fb343e3">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -132,10 +132,10 @@
 
   <nav class="specs-rail" aria-label="Open specifications navigation">
     <div class="wrap specs-rail-inner">
-      <a class="specs-rail-link" href="/specs/" aria-current="page">00 · Hub</a>
-      <a class="specs-rail-link" href="/specs/extension-sdk/">01 · Extension SDK</a>
-      <a class="specs-rail-link" href="/specs/causal-inquisition/">02 · Causal Inquisition</a>
-      <a class="specs-rail-link" href="/specs/crypto-agility/">03 · Post-Quantum &amp; CBOM</a>
+      <a class="specs-rail-link" href="/specs/" aria-current="page">Hub</a>
+      <a class="specs-rail-link" href="/specs/extension-sdk/">Extension SDK</a>
+      <a class="specs-rail-link" href="/specs/causal-inquisition/">Causal Inquisition</a>
+      <a class="specs-rail-link" href="/specs/crypto-agility/">Post-Quantum &amp; CBOM</a>
       <span class="specs-rail-spacer" aria-hidden="true"></span>
       <a class="specs-rail-link is-accent" href="#shipped-vs-planned">Shipped vs Planned</a>
       <a class="specs-rail-link" href="#schema-registry">JSON Schemas</a>
@@ -145,7 +145,7 @@
   <section class="specs-section" id="specifications" aria-labelledby="specsDirectoryHeading">
     <div class="wrap">
       <div class="specs-heading">
-        <p class="specs-eyebrow">01 · SPECIFICATION SUITE</p>
+        <p class="specs-eyebrow">SPECIFICATION SUITE</p>
         <h2 id="specsDirectoryHeading">Three open architectural specifications.</h2>
         <p>Each specification defines deterministic wire formats, fail-closed security invariants, negative conformance controls, and explicit boundaries against Decapod's authoritative kernel gate (<code>decapod validate</code>).</p>
       </div>
@@ -201,7 +201,7 @@
   <section class="specs-section specs-section-dark" id="kernel-invariants" aria-labelledby="invariantsHeading">
     <div class="wrap">
       <div class="specs-heading">
-        <p class="specs-eyebrow">02 · NON-NEGOTIABLE KERNEL INVARIANTS</p>
+        <p class="specs-eyebrow">NON-NEGOTIABLE KERNEL INVARIANTS</p>
         <h2 id="invariantsHeading">Five invariants every open specification enforces.</h2>
         <p>Extensions, causal projections, federation manifests, and post-quantum envelopes operate inside the same kernel authority boundary defined by the public roadmap index (<a href="https://github.com/DecapodLabs/decapod/issues/2444" target="_blank" rel="noopener noreferrer">DecapodLabs/decapod#2444 ↗</a>).</p>
       </div>
@@ -243,7 +243,7 @@
   <section class="specs-section specs-section-alt" id="shipped-vs-planned" aria-labelledby="maturityHeading">
     <div class="wrap">
       <div class="specs-heading">
-        <p class="specs-eyebrow">03 · SHIPPED RUNTIME VS OPEN SPECIFICATIONS</p>
+        <p class="specs-eyebrow">SHIPPED RUNTIME VS OPEN SPECIFICATIONS</p>
         <h2 id="maturityHeading">Explicit boundary between released runtime and active roadmap contracts.</h2>
         <p>Decapod treats implementation honesty as a hard requirement. The matrix below distinguishes currently shipped <code>decapod</code> CLI/RPC primitives from open specification contracts under Horizon 1 through Horizon 4 implementation.</p>
       </div>
@@ -306,7 +306,7 @@
   <section class="specs-section" id="schema-registry" aria-labelledby="schemaRegistryHeading">
     <div class="wrap">
       <div class="specs-heading">
-        <p class="specs-eyebrow">04 · MACHINE-READABLE SCHEMAS</p>
+        <p class="specs-eyebrow">MACHINE-READABLE SCHEMAS</p>
         <h2 id="schemaRegistryHeading">Draft 2020-12 JSON Schema registry.</h2>
         <p>Every open specification publishes a strict JSON Schema artifact with <code>additionalProperties: false</code> and normative invariant constants (such as <code>"grants_readiness": { "const": false }</code>) for offline validation in CI pipelines and SDK generators.</p>
       </div>
@@ -363,7 +363,7 @@
     <div class="footer-monument">
       <div class="footer-brand-col">
         <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
-        <p class="footer-tagline">Accountable autonomous engineering infrastructure. Intent, custody, trajectory, and commit-bound proof.</p>
+        <p class="footer-tagline">Decapod Labs · Spatial engineering, metacognition for coding agents, and Git-backed memory.</p>
       </div>
       <div class="footer-col">
         <h3>Products</h3>

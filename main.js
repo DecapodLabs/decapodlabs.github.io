@@ -1496,7 +1496,7 @@
 
           const footerClip = document.createElement("div");
           footerClip.className = "dl-cal-mask dl-cal-mask-footer";
-          footerClip.innerHTML = "<span>30-min engineering discovery call · Direct video link sent on confirmation · No repository credentials requested</span>";
+          footerClip.innerHTML = "<span>30-min Darkmatter walkthrough · Direct video link sent on confirmation · No repository credentials requested</span>";
 
           iframe.addEventListener("load", () => {
             if (loading) loading.hidden = true;
@@ -1530,6 +1530,7 @@
         }
       }
 
+      talkDrawer.setAttribute("tabindex", "-1");
       talkBackdrop.hidden = false;
       talkDrawer.hidden = false;
       document.documentElement.classList.add("dl-talk-open");
@@ -1539,8 +1540,7 @@
         if (talkBackdrop) talkBackdrop.classList.add("is-open");
         if (talkDrawer) talkDrawer.classList.add("is-open");
       });
-      const closeBtn = talkDrawer.querySelector(".dl-talk-close");
-      if (closeBtn && typeof closeBtn.focus === "function") closeBtn.focus();
+      if (typeof talkDrawer.focus === "function") talkDrawer.focus({ preventScroll: true });
     }
 
     function renderNativeTalkScheduler(host, apiBase, slots, tz) {
@@ -1637,7 +1637,7 @@
       hostHead.className = "dl-native-cal-host";
       hostHead.innerHTML =
         '<img src="/assets/mascot-github-avatar.png" alt="Clack mascot" width="44" height="44">' +
-        '<div><strong>Decapod Labs · Engineering Discovery Call</strong><span>30 min · Live video link sent on confirmation · ' + tz + '</span></div>';
+        '<div><strong>Decapod Labs · Darkmatter Walkthrough</strong><span>30 min · Live video link sent on confirmation · ' + tz + '</span></div>';
 
       shell.appendChild(hostHead);
       shell.appendChild(rail);
