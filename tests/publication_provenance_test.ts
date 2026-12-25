@@ -541,7 +541,9 @@ Deno.test('Decapod page explains cross-task evolving context with verified CLI/R
   for (const marker of [
     'is-local-verified">local verified',
     'is-not-demonstrated">not demonstrated',
-    'is-planned">planned',
+    'is-qualified">isolated full-stack qualified',
+    'is-gated">hosted rollout gated',
+    'repo.backend = "darkmatter"',
     'What is shared across tasks',
     'What stays strictly isolated',
     'What happens on contradiction',
@@ -551,7 +553,8 @@ Deno.test('Decapod page explains cross-task evolving context with verified CLI/R
     assert(section!.includes(marker), `#evolving-context must include boundary marker: ${marker}`);
   }
 
-  // Negative controls: no false hosted-verified claim, no raw SQL usage recipe, no private endpoint leakage
+  // Negative controls: no stale repo.backend = "cloud", no false hosted-verified claim, no raw SQL usage recipe, no private endpoint leakage
+  assert(!section!.includes('repo.backend = "cloud"'), '#evolving-context must use canonical repo.backend = "darkmatter", not stale "cloud"');
   assert(!/hosted verified/i.test(section!), '#evolving-context must not falsely assert hosted verified Cloud context parity');
   assert(!/\bsqlite3\s+|SELECT\s+\*\s+FROM\b/i.test(section!), '#evolving-context must not publish raw SQLite/SQL usage recipes');
   assert(!/\bpropodus\b/i.test(section!), '#evolving-context must keep private hosted implementation names out of public copy');

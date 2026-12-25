@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "0a29ee80fbe8633d124cef6935694d493f0286ca",
+    "accepted_commit": "3df75da39e5223246d9c0507b12f13ba16735adf",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -139,75 +139,67 @@
       "trajectory:41b73ae67ec24f4a": "Live after-deploy screenshots pending PR merge to origin/main",
       "trajectory:7f7a21200f37746d": "Website origin/main and workspace HEAD were 4ca4f7f73aa7357528ea0502e93fdeda030683f2. The public DMG, checksum file and GitHub v0.9.14 release metadata all gave SHA-256 8df5da4613b7da022644f6fd41704c45d76140d2066217fd4275c6a49a85e480.",
       "trajectory:c8792d9ce24cf68b": "Normal Clack release distribution must use the upstream publisher; the latest public release remains reserved for Clack.",
-      "trajectory:d7a59a07d39cca5d": "Live Pages screenshot capture pending PR merge and Pages deployment"
+      "trajectory:d7a59a07d39cca5d": "Live Pages screenshot capture pending PR merge and Pages deployment",
+      "trajectory:df09724f1d39cc4b": "Part B freshly built Propodus portal bundle drop and desktop+mobile Chrome CDP qualification remain pending before PR creation"
     }
   },
   "change": {
-    "id": "change_01MAN5SJYPCVK66CMBVVX6105E",
-    "base_commit": "0a29ee80fbe8633d124cef6935694d493f0286ca",
+    "id": "change_01MANP5C4S9Q7TRQEQGT44VRT2",
+    "base_commit": "3df75da39e5223246d9c0507b12f13ba16735adf",
     "target_base": "origin/main"
   },
   "claims": {
-    "site-and-portal-pro-funnel-unified": {
-      "statement": "Unified site-owned Darkmatter Pro commercial funnel (Part A) plus signed 83-file portal bundle 20261224-pro-purchase-first-funnel (source_revision 14902399e650f0a729b39447c285a4e1dabdd954, source_clean=true) pass scripts/check-site.ts (16 docs, 829 local assets), all 81/81 Deno tests with zero weakened assertions, and 30/30 Headless Chrome desktop+mobile CDP checks (1440x900, 390x844, 320x568) with 0px overflow and 0 console/page errors.",
-      "falsifier": "Any failure in scripts/check-site.ts, deno test tests/, Chrome CDP desktop/mobile checks, or decapod validate.",
+    "copy-alignment-334": {
+      "statement": "All four #334 public copy and product-identity contradictions are resolved across decapodlabs.ai: decapod.html uses repo.backend=darkmatter with truthful isolated-full-stack-qualified and hosted-rollout-gated badges, Amnion reads Terminal UI for governed agent work across all site/docs/JS/llms surfaces, index.html preserves monumental Darkmatter screen-1 order and single metacognitive autonomy sentence above Memoria, and #swarms replaces undated screenshots and Carbon/Hydrogen text with a versioned public proof strip linking /decapod.html#proof, /gate/, and /research/ while keeping zero em-dashes, zero Propodus leaks, and untouched assets/site-darkmatter-projection.json and cloud-app-manifest.json.",
+      "falsifier": "Any failure in scripts/check-site.ts, deno test tests/ (including tests/copy_alignment_334_test.ts and tests/publication_provenance_test.ts), decapod validate, or live HTTPS readback on decapodlabs.ai.",
       "status": "supported",
       "proof_refs": [
-        "Headless Chrome CDP 30/30 PASS",
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests/"
-      ]
-    },
-    "site-pro-funnel-part-a": {
-      "statement": "All site-owned Darkmatter Pro CTAs across index.html, products.html, enterprise/index.html, contact/index.html, research/index.html, and main.js (Talk drawer, Cmd+K palette, mobile nav drawer) route directly to canonical purchase-first intent (?intent=onboard&purchase_contract=darkmatter_pro&source=web&seats=1&billing=month), top-nav Pricing links are consistent, enterprise/index.html has zero disabled 24-month prepaid leaks, index.html and main.js have zero Propodus codename leaks, scripts/check-site.ts validates pricing/index.html and enterprise/index.html, and all 83 cloud-app-manifest.json portal files remain untouched in Part A.",
-      "falsifier": "Any failure in scripts/check-site.ts, deno test tests/, em-dash scan, confidentiality scan, or cloud-app-manifest.json diff check.",
-      "status": "supported",
-      "proof_refs": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests/"
+        "scripts/check-site.ts",
+        "tests/copy_alignment_334_test.ts",
+        "tests/publication_provenance_test.ts"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "part-a-site-pro-funnel",
-      "summary": "Part A site-owned Darkmatter Pro commercial funnel unification, top-nav Pricing links, prepaid/Propodus scrub, check-site.ts expansion (16 docs), and commercial_convergence_test.ts assertions",
-      "input_digest": "sha256:ea9494fc345da0563b531da1336983b05da9d91216c8c0f504b56b3d1a977e0d",
+      "id": "cp-copy-alignment-334",
+      "summary": "Resolve all 4 #334 copy and product-identity contradictions, update living specs and regression tests",
+      "input_digest": "sha256:1845ca1f37cee974a93500828871e487d4190cd7b875ee03808aff03336ba206",
       "proof_refs": [
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
         "deno test --no-remote --no-npm --allow-read=. tests/"
       ]
     },
     {
-      "id": "part-a-spec-reviews",
-      "summary": "Record current-content-bound spec reviews for ARCHITECTURE.md and INTERFACES.md for Part A",
-      "input_digest": "sha256:293e8866151f3533043f0e0f783e08b9b5860a9275dbf694f88d4d83ee8b3595",
+      "id": "cp-copy-alignment-334-reconcile",
+      "summary": "Reconcile reviewed_sources_digest for scripts/build-docs.ts nav alignment and refresh canonical spec reviews",
+      "input_digest": "sha256:0a1f4f77d05763966ea27bc3d917802d48001dcd5626757f31c93964fad088a9",
       "proof_refs": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests/"
+        "scripts/check-site.ts",
+        "tests/copy_alignment_334_test.ts"
       ]
     },
     {
-      "id": "part-a-all-spec-reviews",
-      "summary": "Complete spec reviews across ARCHITECTURE, INTERFACES, SECURITY, and OPERATIONS for Part A",
-      "input_digest": "sha256:7165c160fdcabd773fb71695880c987d9bc384d85e7b40253096c6707c5ae3b3",
+      "id": "cp-copy-alignment-334-manifest",
+      "summary": "Commit refreshed .decapod/managed/.manifest.json after reviewed_sources_digest update",
+      "input_digest": "sha256:7d5d768e2b7f26b3a2abcb5b017e6310ac5dcb9c3d825ef9612891df7e274650",
       "proof_refs": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests/"
+        "scripts/check-site.ts"
       ]
     },
     {
-      "id": "part-b-portal-bundle-and-cdp",
-      "summary": "Integrate clean 83-file 20261224-pro-purchase-first-funnel portal bundle (14902399e650), advance publication_provenance_test.ts release key, update living specs + spec reviews, verified by check-site.ts (16 docs), 81/81 Deno tests, and 30/30 Chrome CDP desktop+mobile checks",
-      "input_digest": "sha256:eeedc8b699a1adc19500cb8c465f2c174dff226db441e52b5cffb1983de6fa4e",
+      "id": "cp-copy-alignment-334-final",
+      "summary": "Resolve all 4 #334 copy and product-identity contradictions, update living specs, reconcile reviewed_sources_digest, and bind canonical spec reviews",
+      "input_digest": "sha256:5707aa5f6b63e8905ef17000328f32980f974811666ffa8ab1a1e4ce9236a3a5",
       "proof_refs": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests/"
+        "scripts/check-site.ts",
+        "tests/copy_alignment_334_test.ts",
+        "tests/publication_provenance_test.ts"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MAN5SJYPCVK66CMBVVX6105E": {
+    "intent:change_01MANP5C4S9Q7TRQEQGT44VRT2": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -217,14 +209,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAN5SJYPCVK66CMBVVX6105E",
+      "id": "intent:change_01MANP5C4S9Q7TRQEQGT44VRT2",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Optimize Darkmatter Pro commercial funnel on decapodlabs.github.io marketing surfaces and mobile UX",
-      "refined_intent": "Optimize Darkmatter Pro commercial funnel on decapodlabs.github.io marketing surfaces and mobile UX",
+      "raw_intent": "Resolve all 4 public copy & product-identity contradictions from #334 (decapod.html Darkmatter backend/status, Amnion nav/copy alignment, verified screen-1 order, and #swarms Propodus scrub / public proof strip)",
+      "refined_intent": "Resolve all 4 public copy & product-identity contradictions from #334 (decapod.html Darkmatter backend/status, Amnion nav/copy alignment, verified screen-1 order, and #swarms Propodus scrub / public proof strip)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -237,7 +229,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Optimize Darkmatter Pro commercial funnel on decapodlabs.github.io marketing surfaces and mobile UX",
+      "intent": "Resolve all 4 public copy & product-identity contradictions from #334 (decapod.html Darkmatter backend/status, Amnion nav/copy alignment, verified screen-1 order, and #swarms Propodus scrub / public proof strip)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -247,62 +239,58 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with unified Part A site-owned CTA/nav funnel changes and Part B signed 83-file 20261224-pro-purchase-first-funnel portal bundle (source_revision 14902399e650f0a729b39447c285a4e1dabdd954).",
-          "reviewed_code_fingerprint": "463412d660f864ce9b72e59543d505d13a6b53ba39ec796c801dfefde6bb1998",
-          "reviewed_diff_fingerprint": "f597814a5673b05cebaa928cfe37f1a9e011ca429878c5ea717da92921c3cd8f",
-          "spec_material_hash": "5e7c9e57032933767e122277f8f4fc44a3a4e4f7c28e838aca980c55d17740bd"
+          "reason": "Documented #334 repo.backend=darkmatter badge styling, site-wide Amnion nav alignment, #swarms public proof strip replacing undated carousel, and tests/copy_alignment_334_test.ts.",
+          "reviewed_code_fingerprint": "fbb12a08a8c75fcefabf71b85b88b58b66b643b76d053ece518716ba19739cd9",
+          "reviewed_diff_fingerprint": "f65dcf126ee88ed35616fff445458b436eb4aa0e3c88a66f06dc78c265576b63",
+          "spec_material_hash": "23bb53b4852cd3cd74419f82ad011c9c008135dbc9a434862b0e78e4a3395557"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md covering canonical web purchase-intent URLs, top-nav Pricing links, #dm-purchase-panel signed-out flow, /pricing/ mobile drawer and 5x6=,500.00/mo handoff, and cloud-flow.js/legacy-handoff.js source and alias parity.",
-          "reviewed_code_fingerprint": "463412d660f864ce9b72e59543d505d13a6b53ba39ec796c801dfefde6bb1998",
-          "reviewed_diff_fingerprint": "f597814a5673b05cebaa928cfe37f1a9e011ca429878c5ea717da92921c3cd8f",
-          "spec_material_hash": "2ba6599e89ae80209f776c1ae3ccdba19b7f388ff0d762d351994db5171cccae"
+          "reason": "Documented updated /decapod.html#evolving-context-scope, site-wide Amnion nav/component/llms.txt labels, /#swarms public proof strip links, and preserved immutable projection/portal contracts.",
+          "reviewed_code_fingerprint": "fbb12a08a8c75fcefabf71b85b88b58b66b643b76d053ece518716ba19739cd9",
+          "reviewed_diff_fingerprint": "f65dcf126ee88ed35616fff445458b436eb4aa0e3c88a66f06dc78c265576b63",
+          "spec_material_hash": "6cab359d439ee87925f8d97bbf35913755c62210e60e5dac02bb7c4f4729ac53"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md documenting clean portal bundle sync from 14902399e650f0a729b39447c285a4e1dabdd954, 16-doc check-site.ts reconciliation, 81/81 Deno tests, and 30/30 desktop+mobile Chrome CDP qualification.",
-          "reviewed_code_fingerprint": "463412d660f864ce9b72e59543d505d13a6b53ba39ec796c801dfefde6bb1998",
-          "reviewed_diff_fingerprint": "f597814a5673b05cebaa928cfe37f1a9e011ca429878c5ea717da92921c3cd8f",
+          "reason": "Reconciled .decapod/config.toml reviewed_sources_digest non-weakeningly for 1-line Amnion nav alignment in scripts/build-docs.ts; deployment and static verification procedures remain unchanged.",
+          "reviewed_code_fingerprint": "fbb12a08a8c75fcefabf71b85b88b58b66b643b76d053ece518716ba19739cd9",
+          "reviewed_diff_fingerprint": "f65dcf126ee88ed35616fff445458b436eb4aa0e3c88a66f06dc78c265576b63",
           "spec_material_hash": "2dc96b35ea0d75d644d2c6ce067d1f012e278e9d0b3cd35102b8b3f9ceae6fd6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md documenting 83/83 verbatim portal bundle SHA-256 provenance, signed-out purchase-first panel zero-auto-OAuth invariant, https origin enforcement, and zero-script /specs/ and confidentiality hygiene.",
-          "reviewed_code_fingerprint": "463412d660f864ce9b72e59543d505d13a6b53ba39ec796c801dfefde6bb1998",
-          "reviewed_diff_fingerprint": "f597814a5673b05cebaa928cfe37f1a9e011ca429878c5ea717da92921c3cd8f",
-          "spec_material_hash": "3aa596ee8ab7a0352499aa328f3236b7afb53652b97181e3ec9526f8ed1480e3"
+          "reason": "Documented Carbon/Hydrogen alt-text scrub, deleted undated swarm screenshots, honest isolated-qualified vs hosted-rollout-gated boundaries, and untouched cloud-app-manifest.json and /specs/ integrity.",
+          "reviewed_code_fingerprint": "fbb12a08a8c75fcefabf71b85b88b58b66b643b76d053ece518716ba19739cd9",
+          "reviewed_diff_fingerprint": "f65dcf126ee88ed35616fff445458b436eb4aa0e3c88a66f06dc78c265576b63",
+          "spec_material_hash": "e82476c939b820f4272d611689673ce4be8d5e3d0db29729247159b4475d8a5b"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Optimize Darkmatter Pro commercial funnel on decapodlabs.github.io marketing surfaces and mobile UX",
+      "title": "Resolve all 4 public copy & product-identity contradictions from #334 (decapod.html Darkmatter backend/status, Amnion nav/copy alignment, verified screen-1 order, and #swarms Propodus scrub / public proof strip)",
       "todo_ids": [
-        "cicd_01man5qr4x6svfx8"
+        "bend_01manp2qnqcb8wr5"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798168183Z"
+      "updated_at": "1798173334Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:bf4f97e16a50f97a3405629c9f26a2c94adbf6baad17f868c4147bc49c241cb5",
+      "artifact_hash": "sha256:87645f4386f4bf8da6669a0d094bb2f0bdf5cf6e91a20eb16bbb7fb83835a6cd",
       "checks": [
         {
-          "name": "chrome_cdp_desktop_mobile",
+          "name": "deno-tests",
           "status": "passed"
         },
         {
-          "name": "deno_test_suite",
-          "status": "passed"
-        },
-        {
-          "name": "scripts/check-site.ts",
+          "name": "static-source",
           "status": "passed"
         }
       ],
@@ -311,122 +299,66 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAN5SJYPCVK66CMBVVX6105E",
+            "intent_id": "intent:change_01MANP5C4S9Q7TRQEQGT44VRT2",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAN5SJYPCVK66CMBVVX6105E",
+            "intent_id": "intent:change_01MANP5C4S9Q7TRQEQGT44VRT2",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAN5SK3MGATX583EKAJXBSM7",
+            "detail": "trajectory:branch_01MANP5CK95JMWS5XCNM2BZKPR",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAN5SJYPCVK66CMBVVX6105E",
+            "intent_id": "intent:change_01MANP5C4S9Q7TRQEQGT44VRT2",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MAN5SK3MGATX583EKAJXBSM7",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MAN5SJYPCVK66CMBVVX6105E",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAN5SK3MGATX583EKAJXBSM7": {
+          "branch_01MANP5CK95JMWS5XCNM2BZKPR": {
             "evidence_only": true,
-            "id": "branch_01MAN5SK3MGATX583EKAJXBSM7",
-            "intent_id": "intent:change_01MAN5SJYPCVK66CMBVVX6105E",
+            "id": "branch_01MANP5CK95JMWS5XCNM2BZKPR",
+            "intent_id": "intent:change_01MANP5C4S9Q7TRQEQGT44VRT2",
             "steps": [
               {
                 "action": "verification",
                 "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "index.html",
-                  "products.html",
-                  "enterprise/index.html",
-                  "contact/index.html",
-                  "research/index.html",
-                  "main.js",
-                  "scripts/check-site.ts",
-                  "tests/commercial_convergence_test.ts",
-                  "index.html",
-                  "products.html",
-                  "enterprise/index.html",
-                  "contact/index.html",
-                  "research/index.html",
-                  "main.js",
-                  "trust/index.html",
                   "decapod.html",
-                  "tbop.html",
-                  "tecr.html",
-                  "teea.html",
-                  "trwa.html",
-                  "tiai.html",
-                  "clack/index.html",
-                  "ltaw/index.html",
-                  "specs/index.html",
-                  "specs/extension-sdk/index.html",
-                  "specs/causal-inquisition/index.html",
-                  "specs/crypto-agility/index.html",
-                  "docs/cloud-app-publication.md",
+                  "index.html",
+                  "main.js",
+                  "styles.css",
                   "llms.txt",
+                  "research/index.html",
+                  "scripts/build-docs.ts",
                   "scripts/check-site.ts",
-                  "tests/commercial_convergence_test.ts",
-                  "assets/swarm-platform-delivery.webp",
-                  ".decapod/config.toml",
-                  "scripts/check-site.ts: 16 documents, 819 local_assets, 203 fragment_links, 12 json_ld_blocks, 74 sitemap_urls, javascript_compiled=true",
-                  "deno test tests/: 81 passed, 0 failed across 16 suites; 0 portal-bundle files modified"
+                  "tests/publication_provenance_test.ts",
+                  "decapod.html",
+                  "index.html",
+                  "main.js",
+                  "styles.css",
+                  "llms.txt",
+                  "research/index.html",
+                  "scripts/build-docs.ts",
+                  "tests/publication_provenance_test.ts",
+                  "tests/copy_alignment_334_test.ts",
+                  "check-site.ts: 16 docs, 827 local assets, 209 fragment links, 74 sitemap URLs, JS compiled; deno test: 85 passed, 0 failed"
                 ],
                 "proof_refs": [
-                  "scripts/check-site.ts",
-                  "deno_test_suite"
+                  "static-source",
+                  "deno-tests"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
-                "validation_findings": [
-                  "Part B freshly built Propodus portal bundle drop and desktop+mobile Chrome CDP qualification remain pending before PR creation"
-                ]
-              },
-              {
-                "action": "verification",
-                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "cloud-app-manifest.json",
-                  "darkmatter/index.html",
-                  "admin/admin.js",
-                  "admin/admin.css",
-                  "pricing/index.html",
-                  "pricing.html",
-                  "pricing.js",
-                  "pricing.css",
-                  "cloud-flow.js",
-                  "shared/legacy-handoff.js",
-                  "tests/publication_provenance_test.ts",
-                  "scripts/check-site.ts: 16 documents, 829 local_assets, 207 fragment_links, 12 json_ld_blocks, 74 sitemap_urls, javascript_compiled=true",
-                  "deno test tests/: 81 passed, 0 failed across 16 suites (83/83 SHA-256 manifest parity for 20261224-pro-purchase-first-funnel from 14902399e650f0a729b39447c285a4e1dabdd954)",
-                  "Headless Chrome CDP at https://decapodlabs.ai (1440x900, 390x844, 320x568): 30/30 checks passed, 0px horizontal overflow, 0 console/page errors, #dm-purchase-panel visible on commercial intent (/mo and golden 5x6=,500.00/mo handoff), hidden on plain /darkmatter/ with zero OAuth redirects, mobile nav drawers verified on / and /pricing/"
-                ],
-                "proof_refs": [
-                  "scripts/check-site.ts",
-                  "deno_test_suite",
-                  "chrome_cdp_desktop_mobile"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -435,82 +367,48 @@
       },
       "declared_commands": [
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno run -A cdp-qualify.ts (1440x900, 390x844, 320x568)",
         "deno test --no-remote --no-npm --allow-read=. tests/"
       ],
       "destination": "pull request",
       "evidence": [
-        "Headless Chrome CDP at https://decapodlabs.ai (1440x900, 390x844, 320x568): 30/30 checks passed, 0px horizontal overflow, 0 console/page errors, #dm-purchase-panel visible on commercial intent (/mo and golden 5x6=,500.00/mo handoff), hidden on plain /darkmatter/ with zero OAuth redirects, mobile nav drawers verified on / and /pricing/",
-        "deno test tests/: 81 passed, 0 failed across 16 suites (83/83 SHA-256 manifest parity for 20261224-pro-purchase-first-funnel from 14902399e650f0a729b39447c285a4e1dabdd954)",
-        "deno test tests/: 81 passed, 0 failed across 16 suites; 0 portal-bundle files modified",
-        "scripts/check-site.ts: 16 documents, 819 local_assets, 203 fragment_links, 12 json_ld_blocks, 74 sitemap_urls, javascript_compiled=true",
-        "scripts/check-site.ts: 16 documents, 829 local_assets, 207 fragment_links, 12 json_ld_blocks, 74 sitemap_urls, javascript_compiled=true"
+        "check-site.ts: 16 docs, 827 local assets, 209 fragment links, 74 sitemap URLs, JS compiled; deno test: 85 passed, 0 failed"
       ],
       "inspected_files": [
-        "contact/index.html",
-        "enterprise/index.html",
-        "index.html",
-        "main.js",
-        "products.html",
-        "research/index.html",
-        "scripts/check-site.ts",
-        "tests/commercial_convergence_test.ts"
-      ],
-      "intent_id": "intent:change_01MAN5SJYPCVK66CMBVVX6105E",
-      "modified_files": [
-        ".decapod/config.toml",
-        "admin/admin.css",
-        "admin/admin.js",
-        "assets/swarm-platform-delivery.webp",
-        "clack/index.html",
-        "cloud-app-manifest.json",
-        "cloud-flow.js",
-        "contact/index.html",
-        "darkmatter/index.html",
         "decapod.html",
-        "docs/cloud-app-publication.md",
-        "enterprise/index.html",
         "index.html",
         "llms.txt",
-        "ltaw/index.html",
         "main.js",
-        "pricing.css",
-        "pricing.html",
-        "pricing.js",
-        "pricing/index.html",
-        "products.html",
         "research/index.html",
+        "scripts/build-docs.ts",
         "scripts/check-site.ts",
-        "shared/legacy-handoff.js",
-        "specs/causal-inquisition/index.html",
-        "specs/crypto-agility/index.html",
-        "specs/extension-sdk/index.html",
-        "specs/index.html",
-        "tbop.html",
-        "tecr.html",
-        "teea.html",
-        "tests/commercial_convergence_test.ts",
-        "tests/publication_provenance_test.ts",
-        "tiai.html",
-        "trust/index.html",
-        "trwa.html"
+        "styles.css",
+        "tests/publication_provenance_test.ts"
+      ],
+      "intent_id": "intent:change_01MANP5C4S9Q7TRQEQGT44VRT2",
+      "modified_files": [
+        "decapod.html",
+        "index.html",
+        "llms.txt",
+        "main.js",
+        "research/index.html",
+        "scripts/build-docs.ts",
+        "styles.css",
+        "tests/copy_alignment_334_test.ts",
+        "tests/publication_provenance_test.ts"
       ],
       "next_transitions": [
-        "Await Part B portal bundle drop from Propodus engineer into this worktree before final Chrome CDP qualification and PR creation",
-        "Refine plan and declare falsifiable checks",
-        "Run decapod validate, push branch, open PR against DecapodLabs/decapodlabs.github.io main, confirm PR CI green, and pause before merge"
+        "Commit checkpointed changes and run decapod validate",
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAN5SK3MGATX583EKAJXBSM7",
+      "run_id": "branch_01MANP5CK95JMWS5XCNM2BZKPR",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01man5qr4x6svfx8",
+      "task_id": "bend_01manp2qnqcb8wr5",
       "tool_calls": [],
-      "unresolved_assumptions": [
-        "Part B freshly built Propodus portal bundle drop and desktop+mobile Chrome CDP qualification remain pending before PR creation"
-      ]
+      "unresolved_assumptions": []
     }
   }
 }

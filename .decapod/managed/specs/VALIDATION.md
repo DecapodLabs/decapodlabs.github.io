@@ -1,5 +1,10 @@
 # Validation
 
+## Public Copy & Product-Identity Alignment (`#334`, `bend_01manp2qnqcb8wr5`)
+
+- **Static Source & Full Deno Test Suite:** Verified untouched `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` (`16` documents, `827` local assets, `209` fragment links, `12` JSON-LD blocks, `74` sitemap URLs, JS compiled) and `deno test --no-remote --no-npm --allow-read=. tests/` (`85 passed | 0 failed`, including new `tests/copy_alignment_334_test.ts` and updated `tests/publication_provenance_test.ts`), verifying canonical `repo.backend = "darkmatter"` with zero `repo.backend = "cloud"` or false `hosted verified` claims, aligned `"Terminal UI for governed agent work"` Amnion copy across all 82+ site/docs HTML pages, `scripts/build-docs.ts`, `main.js`, and `llms.txt`, preserved screen-1 Darkmatter monumental order with single metacognitive autonomy sentence, retired undated `#swarms` carousel and deleted `assets/swarm-*.webp` files replaced by versioned public proof links, zero U+2014 em-dashes, zero internal codename or `Carbon/Hydrogen` leaks, and untouched `assets/site-darkmatter-projection.json` and `cloud-app-manifest.json`.
+- **Governed Qualification & Post-Merge Live Readback:** Refresh spec projections via `decapod rpc --op specs.refresh`, bind canonical `review-spec` dispositions, record claims/trajectory and cumulative checkpoint, commit on the isolated branch, pass containerized `decapod validate --format json` (`publication_ready: true`, `fail_count: 0`, `blockers: []`), merge PR closing `#334` after green CI, verify `pages-build-deployment` and `Render media`, and confirm live HTTPS readback on `https://decapodlabs.ai/` and `https://decapodlabs.ai/decapod.html`.
+
 ## Responsive GitHub Sponsors Embeds on Decapod Documentation Pages (`#320`, `feat_01mams9xhnff5sn4`)
 
 - **Static Source & Full Deno Test Suite:** Verified untouched `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` (`14` documents, `700` local assets, `173` fragment links, `11` JSON-LD blocks, `72` sitemap URLs, JS compiled) and `deno test --no-remote --no-npm --allow-read=. tests/` (`75 passed | 0 failed`), including the new `#320` test in `tests/docs_portal_test.ts` validating `resolveDecapodSponsorVariant` and `renderDecapodSponsor`, exact single-embed placement across all 34 Decapod pages (`2` cards on overview and contributing, `32` buttons on all remaining pages, `0` duplicates, unique HTML IDs), `loading="lazy"` + `referrerpolicy="no-referrer"`, zero inline `style=`/`allow=`/`srcdoc`, accessible fallback link presence, non-Decapod/commercial isolation negative controls, responsive CSS contract, zero U+2014 em-dashes, and zero third-party trackers.
@@ -292,8 +297,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `463412d660f864ce9b72e59543d505d13a6b53ba39ec796c801dfefde6bb1998`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (17 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `fbb12a08a8c75fcefabf71b85b88b58b66b643b76d053ece518716ba19739cd9`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (18 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
