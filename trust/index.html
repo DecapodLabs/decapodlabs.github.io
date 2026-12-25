@@ -20,7 +20,8 @@
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="stylesheet" href="/styles.css?v=20261225-craft">
 <script src="/main.js?v=20261225-craft" defer></script>
-<link rel="stylesheet" href="/trust/trust.css?v=20261225-craft">
+<link rel="stylesheet" href="/trust/trust.css?v=20261225-proc">
+<script src="/trust/procurement-packet.js?v=20261225-proc" defer></script>
 <title>Trust &amp; Privacy Contract | Decapod Labs</title>
 
 <link rel="describedby" href="/llms.txt" type="text/plain">
@@ -291,6 +292,20 @@
         <p>Commercial, security, and operational terms for <strong>Darkmatter Pro</strong>. Custom contracts, tax forms, or questionnaires are explicitly marked subject to enterprise review and written agreement.</p>
       </div>
 
+      <div class="trust-packet-bar" id="procurement-packet" data-procurement-packet>
+        <div class="trust-packet-head">
+          <p class="trust-eyebrow">SHAREABLE EVALUATION PACKET · MARKDOWN &amp; PRINT</p>
+          <h3>Darkmatter Pro Procurement &amp; Technical Evaluation Brief</h3>
+          <p>Download, copy as Markdown, or save as PDF for internal security, finance, and legal review. Covers published catalog pricing, role separation, declared subprocessors, security controls, and items requiring written enterprise review.</p>
+        </div>
+        <div class="packet-action-row">
+          <a class="btn btn-dark packet-btn" href="/trust/darkmatter-pro-evaluation-brief.md" download="darkmatter-pro-evaluation-brief.md">Download Evaluation Brief (.md)</a>
+          <button type="button" class="btn btn-outline packet-btn" data-packet-copy data-packet-src="/trust/darkmatter-pro-evaluation-brief.md">Copy Brief (Markdown)</button>
+          <button type="button" class="btn btn-outline packet-btn" data-packet-print>Print / Save as PDF</button>
+        </div>
+        <p class="packet-status" data-packet-status role="status" aria-live="polite"></p>
+      </div>
+
       <div class="trust-grid-2">
         <article class="trust-card" id="procurement-entity">
           <span class="trust-card-tag">CONTRACTING ENTITY &amp; CONTACT</span>
@@ -410,7 +425,7 @@
   </section>
 
   <section class="trust-section" id="incident-accountability" aria-labelledby="incident-heading">
-    <div class="wrap trust-grid-2">
+    <div class="wrap trust-split-grid">
       <div>
         <div class="trust-section-heading">
           <p class="trust-eyebrow">INCIDENT ACCOUNTABILITY &amp; REVOCATION</p>
@@ -453,6 +468,7 @@
       <div class="footer-brand-col">
         <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
         <p class="footer-tagline">Decapod Labs · Spatial engineering, metacognition for coding agents, and Git-backed memory.</p>
+        <p class="footer-status-link"><a href="/status/"><span class="dl-status-dot-neutral" aria-hidden="true"></span>System Status →</a></p>
       </div>
       <div class="footer-col">
         <h3>Products</h3>
@@ -467,7 +483,9 @@
         <h3>Platform</h3>
         <ul>
           <li><a href="/#architecture">Architecture</a></li>
-          <li><a href="/#features">Capabilities</a></li>
+          <li><a href="/#features">Features</a></li>
+          <li><a href="/enterprise/">For Teams</a></li>
+          <li><a href="/pricing/">Pricing</a></li>
           <li><a href="/specs/">Open Specifications →</a></li>
           <li><a href="https://decapodlabs.ai/docs/">Documentation →</a></li>
           <li><a href="/decapod.html#proof">Proof &amp; Evaluation</a></li>
@@ -476,7 +494,8 @@
       <div class="footer-col">
         <h3>Research</h3>
         <ul>
-          <li><a href="/decapod.html#research">Papers &amp; Studies</a></li>
+          <li><a href="/research/">Papers &amp; Studies</a></li>
+          <li><a href="/research/benchmarks/">Benchmarks &amp; Evaluations</a></li>
           <li><a href="/trwa.html">The Right to Walk Away</a></li>
           <li><a href="/teea.html">Engineering Attention</a></li>
           <li><a href="/tbop.html">The Burden of Proof</a></li>
@@ -486,7 +505,10 @@
       <div class="footer-col">
         <h3>Trust &amp; Agents</h3>
         <ul>
+          <li><a href="/status/">System Status →</a></li>
+          <li><a href="/assurance/">Assurance →</a></li>
           <li><a href="/trust/index.html" aria-current="page">Trust &amp; Privacy →</a></li>
+          <li><a href="/contact/">Talk to us →</a></li>
           <li><a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
           <li><a href="/llms.txt">For agents (llms.txt)</a></li>
         </ul>

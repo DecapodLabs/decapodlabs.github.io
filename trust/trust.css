@@ -10,6 +10,7 @@
 
 .trust-page .nav-links a:focus-visible,
 .trust-page a:focus-visible,
+.trust-page button:focus-visible,
 .trust-page summary:focus-visible {
   outline: 2px solid var(--orange-bright);
   outline-offset: 3px;
@@ -384,6 +385,7 @@
 
 .trust-table-wrap {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   background: var(--surface);
@@ -391,6 +393,7 @@
 
 .trust-table {
   width: 100%;
+  min-width: 600px;
   border-collapse: collapse;
   font-size: 13.5px;
   text-align: left;
@@ -491,12 +494,111 @@
   margin-top: 22px;
 }
 
+/* Shareable Procurement Evaluation Packet Bar */
+.trust-packet-bar {
+  margin: 0 0 28px;
+  padding: clamp(20px, 2.6vw, 28px);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-top: 2px solid var(--orange);
+  border-radius: var(--radius-md);
+  display: grid;
+  gap: 14px;
+}
+
+.trust-packet-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.trust-packet-head .trust-eyebrow {
+  margin: 0;
+}
+
+.trust-packet-head h3 {
+  font-family: var(--font-sans);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.024em;
+  margin: 0;
+  color: var(--ink);
+}
+
+.trust-packet-head p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.58;
+  color: var(--ink-secondary);
+  max-width: 70ch;
+}
+
+.trust-packet-bar .packet-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.trust-packet-bar .packet-btn {
+  min-height: 40px;
+  cursor: pointer;
+}
+
+.trust-packet-bar .packet-btn.is-copied {
+  border-color: #15803d;
+  color: #166534;
+  background: rgba(21, 128, 61, 0.08);
+}
+
+.trust-packet-bar .packet-status {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.trust-packet-bar .packet-status:empty {
+  display: none;
+}
+
+/* Clean 2-column editorial split for Incident Accountability & Changelog */
+.trust-split-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(28px, 4vw, 48px);
+  align-items: start;
+}
+
+.trust-split-grid > div {
+  min-width: 0;
+}
+
+.trust-split-grid .trust-card {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
 @media (max-width: 960px) {
   .trust-hero-grid,
   .trust-grid-2,
   .trust-grid-3,
-  .trust-invariants {
+  .trust-invariants,
+  .trust-split-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .trust-packet-bar .packet-action-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .trust-packet-bar .packet-action-row .packet-btn {
+    width: 100%;
+    justify-content: center;
   }
 }
 
@@ -539,5 +641,201 @@
   .trust-card {
     transition: none;
     transform: none;
+  }
+}
+
+/* Executive Procurement Handout Print / Save-as-PDF Stylesheet */
+@media print {
+  @page {
+    margin: 14mm 14mm 16mm;
+  }
+
+  body.trust-page {
+    background: #ffffff !important;
+    color: #111111 !important;
+    font-size: 10pt;
+    line-height: 1.48;
+  }
+
+  .trust-page header.nav,
+  .trust-page footer.footer,
+  .trust-page .skip,
+  .trust-page .trust-qa-nav,
+  .trust-page .trust-packet-bar .packet-action-row,
+  .trust-page .trust-packet-bar .packet-status,
+  .trust-page .trust-next-row {
+    display: none !important;
+  }
+
+  .trust-hero,
+  .trust-section,
+  .trust-section-alt,
+  .trust-section-dark {
+    background: #ffffff !important;
+    color: #111111 !important;
+    padding: 14pt 0 !important;
+    border-top: 0 !important;
+    border-bottom: 1px solid #d4d4d8 !important;
+  }
+
+  .trust-hero-grid,
+  .trust-split-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12pt !important;
+  }
+
+  .trust-grid-2,
+  .trust-grid-3,
+  .trust-invariants {
+    grid-template-columns: 1fr !important;
+    background: transparent !important;
+    border: 0 !important;
+    gap: 8pt !important;
+    overflow: visible !important;
+  }
+
+  .trust-hero h1,
+  .trust-hero h1 span,
+  .trust-section-heading h2,
+  .trust-section-heading h3,
+  .trust-card h3,
+  .trust-invariant h3,
+  .trust-meta-card h2,
+  .trust-meta-list li strong,
+  .trust-change-promise strong,
+  .trust-changelog li strong {
+    color: #111111 !important;
+  }
+
+  .trust-hero h1 {
+    font-size: 22pt !important;
+    margin-bottom: 8pt !important;
+  }
+
+  .trust-section-heading {
+    margin-bottom: 12pt !important;
+  }
+
+  .trust-section-heading h2 {
+    font-size: 15pt !important;
+    margin-bottom: 6pt !important;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .trust-eyebrow,
+  .trust-hero .trust-eyebrow,
+  .trust-section-dark .trust-eyebrow,
+  .trust-invariant span {
+    color: #3f3f46 !important;
+  }
+
+  .trust-intro,
+  .trust-section-heading p,
+  .trust-section-dark .trust-section-heading p,
+  .trust-card p,
+  .trust-card li,
+  .trust-section-dark .trust-card p,
+  .trust-section-dark .trust-card li,
+  .trust-meta-list,
+  .trust-change-promise,
+  .trust-invariant p,
+  .trust-changelog li {
+    color: #27272a !important;
+    font-size: 9.5pt !important;
+  }
+
+  .trust-card,
+  .trust-section-dark .trust-card,
+  .trust-meta-card,
+  .trust-packet-bar,
+  .trust-details,
+  .trust-details-dark,
+  .trust-invariant,
+  .trust-changelog li,
+  .trust-limitations {
+    background: #ffffff !important;
+    border: 1px solid #d4d4d8 !important;
+    border-radius: 4px !important;
+    box-shadow: none !important;
+    padding: 10pt 12pt !important;
+    transform: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .trust-meta-card::before {
+    display: none !important;
+  }
+
+  .trust-card-tag,
+  .trust-section-dark .trust-card-tag,
+  .trust-meta-list code,
+  .trust-section-dark code {
+    background: #f4f4f5 !important;
+    border-color: #d4d4d8 !important;
+    color: #18181b !important;
+  }
+
+  .trust-card a,
+  .trust-section-dark .trust-card a {
+    color: #111111 !important;
+    text-decoration: underline !important;
+  }
+
+  .trust-details summary,
+  .trust-details-dark summary {
+    color: #111111 !important;
+    font-size: 10pt !important;
+    margin-bottom: 8pt !important;
+  }
+
+  .trust-table-wrap {
+    overflow: visible !important;
+    border: 1px solid #d4d4d8 !important;
+  }
+
+  .trust-table {
+    min-width: 0 !important;
+    width: 100% !important;
+    font-size: 8.8pt !important;
+  }
+
+  .trust-table thead {
+    display: table-header-group;
+  }
+
+  .trust-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .trust-table th,
+  .trust-table td {
+    padding: 6pt 7pt !important;
+    border-color: #d4d4d8 !important;
+    color: #18181b !important;
+  }
+
+  .trust-table th {
+    background: #f4f4f5 !important;
+  }
+
+  .trust-changelog {
+    background: transparent !important;
+    border: 0 !important;
+    gap: 6pt !important;
+    overflow: visible !important;
+  }
+
+  .trust-page main::after {
+    content: "Canonical Trust Contract (v1.0.2): https://decapodlabs.ai/trust/  |  Markdown Evaluation Brief: https://decapodlabs.ai/trust/darkmatter-pro-evaluation-brief.md";
+    display: block;
+    margin-top: 14pt;
+    padding-top: 8pt;
+    border-top: 1px solid #d4d4d8;
+    font-family: monospace;
+    font-size: 8.5pt;
+    color: #52525b;
   }
 }

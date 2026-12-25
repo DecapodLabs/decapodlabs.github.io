@@ -1,5 +1,14 @@
 # Interfaces
 
+## Downloadable Darkmatter Pro Procurement Packet & Scoped Print/UX Surfaces (`code_01mapc4xza9cnqmc`)
+
+- **`GET /trust/darkmatter-pro-evaluation-brief.md`:** Static, account-free Markdown brief summarizing Darkmatter Pro commercial catalog terms (`human x repository`, `$50/mo` or `$552/yr` Contributor, `$20/mo` or `$220.80/yr` Observer / Operator, `$0` Darkmatter Local unlimited repos, zero per-agent/per-device fees, paid overages OFF by default, disabled/unoffered 24-month commitments), contracting entity and direct contact channels, 6-role separation-of-duties matrix, data handling/portability/retention, declared subprocessors (Cloudflare stateless Worker relay, Supabase Auth/PG RLS/Edge, Stripe, GitHub/GitLab in-memory OAuth), security architecture/status/incident response, and explicit enterprise-review boundaries with zero fabricated certifications, SLAs, testimonials, internal codenames, or `U+2014` em-dashes.
+- **`GET /trust/`, `GET /enterprise/`, `GET /status/`, & `GET /contact/` (`trust/trust.css?v=20261225-proc`, `trust/procurement-packet.css?v=20261225-proc`, `trust/procurement-packet.js?v=20261225-proc`):**
+  - `/trust/#procurement-packet` and `/enterprise/#procurement-packet` mount `[data-procurement-packet]` bars providing `<a href="/trust/darkmatter-pro-evaluation-brief.md" download="darkmatter-pro-evaluation-brief.md">Download Evaluation Brief (.md)</a>`, `<button data-packet-copy data-packet-src="/trust/darkmatter-pro-evaluation-brief.md">Copy Brief (Markdown)</button>`, `<button data-packet-print>Print / Save as PDF</button>`, and an accessible live status region (`[data-packet-status]`, `role="status"`, `aria-live="polite"`). `/contact/#channels` exposes a direct brief download link.
+  - `globalThis.DecapodProcurementPacket` exposes `BRIEF_DEFAULT_PATH`, `isSafeSameOriginBriefPath`, `copyTextWithFallback`, `expandDetailsForPrint`, `restoreDetailsAfterPrint`, and `initProcurementPacketControls` with zero inline scripts, zero trackers, and zero unsafe DOM sinks.
+  - `@media print` stylesheets across `/trust/`, `/enterprise/`, `/status/`, and `/contact/` produce black-on-white executive handouts hiding navigation/action chrome and printing canonical URL provenance.
+- **Preserved Immutable Boundaries:** All exported portal files (`admin/`, `darkmatter/`, `pricing/`, `pricing.html`, `pricing.js`, `pricing.css`, `cloud-flow.js`, `cloud-app-manifest.json`, `shared/`, `signup/`), `scripts/check-site.ts`, `styles.css`, `main.js`, and `index.html` remain byte-untouched.
+
 ## Darkmatter 3D Marble & Quaternion Trackball Surface (`code_01mapaavt6tecdsv`)
 
 - **`GET /` (`index.html`, `styles.css?v=20261225-marble`, `darkmatter-stage.js?v=20261225-marble`):** Serves the zoomed-out 3D spherical Darkmatter marble inside `#darkmatter-entry` (`#dmSpatialCanvas`) with `cursor: grab` at rest, `cursor: grabbing` during active drag (`.is-dragging` / `body.dm-is-dragging`), `cursor: pointer` over clickable module nodes, `touch-action: pan-y` for native mobile vertical scroll, zero text selection across `#darkmatter-entry`, untouched `#345` transparent `#dmMonumentPlane` / `.dm-hero-inner` / standalone `#dmScrollCue`, untouched `#346` copy compression, and working `#dmHudBar` dataset/view switchers, `#dmInspector`, and `#dmMatrixOverlay`.
@@ -646,8 +655,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2f198dfd6e4605a62ab9fcfd80374b3d449e66995afe2905800b5f990a1d643c`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (21 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `ec721e47bf2af1c5930677061f5b06b92c90143bad8a2a18c6f72242f211dd3b`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (22 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
