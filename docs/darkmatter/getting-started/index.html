@@ -139,10 +139,26 @@ darkmatter</code></pre></div>
 darkmatter components --json</code></pre></div>
 <p>Binary releases and archive checksums are published at <a href="https://github.com/DecapodLabs/darkmatter-releases/releases" target="_blank" rel="noopener noreferrer">DecapodLabs/darkmatter-releases</a>.</p>
 <hr>
-<h2 id="automatic-manual-updates">Automatic &amp; Manual Updates<a class="docs-anchor" href="#automatic-manual-updates" aria-label="Link to Automatic &amp; Manual Updates">#</a></h2>
+<h2 id="install-once-operate-through-any-supported-interface">Install Once; Operate Through Any Supported Interface<a class="docs-anchor" href="#install-once-operate-through-any-supported-interface" aria-label="Link to Install Once; Operate Through Any Supported Interface">#</a></h2>
+<p>Darkmatter's graphical workspace is a recommended interface, never a runtime requirement for local governed work. Once installed via Homebrew on Apple silicon, you can stay entirely in your terminal or preferred coding harness without ever opening the macOS window or signing in:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code># Headless machine-readable repository &amp; evidence query (zero network, zero GUI launch)
+darkmatter query --repo . --rev HEAD --limit 50
+
+# Read-only terminal workspace (interactive or single deterministic frame)
+darkmatter tui --repo . --once --view proofs --width 120 --height 36
+
+# Bundled Amnion terminal interface
+darkmatter amnion --repo .</code></pre></div>
+<p><strong>What is bundled vs. separate:</strong></p>
+<ul><li><strong>Bundled &amp; SHA-256 verified (<code>darwin/arm64</code> Homebrew release):</strong> <code>darkmatter</code> CLI/server, <code>Darkmatter.app</code> native macOS launcher, <code>Pincher</code>, <code>Amnion</code>, and <code>Decapod</code> (which embeds <code>Memoria</code>). Verify with <code>darkmatter components --json</code>.</li><li><strong>Resolved external tools (optional, never bundled):</strong> Your preferred coding agent CLIs (for example <code>claude-code</code>, <code>codex</code>, or <code>antigravity</code>) and any local OCI Linux VM runtime (<code>Podman</code>, <code>Docker Desktop</code>, <code>Colima</code>, <code>OrbStack</code>, <code>Lima</code>) if you opt into container-isolated workloads. Darkmatter never silently substitutes unverified binaries from <code>PATH</code> for bundled governance components.</li><li><strong>No hidden background services or forced login:</strong> Local inspection works offline with no account, no always-on telemetry collector, and zero automatic uploads.</li></ul>
+<hr>
+<h2 id="automatic-manual-updates-and-rollback">Automatic &amp; Manual Updates (and Rollback)<a class="docs-anchor" href="#automatic-manual-updates-and-rollback" aria-label="Link to Automatic &amp; Manual Updates (and Rollback)">#</a></h2>
 <p>Starting with <code>5.2.6</code>, the Apple silicon Homebrew app checks for compatible releases at launch and hourly:</p>
 <ul><li>When an update is ready, open <strong>ⓘ</strong> for the changelog and press <code>⌘+R</code> to install and restart (finish unsaved drafts first).</li><li>Use <strong>Darkmatter → Check for Updates</strong> for a manual check or disable <strong>Fetch Updates Automatically</strong>. Air-gapped (<code>--air-gap</code>), custom, and fixed-port launches automatically skip update checks.</li><li>To upgrade manually via Homebrew:</li></ul>
 <div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>brew upgrade decapodlabs/tap/darkmatter</code></pre></div>
+<ul><li><strong>Rollback &amp; clean recovery:</strong> Because Homebrew retains installed versions in the Cellar until cleaned up, you can roll back to a previously installed keg (or reinstall cleanly) and re-verify component digests with <code>darkmatter --version</code> and <code>darkmatter components --json</code>:</li></ul>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>brew switch darkmatter &lt;previous-version&gt; 2&gt;/dev/null || brew reinstall decapodlabs/tap/darkmatter
+darkmatter components --json</code></pre></div>
     </div>
     <div class="docs-article-meta">
       <span>Owned by <code>DecapodLabs/darkmatter</code></span>
@@ -156,7 +172,7 @@ darkmatter components --json</code></pre></div>
   <aside class="docs-toc" aria-label="On this page">
   <p class="docs-toc-title">On this page</p>
   <ul class="docs-toc-list">
-    <li class="is-h2"><a href="#install-the-mac-app-with-homebrew">Install the Mac App with Homebrew</a></li><li class="is-h2"><a href="#open-in-your-browser">Open in Your Browser</a></li><li class="is-h2"><a href="#verify-bundled-components">Verify Bundled Components</a></li><li class="is-h2"><a href="#automatic-manual-updates">Automatic &amp; Manual Updates</a></li>
+    <li class="is-h2"><a href="#install-the-mac-app-with-homebrew">Install the Mac App with Homebrew</a></li><li class="is-h2"><a href="#open-in-your-browser">Open in Your Browser</a></li><li class="is-h2"><a href="#verify-bundled-components">Verify Bundled Components</a></li><li class="is-h2"><a href="#install-once-operate-through-any-supported-interface">Install Once; Operate Through Any Supported Interface</a></li><li class="is-h2"><a href="#automatic-manual-updates-and-rollback">Automatic &amp; Manual Updates (and Rollback)</a></li>
   </ul>
 </aside>
 </main>
