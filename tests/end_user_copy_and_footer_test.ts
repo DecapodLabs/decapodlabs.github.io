@@ -43,6 +43,7 @@ Deno.test('Homepage removes VC pitch-deck eyebrows, compliance boilerplate, and 
   const forbiddenHomepageStrings = [
     'DARKMATTER BY DECAPOD LABS',
     'dm-monument-attribution',
+    'dm-monument-tagline',
     'ONE FLAGSHIP EXPERIENCE',
     'One company, one thesis',
     'DEMONSTRATE THE EXPERIENCE',
@@ -173,5 +174,30 @@ Deno.test('Homepage & Products clearly present spatial engineering invitation, c
       productsHtml.includes('BUILT INTO DECAPOD &amp; STANDALONE') &&
       productsHtml.includes('The metacognition kernel for coding agents'),
     'products.html must reflect built-in + standalone stack positioning and metacognition lead',
+  );
+});
+
+Deno.test('Top-of-page #dmMonumentPlane displays Darkmatter alone without Know your software tagline', async () => {
+  const [indexHtml, stylesCss] = await Promise.all([
+    Deno.readTextFile('index.html'),
+    Deno.readTextFile('styles.css'),
+  ]);
+
+  const monumentIdx = indexHtml.indexOf('id="dmMonumentPlane"');
+  const heroInnerIdx = indexHtml.indexOf('class="wrap hero-inner dm-hero-inner"');
+  assert(monumentIdx > 0 && heroInnerIdx > monumentIdx, 'index.html must contain #dmMonumentPlane before .dm-hero-inner');
+
+  const monumentSlice = indexHtml.slice(monumentIdx, heroInnerIdx);
+  assert(
+    monumentSlice.includes('Darkmatter') &&
+      !monumentSlice.includes('dm-monument-tagline') &&
+      !monumentSlice.includes('Know your software.'),
+    '#dmMonumentPlane must render Darkmatter alone with no dm-monument-tagline and no "Know your software."',
+  );
+  assert(!stylesCss.includes('.dm-monument-tagline'), 'styles.css must not retain retired .dm-monument-tagline rules');
+  assert(
+    indexHtml.includes('<title>Darkmatter by Decapod Labs | Know your software.</title>') &&
+      indexHtml.includes('<h2>Know your software.<br><span>Govern your fleet.</span></h2>'),
+    'index.html must keep "Know your software." intact in document metadata and the closing section',
   );
 });

@@ -1,5 +1,12 @@
 # Intent
 
+## Standalone Top-of-Page Darkmatter Monument (`code_01map3ac0xww2907`)
+
+Execute a founder-directed surgical refinement on `decapodlabs.ai` (`index.html`, `styles.css`, `darkmatter-stage.js`) so the top-of-page `#dmMonumentPlane` presents **Darkmatter** alone without a secondary tagline, while preserving document metadata, closing-band copy, portal bundles, and static validation gates:
+- **Monumental Single-Word Top Plane (`index.html`, `styles.css`, `darkmatter-stage.js`):** Remove `<div class="dm-monument-tagline">Know your software.</div>` inside `#dmMonumentPlane` (`.dm-monument-inner`) and delete the retired `.dm-monument-tagline` desktop and mobile CSS rules so `"Darkmatter"` stands monumental and unobstructed at the top of the page. Balance vertical margins/padding on `.dm-monument-plane` (`45px` HUD-to-word and `46px` word-to-heading optical rhythm on `1440x900` desktop; `16px/16px` balanced padding inside `#dmMonumentPlane` on `390x844` mobile) and recenter `#dmTitleGravityCanvas`'s warm-ivory gravitational horizon ellipse vertically (`cy = h * 0.5`) on the single display word.
+- **Preserved Metadata, Closing Section & Immutable Contracts:** Retain `"Know your software."` verbatim in `<head>` SEO/social/JSON-LD metadata and the `.closing-stage` `<h2>` heading (`Know your software. / Govern your fleet.`), leave `cloud-app-manifest.json`, `darkmatter/`, `admin/`, `pricing.html`, `pricing/index.html`, and `scripts/check-site.ts` byte-untouched, and keep zero `U+2014` em-dashes across all edited surfaces.
+- **Permanent Regression & Visual Proof (`tests/site_uplift_311_318_test.ts`, `tests/end_user_copy_and_footer_test.ts`):** Update `#315/#317` monument assertions and add a dedicated regression check in `tests/end_user_copy_and_footer_test.ts` proving `#dmMonumentPlane` contains `"Darkmatter"` alone with neither `dm-monument-tagline` nor `"Know your software."`, `styles.css` omits retired `.dm-monument-tagline` rules, and metadata/closing copy remain intact.
+
 ## Default Public Decapod Labs Engineering Estate Portal Release (`20261224-decapodlabs-public-estate-274`, `code_01map1d4akm31ppj`)
 
 Publish the compiled 95-file portal release (`asset_release: 20261224-decapodlabs-public-estate-274`, `source_revision: aad2c35acc471d44cb6f7be683fb67514b78da7b`, `source_clean: true`) to `https://decapodlabs.ai/darkmatter/` so first-time visitors immediately land inside the actual public **Decapod Labs** engineering estate while preserving all `#340`/`#341` public website surfaces untouched:
@@ -561,7 +568,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f90025a806a47d03744848186cdb35f0795fd6f73007460370be2097213fef08`
+- Repository signal fingerprint: `37f2cf4bed090de31916227dedfe0e0fddb41addd22504ff7fb00360262757aa`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (20 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

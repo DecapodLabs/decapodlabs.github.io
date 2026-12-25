@@ -1,5 +1,10 @@
 # Architecture
 
+## Standalone Top-of-Page Darkmatter Monument Refinement (`code_01map3ac0xww2907`)
+
+- **Top-of-Page Monumental Plane (`index.html`, `styles.css`, `darkmatter-stage.js`):** Simplifies `#dmMonumentPlane > .dm-monument-inner` to contain only `#dmMonumentWord` (`.dm-monument-word-base` + pointer-responsive `.dm-monument-word-specular`) by removing `<div class="dm-monument-tagline">Know your software.</div>` and deleting both desktop and `@media (max-width: 720px)` `.dm-monument-tagline` CSS blocks from `styles.css`. Rebalances `.dm-monument-plane` spacing (`margin: clamp(16px, 2.8vh, 30px) auto clamp(8px, 1.4vh, 16px); padding: clamp(14px, 2.2vh, 24px) clamp(12px, 2.5vw, 32px) clamp(14px, 2vh, 22px);` on desktop and `margin: 18px auto 12px; padding: 16px 8px 16px;` on mobile) so the full above-the-fold hero (`#dmHudBar`, `#dmMonumentPlane`, `.dm-hero-inner`, `#dmProvenanceBlock`, `#dmScrollCue`) fits cleanly inside `1440x900` with balanced rhythm (`45px` above / `46px` below `#dmMonumentWord`), and updates `drawTitleGravityField()` in `darkmatter-stage.js` from `cy = h * 0.54` to `cy = h * 0.5` so the warm-ivory gravitational horizon arcs center squarely on `"Darkmatter"`. Advances homepage asset cache-bust query keys to `styles.css?v=20261225-monument` and `darkmatter-stage.js?v=20261225-monument`.
+- **Zero-Drift Regression Enforcement (`tests/site_uplift_311_318_test.ts`, `tests/end_user_copy_and_footer_test.ts`):** Verifies that the `#dmMonumentPlane`-to-`.dm-hero-inner` slice renders `"Darkmatter"` alone with neither `dm-monument-tagline` nor `"Know your software."`, enforces removal of `.dm-monument-tagline` from `styles.css`, and locks preservation of `"Know your software."` in `<title>` metadata and `.closing-stage` while leaving `cloud-app-manifest.json`, `darkmatter/`, `admin/`, `pricing*`, and `scripts/check-site.ts` byte-unchanged.
+
 ## Default Public Decapod Labs Estate Bundle & Dual-Estate Switcher Architecture (`20261224-decapodlabs-public-estate-274`, `code_01map1d4akm31ppj`)
 
 - **Compiled 95-File Cache-Distinct Bundle (`cloud-app-manifest.json`, `darkmatter/preview/decapodlabs-*.json`):** Advances `cloud-app-manifest.json` from 86 to 95 verified files (`asset_release: "20261224-decapodlabs-public-estate-274"`, `source_revision: "aad2c35acc471d44cb6f7be683fb67514b78da7b"`, `source_clean: true`), adding nine static `darkmatter/5.2.10` public repository projection snapshots (`decapodlabs-darkmatter.json`, `decapodlabs-decapod.json`, `decapodlabs-memoria.json`, `decapodlabs-pincher.json`, `decapodlabs-amnion.json`, `decapodlabs-dactyl.json`, `decapodlabs-site.json`, `decapodlabs-homebrew-tap.json`, and `decapodlabs-accountable-agentic-execution.json`) alongside the three existing governance/constellation snapshots and 16 OSS snapshots (28 preview JSON files total), while rotating all portal HTML/JS/CSS cache-bust query keys coherently with zero cache-key collisions against the prior manifest.
@@ -534,7 +539,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f90025a806a47d03744848186cdb35f0795fd6f73007460370be2097213fef08`
+- Repository signal fingerprint: `37f2cf4bed090de31916227dedfe0e0fddb41addd22504ff7fb00360262757aa`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (20 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
