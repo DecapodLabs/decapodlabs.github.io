@@ -1,5 +1,12 @@
 # Intent
 
+## Publish Darkmatter Pro P0 Checkout & Embedded Pricing Catalog Portal Release (`20261224-pro-purchase-first-v2`, `bugs_01map2g9y8g4v9ns`)
+
+Publish the clean 96-file `decapod-cloud-web` portal bundle (`asset_release: "20261224-pro-purchase-first-v2"`, upstream clean revision `9f25ca7f779e811a92627dac9d9f97f8d4856b31`, `source_clean: true`) verbatim onto `decapodlabs.ai` atop merged PR `#349` (`8e91af1d`) while keeping all marketing, essay, procurement, and hero files (`index.html`, `styles.css`, `darkmatter-stage.js`, `products.html`, `trust/`, `enterprise/`, `scripts/check-site.ts`) untouched and preserving zero `U+2014` em-dashes:
+- **Canonical Multiplicative & Per-Repository Seat Allocation with Zero Coercion (`darkmatter/index.html`, `admin/index.html`, `admin/admin.js`, `admin/admin.css`, `pricing/index.html`, `pricing.js`, `cloud-flow.js`):** Replaces ambiguous flat-seat clamping with explicit `Repositories x Contributors per repository` + `Observers per repository` multiplicative math plus `Customize per repository` uneven per-repo rows, inline validation without mid-keystroke value snapping, dynamic Monthly/Annual rate labels (`$50/mo` vs `$552/yr`, `$20/mo` vs `$220.80/yr`), and immediate `sessionStorage["decapod:pending-purchase-intent"]` persistence across page reloads.
+- **Deterministic Public Pricing Catalog Projection (`shared/pricing-catalog.js`, `cloud-app-manifest.json`):** Publishes the generated public standard-tier pricing projection (`window.DecapodPricingCatalog`, `pricing_version: "2026_11_18_v6"`) shared by `/pricing/`, `/pricing.html`, `/admin/`, and `/darkmatter/` so displayed estimates, server quotes, and Stripe Checkout line items reconcile 1:1.
+- **Unified `#dm-purchase-panel` Checkout Card & Explicit Organization Choice (`darkmatter/index.html`, `admin/index.html`, `admin/admin.js`):** Consolidates signed-out and signed-in purchase flows inside one centered `#dm-purchase-panel` card (removing `#dm-onboard-switch-to-verify-btn`), validates server quotes strictly against the embedded catalog (displaying checkout-calculated tax honestly as `"Calculated at Stripe Checkout"`), and requires an explicit choice between starting a new Darkmatter Pro workspace and adding capacity to an existing organization whenever the signed-in user administers existing organizations.
+
 ## Restored Pre-`#347` 3D Constellation Scale with Quaternion Flick/Toss, Amoeba Letter Hover, 5-Step Hero Stack & Pincher + Amnion 3x2 Grid (`fend_01mapc0c9cpybpbt`)
 
 Deliver five unified founder-directed UI and physics refinements atop merged PR `#347` (`df3482e2`) on `decapodlabs.ai` (`darkmatter-stage.js`, `index.html`, `products.html`, `styles.css`, `assets/icons/pincher.{png,webp}`, and updated Deno regression tests) while keeping `cloud-app-manifest.json`, `darkmatter/`, `admin/`, `pricing.html`, `pricing/index.html`, `scripts/check-site.ts`, and `assets/site-darkmatter-projection.json` byte-untouched and preserving zero `U+2014` em-dashes:
@@ -596,7 +603,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 380 across `.github/` (2), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (315), `darkmatter-stage.js/` (1), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (10), `shared/` (1), `signup/` (1), `status/` (1), `tests/` (22), `trust/` (1), `whole-system/` (2)
+- Tracked significant codebase files: 381 across `.github/` (2), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (315), `darkmatter-stage.js/` (1), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (10), `shared/` (2), `signup/` (1), `status/` (1), `tests/` (22), `trust/` (1), `whole-system/` (2)
 - Core modules: 0 | Workflows: 2 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -604,8 +611,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `12b3aab87f9d7ecc19d4cd13812b4163fcb26e2155642e40f0da459f3c3a4f69`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (22 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `8885df11c3b0696bb08ef01ecd894291b046d19ee68dcba75dfd138638a569fe`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (22 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

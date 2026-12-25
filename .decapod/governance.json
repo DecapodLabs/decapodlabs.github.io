@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "df3482e2d702cbf323f24628efd62e6c15bc56db",
+    "accepted_commit": "8e91af1d8d0320d06a797d2f0ef6a12fe9c46b1c",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -156,73 +156,56 @@
     }
   },
   "change": {
-    "id": "change_01MAPD0RX6QZP1DJG6H9952DMP",
-    "base_commit": "df3482e2d702cbf323f24628efd62e6c15bc56db",
+    "id": "pr_p0_portal_v2",
+    "base_commit": "8e91af1d8d0320d06a797d2f0ef6a12fe9c46b1c",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim-amoeba-hero-and-pincher-3x2": {
-      "statement": "Removed #dmTitleGravityCanvas ring/box behind Darkmatter, implemented letter-clipped dueling orange/blue amoeba hover spotlight, arranged exact 5-step vertical hero stack with WCAG AA 5.75:1 deep burnt-orange Darkmatter Pro CTA, updated Amnion to built into Darkmatter and standalone, and added Pincher with official Clack claw icon in a symmetric 6-card 3x2 #components grid and products.html",
-      "falsifier": "Any background ring/box/spill outside Darkmatter letters, missing amoeba animation or reduced-motion freeze, wrong hero stack order or button count, contrast < 5.0:1, broken Pincher icon, or asymmetric #components grid",
-      "status": "supported",
-      "proof_refs": [
-        "scripts/check-site.ts (846 assets) + 98/98 Deno tests + live Chrome CDP PNG visual inspection"
-      ]
-    },
-    "claim-pre347-constellation-quaternion": {
-      "statement": "Restored exact pre-#347 constellation dimensions (520x300 desktop, 290x240 mobile, zShell=440, cameraZ=760, focal=680, subtle orbital rings, zero spherical marble/graticule) while keeping 100% of #347 unit-quaternion 360-degree trackball drag, ballistic flick/toss inertia, instant grab-brake, hold-pause-release stop, and module inspector",
-      "falsifier": "Any marble shell/graticule code remaining, spread != 520x300 or 290x240, quaternion non-unit norm, inverted drag sign, or failing grab-brake/scroll behavior",
-      "status": "supported",
-      "proof_refs": [
-        "deno test tests/darkmatter_marble_trackball_test.ts + live Chrome CDP 1440x900/390x844 flick telemetry"
-      ]
+    "claim_p0_portal_v2": {
+      "statement": "Verbatim 96-file decapod-cloud-web bundle (20261224-pro-purchase-first-v2, upstream 9f25ca7f779e811a92627dac9d9f97f8d4856b31) publishes embedded shared/pricing-catalog.js and unified #dm-purchase-panel checkout while passing all 96/96 SHA-256 provenance checks, check-site.ts, and 102/102 Deno tests.",
+      "falsifier": "Any SHA-256 digest mismatch, missing shared/pricing-catalog.js, broken check-site.ts check, or failing Deno test in tests/.",
+      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "cp-hero-constellation-amoeba-pincher",
-      "summary": "Restore exact pre-#347 3D constellation scale/shape with #347 quaternion flick/toss, remove Darkmatter background ring/box, add letter-clipped orange/blue amoeba hover, 5-step hero stack with burnt-orange Darkmatter Pro CTA, and Amnion built-in + Pincher 3x2 grid",
-      "input_digest": "sha256:1a17b444470b810b3e92aebb25fb6168cce538f5b54d8f6bf86edf9fd457d035",
+      "id": "chk_p0_site_portal_v2",
+      "summary": "Publish verbatim 96-file Darkmatter Pro P0 checkout & embedded pricing catalog bundle (ASSET_RELEASE 20261224-pro-purchase-first-v2, upstream 9f25ca7f779e811a92627dac9d9f97f8d4856b31)",
+      "input_digest": "sha256:3456eadd91632739b601e30cc7aabab37166a8b9065f0e1eed025fa774eebe2f",
       "proof_refs": [
-        "scripts/check-site.ts + deno test (98/98) + Chrome CDP 1440x900/390x844 audit"
+        "check_site_static_source",
+        "deno_102_tests"
       ]
     },
     {
-      "id": "cp-merge-origin-main-94999e8a",
-      "summary": "Merge origin/main (post-#348 94999e8a), reconcile governance journal and living spec projections, and verify 102/102 Deno tests + scripts/check-site.ts",
-      "input_digest": "sha256:ad9d9c988d7047d967ec35244ea779ef2024cc4047c0ed80973deecc884a9042",
+      "id": "chk_p0_site_portal_v2_final",
+      "summary": "Publish verbatim 96-file Darkmatter Pro P0 checkout & embedded pricing catalog bundle (ASSET_RELEASE 20261224-pro-purchase-first-v2, upstream 9f25ca7f779e811a92627dac9d9f97f8d4856b31)",
+      "input_digest": "sha256:8148b1a68042515f222924adc02fd260be8c85aab7b831273524fad338f8a924",
       "proof_refs": [
-        "scripts/check-site.ts (864 assets) + deno test (102/102)"
-      ]
-    },
-    {
-      "id": "cp-spec-reviews-complete",
-      "summary": "Record explicit review-spec dispositions across canonical living specs (INTERFACES, ARCHITECTURE, SECURITY, OPERATIONS)",
-      "input_digest": "sha256:793a4db0231257dd34a1d691793c87a47793d5df000bb33ae84bda3bd4c052a9",
-      "proof_refs": [
-        "scripts/check-site.ts + deno test (102/102) + live Chrome CDP visual/physics audit"
+        "check_site_static_source",
+        "deno_102_tests"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MAPD0RX6QZP1DJG6H9952DMP": {
+    "intent:run_p0_portal_v2_bound": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Keep marketing, hero, procurement, and scripts/check-site.ts files untouched."
       ],
       "constraints": [
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAPD0RX6QZP1DJG6H9952DMP",
+      "id": "intent:run_p0_portal_v2_bound",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Polish Darkmatter hero: original 3D constellation dimensions with quaternion flick/toss, orange/blue amoeba letter hover, 5-step hero stack, Amnion built-in + Pincher 3x2 grid",
-      "refined_intent": "Polish Darkmatter hero: original 3D constellation dimensions with quaternion flick/toss, orange/blue amoeba letter hover, 5-step hero stack, Amnion built-in + Pincher 3x2 grid",
+      "raw_intent": "Publish the verified 96-file Darkmatter Pro P0 checkout & embedded pricing catalog bundle (20261224-pro-purchase-first-v2) verbatim onto decapodlabs.ai.",
+      "refined_intent": "Sync verbatim 96-file export from clean upstream revision 9f25ca7f779e811a92627dac9d9f97f8d4856b31, update provenance/commercial tests and living specs, and validate cleanly.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -232,18 +215,16 @@
       "constraints": {
         "file_touch_budget": null,
         "forbidden_paths": [
-          "cloud-app-manifest.json",
-          "darkmatter/",
-          "admin/",
-          "pricing.html",
-          "pricing/index.html",
           "scripts/check-site.ts",
+          "index.html",
+          "styles.css",
+          "darkmatter-stage.js",
           "assets/site-darkmatter-projection.json"
         ]
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Polish Darkmatter hero: original 3D constellation dimensions with quaternion flick/toss, orange/blue amoeba letter hover, 5-step hero stack, Amnion built-in + Pincher 3x2 grid",
+      "intent": "Publish the verified 96-file decapod-cloud-web portal bundle (asset_release 20261224-pro-purchase-first-v2, upstream clean revision 9f25ca7f779e811a92627dac9d9f97f8d4856b31) verbatim onto decapodlabs.ai with zero changes to marketing, hero, procurement, or scripts/check-site.ts files.",
       "phases": [],
       "proof_hooks": [
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
@@ -255,84 +236,79 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md documenting computeConstellationLayout, unit-quaternion trackball, computeAmoebaForceField CSS clipping, 5-step hero flex geometry, and 6-card 3x2 #components grid + products.html emblem stages.",
-          "reviewed_code_fingerprint": "12b3aab87f9d7ecc19d4cd13812b4163fcb26e2155642e40f0da459f3c3a4f69",
-          "reviewed_diff_fingerprint": "d69f7936ca536779d29a0e6ff1070e901df2f019001521a7fd4b23f5f1fb1095",
-          "spec_material_hash": "b7aac0ff5e397dc47a2119e5255ce7eb0e63fa04576121b7f4dbb32857c0be6c"
+          "reason": "Updated ARCHITECTURE.md for verbatim 96-file Darkmatter Pro P0 checkout bundle publication (asset_release 20261224-pro-purchase-first-v2, upstream clean revision 9f25ca7f779e811a92627dac9d9f97f8d4856b31) atop origin/main PR #349.",
+          "reviewed_code_fingerprint": "8885df11c3b0696bb08ef01ecd894291b046d19ee68dcba75dfd138638a569fe",
+          "reviewed_diff_fingerprint": "0c8d7101b47e49ff0ae8e0d26abbffcdfd94b20b9d7e80a01d85fe2cd99e5cf7",
+          "spec_material_hash": "fe487db6bfccd0172ca69d88ffa0dde133404baf2cd8ca6ed2a9c0e2abd35a0b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md covering GET /, GET /products.html, GET /assets/icons/pincher.{png,webp}, cache-bust ?v=20261225-amoeba, and DecapodDarkmatterStage helper exports.",
-          "reviewed_code_fingerprint": "12b3aab87f9d7ecc19d4cd13812b4163fcb26e2155642e40f0da459f3c3a4f69",
-          "reviewed_diff_fingerprint": "d69f7936ca536779d29a0e6ff1070e901df2f019001521a7fd4b23f5f1fb1095",
-          "spec_material_hash": "3b3d005ad637b1c4ac8018fe719bbb960efa37b2e075621e5ad51ab1bec35cdd"
+          "reason": "Updated INTERFACES.md for verbatim 96-file Darkmatter Pro P0 checkout bundle publication (asset_release 20261224-pro-purchase-first-v2, upstream clean revision 9f25ca7f779e811a92627dac9d9f97f8d4856b31) atop origin/main PR #349.",
+          "reviewed_code_fingerprint": "8885df11c3b0696bb08ef01ecd894291b046d19ee68dcba75dfd138638a569fe",
+          "reviewed_diff_fingerprint": "0c8d7101b47e49ff0ae8e0d26abbffcdfd94b20b9d7e80a01d85fe2cd99e5cf7",
+          "spec_material_hash": "e907812e8c55d6bbc704dd7e3fa511f81b9c0539d5ff30412fb24b6b8a4f057e"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Static GitHub Pages delivery, workflows, and release operations unchanged.",
-          "reviewed_code_fingerprint": "12b3aab87f9d7ecc19d4cd13812b4163fcb26e2155642e40f0da459f3c3a4f69",
-          "reviewed_diff_fingerprint": "d69f7936ca536779d29a0e6ff1070e901df2f019001521a7fd4b23f5f1fb1095",
-          "spec_material_hash": "cb1d86d1e49244bdae3a2a41620323a0bb8b7b9714dd0116c0dfc68cdf0dede2"
+          "reason": "Updated OPERATIONS.md for verbatim 96-file Darkmatter Pro P0 checkout bundle publication (asset_release 20261224-pro-purchase-first-v2, upstream clean revision 9f25ca7f779e811a92627dac9d9f97f8d4856b31) atop origin/main PR #349.",
+          "reviewed_code_fingerprint": "8885df11c3b0696bb08ef01ecd894291b046d19ee68dcba75dfd138638a569fe",
+          "reviewed_diff_fingerprint": "0c8d7101b47e49ff0ae8e0d26abbffcdfd94b20b9d7e80a01d85fe2cd99e5cf7",
+          "spec_material_hash": "7b2581332c035f284eed09a09b1b45ae17630ca00fc4fd92f129e995ad236e35"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security boundary, CSP, auth, or portal manifest changes; zero third-party scripts or forbidden path modifications.",
-          "reviewed_code_fingerprint": "12b3aab87f9d7ecc19d4cd13812b4163fcb26e2155642e40f0da459f3c3a4f69",
-          "reviewed_diff_fingerprint": "d69f7936ca536779d29a0e6ff1070e901df2f019001521a7fd4b23f5f1fb1095",
-          "spec_material_hash": "b83ffcd31d6c9c419518082607787960ab6074bca2eefae5944769aede37f310"
+          "reason": "Updated SECURITY.md for verbatim 96-file Darkmatter Pro P0 checkout bundle publication (asset_release 20261224-pro-purchase-first-v2, upstream clean revision 9f25ca7f779e811a92627dac9d9f97f8d4856b31) atop origin/main PR #349.",
+          "reviewed_code_fingerprint": "8885df11c3b0696bb08ef01ecd894291b046d19ee68dcba75dfd138638a569fe",
+          "reviewed_diff_fingerprint": "0c8d7101b47e49ff0ae8e0d26abbffcdfd94b20b9d7e80a01d85fe2cd99e5cf7",
+          "spec_material_hash": "fa1c0bfe6d391f5838d78b4c4351a78edc99135c1ebe2cc178e5c990685a328e"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Polish Darkmatter hero: original 3D constellation dimensions with quaternion flick/toss, orange/blue amoeba letter hover, 5-step hero stack, Amnion built-in + Pincher 3x2 grid",
+      "title": "Publish Darkmatter Pro P0 checkout & embedded pricing catalog bundle (20261224-pro-purchase-first-v2)",
       "todo_ids": [
-        "fend_01mapc0c9cpybpbt"
+        "bugs_01map2g9y8g4v9ns"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798197223Z"
+      "updated_at": "1798200193Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Keep marketing, hero, procurement, and scripts/check-site.ts files untouched."
       ],
-      "artifact_hash": "sha256:8c1ba34dcef9bdaceb76fedb13b0e3fafa8a72f81ab6788fe22efc647cc5d8da",
+      "artifact_hash": "sha256:b9fe276eda0b24e5985e5ccedea9421715ac5a1f3561b3e245bda4c0a21cae95",
       "checks": [
         {
-          "name": "cdp_visual_and_physics_audit",
+          "name": "check_site_static_source",
           "status": "passed"
         },
         {
-          "name": "deno_test_suite",
-          "status": "passed"
-        },
-        {
-          "name": "static_source",
+          "name": "deno_102_tests",
           "status": "passed"
         }
       ],
-      "current_phase": "verification_complete",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAPD0RX6QZP1DJG6H9952DMP",
+            "intent_id": "intent:run_p0_portal_v2_bound",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAPD0RX6QZP1DJG6H9952DMP",
+            "intent_id": "intent:run_p0_portal_v2_bound",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAPD0S5Z7CCXT6WY5CZPZXC4",
+            "detail": "trajectory:run_p0_portal_v2_bound",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAPD0RX6QZP1DJG6H9952DMP",
+            "intent_id": "intent:run_p0_portal_v2_bound",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -341,49 +317,26 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAPD0S5Z7CCXT6WY5CZPZXC4": {
+          "run_p0_portal_v2_bound": {
             "evidence_only": true,
-            "id": "branch_01MAPD0S5Z7CCXT6WY5CZPZXC4",
-            "intent_id": "intent:change_01MAPD0RX6QZP1DJG6H9952DMP",
+            "id": "run_p0_portal_v2_bound",
+            "intent_id": "intent:run_p0_portal_v2_bound",
             "steps": [
               {
-                "action": "verification_complete",
-                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "darkmatter-stage.js",
-                  "index.html",
-                  "products.html",
-                  "styles.css",
-                  "scripts/check-site.ts",
-                  "tests/darkmatter_marble_trackball_test.ts",
-                  "tests/copy_alignment_334_test.ts",
-                  "tests/craftsman_ui_ux_test.ts",
-                  "tests/product_walkthrough_205_206_207_test.ts",
-                  "tests/site_uplift_311_318_test.ts",
-                  "darkmatter-stage.js",
-                  "index.html",
-                  "products.html",
-                  "styles.css",
-                  "assets/icons/pincher.png",
-                  "assets/icons/pincher.webp",
-                  "tests/darkmatter_marble_trackball_test.ts",
-                  "tests/copy_alignment_334_test.ts",
-                  "tests/craftsman_ui_ux_test.ts",
-                  "tests/product_walkthrough_205_206_207_test.ts",
-                  "tests/site_uplift_311_318_test.ts",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "scripts/check-site.ts passed (16 docs, 846 local assets, 212 fragment links, 12 JSON-LD blocks, 74 sitemap URLs, JS compiled)",
-                  "deno test passed 98/98 across 20 test files with 0 failures",
-                  "Headless Chrome CDP desktop 1440x900 and mobile 390x844 verified 0 console errors, 0px overflow, 354px/327px open middle constellation window, animated orange/blue letter-clipped amoeba hover, 3D diagonal flick coasting + grab-brake + inspector + wheel scroll, symmetric 3x2 #components grid, and decoded 256x256 Pincher claw WebP on index.html and products.html"
+                  "cloud-app-manifest.json",
+                  "shared/pricing-catalog.js",
+                  "admin/admin.js",
+                  "darkmatter/index.html",
+                  "tests/publication_provenance_test.ts",
+                  "tests/commercial_convergence_test.ts",
+                  "scripts/check-site.ts passed (16 docs, 866 local assets, 213 fragment links) and deno test tests/ passed 102/102 (including 96/96 SHA-256 provenance digests)."
                 ],
                 "proof_refs": [
-                  "static_source",
-                  "deno_test_suite",
-                  "cdp_visual_and_physics_audit"
+                  "check_site_static_source",
+                  "deno_102_tests"
                 ],
                 "scope": [
                   "root"
@@ -395,57 +348,27 @@
           }
         }
       },
-      "declared_commands": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests/",
-        "live headless Chrome CDP visual and physics audit at 1440x900 and 390x844"
-      ],
-      "destination": "pull request",
+      "declared_commands": [],
       "evidence": [
-        "Headless Chrome CDP desktop 1440x900 and mobile 390x844 verified 0 console errors, 0px overflow, 354px/327px open middle constellation window, animated orange/blue letter-clipped amoeba hover, 3D diagonal flick coasting + grab-brake + inspector + wheel scroll, symmetric 3x2 #components grid, and decoded 256x256 Pincher claw WebP on index.html and products.html",
-        "deno test passed 98/98 across 20 test files with 0 failures",
-        "scripts/check-site.ts passed (16 docs, 846 local assets, 212 fragment links, 12 JSON-LD blocks, 74 sitemap URLs, JS compiled)"
+        "scripts/check-site.ts passed (16 docs, 866 local assets, 213 fragment links) and deno test tests/ passed 102/102 (including 96/96 SHA-256 provenance digests)."
       ],
-      "inspected_files": [
-        "darkmatter-stage.js",
-        "index.html",
-        "products.html",
-        "scripts/check-site.ts",
-        "styles.css",
-        "tests/copy_alignment_334_test.ts",
-        "tests/craftsman_ui_ux_test.ts",
-        "tests/darkmatter_marble_trackball_test.ts",
-        "tests/product_walkthrough_205_206_207_test.ts",
-        "tests/site_uplift_311_318_test.ts"
-      ],
-      "intent_id": "intent:change_01MAPD0RX6QZP1DJG6H9952DMP",
+      "inspected_files": [],
+      "intent_id": "intent:run_p0_portal_v2_bound",
       "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "assets/icons/pincher.png",
-        "assets/icons/pincher.webp",
-        "darkmatter-stage.js",
-        "index.html",
-        "products.html",
-        "styles.css",
-        "tests/copy_alignment_334_test.ts",
-        "tests/craftsman_ui_ux_test.ts",
-        "tests/darkmatter_marble_trackball_test.ts",
-        "tests/product_walkthrough_205_206_207_test.ts",
-        "tests/site_uplift_311_318_test.ts"
-      ],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        "admin/admin.js",
+        "cloud-app-manifest.json",
+        "darkmatter/index.html",
+        "shared/pricing-catalog.js",
+        "tests/commercial_convergence_test.ts",
+        "tests/publication_provenance_test.ts"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAPD0S5Z7CCXT6WY5CZPZXC4",
+      "run_id": "run_p0_portal_v2_bound",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "fend_01mapc0c9cpybpbt",
+      "task_id": "bugs_01map2g9y8g4v9ns",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

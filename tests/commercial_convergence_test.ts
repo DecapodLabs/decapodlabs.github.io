@@ -186,8 +186,10 @@ Deno.test('cloud-flow.js accepts source=desktop plus canonical and legacy deskto
 });
 
 Deno.test('Public purchasing estimator calculates golden 5x6=30 seats ($1,500/mo), uneven mixed-role fleets, annual discount, portable exports, and checkout handoff', async () => {
+  const catalog = await loadScript<Record<string, unknown>>('shared/pricing-catalog.js', 'DecapodPricingCatalog');
   const flow = await loadScript<CloudFlowApi>('cloud-flow.js', 'DecapodCloudFlow');
   const estimator = await loadScript<EstimatorApi>('pricing.js', 'DecapodPurchasingEstimator', {
+    DecapodPricingCatalog: catalog,
     DecapodCloudFlow: flow,
   });
 
