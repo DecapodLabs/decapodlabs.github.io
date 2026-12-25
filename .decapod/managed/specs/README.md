@@ -8,7 +8,7 @@ INTENT describes the current public contract; ARCHITECTURE and INTERFACES descri
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 377 across `.github/` (2), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (315), `darkmatter-stage.js/` (1), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (10), `shared/` (1), `signup/` (1), `status/` (1), `tests/` (20), `whole-system/` (2)
+- Tracked significant codebase files: 378 across `.github/` (2), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (315), `darkmatter-stage.js/` (1), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (10), `shared/` (1), `signup/` (1), `status/` (1), `tests/` (21), `whole-system/` (2)
 - Core modules: 0 | Workflows: 2 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -16,7 +16,7 @@ INTENT describes the current public contract; ARCHITECTURE and INTERFACES descri
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7c94d59f0464b8a792e66c10d55dd0489e40d2c0290790c6964003693336758d`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (20 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `2f198dfd6e4605a62ab9fcfd80374b3d449e66995afe2905800b5f990a1d643c`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (21 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

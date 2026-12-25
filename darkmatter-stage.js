@@ -287,8 +287,189 @@
     };
   }
 
-  // Export deterministic helpers for automated Deno verification.
-  globalThis.DecapodDarkmatterStage = Object.freeze({
+  const TRACKBALL_DAMPING = 1.75;
+  const TRACKBALL_MAX_SPEED = 5.5;
+  const TRACKBALL_MIN_SPEED = 0.008;
+
+  function quatIdentity() {
+    return [1, 0, 0, 0];
+  }
+
+  function quatNormalize(q) {
+    if (!Array.isArray(q) || q.length < 4) return [1, 0, 0, 0];
+    const w = Number(q[0]) || 0;
+    const x = Number(q[1]) || 0;
+    const y = Number(q[2]) || 0;
+    const z = Number(q[3]) || 0;
+    const len = Math.hypot(w, x, y, z);
+    if (!(len > 1e-12) || !Number.isFinite(len)) return [1, 0, 0, 0];
+    const inv = 1 / len;
+    return [w * inv, x * inv, y * inv, z * inv];
+  }
+
+  function quatMultiply(a, b) {
+    const aw = Number(a && a[0]) || 0;
+    const ax = Number(a && a[1]) || 0;
+    const ay = Number(a && a[2]) || 0;
+    const az = Number(a && a[3]) || 0;
+    const bw = Number(b && b[0]) || 0;
+    const bx = Number(b && b[1]) || 0;
+    const by = Number(b && b[2]) || 0;
+    const bz = Number(b && b[3]) || 0;
+    return [
+      aw * bw - ax * bx - ay * by - az * bz,
+      aw * bx + ax * bw + ay * bz - az * by,
+      aw * by - ax * bz + ay * bw + az * bx,
+      aw * bz + ax * by - ay * bx + az * bw,
+    ];
+  }
+
+  function quatFromAxisAngle(ax, ay, az, angleRad) {
+    const x = Number(ax) || 0;
+    const y = Number(ay) || 0;
+    const z = Number(az) || 0;
+    const angle = Number(angleRad) || 0;
+    const norm = Math.hypot(x, y, z);
+    if (!(norm > 1e-12) || Math.abs(angle) < 1e-12) return [1, 0, 0, 0];
+    const half = angle * 0.5;
+    const s = Math.sin(half) / norm;
+    return quatNormalize([Math.cos(half), x * s, y * s, z * s]);
+  }
+
+  function rotateVec3ByQuat(v, q) {
+    const uq = quatNormalize(q);
+    const w = uq[0];
+    const qx = uq[1];
+    const qy = uq[2];
+    const qz = uq[3];
+    const isArray = Array.isArray(v);
+    const vx = Number(isArray ? v[0] : v && v.x) || 0;
+    const vy = Number(isArray ? v[1] : v && v.y) || 0;
+    const vz = Number(isArray ? v[2] : v && v.z) || 0;
+
+    // Exact Rodrigues quaternion vector rotation: v' = v + w * t + (q_v x t), t = 2 * (q_v x v)
+    const tx = 2 * (qy * vz - qz * vy);
+    const ty = 2 * (qz * vx - qx * vz);
+    const tz = 2 * (qx * vy - qy * vx);
+    const rx = vx + w * tx + (qy * tz - qz * ty);
+    const ry = vy + w * ty + (qz * tx - qx * tz);
+    const rz = vz + w * tz + (qx * ty - qy * tx);
+
+    return isArray ? [rx, ry, rz] : { x: rx, y: ry, z: rz };
+  }
+
+  // Screen-space Google-Earth trackball rotation.
+  // Coordinate convention matches computeExpansionTransform:
+  //   +X right, +Y down, +Z into screen (front hemisphere faces viewer at z < 0).
+  // Axis a = (+dy, -dx, 0) satisfies a x (0, 0, -R) = (+R*dx, +R*dy, 0), so dragging
+  // right moves front points right (+X), dragging down moves front points down (+Y),
+  // and pre-multiplying dq * q keeps drag locked to screen directions at any orientation.
+  function applyTrackballDrag(q, dx, dy, radiusPx) {
+    const base = quatNormalize(q);
+    const ddx = Number(dx) || 0;
+    const ddy = Number(dy) || 0;
+    const dist = Math.hypot(ddx, ddy);
+    if (!(dist > 1e-9)) return base;
+    const safeRadius = Math.max(40, Number(radiusPx) || 220);
+    const angle = dist / safeRadius;
+    const dq = quatFromAxisAngle(ddy / dist, -ddx / dist, 0, angle);
+    return quatNormalize(quatMultiply(dq, base));
+  }
+
+  // Frame-rate-independent analytical exponential damping for Google-Earth ballistic toss physics.
+  function stepTrackballInertia(vel, dtSec, reducedMotion) {
+    const dt = Math.max(0, Number(dtSec) || 0);
+    const rawAx = Number(vel && (Array.isArray(vel.axis) ? vel.axis[0] : vel.ax)) || 0;
+    const rawAy = Number(vel && (Array.isArray(vel.axis) ? vel.axis[1] : vel.ay)) || 0;
+    const rawAz = Number(vel && (Array.isArray(vel.axis) ? vel.axis[2] : vel.az)) || 0;
+    const axisLen = Math.hypot(rawAx, rawAy, rawAz);
+    const ax = axisLen > 1e-9 ? rawAx / axisLen : 0;
+    const ay = axisLen > 1e-9 ? rawAy / axisLen : 1;
+    const az = axisLen > 1e-9 ? rawAz / axisLen : 0;
+
+    if (reducedMotion || !(axisLen > 1e-9)) {
+      return {
+        ax,
+        ay,
+        az,
+        speed: 0,
+        deltaAngle: 0,
+        deltaQuat: quatIdentity(),
+        active: false,
+      };
+    }
+
+    const v0 = clamp(Number(vel && vel.speed) || 0, 0, TRACKBALL_MAX_SPEED);
+    if (v0 <= TRACKBALL_MIN_SPEED) {
+      return {
+        ax,
+        ay,
+        az,
+        speed: 0,
+        deltaAngle: 0,
+        deltaQuat: quatIdentity(),
+        active: false,
+      };
+    }
+    if (dt === 0) {
+      return {
+        ax,
+        ay,
+        az,
+        speed: v0,
+        deltaAngle: 0,
+        deltaQuat: quatIdentity(),
+        active: true,
+      };
+    }
+
+    const decay = Math.exp(-TRACKBALL_DAMPING * dt);
+    const v1 = v0 * decay;
+    const deltaAngle = (v0 * (1 - decay)) / TRACKBALL_DAMPING;
+    const nextSpeed = v1 <= TRACKBALL_MIN_SPEED ? 0 : v1;
+    const deltaQuat = quatFromAxisAngle(ax, ay, az, deltaAngle);
+
+    return {
+      ax,
+      ay,
+      az,
+      speed: nextSpeed,
+      deltaAngle,
+      deltaQuat,
+      active: nextSpeed > 0,
+    };
+  }
+
+  // Deterministic equal-area spherical marble projection for real repository components.
+  // Preserves architectural cluster proximity from (nx, ny) while stratifying shell radius
+  // by degree so high-connectivity hubs sit on the luminous outer rim and leaf modules add
+  // interior 3D crystalline volume inside the zoomed-out orb.
+  function projectPointOnSphere(nx, ny, degree, hash, marbleRadius) {
+    const rBase = Math.max(40, Number(marbleRadius) || 240);
+    const h = (Number(hash) || 0) >>> 0;
+    const lonJitter = (((h & 255) / 255) - 0.5) * 0.26;
+    const latJitter = ((((h >> 8) & 255) / 255) - 0.5) * 0.14;
+    const radJitter = ((((h >> 16) & 255) / 255) - 0.5) * 0.06;
+
+    const lon = clamp(Number(nx) || 0, -1, 1) * Math.PI * 0.96 + lonJitter;
+    const sinLat = clamp((Number(ny) || 0) * 0.88 + latJitter, -0.94, 0.94);
+    const cosLat = Math.sqrt(Math.max(0, 1 - sinLat * sinLat));
+
+    const degNorm = clamp(Math.log2(1 + Math.max(0, Number(degree) || 0)) / 5, 0, 1);
+    const shellFrac = clamp(0.72 + degNorm * 0.28 + radJitter, 0.66, 1.02);
+    const r = rBase * shellFrac;
+
+    return {
+      x: r * cosLat * Math.sin(lon),
+      y: r * sinLat,
+      z: -r * cosLat * Math.cos(lon),
+      shellFrac,
+    };
+  }
+
+  // Export deterministic helpers for automated Deno verification & browser inspection.
+  let runtimeStateReader = null;
+  const stageApi = Object.freeze({
     validateProjectionBundle,
     computeExpansionTransform,
     computeHeaderRevealState,
@@ -296,7 +477,22 @@
     buildModuleSourceUrl,
     evaluateProjectionViewState,
     classifyModuleColor,
+    quatIdentity,
+    quatNormalize,
+    quatMultiply,
+    quatFromAxisAngle,
+    rotateVec3ByQuat,
+    applyTrackballDrag,
+    stepTrackballInertia,
+    projectPointOnSphere,
+    TRACKBALL_DAMPING,
+    TRACKBALL_MAX_SPEED,
+    getStageState() {
+      return typeof runtimeStateReader === "function" ? runtimeStateReader() : null;
+    },
   });
+  globalThis.DecapodDarkmatterStage = stageApi;
+  globalThis.__DECAPOD_DARKMATTER_STAGE = stageApi;
 
   // Exit cleanly in non-DOM test runtimes.
   if (typeof document === "undefined" || typeof window === "undefined") {
@@ -351,6 +547,68 @@
       : null;
   const heroInnerEl = stageSection.querySelector(".hero-inner");
 
+  const INITIAL_ORIENTATION = quatNormalize(
+    quatMultiply(
+      quatFromAxisAngle(1, 0, 0, -0.22),
+      quatFromAxisAngle(0, -1, 0, -0.32),
+    ),
+  );
+  const AMBIENT_AXIS = (() => {
+    const ax = 0.14;
+    const ay = -0.986;
+    const az = 0.088;
+    const n = Math.hypot(ax, ay, az);
+    return [ax / n, ay / n, az / n];
+  })();
+  const AMBIENT_SPIN_SPEED = 0.068;
+  const INTERACTIVE_EXCLUDE_SELECTOR =
+    "a, button, input, textarea, select, .dl-copybar, .dm-hud-bar, .dm-inspector, .dm-matrix-overlay, .dm-scroll-cue";
+
+  function buildMarbleGraticule() {
+    const parallels = [-60, -30, 0, 30, 60];
+    const meridians = [0, 30, 60, 90, 120, 150];
+    const segments = 72;
+    const rings = [];
+
+    for (const deg of parallels) {
+      const lat = (deg * Math.PI) / 180;
+      const cosLat = Math.cos(lat);
+      const sinLat = Math.sin(lat);
+      const pts = [];
+      for (let i = 0; i <= segments; i++) {
+        const lon = (i / segments) * Math.PI * 2;
+        pts.push({
+          x: cosLat * Math.sin(lon),
+          y: sinLat,
+          z: -cosLat * Math.cos(lon),
+        });
+      }
+      rings.push({ kind: deg === 0 ? "equator" : "parallel", pts });
+    }
+
+    for (const deg of meridians) {
+      const lon = (deg * Math.PI) / 180;
+      const sinLon = Math.sin(lon);
+      const cosLon = Math.cos(lon);
+      const pts = [];
+      for (let i = 0; i <= segments; i++) {
+        const theta = (i / segments) * Math.PI * 2;
+        const cosT = Math.cos(theta);
+        const sinT = Math.sin(theta);
+        pts.push({
+          x: cosT * sinLon,
+          y: sinT,
+          z: -cosT * cosLon,
+        });
+      }
+      rings.push({ kind: deg === 0 ? "prime" : "meridian", pts });
+    }
+
+    return rings;
+  }
+
+  const MARBLE_GRATICULE = buildMarbleGraticule();
+
   const state = {
     bundle: null,
     datasetKey: "site",
@@ -360,20 +618,27 @@
     stars: [],
     hoveredId: null,
     selectedId: null,
-    yaw: 0,
-    targetYaw: 0,
-    pitch: -0.06,
-    targetPitch: -0.06,
+    orientation: INITIAL_ORIENTATION.slice(),
+    starOrientation: INITIAL_ORIENTATION.slice(),
+    spinVel: { ax: 0, ay: -1, az: 0, speed: 0 },
+    dragOmega: { x: 0, y: 0, z: 0 },
+    marbleRadius: 250,
     scrollProgress: 0,
     smoothProgress: 0,
     width: window.innerWidth || 1280,
     height: window.innerHeight || 800,
     dpr: Math.min(window.devicePixelRatio || 1, 2),
     dragging: false,
-    dragStartX: 0,
-    dragStartYaw: 0,
+    activePointerId: null,
+    activePointerType: null,
+    dragLastX: 0,
+    dragLastY: 0,
+    dragLastTime: 0,
+    lastActiveMoveTime: 0,
+    dragDistance: 0,
     dragMoved: false,
     time: 0,
+    lastFrameMs: 0,
     rafId: 0,
     gravityTarget: { active: false, strength: 0, shiftX: 0, shiftY: 0, glowX: 50, glowY: 50, ringAngle: 0 },
     gravityCurrent: { strength: 0, shiftX: 0, shiftY: 0, glowX: 50, glowY: 50, ringAngle: 0 },
@@ -381,6 +646,26 @@
     gravityHeight: 0,
     gravityRaf: 0,
   };
+
+  runtimeStateReader = () => ({
+    orientation: state.orientation.slice(),
+    spinVel: {
+      ax: state.spinVel.ax,
+      ay: state.spinVel.ay,
+      az: state.spinVel.az,
+      speed: state.spinVel.speed,
+    },
+    dragging: state.dragging,
+    marbleRadius: state.marbleRadius,
+    datasetKey: state.datasetKey,
+    viewMode: state.viewMode,
+    nodeCount: state.nodes.length,
+    edgeCount: state.edges.length,
+    selectedId: state.selectedId,
+    hoveredId: state.hoveredId,
+    scrollProgress: state.scrollProgress,
+    dragDistance: state.dragDistance,
+  });
 
   function applyProjectionUiState(status, ds, reason) {
     const view = evaluateProjectionViewState(status, ds, reason);
@@ -577,8 +862,13 @@
     scheduleTitleGravityStep();
   }
 
+  function computeMarbleRadius(w, h) {
+    return Math.min(w, h) * (w < 640 ? 0.27 : 0.30);
+  }
+
   function buildAmbientStars() {
-    const count = state.width < 640 ? 115 : 210;
+    const count = state.width < 640 ? 120 : 220;
+    const minShell = Math.max(320, state.marbleRadius * 1.48);
     const stars = [];
     for (let i = 0; i < count; i++) {
       const h1 = hashString32("dm-star-a-" + i);
@@ -586,10 +876,10 @@
       const h3 = hashString32("dm-star-c-" + i);
       const theta = ((h1 % 3600) / 3600) * Math.PI * 2;
       const phi = Math.acos(2 * ((h2 % 10000) / 10000) - 1);
-      const radius = 260 + ((h3 % 1000) / 1000) * 620;
+      const radius = minShell + ((h3 % 1000) / 1000) * 560;
       const x = radius * Math.sin(phi) * Math.cos(theta);
-      const y = radius * Math.cos(phi) * 0.72;
-      const z = radius * Math.sin(phi) * Math.sin(theta) - 60;
+      const y = radius * Math.cos(phi) * 0.88;
+      const z = radius * Math.sin(phi) * Math.sin(theta) + 40;
       const tintPick = h1 % 10;
       const color =
         tintPick === 0
@@ -603,8 +893,8 @@
         x,
         y,
         z,
-        size: 0.7 + ((h2 % 100) / 100) * 1.55,
-        baseAlpha: 0.16 + ((h3 % 100) / 100) * 0.42,
+        size: 0.65 + ((h2 % 100) / 100) * 1.45,
+        baseAlpha: 0.14 + ((h3 % 100) / 100) * 0.38,
         twinklePhase: (h1 % 628) / 100,
         color,
       });
@@ -616,6 +906,7 @@
     if (!state.bundle || !state.bundle.datasets[key]) return;
     const ds = state.bundle.datasets[key];
     state.datasetKey = key;
+    state.marbleRadius = computeMarbleRadius(state.width, state.height);
 
     let minX = Infinity;
     let maxX = -Infinity;
@@ -629,8 +920,6 @@
     }
     const spanX = Math.max(1, maxX - minX);
     const spanY = Math.max(1, maxY - minY);
-    const spreadX = state.width < 640 ? 290 : 520;
-    const spreadY = state.width < 640 ? 240 : 300;
 
     const degreeMap = new Map();
     for (const e of ds.edges) {
@@ -638,23 +927,31 @@
       degreeMap.set(e.to, (degreeMap.get(e.to) || 0) + 1);
     }
 
+    const sizeScale = state.width < 640 ? 0.8 : 0.94;
     state.nodes = ds.components.map((comp) => {
       const nx = ((comp.x - minX) / spanX - 0.5) * 2;
       const ny = ((comp.y - minY) / spanY - 0.5) * 2;
       const h = hashString32(comp.id);
-      const zShell = (((h % 1000) / 1000) - 0.5) * 440;
-      // Place higher-degree architectural hubs slightly forward in 3D space so they rush crisply toward viewer on scroll
       const deg = degreeMap.get(comp.id) || 0;
-      const z = zShell - Math.min(deg * 9, 135);
-      const radius = clamp(3.4 + Math.log2(Math.max(1, comp.mass || 1)) * 1.35 + Math.min(deg * 0.25, 3.2), 3.6, 11.5);
+      const pt = projectPointOnSphere(nx, ny, deg, h, state.marbleRadius);
+      const radius = clamp(
+        (2.8 + Math.log2(Math.max(1, comp.mass || 1)) * 1.05 + Math.min(deg * 0.2, 2.5)) * sizeScale,
+        2.6,
+        9.4,
+      );
       return {
         comp,
         degree: deg,
-        x: nx * spreadX + (((h >> 4) % 100) / 100 - 0.5) * 34,
-        y: ny * spreadY + (((h >> 12) % 100) / 100 - 0.5) * 34 - (state.width < 640 ? 40 : 12),
-        z,
+        x: pt.x,
+        y: pt.y,
+        z: pt.z,
+        shellFrac: pt.shellFrac,
         radius,
         color: classifyModuleColor(comp),
+        rotX: pt.x,
+        rotY: pt.y,
+        rotZ: pt.z,
+        depthNorm: 0,
         screenX: 0,
         screenY: 0,
         screenR: 4,
@@ -826,6 +1123,7 @@
     state.width = window.innerWidth || 1280;
     state.height = window.innerHeight || 800;
     state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    state.marbleRadius = computeMarbleRadius(state.width, state.height);
     canvas.width = Math.round(state.width * state.dpr);
     canvas.height = Math.round(state.height * state.dpr);
     canvas.style.width = state.width + "px";
@@ -881,21 +1179,131 @@
     }
   }
 
-  function rotatePoint3D(x, y, z, yaw, pitch) {
-    const cy = Math.cos(yaw);
-    const sy = Math.sin(yaw);
-    const rx = x * cy - z * sy;
-    const rz = x * sy + z * cy;
-    const cp = Math.cos(pitch);
-    const sp = Math.sin(pitch);
-    const ry = y * cp - rz * sp;
-    const rz2 = y * sp + rz * cp;
-    return { x: rx, y: ry, z: rz2 };
+  function drawMarbleShell(cx, cy, marbleR, t, reduced) {
+    const shellFade = Math.pow(clamp(1 - t * 1.18, 0, 1), 1.25);
+    if (shellFade <= 0.004) return;
+
+    const expand = reduced ? 0 : Math.pow(t, 1.52);
+    const effectiveR = marbleR * (1 + expand * 2.15);
+    const camZ = Math.max(120, 760 - (reduced ? 0 : expand * 420));
+    const focal = 680;
+    // Exact perspective silhouette radius of sphere of radius effectiveR at distance camZ
+    const denom = Math.sqrt(Math.max(900, camZ * camZ - effectiveR * effectiveR));
+    const screenR = clamp((focal * effectiveR) / denom, 24, Math.max(state.width, state.height) * 1.6);
+
+    ctx.save();
+    // 1. Soft obsidian-sapphire Fresnel outer atmosphere halo
+    const haloGrad = ctx.createRadialGradient(cx, cy, screenR * 0.86, cx, cy, screenR * 1.32);
+    haloGrad.addColorStop(0, `rgba(56, 189, 248, ${(0.16 * shellFade).toFixed(3)})`);
+    haloGrad.addColorStop(0.42, `rgba(37, 99, 235, ${(0.075 * shellFade).toFixed(3)})`);
+    haloGrad.addColorStop(1, "rgba(5, 7, 13, 0)");
+    ctx.fillStyle = haloGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, screenR * 1.32, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 2. Dark crystal marble body with subtle upper-left orbital limb shading & Fresnel edge glow
+    const bodyGrad = ctx.createRadialGradient(
+      cx - screenR * 0.34,
+      cy - screenR * 0.36,
+      screenR * 0.08,
+      cx,
+      cy,
+      screenR,
+    );
+    bodyGrad.addColorStop(0, `rgba(22, 46, 82, ${(0.32 * shellFade).toFixed(3)})`);
+    bodyGrad.addColorStop(0.55, `rgba(7, 13, 28, ${(0.56 * shellFade).toFixed(3)})`);
+    bodyGrad.addColorStop(0.88, `rgba(14, 34, 64, ${(0.44 * shellFade).toFixed(3)})`);
+    bodyGrad.addColorStop(0.97, `rgba(56, 189, 248, ${(0.20 * shellFade).toFixed(3)})`);
+    bodyGrad.addColorStop(1, `rgba(125, 211, 252, ${(0.28 * shellFade).toFixed(3)})`);
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, screenR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 3. Delicate crisp spherical silhouette hairline
+    ctx.strokeStyle = `rgba(125, 211, 252, ${(0.30 * shellFade).toFixed(3)})`;
+    ctx.lineWidth = 1.05;
+    ctx.beginPath();
+    ctx.arc(cx, cy, screenR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 4. Subtle upper-left specular glass crescent inside the marble limb
+    ctx.strokeStyle = `rgba(224, 242, 254, ${(0.16 * shellFade).toFixed(3)})`;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(cx, cy, screenR - 1.5, -Math.PI * 0.84, -Math.PI * 0.42);
+    ctx.stroke();
+    ctx.restore();
   }
 
-  function renderFrame() {
+  function drawMarbleGraticulePass(cx, cy, marbleR, q, t, reduced, pass) {
+    const graticuleFade = clamp(1 - t * 1.4, 0, 1);
+    if (graticuleFade <= 0.01) return;
+
+    const isFront = pass === "front";
+    ctx.save();
+    for (let r = 0; r < MARBLE_GRATICULE.length; r++) {
+      const ring = MARBLE_GRATICULE[r];
+      const isMajor = ring.kind === "equator" || ring.kind === "prime";
+      const baseAlpha = isFront
+        ? isMajor
+          ? 0.25
+          : 0.145
+        : isMajor
+          ? 0.075
+          : 0.042;
+      ctx.strokeStyle =
+        ring.kind === "equator"
+          ? `rgba(125, 211, 252, ${(baseAlpha * graticuleFade).toFixed(3)})`
+          : `rgba(96, 165, 250, ${(baseAlpha * graticuleFade).toFixed(3)})`;
+      ctx.lineWidth = isFront ? (isMajor ? 1.05 : 0.72) : 0.6;
+
+      let prev = null;
+      let prevRotZ = 0;
+      ctx.beginPath();
+      let drawing = false;
+
+      for (let i = 0; i < ring.pts.length; i++) {
+        const u = ring.pts[i];
+        const rot = rotateVec3ByQuat(
+          { x: u.x * marbleR, y: u.y * marbleR, z: u.z * marbleR },
+          q,
+        );
+        const tr = computeExpansionTransform(rot, t, reduced);
+        const sx = cx + tr.sx;
+        const sy = cy + tr.sy;
+
+        if (prev && !tr.behindCamera && !prev.behindCamera) {
+          const midZ = (prevRotZ + rot.z) * 0.5;
+          const inPass = isFront ? midZ < 0 : midZ >= 0;
+          if (inPass) {
+            if (!drawing) {
+              ctx.moveTo(prev.sx, prev.sy);
+              drawing = true;
+            }
+            ctx.lineTo(sx, sy);
+          } else {
+            drawing = false;
+          }
+        } else {
+          drawing = false;
+        }
+        prev = { sx, sy, behindCamera: tr.behindCamera };
+        prevRotZ = rot.z;
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function renderFrame(nowMs) {
+    const ts = typeof nowMs === "number" && nowMs > 0 ? nowMs : performance.now();
+    const dtSec = state.lastFrameMs > 0 ? clamp((ts - state.lastFrameMs) / 1000, 0.001, 0.05) : 1 / 60;
+    state.lastFrameMs = ts;
+
     const reduced = Boolean(reducedMotionQuery.matches);
-    state.time += reduced ? 0.002 : 0.0065;
+    state.time += reduced ? dtSec * 0.12 : dtSec * 0.4;
     state.smoothProgress += (state.scrollProgress - state.smoothProgress) * (reduced ? 0.35 : 0.14);
     if (Math.abs(state.scrollProgress - state.smoothProgress) < 0.0004) {
       state.smoothProgress = state.scrollProgress;
@@ -905,7 +1313,8 @@
     const w = state.width;
     const h = state.height;
     const cx = w * 0.5;
-    const cy = h * (w < 640 ? 0.38 : 0.44);
+    const cy = h * (w < 640 ? 0.44 : 0.47);
+    const marbleR = state.marbleRadius;
 
     ctx.clearRect(0, 0, w, h);
 
@@ -915,43 +1324,52 @@
       return;
     }
 
-    // Gentle orbital drift at rest; relaxes cleanly as gravity releases
-    const driftYaw = reduced ? 0 : Math.sin(state.time * 0.42) * 0.14 * (1 - t);
-    state.yaw += (state.targetYaw + driftYaw - state.yaw) * 0.08;
-    state.pitch += (state.targetPitch - state.pitch) * 0.08;
-
-    // 1. Subtle deep-space observatory nebula & orbital gravity rings that expand and fade with scroll
-    const ringAlpha = clamp((1 - t * 1.45) * 0.22, 0, 0.22);
-    if (ringAlpha > 0.004) {
-      const expandScale = 1 + Math.pow(t, 1.45) * 2.4;
-      const baseR = Math.min(w, h) * 0.28 * expandScale;
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.strokeStyle = `rgba(56, 189, 248, ${ringAlpha.toFixed(3)})`;
-      ctx.lineWidth = 1;
-      for (let i = 1; i <= 3; i++) {
-        ctx.beginPath();
-        ctx.ellipse(0, 0, baseR * i * 0.72, baseR * i * 0.44, 0.12, 0, Math.PI * 2);
-        ctx.stroke();
+    // Update quaternion physics: drag decay while held still, ballistic toss coasting after release,
+    // or gentle planetary ambient rotation at rest (never snapping back, zero gimbal lock).
+    if (state.dragging) {
+      const idleMs = performance.now() - state.lastActiveMoveTime;
+      if (idleMs > 36) {
+        const holdDecay = Math.exp(-12 * dtSec);
+        state.dragOmega.x *= holdDecay;
+        state.dragOmega.y *= holdDecay;
+        state.dragOmega.z *= holdDecay;
       }
-      ctx.restore();
+    } else if (!reduced) {
+      const stepped = stepTrackballInertia(state.spinVel, dtSec, false);
+      if (stepped.deltaAngle > 0) {
+        state.orientation = quatNormalize(quatMultiply(stepped.deltaQuat, state.orientation));
+        const starDq = quatFromAxisAngle(stepped.ax, stepped.ay, stepped.az, stepped.deltaAngle * 0.28);
+        state.starOrientation = quatNormalize(quatMultiply(starDq, state.starOrientation));
+      }
+      state.spinVel = { ax: stepped.ax, ay: stepped.ay, az: stepped.az, speed: stepped.speed };
+
+      // Smoothly blend gentle Earth-like planetary drift once toss settles
+      const ambientWeight = clamp(1 - stepped.speed / 0.35, 0, 1) * (1 - t);
+      if (ambientWeight > 0.01) {
+        const ambAngle = AMBIENT_SPIN_SPEED * ambientWeight * dtSec;
+        const ambDq = quatFromAxisAngle(AMBIENT_AXIS[0], AMBIENT_AXIS[1], AMBIENT_AXIS[2], ambAngle);
+        state.orientation = quatNormalize(quatMultiply(ambDq, state.orientation));
+        const starAmbDq = quatFromAxisAngle(AMBIENT_AXIS[0], AMBIENT_AXIS[1], AMBIENT_AXIS[2], ambAngle * 0.25);
+        state.starOrientation = quatNormalize(quatMultiply(starAmbDq, state.starOrientation));
+      }
+    } else if (state.spinVel.speed > 0) {
+      state.spinVel = { ax: 0, ay: -1, az: 0, speed: 0 };
     }
 
-    // 2. 3D ambient cosmic starfield rushing toward viewer & radially outward in all directions
+    // 1. Deep surrounding cosmic starfield rotating in subtle 3D parallax with the marble
     for (let i = 0; i < state.stars.length; i++) {
       const s = state.stars[i];
-      const rot = rotatePoint3D(s.x, s.y, s.z, state.yaw * 0.55, state.pitch * 0.55);
+      const rot = rotateVec3ByQuat(s, state.starOrientation);
       const tr = computeExpansionTransform(rot, t, reduced);
       if (tr.behindCamera || tr.alpha <= 0.01) continue;
       const px = cx + tr.sx;
       const py = cy + tr.sy;
       if (px < -80 || px > w + 80 || py < -80 || py > h + 80) continue;
 
-      const twinkle = reduced ? 1 : 0.78 + 0.22 * Math.sin(state.time * 1.8 + s.twinklePhase);
+      const twinkle = reduced ? 1 : 0.78 + 0.22 * Math.sin(state.time * 4.5 + s.twinklePhase);
       const alpha = s.baseAlpha * tr.alpha * twinkle;
-      const r = clamp(s.size * tr.scale * 1.05, 0.55, 5.2);
+      const r = clamp(s.size * tr.scale * 1.02, 0.5, 4.8);
 
-      // Subtle radial velocity streak as the universe expands toward/past the viewer
       if (tr.streak > 0.08) {
         const vx = px - cx;
         const vy = py - cy;
@@ -972,8 +1390,15 @@
       ctx.arc(px, py, r, 0, Math.PI * 2);
       ctx.fill();
     }
+    ctx.globalAlpha = 1;
 
-    // 3. Project all real Darkmatter module nodes in 3D
+    // 2. Zoomed-out obsidian-sapphire marble body, limb shading & Fresnel atmosphere halo
+    drawMarbleShell(cx, cy, marbleR, t, reduced);
+
+    // 3. Back-hemisphere rotated latitude & meridian filaments
+    drawMarbleGraticulePass(cx, cy, marbleR, state.orientation, t, reduced, "back");
+
+    // 4. Project all real Darkmatter module nodes using the exact unit-quaternion orientation
     const activeFocusId = state.selectedId || state.hoveredId;
     const connectedIds = new Set();
     if (activeFocusId) {
@@ -987,12 +1412,19 @@
     const projected = [];
     for (let i = 0; i < state.nodes.length; i++) {
       const n = state.nodes[i];
-      const rot = rotatePoint3D(n.x, n.y, n.z, state.yaw, state.pitch);
+      const rot = rotateVec3ByQuat(n, state.orientation);
       const tr = computeExpansionTransform(rot, t, reduced);
+      // depthNorm: +1 at front pole (z = -marbleR), -1 at back pole (z = +marbleR)
+      const depthNorm = clamp(-rot.z / Math.max(1, marbleR), -1, 1);
+      const hemisphereFade = 0.30 + smoothstep(-0.85, 0.55, depthNorm) * 0.70;
+      n.rotX = rot.x;
+      n.rotY = rot.y;
+      n.rotZ = rot.z;
+      n.depthNorm = depthNorm;
       n.screenX = cx + tr.sx;
       n.screenY = cy + tr.sy;
-      n.screenR = clamp(n.radius * tr.scale, 1.8, 22);
-      n.screenAlpha = tr.alpha;
+      n.screenR = clamp(n.radius * tr.scale * (0.84 + 0.22 * (depthNorm * 0.5 + 0.5)), 1.6, 18);
+      n.screenAlpha = tr.alpha * hemisphereFade;
       n.behindCamera = tr.behindCamera;
       n.streak = tr.streak;
       n.depthOrder = rot.z;
@@ -1001,7 +1433,7 @@
       }
     }
 
-    // 4. Draw recorded Darkmatter dependency filaments (attenuate smoothly as gravity releases)
+    // 5. Draw recorded Darkmatter dependency filaments curved around the 3D marble
     const edgeFieldAlpha = clamp(1 - t * 1.45, 0, 1);
     if (edgeFieldAlpha > 0.01) {
       for (let i = 0; i < state.edges.length; i++) {
@@ -1010,23 +1442,44 @@
         const isHighlighted =
           activeFocusId &&
           (pair.a.comp.id === activeFocusId || pair.b.comp.id === activeFocusId);
-        const baseOpacity = activeFocusId ? (isHighlighted ? 0.68 : 0.06) : 0.19;
-        const alpha = baseOpacity * edgeFieldAlpha * Math.min(pair.a.screenAlpha, pair.b.screenAlpha);
+        const avgDepth = (pair.a.depthNorm + pair.b.depthNorm) * 0.5;
+        const hemiEdge = 0.26 + smoothstep(-0.8, 0.5, avgDepth) * 0.74;
+        const baseOpacity = activeFocusId ? (isHighlighted ? 0.78 : 0.055) : 0.28;
+        const alpha = baseOpacity * edgeFieldAlpha * hemiEdge * Math.min(pair.a.screenAlpha, pair.b.screenAlpha);
         if (alpha <= 0.008) continue;
 
+        // Spherical chord arc midpoint pushed slightly outward along the marble surface normal
+        const mx = (pair.a.rotX + pair.b.rotX) * 0.5;
+        const my = (pair.a.rotY + pair.b.rotY) * 0.5;
+        const mz = (pair.a.rotZ + pair.b.rotZ) * 0.5;
+        const mLen = Math.hypot(mx, my, mz);
+        const arcLift = mLen > 8 ? (marbleR * 1.03) / mLen : 1;
+        const ctrlBlend = 1 + (arcLift - 1) * 0.42;
+        const midTr = computeExpansionTransform(
+          { x: mx * ctrlBlend, y: my * ctrlBlend, z: mz * ctrlBlend },
+          t,
+          reduced,
+        );
+
         ctx.globalAlpha = alpha;
-        ctx.strokeStyle = isHighlighted ? "#5ccbff" : "rgba(125, 211, 252, 0.85)";
-        ctx.lineWidth = isHighlighted ? 1.55 : 0.85;
+        ctx.strokeStyle = isHighlighted ? "#7dd3fc" : "rgba(125, 211, 252, 0.88)";
+        ctx.lineWidth = isHighlighted ? 1.55 : avgDepth > 0 ? 0.92 : 0.62;
         ctx.beginPath();
-        const midX = (pair.a.screenX + pair.b.screenX) * 0.5;
-        const midY = (pair.a.screenY + pair.b.screenY) * 0.5 - 16 * (1 - t);
         ctx.moveTo(pair.a.screenX, pair.a.screenY);
-        ctx.quadraticCurveTo(midX, midY, pair.b.screenX, pair.b.screenY);
+        if (!midTr.behindCamera) {
+          ctx.quadraticCurveTo(cx + midTr.sx, cy + midTr.sy, pair.b.screenX, pair.b.screenY);
+        } else {
+          ctx.lineTo(pair.b.screenX, pair.b.screenY);
+        }
         ctx.stroke();
       }
     }
 
-    // 5. Draw real module stars back-to-front with halo, velocity streak on cosmic expansion, and labels on key hubs
+    // 6. Front-hemisphere rotated latitude & meridian filaments (crisp 3D rotation cue)
+    ctx.globalAlpha = 1;
+    drawMarbleGraticulePass(cx, cy, marbleR, state.orientation, t, reduced, "front");
+
+    // 7. Draw real module stars back-to-front with atmospheric depth, halos, and front-side hub labels
     projected.sort((a, b) => b.depthOrder - a.depthOrder);
     for (let i = 0; i < projected.length; i++) {
       const n = projected[i];
@@ -1034,10 +1487,9 @@
 
       const isFocused = activeFocusId === n.comp.id;
       const isNeighbor = activeFocusId && connectedIds.has(n.comp.id);
-      const dimFactor = activeFocusId ? (isFocused || isNeighbor ? 1 : 0.22) : 1;
+      const dimFactor = activeFocusId ? (isFocused || isNeighbor ? 1 : 0.20) : 1;
       const alpha = n.screenAlpha * dimFactor;
 
-      // Radial cosmic streak as modules release and rush toward/past viewer
       if (n.streak > 0.06) {
         const vx = n.screenX - cx;
         const vy = n.screenY - cy;
@@ -1053,20 +1505,30 @@
       }
 
       // Soft optical halo
-      ctx.globalAlpha = alpha * (isFocused ? 0.42 : 0.18);
+      ctx.globalAlpha = alpha * (isFocused ? 0.48 : n.depthNorm > 0 ? 0.24 : 0.12);
       ctx.fillStyle = n.color;
       ctx.beginPath();
-      ctx.arc(n.screenX, n.screenY, n.screenR * (isFocused ? 3.1 : 2.2), 0, Math.PI * 2);
+      ctx.arc(n.screenX, n.screenY, n.screenR * (isFocused ? 3.2 : 2.3), 0, Math.PI * 2);
       ctx.fill();
 
-      // Core star body
+      // Core module node body
       ctx.globalAlpha = alpha;
       ctx.fillStyle = isFocused ? "#ffffff" : n.color;
       ctx.beginPath();
       ctx.arc(n.screenX, n.screenY, n.screenR, 0, Math.PI * 2);
       ctx.fill();
 
+      // Luminous specular core dot on front-facing nodes
+      if (n.depthNorm > 0.15 || isFocused) {
+        ctx.globalAlpha = alpha * 0.72;
+        ctx.fillStyle = "#f8fafc";
+        ctx.beginPath();
+        ctx.arc(n.screenX - n.screenR * 0.24, n.screenY - n.screenR * 0.24, Math.max(0.85, n.screenR * 0.3), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       if (isFocused) {
+        ctx.globalAlpha = alpha;
         ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = 1.4;
         ctx.beginPath();
@@ -1074,16 +1536,17 @@
         ctx.stroke();
       }
 
-      // Crisp micro-labels for focused node, neighbors, or top architectural hubs while inside Darkmatter
+      // Crisp micro-labels for focused/hovered node, desktop neighbors, or top front-pole anchor hubs
+      const isFrontSide = n.depthNorm > 0.35;
       const showLabel =
         t < 0.24 &&
         (isFocused ||
           (isNeighbor && state.width >= 640) ||
-          (!activeFocusId && n.degree >= (state.width < 640 ? 7 : 5)));
+          (!activeFocusId && state.width >= 640 && isFrontSide && n.degree >= 16));
       if (showLabel) {
-        ctx.globalAlpha = alpha * clamp(1 - t * 4, 0, 1) * (isFocused ? 0.98 : 0.72);
+        ctx.globalAlpha = alpha * clamp(1 - t * 4, 0, 1) * (isFocused ? 0.98 : 0.76);
         ctx.font = `${isFocused ? "600 12px" : "500 10.5px"} "Geist Mono", ui-monospace, SFMono-Regular, monospace`;
-        ctx.fillStyle = isFocused ? "#ffffff" : "rgba(226, 232, 240, 0.88)";
+        ctx.fillStyle = isFocused ? "#ffffff" : "rgba(226, 232, 240, 0.9)";
         ctx.fillText(n.comp.id, n.screenX + n.screenR + 7, n.screenY + 3.5);
       }
     }
@@ -1098,39 +1561,196 @@
     const px = clientX - rect.left;
     const py = clientY - rect.top;
     let best = null;
-    let bestDist = state.width < 640 ? 30 : 22;
+    let bestScore = Infinity;
+    const baseTol = state.width < 640 ? 30 : 22;
     for (const n of state.nodes) {
       if (n.behindCamera || n.screenAlpha < 0.15) continue;
       const dx = n.screenX - px;
       const dy = n.screenY - py;
       const dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist <= Math.max(bestDist, n.screenR + 10)) {
-        bestDist = dist;
-        best = n;
+      const tol = Math.max(baseTol, n.screenR + 10);
+      if (dist <= tol) {
+        // Favor front-hemisphere nodes when front and far-side nodes overlap along a ray
+        const score = dist + (n.depthNorm < 0 ? 18 : 0);
+        if (score < bestScore) {
+          bestScore = score;
+          best = n;
+        }
       }
     }
     return best;
   }
 
-  // Interactive handlers: NEVER preventDefault on vertical scroll!
+  function releaseDrag(ev, canceled) {
+    if (!state.dragging) return;
+    if (ev && typeof ev.pointerId === "number" && state.activePointerId !== null && ev.pointerId !== state.activePointerId) {
+      return;
+    }
+
+    const pointerId = state.activePointerId;
+    state.dragging = false;
+    state.activePointerId = null;
+    state.activePointerType = null;
+    stageSection.classList.remove("is-dragging");
+    document.body.classList.remove("dm-is-dragging");
+    stageSection.style.cursor = "grab";
+
+    if (pointerId !== null && typeof stageSection.releasePointerCapture === "function") {
+      try {
+        stageSection.releasePointerCapture(pointerId);
+      } catch {
+        // Ignore if capture was already released by the browser.
+      }
+    }
+
+    const reduced = Boolean(reducedMotionQuery.matches);
+    if (canceled || reduced || state.dragDistance <= 6) {
+      state.spinVel = { ax: 0, ay: -1, az: 0, speed: 0 };
+      state.dragOmega = { x: 0, y: 0, z: 0 };
+      return;
+    }
+
+    const now = performance.now();
+    const pauseMs = now - state.lastActiveMoveTime;
+    if (pauseMs > 90) {
+      // Intentional hold-pause-release stops cleanly where placed
+      state.spinVel = { ax: 0, ay: -1, az: 0, speed: 0 };
+      state.dragOmega = { x: 0, y: 0, z: 0 };
+      return;
+    }
+
+    const mag = Math.hypot(state.dragOmega.x, state.dragOmega.y, state.dragOmega.z);
+    const pauseAtten = pauseMs > 30 ? clamp(1 - (pauseMs - 30) / 65, 0, 1) : 1;
+    const launchSpeed = Math.min(TRACKBALL_MAX_SPEED, mag * pauseAtten);
+    if (mag > 1e-6 && launchSpeed > 0.12) {
+      state.spinVel = {
+        ax: state.dragOmega.x / mag,
+        ay: state.dragOmega.y / mag,
+        az: state.dragOmega.z / mag,
+        speed: launchSpeed,
+      };
+    } else {
+      state.spinVel = { ax: 0, ay: -1, az: 0, speed: 0 };
+    }
+    state.dragOmega = { x: 0, y: 0, z: 0 };
+  }
+
+  // Interactive handlers: full 360-degree quaternion trackball + Google-Earth toss.
+  // NEVER preventDefault on touch or wheel vertical scrolling!
+  stageSection.addEventListener("pointerdown", (ev) => {
+    if (state.scrollProgress >= 0.16 || state.viewMode === "matrix") return;
+    if (ev.target && ev.target.closest(INTERACTIVE_EXCLUDE_SELECTOR)) {
+      return;
+    }
+    const pType = ev.pointerType || "mouse";
+    if (pType === "mouse" && typeof ev.button === "number" && ev.button !== 0) {
+      return;
+    }
+
+    // Catch & brake any active toss spin immediately under the user's hand
+    state.spinVel = { ax: 0, ay: -1, az: 0, speed: 0 };
+    state.dragOmega = { x: 0, y: 0, z: 0 };
+
+    const now = performance.now();
+    state.dragging = true;
+    state.activePointerId = typeof ev.pointerId === "number" ? ev.pointerId : null;
+    state.activePointerType = pType;
+    state.dragLastX = ev.clientX;
+    state.dragLastY = ev.clientY;
+    state.dragLastTime = now;
+    state.lastActiveMoveTime = now;
+    state.dragDistance = 0;
+    state.dragMoved = false;
+
+    if (pType !== "touch") {
+      ev.preventDefault();
+      stageSection.classList.add("is-dragging");
+      document.body.classList.add("dm-is-dragging");
+      stageSection.style.cursor = "grabbing";
+      if (state.activePointerId !== null && typeof stageSection.setPointerCapture === "function") {
+        try {
+          stageSection.setPointerCapture(state.activePointerId);
+        } catch {
+          // Fallback to window pointer listeners seamlessly.
+        }
+      }
+    }
+  });
+
+  window.addEventListener("pointermove", (ev) => {
+    if (!state.dragging) return;
+    if (typeof ev.pointerId === "number" && state.activePointerId !== null && ev.pointerId !== state.activePointerId) {
+      return;
+    }
+    if (state.scrollProgress >= 0.16 || state.viewMode === "matrix") {
+      releaseDrag(ev, true);
+      return;
+    }
+
+    const now = performance.now();
+    const stepDx = ev.clientX - state.dragLastX;
+    const stepDy = ev.clientY - state.dragLastY;
+    const stepDist = Math.hypot(stepDx, stepDy);
+    const dtMs = Math.max(4, now - state.dragLastTime);
+
+    state.dragLastX = ev.clientX;
+    state.dragLastY = ev.clientY;
+    state.dragLastTime = now;
+
+    if (stepDist > 0.01) {
+      state.dragDistance += stepDist;
+      if (state.dragDistance > 6) {
+        state.dragMoved = true;
+      }
+
+      const r = Math.max(40, state.marbleRadius);
+      state.orientation = applyTrackballDrag(state.orientation, stepDx, stepDy, r);
+      state.starOrientation = applyTrackballDrag(state.starOrientation, stepDx * 0.28, stepDy * 0.28, r);
+
+      const dtSec = dtMs / 1000;
+      const instAngle = stepDist / r;
+      const instSpeed = Math.min(TRACKBALL_MAX_SPEED * 1.15, instAngle / dtSec);
+      const instOx = (stepDy / stepDist) * instSpeed;
+      const instOy = (-stepDx / stepDist) * instSpeed;
+      const blend = dtMs > 110 ? 0.85 : clamp(dtMs / 40, 0.28, 0.72);
+
+      state.dragOmega.x = state.dragOmega.x * (1 - blend) + instOx * blend;
+      state.dragOmega.y = state.dragOmega.y * (1 - blend) + instOy * blend;
+      state.dragOmega.z = 0;
+
+      const curMag = Math.hypot(state.dragOmega.x, state.dragOmega.y);
+      if (curMag > TRACKBALL_MAX_SPEED) {
+        const cap = TRACKBALL_MAX_SPEED / curMag;
+        state.dragOmega.x *= cap;
+        state.dragOmega.y *= cap;
+      }
+
+      if (stepDist > 0.4) {
+        state.lastActiveMoveTime = now;
+      }
+    }
+  });
+
   stageSection.addEventListener("pointermove", (ev) => {
     if (state.scrollProgress < 0.24 && state.viewMode !== "matrix") {
       updateTitleGravityFromPointer(ev.clientX, ev.clientY);
     }
-    if (state.scrollProgress >= 0.16 || state.viewMode === "matrix") return;
-    if (state.dragging && ev.pointerType === "mouse") {
-      const dx = ev.clientX - state.dragStartX;
-      if (Math.abs(dx) > 4) state.dragMoved = true;
-      state.targetYaw = clamp(state.dragStartYaw + dx * 0.0045, -0.75, 0.75);
+    if (state.dragging || state.scrollProgress >= 0.16 || state.viewMode === "matrix") return;
+    if (ev.target && ev.target.closest(INTERACTIVE_EXCLUDE_SELECTOR)) {
+      state.hoveredId = null;
+      stageSection.style.cursor = "";
       return;
     }
     const hit = hitTestNode(ev.clientX, ev.clientY);
     state.hoveredId = hit ? hit.comp.id : null;
-    stageSection.style.cursor = hit ? "pointer" : "";
+    stageSection.style.cursor = hit ? "pointer" : "grab";
   });
 
   stageSection.addEventListener("pointerleave", () => {
     resetTitleGravity();
+    if (!state.dragging) {
+      state.hoveredId = null;
+    }
   });
 
   if (monumentWordEl) {
@@ -1142,23 +1762,9 @@
     monumentWordEl.addEventListener("focusout", resetTitleGravity);
   }
 
-  stageSection.addEventListener("pointerdown", (ev) => {
-    if (state.scrollProgress >= 0.16 || state.viewMode === "matrix") return;
-    if (ev.target && ev.target.closest("a, button, input, .dl-copybar, .dm-hud-bar, .dm-inspector, .dm-matrix-overlay, .dm-scroll-cue")) {
-      return;
-    }
-    if (ev.pointerType === "mouse") {
-      ev.preventDefault();
-      state.dragging = true;
-      state.dragMoved = false;
-      state.dragStartX = ev.clientX;
-      state.dragStartYaw = state.targetYaw;
-    }
-  });
-
-  window.addEventListener("pointerup", () => {
-    state.dragging = false;
-  });
+  window.addEventListener("pointerup", (ev) => releaseDrag(ev, false));
+  window.addEventListener("pointercancel", (ev) => releaseDrag(ev, true));
+  window.addEventListener("blur", () => releaseDrag(null, true));
 
   stageSection.addEventListener("click", (ev) => {
     if (state.scrollProgress >= 0.16 || state.viewMode === "matrix") return;
@@ -1166,7 +1772,7 @@
       state.dragMoved = false;
       return;
     }
-    if (ev.target && ev.target.closest("a, button, input, .dl-copybar, .dm-hud-bar, .dm-inspector, .dm-matrix-overlay, .dm-scroll-cue")) {
+    if (ev.target && ev.target.closest(INTERACTIVE_EXCLUDE_SELECTOR)) {
       return;
     }
     const hit = hitTestNode(ev.clientX, ev.clientY);

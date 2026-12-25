@@ -7946,6 +7946,13 @@ body.home-obsidian.has-dm-stage > header.nav.is-dm-revealed {
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
+  cursor: grab;
+}
+
+#darkmatter-entry.hero-stage.is-dragging,
+body.dm-is-dragging,
+body.dm-is-dragging * {
+  cursor: grabbing !important;
 }
 
 #darkmatter-entry.hero-stage::after {

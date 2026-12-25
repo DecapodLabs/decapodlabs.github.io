@@ -1,5 +1,12 @@
 # Interfaces
 
+## Darkmatter 3D Marble & Quaternion Trackball Surface (`code_01mapaavt6tecdsv`)
+
+- **`GET /` (`index.html`, `styles.css?v=20261225-marble`, `darkmatter-stage.js?v=20261225-marble`):** Serves the zoomed-out 3D spherical Darkmatter marble inside `#darkmatter-entry` (`#dmSpatialCanvas`) with `cursor: grab` at rest, `cursor: grabbing` during active drag (`.is-dragging` / `body.dm-is-dragging`), `cursor: pointer` over clickable module nodes, `touch-action: pan-y` for native mobile vertical scroll, zero text selection across `#darkmatter-entry`, untouched `#345` transparent `#dmMonumentPlane` / `.dm-hero-inner` / standalone `#dmScrollCue`, untouched `#346` copy compression, and working `#dmHudBar` dataset/view switchers, `#dmInspector`, and `#dmMatrixOverlay`.
+- **Deterministic Stage Helper Exports (`globalThis.DecapodDarkmatterStage` & `globalThis.__DECAPOD_DARKMATTER_STAGE`):** Exposes the same frozen API object on both global names, preserving all existing helpers (`validateProjectionBundle`, `computeExpansionTransform`, `computeHeaderRevealState`, `computeGravitationalTitleField`, `buildModuleSourceUrl`, `evaluateProjectionViewState`, `classifyModuleColor`) alongside new trackball/marble helpers (`quatIdentity`, `quatNormalize`, `quatMultiply`, `quatFromAxisAngle`, `rotateVec3ByQuat`, `applyTrackballDrag`, `stepTrackballInertia`, `projectPointOnSphere`, `TRACKBALL_DAMPING`, `TRACKBALL_MAX_SPEED`, and read-only `getStageState()` returning live browser telemetry or `null` in non-DOM runtimes).
+- **Preserved Immutable Boundaries:** `cloud-app-manifest.json` (95/95 verified portal files), `darkmatter/`, `admin/`, `pricing.html`, `pricing/index.html`, `scripts/check-site.ts`, and `assets/site-darkmatter-projection.json` remain byte-untouched, with zero `U+2014` em-dashes across all edited files.
+- **Verification Surface:** Verified by untouched `scripts/check-site.ts` (`16` docs, `836` local assets, `210` fragment links, `12` JSON-LD blocks, `74` sitemap URLs), full Deno test suite (`98/98` passing across 20 test files including `tests/darkmatter_marble_trackball_test.ts`), real headless Chrome CDP desktop (`1440x900`) and mobile (`390x844`) visual + drag + toss + grab-brake + inspector + wheel-scroll checks (`0px` overflow, `0` console errors, `0` failed local requests, `""` selection after drag/toss), and `decapod validate --format json`.
+
 ## Tightened Public Copy Surfaces Across 13 `decapodlabs.ai` Routes (`docs_01map5wsqdkrjja2`)
 
 - **Tightened Marketing, Product & Docs-Hub HTML Routes (`GET /`, `/products.html`, `/decapod.html`, `/enterprise/`, `/assurance/`, `/trust/`, `/research/`, `/films/`, `/contact/`, `/gate/`, `/clack/`, `/specs/`, `/status/`):** Preserve every existing route path, element `id`, fragment anchor (`210` verified), local asset link (`836` verified), `data-*` interactive hook, ARIA landmark, JSON-LD payload (`12` verified), and `sitemap.xml` entry (`74` URLs) while reducing total visible body copy by `-18.7%` whitespace-delimited words (`14,988 -> 12,191`, `-2,797` words; `-19.6%` alphanumeric `14,397 -> 11,580`) atop `origin/main` (`e234083a`).
@@ -639,8 +646,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7c94d59f0464b8a792e66c10d55dd0489e40d2c0290790c6964003693336758d`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (20 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `2f198dfd6e4605a62ab9fcfd80374b3d449e66995afe2905800b5f990a1d643c`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (21 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
