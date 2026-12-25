@@ -3400,7 +3400,7 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
 .dm-preview-demo-dock {
   position: fixed;
   z-index: 35;
-  inset: var(--dm-preview-dock-edge, 0.75rem) calc(var(--dm-preview-dock-edge, 0.75rem) + 6.4rem) auto auto;
+  inset: calc(var(--dm-preview-dock-edge, 0.75rem) + 0.18rem) calc(var(--dm-preview-dock-edge, 0.75rem) + 10.6rem) auto auto;
   transform: none;
   pointer-events: auto;
 }
@@ -3461,6 +3461,7 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
   inset-block-start: calc(var(--dm-preview-dock-edge, 0.75rem) + 2.85rem);
   inset-inline-end: var(--dm-preview-dock-edge, 0.75rem);
   inset-inline-start: auto;
+  transform: none;
   inline-size: min(31rem, calc(100vw - 2 * var(--dm-preview-dock-edge)));
   max-block-size: calc(100dvh - var(--dm-preview-dock-edge, 0.75rem) - 4.4rem);
   padding: 1.05rem 1.15rem 1rem;
@@ -3484,6 +3485,42 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
   display: flex;
   flex-direction: column;
   gap: 0.22rem;
+}
+
+.dm-preview-demo-brand {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.dm-preview-demo-logo {
+  display: block;
+  block-size: 1rem;
+  inline-size: auto;
+  object-fit: contain;
+  opacity: 0.92;
+}
+
+.dm-landing:has(.workspace-app[data-theme="light"]) .dm-preview-demo-logo,
+.dm-landing[data-theme="light"]:not(:has(.workspace-app)) .dm-preview-demo-logo {
+  filter: invert(1) brightness(0.18);
+}
+
+.dm-preview-demo-coverage {
+  margin: -0.32rem 0 0.72rem;
+  padding: 0.42rem 0.62rem;
+  border-radius: 0.55rem;
+  border: 1px solid color-mix(in srgb, var(--dm-preview-border) 72%, transparent);
+  background: color-mix(in srgb, var(--dm-preview-ink) 3%, transparent);
+  font: 400 0.7rem/1.4 var(--ds-font-sans);
+  color: color-mix(in srgb, var(--dm-preview-ink) 74%, transparent);
+}
+
+.dm-preview-demo-coverage code {
+  font-family: var(--ds-font-mono);
+  font-size: 0.66rem;
+  color: var(--dm-preview-ink);
 }
 
 .dm-preview-demo-eyebrow {
@@ -3710,10 +3747,111 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
   border-radius: 0.2rem;
 }
 
+.dm-preview-estate-dock {
+  position: fixed;
+  z-index: 34;
+  inset-block-start: calc(var(--dm-preview-film-top, 0.75rem) + 3.05rem);
+  inset-inline: 0.75rem;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+}
+
+.dm-preview-estate-dock[hidden] {
+  display: none;
+}
+
+.dm-preview-estate-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-inline-size: 100%;
+  padding: 0.22rem;
+  border: 1px solid color-mix(in srgb, var(--dm-preview-accent) 34%, var(--dm-preview-border));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dm-preview-surface) 92%, transparent);
+  color: var(--dm-preview-ink);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  pointer-events: auto;
+}
+
+.dm-landing:has(.workspace-app[data-theme="light"]) .dm-preview-estate-switcher,
+.dm-landing[data-theme="light"]:not(:has(.workspace-app)) .dm-preview-estate-switcher {
+  box-shadow: 0 8px 24px rgba(18, 26, 40, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.94);
+}
+
+.dm-preview-estate-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.42rem;
+  min-block-size: 1.9rem;
+  padding: 0.26rem 0.78rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: color-mix(in srgb, var(--dm-preview-ink) 74%, transparent);
+  font: 500 0.74rem/1.15 var(--ds-font-sans);
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.dm-preview-estate-tab:hover {
+  color: var(--dm-preview-ink);
+  background: color-mix(in srgb, var(--dm-preview-ink) 6%, transparent);
+}
+
+.dm-preview-estate-tab.is-active,
+.dm-preview-estate-tab[aria-selected="true"] {
+  border-color: color-mix(in srgb, var(--dm-preview-accent) 52%, transparent);
+  background: color-mix(in srgb, var(--dm-preview-accent) 18%, var(--dm-preview-surface));
+  color: var(--dm-preview-ink);
+  font-weight: 600;
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--dm-preview-accent) 22%, rgba(0, 0, 0, 0.2)), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.dm-landing:has(.workspace-app[data-theme="light"]) .dm-preview-estate-tab.is-active,
+.dm-landing:has(.workspace-app[data-theme="light"]) .dm-preview-estate-tab[aria-selected="true"],
+.dm-landing[data-theme="light"]:not(:has(.workspace-app)) .dm-preview-estate-tab.is-active,
+.dm-landing[data-theme="light"]:not(:has(.workspace-app)) .dm-preview-estate-tab[aria-selected="true"] {
+  background: var(--dm-preview-accent);
+  border-color: var(--dm-preview-accent);
+  color: #ffffff;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--dm-preview-accent) 28%, transparent);
+}
+
+.dm-preview-estate-tab:focus-visible {
+  outline: 2px solid var(--dm-preview-accent);
+  outline-offset: 2px;
+}
+
+.dm-preview-estate-mark {
+  display: block;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border-radius: 0.25rem;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.dm-preview-estate-count {
+  padding: 0.1rem 0.38rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dm-preview-ink) 9%, transparent);
+  font: 500 0.63rem/1.15 var(--ds-font-mono);
+  color: inherit;
+  opacity: 0.85;
+}
+
 .dm-preview-orientation {
   position: fixed;
   z-index: 33;
-  inset-block-start: calc(var(--dm-preview-film-top, 0.75rem) + 3.1rem);
+  inset-block-start: calc(var(--dm-preview-film-top, 0.75rem) + 5.75rem);
   inset-inline: 0.75rem;
   display: flex;
   justify-content: center;
@@ -3731,7 +3869,7 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
   flex-wrap: wrap;
   justify-content: center;
   gap: 0.45rem 0.6rem;
-  max-inline-size: min(56rem, 100%);
+  max-inline-size: min(68rem, 100%);
   padding: 0.34rem 0.65rem 0.34rem 0.55rem;
   border: 1px solid color-mix(in srgb, var(--dm-preview-border) 88%, transparent);
   border-radius: 999px;
@@ -3914,6 +4052,8 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
   color: color-mix(in srgb, var(--dm-preview-ink) 64%, transparent);
 }
 
+.dm-landing:has(:is(#dm-preview-access-popover, #dm-preview-film-popover, #dm-preview-demo-popover, #dm-preview-investigation-popover):popover-open) .dm-preview-estate-dock,
+.dm-landing:has(:is(#dm-preview-access-popover, #dm-preview-film-popover, #dm-preview-demo-popover, #dm-preview-investigation-popover)[data-fallback-open="true"]) .dm-preview-estate-dock,
 .dm-landing:has(:is(#dm-preview-access-popover, #dm-preview-film-popover, #dm-preview-demo-popover, #dm-preview-investigation-popover):popover-open) .dm-preview-orientation,
 .dm-landing:has(:is(#dm-preview-access-popover, #dm-preview-film-popover, #dm-preview-demo-popover, #dm-preview-investigation-popover)[data-fallback-open="true"]) .dm-preview-orientation {
   opacity: 0;
@@ -3921,7 +4061,7 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
 }
 
 .dm-landing:has(#dm-preview-demo-dock:not([hidden])) .dm-floating-banner {
-  top: calc(var(--dm-preview-film-top, 0.75rem) + 5rem);
+  top: calc(var(--dm-preview-film-top, 0.75rem) + 7.6rem);
 }
 
 .dm-landing:has(:is(#dm-preview-access-popover, #dm-preview-film-popover, #dm-preview-investigation-popover):popover-open) .dm-preview-demo-dock,
@@ -3973,12 +4113,45 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
     font-size: 0.72rem;
   }
 
+  .dm-preview-demo-panel {
+    inset-block-start: calc(var(--dm-preview-film-top) + 2.45rem);
+    max-block-size: calc(100dvh - var(--dm-preview-film-top) - 3.6rem);
+  }
+
+  .dm-preview-estate-dock {
+    inset-block-start: calc(var(--dm-preview-film-top) + 2.4rem);
+    inset-inline: 0.5rem;
+  }
+
+  .dm-preview-estate-switcher {
+    gap: 0.16rem;
+    padding: 0.18rem;
+  }
+
+  .dm-preview-estate-tab {
+    gap: 0.3rem;
+    padding: 0.24rem 0.54rem;
+    font-size: 0.69rem;
+  }
+
+  .dm-preview-estate-count {
+    display: none;
+  }
+
   /* Reclaim mobile viewport height: View your own drawer holds the full public estate guide + Pro CTA */
   .dm-preview-orientation {
     display: none;
   }
 
-  /* Precision mobile ergonomics on hosted stage: keep topbar untruncated, camera dock clear of Company Matrix, and Amnion route pill single-line */
+  /* Precision mobile ergonomics on hosted stage: keep topbar untruncated, pill-top-right clear of Row 2 preview bar, camera dock clear of Company Matrix, and Amnion route pill single-line */
+  .dm-landing:has(#dm-preview-access-popover) .workspace-app .pill-top-left {
+    max-inline-size: calc(100% - 4.75rem);
+  }
+
+  .dm-landing:has(#dm-preview-access-popover) .workspace-app .pill-top-right {
+    inset: 0.625rem 0.625rem auto auto;
+  }
+
   .workspace-app #btn-isolate {
     display: none !important;
   }
@@ -4127,11 +4300,12 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
   background: #000;
 }
 
-/* Hide hosted preview chrome whenever any blocking workspace modal, Amnion horizon, drawer, or popover is open (all viewports). */
-.dm-landing:has(:is(.workspace-app.has-blocking-overlay, #amnion-backdrop:not(.hidden), #amnion-horizon:not(.hidden), #spotlight-backdrop:not(.hidden), #shortcuts-backdrop:not(.hidden), #settings-backdrop:not(.hidden), #popover-view-guide:not(.hidden), #popover-estate:not(.hidden), #popover-isolate:not(.hidden), #popover-role-perspective:not(.hidden), #popover-cockpits:not(.hidden), #drawer-tree:not(.hidden), #drawer-extensions:not(.hidden), #drawer-intent-plane:not(.hidden), #drawer-pr-workbench:not(.hidden), #drawer-security-lens:not(.hidden), #drawer-inquisition-cockpit:not(.hidden), #drawer-steering-cockpit:not(.hidden), #drawer-identity-cockpit:not(.hidden), #drawer-warroom:not(.hidden), #drawer-scorecards:not(.hidden), #drawer-marketplace:not(.hidden), #drawer-sandbox:not(.hidden), #drawer-diligence:not(.hidden), #drawer-formal:not(.hidden), .workspace-app #drawer-control-plane:not(.hidden), #company-constellation-panel:not(.hidden), #day0-illumination-panel:not(.hidden))) .dm-preview-film,
-.dm-landing:has(:is(.workspace-app.has-blocking-overlay, #amnion-backdrop:not(.hidden), #amnion-horizon:not(.hidden), #spotlight-backdrop:not(.hidden), #shortcuts-backdrop:not(.hidden), #settings-backdrop:not(.hidden), #popover-view-guide:not(.hidden), #popover-estate:not(.hidden), #popover-isolate:not(.hidden), #popover-role-perspective:not(.hidden), #popover-cockpits:not(.hidden), #drawer-tree:not(.hidden), #drawer-extensions:not(.hidden), #drawer-intent-plane:not(.hidden), #drawer-pr-workbench:not(.hidden), #drawer-security-lens:not(.hidden), #drawer-inquisition-cockpit:not(.hidden), #drawer-steering-cockpit:not(.hidden), #drawer-identity-cockpit:not(.hidden), #drawer-warroom:not(.hidden), #drawer-scorecards:not(.hidden), #drawer-marketplace:not(.hidden), #drawer-sandbox:not(.hidden), #drawer-diligence:not(.hidden), #drawer-formal:not(.hidden), .workspace-app #drawer-control-plane:not(.hidden), #company-constellation-panel:not(.hidden), #day0-illumination-panel:not(.hidden))) .dm-preview-demo-dock,
-.dm-landing:has(:is(.workspace-app.has-blocking-overlay, #amnion-backdrop:not(.hidden), #amnion-horizon:not(.hidden), #spotlight-backdrop:not(.hidden), #shortcuts-backdrop:not(.hidden), #settings-backdrop:not(.hidden), #popover-view-guide:not(.hidden), #popover-estate:not(.hidden), #popover-isolate:not(.hidden), #popover-role-perspective:not(.hidden), #popover-cockpits:not(.hidden), #drawer-tree:not(.hidden), #drawer-extensions:not(.hidden), #drawer-intent-plane:not(.hidden), #drawer-pr-workbench:not(.hidden), #drawer-security-lens:not(.hidden), #drawer-inquisition-cockpit:not(.hidden), #drawer-steering-cockpit:not(.hidden), #drawer-identity-cockpit:not(.hidden), #drawer-warroom:not(.hidden), #drawer-scorecards:not(.hidden), #drawer-marketplace:not(.hidden), #drawer-sandbox:not(.hidden), #drawer-diligence:not(.hidden), #drawer-formal:not(.hidden), .workspace-app #drawer-control-plane:not(.hidden), #company-constellation-panel:not(.hidden), #day0-illumination-panel:not(.hidden))) .dm-preview-orientation,
-.dm-landing:has(:is(.workspace-app.has-blocking-overlay, #amnion-backdrop:not(.hidden), #amnion-horizon:not(.hidden), #spotlight-backdrop:not(.hidden), #shortcuts-backdrop:not(.hidden), #settings-backdrop:not(.hidden), #popover-view-guide:not(.hidden), #popover-estate:not(.hidden), #popover-isolate:not(.hidden), #popover-role-perspective:not(.hidden), #popover-cockpits:not(.hidden), #drawer-tree:not(.hidden), #drawer-extensions:not(.hidden), #drawer-intent-plane:not(.hidden), #drawer-pr-workbench:not(.hidden), #drawer-security-lens:not(.hidden), #drawer-inquisition-cockpit:not(.hidden), #drawer-steering-cockpit:not(.hidden), #drawer-identity-cockpit:not(.hidden), #drawer-warroom:not(.hidden), #drawer-scorecards:not(.hidden), #drawer-marketplace:not(.hidden), #drawer-sandbox:not(.hidden), #drawer-diligence:not(.hidden), #drawer-formal:not(.hidden), .workspace-app #drawer-control-plane:not(.hidden), #company-constellation-panel:not(.hidden), #day0-illumination-panel:not(.hidden))) .dm-access-shelf {
+/* Hide hosted preview chrome whenever any blocking workspace modal, Amnion backdrop, drawer, or popover is open (all viewports). */
+.dm-landing:has(:is(.workspace-app.has-blocking-overlay, #amnion-backdrop:not(.hidden), #spotlight-backdrop:not(.hidden), #shortcuts-backdrop:not(.hidden), #settings-backdrop:not(.hidden), #popover-view-guide:not(.hidden), #popover-estate:not(.hidden), #popover-isolate:not(.hidden), #popover-role-perspective:not(.hidden), #popover-cockpits:not(.hidden), #drawer-tree:not(.hidden), #drawer-extensions:not(.hidden), #drawer-intent-plane:not(.hidden), #drawer-pr-workbench:not(.hidden), #drawer-security-lens:not(.hidden), #drawer-inquisition-cockpit:not(.hidden), #drawer-steering-cockpit:not(.hidden), #drawer-identity-cockpit:not(.hidden), #drawer-warroom:not(.hidden), #drawer-scorecards:not(.hidden), #drawer-marketplace:not(.hidden), #drawer-sandbox:not(.hidden), #drawer-diligence:not(.hidden), #drawer-formal:not(.hidden), .workspace-app #drawer-control-plane:not(.hidden), #company-constellation-panel:not(.hidden), #day0-illumination-panel:not(.hidden))) .dm-preview-film,
+.dm-landing:has(:is(.workspace-app.has-blocking-overlay, #amnion-backdrop:not(.hidden), #spotlight-backdrop:not(.hidden), #shortcuts-backdrop:not(.hidden), #settings-backdrop:not(.hidden), #popover-view-guide:not(.hidden), #popover-estate:not(.hidden), #popover-isolate:not(.hidden), #popover-role-perspective:not(.hidden), #popover-cockpits:not(.hidden), #drawer-tree:not(.hidden), #drawer-extensions:not(.hidden), #drawer-intent-plane:not(.hidden), #drawer-pr-workbench:not(.hidden), #drawer-security-lens:not(.hidden), #drawer-inquisition-cockpit:not(.hidden), #drawer-steering-cockpit:not(.hidden), #drawer-identity-cockpit:not(.hidden), #drawer-warroom:not(.hidden), #drawer-scorecards:not(.hidden), #drawer-marketplace:not(.hidden), #drawer-sandbox:not(.hidden), #drawer-diligence:not(.hidden), #drawer-formal:not(.hidden), .workspace-app #drawer-control-plane:not(.hidden), #company-constellation-panel:not(.hidden), #day0-illumination-panel:not(.hidden))) .dm-preview-demo-dock,
+.dm-landing:has(:is(.workspace-app.has-blocking-overlay, #amnion-backdrop:not(.hidden), #spotlight-backdrop:not(.hidden), #shortcuts-backdrop:not(.hidden), #settings-backdrop:not(.hidden), #popover-view-guide:not(.hidden), #popover-estate:not(.hidden), #popover-isolate:not(.hidden), #popover-role-perspective:not(.hidden), #popover-cockpits:not(.hidden), #drawer-tree:not(.hidden), #drawer-extensions:not(.hidden), #drawer-intent-plane:not(.hidden), #drawer-pr-workbench:not(.hidden), #drawer-security-lens:not(.hidden), #drawer-inquisition-cockpit:not(.hidden), #drawer-steering-cockpit:not(.hidden), #drawer-identity-cockpit:not(.hidden), #drawer-warroom:not(.hidden), #drawer-scorecards:not(.hidden), #drawer-marketplace:not(.hidden), #drawer-sandbox:not(.hidden), #drawer-diligence:not(.hidden), #drawer-formal:not(.hidden), .workspace-app #drawer-control-plane:not(.hidden), #company-constellation-panel:not(.hidden), #day0-illumination-panel:not(.hidden))) .dm-preview-estate-dock,
+.dm-landing:has(:is(.workspace-app.has-blocking-overlay, #amnion-backdrop:not(.hidden), #spotlight-backdrop:not(.hidden), #shortcuts-backdrop:not(.hidden), #settings-backdrop:not(.hidden), #popover-view-guide:not(.hidden), #popover-estate:not(.hidden), #popover-isolate:not(.hidden), #popover-role-perspective:not(.hidden), #popover-cockpits:not(.hidden), #drawer-tree:not(.hidden), #drawer-extensions:not(.hidden), #drawer-intent-plane:not(.hidden), #drawer-pr-workbench:not(.hidden), #drawer-security-lens:not(.hidden), #drawer-inquisition-cockpit:not(.hidden), #drawer-steering-cockpit:not(.hidden), #drawer-identity-cockpit:not(.hidden), #drawer-warroom:not(.hidden), #drawer-scorecards:not(.hidden), #drawer-marketplace:not(.hidden), #drawer-sandbox:not(.hidden), #drawer-diligence:not(.hidden), #drawer-formal:not(.hidden), .workspace-app #drawer-control-plane:not(.hidden), #company-constellation-panel:not(.hidden), #day0-illumination-panel:not(.hidden))) .dm-preview-orientation,
+.dm-landing:has(:is(.workspace-app.has-blocking-overlay, #amnion-backdrop:not(.hidden), #spotlight-backdrop:not(.hidden), #shortcuts-backdrop:not(.hidden), #settings-backdrop:not(.hidden), #popover-view-guide:not(.hidden), #popover-estate:not(.hidden), #popover-isolate:not(.hidden), #popover-role-perspective:not(.hidden), #popover-cockpits:not(.hidden), #drawer-tree:not(.hidden), #drawer-extensions:not(.hidden), #drawer-intent-plane:not(.hidden), #drawer-pr-workbench:not(.hidden), #drawer-security-lens:not(.hidden), #drawer-inquisition-cockpit:not(.hidden), #drawer-steering-cockpit:not(.hidden), #drawer-identity-cockpit:not(.hidden), #drawer-warroom:not(.hidden), #drawer-scorecards:not(.hidden), #drawer-marketplace:not(.hidden), #drawer-sandbox:not(.hidden), #drawer-diligence:not(.hidden), #drawer-formal:not(.hidden), .workspace-app #drawer-control-plane:not(.hidden), #company-constellation-panel:not(.hidden), #day0-illumination-panel:not(.hidden))) .dm-access-shelf {
   visibility: hidden;
   pointer-events: none;
 }
@@ -4196,7 +4370,9 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
   #admin-exp-close-btn,
   .dm-preview-film-bar button,
   .dm-preview-demo-close,
-  .dm-preview-demo-trigger {
+  .dm-preview-demo-trigger,
+  .dm-preview-estate-dock,
+  .dm-preview-estate-tab {
     transition: none;
   }
   .dm-preview-film-trigger::after,
@@ -4680,14 +4856,20 @@ body.dm-unified-app[data-theme="light"] .dm-settings-drawer-panel {
 /* Hide pre-signin Play, Demo, Banner & Sign-in floating pills while Darkmatter fullscreen modals (Amnion / Shortcuts / Spotlight) are open */
 body:has(#amnion-backdrop:not(.hidden)) .dm-preview-film,
 body:has(#amnion-backdrop:not(.hidden)) .dm-preview-demo-dock,
+body:has(#amnion-backdrop:not(.hidden)) .dm-preview-estate-dock,
+body:has(#amnion-backdrop:not(.hidden)) .dm-preview-orientation,
 body:has(#amnion-backdrop:not(.hidden)) .dm-floating-banner,
 body:has(#amnion-backdrop:not(.hidden)) .dm-access-shelf,
 body:has(#shortcuts-backdrop:not(.hidden)) .dm-preview-film,
 body:has(#shortcuts-backdrop:not(.hidden)) .dm-preview-demo-dock,
+body:has(#shortcuts-backdrop:not(.hidden)) .dm-preview-estate-dock,
+body:has(#shortcuts-backdrop:not(.hidden)) .dm-preview-orientation,
 body:has(#shortcuts-backdrop:not(.hidden)) .dm-floating-banner,
 body:has(#shortcuts-backdrop:not(.hidden)) .dm-access-shelf,
 body:has(#spotlight-backdrop:not(.hidden)) .dm-preview-film,
 body:has(#spotlight-backdrop:not(.hidden)) .dm-preview-demo-dock,
+body:has(#spotlight-backdrop:not(.hidden)) .dm-preview-estate-dock,
+body:has(#spotlight-backdrop:not(.hidden)) .dm-preview-orientation,
 body:has(#spotlight-backdrop:not(.hidden)) .dm-floating-banner,
 body:has(#spotlight-backdrop:not(.hidden)) .dm-access-shelf {
   opacity: 0;

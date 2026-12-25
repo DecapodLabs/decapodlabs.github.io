@@ -1,0 +1,809 @@
+{
+  "branch": "main",
+  "commit": "b17b2731d3559f87f2bb21296c8a1cb6ee22dbae",
+  "commit_sha": "b17b2731d3559f87f2bb21296c8a1cb6ee22dbae",
+  "commit_url": "https://github.com/DecapodLabs/homebrew-tap/commit/b17b2731d3559f87f2bb21296c8a1cb6ee22dbae",
+  "coverage": {
+    "analyzed_files": 4,
+    "dependency_coverage_status": "unavailable",
+    "eligible_files": 6,
+    "examined_files": 6,
+    "layout_revision": "manifold-v3.1",
+    "limits": "Pinned public main revision (b17b2731) exported by darkmatter/5.2.10. Static module architecture, recorded edges, and recent 30-commit window reflect public Git history; live agent execution and private custody remain outside this public preview.",
+    "overview_content_digest": "sha256:bbe29c0ef5167cd570eda2be011cce214b89ac980374dbb6ef02343ad854f43b",
+    "producer_version": "darkmatter/5.2.10",
+    "recorded_edges": 1,
+    "relationship_basis": "Exported verbatim by darkmatter/5.2.10 -export-projection (manifold-v3.1) at pinned public commit b17b2731",
+    "source_level": "module",
+    "total_repo_files_in_scope": 13
+  },
+  "files": {
+    ".github/workflows/sync.yml": {
+      "content": "name: Sync stable formulae\non:\n  schedule:\n    # Run every 15 minutes at off-peak minute offsets so routine GitHub cron\n    # drops still reconcile within the 60-minute publication lag target.\n    - cron: '7,22,37,52 * * * *'\n  repository_dispatch:\n    types: [release-published]\n  workflow_dispatch:\n\npermissions:\n  contents: read\n\n# Keep concurrency scoped strictly to the sync writer job so queued macOS\n# runners in the read-only verification matrix never block the next verified\n# formula update or retries of an earlier matrix.\n\njobs:\n  sync:\n    if: github.repository == 'DecapodLabs/homebrew-tap' && github.ref == 'refs/heads/main'\n    concurrency:\n      group: stable-formulae-sync\n      cancel-in-progress: false\n    permissions:\n      contents: write\n      actions: read\n    runs-on: ubuntu-latest\n    outputs:\n      revision: ${{ steps.publish.outputs.revision }}\n    steps:\n      - uses: actions/checkout@v4\n        with:\n          ref: main\n          fetch-depth: 0\n      - name: Verify Decapod\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          status=0\n          python3 scripts/sync.py decapod || status=$?\n          git add Formula/decapod.rb\n          exit \"$status\"\n      - name: Verify Memoria\n        if: ${{ !cancelled() }}\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          status=0\n          python3 scripts/sync.py memoria || status=$?\n          git add Formula/memoria.rb\n          exit \"$status\"\n      # A missing asset in one release must not block the other formula.\n      - name: Publish verified changes\n        id: publish\n        if: ${{ !cancelled() }}\n        run: |\n          git diff --cached --quiet && exit 0\n          git -c \"user.name=github-actions[bot]\" -c \"user.email=41898282+github-actions[bot]@users.noreply.github.com\" commit -m \"Update formulae from verified stable assets\"\n          git push origin HEAD:main\n          echo \"revision=$(git rev-parse HEAD)\" >> \"$GITHUB_OUTPUT\"\n      - name: Report tap freshness and lag\n        if: ${{ !cancelled() }}\n        env:\n          GH_TOKEN: ${{ github.token }}\n        run: |\n          python3 scripts/freshness.py --summary-file \"$GITHUB_STEP_SUMMARY\" || true\n\n  verify:\n    needs: sync\n    if: ${{ !cancelled() && needs.sync.outputs.revision != '' }}\n    permissions:\n      contents: read\n    uses: ./.github/workflows/test.yml\n    with:\n      revision: ${{ needs.sync.outputs.revision }}\n",
+      "git_blob": "a792cf8758738983e499e5dcd2f435fbd8be5e62",
+      "language": "yaml",
+      "loc": 75,
+      "sha256": "7996dd7b50f56027dd4249099a13df89df51410eacc8c6a6326b072eb66ad356",
+      "symbols": [],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/blob/b17b2731d3559f87f2bb21296c8a1cb6ee22dbae/.github/workflows/sync.yml"
+    },
+    "Formula/decapod.rb": {
+      "content": "class Decapod < Formula\n  desc \"Local-first governance for coding agents\"\n  homepage \"https://decapodlabs.ai/docs/decapod/\"\n  version \"0.201.2\"\n  license \"MIT\"\n\n  on_macos do\n    if Hardware::CPU.arm?\n      url \"https://github.com/DecapodLabs/decapod/releases/download/v#{version}/decapod-aarch64-apple-darwin.tar.xz\"\n      sha256 \"5fc968222539af2276d5183477331a53328c5fe18bd4a06eab7e863535cf687f\"\n    else\n      url \"https://github.com/DecapodLabs/decapod/releases/download/v#{version}/decapod-x86_64-apple-darwin.tar.xz\"\n      sha256 \"cdc4f074ff1cc86c1ab4a3944e06263a44493d439598532992f5fd7951382410\"\n    end\n  end\n\n  on_linux do\n    if Hardware::CPU.arm?\n      url \"https://github.com/DecapodLabs/decapod/releases/download/v#{version}/decapod-aarch64-unknown-linux-gnu.tar.xz\"\n      sha256 \"845a2b16fb1c3b5f451d084ad8fb3f5bd273820c3e288a17054120c5df0910e5\"\n    else\n      url \"https://github.com/DecapodLabs/decapod/releases/download/v#{version}/decapod-x86_64-unknown-linux-gnu.tar.xz\"\n      sha256 \"03cebd850a9a9fdd47f4e4abff4382aabfc8cd7b52c3191bd2dbd291396193f6\"\n    end\n  end\n\n  def install\n    bin.install \"decapod\"\n  end\n\n  test do\n    assert_match \"Decapod version: #{version}\\n\", shell_output(\"#{bin}/decapod system version\")\n    system bin/\"decapod\", \"init\", \"--headless\"\n    assert_path_exists testpath/\".decapod/config.toml\"\n    assert_path_exists testpath/\"AGENTS.md\"\n  end\nend\n",
+      "git_blob": "4b0c2c961e0fd8dab2ce7262db9ced73eee64073",
+      "language": "ruby",
+      "loc": 37,
+      "sha256": "2e263d7ee644e9e6c41982fc445aa46e75119c206067731bae4c15c57cbb8a4d",
+      "symbols": [
+        {
+          "kind": "class",
+          "line": 1,
+          "name": "Decapod",
+          "signature": "class Decapod < Formula"
+        },
+        {
+          "kind": "function",
+          "line": 27,
+          "name": "install",
+          "signature": "def install"
+        }
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/blob/b17b2731d3559f87f2bb21296c8a1cb6ee22dbae/Formula/decapod.rb"
+    },
+    "scripts/sync.py": {
+      "content": "\"\"\"Reconcile one stable GitHub release. Never execute downloaded binaries.\"\"\"\nimport hashlib\nimport json\nimport re\nimport subprocess\nimport sys\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nAPPS = (\"decapod\", \"memoria\")\nTARGETS = (\"aarch64-apple-darwin\", \"x86_64-apple-darwin\",\n           \"aarch64-unknown-linux-gnu\", \"x86_64-unknown-linux-gnu\")\nSHA256_DIGEST_RE = re.compile(r\"^sha256:[0-9a-f]{64}$\")\nSEMVER_RE = re.compile(r\"^\\d+\\.\\d+\\.\\d+$\")\n\n\ndef require(condition, message):\n    if not condition:\n        raise ValueError(message)\n\n\ndef version(value):\n    require(bool(SEMVER_RE.fullmatch(value)), value)\n    return tuple(map(int, value.split(\".\")))\n\n\ndef formula_version(app, formula_dir=Path(\"Formula\")):\n    formula = (Path(formula_dir) / f\"{app}.rb\").read_text()\n    match = re.search(r'^  version \"([^\"]+)\"$', formula, re.M)\n    require(match is not None, f\"Missing version line in Formula/{app}.rb\")\n    return match[1]\n\n\ndef required_assets(app, tag):\n    require(app in APPS, app)\n    require(tag.startswith(\"v\"), tag)\n    if app == \"memoria\":\n        return (\"SHA256SUMS.txt\",) + tuple(f\"memoria-{tag}-{target}.tar.gz\" for target in TARGETS)\n    names = []\n    for target in TARGETS:\n        archive = f\"decapod-{target}.tar.xz\"\n        names.append(archive)\n        names.append(archive + \".sha256\")\n    return tuple(names)\n\n\ndef missing_release_assets(app, release):\n    tag = release.get(\"tag_name\", \"\")\n    if not tag.startswith(\"v\") or not SEMVER_RE.fullmatch(tag[1:]):\n        return [f\"invalid-tag:{tag}\"]\n    assets = {a.get(\"name\"): a.get(\"digest\") for a in release.get(\"assets\", [])}\n    missing = []\n    for name in required_assets(app, tag):\n        digest = assets.get(name)\n        if not isinstance(digest, str) or not SHA256_DIGEST_RE.fullmatch(digest):\n            missing.append(name)\n    return missing\n\n\ndef is_stable_release(release):\n    tag = release.get(\"tag_name\", \"\")\n    return (\n        not release.get(\"draft\", False)\n        and not release.get(\"prerelease\", False)\n        and tag.startswith(\"v\")\n        and bool(SEMVER_RE.fullmatch(tag[1:]))\n    )\n\n\ndef select_releases(app, releases):\n    \"\"\"Select newest stable and newest complete stable releases from GitHub release metadata.\"\"\"\n    require(app in APPS, app)\n    stable = []\n    prereleases = []\n    for release in releases:\n        if release.get(\"draft\", False):\n            continue\n        tag = release.get(\"tag_name\", \"\")\n        if is_stable_release(release):\n            stable.append(release)\n        elif release.get(\"prerelease\", False) or tag.startswith(\"v\"):\n            prereleases.append(tag)\n    stable.sort(key=lambda r: version(r[\"tag_name\"][1:]), reverse=True)\n    newest_stable = stable[0] if stable else None\n    newest_complete = next((r for r in stable if not missing_release_assets(app, r)), None)\n    return newest_stable, newest_complete, prereleases\n\n\ndef reconcile(app, release, directory, formula_dir=Path(\"Formula\")):\n    tag = release[\"tag_name\"]\n    require(tag.startswith(\"v\") and not release[\"draft\"] and not release[\"prerelease\"], tag)\n    new = version(tag[1:])\n    path = Path(formula_dir) / (app + \".rb\")\n    original = path.read_text()\n    formula = original\n    old = re.search(r'^  version \"([^\"]+)\"$', formula, re.M)[1]\n    require(new >= version(old), \"Refusing downgrade\")\n    assets = {a[\"name\"]: a.get(\"digest\") for a in release[\"assets\"]}\n\n    def verified(name):\n        data = (Path(directory) / name).read_bytes()\n        digest = hashlib.sha256(data).hexdigest()\n        require(assets.get(name) == \"sha256:\" + digest, name)\n        return digest, data\n\n    if app == \"memoria\":\n        sums = verified(\"SHA256SUMS.txt\")[1].decode().splitlines()\n    for target in TARGETS:\n        if app == \"memoria\":\n            name = f\"memoria-{tag}-{target}.tar.gz\"\n        else:\n            name = f\"decapod-{target}.tar.xz\"\n            sums = verified(name + \".sha256\")[1].decode().splitlines()\n        digest = verified(name)[0]\n        matches = [line.split() for line in sums if line.endswith(name)]\n        require(matches in ([[digest, name]], [[digest, \"*\" + name]]), name)\n        pattern = rf'({target}\\.tar\\.(?:gz|xz)\"\\s+sha256 \")[0-9a-f]{{64}}\"'\n        formula, count = re.subn(pattern, lambda m: m[1] + digest + '\"', formula)\n        require(count == 1, target)\n    formula = formula.replace(f'version \"{old}\"', f'version \"{tag[1:]}\"')\n    if formula != original:\n// ... truncated preview (6548 total bytes on GitHub)\n",
+      "git_blob": "94c735df081943d868a084f7328813bd9650a44a",
+      "language": "python",
+      "loc": 171,
+      "sha256": "bc8802eedccdbdc2b27acb50028cd7b1389b6fa8a8a4bb24c0d6fdbdc0eb1a02",
+      "symbols": [
+        {
+          "kind": "function",
+          "line": 17,
+          "name": "require",
+          "signature": "def require(condition, message):"
+        },
+        {
+          "kind": "function",
+          "line": 22,
+          "name": "version",
+          "signature": "def version(value):"
+        },
+        {
+          "kind": "function",
+          "line": 27,
+          "name": "formula_version",
+          "signature": "def formula_version(app, formula_dir=Path(\"Formula\")):"
+        },
+        {
+          "kind": "function",
+          "line": 34,
+          "name": "required_assets",
+          "signature": "def required_assets(app, tag):"
+        },
+        {
+          "kind": "function",
+          "line": 47,
+          "name": "missing_release_assets",
+          "signature": "def missing_release_assets(app, release):"
+        },
+        {
+          "kind": "function",
+          "line": 60,
+          "name": "is_stable_release",
+          "signature": "def is_stable_release(release):"
+        },
+        {
+          "kind": "function",
+          "line": 70,
+          "name": "select_releases",
+          "signature": "def select_releases(app, releases):"
+        },
+        {
+          "kind": "function",
+          "line": 89,
+          "name": "reconcile",
+          "signature": "def reconcile(app, release, directory, formula_dir=Path(\"Formula\")):"
+        },
+        {
+          "kind": "function",
+          "line": 128,
+          "name": "_default_fetch_releases",
+          "signature": "def _default_fetch_releases(repo):"
+        },
+        {
+          "kind": "function",
+          "line": 132,
+          "name": "_default_download_release",
+          "signature": "def _default_download_release(app, repo, tag, destination):"
+        },
+        {
+          "kind": "function",
+          "line": 140,
+          "name": "sync",
+          "signature": "def sync(app, verify=False, formula_dir=Path(\"Formula\"), fetch_releases=None, download_release=None):"
+        }
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/blob/b17b2731d3559f87f2bb21296c8a1cb6ee22dbae/scripts/sync.py"
+    },
+    "tests/test_tap_automation.py": {
+      "content": "\"\"\"Unit and simulation tests for sync, freshness monitoring, workflows, and formula contracts.\"\"\"\nimport hashlib\nimport re\nimport subprocess\nimport sys\nimport unittest\nfrom datetime import datetime, timedelta, timezone\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nREPO_ROOT = Path(__file__).resolve().parent.parent\nsys.path.insert(0, str(REPO_ROOT / \"scripts\"))\n\nimport freshness  # noqa: E402\nimport sync  # noqa: E402\n\n\ndef _sha256(data: bytes) -> str:\n    return hashlib.sha256(data).hexdigest()\n\n\ndef _make_release(app: str, ver: str, published_at=\"2026-12-24T12:00:00Z\",\n                  prerelease=False, draft=False, omit_assets=(), bad_digest_assets=(),\n                  payload_salt=\"v1\"):\n    tag = f\"v{ver}\"\n    files = {}\n    if app == \"memoria\":\n        sum_lines = []\n        for target in sync.TARGETS:\n            name = f\"memoria-{tag}-{target}.tar.gz\"\n            blob = f\"{app}:{ver}:{target}:{payload_salt}\".encode()\n            files[name] = blob\n            sum_lines.append(f\"{_sha256(blob)}  {name}\")\n        files[\"SHA256SUMS.txt\"] = (\"\\n\".join(sum_lines) + \"\\n\").encode()\n    elif app == \"decapod\":\n        for target in sync.TARGETS:\n            name = f\"decapod-{target}.tar.xz\"\n            blob = f\"{app}:{ver}:{target}:{payload_salt}\".encode()\n            files[name] = blob\n            files[name + \".sha256\"] = f\"{_sha256(blob)}  {name}\\n\".encode()\n    elif app == \"darkmatter\":\n        name = f\"darkmatter_{ver}_darwin_arm64.tar.gz\"\n        blob = f\"{app}:{ver}:{payload_salt}\".encode()\n        files[name] = blob\n        files[\"SHA256SUMS\"] = f\"{_sha256(blob)}  {name}\\n\".encode()\n        files[\"release-manifest.json\"] = b'{\"version\":\"' + ver.encode() + b'\"}'\n\n    assets = []\n    for name, blob in files.items():\n        if name in omit_assets:\n            continue\n        digest = \"sha256:\" + (\"0\" * 64 if name in bad_digest_assets else _sha256(blob))\n        assets.append({\"name\": name, \"digest\": digest})\n\n    release = {\n        \"tag_name\": tag,\n        \"draft\": draft,\n        \"prerelease\": prerelease,\n        \"published_at\": published_at,\n        \"assets\": assets,\n    }\n    return release, files\n\n\ndef _seed_formula(formula_dir: Path, app: str, ver: str):\n    src = (REPO_ROOT / \"Formula\" / f\"{app}.rb\").read_text()\n    old = re.search(r'^  version \"([^\"]+)\"$', src, re.M)[1]\n    seeded = src.replace(f'version \"{old}\"', f'version \"{ver}\"', 1)\n    seeded = re.sub(r'sha256 \"[0-9a-f]{64}\"', 'sha256 \"' + (\"a\" * 64) + '\"', seeded)\n    formula_dir.mkdir(parents=True, exist_ok=True)\n    (formula_dir / f\"{app}.rb\").write_text(seeded)\n\n\ndef _write_files(files_by_tag):\n    def _download(_app, _repo, tag, destination: Path):\n        for name, blob in files_by_tag[tag].items():\n            (destination / name).write_bytes(blob)\n    return _download\n\n\nclass WorkflowInvariantTests(unittest.TestCase):\n    \"\"\"Verify #10 writer/verifier decoupling and #11 schedule/freshness workflow structure.\"\"\"\n\n    def test_sync_workflow_decouples_writer_lock_from_verify_matrix(self):\n        text = (REPO_ROOT / \".github\" / \"workflows\" / \"sync.yml\").read_text()\n        # No top-level concurrency key (which would hold the lock across verify).\n        self.assertIsNone(re.search(r\"^concurrency:\", text, re.M))\n        # Job-level concurrency strictly on sync, serialized with cancel-in-progress: false.\n        sync_block = text.split(\"\\n  verify:\\n\")[0]\n        verify_block = text.split(\"\\n  verify:\\n\")[1]\n        self.assertRegex(\n            sync_block,\n            re.compile(r\"^\\s{4}concurrency:\\n\\s{6}group:\\s+stable-formulae-sync\\n\\s{6}cancel-in-progress:\\s+false$\", re.M),\n        )\n        self.assertNotIn(\"concurrency:\", verify_block)\n        # Credentials remain scoped strictly to sync; verify stays read-only.\n        self.assertIn(\"contents: write\", sync_block)\n        self.assertNotIn(\"contents: write\", verify_block)\n        self.assertIn(\"contents: read\", verify_block)\n        # Pinned SHA passed to verify and skipped on unchanged replay.\n        self.assertIn(\"needs.sync.outputs.revision != ''\", verify_block)\n        self.assertIn(\"revision: ${{ needs.sync.outputs.revision }}\", verify_block)\n        # #11 triggers: high-frequency staggered cron + repository_dispatch + workflow_dispatch.\n        self.assertIn(\"cron: '7,22,37,52 * * * *'\", text)\n        self.assertIn(\"repository_dispatch:\", text)\n        self.assertIn(\"workflow_dispatch:\", text)\n\n    def test_freshness_workflow_is_read_only_and_independent(self):\n// ... truncated preview (23954 total bytes on GitHub)\n",
+      "git_blob": "e228cba68dad25cc6a2ecffb0cc9e7759c2aeb85",
+      "language": "python",
+      "loc": 447,
+      "sha256": "b7a6da5d00f6d628ae12030866e4854df82b24a3e2e4748144c4c664808ac5d2",
+      "symbols": [
+        {
+          "kind": "function",
+          "line": 18,
+          "name": "_sha256",
+          "signature": "def _sha256(data: bytes) -> str:"
+        },
+        {
+          "kind": "function",
+          "line": 22,
+          "name": "_make_release",
+          "signature": "def _make_release(app: str, ver: str, published_at=\"2026-12-24T12:00:00Z\","
+        },
+        {
+          "kind": "function",
+          "line": 65,
+          "name": "_seed_formula",
+          "signature": "def _seed_formula(formula_dir: Path, app: str, ver: str):"
+        },
+        {
+          "kind": "function",
+          "line": 74,
+          "name": "_write_files",
+          "signature": "def _write_files(files_by_tag):"
+        },
+        {
+          "kind": "class",
+          "line": 81,
+          "name": "WorkflowInvariantTests",
+          "signature": "class WorkflowInvariantTests(unittest.TestCase):"
+        },
+        {
+          "kind": "class",
+          "line": 127,
+          "name": "SyncReconciliationTests",
+          "signature": "class SyncReconciliationTests(unittest.TestCase):"
+        },
+        {
+          "kind": "class",
+          "line": 244,
+          "name": "DecoupledWriterSimulationTests",
+          "signature": "class DecoupledWriterSimulationTests(unittest.TestCase):"
+        },
+        {
+          "kind": "class",
+          "line": 333,
+          "name": "FreshnessMonitorTests",
+          "signature": "class FreshnessMonitorTests(unittest.TestCase):"
+        },
+        {
+          "kind": "class",
+          "line": 424,
+          "name": "FormulaPackagingContractTests",
+          "signature": "class FormulaPackagingContractTests(unittest.TestCase):"
+        }
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/blob/b17b2731d3559f87f2bb21296c8a1cb6ee22dbae/tests/test_tap_automation.py"
+    }
+  },
+  "language": "ruby",
+  "layout_revision": "manifold-v3.1",
+  "license": {
+    "name": "NOASSERTION",
+    "spdx": "NOASSERTION"
+  },
+  "mesh": {
+    "components": [
+      {
+        "canonical_id": "DecapodLabs/homebrew-tap::.github/workflows",
+        "change_kind": "baseline",
+        "churn_heat": 0.14,
+        "file_count": 3,
+        "files": [
+          ".github/workflows/sync.yml"
+        ],
+        "id": ".github/workflows",
+        "in_cycle": false,
+        "interfaces": [],
+        "language": "config",
+        "layer": "verification",
+        "mass": 7.5,
+        "name": ".github/workflows",
+        "path": ".github/workflows",
+        "source_bytes": 5277,
+        "stability_score": 0.9,
+        "transform_count": 3,
+        "url": "https://github.com/DecapodLabs/homebrew-tap/tree/b17b2731d3559f87f2bb21296c8a1cb6ee22dbae/.github/workflows"
+      },
+      {
+        "canonical_id": "DecapodLabs/homebrew-tap::Formula",
+        "change_kind": "baseline",
+        "churn_heat": 0.71,
+        "file_count": 3,
+        "files": [
+          "Formula/decapod.rb"
+        ],
+        "id": "Formula",
+        "in_cycle": false,
+        "interfaces": [],
+        "language": "other",
+        "layer": "domain",
+        "mass": 7.48,
+        "name": "Formula",
+        "path": "Formula",
+        "source_bytes": 5175,
+        "stability_score": 0.13,
+        "transform_count": 26,
+        "url": "https://github.com/DecapodLabs/homebrew-tap/tree/b17b2731d3559f87f2bb21296c8a1cb6ee22dbae/Formula"
+      },
+      {
+        "canonical_id": "DecapodLabs/homebrew-tap::assets",
+        "change_kind": "baseline",
+        "churn_heat": 0.14,
+        "file_count": 1,
+        "files": [],
+        "id": "assets",
+        "in_cycle": false,
+        "interfaces": [],
+        "language": "other",
+        "layer": "domain",
+        "mass": 9.96,
+        "name": "assets",
+        "path": "assets",
+        "source_bytes": 161376,
+        "stability_score": 0.93,
+        "transform_count": 2,
+        "url": "https://github.com/DecapodLabs/homebrew-tap/tree/b17b2731d3559f87f2bb21296c8a1cb6ee22dbae/assets"
+      },
+      {
+        "canonical_id": "DecapodLabs/homebrew-tap::repo/root",
+        "change_kind": "baseline",
+        "churn_heat": 0.29,
+        "file_count": 1,
+        "files": [],
+        "id": "repo/root",
+        "in_cycle": false,
+        "interfaces": [],
+        "language": "markdown",
+        "layer": "governance",
+        "mass": 7.19,
+        "name": "repo/root",
+        "path": "repo/root",
+        "source_bytes": 10018,
+        "stability_score": 0.57,
+        "transform_count": 13,
+        "url": "https://github.com/DecapodLabs/homebrew-tap/tree/b17b2731d3559f87f2bb21296c8a1cb6ee22dbae"
+      },
+      {
+        "canonical_id": "DecapodLabs/homebrew-tap::scripts",
+        "change_kind": "baseline",
+        "churn_heat": 0.14,
+        "file_count": 4,
+        "files": [
+          "scripts/sync.py"
+        ],
+        "id": "scripts",
+        "in_cycle": false,
+        "interfaces": [],
+        "language": "other",
+        "layer": "domain",
+        "mass": 9.93,
+        "name": "scripts",
+        "path": "scripts",
+        "source_bytes": 45702,
+        "stability_score": 0.9,
+        "transform_count": 3,
+        "url": "https://github.com/DecapodLabs/homebrew-tap/tree/b17b2731d3559f87f2bb21296c8a1cb6ee22dbae/scripts"
+      },
+      {
+        "canonical_id": "DecapodLabs/homebrew-tap::tests",
+        "change_kind": "baseline",
+        "churn_heat": 0.14,
+        "file_count": 1,
+        "files": [
+          "tests/test_tap_automation.py"
+        ],
+        "id": "tests",
+        "in_cycle": false,
+        "interfaces": [],
+        "language": "python",
+        "layer": "verification",
+        "mass": 8.06,
+        "name": "tests",
+        "path": "tests",
+        "source_bytes": 23954,
+        "stability_score": 0.97,
+        "transform_count": 1,
+        "url": "https://github.com/DecapodLabs/homebrew-tap/tree/b17b2731d3559f87f2bb21296c8a1cb6ee22dbae/tests"
+      }
+    ],
+    "edges": [
+      {
+        "basis": "darkmatter_export_projection",
+        "change_kind": "baseline",
+        "edge_id": ".github/workflows->scripts",
+        "edge_kind": "ci_validates",
+        "evidence_refs": [
+          "https://github.com/DecapodLabs/homebrew-tap/tree/b17b2731d3559f87f2bb21296c8a1cb6ee22dbae/.github/workflows"
+        ],
+        "from": ".github/workflows",
+        "from_canonical_id": "DecapodLabs/homebrew-tap::.github/workflows",
+        "in_cycle": false,
+        "recorded": true,
+        "to": "scripts",
+        "to_canonical_id": "DecapodLabs/homebrew-tap::scripts",
+        "weight": 5
+      }
+    ]
+  },
+  "overview_content_digest": "sha256:bbe29c0ef5167cd570eda2be011cce214b89ac980374dbb6ef02343ad854f43b",
+  "producer_version": "darkmatter/5.2.10",
+  "repository": "DecapodLabs/homebrew-tap",
+  "repository_url": "https://github.com/DecapodLabs/homebrew-tap",
+  "revision": {
+    "parent_sha": "a61b07484ff2e3ebb920d3e84dc6cd1c63a16b98",
+    "sha": "b17b2731d3559f87f2bb21296c8a1cb6ee22dbae",
+    "short_sha": "b17b2731",
+    "subject": "Merge pull request #13 from DecapodLabs/sprint/wave1-wave2-tap-reliability",
+    "timestamp": "2026-12-24T12:16:40-08:00",
+    "tree_sha": "773c59c13a597337660a4d909d0eeb665d0b9f27"
+  },
+  "revisions": [
+    {
+      "deletions": 0,
+      "files_changed": 3,
+      "index": 0,
+      "insertions": 329,
+      "sha": "57e7e1e72a832229c2fdbc837867c23e2f57b001",
+      "short_sha": "57e7e1e7",
+      "subject": "darkmatter 5.0.0",
+      "timestamp": "2026-12-12T02:01:10-08:00",
+      "touched_components": [
+        "Formula",
+        "assets",
+        "repo/root"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/57e7e1e72a832229c2fdbc837867c23e2f57b001"
+    },
+    {
+      "deletions": 2,
+      "files_changed": 1,
+      "index": 1,
+      "insertions": 2,
+      "sha": "572cad9b52ae764e2f3a1e9198b0437eb93235b8",
+      "short_sha": "572cad9b",
+      "subject": "Release Darkmatter 5.1.0 for Apple Silicon",
+      "timestamp": "2026-12-12T16:27:24-08:00",
+      "touched_components": [
+        "Formula"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/572cad9b52ae764e2f3a1e9198b0437eb93235b8"
+    },
+    {
+      "deletions": 5,
+      "files_changed": 1,
+      "index": 2,
+      "insertions": 19,
+      "pr_number": 2,
+      "sha": "78a05525d2078fb0aa52ce942e2f5ba03b1b356b",
+      "short_sha": "78a05525",
+      "subject": "docs: align README with v5.1.0 formula, platform matrix, and signing status (#2)",
+      "timestamp": "2026-12-14T01:04:14-08:00",
+      "touched_components": [
+        "repo/root"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/78a05525d2078fb0aa52ce942e2f5ba03b1b356b"
+    },
+    {
+      "deletions": 1,
+      "files_changed": 2,
+      "index": 3,
+      "insertions": 2,
+      "sha": "c767f8545fcfbc111d43ae169b1f18d8e82da3cd",
+      "short_sha": "c767f854",
+      "subject": "Point Darkmatter distribution to the public client source",
+      "timestamp": "2026-12-18T03:45:40-08:00",
+      "touched_components": [
+        "Formula",
+        "repo/root"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/c767f8545fcfbc111d43ae169b1f18d8e82da3cd"
+    },
+    {
+      "deletions": 9,
+      "files_changed": 2,
+      "index": 4,
+      "insertions": 6,
+      "sha": "9cca72653e45693741d15e5105efc9da63d03f07",
+      "short_sha": "9cca7265",
+      "subject": "Install Darkmatter 5.2.0 with the MIT license and verified native app",
+      "timestamp": "2026-12-18T04:00:20-08:00",
+      "touched_components": [
+        "Formula",
+        "repo/root"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/9cca72653e45693741d15e5105efc9da63d03f07"
+    },
+    {
+      "deletions": 3,
+      "files_changed": 2,
+      "index": 5,
+      "insertions": 3,
+      "sha": "c1b4bd2cea4fa645f23529c7a644310e780604af",
+      "short_sha": "c1b4bd2c",
+      "subject": "Publish Darkmatter 5.2.1 with All Workspaces and interactive terminal",
+      "timestamp": "2026-12-18T06:35:54-08:00",
+      "touched_components": [
+        "Formula",
+        "repo/root"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/c1b4bd2cea4fa645f23529c7a644310e780604af"
+    },
+    {
+      "deletions": 3,
+      "files_changed": 2,
+      "index": 6,
+      "insertions": 3,
+      "sha": "b632d063dd57a2161c44c78d86ec6a11c2dffd46",
+      "short_sha": "b632d063",
+      "subject": "Publish Darkmatter 5.2.2 with desktop Settings",
+      "timestamp": "2026-12-18T06:55:46-08:00",
+      "touched_components": [
+        "Formula",
+        "repo/root"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/b632d063dd57a2161c44c78d86ec6a11c2dffd46"
+    },
+    {
+      "deletions": 3,
+      "files_changed": 2,
+      "index": 7,
+      "insertions": 3,
+      "sha": "5f5fdd4d160b0b0d789e0f096f1a1049d0f2dfab",
+      "short_sha": "5f5fdd4d",
+      "subject": "Publish Darkmatter 5.2.3 with local run evidence",
+      "timestamp": "2026-12-18T07:42:08-08:00",
+      "touched_components": [
+        "Formula",
+        "repo/root"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/5f5fdd4d160b0b0d789e0f096f1a1049d0f2dfab"
+    },
+    {
+      "deletions": 3,
+      "files_changed": 2,
+      "index": 8,
+      "insertions": 3,
+      "sha": "b66939a2f20a4428c9cbd8d162f9f7ced6568463",
+      "short_sha": "b66939a2",
+      "subject": "Publish Darkmatter 5.2.4 with keyboard flight",
+      "timestamp": "2026-12-18T07:56:35-08:00",
+      "touched_components": [
+        "Formula",
+        "repo/root"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/b66939a2f20a4428c9cbd8d162f9f7ced6568463"
+    },
+    {
+      "deletions": 3,
+      "files_changed": 2,
+      "index": 9,
+      "insertions": 3,
+      "sha": "bffba6943cfc4280354471d56437494bd2c85551",
+      "short_sha": "bffba694",
+      "subject": "Publish Darkmatter 5.2.5 with target navigation and voice playback",
+      "timestamp": "2026-12-18T08:43:16-08:00",
+      "touched_components": [
+        "Formula",
+        "repo/root"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/bffba6943cfc4280354471d56437494bd2c85551"
+    },
+    {
+      "deletions": 3,
+      "files_changed": 2,
+      "index": 10,
+      "insertions": 3,
+      "sha": "66824c937185841f41d8bd274d5b1d04092590c3",
+      "short_sha": "66824c93",
+      "subject": "Publish Darkmatter 5.2.6 with in-app updates and one-key restart",
+      "timestamp": "2026-12-18T09:15:42-08:00",
+      "touched_components": [
+        "Formula",
+        "repo/root"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/66824c937185841f41d8bd274d5b1d04092590c3"
+    },
+    {
+      "deletions": 2,
+      "files_changed": 1,
+      "index": 11,
+      "insertions": 2,
+      "pr_number": 4,
+      "sha": "0b7be27c8e97281ec99dab00846b80a812250d00",
+      "short_sha": "0b7be27c",
+      "subject": "Merge pull request #4 from DecapodLabs/release/darkmatter-5.2.7",
+      "timestamp": "2026-12-19T06:37:37-08:00",
+      "touched_components": [
+        "Formula"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/0b7be27c8e97281ec99dab00846b80a812250d00"
+    },
+    {
+      "deletions": 2,
+      "files_changed": 1,
+      "index": 12,
+      "insertions": 2,
+      "pr_number": 5,
+      "sha": "2daae0946a8f97107abc069eb9f4a5a95169ffb9",
+      "short_sha": "2daae094",
+      "subject": "Merge pull request #5 from DecapodLabs/release/darkmatter-5.2.8",
+      "timestamp": "2026-12-19T09:41:44-08:00",
+      "touched_components": [
+        "Formula"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/2daae0946a8f97107abc069eb9f4a5a95169ffb9"
+    },
+    {
+      "deletions": 2,
+      "files_changed": 1,
+      "index": 13,
+      "insertions": 2,
+      "pr_number": 6,
+      "sha": "c2b6f7d1dc4938c41d779a86087b75ed7f8a99b6",
+      "short_sha": "c2b6f7d1",
+      "subject": "Merge pull request #6 from DecapodLabs/bump/darkmatter-5.2.9",
+      "timestamp": "2026-12-20T00:14:12-08:00",
+      "touched_components": [
+        "Formula"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/c2b6f7d1dc4938c41d779a86087b75ed7f8a99b6"
+    },
+    {
+      "deletions": 0,
+      "files_changed": 1,
+      "index": 14,
+      "insertions": 52,
+      "sha": "e84131091625c0ad5b745d89602f3dda64d54554",
+      "short_sha": "e8413109",
+      "subject": "feat(formula): add memoria v0.1.0 multi-platform formula",
+      "timestamp": "2026-12-21T05:46:08-08:00",
+      "touched_components": [
+        "Formula"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/e84131091625c0ad5b745d89602f3dda64d54554"
+    },
+    {
+      "deletions": 12,
+      "files_changed": 6,
+      "index": 15,
+      "insertions": 198,
+      "pr_number": 7,
+      "sha": "32d8cde99437f89351d863a36b331045af52f1d1",
+      "short_sha": "32d8cde9",
+      "subject": "Install native Decapod and reconcile stable Memoria and Decapod releases (#7)",
+      "timestamp": "2026-12-21T12:40:50-08:00",
+      "touched_components": [
+        ".github/workflows",
+        "Formula",
+        "repo/root",
+        "scripts"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/32d8cde99437f89351d863a36b331045af52f1d1"
+    },
+    {
+      "deletions": 5,
+      "files_changed": 1,
+      "index": 16,
+      "insertions": 5,
+      "sha": "71fcbaab3377c0a1560a81d31c7a9379a1cbdd0b",
+      "short_sha": "71fcbaab",
+      "subject": "Update decapod from verified stable assets",
+      "timestamp": "2026-12-22T00:30:06Z",
+      "touched_components": [
+        "Formula"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/71fcbaab3377c0a1560a81d31c7a9379a1cbdd0b"
+    },
+    {
+      "deletions": 2,
+      "files_changed": 1,
+      "index": 17,
+      "insertions": 2,
+      "sha": "f158bdb70b4caaf02bcd262b7728092ae26a973d",
+      "short_sha": "f158bdb7",
+      "subject": "darkmatter 5.2.10",
+      "timestamp": "2026-12-21T18:07:49-08:00",
+      "touched_components": [
+        "Formula"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/f158bdb70b4caaf02bcd262b7728092ae26a973d"
+    },
+    {
+      "deletions": 1,
+      "files_changed": 1,
+      "index": 18,
+      "insertions": 1,
+      "sha": "7fb4b8d7f261d93cc8d55d112a5f4f58f04d3b14",
+      "short_sha": "7fb4b8d7",
+      "subject": "darkmatter 5.2.10 (include Darkmatter.app and LICENSE)",
+      "timestamp": "2026-12-21T18:11:52-08:00",
+      "touched_components": [
+        "Formula"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/7fb4b8d7f261d93cc8d55d112a5f4f58f04d3b14"
+    },
+    {
+      "deletions": 5,
+      "files_changed": 1,
+      "index": 19,
+      "insertions": 5,
+      "sha": "464625b671a8ce6f6542ca490fa480013e03c269",
+      "short_sha": "464625b6",
+      "subject": "Update decapod from verified stable assets",
+      "timestamp": "2026-12-22T08:09:59Z",
+      "touched_components": [
+        "Formula"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/464625b671a8ce6f6542ca490fa480013e03c269"
+    },
+    {
+      "deletions": 5,
+      "files_changed": 1,
+      "index": 20,
+      "insertions": 5,
+      "sha": "7992b7971ab923d6f675ff43c52e769e94292595",
+      "short_sha": "7992b797",
+      "subject": "Update decapod from verified stable assets",
+      "timestamp": "2026-12-22T12:40:13Z",
+      "touched_components": [
+        "Formula"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/7992b7971ab923d6f675ff43c52e769e94292595"
+    },
+    {
+      "deletions": 22,
+      "files_changed": 3,
+      "index": 21,
+      "insertions": 77,
+      "pr_number": 8,
+      "sha": "74d04fa0b3e6a81a35010ee0ee8da19baae6cd61",
+      "short_sha": "74d04fa0",
+      "subject": "Test the published tap revision and upgrade from the previous stable formula (#8) (#9)",
+      "timestamp": "2026-12-22T13:57:56-08:00",
+      "touched_components": [
+        ".github/workflows",
+        "scripts"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/74d04fa0b3e6a81a35010ee0ee8da19baae6cd61"
+    },
+    {
+      "deletions": 5,
+      "files_changed": 1,
+      "index": 22,
+      "insertions": 5,
+      "sha": "52ae5b6e710ffef81454465ebc649d93d6b86d82",
+      "short_sha": "52ae5b6e",
+      "subject": "Update formulae from verified stable assets",
+      "timestamp": "2026-12-23T00:16:54Z",
+      "touched_components": [
+        "Formula"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/52ae5b6e710ffef81454465ebc649d93d6b86d82"
+    },
+    {
+      "deletions": 5,
+      "files_changed": 1,
+      "index": 23,
+      "insertions": 5,
+      "sha": "83aa551f7f077263ac48c21393a941e0e0dfbc82",
+      "short_sha": "83aa551f",
+      "subject": "Update formulae from verified stable assets",
+      "timestamp": "2026-12-23T00:38:13Z",
+      "touched_components": [
+        "Formula"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/83aa551f7f077263ac48c21393a941e0e0dfbc82"
+    },
+    {
+      "deletions": 5,
+      "files_changed": 1,
+      "index": 24,
+      "insertions": 5,
+      "sha": "5b211bbac9c91cc4a3cabe9f0d48ae380d836c1e",
+      "short_sha": "5b211bba",
+      "subject": "Update formulae from verified stable assets",
+      "timestamp": "2026-12-23T11:31:38Z",
+      "touched_components": [
+        "Formula"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/5b211bbac9c91cc4a3cabe9f0d48ae380d836c1e"
+    },
+    {
+      "deletions": 5,
+      "files_changed": 1,
+      "index": 25,
+      "insertions": 5,
+      "sha": "21eb4dbffa828346c257ad4917294dfc0d83af18",
+      "short_sha": "21eb4dbf",
+      "subject": "Update formulae from verified stable assets",
+      "timestamp": "2026-12-24T05:10:17Z",
+      "touched_components": [
+        "Formula"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/21eb4dbffa828346c257ad4917294dfc0d83af18"
+    },
+    {
+      "deletions": 5,
+      "files_changed": 1,
+      "index": 26,
+      "insertions": 5,
+      "sha": "bf63a2eda3bad3959c9fee0f837871fbc5c9a634",
+      "short_sha": "bf63a2ed",
+      "subject": "Update formulae from verified stable assets",
+      "timestamp": "2026-12-24T10:28:22Z",
+      "touched_components": [
+        "Formula"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/bf63a2eda3bad3959c9fee0f837871fbc5c9a634"
+    },
+    {
+      "deletions": 162,
+      "files_changed": 3,
+      "index": 27,
+      "insertions": 49,
+      "pr_number": 12,
+      "sha": "6d53d2316f00c633676a3961e39d8dd170e6d5b5",
+      "short_sha": "6d53d231",
+      "subject": "Merge pull request #12 from DecapodLabs/docs/org-brand-catalog-alignment",
+      "timestamp": "2026-12-24T09:43:11-08:00",
+      "touched_components": [
+        "assets",
+        "repo/root"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/6d53d2316f00c633676a3961e39d8dd170e6d5b5"
+    },
+    {
+      "deletions": 5,
+      "files_changed": 1,
+      "index": 28,
+      "insertions": 5,
+      "sha": "a61b07484ff2e3ebb920d3e84dc6cd1c63a16b98",
+      "short_sha": "a61b0748",
+      "subject": "Update formulae from verified stable assets",
+      "timestamp": "2026-12-24T17:50:00Z",
+      "touched_components": [
+        "Formula"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/a61b07484ff2e3ebb920d3e84dc6cd1c63a16b98"
+    },
+    {
+      "deletions": 29,
+      "files_changed": 8,
+      "index": 29,
+      "insertions": 1568,
+      "pr_number": 13,
+      "sha": "b17b2731d3559f87f2bb21296c8a1cb6ee22dbae",
+      "short_sha": "b17b2731",
+      "subject": "Merge pull request #13 from DecapodLabs/sprint/wave1-wave2-tap-reliability",
+      "timestamp": "2026-12-24T12:16:40-08:00",
+      "touched_components": [
+        ".github/workflows",
+        "repo/root",
+        "scripts",
+        "tests"
+      ],
+      "url": "https://github.com/DecapodLabs/homebrew-tap/commit/b17b2731d3559f87f2bb21296c8a1cb6ee22dbae"
+    }
+  ],
+  "tag": "main@b17b2731",
+  "tag_url": "https://github.com/DecapodLabs/homebrew-tap/tree/b17b2731d3559f87f2bb21296c8a1cb6ee22dbae",
+  "tagline": "Official Homebrew distribution formulas for Darkmatter, Decapod, and Memoria",
+  "tier": "Micro",
+  "tree": "773c59c13a597337660a4d909d0eeb665d0b9f27",
+  "tree_sha": "773c59c13a597337660a4d909d0eeb665d0b9f27"
+}

@@ -9,12 +9,12 @@
  * projection epochs and explicit source-unavailable disclosures for source, diff, and symbols.
  */
 
-import { createBrowserGitHubWorkspace, openGitHubRepository } from './darkmatter-repository.js?v=20261224-pro-purchase-first-funnel';
+import { createBrowserGitHubWorkspace, openGitHubRepository } from './darkmatter-repository.js?v=20261224-decapodlabs-public-estate-274';
 import {
   compareTrackedContext,
   corroborateTrackedWithDatabase,
   resolveTrackedAssociations,
-} from './darkmatter-git-evidence.js?v=20261224-pro-purchase-first-funnel';
+} from './darkmatter-git-evidence.js?v=20261224-decapodlabs-public-estate-274';
 
 export const SUPERSTRUCTURE_HOST_CONTRACT = 'darkmatter.superstructure.host.v1';
 export const EXPECTED_SUPERSTRUCTURE_VERSION = '5.0.0';
@@ -7785,20 +7785,434 @@ const PUBLIC_PREVIEW_CATALOG = Object.freeze([
 
 const PUBLIC_PREVIEW_BY_REPO = new Map(PUBLIC_PREVIEW_CATALOG.map((item) => [item.repository, item]));
 
-function createPublicRatelimitPreview({ hostMenuActions = [] } = {}, versionSuffix) {
-  const disclosure = 'Pinned public open-source releases across Micro to Mega complexity. Static imports and symbol links reflect committed upstream source; history, custody, and execution are unavailable in this preview.';
-  const unavailable = () => ({ error: 'Only pinned public showcase snapshots are available in this preview.' });
+export const PUBLIC_PREVIEW_DECAPODLABS_MARKER = 'decapodlabs-estate';
+export const DEFAULT_PUBLIC_PREVIEW_ESTATE = 'decapodlabs';
+
+// Explicit public-only Decapod Labs engineering estate allowlist (#274 / #315).
+// Every entry is verified PUBLIC on GitHub and exported verbatim via darkmatter v5.2.10 -export-projection.
+// Private repositories are strictly excluded from this allowlist and all public payloads.
+export const DECAPODLABS_PREVIEW_CATALOG = Object.freeze([
+  Object.freeze({
+    marker: 'decapodlabs-darkmatter',
+    repository: 'DecapodLabs/darkmatter',
+    branch: 'main',
+    tag: 'main@03065f23',
+    tier: 'Large',
+    language: 'go',
+    tagline: 'Spatial software observatory, architecture workbench, and revision projection engine',
+    commit: '03065f23aa04fda358c802d15f75c8f092920ba8',
+    tree: 'dec90f1a04e5b43a264aea42bd0c257a50481f74',
+    producerVersion: 'darkmatter/5.2.10',
+    layoutRevision: 'manifold-v3.1',
+    overviewContentDigest: 'sha256:937054e11693d8b0e7a9ca8b8669e3a34c73082f5940163e461f8aaeec37590a',
+    artifactSha256: 'ea8cc665f384264af8ecec0e252371774711cf5ae71d5b806f9c59afb2826e60',
+    maxBytes: 524288,
+    components: 42,
+    edges: 141,
+    revisions: 30,
+    spdx: 'MIT',
+  }),
+  Object.freeze({
+    marker: 'decapodlabs-decapod',
+    repository: 'DecapodLabs/decapod',
+    branch: 'master',
+    tag: 'master@024c69f8',
+    tier: 'Large',
+    language: 'rust',
+    tagline: 'Repo-native metacognitive governance kernel for bounded, proof-backed AI engineering',
+    commit: '024c69f8447de8643626b7e54ae5c0f50a8b764c',
+    tree: '5e450315137aa8a07b4ad028f0fed7054272df24',
+    producerVersion: 'darkmatter/5.2.10',
+    layoutRevision: 'manifold-v3.1',
+    overviewContentDigest: 'sha256:617b39abacd51b1c7ff85076cc9bdb1ad5454375becb3b8a2c1cb9c6ee1cea86',
+    artifactSha256: 'e2733282b73d185e87342360655c1c9ae8680a01cd63bb5af41b2996f34eca30',
+    maxBytes: 458752,
+    components: 54,
+    edges: 78,
+    revisions: 30,
+    spdx: 'MIT',
+  }),
+  Object.freeze({
+    marker: 'decapodlabs-memoria',
+    repository: 'DecapodLabs/memoria',
+    branch: 'main',
+    tag: 'main@bc8d9b23',
+    tier: 'Medium',
+    language: 'rust',
+    tagline: 'Persistent cross-agent architectural memory, knowledge custody, and recall engine',
+    commit: 'bc8d9b23449f73bc6315f2d332377a3a6b114424',
+    tree: 'da71235feea47430edfb736d9c28302afde51ef3',
+    producerVersion: 'darkmatter/5.2.10',
+    layoutRevision: 'manifold-v3.1',
+    overviewContentDigest: 'sha256:27b69548c5bfd71e0cfc2b886c873e0fd3bd5d4aa015de45e9d2b46587817a14',
+    artifactSha256: '2f9d5ac7d117525e8d7cbd8fe61c5aaee9a5dcecf9bf8abf5851023a1a1e1eac',
+    maxBytes: 262144,
+    components: 27,
+    edges: 51,
+    revisions: 30,
+    spdx: 'MIT',
+  }),
+  Object.freeze({
+    marker: 'decapodlabs-pincher',
+    repository: 'DecapodLabs/pincher',
+    branch: 'main',
+    tag: 'main@f9cddd0f',
+    tier: 'Medium',
+    language: 'rust',
+    tagline: 'Rust-first governed agent execution engine integrated with Decapod approvals',
+    commit: 'f9cddd0fa7e8ee5fba6795c5f85c1c778953e69e',
+    tree: 'e125fa77dc47345e7640dfcd536ae17225819655',
+    producerVersion: 'darkmatter/5.2.10',
+    layoutRevision: 'manifold-v3.1',
+    overviewContentDigest: 'sha256:f52c0d26c952662128f4d3335b9a9e510460d150ebea6516065b0fa8c79a6920',
+    artifactSha256: '56d93cc8668d325cbe88e6000521f87978beacf83c0deca03c255d5a7fea57bc',
+    maxBytes: 262144,
+    components: 23,
+    edges: 80,
+    revisions: 30,
+    spdx: 'MIT',
+  }),
+  Object.freeze({
+    marker: 'decapodlabs-amnion',
+    repository: 'DecapodLabs/amnion',
+    branch: 'main',
+    tag: 'main@7d40e867',
+    tier: 'Medium',
+    language: 'rust',
+    tagline: 'Spatial engineering orchestration and human-in-the-loop intent surface',
+    commit: '7d40e867512a5781549aebd7bf77d266b398b655',
+    tree: 'a674f0ef005272266effe62f87826818423b6502',
+    producerVersion: 'darkmatter/5.2.10',
+    layoutRevision: 'manifold-v3.1',
+    overviewContentDigest: 'sha256:a5f6baa313e96bf225901ba326750bdf878ff43766772f58e6c19e6524e4eaaf',
+    artifactSha256: '8ecc9c8c6cd5aba28bd8afafd95ae6a8b61fa35664fe6bbf695fe4fb5422d7bc',
+    maxBytes: 327680,
+    components: 24,
+    edges: 98,
+    revisions: 24,
+    spdx: 'MIT',
+  }),
+  Object.freeze({
+    marker: 'decapodlabs-dactyl',
+    repository: 'DecapodLabs/dactyl',
+    branch: 'main',
+    tag: 'main@5a69ca24',
+    tier: 'Medium',
+    language: 'rust',
+    tagline: 'Interchangeable local SQLite and hosted datastore client bridge for Decapod',
+    commit: '5a69ca24a20546c833ca74e38fde394e849b38cb',
+    tree: '135159e407077f9a374e2b3cc593dec63338df51',
+    producerVersion: 'darkmatter/5.2.10',
+    layoutRevision: 'manifold-v3.1',
+    overviewContentDigest: 'sha256:8f2677de04ab194b71ad7473f0afdedaca3a4c408ef6641b67b4f49eb7a3f38f',
+    artifactSha256: '617ab8eb48411d8e3b37c52f39c9330de84531ccc698341ee6e664025afd5abc',
+    maxBytes: 393216,
+    components: 33,
+    edges: 114,
+    revisions: 30,
+    spdx: 'MIT',
+  }),
+  Object.freeze({
+    marker: 'decapodlabs-site',
+    repository: 'DecapodLabs/decapodlabs.github.io',
+    branch: 'main',
+    tag: 'main@c10d7f73',
+    tier: 'Large',
+    language: 'javascript',
+    tagline: 'Official Decapod Labs website, unified documentation, and public proof surfaces',
+    commit: 'c10d7f7300c16b13001e7f52f51d8574b8b288c6',
+    tree: '8536a47285d14fb77998b7e33f5238fe801dcb3d',
+    producerVersion: 'darkmatter/5.2.10',
+    layoutRevision: 'manifold-v3.1',
+    overviewContentDigest: 'sha256:0b25163d5345c5d20dd2fe6b2844918e99bdb23c1f1162851baa38ec7f25190f',
+    artifactSha256: '4ffd5f8e05c2704ff14231d50134cabb008dba1008bbf70dd1396971f799da8d',
+    maxBytes: 327680,
+    components: 53,
+    edges: 38,
+    revisions: 30,
+    spdx: 'NOASSERTION',
+  }),
+  Object.freeze({
+    marker: 'decapodlabs-homebrew-tap',
+    repository: 'DecapodLabs/homebrew-tap',
+    branch: 'main',
+    tag: 'main@b17b2731',
+    tier: 'Micro',
+    language: 'ruby',
+    tagline: 'Official Homebrew distribution formulas for Darkmatter, Decapod, and Memoria',
+    commit: 'b17b2731d3559f87f2bb21296c8a1cb6ee22dbae',
+    tree: '773c59c13a597337660a4d909d0eeb665d0b9f27',
+    producerVersion: 'darkmatter/5.2.10',
+    layoutRevision: 'manifold-v3.1',
+    overviewContentDigest: 'sha256:bbe29c0ef5167cd570eda2be011cce214b89ac980374dbb6ef02343ad854f43b',
+    artifactSha256: '4822dd9f5398c1ccc9fe928a869f8b5bda1465871da48bafe0a1407094674d0d',
+    maxBytes: 131072,
+    components: 6,
+    edges: 1,
+    revisions: 30,
+    spdx: 'NOASSERTION',
+  }),
+  Object.freeze({
+    marker: 'decapodlabs-accountable-agentic-execution',
+    repository: 'DecapodLabs/accountable-agentic-execution',
+    branch: 'main',
+    tag: 'main@82f84779',
+    tier: 'Medium',
+    language: 'python',
+    tagline: 'Accountable execution primitives and evaluation harness for the Decapod kernel',
+    commit: '82f847797161862cbef48183e81aa4cfaa374591',
+    tree: 'f3d3bd65e35852f99160714c198b923214bd8ba3',
+    producerVersion: 'darkmatter/5.2.10',
+    layoutRevision: 'manifold-v3.1',
+    overviewContentDigest: 'sha256:23800cfaffcf3858c1dd9b4e01a8c2ddb2d2d4b7c9b86c200259a1353840fe0a',
+    artifactSha256: '3243b3636cb8336e9318ebbbd2bea8c653d0c6b7ceb35a11e0b681bc5307b5df',
+    maxBytes: 196608,
+    components: 27,
+    edges: 14,
+    revisions: 30,
+    spdx: 'MIT',
+  }),
+]);
+
+// Verified public DecapodLabs repositories that lack analyzable source projections at HEAD.
+// Disclosed honestly rather than fabricating synthetic components, metrics, or edges.
+export const DECAPODLABS_UNAVAILABLE_PUBLIC_REPOS = Object.freeze([
+  Object.freeze({
+    repository: 'DecapodLabs/chela',
+    branch: 'main',
+    commit: '1a5542ff796958f0386248b2e9d01b4d7c0320c9',
+    tree: '9e0a1a6dcc811d513cb5591cb75b1306140ed45e',
+    producerVersion: 'darkmatter/5.2.10',
+    layoutRevision: 'manifold-v3.1',
+    overviewContentDigest: 'sha256:afa4f8ba2b43871b139a3eade482e39dbe4fdc5819b4c039ecb5d38b2914fdd7',
+    status: 'unavailable',
+    reason: 'No analyzable source modules at pinned revision 1a5542ff (LICENSE only; 0 source modules, 0 recorded edges).',
+    url: 'https://github.com/DecapodLabs/chela/tree/1a5542ff796958f0386248b2e9d01b4d7c0320c9',
+  }),
+]);
+
+const DECAPODLABS_PREVIEW_BY_REPO = new Map(DECAPODLABS_PREVIEW_CATALOG.map((item) => [item.repository, item]));
+const DECAPODLABS_UNAVAILABLE_BY_REPO = new Map(DECAPODLABS_UNAVAILABLE_PUBLIC_REPOS.map((item) => [item.repository, item]));
+
+export const PUBLIC_PREVIEW_ESTATES = Object.freeze({
+  decapodlabs: Object.freeze({
+    id: 'decapodlabs',
+    adapterId: 'public_decapodlabs_preview',
+    label: 'Decapod Labs',
+    shortLabel: 'Decapod Labs',
+    eyebrow: 'Decapod Labs Public Estate · 9 Repos',
+    disclosure: 'Pinned public Decapod Labs repositories exported by darkmatter/5.2.10 (manifold-v3.1). Static modules, recorded edges, and recent commit windows reflect committed public GitHub history; private repositories, live agent execution, and custody remain outside this preview. DecapodLabs/chela (1a5542ff) contains only LICENSE and has no analyzable source projection.',
+    defaultEntry: DECAPODLABS_PREVIEW_CATALOG[0],
+    catalog: DECAPODLABS_PREVIEW_CATALOG,
+    byRepo: DECAPODLABS_PREVIEW_BY_REPO,
+    unavailableRepositories: DECAPODLABS_UNAVAILABLE_PUBLIC_REPOS,
+    unavailableByRepo: DECAPODLABS_UNAVAILABLE_BY_REPO,
+    organizationDisplayNames: Object.freeze({ DecapodLabs: 'Decapod Labs' }),
+    upstreamUrl: `https://github.com/${DECAPODLABS_PREVIEW_CATALOG[0].repository}/tree/${DECAPODLABS_PREVIEW_CATALOG[0].commit}`,
+    upstreamAriaLabel: `Open ${DECAPODLABS_PREVIEW_CATALOG[0].repository} ${DECAPODLABS_PREVIEW_CATALOG[0].tag} on GitHub`,
+  }),
+  public: Object.freeze({
+    id: 'public',
+    adapterId: 'public_ratelimit_preview',
+    label: 'Explore other public estates',
+    shortLabel: 'Other Public Estates',
+    eyebrow: 'Other Public Estates · 18 Public Repos',
+    disclosure: 'Pinned public open-source releases across Micro to Mega complexity alongside governed DecapodLabs/decapod & dactyl snapshots. Static imports and symbol links reflect committed upstream source; live agent execution remains outside this preview.',
+    defaultEntry: RATELIMIT_PREVIEW,
+    catalog: PUBLIC_PREVIEW_CATALOG,
+    byRepo: PUBLIC_PREVIEW_BY_REPO,
+    unavailableRepositories: Object.freeze([]),
+    unavailableByRepo: new Map(),
+    organizationDisplayNames: Object.freeze({}),
+    upstreamUrl: `https://github.com/${RATELIMIT_PREVIEW.repository}/tree/${RATELIMIT_PREVIEW.commit}`,
+    upstreamAriaLabel: `Open ${RATELIMIT_PREVIEW.repository} ${RATELIMIT_PREVIEW.tag} on GitHub`,
+  }),
+});
+
+export function normalizePublicPreviewEstateId(rawValue, fallback = DEFAULT_PUBLIC_PREVIEW_ESTATE) {
+  const s = String(rawValue || '').trim().toLowerCase();
+  if (s === 'decapodlabs' || s === 'decapod-labs' || s === 'decapod_labs' || s === 'decapod') {
+    return 'decapodlabs';
+  }
+  if (s === 'public' || s === 'oss' || s === 'other' || s === 'showcase' || s === 'third-party' || s === 'ratelimit') {
+    return 'public';
+  }
+  return fallback === 'public' ? 'public' : 'decapodlabs';
+}
+
+export function resolvePublicPreviewEstateForRepo(rawRepoId) {
+  const clean = String(rawRepoId || '').trim();
+  if (!clean) return null;
+  if (DECAPODLABS_PREVIEW_BY_REPO.has(clean) || DECAPODLABS_UNAVAILABLE_BY_REPO.has(clean)) {
+    return 'decapodlabs';
+  }
+  if (PUBLIC_PREVIEW_BY_REPO.has(clean)) {
+    return 'public';
+  }
+  const lower = clean.toLowerCase();
+  for (const item of DECAPODLABS_PREVIEW_CATALOG) {
+    if (item.repository.toLowerCase() === lower || item.marker === lower) return 'decapodlabs';
+  }
+  for (const item of DECAPODLABS_UNAVAILABLE_PUBLIC_REPOS) {
+    if (item.repository.toLowerCase() === lower) return 'decapodlabs';
+  }
+  for (const item of PUBLIC_PREVIEW_CATALOG) {
+    if (item.repository.toLowerCase() === lower || item.marker === lower) return 'public';
+  }
+  return null;
+}
+
+export function findPublicPreviewEntry(rawRepoId, estateId = '') {
+  const clean = String(rawRepoId || '').trim();
+  if (!clean) return null;
+  const estatesToSearch = estateId && PUBLIC_PREVIEW_ESTATES[estateId]
+    ? [PUBLIC_PREVIEW_ESTATES[estateId]]
+    : [PUBLIC_PREVIEW_ESTATES.decapodlabs, PUBLIC_PREVIEW_ESTATES.public];
+  const lower = clean.toLowerCase();
+  for (const est of estatesToSearch) {
+    if (est.byRepo.has(clean)) return { estateId: est.id, entry: est.byRepo.get(clean), unavailable: null };
+    if (est.unavailableByRepo.has(clean)) return { estateId: est.id, entry: null, unavailable: est.unavailableByRepo.get(clean) };
+    for (const item of est.catalog) {
+      if (item.repository.toLowerCase() === lower || item.marker === lower) {
+        return { estateId: est.id, entry: item, unavailable: null };
+      }
+    }
+    for (const item of est.unavailableRepositories) {
+      if (item.repository.toLowerCase() === lower) {
+        return { estateId: est.id, entry: null, unavailable: item };
+      }
+    }
+  }
+  return null;
+}
+
+function buildPublicPreviewEpochIndex(entry, corpus, disclosure) {
+  const rawRevs = Array.isArray(corpus?.revisions) ? corpus.revisions : [];
+  if (rawRevs.length === 0) return null;
+  // Chronological oldest -> newest for epoch bucketing
+  const revs = rawRevs.slice().sort((a, b) => Number(a?.index ?? 0) - Number(b?.index ?? 0));
+  const bucketSize = Math.max(1, Math.ceil(revs.length / 6));
+  const epochs = [];
+  for (let start = 0; start < revs.length; start += bucketSize) {
+    const slice = revs.slice(start, start + bucketSize);
+    const first = slice[0];
+    const last = slice[slice.length - 1];
+    const idx = epochs.length;
+    const compCounts = new Map();
+    let filesTouched = 0;
+    let prLinked = 0;
+    let touchesSpecs = false;
+    let touchesGov = false;
+    for (const r of slice) {
+      filesTouched += Number(r.files_changed || 0);
+      if (r.pr_number) prLinked += 1;
+      for (const cid of Array.isArray(r.touched_components) ? r.touched_components : []) {
+        compCounts.set(cid, (compCounts.get(cid) || 0) + 1);
+        if (cid.includes('specs')) touchesSpecs = true;
+        if (cid.includes('governance')) touchesGov = true;
+      }
+    }
+    const topComponents = [...compCounts.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .slice(0, 12)
+      .map(([component_id, files_touched]) => ({ component_id, files_touched }));
+    const dateStart = String(first.timestamp || '').slice(0, 10);
+    const dateEnd = String(last.timestamp || '').slice(0, 10);
+    epochs.push({
+      epoch_id: `epoch_pub_${String(idx + 1).padStart(2, '0')}_${last.short_sha || entry.commit.slice(0, 8)}`,
+      index: idx,
+      label: `E${String(idx + 1).padStart(2, '0')} · ${dateEnd || last.short_sha || entry.commit.slice(0, 8)}`,
+      date_start: first.timestamp || '',
+      date_end: last.timestamp || '',
+      from_sha: first.sha || entry.commit,
+      from_short: first.short_sha || entry.commit.slice(0, 8),
+      to_sha: last.sha || entry.commit,
+      to_short: last.short_sha || entry.commit.slice(0, 8),
+      commit_count: slice.length,
+      checkpoint_count: 0,
+      pr_linked_count: prLinked,
+      unlinked_count: Math.max(0, slice.length - prLinked),
+      authors_count: 1,
+      files_touched_count: filesTouched,
+      touches_specs: touchesSpecs,
+      touches_governance: touchesGov,
+      epistemic_class: prLinked > 0 ? 'pr_linked_no_checkpoint' : 'unlinked_observed',
+      headline: String(last.subject || `Revision ${last.short_sha || entry.commit.slice(0, 8)}`),
+      genesis_subject: String(first.subject || ''),
+      contains_anchor: idx === 0,
+      top_components: topComponents,
+      component_ids: topComponents.map((c) => c.component_id),
+      source_clock_span: dateStart && dateEnd ? `${dateStart} .. ${dateEnd}` : '',
+      governance_clock_latest: last.timestamp || '',
+    });
+  }
+  const contributions = revs.map((r, i) => ({
+    id: `pub_rev_${r.short_sha || i}`,
+    source_rev: r.sha || entry.commit,
+    source_short: r.short_sha || entry.commit.slice(0, 8),
+    source_clock: String(r.timestamp || ''),
+    title: String(r.subject || `Commit ${r.short_sha || i + 1}`),
+    author: 'public_git_history',
+    commit_count: 1,
+    additions: Number(r.insertions || 0),
+    deletions: Number(r.deletions || 0),
+    files_changed_count: Number(r.files_changed || 0),
+    files_changed: [],
+    component_ids: Array.isArray(r.touched_components) ? r.touched_components : [],
+    checkpoint_count: 0,
+    pr_number: r.pr_number || null,
+    url: r.url || (r.sha ? `https://github.com/${entry.repository}/commit/${r.sha}` : ''),
+    touches_specs: Array.isArray(r.touched_components) && r.touched_components.some((c) => c.includes('specs')),
+    recorded_checks: [],
+    epistemic_class: r.pr_number ? 'pr_linked_no_checkpoint' : 'unlinked_observed',
+  }));
+  return {
+    schema_version: 'darkmatter.workspace.epochs.v1',
+    repository: `${entry.repository} ${entry.tag}`,
+    repo_scope: entry.repository,
+    head_sha: entry.commit,
+    head_short: entry.commit.slice(0, 8),
+    anchor_sha: revs[0].sha || entry.commit,
+    anchor_included: true,
+    total_governed_commits_exact: revs.length,
+    total_indexed_commits: revs.length,
+    coverage_ratio: 1,
+    epoch_count: epochs.length,
+    epochs,
+    contributions,
+    file_details: {},
+    coverage: {
+      status: 'partial',
+      source_free: false,
+      contribution_status: 'observed',
+      disclosure,
+    },
+  };
+}
+
+function createPublicEstatePreview({ estate = DEFAULT_PUBLIC_PREVIEW_ESTATE, hostMenuActions = [] } = {}, versionSuffix) {
+  const estateId = normalizePublicPreviewEstateId(estate, DEFAULT_PUBLIC_PREVIEW_ESTATE);
+  const estateConfig = PUBLIC_PREVIEW_ESTATES[estateId] || PUBLIC_PREVIEW_ESTATES.decapodlabs;
+  const catalog = estateConfig.catalog;
+  const byRepo = estateConfig.byRepo;
+  const unavailableByRepo = estateConfig.unavailableByRepo;
+  const disclosure = estateConfig.disclosure;
+  const unavailable = (message) => ({ error: message || 'Only pinned public showcase snapshots are available in this preview.' });
   const resolveEntry = (scope = {}) => {
     const rawId = scope?.repoId;
-    if (!rawId || rawId === 'default') return RATELIMIT_PREVIEW;
-    return PUBLIC_PREVIEW_BY_REPO.get(rawId) || null;
+    if (!rawId || rawId === 'default') return estateConfig.defaultEntry;
+    return byRepo.get(rawId) || null;
   };
   const isPinnedFor = (entry, rev) => !rev || rev === 'HEAD' || rev === entry.commit || rev === entry.commit.slice(0, 8);
   const validateScope = (scope = {}) => {
+    const rawId = scope?.repoId;
+    if (rawId && unavailableByRepo.has(rawId)) {
+      return { unavailableEntry: unavailableByRepo.get(rawId) };
+    }
     const entry = resolveEntry(scope);
     if (!entry) return null;
     if (!isPinnedFor(entry, scope.rev) || !isPinnedFor(entry, scope.pinnedHead) || scope.compare) return null;
-    return entry;
+    return { entry };
   };
   const corpusPromises = new Map();
   let fleetConstellationPromise = null;
@@ -7846,6 +8260,9 @@ function createPublicRatelimitPreview({ hostMenuActions = [] } = {}, versionSuff
         const corpus = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
         const expectedFiles = Array.isArray(entry.files) ? entry.files : null;
         if (corpus.repository !== entry.repository || corpus.tag !== entry.tag || corpus.commit !== entry.commit || corpus.tree !== entry.tree ||
+            (entry.producerVersion && corpus.producer_version !== entry.producerVersion) ||
+            (entry.layoutRevision && corpus.layout_revision !== entry.layoutRevision) ||
+            (entry.overviewContentDigest && corpus.overview_content_digest !== entry.overviewContentDigest) ||
             !Array.isArray(corpus.mesh?.components) || !Array.isArray(corpus.mesh?.edges) ||
             !corpus.files || typeof corpus.files !== 'object' ||
             (expectedFiles && (Object.keys(corpus.files).length !== expectedFiles.length ||
@@ -7862,100 +8279,132 @@ function createPublicRatelimitPreview({ hostMenuActions = [] } = {}, versionSuff
     return corpusPromises.get(entry.marker);
   }
 
-  return Object.freeze({
-    id: 'public_ratelimit_preview',
-    surface: 'signed_out_preview',
-    sourceFree: false,
-    localExecutionAvailable: false,
-    getCapabilities: () => ({
-      surface: 'signed_out_preview',
-      label: 'Pinned public source preview',
-      shortLabel: 'Public Preview',
-      detail: disclosure,
-      sourceFree: false,
-      localExecutionAvailable: false,
-    }),
-    getHostMenuActions: () => Array.isArray(hostMenuActions) ? [...hostMenuActions] : [],
-    fetchHealth: async () => ({ status: 'ok', version: EXPECTED_SUPERSTRUCTURE_VERSION, mode: 'preview', disclosure }),
-    fetchRepositories: async () => ({
-      repositories: PUBLIC_PREVIEW_CATALOG.map((entry) => ({
+  const buildConstellationPayload = () => {
+    const orgMap = new Map();
+    const repos = catalog.map((entry) => {
+      const orgSlug = entry.repository.split('/')[0];
+      const orgName = estateConfig.organizationDisplayNames[orgSlug] || orgSlug;
+      if (!orgMap.has(orgSlug)) {
+        orgMap.set(orgSlug, { id: orgSlug, slug: orgSlug, name: orgName, label: orgName, repo_count: 0 });
+      }
+      orgMap.get(orgSlug).repo_count += 1;
+      return {
         id: entry.repository,
         repo_key: entry.repository,
         repository: entry.repository,
         name: `${entry.repository} ${entry.tag}`,
         full_name: entry.repository,
         label: `${entry.repository} ${entry.tag}`,
+        organization_id: orgSlug,
+        organization_slug: orgSlug,
+        organization_name: orgName,
+        branch: entry.branch || 'main',
         head_short: entry.commit.slice(0, 8),
+        commit_sha: entry.commit,
+        tree_sha: entry.tree,
+        producer_version: entry.producerVersion || null,
+        layout_revision: entry.layoutRevision || null,
+        overview_content_digest: entry.overviewContentDigest || null,
+        module_count: entry.components,
+        edge_count: Number.isFinite(entry.edges) ? entry.edges : null,
+        tier: entry.tier,
+        language: entry.language,
+        description: entry.tagline,
+        freshness: 'pinned',
+      };
+    });
+    return {
+      estate_id: estateId,
+      organizations: [...orgMap.values()],
+      repositories: repos,
+      unavailable_repositories: estateConfig.unavailableRepositories.map((item) => ({ ...item })),
+    };
+  };
+
+  const orgCount = new Set(catalog.map((e) => e.repository.split('/')[0])).size;
+  const loadEnrichedGovernanceCorpus = async (entry) => {
+    const corpus = await loadCorpus(entry);
+    if (corpus.scene || corpus.overlay || corpus.metrics) return corpus;
+    const governedPeer = PUBLIC_PREVIEW_BY_REPO.get(entry.repository);
+    if (governedPeer && governedPeer.governed && governedPeer.marker !== entry.marker &&
+        governedPeer.commit === entry.commit && governedPeer.tree === entry.tree) {
+      return loadCorpus(governedPeer);
+    }
+    return corpus;
+  };
+
+  return Object.freeze({
+    id: estateConfig.adapterId,
+    estateId,
+    surface: 'signed_out_preview',
+    sourceFree: false,
+    localExecutionAvailable: false,
+    getEstateMetadata: () => ({
+      estateId,
+      label: estateConfig.label,
+      shortLabel: estateConfig.shortLabel,
+      eyebrow: estateConfig.eyebrow,
+      disclosure,
+      repoCount: catalog.length,
+      orgCount,
+      defaultRepository: estateConfig.defaultEntry.repository,
+      upstreamUrl: estateConfig.upstreamUrl,
+      upstreamAriaLabel: estateConfig.upstreamAriaLabel,
+      unavailableRepositories: estateConfig.unavailableRepositories.map((item) => ({ ...item })),
+    }),
+    getCapabilities: () => ({
+      surface: 'signed_out_preview',
+      estateId,
+      label: estateId === 'decapodlabs' ? 'Decapod Labs public estate' : 'Pinned public source preview',
+      shortLabel: estateConfig.shortLabel,
+      detail: disclosure,
+      sourceFree: false,
+      localExecutionAvailable: false,
+      unavailableRepositories: estateConfig.unavailableRepositories.map((item) => ({ ...item })),
+    }),
+    getHostMenuActions: () => Array.isArray(hostMenuActions) ? [...hostMenuActions] : [],
+    fetchHealth: async () => ({
+      status: 'ok',
+      version: EXPECTED_SUPERSTRUCTURE_VERSION,
+      mode: 'preview',
+      estate_id: estateId,
+      disclosure,
+    }),
+    fetchRepositories: async () => ({
+      estate_id: estateId,
+      repositories: catalog.map((entry) => ({
+        id: entry.repository,
+        repo_key: entry.repository,
+        repository: entry.repository,
+        name: `${entry.repository} ${entry.tag}`,
+        full_name: entry.repository,
+        label: `${entry.repository} ${entry.tag}`,
+        branch: entry.branch || 'main',
+        head_short: entry.commit.slice(0, 8),
+        commit_sha: entry.commit,
+        tree_sha: entry.tree,
+        producer_version: entry.producerVersion || null,
+        layout_revision: entry.layoutRevision || null,
+        overview_content_digest: entry.overviewContentDigest || null,
         freshness: 'pinned',
         tier: entry.tier,
         language: entry.language,
         description: entry.tagline,
         module_count: entry.components,
+        edge_count: Number.isFinite(entry.edges) ? entry.edges : null,
       })),
+      unavailable_repositories: estateConfig.unavailableRepositories.map((item) => ({ ...item })),
     }),
-    fetchEcosystem: async () => {
-      const orgMap = new Map();
-      const repos = PUBLIC_PREVIEW_CATALOG.map((entry) => {
-        const orgSlug = entry.repository.split('/')[0];
-        if (!orgMap.has(orgSlug)) {
-          orgMap.set(orgSlug, { id: orgSlug, slug: orgSlug, name: orgSlug, label: orgSlug, repo_count: 0 });
-        }
-        orgMap.get(orgSlug).repo_count += 1;
-        return {
-          id: entry.repository,
-          repo_key: entry.repository,
-          repository: entry.repository,
-          name: `${entry.repository} ${entry.tag}`,
-          full_name: entry.repository,
-          label: `${entry.repository} ${entry.tag}`,
-          organization_id: orgSlug,
-          organization_slug: orgSlug,
-          organization_name: orgSlug,
-          head_short: entry.commit.slice(0, 8),
-          module_count: entry.components,
-          tier: entry.tier,
-          language: entry.language,
-          freshness: 'pinned',
-        };
-      });
-      return {
-        organizations: [...orgMap.values()],
-        repositories: repos,
-      };
-    },
-    fetchConstellation: async () => {
-      const orgMap = new Map();
-      const repos = PUBLIC_PREVIEW_CATALOG.map((entry) => {
-        const orgSlug = entry.repository.split('/')[0];
-        if (!orgMap.has(orgSlug)) {
-          orgMap.set(orgSlug, { id: orgSlug, slug: orgSlug, name: orgSlug, label: orgSlug, repo_count: 0 });
-        }
-        orgMap.get(orgSlug).repo_count += 1;
-        return {
-          id: entry.repository,
-          repo_key: entry.repository,
-          repository: entry.repository,
-          name: `${entry.repository} ${entry.tag}`,
-          full_name: entry.repository,
-          label: `${entry.repository} ${entry.tag}`,
-          organization_id: orgSlug,
-          organization_slug: orgSlug,
-          organization_name: orgSlug,
-          head_short: entry.commit.slice(0, 8),
-          module_count: entry.components,
-          tier: entry.tier,
-          language: entry.language,
-          freshness: 'pinned',
-        };
-      });
-      return {
-        organizations: [...orgMap.values()],
-        repositories: repos,
-      };
-    },
+    fetchEcosystem: async () => buildConstellationPayload(),
+    fetchConstellation: async () => buildConstellationPayload(),
     async fetchCodebaseMesh(scope = {}) {
-      const entry = validateScope(scope);
-      if (!entry) return unavailable();
+      const resolved = validateScope(scope);
+      if (!resolved) return unavailable();
+      if (resolved.unavailableEntry) {
+        const u = resolved.unavailableEntry;
+        return unavailable(`Projection unavailable for ${u.repository} at ${u.commit.slice(0, 8)}: ${u.reason}`);
+      }
+      const { entry } = resolved;
       const corpus = await loadCorpus(entry);
       const label = `${entry.repository} ${entry.tag}`;
       return {
@@ -7963,13 +8412,80 @@ function createPublicRatelimitPreview({ hostMenuActions = [] } = {}, versionSuff
         schema_version: 'darkmatter.codebase_mesh.v1',
         repository: label,
         repo_scope: entry.repository,
-        revision: { ...corpus.revision, sha: entry.commit, short_sha: entry.commit.slice(0, 8) },
+        default_branch: entry.branch || corpus.branch || 'main',
+        producer_version: entry.producerVersion || corpus.producer_version || null,
+        layout_revision: entry.layoutRevision || corpus.layout_revision || null,
+        overview_content_digest: entry.overviewContentDigest || corpus.overview_content_digest || null,
+        revision: {
+          ...corpus.revision,
+          sha: entry.commit,
+          short_sha: entry.commit.slice(0, 8),
+          tree_sha: entry.tree,
+        },
         coverage: { ...corpus.coverage, disclosure },
       };
     },
+    async fetchCodebaseHistory(scope = {}) {
+      const resolved = validateScope(scope);
+      if (!resolved) return unavailable();
+      if (resolved.unavailableEntry) return unavailable(`Projection unavailable for ${resolved.unavailableEntry.repository} at ${resolved.unavailableEntry.commit.slice(0, 8)}: ${resolved.unavailableEntry.reason}`);
+      const { entry } = resolved;
+      const corpus = await loadCorpus(entry);
+      if (corpus.history) return corpus.history;
+      const rawRevs = Array.isArray(corpus.revisions) ? corpus.revisions : [];
+      if (rawRevs.length > 0) {
+        const commits = rawRevs.map((r, idx) => ({
+          index: Number.isFinite(r.index) ? r.index : idx,
+          sha: r.sha || entry.commit,
+          short_sha: r.short_sha || entry.commit.slice(0, 8),
+          is_genesis: idx === 0,
+          is_head: r.sha === entry.commit || idx === rawRevs.length - 1,
+          governed_count: rawRevs.length,
+          timestamp: r.timestamp || '',
+          subject: r.subject || '',
+          files_changed: Number(r.files_changed || 0),
+          insertions: Number(r.insertions || 0),
+          deletions: Number(r.deletions || 0),
+          touched_components: Array.isArray(r.touched_components) ? r.touched_components : [],
+          url: r.url || '',
+        }));
+        return {
+          repository: `${entry.repository} ${entry.tag}`,
+          repo_scope: entry.repository,
+          pinned_head_sha: entry.commit,
+          total_governed_commits: commits.length,
+          anchor: {
+            anchor_short_sha: commits[0].short_sha,
+            basis: 'pinned_public_export_window',
+            confidence: 'exact_git_window',
+            history_completeness: 'pinned_recent_window',
+            governed_commit_count: commits.length,
+            pre_decapod_commit_count: 0,
+            is_shallow: true,
+            disclosure,
+          },
+          overview_samples: commits,
+          commits,
+        };
+      }
+      return { schema_version: 'darkmatter.codebase_history.v1', repository: entry.repository, commits: Array.isArray(corpus.commits) ? corpus.commits : [] };
+    },
+    async fetchEpochIndex(scope = {}) {
+      const resolved = validateScope(scope);
+      if (!resolved) return unavailable();
+      if (resolved.unavailableEntry) return unavailable(`Projection unavailable for ${resolved.unavailableEntry.repository} at ${resolved.unavailableEntry.commit.slice(0, 8)}: ${resolved.unavailableEntry.reason}`);
+      const { entry } = resolved;
+      const corpus = await loadCorpus(entry);
+      if (corpus.epochs) return corpus.epochs;
+      if (Array.isArray(corpus.revisions) && corpus.revisions.length > 0) {
+        return buildPublicPreviewEpochIndex(entry, corpus, disclosure);
+      }
+      return { schema_version: 'darkmatter.epoch_index.v1', repository: entry.repository, epochs: [] };
+    },
     async fetchFileSource(scope = {}) {
-      const entry = validateScope(scope);
-      if (!entry || !scope.path) return unavailable();
+      const resolved = validateScope(scope);
+      if (!resolved || resolved.unavailableEntry || !scope.path) return unavailable();
+      const { entry } = resolved;
       const corpus = await loadCorpus(entry);
       const file = corpus.files?.[scope.path];
       if (!file || typeof file.content !== 'string') return unavailable();
@@ -7994,8 +8510,9 @@ function createPublicRatelimitPreview({ hostMenuActions = [] } = {}, versionSuff
       };
     },
     async fetchFileSymbols(scope = {}) {
-      const entry = validateScope(scope);
-      if (!entry || !scope.path) return unavailable();
+      const resolved = validateScope(scope);
+      if (!resolved || resolved.unavailableEntry || !scope.path) return unavailable();
+      const { entry } = resolved;
       const corpus = await loadCorpus(entry);
       const file = corpus.files?.[scope.path];
       if (!file || !Array.isArray(file.symbols)) return unavailable();
@@ -8012,39 +8529,32 @@ function createPublicRatelimitPreview({ hostMenuActions = [] } = {}, versionSuff
       };
     },
     async fetchCodebaseOverlay(scope = {}) {
-      const entry = validateScope(scope);
-      if (!entry) return unavailable();
-      const corpus = await loadCorpus(entry);
+      const resolved = validateScope(scope);
+      if (!resolved || resolved.unavailableEntry) return unavailable();
+      const { entry } = resolved;
+      const corpus = await loadEnrichedGovernanceCorpus(entry);
       return corpus.overlay || { schema_version: 'darkmatter.codebase_overlay.v1', repository: entry.repository, overlays: [] };
     },
     async fetchCodebaseMetrics(scope = {}) {
-      const entry = validateScope(scope);
-      if (!entry) return unavailable();
-      const corpus = await loadCorpus(entry);
+      const resolved = validateScope(scope);
+      if (!resolved || resolved.unavailableEntry) return unavailable();
+      const { entry } = resolved;
+      const corpus = await loadEnrichedGovernanceCorpus(entry);
       return corpus.metrics || { schema_version: 'darkmatter.codebase_metrics.v1', repository: entry.repository, components: [] };
     },
-    async fetchEpochIndex(scope = {}) {
-      const entry = validateScope(scope);
-      if (!entry) return unavailable();
-      const corpus = await loadCorpus(entry);
-      return corpus.epochs || { schema_version: 'darkmatter.epoch_index.v1', repository: entry.repository, epochs: [] };
-    },
-    async fetchCodebaseHistory(scope = {}) {
-      const entry = validateScope(scope);
-      if (!entry) return unavailable();
-      const corpus = await loadCorpus(entry);
-      return corpus.history || { schema_version: 'darkmatter.codebase_history.v1', repository: entry.repository, commits: corpus.commits || [] };
-    },
     async fetchGitCommits(scope = {}) {
-      const entry = validateScope(scope);
-      if (!entry) return unavailable();
+      const resolved = validateScope(scope);
+      if (!resolved || resolved.unavailableEntry) return unavailable();
+      const { entry } = resolved;
       const corpus = await loadCorpus(entry);
-      return { repository: entry.repository, commits: Array.isArray(corpus.commits) ? corpus.commits : [] };
+      const commits = Array.isArray(corpus.commits) ? corpus.commits : (Array.isArray(corpus.revisions) ? corpus.revisions : []);
+      return { repository: entry.repository, commits };
     },
     async fetchGovernanceScene(scope = {}) {
-      const entry = validateScope(scope);
-      if (!entry) return unavailable();
-      const corpus = await loadCorpus(entry);
+      const resolved = validateScope(scope);
+      if (!resolved || resolved.unavailableEntry) return unavailable();
+      const { entry } = resolved;
+      const corpus = await loadEnrichedGovernanceCorpus(entry);
       if (corpus.scene) return corpus.scene;
       return {
         schema_version: 'darkmatter.scene.v1',
@@ -8056,15 +8566,17 @@ function createPublicRatelimitPreview({ hostMenuActions = [] } = {}, versionSuff
       };
     },
     async fetchLiveActivity(scope = {}) {
-      const entry = validateScope(scope);
-      if (!entry) return unavailable();
-      const corpus = await loadCorpus(entry);
+      const resolved = validateScope(scope);
+      if (!resolved || resolved.unavailableEntry) return unavailable();
+      const { entry } = resolved;
+      const corpus = await loadEnrichedGovernanceCorpus(entry);
       return corpus.activity || { repository: entry.repository, events: [] };
     },
     async fetchDiscoveryIllumination(scope = {}) {
-      const entry = validateScope(scope);
-      if (!entry) return unavailable();
-      const corpus = await loadCorpus(entry);
+      const resolved = validateScope(scope);
+      if (!resolved || resolved.unavailableEntry) return unavailable();
+      const { entry } = resolved;
+      const corpus = await loadEnrichedGovernanceCorpus(entry);
       return corpus.discovery || null;
     },
     async fetchFleetConstellation() {
@@ -8109,18 +8621,34 @@ export async function loadSharedSuperstructureBundle(options = {}) {
       throw new Error('superstructure_conformance_failed:missing_createPreviewAdapter');
     }
 
-    const usePublicPreview = !options.previewModule && typeof document !== 'undefined' &&
-      document.querySelector('meta[name="darkmatter-public-preview"]')?.content === RATELIMIT_PREVIEW.marker;
+    const previewMeta = typeof document !== 'undefined'
+      ? document.querySelector('meta[name="darkmatter-public-preview"]')?.content
+      : '';
+    const useDecapodLabsDefault = !options.previewModule && previewMeta === PUBLIC_PREVIEW_DECAPODLABS_MARKER;
+    const useLegacyPublicDefault = !options.previewModule && previewMeta === RATELIMIT_PREVIEW.marker;
+    const usePublicPreview = useDecapodLabsDefault || useLegacyPublicDefault;
+    const defaultEstate = useDecapodLabsDefault ? 'decapodlabs' : 'public';
 
     const runtime = Object.freeze({
       SUPERSTRUCTURE_VERSION: String(controllerMod.SUPERSTRUCTURE_VERSION || EXPECTED_SUPERSTRUCTURE_VERSION),
       SUPERSTRUCTURE_ENGINE_CONTRACT: contract,
+      PUBLIC_PREVIEW_ESTATES,
+      DEFAULT_PUBLIC_PREVIEW_ESTATE: defaultEstate,
+      DECAPODLABS_PREVIEW_CATALOG,
+      DECAPODLABS_UNAVAILABLE_PUBLIC_REPOS,
+      PUBLIC_PREVIEW_CATALOG,
+      normalizePublicPreviewEstateId,
+      resolvePublicPreviewEstateForRepo,
+      findPublicPreviewEntry,
       mountSuperstructure: controllerMod.mountSuperstructure,
       validateSuperstructureConformance: typeof controllerMod.validateSuperstructureConformance === 'function'
         ? controllerMod.validateSuperstructureConformance
         : undefined,
       createPreviewAdapter: usePublicPreview
-        ? (previewOptions) => createPublicRatelimitPreview(previewOptions, versionSuffix)
+        ? (previewOptions = {}) => createPublicEstatePreview({
+            ...previewOptions,
+            estate: previewOptions?.estate || defaultEstate,
+          }, versionSuffix)
         : previewMod.createPreviewAdapter,
       createCloudSourceFreeAdapter,
       createBrowserGitHubWorkspace,

@@ -15,14 +15,21 @@ Deno.test('#274: /darkmatter/ provides non-blocking orientation cue and optional
   const evidenceRaw = await Deno.readTextFile('assets/decapod-two-agents-studio-v2-evidence.json');
   const evidence = JSON.parse(evidenceRaw);
 
-  // 1. Non-blocking orientation cue covering DecapodLabs governance estate + 16 OSS repos and single-repo onboarding
+  // 1. Non-blocking orientation cue covering default 9-repo Decapod Labs public estate, estate switcher, and single-repo onboarding
   assert(html.includes('id="dm-preview-orientation-bar"'), 'orientation bar present');
   assert(html.includes('role="region" aria-label="Workspace orientation"'), 'orientation bar accessible region');
-  assert(html.includes('Live Public Estate'), 'identifies live public estate truthfully');
   assert(
-    html.includes('DecapodLabs/decapod &amp; dactyl + 16 OSS repos') &&
-      html.includes('DecapodLabs/decapod</strong> and <strong>DecapodLabs/dactyl</strong>'),
-    'identifies pre-cached DecapodLabs governance estate alongside 16 OSS repos',
+    html.includes('Decapod Labs Public Estate · 9 Repos') &&
+      html.includes('Decapod Labs Estate'),
+    'identifies default Decapod Labs public engineering estate truthfully',
+  );
+  assert(
+    html.includes('Pinned public projections of 9 Decapod Labs repos + live Custody proofs on decapod &amp; dactyl.') &&
+      html.includes('DecapodLabs/chela') &&
+      html.includes('id="dm-preview-estate-dock"') &&
+      html.includes('id="dm-preview-estate-decapodlabs"') &&
+      html.includes('id="dm-preview-estate-public"'),
+    'exposes 9-repo Decapod Labs public estate default, honest chela omission disclosure, and switcher to 18 public OSS estates',
   );
   assert(html.includes('id="dm-preview-orientation-dismiss"'), 'orientation bar is dismissible');
   assert(html.includes('id="dm-preview-demo-dock"') && html.includes('View your own'), 'preserves direct View your own dock');
@@ -42,16 +49,26 @@ Deno.test('#274: /darkmatter/ provides non-blocking orientation cue and optional
   assert(html.includes('id="dm-preview-investigation-own-btn"') && html.includes('Start with a single repository'), 'offers direct path to single-repo onboarding');
   assert(html.includes('id="dm-preview-demo-investigate-btn"'), 'View your own popover also links to optional investigation');
 
-  // 3. Full 16-repo OSS + 2 governed DecapodLabs repos + constellation estate preserved in cloud-app-manifest.json
+  // 3. Full 9-repo Decapod Labs public estate + 2 governed DecapodLabs snapshots + constellation + 16 OSS repos preserved in cloud-app-manifest.json
   const manifest = JSON.parse(await Deno.readTextFile('cloud-app-manifest.json'));
   const previewSnapshots = Object.keys(manifest.files).filter((p) => p.startsWith('darkmatter/preview/') && p.endsWith('.json'));
-  assert(previewSnapshots.length === 19, `expected 19 live public estate snapshots (DecapodLabs governance + constellation + 16 OSS), got ${previewSnapshots.length}`);
-  assert(
-    previewSnapshots.includes('darkmatter/preview/decapodlabs-decapod-v0.201.2.json') &&
-      previewSnapshots.includes('darkmatter/preview/decapodlabs-dactyl-v0.29.0.json') &&
-      previewSnapshots.includes('darkmatter/preview/decapodlabs-constellation.json'),
-    'pre-cached DecapodLabs governance snapshots and fleet constellation present in manifest',
-  );
+  assert(previewSnapshots.length === 28, `expected 28 live public estate snapshots (9 Decapod Labs default estate + 2 governed + constellation + 16 OSS), got ${previewSnapshots.length}`);
+  for (const requiredSnapshot of [
+    'darkmatter/preview/decapodlabs-darkmatter.json',
+    'darkmatter/preview/decapodlabs-decapod.json',
+    'darkmatter/preview/decapodlabs-memoria.json',
+    'darkmatter/preview/decapodlabs-pincher.json',
+    'darkmatter/preview/decapodlabs-amnion.json',
+    'darkmatter/preview/decapodlabs-dactyl.json',
+    'darkmatter/preview/decapodlabs-site.json',
+    'darkmatter/preview/decapodlabs-homebrew-tap.json',
+    'darkmatter/preview/decapodlabs-accountable-agentic-execution.json',
+    'darkmatter/preview/decapodlabs-decapod-v0.201.2.json',
+    'darkmatter/preview/decapodlabs-dactyl-v0.29.0.json',
+    'darkmatter/preview/decapodlabs-constellation.json',
+  ]) {
+    assert(previewSnapshots.includes(requiredSnapshot), `missing required preview snapshot in manifest: ${requiredSnapshot}`);
+  }
 
   // 4. CSS non-blocking pointer-events and mobile reflow hygiene
   assert(css.includes('.dm-preview-orientation') && css.includes('pointer-events: none'), 'orientation wrapper does not block canvas interaction');

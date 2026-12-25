@@ -1308,6 +1308,10 @@
     var darkmatterMountedMode = null;
     var cloudAdapter = null;
     var previewAdapter = null;
+    var previewAdapterEstate = "";
+    var activePreviewEstate = "decapodlabs";
+    var activePreviewRepoId = "";
+    var previewEstateGeneration = 0;
     var superstructureReadyListenerBound = false;
     var loadedAdminPanels = new Set();
     var activeOrgContext = null;
@@ -2764,6 +2768,24 @@
     function bindWindowEvents() {
       unbindWindowEvents();
       if (win && typeof win.addEventListener === "function") {
+        addManagedWindowListener(win, "popstate", function () {
+          var currentlySignedIn = Boolean(
+            !skewBlocked &&
+            flowOk &&
+            profile &&
+            flow.validateSessionRecord(session, profile.projectOrigin, nowSec())
+          );
+          if (currentlySignedIn || !hasUnifiedDarkmatterStage()) return;
+          try {
+            var popUrl = new URL(winLocation.href);
+            var resolved = resolvePreviewDeepLinkFromUrl(popUrl);
+            var nextEstate = resolved.estateId || resolvePreviewDefaultEstate();
+            var nextRepo = resolved.repoId || "";
+            if (nextEstate !== activePreviewEstate || nextRepo !== activePreviewRepoId) {
+              selectPreviewEstate(nextEstate, { repoId: nextRepo, skipHistory: true });
+            }
+          } catch (_) {}
+        });
         addManagedWindowListener(win, "pagehide", function (ev) {
           clearBrowserWorkspace();
           clearAllTimers();
@@ -3449,6 +3471,265 @@
       helperBar.hidden = !showHelper;
     }
 
+    var PREVIEW_DECAPODLABS_REPOS = Object.freeze([
+      "DecapodLabs/darkmatter",
+      "DecapodLabs/decapod",
+      "DecapodLabs/memoria",
+      "DecapodLabs/pincher",
+      "DecapodLabs/amnion",
+      "DecapodLabs/dactyl",
+      "DecapodLabs/decapodlabs.github.io",
+      "DecapodLabs/homebrew-tap",
+      "DecapodLabs/accountable-agentic-execution"
+    ]);
+    var PREVIEW_PUBLIC_REPOS = Object.freeze([
+      "uber-go/ratelimit",
+      "uber-go/zap",
+      "uber-go/fx",
+      "julienschmidt/httprouter",
+      "expressjs/express",
+      "hashicorp/raft",
+      "hashicorp/hcl",
+      "hashicorp/terraform",
+      "fastapi/fastapi",
+      "tokio-rs/axum",
+      "redis/redis",
+      "prometheus/prometheus",
+      "golang/go",
+      "kubernetes/kubernetes",
+      "kubernetes/apimachinery",
+      "kubernetes/client-go"
+    ]);
+
+    function normalizePreviewEstateId(rawValue, fallback) {
+      var s = typeof rawValue === "string" ? rawValue.trim().toLowerCase() : "";
+      if (s === "decapodlabs" || s === "decapod-labs" || s === "decapod_labs" || s === "decapod") {
+        return "decapodlabs";
+      }
+      if (s === "public" || s === "oss" || s === "other" || s === "showcase" || s === "third-party" || s === "ratelimit") {
+        return "public";
+      }
+      return fallback === "public" ? "public" : "decapodlabs";
+    }
+
+    function resolvePreviewDefaultEstate() {
+      var meta = doc && typeof doc.querySelector === "function"
+        ? doc.querySelector('meta[name="darkmatter-public-preview"]')
+        : null;
+      var content = meta && typeof meta.getAttribute === "function"
+        ? (meta.getAttribute("content") || meta.content || "")
+        : (meta && meta.content ? meta.content : "");
+      if (String(content).trim() === "ratelimit-v0.3.1") return "public";
+      return "decapodlabs";
+    }
+
+    function findAllowlistedPreviewRepo(rawRepo, preferredEstate) {
+      var clean = typeof rawRepo === "string" ? rawRepo.trim() : "";
+      if (!clean) return null;
+      var runtime = getSuperstructureRuntime();
+      if (runtime && typeof runtime.findPublicPreviewEntry === "function") {
+        var matched = runtime.findPublicPreviewEntry(clean, preferredEstate || "");
+        if (matched && matched.entry) {
+          return { estateId: matched.estateId, repoId: matched.entry.repository };
+        }
+        if (matched && matched.unavailable) {
+          return { estateId: matched.estateId, repoId: matched.unavailable.repository };
+        }
+        if (preferredEstate) {
+          var anyMatched = runtime.findPublicPreviewEntry(clean, "");
+          if (anyMatched && anyMatched.entry) {
+            return { estateId: anyMatched.estateId, repoId: anyMatched.entry.repository };
+          }
+          if (anyMatched && anyMatched.unavailable) {
+            return { estateId: anyMatched.estateId, repoId: anyMatched.unavailable.repository };
+          }
+        }
+      }
+      var lower = clean.toLowerCase();
+      for (var i = 0; i < PREVIEW_DECAPODLABS_REPOS.length; i++) {
+        if (PREVIEW_DECAPODLABS_REPOS[i].toLowerCase() === lower) {
+          return { estateId: "decapodlabs", repoId: PREVIEW_DECAPODLABS_REPOS[i] };
+        }
+      }
+      if (lower === "decapodlabs/chela") {
+        return { estateId: "decapodlabs", repoId: "DecapodLabs/chela" };
+      }
+      for (var j = 0; j < PREVIEW_PUBLIC_REPOS.length; j++) {
+        if (PREVIEW_PUBLIC_REPOS[j].toLowerCase() === lower) {
+          return { estateId: "public", repoId: PREVIEW_PUBLIC_REPOS[j] };
+        }
+      }
+      return null;
+    }
+
+    function resolvePreviewDeepLinkFromUrl(urlObj) {
+      var defaultEstate = resolvePreviewDefaultEstate();
+      if (!urlObj || !urlObj.searchParams) {
+        return { hasExplicitEstate: false, estateId: defaultEstate, repoId: "" };
+      }
+      var rawEstate = urlObj.searchParams.get("estate");
+      var hasExplicitEstate = Boolean(rawEstate && rawEstate.trim());
+      var estateId = hasExplicitEstate ? normalizePreviewEstateId(rawEstate, defaultEstate) : defaultEstate;
+      var rawRepo = urlObj.searchParams.get("repo") || "";
+      var matchedRepo = findAllowlistedPreviewRepo(rawRepo, hasExplicitEstate ? estateId : "");
+      if (matchedRepo) {
+        return {
+          hasExplicitEstate: hasExplicitEstate || matchedRepo.estateId !== defaultEstate,
+          estateId: matchedRepo.estateId,
+          repoId: matchedRepo.repoId
+        };
+      }
+      return {
+        hasExplicitEstate: hasExplicitEstate,
+        estateId: estateId,
+        repoId: ""
+      };
+    }
+
+    function buildPreviewUrlPath(estateId, repoId) {
+      var normalized = normalizePreviewEstateId(estateId, resolvePreviewDefaultEstate());
+      var params = new URLSearchParams();
+      params.set("estate", normalized);
+      if (repoId) params.set("repo", repoId);
+      return "/darkmatter/?" + params.toString();
+    }
+
+    function syncPreviewUrlState(estateId, repoId, historyMode) {
+      if (!winHistory || !hasUnifiedDarkmatterStage()) return;
+      var signedInNow = Boolean(
+        !skewBlocked &&
+        flowOk &&
+        profile &&
+        flow.validateSessionRecord(session, profile.projectOrigin, nowSec())
+      );
+      if (signedInNow) return;
+      var nextUrl = buildPreviewUrlPath(estateId, repoId);
+      try {
+        var cur = new URL(winLocation.href);
+        if (cur.pathname + cur.search === nextUrl) return;
+      } catch (_) {}
+      try {
+        if (historyMode === "push" && typeof winHistory.pushState === "function") {
+          winHistory.pushState({ previewEstate: estateId, previewRepo: repoId || "" }, "", nextUrl);
+        } else if (typeof winHistory.replaceState === "function") {
+          winHistory.replaceState({ previewEstate: estateId, previewRepo: repoId || "" }, "", nextUrl);
+        }
+      } catch (_) {}
+    }
+
+    function updatePreviewEstateChrome() {
+      var isPublicOther = activePreviewEstate === "public";
+      var decapodTab = byId("dm-preview-estate-decapodlabs");
+      var publicTab = byId("dm-preview-estate-public");
+      if (decapodTab) {
+        if (decapodTab.classList && typeof decapodTab.classList.toggle === "function") {
+          decapodTab.classList.toggle("is-active", !isPublicOther);
+        }
+        if (typeof decapodTab.setAttribute === "function") {
+          decapodTab.setAttribute("aria-selected", isPublicOther ? "false" : "true");
+          decapodTab.setAttribute("tabindex", isPublicOther ? "-1" : "0");
+        }
+      }
+      if (publicTab) {
+        if (publicTab.classList && typeof publicTab.classList.toggle === "function") {
+          publicTab.classList.toggle("is-active", isPublicOther);
+        }
+        if (typeof publicTab.setAttribute === "function") {
+          publicTab.setAttribute("aria-selected", isPublicOther ? "true" : "false");
+          publicTab.setAttribute("tabindex", isPublicOther ? "0" : "-1");
+        }
+      }
+      var orientBadge = byId("dm-preview-orientation-badge");
+      var orientCopy = byId("dm-preview-orientation-copy");
+      if (orientBadge) {
+        orientBadge.textContent = isPublicOther ? "Other Public Estates" : "Decapod Labs Estate";
+      }
+      if (orientCopy) {
+        orientCopy.textContent = isPublicOther
+          ? "Explore 18 real public repos across 11 orgs (uber-go, hashicorp, kubernetes, DecapodLabs). Your own workspace starts with a single repository."
+          : "Pinned public projections of 9 Decapod Labs repos + live Custody proofs on decapod & dactyl.";
+      }
+      var demoEyebrow = byId("dm-preview-demo-eyebrow");
+      var demoLead = byId("dm-preview-demo-lead");
+      var demoCoverage = byId("dm-preview-demo-coverage");
+      var demoSwitchBtn = byId("dm-preview-demo-switch-estate-btn");
+      if (demoEyebrow) {
+        demoEyebrow.textContent = isPublicOther
+          ? "Other Public Estates · 18 Public Repos"
+          : "Decapod Labs Public Estate · 9 Repos";
+      }
+      if (demoLead) {
+        demoLead.textContent = isPublicOther
+          ? "Explore an established engineering estate of 18 real open-source repositories across 11 organizations, including uber-go, hashicorp, kubernetes, and live governed DecapodLabs snapshots. Your own workspace begins with a single repository."
+          : "Explore the actual public Decapod Labs engineering estate (Darkmatter, Decapod, Memoria, Pincher, Amnion, Dactyl, site, tap, and benchmarks, including live Custody proofs on decapod and dactyl) exported by darkmatter/5.2.10. Switch anytime to 18 public repos across uber-go, hashicorp, and kubernetes.";
+      }
+      if (demoCoverage) {
+        demoCoverage.textContent = isPublicOther
+          ? "Coverage: 18 pinned public repositories across 11 organizations with static module graphs, live Custody proofs on DecapodLabs/decapod & dactyl, and SHA-256 verified source snapshots."
+          : "Coverage: 9 verified public Decapod Labs repositories with pinned darkmatter/5.2.10 source projections and recent commit windows (plus live Custody proofs on decapod & dactyl). DecapodLabs/chela (1a5542ff) contains only LICENSE (0 source modules) and is omitted rather than fabricated.";
+      }
+      if (demoSwitchBtn) {
+        demoSwitchBtn.textContent = isPublicOther
+          ? "Return to Decapod Labs estate \u2192"
+          : "Explore other public estates \u2192";
+      }
+      var upstreamLink = byId("dm-preview-upstream-link");
+      if (upstreamLink) {
+        if (isPublicOther) {
+          upstreamLink.href = "https://github.com/uber-go/ratelimit/tree/61eed72d6bdef7c5f51be1c7ae7c824750f53efe";
+          if (typeof upstreamLink.setAttribute === "function") {
+            upstreamLink.setAttribute("aria-label", "Open uber-go/ratelimit v0.3.1 on GitHub");
+          }
+        } else {
+          upstreamLink.href = "https://github.com/DecapodLabs/darkmatter/tree/03065f23aa04fda358c802d15f75c8f092920ba8";
+          if (typeof upstreamLink.setAttribute === "function") {
+            upstreamLink.setAttribute("aria-label", "Open DecapodLabs/darkmatter main@03065f23 on GitHub");
+          }
+        }
+      }
+    }
+
+    function selectPreviewEstate(nextEstateId, opts) {
+      var options = opts || {};
+      var normalized = normalizePreviewEstateId(nextEstateId, resolvePreviewDefaultEstate());
+      var nextRepo = "";
+      if (typeof options.repoId === "string" && options.repoId.trim()) {
+        var matched = findAllowlistedPreviewRepo(options.repoId, normalized);
+        if (matched && matched.estateId === normalized) {
+          nextRepo = matched.repoId;
+        }
+      }
+      var estateChanged = activePreviewEstate !== normalized;
+      var repoChanged = activePreviewRepoId !== nextRepo;
+      activePreviewEstate = normalized;
+      activePreviewRepoId = nextRepo;
+      // Clear any stale cross-estate selection atomically.
+      selectedRepoProjectId = nextRepo || null;
+      if (estateChanged || repoChanged) {
+        previewEstateGeneration++;
+      }
+      clearAllHoverTimers();
+      resetPreviewHoverState();
+      hidePopoverIfOpen(byId("dm-preview-demo-popover"));
+      hidePopoverIfOpen(byId("dm-preview-access-popover"));
+      hidePopoverIfOpen(byId("dm-preview-film-popover"));
+      hidePopoverIfOpen(byId("dm-preview-investigation-popover"));
+      updatePreviewEstateChrome();
+      if (!options.skipHistory) {
+        syncPreviewUrlState(activePreviewEstate, activePreviewRepoId, options.replaceHistory ? "replace" : "push");
+      }
+      var currentlySignedIn = Boolean(
+        !skewBlocked &&
+        flowOk &&
+        profile &&
+        flow.validateSessionRecord(session, profile.projectOrigin, nowSec())
+      );
+      if (!currentlySignedIn && !skewBlocked && hasUnifiedDarkmatterStage()) {
+        syncDarkmatterMount("preview");
+      }
+      return { estateId: activePreviewEstate, repoId: activePreviewRepoId };
+    }
+
     function syncDarkmatterMount(forceMode) {
       var mountEl = byId("admin-darkmatter-mount") || byId("dm-stage-host");
       if (!mountEl || skewBlocked) return;
@@ -3488,15 +3769,33 @@
         ? selectedRepoProjectId
         : (repos[0] ? repos[0].id : (constellationCatalog.repositories[0] ? constellationCatalog.repositories[0].id : ""));
       var explicitRepoDeepLink = false;
+      var previewDeepRepo = "";
       try {
         var locSearch = new URL(winLocation.href).searchParams;
-        explicitRepoDeepLink = Boolean(locSearch.get("repo") || locSearch.get("project"));
+        if (wantPreview) {
+          if (activePreviewRepoId) {
+            previewDeepRepo = activePreviewRepoId;
+            explicitRepoDeepLink = true;
+          } else {
+            var urlResolved = resolvePreviewDeepLinkFromUrl(new URL(winLocation.href));
+            if (urlResolved.repoId && urlResolved.estateId === activePreviewEstate) {
+              previewDeepRepo = urlResolved.repoId;
+              explicitRepoDeepLink = true;
+            }
+          }
+        } else {
+          explicitRepoDeepLink = Boolean(locSearch.get("repo") || locSearch.get("project"));
+        }
       } catch (_) {}
+      if (wantPreview && previewDeepRepo) {
+        chosenRepoId = previewDeepRepo;
+      }
       var savedAuthCtx = !wantPreview ? storeGet("last_authorized_context", 4096) : null;
       var returningToSource = Boolean(verificationReturnAccount && savedAuthCtx &&
         savedAuthCtx.user_id === verificationReturnAccount && savedAuthCtx.project_id === chosenRepoId);
       var isInitialCloudMount = !darkmatterHandle || darkmatterMountedMode === "preview";
-      var isInitialPreviewMount = !darkmatterHandle || darkmatterMountedMode === "cloud";
+      var previewNextCtxKey = "preview:" + activePreviewEstate + ":" + previewEstateGeneration + ":" + (activePreviewRepoId || "");
+      var isInitialPreviewMount = !darkmatterHandle || darkmatterMountedMode === "cloud" || previewAdapterEstate !== activePreviewEstate || darkmatterContextKey !== previewNextCtxKey;
       var shouldLandInPreviewConstellation = Boolean(
         wantPreview &&
         isInitialPreviewMount &&
@@ -3522,8 +3821,12 @@
         if (typeof runtime.validateSuperstructureEngineContract === "function") {
           runtime.validateSuperstructureEngineContract(runtime.SUPERSTRUCTURE_ENGINE_CONTRACT);
         }
-        if (!previewAdapter && typeof runtime.createPreviewAdapter === "function") {
-          previewAdapter = runtime.createPreviewAdapter({ hostMenuActions: buildHostMenuActions() });
+        if ((!previewAdapter || previewAdapterEstate !== activePreviewEstate) && typeof runtime.createPreviewAdapter === "function") {
+          previewAdapterEstate = activePreviewEstate;
+          previewAdapter = runtime.createPreviewAdapter({
+            estate: activePreviewEstate,
+            hostMenuActions: buildHostMenuActions()
+          });
         }
         var selectedCap = wantPreview ? null : resolveSelectedRepositoryCapabilities(chosenRepoId);
         var nextAdapterCapKey = wantPreview
@@ -3714,7 +4017,9 @@
 
         // SINGLE PERSISTENT MOUNT: NEVER unmount/recreate WebGL2 canvas on org switch, settings drawer, theme, or poll!
         if (darkmatterHandle) {
-          var nextContextKey = sessionEpoch + ":" + (activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : nextMode);
+          var nextContextKey = wantPreview
+            ? previewNextCtxKey
+            : (sessionEpoch + ":" + (activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : nextMode));
           var modeOrContextChanged = darkmatterMountedMode !== nextMode || darkmatterContextKey !== nextContextKey;
           var hostMenuActions = buildHostMenuActions();
           if (typeof darkmatterHandle.updateAdapterData === "function") {
@@ -3755,7 +4060,7 @@
             if (darkmatterHandle.workspace && typeof darkmatterHandle.workspace.enterGalaxyView === "function") {
               try { darkmatterHandle.workspace.enterGalaxyView(); } catch (_) {}
             }
-          } else if (!wantPreview && chosenRepoId && modeOrContextChanged && typeof darkmatterHandle.setRepository === "function") {
+          } else if (chosenRepoId && modeOrContextChanged && typeof darkmatterHandle.setRepository === "function") {
             darkmatterHandle.setRepository(chosenRepoId);
           }
           darkmatterMountedMode = nextMode;
@@ -3790,6 +4095,19 @@
               }
             },
             onSelectRepo: function (repoId, repoMeta) {
+              if (darkmatterMountedMode === "preview") {
+                var matchedPreview = findAllowlistedPreviewRepo(repoId, activePreviewEstate);
+                if (matchedPreview && matchedPreview.estateId === activePreviewEstate) {
+                  activePreviewRepoId = matchedPreview.repoId;
+                  selectedRepoProjectId = matchedPreview.repoId;
+                  syncPreviewUrlState(activePreviewEstate, activePreviewRepoId, "push");
+                } else if (!repoId) {
+                  activePreviewRepoId = "";
+                  selectedRepoProjectId = null;
+                  syncPreviewUrlState(activePreviewEstate, "", "push");
+                }
+                return false;
+              }
               var previous = selectedRepoProjectId;
               selectedRepoProjectId = repoId || null;
               var switchedBrowserBoundary = previous !== selectedRepoProjectId &&
@@ -5163,6 +5481,9 @@
       var demoPanel = byId("dm-preview-demo-popover");
       if (demoDock) demoDock.hidden = signedIn || showPurchasePanel;
       if (signedIn || showPurchasePanel) hidePopoverIfOpen(demoPanel);
+      var estateDock = byId("dm-preview-estate-dock");
+      if (estateDock) estateDock.hidden = signedIn || showPurchasePanel;
+      if (!signedIn && !showPurchasePanel) updatePreviewEstateChrome();
       var orientationBar = byId("dm-preview-orientation-bar");
       var investigationPanel = byId("dm-preview-investigation-popover");
       if (orientationBar) {
@@ -16424,22 +16745,10 @@
         incomingOnboardingIntent = pendingFlowBeforeScrub.onboarding_intent;
       }
 
-      // Normalize /admin/ or /cloud/admin/ URLs IN-PLACE to /darkmatter/ via history.replaceState (zero full-page reload!).
-      var needsUrlNormalization = Boolean(
-        currentUrl.search ||
-        currentUrl.hash ||
-        routeCheck.status === "invalid" ||
-        (hasUnifiedDarkmatterStage() && (currentUrl.pathname.indexOf("/admin") === 0 || currentUrl.pathname.indexOf("/cloud/admin") === 0))
-      );
-      if (needsUrlNormalization && winHistory && typeof winHistory.replaceState === "function") {
-        var cleanOrg = routeCheck.status === "valid" ? routeCheck.org : null;
-        var cleanPath = hasUnifiedDarkmatterStage()
-          ? (typeof flow.buildCanonicalDarkmatterPath === "function"
-              ? flow.buildCanonicalDarkmatterPath(cleanOrg)
-              : (cleanOrg ? "/darkmatter/?org=" + encodeURIComponent(cleanOrg) : "/darkmatter/"))
-          : flow.buildAdminBrowserPath(currentUrl.pathname, cleanOrg);
-        winHistory.replaceState(null, "", cleanPath);
-      }
+      var previewDeepLink = resolvePreviewDeepLinkFromUrl(currentUrl);
+      activePreviewEstate = previewDeepLink.estateId;
+      activePreviewRepoId = previewDeepLink.repoId;
+      updatePreviewEstateChrome();
 
       // Anonymous previews must not probe the hosted control plane. Only an existing
       // session (or refreshable session returning from Checkout), OAuth return or explicit team setup needs a profile at this point.
@@ -16455,6 +16764,48 @@
         rawStoredBeforeAuth.refresh_token.length <= 4096 &&
         !/\s/.test(rawStoredBeforeAuth.refresh_token)
       );
+      var hasSensitiveQuery = Boolean(
+        query.has("code") || query.has("state") || query.has("login_nonce") ||
+        query.has("error") || query.has("error_description") ||
+        query.has("checkout") || query.has("continuation") || query.has("session_id") ||
+        query.has("invitation_id") || query.has("admin_invitation_id") ||
+        query.has("seats") || query.has("billing") || query.has("source") ||
+        query.has("governance_request") || query.has("decision_id") || query.has("request_id") ||
+        query.has("org") || query.has("organization_id") ||
+        (query.has("repo") && !previewDeepLink.repoId)
+      );
+      var preservePublicPreviewUrl = Boolean(
+        hasUnifiedDarkmatterStage() &&
+        !canResume &&
+        !canRefreshStored &&
+        !hasCallback &&
+        !hostileFragment &&
+        !requestedTeamOptions &&
+        !hasSensitiveQuery &&
+        routeCheck.status !== "invalid" &&
+        currentUrl.pathname.indexOf("/darkmatter") === 0 &&
+        (previewDeepLink.hasExplicitEstate || previewDeepLink.repoId)
+      );
+
+      // Normalize /admin/ or /cloud/admin/ URLs IN-PLACE to /darkmatter/ via history.replaceState (zero full-page reload!).
+      var needsUrlNormalization = Boolean(
+        (currentUrl.search && !preservePublicPreviewUrl) ||
+        currentUrl.hash ||
+        routeCheck.status === "invalid" ||
+        (hasUnifiedDarkmatterStage() && (currentUrl.pathname.indexOf("/admin") === 0 || currentUrl.pathname.indexOf("/cloud/admin") === 0))
+      );
+      if (needsUrlNormalization && winHistory && typeof winHistory.replaceState === "function") {
+        var cleanOrg = routeCheck.status === "valid" ? routeCheck.org : null;
+        var cleanPath = preservePublicPreviewUrl
+          ? buildPreviewUrlPath(activePreviewEstate, activePreviewRepoId)
+          : (hasUnifiedDarkmatterStage()
+              ? (typeof flow.buildCanonicalDarkmatterPath === "function"
+                  ? flow.buildCanonicalDarkmatterPath(cleanOrg)
+                  : (cleanOrg ? "/darkmatter/?org=" + encodeURIComponent(cleanOrg) : "/darkmatter/"))
+              : flow.buildAdminBrowserPath(currentUrl.pathname, cleanOrg));
+        winHistory.replaceState(null, "", cleanPath);
+      }
+
       if (!hostileFragment && (canResume || canRefreshStored || hasCallback) && !await ensureAuthProfile(mySessionEpoch)) return;
       syncPrepaid24mSelectors();
 
@@ -16854,6 +17205,10 @@
       var investigationReturnBtn = byId("dm-preview-investigation-return-btn");
       var investigationOwnBtn = byId("dm-preview-investigation-own-btn");
       var demoInvestigateBtn = byId("dm-preview-demo-investigate-btn");
+      var demoSwitchEstateBtn = byId("dm-preview-demo-switch-estate-btn");
+      var estateDecapodTab = byId("dm-preview-estate-decapodlabs");
+      var estatePublicTab = byId("dm-preview-estate-public");
+      var estateSwitcherEl = byId("dm-preview-estate-switcher");
       var accessReturnDemoBtn = byId("dm-preview-access-return-demo-btn");
       var investigationEvidenceLoaded = false;
 
@@ -16969,6 +17324,38 @@
         }
       }
       bindFallbackPopoverTriggers();
+
+      if (estateDecapodTab) {
+        estateDecapodTab.onclick = function () {
+          selectPreviewEstate("decapodlabs", { repoId: "" });
+        };
+      }
+      if (estatePublicTab) {
+        estatePublicTab.onclick = function () {
+          selectPreviewEstate("public", { repoId: "" });
+        };
+      }
+      if (estateSwitcherEl && typeof estateSwitcherEl.addEventListener === "function") {
+        addManagedListener(estateSwitcherEl, "keydown", function (event) {
+          if (!event) return;
+          var key = event.key;
+          if (key === "ArrowLeft" || key === "ArrowRight" || key === "Home" || key === "End") {
+            if (typeof event.preventDefault === "function") event.preventDefault();
+            var targetEstate = key === "Home"
+              ? "decapodlabs"
+              : (key === "End" ? "public" : (activePreviewEstate === "decapodlabs" ? "public" : "decapodlabs"));
+            selectPreviewEstate(targetEstate, { repoId: "" });
+            var nextTab = byId(targetEstate === "public" ? "dm-preview-estate-public" : "dm-preview-estate-decapodlabs");
+            focusElementSafely(nextTab);
+          }
+        });
+      }
+      if (demoSwitchEstateBtn) {
+        demoSwitchEstateBtn.onclick = function () {
+          var targetEstate = activePreviewEstate === "decapodlabs" ? "public" : "decapodlabs";
+          selectPreviewEstate(targetEstate, { repoId: "" });
+        };
+      }
 
       if (orientationDismissBtn && orientationBar) {
         orientationDismissBtn.onclick = function () {
@@ -17231,7 +17618,7 @@
         addManagedListener(doc, "keydown", function (event) {
           if (!event) return;
           var control = event.target && event.target.closest && event.target.closest(
-            "#btn-brand, #btn-estate, #btn-role-perspective, #btn-cockpits-menu, .dm-preview-film, #dm-preview-film-popover, #dm-preview-demo-dock, #dm-preview-demo-popover, #dm-preview-orientation-bar, #dm-preview-investigation-popover, #admin-auth-gate"
+            "#btn-brand, #btn-estate, #btn-role-perspective, #btn-cockpits-menu, .dm-preview-film, #dm-preview-film-popover, #dm-preview-demo-dock, #dm-preview-demo-popover, #dm-preview-estate-dock, #dm-preview-orientation-bar, #dm-preview-investigation-popover, #admin-auth-gate"
           );
           if (event.key === " " && control) event.stopPropagation();
           if (event.key === "Escape" && (
@@ -19390,9 +19777,12 @@
       },
       close: function () { invalidateOnboardingQuote(); clearBrowserWorkspace(); clearAllTimers(); resetPreviewHoverState(); onboardingState.pollCancelled = true; unbindEvents(); unbindWindowEvents(); unmountDarkmatter(); abortAllInFlight(); coherenceChannel.close(); },
       setTheme: function (nextTheme) { applyTheme(nextTheme, true); },
+      selectPreviewEstate: function (estateId, opts) { return selectPreviewEstate(estateId, opts); },
       getState: function () {
         return {
           authenticated: Boolean(!skewBlocked && flowOk && profile && flow.validateSessionRecord(session, profile.projectOrigin, nowSec())),
+          activePreviewEstate: activePreviewEstate,
+          activePreviewRepoId: activePreviewRepoId,
           skewBlocked: skewBlocked,
           skewReason: skewReason,
           bootState: lifecycle.bootState,

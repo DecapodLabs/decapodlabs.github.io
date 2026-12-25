@@ -1,5 +1,12 @@
 # Intent
 
+## Default Public Decapod Labs Engineering Estate Portal Release (`20261224-decapodlabs-public-estate-274`, `code_01map1d4akm31ppj`)
+
+Publish the compiled 95-file portal release (`asset_release: 20261224-decapodlabs-public-estate-274`, `source_revision: aad2c35acc471d44cb6f7be683fb67514b78da7b`, `source_clean: true`) to `https://decapodlabs.ai/darkmatter/` so first-time visitors immediately land inside the actual public **Decapod Labs** engineering estate while preserving all `#340`/`#341` public website surfaces untouched:
+- **Public Decapod Labs Engineering Estate Default (`darkmatter/index.html`, `darkmatter/preview/decapodlabs-*.json`, `admin/darkmatter-superstructure-adapter.js`, `admin/admin.js`, `admin/admin.css`):** Promote nine verified public Decapod Labs repository projections (`DecapodLabs/darkmatter`, `DecapodLabs/decapod`, `DecapodLabs/memoria`, `DecapodLabs/pincher`, `DecapodLabs/amnion`, `DecapodLabs/dactyl`, `DecapodLabs/decapodlabs.github.io`, `DecapodLabs/homebrew-tap`, and `DecapodLabs/accountable-agentic-execution`, paired with live cached Custody proofs on `decapod` and `dactyl` and cross-repo fleet constellation ribbons) as the default signed-out `/darkmatter/` showcase (`<meta name="darkmatter-public-preview" content="decapodlabs-estate">`), with honest omission disclosure for `DecapodLabs/chela` (`1a5542ff`, 0 source modules) and a one-click estate switcher (`#dm-preview-estate-dock`) to explore the 18-repository external OSS showcase (`uber-go`, `hashicorp`, `kubernetes`, and peers).
+- **Cache-Distinct 95-File Verbatim Portal Bundle (`cloud-app-manifest.json`, `404.html`, `admin/*`, `cloud/*`, `darkmatter/*`, `metrics/index.html`, `pricing*`, `signup/index.html`, `cloud-flow.js`):** Rotate all portal cache-bust query keys cleanly to `20261224-decapodlabs-public-estate-274` with zero cache-key collisions against the predecessor manifest, preserving all `#340`/`#341` public site routes, styles, scripts, and `scripts/check-site.ts` byte-unchanged.
+- **Provenance & Estate UX Test Alignment (`tests/publication_provenance_test.ts`, `tests/darkmatter_ux_274_test.ts`):** Advance provenance verification to the exact 95-file inventory and `20261224-decapodlabs-public-estate-274` release key, pin SHA-256 adapter checks for all 9 new public Decapod Labs estate snapshots, and verify all 28 preview artifacts and `#dm-preview-estate-dock` switcher controls.
+
 ## Full-Estate Craftsman UI/UX Audit, Contrast Remediation & Optical Refinement (`fend_01manxjfprqjvtrb`)
 
 Audit all 22 public pages of `decapodlabs.ai` in real headless Chrome across desktop (`1440x900`) and mobile (`390x844`) viewports and execute a bespoke craftsman UI/UX refinement pass eliminating live contrast failures, uneven component baselines, header/footer surface drift, and cramped mobile layouts while preserving every signed portal bundle (`cloud-app-manifest.json`, `darkmatter/`, `admin/`, `pricing*`), `scripts/check-site.ts`, exact Darkmatter Pro pricing, zero `U+2014` em-dashes, and zero private internal references:
@@ -554,7 +561,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ca4ada054c08fbf4c25acd94fc1ade403b8b57a471009fab6f6ba1ef11a5a16f`
+- Repository signal fingerprint: `f90025a806a47d03744848186cdb35f0795fd6f73007460370be2097213fef08`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (20 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
