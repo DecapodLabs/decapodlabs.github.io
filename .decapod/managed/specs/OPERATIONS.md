@@ -1,5 +1,10 @@
 # Operations
 
+## Default Public Decapod Labs Estate Bundle Publication (`20261224-decapodlabs-public-estate-274`, `code_01map1d4akm31ppj`)
+
+- **Cache-Distinct Verbatim Portal Export & Predecessor Check (`cloud-app-manifest.json`, `darkmatter/preview/decapodlabs-*.json`):** Export the 95-file portal release (`asset_release: "20261224-decapodlabs-public-estate-274"`, `source_revision: "aad2c35acc471d44cb6f7be683fb67514b78da7b"`, `source_clean: true`) verbatim into an isolated worktree branched from accepted `origin/main` (`a8287509999d1fbfffd310a0b1142372597b56bb`, preserving all `#340`/`#341` public site files untouched), retaining all prior `darkmatter/morphogenesis/<rev>/` directories, and verify `95/95` SHA-256 digests, upstream source parity (`source_verified: true`), and zero cache-key collisions against the predecessor manifest.
+- **Full Offline, Rendered & Governed Qualification Gate (`scripts/check-site.ts`, `tests/`, Headless Chrome, `decapod validate`):** Run untouched `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts`, all 19 Deno test suites (`91/91` passing), headless Chrome rendered desktop (`1440x900`) and mobile (`390x844`, `320x568`) verification on `/darkmatter/`, `decapod rpc --op specs.refresh`, governed plan/claim/spec-review/trajectory/checkpoint updates, and `decapod validate --format json` (`publication_ready: true`) before opening the non-draft PR.
+
 ## Hosted Darkmatter Mobile UX & Pre-Cached Governance Estate Publication (`code_01manrvjwxfwph73`)
 
 - **Clean Verbatim Portal Export & Source Verification (`cloud-app-manifest.json`, `darkmatter/preview/decapodlabs-*.json`):** Export the 86-file portal bundle from clean upstream commit `6bf412747c850087c7855c3f84f001c171eb2d60` (`source_clean: true`, `asset_release: "20261224-pro-purchase-first-funnel"`) into an isolated site worktree while retaining all prior revision-addressed `darkmatter/morphogenesis/<rev>/` directories, and verify `86/86` SHA-256 digests and byte-for-byte upstream source parity (`source_verified: true`). Note that because upstream commit `6bf412747c850087c7855c3f84f001c171eb2d60` retained `asset_release: "20261224-pro-purchase-first-funnel"`, operators should confirm post-merge edge cache freshness on `admin/admin.css`, `admin/darkmatter-superstructure-adapter.js`, and `darkmatter/index.html` after GitHub Pages deploys.
@@ -149,7 +154,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ca4ada054c08fbf4c25acd94fc1ade403b8b57a471009fab6f6ba1ef11a5a16f`
+- Repository signal fingerprint: `f90025a806a47d03744848186cdb35f0795fd6f73007460370be2097213fef08`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (20 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -15,7 +15,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   assert(manifest.version === 1, 'manifest version === 1');
   assert(manifest.product === 'decapod-cloud-web', 'manifest product === decapod-cloud-web');
   assert(manifest.contract_version === 1, 'manifest contract_version === 1');
-  assert(manifest.asset_release === '20261224-pro-purchase-first-funnel', 'manifest asset_release');
+  assert(manifest.asset_release === '20261224-decapodlabs-public-estate-274', 'manifest asset_release');
   assert(typeof manifest.source_revision === 'string' && /^[a-f0-9]{40}$/.test(manifest.source_revision), 'source_revision 40-char git SHA');
   assert(manifest.source_clean === true, 'source_clean === true');
   assert(manifest.files && typeof manifest.files === 'object', 'manifest.files object present');
@@ -46,6 +46,15 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     'cloud/admin/index.html',
     'admin/index.html',
     'darkmatter/index.html',
+    'darkmatter/preview/decapodlabs-darkmatter.json',
+    'darkmatter/preview/decapodlabs-decapod.json',
+    'darkmatter/preview/decapodlabs-memoria.json',
+    'darkmatter/preview/decapodlabs-pincher.json',
+    'darkmatter/preview/decapodlabs-amnion.json',
+    'darkmatter/preview/decapodlabs-dactyl.json',
+    'darkmatter/preview/decapodlabs-site.json',
+    'darkmatter/preview/decapodlabs-homebrew-tap.json',
+    'darkmatter/preview/decapodlabs-accountable-agentic-execution.json',
     'darkmatter/preview/decapodlabs-decapod-v0.201.2.json',
     'darkmatter/preview/decapodlabs-dactyl-v0.29.0.json',
     'darkmatter/preview/decapodlabs-constellation.json',
@@ -106,7 +115,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   const viewer = await Deno.readTextFile('admin/darkmatter-repository.js');
   assert(adapter.includes(`from './darkmatter-repository.js?v=${manifest.asset_release}'`), 'repository viewer release key');
   assert(viewer.includes(`from './darkmatter-git-evidence.js?v=${manifest.asset_release}'`), 'evidence reader release key');
-  assert(expectedPaths.length === 86 && Object.keys(manifest.files).length === expectedPaths.length, 'exact 86-file public bundle inventory');
+  assert(expectedPaths.length === 95 && Object.keys(manifest.files).length === expectedPaths.length, 'exact 95-file public bundle inventory');
   for (const rel of expectedPaths) {
     const expectedHash = manifest.files[rel];
     assert(typeof expectedHash === 'string' && /^[a-f0-9]{64}$/.test(expectedHash), `valid sha256 entry for ${rel}`);
@@ -273,7 +282,8 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   assert(dmAdapterJs.includes('darkmatter.control_plane_manifest.v1') && dmAdapterJs.includes('decapod.effective-config.v1') && dmAdapterJs.includes("'org-control-plane'") && dmAdapterJs.includes("'agent-effective-config'") && dmAdapterJs.includes('containsControlPlanePlaintextSecret') && dmAdapterJs.includes('stripControlPlaneSecretFields'), 'admin/darkmatter-superstructure-adapter.js must bind role-scoped org-control-plane and agent-effective-config contracts with plaintext-secret scrubbing');
   assert(dmAdapterJs.includes('darkmatter.superstructure.webgl2.pbr.v1') && dmAdapterJs.includes('cook_torrance_ggx_pbr_superstructure'), 'admin/darkmatter-superstructure-adapter.js must enforce WebGL2 Cook-Torrance GGX PBR contract');
   assert(
-    dmAdapterJs.includes("'decapodlabs-decapod-v0.201.2'") &&
+    dmAdapterJs.includes("PUBLIC_PREVIEW_DECAPODLABS_MARKER = 'decapodlabs-estate'") &&
+      dmAdapterJs.includes("'decapodlabs-decapod-v0.201.2'") &&
       dmAdapterJs.includes("'decapodlabs-dactyl-v0.29.0'") &&
       dmAdapterJs.includes("'decapodlabs-constellation'") &&
       dmAdapterJs.includes(manifest.files['darkmatter/preview/decapodlabs-decapod-v0.201.2.json']) &&
@@ -281,7 +291,30 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
       dmAdapterJs.includes(manifest.files['darkmatter/preview/decapodlabs-constellation.json']) &&
       dmAdapterJs.includes('loadFleetConstellation') &&
       dmAdapterJs.includes('fetchFleetConstellation'),
-    'admin/darkmatter-superstructure-adapter.js must wire SHA-256-verified pre-cached DecapodLabs governance estate and fleet constellation snapshots',
+    'admin/darkmatter-superstructure-adapter.js must wire SHA-256-verified pre-cached DecapodLabs public estate and governance constellation snapshots',
+  );
+  const publicEstateSnapshots: [string, string][] = [
+    ['darkmatter/preview/decapodlabs-darkmatter.json', 'DecapodLabs/darkmatter'],
+    ['darkmatter/preview/decapodlabs-decapod.json', 'DecapodLabs/decapod'],
+    ['darkmatter/preview/decapodlabs-memoria.json', 'DecapodLabs/memoria'],
+    ['darkmatter/preview/decapodlabs-pincher.json', 'DecapodLabs/pincher'],
+    ['darkmatter/preview/decapodlabs-amnion.json', 'DecapodLabs/amnion'],
+    ['darkmatter/preview/decapodlabs-dactyl.json', 'DecapodLabs/dactyl'],
+    ['darkmatter/preview/decapodlabs-site.json', 'DecapodLabs/decapodlabs.github.io'],
+    ['darkmatter/preview/decapodlabs-homebrew-tap.json', 'DecapodLabs/homebrew-tap'],
+    ['darkmatter/preview/decapodlabs-accountable-agentic-execution.json', 'DecapodLabs/accountable-agentic-execution'],
+  ];
+  for (const [rel, expectedRepo] of publicEstateSnapshots) {
+    assert(dmAdapterJs.includes(manifest.files[rel]), `adapter must pin SHA-256 digest for ${rel}`);
+    const parsed = JSON.parse(await Deno.readTextFile(rel));
+    assert(parsed.repository === expectedRepo && /^[a-f0-9]{40}$/.test(parsed.commit || ''), `public estate snapshot metadata valid for ${rel}`);
+  }
+  assert(
+    dmIndexHtml.includes('<meta name="darkmatter-public-preview" content="decapodlabs-estate">') &&
+      dmIndexHtml.includes('id="dm-preview-estate-dock"') &&
+      dmIndexHtml.includes('id="dm-preview-estate-decapodlabs"') &&
+      dmIndexHtml.includes('id="dm-preview-estate-public"'),
+    'darkmatter/index.html must default to the public Decapod Labs engineering estate with switcher to other public estates',
   );
   assert(!dmAdapterJs.includes('\u2014') && !/\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write|localStorage|serviceWorker)\b/.test(dmAdapterJs), 'admin/darkmatter-superstructure-adapter.js must contain zero unsafe DOM sinks, storage, or em-dashes');
 

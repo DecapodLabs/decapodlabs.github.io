@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "cfc4cb48724aa4e6a336d20e4e91a8ba70324b59",
+    "accepted_commit": "a8287509999d1fbfffd310a0b1142372597b56bb",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -145,54 +145,38 @@
     }
   },
   "change": {
-    "id": "change_01MANXPBA50VFZD0T4EREGYAFN",
-    "base_commit": "cfc4cb48724aa4e6a336d20e4e91a8ba70324b59",
+    "id": "change_01MAP1F0KFQW7EYD0SQV68VXG4",
+    "base_commit": "a8287509999d1fbfffd310a0b1142372597b56bb",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim_craft_boundaries_02": {
-      "statement": "Signed portal provenance surfaces (cloud-app-manifest.json, darkmatter/, admin/, pricing.html, pricing/index.html) and scripts/check-site.ts remain untouched, with zero U+2014 em-dashes and exact catalog pricing preserved",
-      "falsifier": "git diff --name-only origin/main touches any forbidden provenance path or scripts/check-site.ts, or check-site.ts / publication_provenance_test.ts / end_user_copy_and_footer_test.ts fails",
+    "decapodlabs-public-estate-274-bundle": {
+      "statement": "All 95 compiled portal files under asset_release 20261224-decapodlabs-public-estate-274 exported verbatim from clean upstream revision aad2c35acc471d44cb6f7be683fb67514b78da7b pass SHA-256, upstream parity, and predecessor cache-key non-collision checks, make the 9-repo public Decapod Labs engineering estate the default /darkmatter/ experience with a switcher to 18 public OSS repos, leave all #340/#341 public site surfaces untouched, and pass scripts/check-site.ts, all 91 Deno tests, and headless Chrome desktop/mobile layout checks.",
+      "falsifier": "Any failure in directory publication verification against aad2c35acc471d44cb6f7be683fb67514b78da7b and predecessor manifest, scripts/check-site.ts, deno test tests/ (91/91), or headless Chrome desktop/mobile verification.",
       "status": "supported",
       "proof_refs": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "tests/end_user_copy_and_footer_test.ts",
-        "tests/publication_provenance_test.ts"
-      ]
-    },
-    "claim_craft_contrast_01": {
-      "statement": "All 22 public routes of decapodlabs.ai pass WCAG AA contrast with zero contrast violations, zero horizontal overflow, zero JS/console errors, zero local 404s, zero broken images, and hit-testable footers on both 1440x900 desktop and 390x844 mobile viewports",
-      "falsifier": "Headless Chrome CDP audit reports any contrast violation, overflowX > 0, JS error, local HTTP >= 400, broken image, or occluded footer via elementFromPoint on any of the 22 public routes",
-      "status": "supported",
-      "proof_refs": [
-        "deno test --no-remote --no-npm --allow-read=. tests/ (91 passed, 0 failed)",
-        "headless Chrome CDP 22-route desktop (1440x900) and mobile (390x844) audit + PNG visual inspection",
-        "tests/craftsman_ui_ux_test.ts"
+        "deno-test:91/91-pass",
+        "headless-chrome-cdp:desktop-1440-mobile-390-320-pass",
+        "scripts/check-site.ts:pass",
+        "verify-cloud-web-publication.mjs:95/95-source-and-predecessor-verified"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "ckpt_craftsman_ui_ux_01",
-      "summary": "Full-estate craftsman UI/UX refinement across decapodlabs.ai: P0 contrast rescue on /assurance/, /specs/, homepage #film, essays, /decapod.html, and WCAG AA vermilion CTAs; deep obsidian header & footer unity; balanced 3+2 component and evidence grids; compact mobile ergonomics; Talk-to-Us focus polish; living specs and tests/craftsman_ui_ux_test.ts",
-      "input_digest": "sha256:d5df69e540a43b37b11975836a1a14e72eebf97dc3fe728cf4cdea22d476237e",
+      "id": "cp-decapodlabs-public-estate-274",
+      "summary": "Publish 95-file 20261224-decapodlabs-public-estate-274 Darkmatter portal bundle making the public Decapod Labs engineering estate the default experience (#274 / #315)",
+      "input_digest": "sha256:70bfc844765fe255870cfad97bb7759a72873ddcc35935763a1eb173e9a3791a",
       "proof_refs": [
-        "scripts/check-site.ts",
-        "tests/craftsman_ui_ux_test.ts"
-      ]
-    },
-    {
-      "id": "ckpt_craftsman_ui_ux_02",
-      "summary": "Recorded explicit SECURITY.md and OPERATIONS.md spec reviews bound to current craftsman UI/UX candidate",
-      "input_digest": "sha256:6a0c84c161039dabce898180fb78bb5c2762bdd9bc6c5370da511a20dd3283f2",
-      "proof_refs": [
-        "scripts/check-site.ts",
-        "tests/craftsman_ui_ux_test.ts"
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. tests/ (91/91)",
+        "headless-chrome-cdp:1440-390-320-pass",
+        "verify-cloud-web-publication:95/95-verified"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MANXPBA50VFZD0T4EREGYAFN": {
+    "intent:change_01MAP1F0KFQW7EYD0SQV68VXG4": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -202,14 +186,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MANXPBA50VFZD0T4EREGYAFN",
+      "id": "intent:change_01MAP1F0KFQW7EYD0SQV68VXG4",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Craftsman UI/UX audit and refinement across decapodlabs.ai public pages",
-      "refined_intent": "Craftsman UI/UX audit and refinement across decapodlabs.ai public pages",
+      "raw_intent": "Publish public Decapod Labs engineering estate default Darkmatter portal bundle (#274 / #315)",
+      "refined_intent": "Publish public Decapod Labs engineering estate default Darkmatter portal bundle (#274 / #315)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -218,23 +202,13 @@
     "plan": {
       "constraints": {
         "file_touch_budget": null,
-        "forbidden_paths": [
-          "cloud-app-manifest.json",
-          "darkmatter/",
-          "admin/",
-          "pricing.html",
-          "pricing/index.html",
-          "scripts/check-site.ts"
-        ]
+        "forbidden_paths": []
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Visually inspect all major decapodlabs.ai pages at 1440x900 and 390x844 in headless Chrome and execute a bespoke craftsman UI/UX refinement pass fixing contrast regressions (/assurance/, /specs/, essay CTAs, decapod.html copy buttons and bylines, WCAG AA vermilion buttons), optical alignment, mobile ergonomics, nav/footer unity, and direct end-user built-in/standalone clarity without touching signed portal bundles or scripts/check-site.ts",
+      "intent": "Publish public Decapod Labs engineering estate default Darkmatter portal bundle (#274 / #315)",
       "phases": [],
       "proof_hooks": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests/",
-        "headless Chrome 1440x900 + 390x844 visual screenshot & DOM audit across all modified routes",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
@@ -242,62 +216,66 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented obsidian surface scoping, WCAG AA vermilion floor, fallback background-color resilience, 3+2 6-column subgrids, deep obsidian nav opacity, and tests/craftsman_ui_ux_test.ts",
-          "reviewed_code_fingerprint": "ca4ada054c08fbf4c25acd94fc1ade403b8b57a471009fab6f6ba1ef11a5a16f",
-          "reviewed_diff_fingerprint": "db51c2cb4d3677f419d57a4b2bf907050d2faa1beee6dbb65229484b2fa089ad",
-          "spec_material_hash": "4059bac5d45356b0765bb393cec2a298b0ac5880dc6891a03c3812c7fa472348"
+          "reason": "Documented 95-file cache-distinct 20261224-decapodlabs-public-estate-274 bundle, 9-repo Decapod Labs public estate default, dual-estate switcher, and updated provenance/UX regression tests",
+          "reviewed_code_fingerprint": "f90025a806a47d03744848186cdb35f0795fd6f73007460370be2097213fef08",
+          "reviewed_diff_fingerprint": "2fa75586a0af87ea7190f9dff5a939e76e38a524566814e3058cb2de5f4f69cc",
+          "spec_material_hash": "733b300528dade6b9fd9ab5c13208f69f3098f57249a6173be5204f833146133"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented cache-busted ?v=20261225-craft surfaces, updated specs/specs.css SHA-256 pin, unified nav/footer/walkthrough contracts, and 22-route Chrome + 91-test verification",
-          "reviewed_code_fingerprint": "ca4ada054c08fbf4c25acd94fc1ade403b8b57a471009fab6f6ba1ef11a5a16f",
-          "reviewed_diff_fingerprint": "db51c2cb4d3677f419d57a4b2bf907050d2faa1beee6dbb65229484b2fa089ad",
-          "spec_material_hash": "524a03646df36172b5c9a3bfc3e16fe82b89b87309a9010c13a2c8b42f21f289"
+          "reason": "Documented 95-file cloud-app-manifest.json, 9 public Decapod Labs snapshot endpoints, #dm-preview-estate-dock switcher, and preserved #340/#341 public site contracts",
+          "reviewed_code_fingerprint": "f90025a806a47d03744848186cdb35f0795fd6f73007460370be2097213fef08",
+          "reviewed_diff_fingerprint": "2fa75586a0af87ea7190f9dff5a939e76e38a524566814e3058cb2de5f4f69cc",
+          "spec_material_hash": "d34728f65a8c656be43665eb23c52f6a3288fcce99fc60df8ea0daca5e3e874e"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No workflow, portal export procedure, or deployment topology changed; verification remains offline check-site.ts, Deno test suite (91/91), and headless Chrome CDP visual verification",
-          "reviewed_code_fingerprint": "ca4ada054c08fbf4c25acd94fc1ade403b8b57a471009fab6f6ba1ef11a5a16f",
-          "reviewed_diff_fingerprint": "db51c2cb4d3677f419d57a4b2bf907050d2faa1beee6dbb65229484b2fa089ad",
-          "spec_material_hash": "ee80a58b870a7b76912b6c0a52e0ef8332c64b9fb02c3b7eb4f6a085768b9340"
+          "reason": "Documented cache-distinct 95-file export from clean upstream revision aad2c35acc471d44cb6f7be683fb67514b78da7b and full offline, Chrome, and Decapod validation gates",
+          "reviewed_code_fingerprint": "f90025a806a47d03744848186cdb35f0795fd6f73007460370be2097213fef08",
+          "reviewed_diff_fingerprint": "2fa75586a0af87ea7190f9dff5a939e76e38a524566814e3058cb2de5f4f69cc",
+          "spec_material_hash": "cb1d86d1e49244bdae3a2a41620323a0bb8b7b9714dd0116c0dfc68cdf0dede2"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified strictly static visual/CSS/HTML craft and WCAG AA contrast updates only: all 86 cloud-app-manifest.json portal files, darkmatter/, admin/, pricing*, scripts/check-site.ts, zero-script /specs/** (with recomputed exact SHA-256 specs/specs.css pin), zero-analytics boundaries, and confidentiality gates remain untouched and verified by 91/91 Deno tests",
-          "reviewed_code_fingerprint": "ca4ada054c08fbf4c25acd94fc1ade403b8b57a471009fab6f6ba1ef11a5a16f",
-          "reviewed_diff_fingerprint": "db51c2cb4d3677f419d57a4b2bf907050d2faa1beee6dbb65229484b2fa089ad",
-          "spec_material_hash": "75914c65abd5c2aca206bbd24fe7c0748574d94627c706d5279190842ebcecd8"
+          "reason": "Documented 95-file verbatim SHA-256 provenance, predecessor cache-key collision verification, and WebCrypto SHA-256 read-only enforcement on all 9 public Decapod Labs snapshots",
+          "reviewed_code_fingerprint": "f90025a806a47d03744848186cdb35f0795fd6f73007460370be2097213fef08",
+          "reviewed_diff_fingerprint": "2fa75586a0af87ea7190f9dff5a939e76e38a524566814e3058cb2de5f4f69cc",
+          "spec_material_hash": "b83ffcd31d6c9c419518082607787960ab6074bca2eefae5944769aede37f310"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Craftsman UI/UX audit and refinement across decapodlabs.ai public pages",
+      "title": "Publish public Decapod Labs engineering estate default Darkmatter portal bundle (#274 / #315)",
       "todo_ids": [
-        "fend_01manxjfprqjvtrb"
+        "code_01map1d4akm31ppj"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798181632Z"
+      "updated_at": "1798183789Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:b14190c0e14bc3731f1f626267fc32bf10b071d894d5683422406d331518f27a",
+      "artifact_hash": "sha256:cd1cd9774384562ee3a7d8d32a979f7b33ee45feeea913ae9d79088f8d2807dd",
       "checks": [
         {
-          "name": "chrome-visual-22-routes",
+          "name": "deno-test-suite",
           "status": "passed"
         },
         {
-          "name": "deno-tests-91",
+          "name": "headless-chrome-mobile-desktop",
           "status": "passed"
         },
         {
           "name": "static-source",
+          "status": "passed"
+        },
+        {
+          "name": "verify-cloud-web-publication",
           "status": "passed"
         }
       ],
@@ -306,20 +284,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MANXPBA50VFZD0T4EREGYAFN",
+            "intent_id": "intent:change_01MAP1F0KFQW7EYD0SQV68VXG4",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MANXPBA50VFZD0T4EREGYAFN",
+            "intent_id": "intent:change_01MAP1F0KFQW7EYD0SQV68VXG4",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MANXPBJKJHMRMAZQP38HZK34",
+            "detail": "trajectory:branch_01MAP1F0QGFVNR38NMJVCZ8X0H",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MANXPBA50VFZD0T4EREGYAFN",
+            "intent_id": "intent:change_01MAP1F0KFQW7EYD0SQV68VXG4",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -328,71 +306,62 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MANXPBJKJHMRMAZQP38HZK34": {
+          "branch_01MAP1F0QGFVNR38NMJVCZ8X0H": {
             "evidence_only": true,
-            "id": "branch_01MANXPBJKJHMRMAZQP38HZK34",
-            "intent_id": "intent:change_01MANXPBA50VFZD0T4EREGYAFN",
+            "id": "branch_01MAP1F0QGFVNR38NMJVCZ8X0H",
+            "intent_id": "intent:change_01MAP1F0KFQW7EYD0SQV68VXG4",
             "steps": [
               {
                 "action": "verification",
-                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+                "command": "verify-cloud-web-publication --verify-source --previous-manifest",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "styles.css",
-                  "tecr.css",
-                  "specs/specs.css",
-                  "trust/trust.css",
-                  "main.js",
-                  "contact/booking.js",
-                  "index.html",
-                  "products.html",
-                  "decapod.html",
-                  "enterprise/index.html",
-                  "assurance/index.html",
-                  "specs/index.html",
-                  "styles.css",
-                  "tecr.css",
-                  "specs/specs.css",
-                  "trust/trust.css",
-                  "main.js",
-                  "contact/booking.js",
-                  "index.html",
-                  "products.html",
-                  "decapod.html",
-                  "enterprise/index.html",
-                  "assurance/index.html",
-                  "contact/index.html",
-                  "films/index.html",
-                  "research/index.html",
-                  "research/benchmarks/index.html",
-                  "research/rollback/index.html",
-                  "research/cases/authorization-repair/index.html",
-                  "trust/index.html",
-                  "status/index.html",
-                  "clack/index.html",
-                  "gate/index.html",
-                  "trwa.html",
-                  "teea.html",
-                  "tbop.html",
-                  "tecr.html",
-                  "tiai.html",
-                  "ltaw/index.html",
-                  "specs/index.html",
-                  "specs/extension-sdk/index.html",
-                  "specs/causal-inquisition/index.html",
-                  "specs/crypto-agility/index.html",
-                  "tests/craftsman_ui_ux_test.ts",
+                  "cloud-app-manifest.json",
+                  "scripts/check-site.ts",
+                  "tests/publication_provenance_test.ts",
+                  "tests/darkmatter_ux_274_test.ts",
+                  "cloud-app-manifest.json",
+                  "404.html",
+                  "admin/admin.css",
+                  "admin/admin.js",
+                  "admin/darkmatter-repository.js",
+                  "admin/darkmatter-superstructure-adapter.js",
+                  "admin/index.html",
+                  "cloud-flow.js",
+                  "cloud/admin/index.html",
+                  "cloud/index.html",
+                  "darkmatter/index.html",
+                  "darkmatter/preview/decapodlabs-darkmatter.json",
+                  "darkmatter/preview/decapodlabs-decapod.json",
+                  "darkmatter/preview/decapodlabs-memoria.json",
+                  "darkmatter/preview/decapodlabs-pincher.json",
+                  "darkmatter/preview/decapodlabs-amnion.json",
+                  "darkmatter/preview/decapodlabs-dactyl.json",
+                  "darkmatter/preview/decapodlabs-site.json",
+                  "darkmatter/preview/decapodlabs-homebrew-tap.json",
+                  "darkmatter/preview/decapodlabs-accountable-agentic-execution.json",
+                  "metrics/index.html",
+                  "pricing.html",
+                  "pricing.js",
+                  "pricing/index.html",
+                  "signup/index.html",
+                  "tests/publication_provenance_test.ts",
+                  "tests/darkmatter_ux_274_test.ts",
                   ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "Verified 95/95 SHA-256 digests, upstream parity at aad2c35acc471d44cb6f7be683fb67514b78da7b, and zero cache-key collisions against prior manifest",
                   "scripts/check-site.ts passed (16 docs, 838 local assets, 209 fragment links, 74 sitemap URLs)",
-                  "deno test passed 91/91 including new tests/craftsman_ui_ux_test.ts with WCAG AA negative control",
-                  "Headless Chrome 1440x900 + 390x844 verified 22/22 routes: 0 overflowX, 0 JS errors, 0 local 404s, 0 broken images, 0 WCAG contrast violations, 22/22 hit-testable footers on desktop and mobile"
+                  "deno test tests/ passed 91/91 across all 19 suites including #340/#341 craftsman UI/UX and confidentiality/em-dash gates",
+                  "Headless Chrome verified 0px overflow, 0 page errors, default Decapod Labs estate active, and 200 OK on all 9 decapodlabs-*.json estate snapshots across 1440x900, 390x844, and 320x568"
                 ],
                 "proof_refs": [
+                  "verify-cloud-web-publication",
                   "static-source",
-                  "deno-tests-91",
-                  "chrome-visual-22-routes"
+                  "deno-test-suite",
+                  "headless-chrome-mobile-desktop"
                 ],
                 "scope": [
                   "root"
@@ -407,65 +376,55 @@
       "declared_commands": [
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
         "deno test --no-remote --no-npm --allow-read=. tests/",
-        "headless Chrome CDP 22-route desktop 1440x900 + mobile 390x844 visual and DOM audit"
+        "verify-cloud-web-publication --verify-source --previous-manifest"
       ],
       "destination": "pull request",
       "evidence": [
-        "Headless Chrome 1440x900 + 390x844 verified 22/22 routes: 0 overflowX, 0 JS errors, 0 local 404s, 0 broken images, 0 WCAG contrast violations, 22/22 hit-testable footers on desktop and mobile",
-        "deno test passed 91/91 including new tests/craftsman_ui_ux_test.ts with WCAG AA negative control",
+        "Headless Chrome verified 0px overflow, 0 page errors, default Decapod Labs estate active, and 200 OK on all 9 decapodlabs-*.json estate snapshots across 1440x900, 390x844, and 320x568",
+        "Verified 95/95 SHA-256 digests, upstream parity at aad2c35acc471d44cb6f7be683fb67514b78da7b, and zero cache-key collisions against prior manifest",
+        "deno test tests/ passed 91/91 across all 19 suites including #340/#341 craftsman UI/UX and confidentiality/em-dash gates",
         "scripts/check-site.ts passed (16 docs, 838 local assets, 209 fragment links, 74 sitemap URLs)"
       ],
       "inspected_files": [
-        "assurance/index.html",
-        "contact/booking.js",
-        "decapod.html",
-        "enterprise/index.html",
-        "index.html",
-        "main.js",
-        "products.html",
-        "specs/index.html",
-        "specs/specs.css",
-        "styles.css",
-        "tecr.css",
-        "trust/trust.css"
+        "cloud-app-manifest.json",
+        "scripts/check-site.ts",
+        "tests/darkmatter_ux_274_test.ts",
+        "tests/publication_provenance_test.ts"
       ],
-      "intent_id": "intent:change_01MANXPBA50VFZD0T4EREGYAFN",
+      "intent_id": "intent:change_01MAP1F0KFQW7EYD0SQV68VXG4",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
-        "assurance/index.html",
-        "clack/index.html",
-        "contact/booking.js",
-        "contact/index.html",
-        "decapod.html",
-        "enterprise/index.html",
-        "films/index.html",
-        "gate/index.html",
-        "index.html",
-        "ltaw/index.html",
-        "main.js",
-        "products.html",
-        "research/benchmarks/index.html",
-        "research/cases/authorization-repair/index.html",
-        "research/index.html",
-        "research/rollback/index.html",
-        "specs/causal-inquisition/index.html",
-        "specs/crypto-agility/index.html",
-        "specs/extension-sdk/index.html",
-        "specs/index.html",
-        "specs/specs.css",
-        "status/index.html",
-        "styles.css",
-        "tbop.html",
-        "tecr.css",
-        "tecr.html",
-        "teea.html",
-        "tests/craftsman_ui_ux_test.ts",
-        "tiai.html",
-        "trust/index.html",
-        "trust/trust.css",
-        "trwa.html"
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "404.html",
+        "admin/admin.css",
+        "admin/admin.js",
+        "admin/darkmatter-repository.js",
+        "admin/darkmatter-superstructure-adapter.js",
+        "admin/index.html",
+        "cloud-app-manifest.json",
+        "cloud-flow.js",
+        "cloud/admin/index.html",
+        "cloud/index.html",
+        "darkmatter/index.html",
+        "darkmatter/preview/decapodlabs-accountable-agentic-execution.json",
+        "darkmatter/preview/decapodlabs-amnion.json",
+        "darkmatter/preview/decapodlabs-dactyl.json",
+        "darkmatter/preview/decapodlabs-darkmatter.json",
+        "darkmatter/preview/decapodlabs-decapod.json",
+        "darkmatter/preview/decapodlabs-homebrew-tap.json",
+        "darkmatter/preview/decapodlabs-memoria.json",
+        "darkmatter/preview/decapodlabs-pincher.json",
+        "darkmatter/preview/decapodlabs-site.json",
+        "metrics/index.html",
+        "pricing.html",
+        "pricing.js",
+        "pricing/index.html",
+        "signup/index.html",
+        "tests/darkmatter_ux_274_test.ts",
+        "tests/publication_provenance_test.ts"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -473,10 +432,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MANXPBJKJHMRMAZQP38HZK34",
+      "run_id": "branch_01MAP1F0QGFVNR38NMJVCZ8X0H",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "fend_01manxjfprqjvtrb",
+      "task_id": "code_01map1d4akm31ppj",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

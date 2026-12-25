@@ -1,5 +1,5 @@
 // Browser-direct GitHub observations are independent of the published mesh and database.
-import { createGitEvidenceReader } from './darkmatter-git-evidence.js?v=20261224-pro-purchase-first-funnel';
+import { createGitEvidenceReader } from './darkmatter-git-evidence.js?v=20261224-decapodlabs-public-estate-274';
 
 const SHA = /^[a-f0-9]{40}$/;
 const PAGE = 30;

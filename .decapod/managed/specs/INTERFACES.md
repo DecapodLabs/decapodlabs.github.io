@@ -1,5 +1,12 @@
 # Interfaces
 
+## Default Public Decapod Labs Engineering Estate Portal Surface (`20261224-decapodlabs-public-estate-274`, `code_01map1d4akm31ppj`)
+
+- **`GET /cloud-app-manifest.json`:** Pins `version: 1`, `product: "decapod-cloud-web"`, `contract_version: 1`, `asset_release: "20261224-decapodlabs-public-estate-274"`, `source_revision: "aad2c35acc471d44cb6f7be683fb67514b78da7b"`, `source_clean: true`, and exact SHA-256 digests across all 95 published portal files (91 text assets and 4 binary assets).
+- **`GET /darkmatter/preview/decapodlabs-{darkmatter,decapod,memoria,pincher,amnion,dactyl,site,homebrew-tap,accountable-agentic-execution}.json`:** Nine static read-only public Decapod Labs repository projection artifacts verified via WebCrypto SHA-256 inside `admin/darkmatter-superstructure-adapter.js` (`credentials: "omit"`, `redirect: "error"`), served alongside the existing `decapodlabs-{decapod-v0.201.2,dactyl-v0.29.0,constellation}.json` governance snapshots and 16 OSS snapshots (28 total preview files).
+- **`GET /darkmatter/` (`darkmatter/index.html`, `admin/admin.{js,css}`, `admin/darkmatter-superstructure-adapter.js`):** Declares `<meta name="decapod-asset-release" content="20261224-decapodlabs-public-estate-274">` and `<meta name="darkmatter-public-preview" content="decapodlabs-estate">`, defaults `#dm-preview-upstream-link` to `DecapodLabs/darkmatter@03065f23`, mounts `#dm-preview-estate-dock` with accessible tab switcher (`#dm-preview-estate-decapodlabs` `9 repos` default vs `#dm-preview-estate-public` `18 repos`) plus `#dm-preview-demo-switch-estate-btn` and honest `#dm-preview-demo-coverage` disclosure (`DecapodLabs/chela` `1a5542ff` omitted for 0 source modules), and advances cache-busted query keys across all sibling portal routes (`404.html`, `admin/index.html`, `cloud/admin/index.html`, `cloud/index.html`, `metrics/index.html`, `pricing.html`, `pricing/index.html`, `pricing.js`, `signup/index.html`, `cloud-flow.js`).
+- **Preserved Public Site Contracts & Verification Surface:** All `#340`/`#341` public site routes, styles, scripts, and `scripts/check-site.ts` remain untouched. Verified by strict predecessor-manifest and source-parity publication check (`95/95` files, `source_verified: true`), `scripts/check-site.ts` (`16` docs, `838` local assets, `209` fragment links, `74` sitemap URLs), all 19 Deno test suites (`91/91` passing), headless Chrome rendered desktop/mobile checks, and `decapod validate --format json`.
+
 ## Full-Estate Craftsman UI/UX Surface & Verified Contrast Contract (`fend_01manxjfprqjvtrb`)
 
 - **Cache-Busted Shared Assets (`styles.css?v=20261225-craft`, `main.js?v=20261225-craft`, `tecr.css?v=20261225-craft`, `trust/trust.css?v=20261225-craft`, `specs/specs.css?v=d17f72881b65064f951fcdf7953fc629eced5ac9bab79599413ecfe11fb343e3`):** Served across `index.html`, `products.html`, `decapod.html`, `enterprise/index.html`, `assurance/index.html`, `contact/index.html`, `status/index.html`, `trust/index.html`, `films/index.html`, `clack/index.html`, `research/**`, all 7 founder essays (`gate/`, `trwa.html`, `teea.html`, `tbop.html`, `tecr.html`, `tiai.html`, `ltaw/`), and all 4 zero-script `/specs/**` pages (which retain `/styles.css?v=20261214-metacog` and exact SHA-256 `specs/specs.css` pinning).
@@ -612,7 +619,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ca4ada054c08fbf4c25acd94fc1ade403b8b57a471009fab6f6ba1ef11a5a16f`
+- Repository signal fingerprint: `f90025a806a47d03744848186cdb35f0795fd6f73007460370be2097213fef08`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (20 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  var ASSET_RELEASE = "20261224-pro-purchase-first-funnel";
+  var ASSET_RELEASE = "20261224-decapodlabs-public-estate-274";
   var SCHEMA_VERSION = "darkmatter.public_estimate.v1";
   var CONTRIBUTOR_MONTHLY_CENTS = 5000;
   var CONTRIBUTOR_ANNUAL_CENTS = 55200;
