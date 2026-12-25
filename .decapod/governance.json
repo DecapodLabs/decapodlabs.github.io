@@ -171,6 +171,15 @@
         "headless-chrome:1440x900-390x844-verified",
         "scripts/check-site.ts:passed"
       ]
+    },
+    {
+      "id": "cp-monument-spec-reviews",
+      "summary": "Recorded current-content-bound spec reviews across ARCHITECTURE, INTERFACES, SECURITY, and OPERATIONS",
+      "input_digest": "sha256:0f1b4d459001bc51556b08d50baf72887f18097660b8c6bb06d180f295c8e094",
+      "proof_refs": [
+        "deno-test:92-passed-0-failed",
+        "scripts/check-site.ts:passed"
+      ]
     }
   ],
   "intents": {
@@ -210,6 +219,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented HTML/CSS/canvas vertical rhythm and lensing center adjustments plus updated tests/site_uplift_311_318_test.ts and tests/end_user_copy_and_footer_test.ts assertions",
+          "reviewed_code_fingerprint": "37f2cf4bed090de31916227dedfe0e0fddb41addd22504ff7fb00360262757aa",
+          "reviewed_diff_fingerprint": "d9f376fc69436302900d4b3acd5ece30da5fa7789c3545c8f5be53523c42f167",
+          "spec_material_hash": "22aabc5046767a329b03fd34c7e90953acfd3a5ce4c1a19ef593d5822600e1bc"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented GET / monument contract (?v=20261225-monument), preserved immutable portal/script boundaries, and 92/92 Deno + headless Chrome desktop/mobile verification",
+          "reviewed_code_fingerprint": "37f2cf4bed090de31916227dedfe0e0fddb41addd22504ff7fb00360262757aa",
+          "reviewed_diff_fingerprint": "d9f376fc69436302900d4b3acd5ece30da5fa7789c3545c8f5be53523c42f167",
+          "spec_material_hash": "34f2687990a037954e2a5357b92a8930d44bca98390897fe8682294c00877eee"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No CI workflow, portal export procedure, or deployment topology changed; verification remains offline scripts/check-site.ts, Deno test suite (92/92), and headless Chrome visual checks",
+          "reviewed_code_fingerprint": "37f2cf4bed090de31916227dedfe0e0fddb41addd22504ff7fb00360262757aa",
+          "reviewed_diff_fingerprint": "d9f376fc69436302900d4b3acd5ece30da5fa7789c3545c8f5be53523c42f167",
+          "spec_material_hash": "cb1d86d1e49244bdae3a2a41620323a0bb8b7b9714dd0116c0dfc68cdf0dede2"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Surgical static HTML/CSS/canvas spacing and test update only; all 95 cloud-app-manifest.json portal files, darkmatter/, admin/, pricing*, scripts/check-site.ts, zero-analytics boundaries, CSP/referrer rules, and confidentiality gates remain byte-unchanged and verified by 92/92 Deno tests",
+          "reviewed_code_fingerprint": "37f2cf4bed090de31916227dedfe0e0fddb41addd22504ff7fb00360262757aa",
+          "reviewed_diff_fingerprint": "d9f376fc69436302900d4b3acd5ece30da5fa7789c3545c8f5be53523c42f167",
+          "spec_material_hash": "b83ffcd31d6c9c419518082607787960ab6074bca2eefae5944769aede37f310"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Remove Know your software tagline from top-of-page Darkmatter monument",
@@ -218,7 +261,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798185758Z"
+      "updated_at": "1798186219Z"
     },
     "trajectory": {
       "active_boundaries": [
