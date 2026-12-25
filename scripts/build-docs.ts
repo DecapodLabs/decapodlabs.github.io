@@ -595,7 +595,7 @@ function wrapHtml(opts: {
 <meta name="twitter:description" content="${escapeHtml(opts.description)}">
 <link rel="canonical" href="${escapeHtml(opts.canonical)}">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/styles.css?v=20261223-cal">
+<link rel="stylesheet" href="/styles.css?v=20261225-molecular">
 <link rel="stylesheet" href="/docs/docs.css?v=${CSS_VERSION}">
 <script type="application/ld+json">${JSON.stringify(opts.jsonLd)}</script>
 </head>
