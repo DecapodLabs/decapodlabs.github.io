@@ -201,8 +201,8 @@ function verifyHomepageNavDarkmatterAndNoAutoplay(indexHtml: string) {
   const hero = indexHtml.match(/<section\b[^>]*class="hero-stage"[^>]*>[\s\S]*?<\/section>/)?.[0];
   assert(hero, 'index.html has hero section');
   for (const required of [
-    'href="#quickstart">Install Darkmatter · Free <span aria-hidden="true">→</span></a>',
-    'href="https://decapodlabs.ai/darkmatter/">Explore in browser <span aria-hidden="true">→</span></a>',
+    'href="#quickstart">Install Darkmatter <span aria-hidden="true">→</span></a>',
+    'href="https://decapodlabs.ai/darkmatter/">Open in browser <span aria-hidden="true">→</span></a>',
     'href="#pricing">Darkmatter Pro ($50/mo) <span aria-hidden="true">→</span></a>',
     'brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter',
   ]) {
@@ -373,22 +373,22 @@ function verifyNoPublicPricingLeaks(indexHtml: string, productsHtml: string, llm
   );
 }
 
-Deno.test('The homepage explains metacognitive autonomy once in the hero', async () => {
+Deno.test('The homepage explains metacognitive autonomy once cleanly and keeps hero lead razor-concise', async () => {
   const html = await Deno.readTextFile('index.html');
   const sentence = 'Decapod gives agents metacognitive autonomy.';
-  const hero = html.match(/<section class="hero-stage"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
+  const features = html.match(/<section[^>]*\bid="features"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
   assert(html.split(sentence).length === 2, 'expected one homepage statement');
   assert(
-    hero.includes(sentence + ' They check assumptions against project rules, correct mistakes, and verify the result.'),
-    'keep the concrete explanation immediately after the hero statement',
+    features.includes(sentence + ' They check assumptions against project rules, correct mistakes, and verify the result'),
+    'keep the concrete explanation immediately after the metacognitive autonomy statement in #features',
   );
 });
 
-Deno.test('Hero promise stays in the lead paragraph with reachable research and install routes', async () => {
+Deno.test('Hero stays minimal and clear with reachable research and install routes', async () => {
   const html = await Deno.readTextFile('index.html');
   const hero = html.match(/<section class="hero-stage"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
   const lead = hero.match(/<p\b[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '';
-  assert(lead.includes('Decapod gives agents metacognitive autonomy. They check assumptions against project rules, correct mistakes, and verify the result.'), 'keep the promise in the first hero paragraph');
+  assert(lead === 'Decapod and Memoria built in. Free locally.', `hero lead must stay razor-concise (found: "${lead}")`);
   assert(Boolean(html.match(/<nav[^>]*aria-label="Site navigation"[^>]*>([\s\S]*?)<\/nav>/)?.[1]?.includes('href="/research/"')), 'research navigation');
   assert(html.includes('id="installSource" href="https://github.com/DecapodLabs/homebrew-tap"'), 'installer source destination');
 });

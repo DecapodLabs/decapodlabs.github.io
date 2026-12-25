@@ -479,24 +479,22 @@ Deno.test('#315/#317 Monumental gravitational Darkmatter title plane and exact s
   const proj = JSON.parse(projRaw);
   const site = proj.datasets.site;
   const shortSha = site.commit_sha.slice(0, 8);
-  const shortDigest = site.overview_content_digest.slice(0, 23) + '…';
 
   // Exact static/no-JS parity against authoritative exported JSON (#317 bug regression guard)
   assert(indexHtml.includes(`id="dmHudCommit">${site.repository} @ ${shortSha}</span>`), 'static #dmHudCommit must match exported JSON commit SHA');
   assert(
-    indexHtml.includes(`id="dmHudCounts">${site.component_count} modules · ${site.edge_count} edges · ${site.producer_version}</strong>`),
-    'static #dmHudCounts must match exported JSON component/edge counts verbatim',
-  );
-  assert(
-    indexHtml.includes(`id="dmHudDigest" title="${site.overview_content_digest}">${shortDigest}</code>`),
-    'static #dmHudDigest title and prefix must match exported JSON overview_content_digest byte-for-byte',
-  );
-  assert(
-    indexHtml.includes(`href="https://github.com/${site.repository}/tree/${site.commit_sha}"`),
-    'static #dmSourceRevLink must point to exact exported commit SHA on GitHub',
+    indexHtml.includes(`id="dmInspectorSourceLink" href="https://github.com/${site.repository}/tree/${site.commit_sha}"`),
+    'static #dmInspectorSourceLink must point to exact exported commit SHA on GitHub',
   );
   assert(!indexHtml.includes('Live projection:'), 'homepage must label pinned export honestly, never as a live continuously refreshed projection');
-  assert(indexHtml.includes('Explore the architecture behind this site.'), 'homepage provenance must include concise self-explanatory caption');
+  assert(!indexHtml.includes('id="dmProvenanceBlock"'), 'homepage hero must omit retired #dmProvenanceBlock provenance strip');
+  assert(indexHtml.includes('id="dmInspectHint"'), 'homepage hero must include separated quiet #dmInspectHint');
+  const scrollCueIdx = indexHtml.indexOf('id="dmScrollCue"');
+  const inspectHintIdx = indexHtml.indexOf('id="dmInspectHint"');
+  assert(
+    inspectHintIdx > 0 && scrollCueIdx > inspectHintIdx,
+    'standalone center-bottom #dmScrollCue must be separated cleanly after #dmInspectHint',
+  );
 
   // Monumental Darkmatter title plane: liberated from .dm-hero-inner, Darkmatter alone, luminous ivory, untouched conversion panel
   const monumentIdx = indexHtml.indexOf('id="dmMonumentPlane"');

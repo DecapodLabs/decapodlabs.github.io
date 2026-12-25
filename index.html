@@ -25,12 +25,12 @@
 <link rel="describedby" href="/llms.txt" type="text/plain">
 <link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="styles.css?v=20261225-monument">
+<link rel="stylesheet" href="styles.css?v=20261225-hero">
 <script>
 if (window.location.hash === "#tecr") window.location.replace("/tecr.html");
 else if (window.location.hash === "#thesis") window.location.replace("/decapod.html#thesis");
 </script>
-<script src="darkmatter-stage.js?v=20261225-monument" defer></script>
+<script src="darkmatter-stage.js?v=20261225-hero" defer></script>
 <script src="main.js?v=20261225-craft" defer></script>
 <title>Darkmatter by Decapod Labs | Know your software.</title>
 <script type="application/ld+json">
@@ -270,14 +270,10 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
   <div class="wrap hero-inner dm-hero-inner">
     <h1 id="heroHeading" class="hero-display">Scale autonomous engineering <span class="hero-accent">without losing control.</span></h1>
 
-    <p class="hero-body">Decapod gives agents metacognitive autonomy. They check assumptions against project rules, correct mistakes, and verify the result. Darkmatter brings that fleet coherence into one spatial engineering plane, with Decapod and Memoria built in.</p>
+    <p class="hero-body">Decapod and Memoria built in. Free locally.</p>
 
     <div class="dm-primary-install">
       <div class="dl-copybar is-blue dm-hero-copybar" data-dl-copybar data-dl-spotlight data-dl-command="brew install decapodlabs/tap/darkmatter && darkmatter">
-        <div class="dl-copybar-head">
-          <span class="dl-copybar-tag">INSTALL DARKMATTER · FREE LOCAL</span>
-          <span class="dl-copybar-tag">MACOS APPLE SILICON · v5.2.10</span>
-        </div>
         <div class="dl-copybar-shell">
           <span class="dl-copybar-prompt" aria-hidden="true">$</span>
           <div class="dl-copybar-scroll">
@@ -289,44 +285,22 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
             <span data-dl-copy-label>Copy</span>
           </button>
         </div>
-        <p class="dl-copybar-note" data-dl-copy-note>Free, unlimited local repositories and offline inspection (<code>--read-only</code>, <code>--air-gap</code>, <code>tui</code>). Direct release archive: <a href="https://github.com/DecapodLabs/darkmatter-releases/releases/latest" target="_blank" rel="noopener noreferrer">macOS Apple Silicon v5.2.10 ↗</a> · Intel Mac &amp; Linux via reproducible source build.</p>
       </div>
 
       <div class="hero-actions dm-hero-actions">
-        <a class="btn btn-dm-blue" href="#quickstart">Install Darkmatter · Free <span aria-hidden="true">→</span></a>
-        <a class="btn btn-ghost-dark" href="https://decapodlabs.ai/darkmatter/">Explore in browser <span aria-hidden="true">→</span></a>
+        <a class="btn btn-dm-blue" href="#quickstart">Install Darkmatter <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost-dark" href="https://decapodlabs.ai/darkmatter/">Open in browser <span aria-hidden="true">→</span></a>
         <a class="hero-text-link" href="#pricing">Darkmatter Pro ($50/mo) <span aria-hidden="true">→</span></a>
         <a class="hero-text-link" href="/contact/" data-dl-talk-trigger>Talk to us <span aria-hidden="true">→</span></a>
       </div>
-    </div>
 
-    <div class="dm-provenance-block" id="dmProvenanceBlock" data-projection-state="static_fallback">
-      <div class="dm-provenance-strip" aria-label="Pinned structural projection provenance">
-        <span class="dm-provenance-dot" id="dmProjectionDot" aria-hidden="true"></span>
-        <span class="dm-provenance-state" id="dmProjectionState">Pinned export (static fallback)</span>
-        <span class="dm-provenance-sep" aria-hidden="true">·</span>
-        <strong id="dmHudCounts">53 modules · 38 edges · darkmatter/5.2.10</strong>
-        <span class="dm-provenance-sep" aria-hidden="true">·</span>
-        <code id="dmHudDigest" title="sha256:1ed64caf5f5f3768b972c5f096f1b707c76c1d50af187d2e1d28996613df2b3f">sha256:1ed64caf5f5f3768…</code>
-        <a class="dm-provenance-link" id="dmSourceRevLink" href="https://github.com/DecapodLabs/decapodlabs.github.io/tree/c10d7f7300c16b13001e7f52f51d8574b8b288c6" target="_blank" rel="noopener noreferrer">Source @ c10d7f73 ↗</a>
-        <a class="dm-provenance-link" href="/assets/site-darkmatter-projection.json">Projection JSON ↗</a>
-        <button type="button" class="dm-provenance-cmd-btn" id="dmCopyExportBtn" data-cmd="git clone https://github.com/DecapodLabs/decapodlabs.github.io &amp;&amp; cd decapodlabs.github.io &amp;&amp; darkmatter --repo . --rev c10d7f7300c16b13001e7f52f51d8574b8b288c6 --export-projection">Copy export cmd</button>
-      </div>
-      <div class="dm-provenance-explain" id="dmProvenanceExplain">
-        <span><strong>Explore the architecture behind this site.</strong> Recorded structural export pinned to source revision <code id="dmPinnedShaInline">c10d7f73</code> (distinct from deployed tip; overview content digest, not governance proof).</span>
-        <span class="dm-provenance-bridge">
-          <a href="/gate/">GATE cross-harness proof →</a>
-          <span aria-hidden="true">·</span>
-          <a href="/research/">Evidence &amp; research →</a>
-        </span>
-      </div>
-    </div>
-
-    <div class="dm-scroll-cue" id="dmScrollCue">
-      <span>Click any module to inspect · Scroll down to release gravity</span>
-      <span class="dm-scroll-arrow" aria-hidden="true">↓</span>
+      <div class="dm-inspect-hint" id="dmInspectHint">Click any module</div>
     </div>
   </div>
+
+  <a class="dm-scroll-cue" id="dmScrollCue" href="#features" aria-label="Scroll down">
+    <span class="dm-scroll-arrow" aria-hidden="true">↓</span>
+  </a>
 
   <div class="dm-matrix-overlay" id="dmMatrixOverlay" hidden role="region" aria-label="Real module adjacency matrix">
     <div class="dm-matrix-head">
@@ -382,7 +356,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
       <article class="capability-cell is-featured is-constitution">
         <span class="capability-index">DECAPOD · BUILT INTO DARKMATTER &amp; STANDALONE</span>
         <h3>Fleet Coherence &amp; Accountable Execution</h3>
-        <p>Keep parallel coding agents across Codex, Claude Code, Cursor, Antigravity, and Pi aligned on originating intent, exclusive task claims, isolated Git worktrees, living specifications, and commit-bound proof. Built directly into Darkmatter and also available standalone in any repo.</p>
+        <p>Decapod gives agents metacognitive autonomy. They check assumptions against project rules, correct mistakes, and verify the result across Codex, Claude Code, Cursor, Antigravity, and Pi with exclusive task claims, isolated Git worktrees, living specifications, and commit-bound proof.</p>
         <p class="pillar-qualification">Shipped today in <code>decapod v0.201.x</code> (MIT / Apache-2.0) with Memoria built in. Free offline locally; shared multi-machine custody uses explicit <a href="/#pricing">Darkmatter Pro</a> enrollment (<a href="/assurance/">Assurance &amp; limits →</a>).</p>
         <a class="capability-link" href="https://decapodlabs.ai/docs/decapod/workflows/multi-agent/">Multi-agent workflows <span aria-hidden="true">→</span></a>
       </article>

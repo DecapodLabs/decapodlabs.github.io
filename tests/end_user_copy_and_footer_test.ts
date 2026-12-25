@@ -201,3 +201,148 @@ Deno.test('Top-of-page #dmMonumentPlane displays Darkmatter alone without Know y
     'index.html must keep "Know your software." intact in document metadata and the closing section',
   );
 });
+
+Deno.test('Homepage hero removes provenance strip, install footnote, shadow boxes, scroll copy, and drag selection while separating click cue and center-bottom pulsing scroll arrow', async () => {
+  const [indexHtml, stylesCss, stageJs] = await Promise.all([
+    Deno.readTextFile('index.html'),
+    Deno.readTextFile('styles.css'),
+    Deno.readTextFile('darkmatter-stage.js'),
+  ]);
+
+  const heroSection = indexHtml.match(/<section\b[^>]*\bid="darkmatter-entry"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? '';
+  assert(heroSection.length > 0, 'index.html must contain #darkmatter-entry hero section');
+
+  // 1. Removed provenance block, GATE/Evidence bridge, verbose copybar footnote/head, and scroll caption copy
+  for (const forbidden of [
+    'dmProvenanceBlock',
+    'dm-provenance-block',
+    'dm-provenance-strip',
+    'dmProvenanceExplain',
+    'dmProjectionState',
+    'dmHudCounts',
+    'dmHudDigest',
+    'dmSourceRevLink',
+    'dmCopyExportBtn',
+    'Pinned export (verified)',
+    'Pinned export (static fallback)',
+    '53 modules · 38 edges · darkmatter/5.2.10',
+    'sha256:1ed64caf5f5f3768',
+    'Source @ c10d7f73',
+    'Projection JSON',
+    'Copy export cmd',
+    'Explore the architecture behind this site.',
+    'GATE cross-harness proof',
+    'Evidence &amp; research',
+    'dl-copybar-note',
+    'data-dl-copy-note',
+    'Free, unlimited local repositories and offline inspection',
+    'Direct release archive:',
+    'INSTALL DARKMATTER · FREE LOCAL',
+    'MACOS APPLE SILICON · v5.2.10',
+    'Scroll down to release gravity',
+  ]) {
+    assert(
+      !heroSection.includes(forbidden),
+      `index.html #darkmatter-entry must not contain removed clutter string: "${forbidden}"`,
+    );
+  }
+  assert(
+    !indexHtml.includes('Scroll down to release gravity'),
+    'index.html must not contain visible "Scroll down to release gravity" copy anywhere',
+  );
+
+  // 2. Separated whisper click hint (#dmInspectHint) and standalone center-bottom arrow-only #dmScrollCue
+  const heroInnerEnd = heroSection.indexOf('<a class="dm-scroll-cue" id="dmScrollCue"');
+  const inspectHintPos = heroSection.indexOf('id="dmInspectHint"');
+  assert(
+    inspectHintPos > 0 && heroInnerEnd > inspectHintPos,
+    '#dmInspectHint must live inside .dm-hero-inner ahead of standalone #dmScrollCue',
+  );
+  const scrollCueHtml = heroSection.match(/<a\b[^>]*\bid="dmScrollCue"[^>]*>[\s\S]*?<\/a>/)?.[0] ?? '';
+  assert(
+    scrollCueHtml.includes('aria-label="Scroll down"') &&
+      scrollCueHtml.includes('<span class="dm-scroll-arrow" aria-hidden="true">↓</span>'),
+    '#dmScrollCue must be an accessible standalone arrow-only scroll cue',
+  );
+  const scrollCueVisibleText = scrollCueHtml.replace(/<[^>]+>/g, '').trim();
+  assert(
+    scrollCueVisibleText === '↓',
+    `#dmScrollCue must render only the arrow glyph with zero visible label words (found: "${scrollCueVisibleText}")`,
+  );
+
+  // 3. Transparent hero planes (zero ::before shadow boxes) and disabled hero text selection
+  assert(
+    !stylesCss.includes('.dm-monument-plane::before') && !stylesCss.includes('.dm-hero-inner::before'),
+    'styles.css must not define ::before shadow/veil boxes on .dm-monument-plane or .dm-hero-inner',
+  );
+  const monumentRule = stylesCss.match(/\.dm-monument-plane\s*\{([^}]*)\}/)?.[1] ?? '';
+  const heroInnerRule = stylesCss.match(/\.dm-hero-inner\s*\{([^}]*)\}/)?.[1] ?? '';
+  const entryRule = stylesCss.match(/#darkmatter-entry\.hero-stage\s*\{([^}]*)\}/)?.[1] ?? '';
+  const monumentWordRule = stylesCss.match(/\.dm-monument-word\s*\{([^}]*)\}/)?.[1] ?? '';
+  assert(
+    monumentRule.includes('background: transparent') && monumentRule.includes('box-shadow: none'),
+    '.dm-monument-plane must stay 100% transparent with no box-shadow',
+  );
+  assert(
+    heroInnerRule.includes('background: transparent') && heroInnerRule.includes('box-shadow: none'),
+    '.dm-hero-inner must stay 100% transparent with no box-shadow',
+  );
+  assert(
+    entryRule.includes('user-select: none') &&
+      entryRule.includes('-webkit-user-select: none') &&
+      stylesCss.includes('#darkmatter-entry ::selection') &&
+      !monumentWordRule.includes('user-select: text'),
+    '#darkmatter-entry must disable text selection so dragging the 3D universe never highlights text',
+  );
+
+  // 4. Standalone center-bottom pulsing + bouncing scroll arrow with reduced-motion static fallback
+  const scrollCueRule = stylesCss.match(/(?:^|\n)\.dm-scroll-cue\s*\{([^}]*)\}/)?.[1] ?? '';
+  const scrollArrowRule = stylesCss.match(/(?:^|\n)\.dm-scroll-arrow\s*\{([^}]*)\}/)?.[1] ?? '';
+  assert(
+    scrollCueRule.includes('position: absolute') &&
+      scrollCueRule.includes('left: 50%') &&
+      scrollCueRule.includes('transform: translateX(-50%)'),
+    '.dm-scroll-cue must be anchored at exact horizontal center-bottom of the hero stage',
+  );
+  assert(
+    scrollArrowRule.includes('dmScrollPulseBounce') &&
+      stylesCss.includes('@keyframes dmScrollPulseBounce') &&
+      stylesCss.includes('scale(0.94)') &&
+      stylesCss.includes('scale(1.12)') &&
+      /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.dm-scroll-arrow\s*\{[^}]*animation:\s*none\s*!important/m.test(stylesCss),
+    '.dm-scroll-arrow must combine vertical bounce with grow/shrink pulse and honor prefers-reduced-motion',
+  );
+
+  // 5. Zero U+2014 em-dashes in darkmatter-stage.js as well
+  assert(!stageJs.includes('\u2014'), 'darkmatter-stage.js must contain zero U+2014 em-dashes');
+});
+
+Deno.test('Governance Across Transient Execution essay stands on its own without GATE: title prefix', async () => {
+  const [gateHtml, decapodHtml, researchHtml, llmsTxt] = await Promise.all([
+    Deno.readTextFile('gate/index.html'),
+    Deno.readTextFile('decapod.html'),
+    Deno.readTextFile('research/index.html'),
+    Deno.readTextFile('llms.txt'),
+  ]);
+
+  for (const [doc, text] of [
+    ['gate/index.html', gateHtml],
+    ['decapod.html', decapodHtml],
+    ['research/index.html', researchHtml],
+    ['llms.txt', llmsTxt],
+  ] as const) {
+    assert(
+      !text.includes('GATE: Governance Across Transient Execution'),
+      `${doc} must not prefix the essay title with "GATE: "`,
+    );
+    assert(
+      text.includes('Governance Across Transient Execution'),
+      `${doc} must retain "Governance Across Transient Execution"`,
+    );
+  }
+  assert(
+    gateHtml.includes('<h1 id="letter-title">Governance Across Transient Execution</h1>') &&
+      gateHtml.includes('<title>Governance Across Transient Execution | Decapod Labs</title>'),
+    'gate/index.html must present "Governance Across Transient Execution" cleanly in h1 and title',
+  );
+});

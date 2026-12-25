@@ -1,5 +1,12 @@
 # Interfaces
 
+## Minimalist Transparent Homepage Hero & Standalone Essay Title Surface (`test_01map4r5bgx9wqej`)
+
+- **`GET /` (`index.html`, `styles.css?v=20261225-hero`, `darkmatter-stage.js?v=20261225-hero`):** Renders `#darkmatter-entry` without `#dmProvenanceBlock`, `.dl-copybar-note`, or `.dl-copybar-head`, keeps `#dmHudBar` (`#dmHudCommit`, `[data-dm-dataset]`, `[data-dm-view]`, `Explore estate`), `#dmMonumentPlane` (standalone `Darkmatter` without `.dm-monument-tagline`), `.dm-hero-inner` (`Scale autonomous engineering without losing control.`, single-line `Decapod and Memoria built in. Free locally.`, single-row `.dm-hero-copybar`, single-row desktop `.dm-hero-actions` linking `#quickstart`, `https://decapodlabs.ai/darkmatter/`, `#pricing`, and `/contact/`, plus quiet unboxed `#dmInspectHint` `Click any module`), and standalone center-bottom `<a class="dm-scroll-cue" id="dmScrollCue" href="#features" aria-label="Scroll down">` rendering only the larger pulsing/bouncing `↓` `.dm-scroll-arrow` glyph. Preserves `#dmInspector` (`#dmInspectorSourceLink` bound to `c10d7f73`) and `#dmMatrixOverlay`, disables text selection across `#darkmatter-entry` for drag-safe 3D constellation orbiting, and keeps the single verbatim `"Decapod gives agents metacognitive autonomy."` statement inside `#features`.
+- **`GET /gate/`, `GET /decapod.html`, `GET /research/`, & `GET /llms.txt`:** Present the founder essay under the standalone title `"Governance Across Transient Execution"` (removing the `"GATE: "` prefix from `<title>`, `<h1 id="letter-title">`, JSON-LD `headline`, Open Graph/Twitter metadata, `decapod.html#gateEssayHeading`, `research/index.html#gateFeaturedHeading`, and `llms.txt`) while preserving the canonical `/gate/` URL and all immutable evidence citations.
+- **Preserved Immutable Boundaries:** `cloud-app-manifest.json`, `darkmatter/`, `admin/`, `pricing.html`, `pricing/index.html`, `scripts/check-site.ts`, `assets/site-darkmatter-projection.json`, and zero-script `/specs/**` remain byte-untouched.
+- **Verification Surface:** Verified by untouched `scripts/check-site.ts` (`16` docs, `836` local assets, `210` fragment links, `74` sitemap URLs), full Deno test suite (`94/94` passing across 19 test files including `tests/end_user_copy_and_footer_test.ts`, `tests/site_uplift_311_318_test.ts`, and `tests/product_walkthrough_205_206_207_test.ts`), real headless Chrome CDP desktop (`1440x900`) and mobile (`390x844`) visual + mouse-drag selection + copybar + module inspector checks (`0px` overflow, `0` console errors, `0` local 404s, `selectionAfterDrag === ""`), and `decapod validate --format json`.
+
 ## Standalone Top-of-Page Darkmatter Monument Surface (`code_01map3ac0xww2907`)
 
 - **`GET /` (`index.html`, `styles.css?v=20261225-monument`, `darkmatter-stage.js?v=20261225-monument`):** Renders `#dmMonumentPlane` with `#dmTitleGravityCanvas` (centered at `cy = h * 0.5`) and `#dmMonumentWord` (`Darkmatter` alone, zero `.dm-monument-tagline` element and zero `"Know your software."` copy inside the monument plane), while preserving `"Know your software."` in `<head>` SEO/OG/Twitter/JSON-LD metadata and `.closing-stage` (`<h2>Know your software.<br><span>Govern your fleet.</span></h2>`).
@@ -625,7 +632,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `37f2cf4bed090de31916227dedfe0e0fddb41addd22504ff7fb00360262757aa`
+- Repository signal fingerprint: `7c94d59f0464b8a792e66c10d55dd0489e40d2c0290790c6964003693336758d`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (20 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
