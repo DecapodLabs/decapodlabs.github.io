@@ -1,5 +1,10 @@
 # Operations
 
+## Unified Site Funnel & `20261224-pro-purchase-first-funnel` Portal Bundle Publication (`cicd_01man5qr4x6svfx8`)
+
+- **Clean Portal Bundle Sync & Provenance Verification (`cloud-app-manifest.json`, `tests/publication_provenance_test.ts`):** Copy all 83 compiled portal files and `cloud-app-manifest.json` verbatim from clean upstream revision `14902399e650f0a729b39447c285a4e1dabdd954` (`source_clean: true`, `asset_release: "20261224-pro-purchase-first-funnel"`), keeping `pricing.html` marked `noindex,nofollow` while `pricing/index.html` stays canonical and indexable.
+- **Full Offline + Browser Qualification Gate (`scripts/check-site.ts`, `tests/`, Headless Chrome CDP):** Reconcile `.decapod/config.toml` `reviewed_sources_digest` (`sha256:c99eb40e6b02e9af03345375d4264ef77cbd187621fb2d231855c93db79e8fa1`) for the expanded 16-document `scripts/check-site.ts` verifier (`pricing/index.html` and `enterprise/index.html` added), verify all 16 Deno test suites (`81/81` passing), run exact-origin Headless Chrome CDP qualification across Desktop (`1440x900`) and Mobile (`390x844`, `320x568`) (`30/30` passing, `0px` horizontal overflow, `0` console/page errors, golden `5x6 = $1,500.00/mo` handoff verified), pass `decapod validate` (`publication_ready: true`), merge upstream backend first before merging `decapodlabs.github.io`, and confirm live GitHub Pages deployment afterward.
+
 ## Authoritative Site Projection Re-Export, Multi-State Visual Qualification & GATE Publication (`feat_01mamvybff519p1k`)
 
 - **Re-Exporting & Keeping Static Fallback Parity (`assets/site-darkmatter-projection.json`, `index.html`):** Run `darkmatter --repo <site-repo> --rev <40-hex-sha> --export-projection` to refresh `datasets.site`, update `#dmHudCommit`, `#dmHudCounts`, `#dmHudDigest` (`title` + prefix), `#dmSourceRevLink`, and `#dmCopyExportBtn` in `index.html` directly from the same exported JSON, and verify exact byte parity with `tests/site_uplift_311_318_test.ts`.
@@ -139,7 +144,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `878b21123571a96f39b55fdaf0592dea572d0625abf119c0eff0a6e2a2353e01`
+- Repository signal fingerprint: `463412d660f864ce9b72e59543d505d13a6b53ba39ec796c801dfefde6bb1998`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (17 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

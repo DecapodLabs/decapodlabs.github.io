@@ -269,27 +269,130 @@ Deno.test('Public purchasing estimator calculates golden 5x6=30 seats ($1,500/mo
   assert(hydrated.repos.every(r => r.contributors === 6), '30 seats across 5 repos hydrates to 6 per repo');
 });
 
-Deno.test('Homepage, enterprise, and admin.js enforce explicit purchase intent and zero disabled prepaid advertising', async () => {
-  const [indexHtml, enterpriseHtml, adminJs] = await Promise.all([
-    Deno.readTextFile('index.html'),
-    Deno.readTextFile('enterprise/index.html'),
-    Deno.readTextFile('admin/admin.js'),
-  ]);
+Deno.test('All site-owned Darkmatter Pro CTAs carry explicit purchase intent with zero disabled prepaid or Propodus leaks', async () => {
+  const canonicalProHtmlHref =
+    'https://decapodlabs.ai/darkmatter/?intent=onboard&amp;purchase_contract=darkmatter_pro&amp;source=web&amp;seats=1&amp;billing=month';
+  const canonicalProJsUrl =
+    'https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=web&seats=1&billing=month';
 
+  const [indexHtml, enterpriseHtml, productsHtml, contactHtml, researchHtml, mainJs, adminJs, llmsTxt, pubDoc, checkSiteTs] =
+    await Promise.all([
+      Deno.readTextFile('index.html'),
+      Deno.readTextFile('enterprise/index.html'),
+      Deno.readTextFile('products.html'),
+      Deno.readTextFile('contact/index.html'),
+      Deno.readTextFile('research/index.html'),
+      Deno.readTextFile('main.js'),
+      Deno.readTextFile('admin/admin.js'),
+      Deno.readTextFile('llms.txt'),
+      Deno.readTextFile('docs/cloud-app-publication.md'),
+      Deno.readTextFile('scripts/check-site.ts'),
+    ]);
+
+  // Homepage #pricing AND .closing-stage Pro CTAs carry explicit purchase intent and relative /pricing/
+  const closingSection = indexHtml.match(/<section class="closing-stage"[\s\S]*?<\/section>/)?.[0] ?? '';
   assert(
-    indexHtml.includes('href="https://decapodlabs.ai/darkmatter/?intent=onboard&amp;purchase_contract=darkmatter_pro&amp;source=web&amp;seats=1&amp;billing=month"'),
-    'index.html Get Darkmatter Pro CTA must initiate explicit purchase intent',
+    indexHtml.includes(`href="${canonicalProHtmlHref}">Get Darkmatter Pro`),
+    'index.html #pricing Get Darkmatter Pro CTA must initiate explicit purchase intent',
   );
   assert(
-    enterpriseHtml.includes('href="https://decapodlabs.ai/darkmatter/?intent=onboard&amp;purchase_contract=darkmatter_pro&amp;source=web&amp;seats=1&amp;billing=month"'),
+    closingSection.includes(`href="${canonicalProHtmlHref}">Get Darkmatter Pro`),
+    'index.html closing CTA band must include Get Darkmatter Pro with explicit purchase intent',
+  );
+  assert(
+    closingSection.includes('href="/pricing/">Estimate team cost'),
+    'index.html closing CTA band must include relative /pricing/ Estimate team cost CTA',
+  );
+  assert(!indexHtml.includes('https://decapodlabs.ai/pricing'), 'index.html must use relative /pricing/ links');
+
+  // Enterprise, Products, Contact, Research Pro CTAs all carry canonical purchase intent
+  assert(
+    enterpriseHtml.includes(`href="${canonicalProHtmlHref}">Start Darkmatter Pro ($50/mo)`),
     'enterprise/index.html Start Darkmatter Pro CTA must initiate explicit purchase intent',
   );
+  assert(
+    productsHtml.includes(`href="${canonicalProHtmlHref}">Get Darkmatter Pro ($50/mo)`) &&
+      productsHtml.includes('href="/pricing/">Estimate team cost'),
+    'products.html Darkmatter card must expose purchase-first Get Darkmatter Pro ($50/mo) and Estimate team cost CTAs',
+  );
+  assert(
+    contactHtml.includes(`href="${canonicalProHtmlHref}">Start Darkmatter Pro ($50/mo)`) &&
+      !contactHtml.includes('href="https://decapodlabs.ai/darkmatter/">Start Darkmatter Pro'),
+    'contact/index.html Start Darkmatter Pro ($50/mo) CTA must initiate explicit purchase intent',
+  );
+  assert(
+    researchHtml.includes(`href="${canonicalProHtmlHref}">Start Darkmatter Pro ($50/mo)`) &&
+      researchHtml.includes('href="/pricing/">Estimate team cost') &&
+      !researchHtml.includes('href="https://decapodlabs.ai/darkmatter/">Start Darkmatter Pro'),
+    'research/index.html Start Darkmatter Pro ($50/mo) CTA must initiate explicit purchase intent',
+  );
+
+  // main.js: Talk to us drawer, Cmd+K palette, and mobile nav drawer all use canonical purchase-first URL + /pricing/
+  assert(
+    mainJs.includes(`startPro.href = "${canonicalProJsUrl}"`),
+    'main.js Talk to us drawer Start Darkmatter Pro ($50/mo) CTA must initiate explicit purchase intent',
+  );
+  assert(
+    mainJs.includes(`title: "Start Darkmatter Pro ($50/mo)"`) &&
+      mainJs.includes(`href: "${canonicalProJsUrl}"`) &&
+      mainJs.includes(`title: "Pricing & Purchasing Estimator"`) &&
+      mainJs.includes(`href: "/pricing/"`),
+    'main.js Cmd+K palette must expose purchase-first Darkmatter Pro checkout and /pricing/ estimator',
+  );
+  assert(
+    mainJs.includes(`href="${canonicalProHtmlHref}">Get Darkmatter Pro`) &&
+      mainJs.includes('href="/pricing/">Estimate team cost'),
+    'main.js mobile nav drawer must expose purchase-first Get Darkmatter Pro and Estimate team cost CTAs',
+  );
+
+  // Zero disabled 24-month prepaid claims on marketing surfaces
   assert(!/24-Month Prepaid|17\.2% savings/i.test(indexHtml), 'index.html must not advertise disabled 24-month prepaid commitments');
+  assert(!/24-month prepaid|17\.2% savings/i.test(enterpriseHtml), 'enterprise/index.html must not advertise disabled 24-month prepaid commitments');
+
+  // Zero internal Propodus codename leaks on index.html or main.js
+  assert(!/propodus/i.test(indexHtml), 'index.html must contain zero Propodus internal codename leaks');
+  assert(!/propodus/i.test(mainJs), 'main.js must contain zero Propodus internal codename leaks');
+
   assert(indexHtml.includes('href="/pricing/"'), 'index.html must link to /pricing/ estimator');
   assert(indexHtml.includes('href="/trust/index.html#procurement"'), 'index.html must link to /trust/index.html#procurement');
   assert(
     adminJs.includes('flow.parsePurchaseIntent') && adminJs.includes('decapod:pending-purchase-intent'),
     'admin/admin.js must parse purchase intent and persist across auth/reload/cancel',
+  );
+
+  // Consistent top-nav Pricing link across trust, decapod, founder essays, clack, and open specs
+  for (const navPage of [
+    'trust/index.html',
+    'decapod.html',
+    'tbop.html',
+    'tecr.html',
+    'teea.html',
+    'trwa.html',
+    'tiai.html',
+    'clack/index.html',
+    'ltaw/index.html',
+    'specs/index.html',
+    'specs/extension-sdk/index.html',
+    'specs/causal-inquisition/index.html',
+    'specs/crypto-agility/index.html',
+  ]) {
+    const html = await Deno.readTextFile(navPage);
+    const nav = html.match(/<nav\b[^>]+aria-label="Site navigation"[\s\S]*?<\/nav>/)?.[0] ?? '';
+    assert(nav.includes('href="/pricing/">Pricing</a>') || nav.includes('href="/#pricing">Pricing</a>'), `${navPage} top nav must include a Pricing link`);
+  }
+
+  // Discovery, docs, and static checker alignment
+  assert(
+    llmsTxt.includes('https://decapodlabs.ai/pricing/') && llmsTxt.includes('https://decapodlabs.ai/trust/#procurement'),
+    'llms.txt must index canonical /pricing/ estimator and /trust/#procurement brief',
+  );
+  assert(
+    pubDoc.includes('https://decapodlabs.ai/pricing/') && !pubDoc.includes('`cloud/index.html`, `pricing.html`, `pricing/index.html`'),
+    'docs/cloud-app-publication.md must describe /pricing/ as the canonical purchasing estimator rather than a legacy redirect',
+  );
+  assert(
+    checkSiteTs.includes("'pricing/index.html'") && checkSiteTs.includes("'enterprise/index.html'"),
+    'scripts/check-site.ts checkedDocs must validate pricing/index.html and enterprise/index.html',
   );
 });
 

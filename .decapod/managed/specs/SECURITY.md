@@ -1,5 +1,11 @@
 # Security
 
+## Signed `20261224-pro-purchase-first-funnel` Bundle Provenance & Purchase-First Presentation Boundary (`cicd_01man5qr4x6svfx8`)
+
+- **Immutable 83-File Verbatim Portal Provenance (`cloud-app-manifest.json`, `tests/publication_provenance_test.ts`):** All 83 portal assets under `asset_release: "20261224-pro-purchase-first-funnel"` are copied byte-for-byte from clean upstream revision `14902399e650f0a729b39447c285a4e1dabdd954` (`source_clean: true`), preserving zero inline `<script>` tags, `<meta name="referrer" content="no-referrer">`, zero U+2014 em-dashes, zero third-party analytics/trackers, and strict `https:` origin enforcement in `cloud-flow.js` `sanitizeReturnUrl` and `buildPurchaseHandoffUrl`.
+- **Signed-Out Purchase Panel & No-Auto-OAuth Invariant (`darkmatter/index.html`, `admin/admin.js`):** `#dm-purchase-panel` acts strictly as a pre-auth commercial presentation and seat-selection form shown only when explicit commercial purchase intent is present, requiring explicit user action (`#dm-purchase-signin-btn`) to initiate GitHub OAuth and Stripe Checkout while plain `/darkmatter/` keeps the panel hidden with zero automatic redirects and zero client-side billing authority.
+- **Public Confidentiality & Zero-Script Spec Hygiene (`index.html`, `main.js`, `enterprise/index.html`, `specs/**`):** Internal backend codenames and disabled 24-month prepaid claims are scrubbed from marketing surfaces (`assets/swarm-platform-delivery.webp`, `PLATFORM DELIVERY`), `/specs/**` remains strictly zero-script with verified CSS SHA-256 cache-busting, and all living specs pass the automated confidentiality gate.
+
 ## Fail-Closed Projection States, Epistemic/Confidentiality Hygiene & Scheduling Boundaries (`feat_01mamvybff519p1k`)
 
 - **Fail-Closed Projection Verification & Safe Source Links (`darkmatter-stage.js`, `index.html`):** Failed HTTP fetches or invalid schema/digest payloads transition `#dmProvenanceBlock` to `data-projection-state="failed"` (`Projection unavailable (fail-closed)`) and clear graph state rather than presenting unverified data as live or verified. Module source URLs encode path segments cleanly under `https://github.com/<repository>/tree/<commit_sha>` without injecting raw HTML or external telemetry.
@@ -270,7 +276,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `878b21123571a96f39b55fdaf0592dea572d0625abf119c0eff0a6e2a2353e01`
+- Repository signal fingerprint: `463412d660f864ce9b72e59543d505d13a6b53ba39ec796c801dfefde6bb1998`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (17 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

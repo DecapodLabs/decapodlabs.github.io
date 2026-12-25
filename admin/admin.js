@@ -1354,7 +1354,19 @@
       reconcileState: null,
       reconcileCheckoutHint: null,
       mixedOrderStep: null,
-      source: null
+      source: null,
+      purchasePlan: null,
+      purchaseQuote: null,
+      purchaseQuoteKey: null,
+      purchaseQuoteRequestId: null,
+      purchaseQuoteGen: 0,
+      purchasePendingOrder: null,
+      purchaseFallbackToVerify: false,
+      purchasePanelDismissed: false,
+      unboundBannerDismissed: false,
+      guidedEntitlement: null,
+      guidedReservations: [],
+      guidedTargetRepo: ""
     };
     var lifecycle = {
       bootState: "unresolved_session",
@@ -1980,6 +1992,24 @@
         accountSnapshot.account_id === currentUser.id && accountSnapshot.free_explorer === true);
     }
 
+    function hasPaidCommercialEntitlement(snapshot, orgList) {
+      if (snapshot && (snapshot.has_verified_paid_purchase === true || snapshot.marketing_eligibility === "paid")) {
+        return true;
+      }
+      var list = Array.isArray(orgList) ? orgList : (snapshot && Array.isArray(snapshot.organizations) ? snapshot.organizations : []);
+      for (var i = 0; i < list.length; i++) {
+        var org = list[i];
+        if (!org || typeof org !== "object") continue;
+        if (Number(org.purchased_contributor_capacity || 0) > 0 ||
+            Number(org.purchased_overseer_capacity || 0) > 0 ||
+            Number(org.available_repository_slots || 0) > 0 ||
+            String(org.billing_status || "").toLowerCase() === "active") {
+          return true;
+        }
+      }
+      return false;
+    }
+
     // This decision controls presentation only. Access and setup use the normal repository gates.
     function applySharingHistory(snapshot) {
       if (!currentUser || !snapshot || snapshot.account_id !== currentUser.id) return;
@@ -1989,7 +2019,7 @@
         sharingRefresh = null;
       }
       if (sharingEligibility === "paid") return;
-      var next = (snapshot.has_verified_paid_purchase === true || snapshot.marketing_eligibility === "paid")
+      var next = hasPaidCommercialEntitlement(snapshot, adminOrgs)
         ? "paid"
         : (snapshot.status === "registered" && snapshot.identity_state === "verified" &&
           snapshot.free_explorer === true ? snapshot.marketing_eligibility : "unknown");
@@ -2025,6 +2055,7 @@
     }
 
     function canOfferTeamSharing() {
+      if (hasPaidCommercialEntitlement(accountSnapshot, adminOrgs)) return false;
       return browserWorkspaceEnabled() && doc.body.getAttribute("data-team-offers") === "enabled" &&
         sharingActor === currentUser.id &&
         sharingEligibility === "eligible" && !buildAuthorizedDarkmatterRepositories().length &&
@@ -4862,6 +4893,241 @@
       setStatus(message || "Your session expired. Sign in again to continue.", true);
     }
 
+    var PENDING_PURCHASE_STORAGE_KEY = "decapod:pending-purchase-intent";
+
+    function readPendingPurchaseIntentStorage() {
+      if (!storage || typeof storage.getItem !== "function") return null;
+      try {
+        var raw = storage.getItem(PENDING_PURCHASE_STORAGE_KEY);
+        if (!raw || raw.length > 32768) return null;
+        var parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+        if (!Number.isSafeInteger(parsed.savedAt) || (nowSec() - parsed.savedAt) < 0 || (nowSec() - parsed.savedAt) >= 1800) {
+          return null;
+        }
+        return parsed.intent && typeof parsed.intent === "object" ? parsed.intent : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function writePendingPurchaseIntentStorage(intentObj) {
+      if (!storage || typeof storage.setItem !== "function" || !intentObj || typeof intentObj !== "object") return;
+      try {
+        storage.setItem(PENDING_PURCHASE_STORAGE_KEY, JSON.stringify({
+          savedAt: nowSec(),
+          intent: intentObj
+        }));
+      } catch (_) {}
+    }
+
+    function clearPendingPurchaseIntentStorage() {
+      if (!storage || typeof storage.removeItem !== "function") return;
+      try { storage.removeItem(PENDING_PURCHASE_STORAGE_KEY); } catch (_) {}
+    }
+
+    function buildNormalizedPurchaseAllocations(reposCount, totalContrib, totalObs, savedAllocations, singleRepoSlug) {
+      var rCount = Math.max(1, Math.min(100, Math.floor(Number(reposCount) || 1)));
+      var contribTotal = Math.max(rCount, Math.min(1000 * rCount, Math.floor(Number(totalContrib) || rCount)));
+      var obsTotal = Math.max(0, Math.min(1000 * rCount, Math.floor(Number(totalObs) || 0)));
+      if (Array.isArray(savedAllocations) && savedAllocations.length === rCount) {
+        var sumC = 0;
+        var sumO = 0;
+        var validSaved = true;
+        var cleaned = [];
+        for (var si = 0; si < savedAllocations.length; si++) {
+          var row = savedAllocations[si];
+          var c = Math.floor(Number(row && row.contributors));
+          var o = Math.floor(Number(row && row.observers || 0));
+          if (!Number.isSafeInteger(c) || c < 1 || c > 1000 || !Number.isSafeInteger(o) || o < 0 || o > 1000) {
+            validSaved = false;
+            break;
+          }
+          sumC += c;
+          sumO += o;
+          var label = (row && typeof row.name === "string" && row.name.trim())
+            ? row.name.trim().slice(0, 80)
+            : ("repo-" + String(si + 1));
+          cleaned.push({ name: label, contributors: c, observers: o });
+        }
+        if (validSaved && sumC === contribTotal && sumO === obsTotal) {
+          return cleaned;
+        }
+      }
+      var baseC = Math.max(1, Math.floor(contribTotal / rCount));
+      var remC = Math.max(0, contribTotal - (baseC * rCount));
+      var baseO = Math.floor(obsTotal / rCount);
+      var remO = Math.max(0, obsTotal - (baseO * rCount));
+      var out = [];
+      for (var i = 0; i < rCount; i++) {
+        out.push({
+          name: (i === 0 && singleRepoSlug) ? singleRepoSlug : ("repo-" + String(i + 1)),
+          contributors: baseC + (i < remC ? 1 : 0),
+          observers: baseO + (i < remO ? 1 : 0)
+        });
+      }
+      return out;
+    }
+
+    function normalizePurchasePlanFromIntent(intent) {
+      var src = intent && typeof intent === "object" ? intent : {};
+      var stored = readPendingPurchaseIntentStorage();
+      var savedAllocs = Array.isArray(src.allocations) && src.allocations.length
+        ? src.allocations
+        : (stored && Array.isArray(stored.allocations) ? stored.allocations : null);
+      var repos = Number.isSafeInteger(src.repos) && src.repos >= 1
+        ? src.repos
+        : (savedAllocs && savedAllocs.length ? savedAllocs.length : 1);
+      var seats = Number.isSafeInteger(src.seats) && src.seats >= 1 ? src.seats : repos;
+      if (seats < repos) seats = repos;
+      var overseerSeats = Number.isSafeInteger(src.overseerSeats) && src.overseerSeats >= 0 ? src.overseerSeats : 0;
+      var billing = (src.billing === "year" || src.billing === "annual") ? "year" : "month";
+      var singleRepo = typeof src.repo === "string" && src.repo.trim() ? src.repo.trim() : "";
+      var allocations = buildNormalizedPurchaseAllocations(repos, seats, overseerSeats, savedAllocs, singleRepo);
+      return {
+        repos: allocations.length,
+        seats: allocations.reduce(function (n, r) { return n + r.contributors; }, 0),
+        overseerSeats: allocations.reduce(function (n, r) { return n + r.observers; }, 0),
+        billing: billing,
+        repo: singleRepo,
+        source: src.source || (stored && stored.source) || "pricing",
+        purchaseContract: src.purchaseContract || "darkmatter_pro",
+        workspaceLabel: typeof src.workspaceLabel === "string" ? src.workspaceLabel.trim() : "",
+        allocations: allocations
+      };
+    }
+
+    function computePurchasePlanEstimate(plan) {
+      var ps = (profile && profile.pricingSummary) || {
+        contributorMonthlyCents: 5000,
+        contributorAnnualCents: 55200,
+        overseerMonthlyCents: 2000,
+        overseerAnnualCents: 22080,
+        overseerEnabled: true
+      };
+      var isYear = plan.billing === "year";
+      var cRate = isYear ? ps.contributorAnnualCents : ps.contributorMonthlyCents;
+      var oRate = isYear ? ps.overseerAnnualCents : ps.overseerMonthlyCents;
+      var totalCents = (plan.seats * cRate) + (plan.overseerSeats * oRate);
+      return {
+        totalCents: totalCents,
+        cRate: cRate,
+        oRate: oRate,
+        suffix: isYear ? " / yr" : " / mo",
+        isYear: isYear
+      };
+    }
+
+    function formatExactDollars(cents) {
+      var safe = Number.isFinite(cents) ? Math.round(cents) : 0;
+      var dollars = Math.floor(Math.abs(safe) / 100);
+      var rem = Math.abs(safe) % 100;
+      return (safe < 0 ? "-$" : "$") + dollars.toLocaleString("en-US") + "." + (rem < 10 ? "0" + rem : String(rem));
+    }
+
+    function renderSignedOutPurchasePanel() {
+      var panel = byId("dm-purchase-panel");
+      if (!panel) return;
+      if (!onboardingState.purchasePlan) {
+        onboardingState.purchasePlan = normalizePurchasePlanFromIntent(incomingOnboardingIntent || {});
+      }
+      var plan = onboardingState.purchasePlan;
+      var est = computePurchasePlanEstimate(plan);
+      var cadenceBadge = byId("dm-purchase-cadence-badge");
+      if (cadenceBadge) cadenceBadge.textContent = est.isYear ? "Annual (Save 8%)" : "Monthly";
+      var mBtn = byId("dm-purchase-cadence-month");
+      var yBtn = byId("dm-purchase-cadence-year");
+      if (mBtn && yBtn) {
+        if (mBtn.classList) mBtn.classList.toggle("is-active", !est.isYear);
+        if (yBtn.classList) yBtn.classList.toggle("is-active", est.isYear);
+        if (typeof mBtn.setAttribute === "function") mBtn.setAttribute("aria-pressed", String(!est.isYear));
+        if (typeof yBtn.setAttribute === "function") yBtn.setAttribute("aria-pressed", String(est.isYear));
+      }
+      var repoPill = byId("dm-purchase-repo-pill");
+      if (repoPill) {
+        if (plan.repo) {
+          repoPill.textContent = "Target repository: " + plan.repo + " (connect after payment)";
+          repoPill.hidden = false;
+        } else {
+          repoPill.hidden = true;
+          repoPill.textContent = "";
+        }
+      }
+      var reposIn = byId("dm-purchase-repos");
+      var contribIn = byId("dm-purchase-contributors");
+      var obsIn = byId("dm-purchase-observers");
+      if (reposIn && doc.activeElement !== reposIn) reposIn.value = String(plan.repos);
+      if (contribIn && doc.activeElement !== contribIn) contribIn.value = String(plan.seats);
+      if (obsIn && doc.activeElement !== obsIn) obsIn.value = String(plan.overseerSeats);
+
+      var breakList = byId("dm-purchase-breakdown-list");
+      if (breakList) {
+        var hasMultiOrUneven = plan.allocations.length > 1 || plan.overseerSeats > 0;
+        breakList.hidden = !hasMultiOrUneven;
+        breakList.replaceChildren();
+        if (hasMultiOrUneven) {
+          for (var i = 0; i < plan.allocations.length; i++) {
+            var r = plan.allocations[i];
+            var li = doc.createElement("li");
+            var left = doc.createElement("span");
+            left.className = "ds-mono";
+            left.textContent = r.name;
+            var right = doc.createElement("strong");
+            right.className = "ds-tabular";
+            right.textContent = r.contributors + " Contributor" + (r.contributors === 1 ? "" : "s") +
+              (r.observers > 0 ? (" + " + r.observers + " Observer" + (r.observers === 1 ? "" : "s")) : "");
+            li.appendChild(left);
+            li.appendChild(right);
+            breakList.appendChild(li);
+          }
+        }
+      }
+
+      var totalEl = byId("dm-purchase-estimate-total");
+      var subEl = byId("dm-purchase-estimate-sub");
+      if (totalEl) totalEl.textContent = formatExactDollars(est.totalCents) + est.suffix;
+      if (subEl) {
+        subEl.textContent = plan.repos + (plan.repos === 1 ? " repository · " : " repositories · ") +
+          plan.seats + (plan.seats === 1 ? " Contributor" : " Contributors") +
+          (plan.overseerSeats > 0 ? (" + " + plan.overseerSeats + (plan.overseerSeats === 1 ? " Observer" : " Observers")) : "") +
+          (est.isYear ? " · billed annually before tax" : " · billed monthly before tax");
+      }
+      var signBtn = byId("dm-purchase-signin-btn");
+      var signLabel = byId("dm-purchase-signin-label");
+      if (signBtn) signBtn.disabled = skewBlocked || busy;
+      if (signLabel) signLabel.textContent = busy ? "Opening GitHub…" : "Continue with GitHub to Checkout →";
+    }
+
+    function syncUnboundPaidSeatsBanner() {
+      var banner = byId("dm-unbound-seats-banner");
+      if (!banner) return;
+      var signedIn = Boolean(!skewBlocked && flowOk && profile && session && currentUser &&
+        flow.validateSessionRecord(session, profile.projectOrigin, nowSec()));
+      if (!signedIn || onboardingDrawerOpen || onboardingState.unboundBannerDismissed) {
+        banner.hidden = true;
+        return;
+      }
+      var orgWithSlots = adminOrgs.find(function (o) {
+        return o && Number(o.available_repository_slots || 0) > 0;
+      }) || null;
+      if (!orgWithSlots) {
+        banner.hidden = true;
+        return;
+      }
+      var seatsTotal = Number(orgWithSlots.available_reserved_seats || 0) + Number(orgWithSlots.available_reserved_overseer_seats || 0);
+      var slotsTotal = Number(orgWithSlots.available_repository_slots || 0);
+      var titleEl = byId("dm-unbound-seats-title");
+      var detailEl = byId("dm-unbound-seats-detail");
+      if (titleEl) {
+        titleEl.textContent = "Finish activating your " + Math.max(1, seatsTotal) + " paid " + (seatsTotal === 1 ? "seat" : "seats");
+      }
+      if (detailEl) {
+        detailEl.textContent = slotsTotal + " pre-paid repository " + (slotsTotal === 1 ? "slot is" : "slots are") +
+          " ready on " + orgDisplayName(orgWithSlots) + ". Connect a repository now without re-purchasing.";
+      }
+      banner.hidden = false;
+    }
+
     function syncAuthGateUi() {
       var signedIn = Boolean(
         !skewBlocked &&
@@ -4873,24 +5139,37 @@
         clearAllHoverTimers();
         resetPreviewHoverState();
       }
+      var purchasePanel = byId("dm-purchase-panel");
+      var showPurchasePanel = Boolean(
+        !signedIn &&
+        !skewBlocked &&
+        purchasePanel &&
+        incomingOnboardingIntent &&
+        incomingOnboardingIntent.isPurchaseFirst === true &&
+        !onboardingState.purchasePanelDismissed
+      );
+      if (purchasePanel) {
+        purchasePanel.hidden = !showPurchasePanel;
+        if (showPurchasePanel) renderSignedOutPurchasePanel();
+      }
       var gate = byId("admin-auth-gate");
       var accessPanel = byId("dm-preview-access-popover");
-      if (signedIn) hidePopoverIfOpen(accessPanel);
+      if (signedIn || showPurchasePanel) hidePopoverIfOpen(accessPanel);
       var filmDock = byId("dm-preview-film-dock");
       var filmPanel = byId("dm-preview-film-popover");
-      if (filmDock) filmDock.hidden = signedIn;
-      if (signedIn) hidePopoverIfOpen(filmPanel);
+      if (filmDock) filmDock.hidden = signedIn || showPurchasePanel;
+      if (signedIn || showPurchasePanel) hidePopoverIfOpen(filmPanel);
       var demoDock = byId("dm-preview-demo-dock");
       var demoPanel = byId("dm-preview-demo-popover");
-      if (demoDock) demoDock.hidden = signedIn;
-      if (signedIn) hidePopoverIfOpen(demoPanel);
+      if (demoDock) demoDock.hidden = signedIn || showPurchasePanel;
+      if (signedIn || showPurchasePanel) hidePopoverIfOpen(demoPanel);
       var orientationBar = byId("dm-preview-orientation-bar");
       var investigationPanel = byId("dm-preview-investigation-popover");
       if (orientationBar) {
-        orientationBar.hidden = signedIn || orientationBar.getAttribute("data-dismissed") === "true";
+        orientationBar.hidden = signedIn || showPurchasePanel || orientationBar.getAttribute("data-dismissed") === "true";
       }
-      if (signedIn) hidePopoverIfOpen(investigationPanel);
-      if (gate) gate.hidden = signedIn;
+      if (signedIn || showPurchasePanel) hidePopoverIfOpen(investigationPanel);
+      if (gate) gate.hidden = signedIn || showPurchasePanel;
       var cancelBtn = byId("admin-cancel-auth-btn");
       if (cancelBtn) cancelBtn.hidden = skewBlocked || !storeGet("flow", 8192);
       if (!signedIn) {
@@ -4899,6 +5178,7 @@
           syncDarkmatterMount("preview");
         }
       }
+      syncUnboundPaidSeatsBanner();
       renderAccountAvatarDock();
       var providers = profile ? profile.authProviders : { github: true, google: false };
       var ghBtn = byId("admin-auth-github");
@@ -5050,6 +5330,52 @@
       setStatus("Administrator permission required for this organization.", true);
     }
 
+    var refreshSessionPromise = null;
+
+    async function tryRefreshSessionRecord(candidateSession, mySessionEpoch) {
+      if (!profile || !candidateSession || typeof candidateSession !== "object") return null;
+      if (candidateSession.origin !== profile.projectOrigin) return null;
+      var rt = candidateSession.refresh_token;
+      if (typeof rt !== "string" || !rt || rt.length > 4096 || /\s/.test(rt)) return null;
+      if (refreshSessionPromise) return await refreshSessionPromise;
+      refreshSessionPromise = (async function () {
+        try {
+          var refreshed = await apiRequest(
+            profile.projectOrigin + "/auth/v1/token?grant_type=refresh_token",
+            { refresh_token: rt },
+            undefined,
+            "POST",
+            { sessionEpoch: mySessionEpoch }
+          );
+          if (mySessionEpoch !== sessionEpoch) return null;
+          if (!refreshed || typeof refreshed.access_token !== "string" || !refreshed.access_token ||
+              refreshed.access_token.length > 16384 || /\s/.test(refreshed.access_token) ||
+              !Number.isSafeInteger(refreshed.expires_in) || refreshed.expires_in <= 15) {
+            return null;
+          }
+          var nextRefresh = (typeof refreshed.refresh_token === "string" && refreshed.refresh_token &&
+            refreshed.refresh_token.length <= 4096 && !/\s/.test(refreshed.refresh_token))
+            ? refreshed.refresh_token
+            : rt;
+          var updated = {
+            access_token: refreshed.access_token,
+            refresh_token: nextRefresh,
+            expires_at: nowSec() + refreshed.expires_in,
+            origin: profile.projectOrigin,
+            contract_version: flow.CONTRACT_VERSION
+          };
+          session = updated;
+          storeSet("session", updated);
+          return updated;
+        } catch (_) {
+          return null;
+        } finally {
+          refreshSessionPromise = null;
+        }
+      })();
+      return await refreshSessionPromise;
+    }
+
     function requireToken() {
       if (skewBlocked || !flowOk || !profile || !flow.validateSessionRecord(session, profile.projectOrigin, nowSec())) {
         throw new Error("sign_in_required");
@@ -5071,6 +5397,12 @@
         );
       } catch (err) {
         if (err && err.status === 401 && mySessionEpoch === sessionEpoch && session) {
+          if (opts._refreshedOnce !== true && session.refresh_token) {
+            var renewed = await tryRefreshSessionRecord(session, mySessionEpoch);
+            if (renewed && mySessionEpoch === sessionEpoch) {
+              return await edgePost(action, body, Object.assign({}, opts, { _refreshedOnce: true }));
+            }
+          }
           handleExpiredOrRevokedSession("Your session expired. Sign in again to continue.", true);
         }
         throw err;
@@ -5935,7 +6267,8 @@
           ? "Enroll a repository in Repositories or add seats when your team is ready."
           : "Repositories are enrolled with 0 purchased seats. Add contributor capacity from Signup when ready.";
         if (linkEl) {
-          linkEl.href = flow.buildSignupHandoffUrl({
+          var buildBuyLink = typeof flow.buildPurchaseHandoffUrl === "function" ? flow.buildPurchaseHandoffUrl : flow.buildSignupHandoffUrl;
+          linkEl.href = buildBuyLink({
             origin: siteOrigin(),
             repo: orgProjects[0] ? (orgProjects[0].name || orgProjects[0].project_id) : "",
             source: "admin"
@@ -5957,7 +6290,8 @@
         titleEl.textContent = "Purchased seat capacity full (" + totalAssigned + " / " + totalCap + ")";
         noteEl.textContent = "Revoke an unused assignment in Repositories or add capacity if another collaborator needs access.";
         if (linkEl) {
-          linkEl.href = flow.buildSignupHandoffUrl({
+          var buildMoreLink = typeof flow.buildPurchaseHandoffUrl === "function" ? flow.buildPurchaseHandoffUrl : flow.buildSignupHandoffUrl;
+          linkEl.href = buildMoreLink({
             origin: siteOrigin(),
             repo: orgProjects[0] ? (orgProjects[0].name || orgProjects[0].project_id) : "",
             source: "admin"
@@ -6537,7 +6871,8 @@
       }
       var buySlotLink = byId("admin-buy-slot-link");
       if (buySlotLink && activeOrg) {
-        buySlotLink.href = flow.buildSignupHandoffUrl({
+        var buildSlotLink = typeof flow.buildPurchaseHandoffUrl === "function" ? flow.buildPurchaseHandoffUrl : flow.buildSignupHandoffUrl;
+        buySlotLink.href = buildSlotLink({
           origin: siteOrigin(),
           repo: orgProjects[0] ? (orgProjects[0].name || orgProjects[0].project_id) : "",
           billing: (billingStateSnapshot && billingStateSnapshot.cadence) || "month",
@@ -8685,7 +9020,7 @@
             if (statusEl) statusEl.textContent = "Enter a valid lowercase extension ID (2 to 64 characters).";
             return;
           }
-          if (statusEl) statusEl.textContent = "Registering connector under AAL2 step-up...";
+          if (statusEl) statusEl.textContent = "Registering connector with two-factor step-up verification...";
           try {
             await edgePost("sdlc-connectors", {
               version: 1,
@@ -8705,7 +9040,7 @@
             if ((err && err.name === "AbortError") || !isActiveContext(ctx)) return;
             var code = String((err && err.message) || "");
             if (code === "mfa_step_up_required" || code === "aal2_step_up_required") {
-              if (statusEl) statusEl.textContent = "AAL2 MFA step-up verification is required to register SDLC connectors.";
+              if (statusEl) statusEl.textContent = "Two-factor step-up verification is required to register SDLC connectors.";
               return;
             }
             if (statusEl) statusEl.textContent = "Could not register SDLC connector.";
@@ -8811,7 +9146,7 @@
           if (!isActiveContext(ctx)) return;
           var repoId = repoSelect.value || "";
           if (!repoId) return;
-          statusEl.textContent = "Engaging delivery emergency stop under AAL2 step-up...";
+          statusEl.textContent = "Engaging delivery emergency stop with two-factor verification...";
           try {
             await edgePost("delivery-control", {
               version: 1,
@@ -8828,7 +9163,7 @@
             if ((err && err.name === "AbortError") || !isActiveContext(ctx)) return;
             var code = String((err && err.message) || "");
             if (code === "mfa_step_up_required" || code === "aal2_step_up_required") {
-              statusEl.textContent = "AAL2 MFA step-up verification is required to engage emergency stop.";
+              statusEl.textContent = "Two-factor step-up verification is required to engage emergency stop.";
               return;
             }
             statusEl.textContent = "Could not update emergency stop state.";
@@ -8917,7 +9252,7 @@
           }
           var totalMicro = Number((ledgerRes && ledgerRes.total_org_spend_microusd) || 0);
           var suppressed = Number((ledgerRes && ledgerRes.suppressed_cohort_count) || 0);
-          statusEl.textContent = "Conserved FinOps total: " + String(totalMicro) + " micro-USD (min_cohort >= 2 suppressed: " + String(suppressed) + "). Zero static keys; hosted observations never grant readiness.";
+          statusEl.textContent = "Conserved FinOps total: " + String(totalMicro) + " micro-USD (privacy cohort suppressed: " + String(suppressed) + "). Zero static keys; hosted observations never grant readiness.";
         } catch (err) {
           if ((err && err.name === "AbortError") || !isActiveContext(ctx)) return;
           statusEl.textContent = "FinOps, IAM, and identity broker summary unavailable right now.";
@@ -8932,15 +9267,15 @@
 
     async function loadWarRoomScorecardsMarketplace(ctx) {
       if (!isActiveContext(ctx)) return;
-      var statusEl = byId("admin-wave21-status");
+      var statusEl = byId("admin-warroom-status");
       var roomsListEl = byId("admin-warroom-sessions-list");
       var catalogListEl = byId("admin-marketplace-catalog-list");
-      var refreshBtn = byId("admin-wave21-refresh-btn");
-      var briefingBtn = byId("admin-wave21-briefing-btn");
+      var refreshBtn = byId("admin-warroom-refresh-btn");
+      var briefingBtn = byId("admin-warroom-briefing-btn");
       var killSwitchBtn = byId("admin-marketplace-killswitch-btn");
       if (!statusEl) return;
 
-      async function refreshWave21() {
+      async function refreshWarRoom() {
         if (!isActiveContext(ctx)) return;
         statusEl.textContent = "Loading War-Room sessions, maturity scorecards, and marketplace entitlements...";
         try {
@@ -9002,14 +9337,14 @@
           var activeExt = Number((entRes && entRes.active_extensions_count) || 0);
           var maxExt = Number((entRes && entRes.max_active_extensions) || 8);
           var ks = entRes && entRes.global_kill_switch_active ? " · KILL-SWITCH ACTIVE" : "";
-          statusEl.textContent = "Maturity ceiling: " + ceiling + " · Marketplace tier: " + tier + " (" + activeExt + "/" + maxExt + " active)" + ks + ". Zero employee surveillance; grants_readiness=false.";
+          statusEl.textContent = "Maturity ceiling: " + ceiling + " · Marketplace tier: " + tier + " (" + activeExt + "/" + maxExt + " active)" + ks + ". Zero employee surveillance; hosted projections are informational only.";
         } catch (err) {
           if ((err && err.name === "AbortError") || !isActiveContext(ctx)) return;
           statusEl.textContent = "War-Room, scorecards, and marketplace summary unavailable right now.";
         }
       }
 
-      if (refreshBtn) refreshBtn.onclick = function () { refreshWave21(); };
+      if (refreshBtn) refreshBtn.onclick = function () { refreshWarRoom(); };
       if (briefingBtn) {
         briefingBtn.onclick = async function () {
           if (!isActiveContext(ctx)) return;
@@ -9034,7 +9369,7 @@
       if (killSwitchBtn) {
         killSwitchBtn.onclick = async function () {
           if (!isActiveContext(ctx)) return;
-          statusEl.textContent = "Engaging marketplace kill-switch under AAL2 step-up...";
+          statusEl.textContent = "Engaging marketplace kill-switch with two-factor verification...";
           try {
             await edgePost("marketplace-control", {
               version: 1,
@@ -9044,19 +9379,19 @@
               kill_switch_reason: "operator_console_kill_switch"
             }, orgReqOpts(ctx));
             if (!isActiveContext(ctx)) return;
-            await refreshWave21();
+            await refreshWarRoom();
           } catch (err) {
             if ((err && err.name === "AbortError") || !isActiveContext(ctx)) return;
             var code = String((err && err.message) || "");
             if (code === "mfa_step_up_required" || code === "aal2_step_up_required") {
-              statusEl.textContent = "AAL2 MFA step-up verification is required to engage the marketplace kill-switch.";
+              statusEl.textContent = "Two-factor step-up verification is required to engage the marketplace kill-switch.";
               return;
             }
             statusEl.textContent = "Could not engage marketplace kill-switch.";
           }
         };
       }
-      await refreshWave21();
+      await refreshWarRoom();
     }
 
     async function loadPinnacleGovernance(ctx) {
@@ -9201,7 +9536,7 @@
               var dst = doc.createElement("strong");
               dst.textContent = dKey;
               var dsp = doc.createElement("span");
-              dsp.textContent = " · access: " + String(dVal.access || "read_only") + (dVal.aal2_required_for_mutations === true ? " (AAL2 required for mutations)" : "");
+              dsp.textContent = " · access: " + String(dVal.access || "read_only") + (dVal.aal2_required_for_mutations === true ? " (two-factor step-up required for mutations)" : "");
               dli.appendChild(dst);
               dli.appendChild(dsp);
               dNodes.push(dli);
@@ -9216,7 +9551,7 @@
               var activeGrants = Number(iamDom.active_noninteractive_grants || 0);
               var activeKeys = Number(iamDom.active_ssh_public_keys || 0);
               var activeSessions = Number(brokerDom.active_noninteractive_sessions || 0);
-              niSummaryEl.textContent = "Org Admin AAL2 posture: " + String(activeGrants) + " active per-user grant(s), " + String(activeKeys) + " verified SSH public key(s), " + String(activeSessions) + " active non-interactive session(s). Zero plaintext secrets exposed.";
+              niSummaryEl.textContent = "Organization administrator posture: " + String(activeGrants) + " active per-user grant(s), " + String(activeKeys) + " verified SSH public key(s), " + String(activeSessions) + " active non-interactive session(s). Zero plaintext secrets exposed.";
             } else {
               var ownGrantsCount = Array.isArray(iamDom.own_noninteractive_grants) ? iamDom.own_noninteractive_grants.length : 0;
               var ownKeysCount = Array.isArray(iamDom.own_ssh_public_keys) ? iamDom.own_ssh_public_keys.length : 0;
@@ -12841,16 +13176,25 @@
     function setOnboardingStep(stepName) {
       if (stepName !== "quote") invalidateOnboardingQuote();
       onboardingState.step = stepName;
-      var steps = ["verify", "quote", "polling", "ready"];
+      var steps = ["purchase", "verify", "quote", "polling", "ready"];
       for (var i = 0; i < steps.length; i++) {
         var el = byId("dm-onboard-step-" + steps[i]);
         if (el) el.hidden = steps[i] !== stepName;
+      }
+      var headingEl = byId("dm-onboard-heading");
+      if (headingEl) {
+        if (stepName === "purchase") headingEl.textContent = "Darkmatter Pro checkout";
+        else if (stepName === "ready") headingEl.textContent = "Workspace setup";
+        else headingEl.textContent = "Connect repositories";
       }
       var badge = byId("dm-onboard-state-badge");
       if (badge) {
         if (stepName === "ready") {
           badge.textContent = "Pro Active";
           if (badge.classList) badge.classList.add("ds-badge-success");
+        } else if (stepName === "purchase") {
+          badge.textContent = "Review & Confirm";
+          if (badge.classList) badge.classList.remove("ds-badge-success");
         } else if (stepName === "quote" || stepName === "polling") {
           badge.textContent = "Pending Verification";
           if (badge.classList) badge.classList.remove("ds-badge-success");
@@ -13136,6 +13480,7 @@
         if (trigger && browserWorkspaceEnabled()) trigger.focus();
       }
       setOnboardingStatus("", false);
+      syncUnboundPaidSeatsBanner();
       publishLifecycleTelemetry();
     }
 
@@ -13591,8 +13936,12 @@
         if (detailsEl) {
           var recurring = displayQty * quoted.unit_cents;
           var months = qCadence === "year" ? 12 : (qCadence === "24_month" ? 24 : 1);
+          var payerOrg = adminOrgs.find(function (o) {
+            return o && (o.id === payload.organization_id || o.cloud_org_id === payload.organization_id);
+          }) || activeOrg;
+          var payerLabel = payerOrg ? orgDisplayName(payerOrg) : "Darkmatter Pro Workspace";
           detailsEl.textContent = displayQty + " " + roleLabel.toLowerCase() + " " + (displayQty === 1 ? "seat" : "seats") +
-            " · One seat per person per repository. Payer " + payload.organization_id +
+            " · One seat per person per repository · Workspace: " + payerLabel +
             " · USD " + formatModalMoney(quoted.unit_cents) + " per seat for the term" +
             (discount !== "0" ? " (" + discount + "% off)" : "") +
             (quoted.kind === "increase" ? " · Prorated today. New recurring total " + formatModalMoney(recurring) + suffix : "") +
@@ -14039,6 +14388,502 @@
       }
     }
 
+    function validatePurchaseFirstQuote(q, plan) {
+      if (!q || !q.order_id || !q.quote_id || q.status !== "quoted" || q.currency !== "usd" ||
+          q.cadence !== plan.billing || !Number.isSafeInteger(q.amount) || q.amount < 0 ||
+          !Number.isSafeInteger(q.unit_cents) || q.unit_cents < 0) {
+        throw new Error("quote_stale");
+      }
+      if (q.quote_expires_at && !(quoteRemainingMs(q) > 0)) {
+        throw new Error("quote_stale");
+      }
+      var expectedContrib = plan.seats;
+      var expectedObs = Number(q.overseer_quantity || 0);
+      if (Number(q.quantity || 0) !== expectedContrib) throw new Error("quote_stale");
+      var listContrib = q.cadence === "year" ? 55200 : 5000;
+      var listObs = q.cadence === "year" ? 22080 : 2000;
+      if (expectedObs > 0) {
+        var obsUnit = Number.isSafeInteger(q.overseer_unit_cents) && q.overseer_unit_cents > 0 ? q.overseer_unit_cents : listObs;
+        var expectedCombined = (expectedContrib * q.unit_cents) + (expectedObs * obsUnit);
+        if (q.kind === "initial" && q.amount !== expectedCombined) throw new Error("quote_stale");
+      } else if (q.kind === "initial" && q.unit_cents > 0 && q.amount !== expectedContrib * q.unit_cents) {
+        throw new Error("quote_stale");
+      }
+      return { contribUnit: q.unit_cents || listContrib, obsUnit: q.overseer_unit_cents || listObs, expectedObs: expectedObs };
+    }
+
+    function syncPurchaseFirstCheckoutButton() {
+      var btn = byId("dm-onboard-purchase-checkout-btn");
+      var consentEl = byId("dm-onboard-purchase-consent");
+      if (!btn) return;
+      var hasQuote = Boolean(onboardingState.purchaseQuote && onboardingState.purchaseQuote.quote_id && onboardingState.purchaseQuote.order_id);
+      var consented = consentEl ? Boolean(consentEl.checked) : true;
+      btn.disabled = onboardingState.busy || !hasQuote || !consented;
+    }
+
+    function renderPurchaseFirstControls() {
+      var plan = onboardingState.purchasePlan;
+      if (!plan) return;
+      var labelIn = byId("dm-onboard-purchase-workspace-label");
+      var reposIn = byId("dm-onboard-purchase-repos");
+      var contribIn = byId("dm-onboard-purchase-contributors");
+      var obsIn = byId("dm-onboard-purchase-observers");
+      var cadSel = byId("dm-onboard-purchase-cadence");
+      if (labelIn && doc.activeElement !== labelIn && plan.workspaceLabel) labelIn.value = plan.workspaceLabel;
+      if (reposIn && doc.activeElement !== reposIn) reposIn.value = String(plan.repos);
+      if (contribIn && doc.activeElement !== contribIn) contribIn.value = String(plan.seats);
+      if (obsIn && doc.activeElement !== obsIn) obsIn.value = String(plan.overseerSeats);
+      if (cadSel && doc.activeElement !== cadSel) cadSel.value = plan.billing === "year" ? "year" : "month";
+      var breakList = byId("dm-onboard-purchase-breakdown");
+      if (breakList) {
+        var showBreak = plan.allocations.length > 1 || plan.overseerSeats > 0;
+        breakList.hidden = !showBreak;
+        breakList.replaceChildren();
+        if (showBreak) {
+          for (var i = 0; i < plan.allocations.length; i++) {
+            var r = plan.allocations[i];
+            var li = doc.createElement("li");
+            var left = doc.createElement("span");
+            left.className = "ds-mono";
+            left.textContent = r.name;
+            var right = doc.createElement("strong");
+            right.className = "ds-tabular";
+            right.textContent = r.contributors + " Contributor" + (r.contributors === 1 ? "" : "s") +
+              (r.observers > 0 ? (" + " + r.observers + " Observer" + (r.observers === 1 ? "" : "s")) : "");
+            li.appendChild(left);
+            li.appendChild(right);
+            breakList.appendChild(li);
+          }
+        }
+      }
+    }
+
+    async function ensurePurchaseFirstWorkspace(workspaceLabel, reqOpts) {
+      var res = await edgePost("billing-workspace", workspaceLabel ? { workspace_label: workspaceLabel } : {}, reqOpts);
+      if (!res || typeof res.organization_id !== "string" || !res.organization_id) {
+        throw new Error("invalid_response");
+      }
+      var orgId = res.organization_id;
+      var cloudOrgId = typeof res.cloud_org_id === "string" && res.cloud_org_id ? res.cloud_org_id.toLowerCase() : orgId.toLowerCase();
+      var normalizedOrg = {
+        id: orgId,
+        cloud_org_id: cloudOrgId,
+        scm_provider: res.scm_provider || null,
+        scm_owner_id: null,
+        scm_owner_slug: res.workspace_label || "Darkmatter Pro Workspace",
+        scm_bound: res.scm_bound === true,
+        billing_workspace: true,
+        workspace_label: res.workspace_label || "Darkmatter Pro Workspace",
+        billing_status: res.billing_status || "unconfigured",
+        purchased_contributor_capacity: Number(res.purchased_contributor_capacity || 0),
+        purchased_overseer_capacity: Number(res.purchased_overseer_capacity || 0),
+        available_repository_slots: Number(res.available_repository_slots || 0),
+        available_reserved_seats: Number(res.available_reserved_seats || 0),
+        available_reserved_overseer_seats: Number(res.available_reserved_overseer_seats || 0),
+        admin: true
+      };
+      if (!adminOrgs.some(function (o) { return o && o.id === normalizedOrg.id; })) {
+        adminOrgs.push(normalizedOrg);
+      }
+      if (!activeOrg) activeOrg = normalizedOrg;
+      return normalizedOrg;
+    }
+
+    async function quotePurchaseFirstPlan() {
+      if (!onboardingDrawerOpen || onboardingState.step !== "purchase") return null;
+      var plan = onboardingState.purchasePlan;
+      if (!plan) return null;
+      var myGen = ++onboardingState.purchaseQuoteGen;
+      onboardingState.purchaseQuote = null;
+      onboardingState.purchasePendingOrder = null;
+      var totalEl = byId("dm-onboard-purchase-quote-total");
+      var breakEl = byId("dm-onboard-purchase-quote-breakdown");
+      var detailsEl = byId("dm-onboard-purchase-quote-details");
+      var obsNoteEl = byId("dm-onboard-purchase-overseer-note");
+      var pendingCard = byId("dm-onboard-pending-order-recovery");
+      if (pendingCard) pendingCard.hidden = true;
+      if (obsNoteEl) { obsNoteEl.hidden = true; obsNoteEl.textContent = ""; }
+      if (totalEl) totalEl.textContent = "Calculating…";
+      if (breakEl) breakEl.textContent = "";
+      if (detailsEl) detailsEl.textContent = "";
+      syncPurchaseFirstCheckoutButton();
+
+      var reqOpts = {
+        sessionEpoch: sessionEpoch,
+        signal: sessionAbortController ? sessionAbortController.signal : null
+      };
+      try {
+        if (!onboardingState.organizationId) {
+          var ensured;
+          try {
+            ensured = await ensurePurchaseFirstWorkspace(plan.workspaceLabel || "", reqOpts);
+          } catch (wsErr) {
+            if (wsErr && (wsErr.status === 404 || wsErr.message === "not_found")) {
+              onboardingState.purchaseFallbackToVerify = true;
+              setOnboardingStep("verify");
+              setOnboardingStatus("Connect a GitHub repository below to continue checkout.", false);
+              return null;
+            }
+            throw wsErr;
+          }
+          if (!onboardingDrawerOpen || myGen !== onboardingState.purchaseQuoteGen) return null;
+          onboardingState.organizationId = ensured.id;
+        }
+
+        var reservationsPayload = plan.allocations.map(function (row) {
+          var entry = { capacity: row.contributors };
+          if (row.observers > 0) entry.overseer_capacity = row.observers;
+          return entry;
+        });
+
+        async function requestQuoteWithReservations(resList) {
+          var payload = {
+            request_id: makeRequestId(),
+            organization_id: onboardingState.organizationId,
+            cadence: plan.billing === "year" ? "year" : "month",
+            reservations: resList
+          };
+          onboardingState.purchaseQuoteRequestId = payload.request_id;
+          return await edgePost("billing-quote", payload, reqOpts);
+        }
+
+        var quoted = null;
+        var observerDeferred = false;
+        try {
+          quoted = await requestQuoteWithReservations(reservationsPayload);
+        } catch (qErr) {
+          if (!onboardingDrawerOpen || myGen !== onboardingState.purchaseQuoteGen) return null;
+          if (qErr && (qErr.status === 503 || qErr.message === "overseer_price_not_configured" || qErr.message === "overseer_billing_disabled") &&
+              plan.overseerSeats > 0) {
+            observerDeferred = true;
+            var contribOnlyList = plan.allocations.map(function (row) { return { capacity: row.contributors }; });
+            quoted = await requestQuoteWithReservations(contribOnlyList);
+          } else if (qErr && (qErr.message === "order_pending" || qErr.message === "order_conflict" || qErr.status === 409)) {
+            var bStatus = await edgePost("billing-manage", {
+              action: "status",
+              organization_id: onboardingState.organizationId
+            }, reqOpts).catch(function () { return null; });
+            if (!onboardingDrawerOpen || myGen !== onboardingState.purchaseQuoteGen) return null;
+            var pend = bStatus && bStatus.pending_order ? bStatus.pending_order : null;
+            if (pend && (pend.status === "quoted" || pend.status === "prepared") && pend.order_id) {
+              await edgePost("billing-manage", {
+                action: "order_cancel",
+                organization_id: onboardingState.organizationId,
+                order_id: pend.order_id
+              }, reqOpts).catch(function () {});
+              quoted = await requestQuoteWithReservations(reservationsPayload);
+            } else {
+              onboardingState.purchasePendingOrder = pend || { organization_id: onboardingState.organizationId, status: "checkout" };
+              if (pendingCard) pendingCard.hidden = false;
+              if (totalEl) totalEl.textContent = "Open checkout";
+              if (detailsEl) detailsEl.textContent = "An open checkout session already exists for this workspace.";
+              setOnboardingStatus("Resume your open checkout or cancel it to start fresh with updated seats.", false);
+              syncPurchaseFirstCheckoutButton();
+              return null;
+            }
+          } else {
+            throw qErr;
+          }
+        }
+        if (!onboardingDrawerOpen || myGen !== onboardingState.purchaseQuoteGen) return null;
+        var validated = validatePurchaseFirstQuote(quoted, plan);
+        onboardingState.purchaseQuote = quoted;
+        var suffix = quoted.cadence === "year" ? " / year" : " / month";
+        var renewalText = quoted.cadence === "year" ? "Renews annually until canceled" : "Renews monthly until canceled";
+        var qContrib = Number(quoted.quantity || 0);
+        var qObs = Number(quoted.overseer_quantity || 0);
+        if (totalEl) totalEl.textContent = formatExactDollars(quoted.amount) + suffix;
+        if (breakEl) {
+          var parts = [formatExactDollars(validated.contribUnit) + " x " + qContrib + " Contributor " + (qContrib === 1 ? "seat" : "seats")];
+          if (qObs > 0) {
+            parts.push(formatExactDollars(validated.obsUnit) + " x " + qObs + " Observer " + (qObs === 1 ? "seat" : "seats"));
+          }
+          breakEl.textContent = parts.join(" + ") + " = " + formatExactDollars(quoted.amount) + suffix;
+        }
+        if (detailsEl) {
+          var wsObj = adminOrgs.find(function (o) { return o && o.id === onboardingState.organizationId; }) || activeOrg;
+          var wsName = (plan.workspaceLabel && plan.workspaceLabel.trim()) || (wsObj ? orgDisplayName(wsObj) : "Darkmatter Pro Workspace");
+          detailsEl.textContent = plan.repos + (plan.repos === 1 ? " repository slot · " : " repository slots · ") +
+            "Workspace: " + wsName + " · " + renewalText + " · Applicable tax calculated at Stripe Checkout.";
+        }
+        if (obsNoteEl && observerDeferred && plan.overseerSeats > 0) {
+          obsNoteEl.textContent = "Observer seat checkout is staged for this environment. Proceeding now activates your " +
+            qContrib + " Contributor " + (qContrib === 1 ? "seat" : "seats") + "; Observer seats can be added anytime in Settings -> Billing.";
+          obsNoteEl.hidden = false;
+        }
+        setOnboardingStatus("Server quote verified. Check the authorization box below to continue to Stripe Checkout.", false);
+        syncPurchaseFirstCheckoutButton();
+        return quoted;
+      } catch (err) {
+        if (!onboardingDrawerOpen || myGen !== onboardingState.purchaseQuoteGen || (err && err.name === "AbortError")) return null;
+        onboardingState.purchaseQuote = null;
+        if (totalEl) totalEl.textContent = "Unavailable";
+        var qTrans = classifyErr(err, { afterSubmit: false });
+        setOnboardingStatus(
+          qTrans.kind !== "action_failed" ? qTrans.message : "Could not verify your server quote right now. Adjust seats or retry.",
+          true
+        );
+        syncPurchaseFirstCheckoutButton();
+        return null;
+      }
+    }
+
+    async function submitPurchaseFirstCheckout() {
+      var q = onboardingState.purchaseQuote;
+      var consentEl = byId("dm-onboard-purchase-consent");
+      if (!onboardingDrawerOpen || onboardingState.busy || !q || !q.quote_id || !q.order_id) return;
+      if (consentEl && !consentEl.checked) {
+        setOnboardingStatus("Confirm the recurring billing authorization checkbox before continuing to Stripe Checkout.", true);
+        return;
+      }
+      var checkoutActor = currentUser && currentUser.id;
+      var checkoutEpoch = sessionEpoch;
+      onboardingState.busy = true;
+      syncPurchaseFirstCheckoutButton();
+      setOnboardingStatus("Opening Stripe Checkout…", false);
+      try {
+        var res = await edgePost("billing-checkout", {
+          request_id: makeRequestId(),
+          organization_id: onboardingState.organizationId,
+          order_id: q.order_id,
+          quote_id: q.quote_id
+        }, {
+          sessionEpoch: checkoutEpoch,
+          signal: sessionAbortController ? sessionAbortController.signal : null
+        });
+        if (!onboardingDrawerOpen || checkoutEpoch !== sessionEpoch || !currentUser || currentUser.id !== checkoutActor) return;
+        if (res && res.checkout_url && !flow.isAllowedCheckoutUrl(res.checkout_url)) {
+          throw new Error("invalid_response");
+        }
+        if (onboardingState.purchasePlan) {
+          writePendingPurchaseIntentStorage(Object.assign({}, onboardingState.purchasePlan, {
+            step: "purchase",
+            organizationId: onboardingState.organizationId
+          }));
+        }
+        if (res && flow.CONTINUATION_PATTERN.test(res.continuation || "")) {
+          saveCheckoutTarget({
+            actor: checkoutActor,
+            orderId: q.order_id,
+            projectId: null,
+            organizationId: onboardingState.organizationId,
+            seatRole: "contributor",
+            purchaseFirst: true,
+            targetRepo: (onboardingState.purchasePlan && onboardingState.purchasePlan.repo) || "",
+            continuation: res.continuation,
+            savedAt: nowSec()
+          });
+        }
+        if (res && res.checkout_url) {
+          navigateFn(res.checkout_url);
+          return;
+        }
+        if (res && res.status === "paid") {
+          clearPendingPurchaseIntentStorage();
+          invalidateOrgBillingState(onboardingState.organizationId, "purchase_first_paid");
+          showOnboardingReady("Your Darkmatter Pro seats are active and ready.", false, {
+            organizationId: onboardingState.organizationId,
+            reservations: Array.isArray(res.reservations) ? res.reservations : [],
+            availableRepositorySlots: Number(res.available_repository_slots || (onboardingState.purchasePlan ? onboardingState.purchasePlan.repos : 1)),
+            availableReservedSeats: Number(res.available_reserved_seats || q.quantity || 0),
+            availableReservedOverseerSeats: Number(res.available_reserved_overseer_seats || q.overseer_quantity || 0),
+            targetRepo: (onboardingState.purchasePlan && onboardingState.purchasePlan.repo) || ""
+          });
+          return;
+        }
+        if (res && res.continuation) {
+          return await pollOnboardingContinuation(res.continuation, false);
+        }
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        var ckTrans = classifyErr(err, { afterSubmit: true });
+        setOnboardingStatus(
+          ckTrans.kind !== "action_failed" ? ckTrans.message : "Could not start Stripe Checkout right now. Please try again.",
+          true
+        );
+      } finally {
+        onboardingState.busy = false;
+        syncPurchaseFirstCheckoutButton();
+      }
+    }
+
+    async function startPurchaseFirstOnboarding(intentOpts) {
+      onboardingState.purchasePlan = normalizePurchasePlanFromIntent(intentOpts || incomingOnboardingIntent || {});
+      onboardingState.guidedTargetRepo = onboardingState.purchasePlan.repo || "";
+      renderPurchaseFirstControls();
+      var consentEl = byId("dm-onboard-purchase-consent");
+      if (consentEl) consentEl.checked = false;
+      setOnboardingStep("purchase");
+      await quotePurchaseFirstPlan();
+    }
+
+    function updatePollingStepsUi(phase) {
+      var s1 = byId("dm-onboard-poll-step-verify");
+      var s2 = byId("dm-onboard-poll-step-activate");
+      if (s1 && s1.classList) {
+        s1.classList.toggle("is-active", phase === "verifying");
+        s1.classList.toggle("is-done", phase === "activating" || phase === "done");
+      }
+      if (s2 && s2.classList) {
+        s2.classList.toggle("is-active", phase === "activating");
+        s2.classList.toggle("is-done", phase === "done");
+      }
+    }
+
+    function renderGuidedPostPaymentSetup(meta) {
+      var entCard = byId("dm-onboard-guided-entitlement");
+      var entSeatsEl = byId("dm-onboard-guided-entitlement-seats");
+      var entRenewalEl = byId("dm-onboard-guided-entitlement-renewal");
+      var connectCard = byId("dm-onboard-guided-connect");
+      var connectInput = byId("dm-onboard-guided-repo-input");
+      var connectStatus = byId("dm-onboard-guided-connect-status");
+      var info = meta || {};
+      var contribSeats = Number(info.availableReservedSeats || info.quantity || 0);
+      var obsSeats = Number(info.availableReservedOverseerSeats || info.overseerQuantity || 0);
+      var slots = Number(info.availableRepositorySlots || 0);
+      var reservations = Array.isArray(info.reservations) ? info.reservations : [];
+      if (!slots && reservations.length) {
+        slots = reservations.filter(function (r) { return r && r.status === "available"; }).length;
+      }
+      onboardingState.guidedEntitlement = {
+        organizationId: info.organizationId || onboardingState.organizationId || (activeOrg ? activeOrg.id : null),
+        contribSeats: contribSeats,
+        obsSeats: obsSeats,
+        slots: slots,
+        paidUntil: info.paidUntil || null
+      };
+      onboardingState.guidedReservations = reservations;
+      if (info.targetRepo) onboardingState.guidedTargetRepo = info.targetRepo;
+
+      if (entCard) {
+        var showEnt = Boolean(contribSeats > 0 || obsSeats > 0 || slots > 0 || info.paidUntil);
+        entCard.hidden = !showEnt;
+        if (showEnt) {
+          if (entSeatsEl) {
+            var seatParts = [];
+            if (contribSeats > 0) seatParts.push(contribSeats + " Contributor " + (contribSeats === 1 ? "seat" : "seats"));
+            if (obsSeats > 0) seatParts.push(obsSeats + " Observer " + (obsSeats === 1 ? "seat" : "seats"));
+            if (slots > 0) seatParts.push(slots + " repository " + (slots === 1 ? "slot" : "slots"));
+            entSeatsEl.textContent = seatParts.length ? ("Verified paid capacity: " + seatParts.join(" · ")) : "Verified paid Darkmatter Pro entitlement active.";
+          }
+          if (entRenewalEl) {
+            var renewalStr = typeof info.paidUntil === "string" && info.paidUntil.length >= 10
+              ? ("Current paid period through " + info.paidUntil.slice(0, 10) + " (UTC)")
+              : "Manage invoices, payment methods, or cancellation anytime in Stripe Billing Portal.";
+            entRenewalEl.textContent = renewalStr;
+          }
+        }
+      }
+      if (connectCard) {
+        var needsRepo = Boolean(slots > 0 || info.nextStep === "enroll_repository");
+        connectCard.hidden = !needsRepo;
+        if (needsRepo) {
+          if (connectInput && !connectInput.value && onboardingState.guidedTargetRepo) {
+            connectInput.value = onboardingState.guidedTargetRepo;
+          }
+          if (connectStatus) connectStatus.textContent = "";
+        }
+      }
+    }
+
+    async function connectGuidedRepository() {
+      var inputEl = byId("dm-onboard-guided-repo-input");
+      var statusEl = byId("dm-onboard-guided-connect-status");
+      var btn = byId("dm-onboard-guided-enroll-btn");
+      var rawSlug = inputEl ? String(inputEl.value || "").trim() : "";
+      var parsed = flow.parseRepoSlug(rawSlug);
+      if (!parsed) {
+        if (statusEl) statusEl.textContent = "Enter a valid GitHub repository as owner/repo.";
+        return;
+      }
+      var orgId = (onboardingState.guidedEntitlement && onboardingState.guidedEntitlement.organizationId) ||
+        onboardingState.organizationId || (activeOrg ? activeOrg.id : null);
+      if (!inMemoryProviderToken) {
+        storeSet("pending_guided_repo_connect", {
+          actor: currentUser ? currentUser.id : "",
+          organizationId: orgId,
+          repo: parsed.slug,
+          savedAt: nowSec()
+        });
+        if (statusEl) statusEl.textContent = "Requesting GitHub repository access to connect " + parsed.slug + "…";
+        await beginAuth("github", "sign_in", true);
+        return;
+      }
+      if (btn) btn.disabled = true;
+      if (statusEl) statusEl.textContent = "Connecting " + parsed.slug + " and activating paid seats…";
+      var reqOpts = {
+        sessionEpoch: sessionEpoch,
+        signal: sessionAbortController ? sessionAbortController.signal : null
+      };
+      try {
+        var enrolled = await edgePost("repository-enroll", Object.assign({
+          request_id: makeRequestId(),
+          provider: "github",
+          repository: parsed.slug,
+          provider_token: inMemoryProviderToken
+        }, orgId ? { organization_id: orgId } : {}), reqOpts);
+        var boundOrgId = (enrolled && enrolled.organization_id) || orgId;
+        var projectId = enrolled && enrolled.project_id;
+        if (!boundOrgId || !projectId) throw new Error("invalid_response");
+
+        var availableRes = (onboardingState.guidedReservations || []).find(function (r) {
+          return r && r.status === "available" && r.reservation_id;
+        });
+        if (!availableRes) {
+          var freshStatus = await edgePost("billing-manage", {
+            action: "status",
+            organization_id: boundOrgId
+          }, reqOpts).catch(function () { return null; });
+          if (freshStatus && Array.isArray(freshStatus.reservations)) {
+            onboardingState.guidedReservations = freshStatus.reservations;
+            availableRes = freshStatus.reservations.find(function (r) {
+              return r && r.status === "available" && r.reservation_id;
+            });
+          }
+        }
+        if (availableRes && availableRes.reservation_id) {
+          await edgePost("billing-manage", {
+            action: "bind_reservation",
+            organization_id: boundOrgId,
+            project_id: projectId,
+            reservation_id: availableRes.reservation_id
+          }, reqOpts);
+        }
+        storeRemove("pending_guided_repo_connect");
+        invalidateOrgBillingState(boundOrgId, "guided_repo_bound");
+        onboardingState.verifiedReturnTarget = {
+          actor: currentUser ? currentUser.id : "",
+          epoch: sessionEpoch,
+          readOnly: false,
+          orderId: "",
+          projectId: projectId,
+          organizationId: boundOrgId,
+          continuation: ""
+        };
+        var connectCard = byId("dm-onboard-guided-connect");
+        if (connectCard) connectCard.hidden = true;
+        var sumEl = byId("dm-onboard-ready-summary");
+        if (sumEl) sumEl.textContent = parsed.slug + " is connected and your paid seats are active.";
+        if (statusEl) statusEl.textContent = parsed.slug + " activated.";
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        if (repositoryConsentIsStale(err)) {
+          clearProviderToken();
+          storeSet("pending_guided_repo_connect", {
+            actor: currentUser ? currentUser.id : "",
+            organizationId: orgId,
+            repo: parsed.slug,
+            savedAt: nowSec()
+          });
+          await beginAuth("github", "sign_in", true);
+          return;
+        }
+        if (statusEl) statusEl.textContent = repositoryVerificationMessage(err);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
     function showOnboardingReady(summaryText, readOnly, readyMeta) {
       var setupCard = byId("dm-onboard-init-card");
       if (setupCard) setupCard.hidden = readOnly === true;
@@ -14054,6 +14899,7 @@
       }
       var followupCard = byId("dm-onboard-overseer-followup");
       if (followupCard) followupCard.hidden = true;
+      renderGuidedPostPaymentSetup(readOnly === true ? {} : (readyMeta || {}));
       setOnboardingStatus("", false);
       setOnboardingStep("ready");
       if (readOnly !== true) {
@@ -14299,7 +15145,7 @@
         Number.isSafeInteger(target.savedAt) &&
         nowSec() - target.savedAt >= 0 &&
         nowSec() - target.savedAt < 1800 &&
-        typeof target.projectId === "string" && target.projectId &&
+        (target.purchaseFirst === true || (typeof target.projectId === "string" && target.projectId)) &&
         typeof target.orderId === "string" && target.orderId
       );
     }
@@ -14459,6 +15305,22 @@
           });
           return;
         }
+        var availSlots = Number(billingStatus && billingStatus.available_repository_slots || 0);
+        if (rawStatus === "active" && availSlots > 0) {
+          setCheckoutReconcileState("active");
+          updatePollingStepsUi("done");
+          clearPendingPurchaseIntentStorage();
+          showOnboardingReady("Your Darkmatter Pro seats are active and verified on the server.", false, {
+            organizationId: (activeOrg && activeOrg.cloud_org_id) || orgToCheck,
+            reservations: Array.isArray(billingStatus.reservations) ? billingStatus.reservations : [],
+            availableRepositorySlots: availSlots,
+            availableReservedSeats: Number(billingStatus.available_reserved_seats || billingStatus.quantity || 0),
+            availableReservedOverseerSeats: Number(billingStatus.available_reserved_overseer_seats || billingStatus.overseer_quantity || 0),
+            paidUntil: billingStatus.paid_until || null,
+            nextStep: "enroll_repository"
+          });
+          return;
+        }
         var caps = billingStatus && Array.isArray(billingStatus.capacities) ? billingStatus.capacities : [];
         var fundedCaps = caps.filter(function (c) { return c && c.project_id && Number(c.capacity) > 0; });
         var detailList = Array.isArray(accountSnapshot && accountSnapshot.project_details) ? accountSnapshot.project_details : [];
@@ -14467,6 +15329,7 @@
           var authDet = detailList.find(function (d) { return d && d.project_id === singleProjId && d.backend_authorized === true; });
           if (authDet) {
             setCheckoutReconcileState("active");
+            updatePollingStepsUi("done");
             onboardingState.verifiedReturnTarget = {
               actor: actor,
               epoch: mySessionEpoch,
@@ -14512,7 +15375,7 @@
       }
     }
 
-    async function pollOnboardingContinuation(continuationRef, checkCanceledSession) {
+    async function pollOnboardingContinuation(continuationRef, checkCanceledSession, forceReconcileNow) {
       if (!continuationRef) return;
       onboardingState.continuation = continuationRef;
       onboardingState.reconcileCheckoutHint = null;
@@ -14525,6 +15388,7 @@
       var expectedTarget = readCheckoutTarget(actor, continuationRef);
       if (expectedTarget && expectedTarget.continuation !== continuationRef) expectedTarget = null;
       var expectsOverseer = expectedTarget && expectedTarget.seatRole === "overseer";
+      var expectsPurchaseFirst = Boolean(expectedTarget && expectedTarget.purchaseFirst === true);
       function hasPairedOverseerTarget() {
         var currentTarget = expectsOverseer && readCheckoutTarget(actor, continuationRef);
         return currentTarget && currentTarget.seatRole === "overseer" &&
@@ -14539,7 +15403,14 @@
           receipt.seat_role === "overseer" && receipt.darkmatter_read_only_ready === true &&
           receipt.backend_authorized === false);
       }
+      function reservationSettledReceipt(receipt) {
+        return Boolean(receipt &&
+          receipt.status === "ready" &&
+          (receipt.settlement_state === "active" || receipt.order_state === "paid") &&
+          (receipt.next_step === "enroll_repository" || Number(receipt.available_repository_slots || 0) > 0));
+      }
       var notifiedPayment = false;
+      var reconcileOrderAttempted = false;
       function observeCheckoutPayment(receipt) {
         if (notifiedPayment || !receipt) return;
         var observed = receipt.payment_verified === true && receipt.status === "payment_pending" &&
@@ -14547,13 +15418,15 @@
         if ((!observed && receipt.order_state !== "paid") ||
             !Number.isSafeInteger(receipt.amount) || receipt.amount <= 0 ||
             receipt.continuation !== continuationRef || !receipt.organization_id ||
-            !receipt.order_id || !receipt.project_id || !expectedTarget) return;
+            !receipt.order_id || !expectedTarget) return;
+        if (!expectsPurchaseFirst && !receipt.project_id) return;
         var target = readCheckoutTarget(actor, continuationRef);
         if (!target || target.continuation !== continuationRef || target.orderId !== receipt.order_id ||
-            target.projectId !== receipt.project_id || (target.organizationId && target.organizationId !== receipt.organization_id) ||
+            (!expectsPurchaseFirst && target.projectId !== receipt.project_id) ||
+            (target.organizationId && target.organizationId !== receipt.organization_id) ||
             (target.seatRole || "contributor") !== receipt.seat_role) return;
-        // A paid invoice can precede a seat assignment. Invalidate presentation only.
         notifiedPayment = true;
+        updatePollingStepsUi("activating");
         refreshSharingEligibility();
         if (typeof coherenceChannel.broadcastCheckoutEvent === "function") {
           coherenceChannel.broadcastCheckoutEvent("account_history_invalidated", {
@@ -14571,18 +15444,21 @@
       }
       setOnboardingStep("polling");
       setCheckoutReconcileState("pending");
+      updatePollingStepsUi("verifying");
       var headingEl = byId("dm-onboard-poll-heading");
       var msgEl = byId("dm-onboard-poll-message");
       var detailEl = byId("dm-onboard-poll-detail");
       var retryBtn = byId("dm-onboard-poll-retry-btn");
+      var retryCheckoutBtn = byId("dm-onboard-poll-retry-checkout-btn");
       var backBtn = byId("dm-onboard-poll-back-btn");
-      if (headingEl) headingEl.textContent = "Confirming your workspace…";
-      if (msgEl) msgEl.textContent = "Waiting for payment settlement and repository authorization.";
+      if (headingEl) headingEl.textContent = "Verifying payment with Stripe…";
+      if (msgEl) msgEl.textContent = "Waiting for independent payment confirmation from Stripe before activating seats.";
       if (detailEl) detailEl.textContent = "";
       if (retryBtn) {
-        retryBtn.textContent = "Refresh status";
+        retryBtn.textContent = "Check status";
         retryBtn.hidden = true;
       }
+      if (retryCheckoutBtn) retryCheckoutBtn.hidden = true;
       if (backBtn) backBtn.hidden = true;
 
       lifecycle.activePollCount++;
@@ -14594,32 +15470,55 @@
           sleepFn: sleepFn || undefined,
           isCancelled: function () { return endedWithoutConfirmation || !continuationIsCurrent(); },
           isReady: function (receipt, state) {
-            return expectsOverseer || (receipt && receipt.seat_role === "overseer")
-              ? readOnlyReceipt(receipt)
-              : Boolean(state === "ready" && receipt && receipt.backend_authorized === true);
+            if (expectsOverseer || (receipt && receipt.seat_role === "overseer")) {
+              return readOnlyReceipt(receipt);
+            }
+            if (reservationSettledReceipt(receipt)) return true;
+            return Boolean(state === "ready" && receipt && receipt.backend_authorized === true);
           },
-          checkFn: async function () {
+          checkFn: async function (attempt) {
             if (expectsOverseer && !hasPairedOverseerTarget()) {
               targetMismatch = true;
               endedWithoutConfirmation = true;
               return null;
             }
+            var reqOpts = {
+              sessionEpoch: mySessionEpoch,
+              signal: sessionAbortController ? sessionAbortController.signal : null
+            };
+            // After 2 pending polls (or on manual Check status), actively trigger reconcile_order
+            // so delayed or dropped Stripe webhooks settle immediately against Stripe's API.
+            if (!reconcileOrderAttempted && !onboardingState.checkCanceledSession && (forceReconcileNow === true || attempt >= 3)) {
+              var recOrgId = (lastReceipt && lastReceipt.organization_id) || (expectedTarget && expectedTarget.organizationId) || onboardingState.organizationId;
+              var recOrderId = (lastReceipt && lastReceipt.order_id) || (expectedTarget && expectedTarget.orderId) || null;
+              if (recOrgId && recOrderId) {
+                reconcileOrderAttempted = true;
+                try {
+                  await edgePost("billing-manage", {
+                    action: "reconcile_order",
+                    organization_id: recOrgId,
+                    order_id: recOrderId
+                  }, reqOpts);
+                } catch (_) {
+                  // Best effort; continuation poll remains authoritative.
+                }
+                if (!continuationIsCurrent()) return lastReceipt;
+              }
+            }
             var payload = {
               action: "continuation",
               continuation: continuationRef
             };
-            if (expectedTarget) payload.project_id = expectedTarget.projectId;
+            if (expectedTarget && expectedTarget.projectId) payload.project_id = expectedTarget.projectId;
             if (expectsOverseer) payload.organization_id = expectedTarget.organizationId;
             if (onboardingState.checkCanceledSession) payload.check_session = true;
-            var receipt = await edgePost("billing-manage", payload, {
-              sessionEpoch: mySessionEpoch,
-              signal: sessionAbortController ? sessionAbortController.signal : null
-            });
+            var receipt = await edgePost("billing-manage", payload, reqOpts);
             lastReceipt = receipt;
             if (!continuationIsCurrent()) return receipt;
             var unpairedOverseer = receipt && receipt.seat_role === "overseer" && !hasPairedOverseerTarget();
+            var mismatchProject = Boolean(expectedTarget && expectedTarget.projectId && receipt && receipt.project_id !== expectedTarget.projectId);
             if (unpairedOverseer || (expectedTarget && receipt && (receipt.order_id !== expectedTarget.orderId ||
-                receipt.project_id !== expectedTarget.projectId ||
+                mismatchProject ||
                 (expectsOverseer && (receipt.seat_role !== "overseer" ||
                   receipt.organization_id !== expectedTarget.organizationId))))) {
               targetMismatch = true;
@@ -14627,9 +15526,11 @@
               return receipt;
             }
             observeCheckoutPayment(receipt);
-            if (payload.check_session && receipt) {
+            if (receipt && ["checkout_canceled", "checkout_expired", "order_closed", "payment_failed"].includes(receipt.status)) {
               onboardingState.checkCanceledSession = false;
-              endedWithoutConfirmation = ["checkout_canceled", "checkout_expired", "order_closed", "payment_failed"].includes(receipt.status);
+              endedWithoutConfirmation = true;
+            } else if (payload.check_session) {
+              onboardingState.checkCanceledSession = false;
             }
             return receipt;
           },
@@ -14637,7 +15538,7 @@
             if (detailEl && u && u.phase === "waiting") {
               detailEl.textContent = expectsOverseer
                 ? "Waiting for confirmed payment and a current repository assignment."
-                : "Payment confirmation is still completing. Your workspace will activate automatically.";
+                : "Payment confirmation is still completing with Stripe. Your seats will activate automatically.";
             }
           }
         });
@@ -14665,6 +15566,20 @@
             return;
           }
           setCheckoutReconcileState(targetMismatch ? "unknown" : "failed");
+          var lastSt = lastReceipt && typeof lastReceipt.status === "string" ? lastReceipt.status : "";
+          var isCanceled = lastSt === "checkout_canceled" || lastSt === "checkout_expired" || lastSt === "order_closed";
+          if (expectsPurchaseFirst || onboardingState.purchasePlan || readPendingPurchaseIntentStorage()) {
+            if (headingEl) headingEl.textContent = isCanceled ? "Checkout canceled" : "Payment did not complete";
+            if (msgEl) {
+              msgEl.textContent = isCanceled
+                ? "Checkout canceled. No charge was made. Your seat selection was preserved."
+                : "Payment did not complete with Stripe. No seats were activated.";
+            }
+            if (detailEl) detailEl.textContent = "Select Retry checkout to review a fresh quote or adjust seats.";
+            if (retryCheckoutBtn) retryCheckoutBtn.hidden = false;
+            if (backBtn) backBtn.hidden = false;
+            return;
+          }
           restoreOnboardingDraft();
           setOnboardingStep("verify");
           setOnboardingStatus(targetMismatch
@@ -14675,6 +15590,8 @@
         if (outcome && outcome.outcome === "ready") {
           var res = outcome.result || {};
           var readOnly = readOnlyReceipt(res);
+          updatePollingStepsUi("done");
+          clearPendingPurchaseIntentStorage();
           if (readOnly) {
             storeRemove("pending_pro_overseer_step");
             storeRemove("deferred_pro_overseer_step");
@@ -14688,16 +15605,28 @@
             }
           }
           setCheckoutReconcileState("active");
-          showOnboardingReady(readOnly ? "Read-only repository access is ready."
-            : (res.project_id ? ("Repository " + res.project_id + " is active and ready.") : "Your workspace is active and ready."), readOnly, {
-              organizationId: res.organization_id || (expectedTarget && expectedTarget.organizationId) || onboardingState.organizationId,
-              projectId: res.project_id || (expectedTarget && expectedTarget.projectId) || null
-            });
+          var settledOrgId = res.organization_id || (expectedTarget && expectedTarget.organizationId) || onboardingState.organizationId;
+          var readySummary = readOnly
+            ? "Read-only repository access is ready."
+            : (res.project_id
+                ? (resolveProjectLabel(res.project_id) + " is active and ready.")
+                : "Payment verified with Stripe. Your Darkmatter Pro seats are active.");
+          showOnboardingReady(readySummary, readOnly, {
+            organizationId: settledOrgId,
+            projectId: res.project_id || (expectedTarget && expectedTarget.projectId) || null,
+            reservations: Array.isArray(res.reservations) ? res.reservations : [],
+            availableRepositorySlots: Number(res.available_repository_slots || 0),
+            availableReservedSeats: Number(res.available_reserved_seats || res.quantity || 0),
+            availableReservedOverseerSeats: Number(res.available_reserved_overseer_seats || res.overseer_quantity || 0),
+            paidUntil: res.paid_until || null,
+            nextStep: res.next_step || null,
+            targetRepo: (expectedTarget && expectedTarget.targetRepo) || onboardingState.guidedTargetRepo || ""
+          });
           return;
         }
         setCheckoutReconcileState("pending");
         if (headingEl) headingEl.textContent = "Confirmation still in progress";
-        if (msgEl) msgEl.textContent = "Payment settlement is taking longer than usual. Check status again in a moment.";
+        if (msgEl) msgEl.textContent = "Payment settlement is taking longer than usual. Select Check status to verify directly with Stripe.";
         if (retryBtn) retryBtn.hidden = false;
         if (backBtn) backBtn.hidden = false;
         renderPollingSupportReceipt({
@@ -14712,7 +15641,7 @@
         if ((err && err.name === "AbortError") || !continuationIsCurrent()) return;
         setCheckoutReconcileState("unknown");
         if (headingEl) headingEl.textContent = "Could not confirm workspace";
-        if (msgEl) msgEl.textContent = "Status unknown: check status again or return to repository setup without paying again.";
+        if (msgEl) msgEl.textContent = "Status unknown: check status again or return to setup without paying again.";
         if (retryBtn) retryBtn.hidden = false;
         if (backBtn) backBtn.hidden = false;
         renderPollingSupportReceipt({
@@ -14763,25 +15692,38 @@
       }
       var deniedPanel = byId("admin-denied-panel");
       if (deniedPanel) deniedPanel.hidden = true;
+      var unboundBanner = byId("dm-unbound-seats-banner");
+      if (unboundBanner) unboundBanner.hidden = true;
       syncPrepaid24mSelectors();
       if (settingsDrawerOpen || opts.embedInSettings === true) {
         embedInSettingsSubview("onboarding", drawer, "Connect organization / repository");
       }
       drawer.hidden = false;
       if ((opts.checkout === "returned" || opts.checkout === "canceled" || opts.checkout === "success" || opts.checkout === "paid") && opts.continuation) {
-        pollOnboardingContinuation(opts.continuation, opts.checkout === "canceled").catch(function () {});
+        pollOnboardingContinuation(opts.continuation, opts.checkout === "canceled", false).catch(function () {});
       } else if (opts.checkout === "returned" || opts.checkout === "success" || opts.checkout === "paid") {
         reconcileCheckoutWithoutContinuation(opts.checkout).catch(function () {});
       } else if (opts.checkout === "canceled") {
-        restoreOnboardingDraft();
-        setOnboardingStep("verify");
-        setOnboardingStatus("Checkout confirmation is unavailable. Review the order before trying again.", false);
+        var preservedPlan = onboardingState.purchasePlan || readPendingPurchaseIntentStorage();
+        if (preservedPlan && byId("dm-onboard-step-purchase")) {
+          startPurchaseFirstOnboarding(preservedPlan).then(function () {
+            setOnboardingStatus("Checkout confirmation is unavailable. Your seats were preserved; review the order before trying again.", false);
+          }).catch(function () {});
+        } else {
+          restoreOnboardingDraft();
+          setOnboardingStep("verify");
+          setOnboardingStatus("Checkout confirmation is unavailable. Review the order before trying again.", false);
+        }
+      } else if (opts.step === "ready" && opts.guidedMeta) {
+        showOnboardingReady(opts.guidedMeta.summaryText || "Your Darkmatter Pro seats are active.", false, opts.guidedMeta);
       } else if (opts.step === "ready" && opts.overseerStep) {
         showOnboardingReady(
           "Contributor seats are active and will not be charged again. Complete your remaining Observer seats below.",
           false,
           { organizationId: opts.overseerStep.organizationId, projectId: opts.overseerStep.projectId, overseerStep: opts.overseerStep }
         );
+      } else if ((opts.step === "purchase" || opts.isPurchaseFirst === true) && byId("dm-onboard-step-purchase") && !onboardingState.purchaseFallbackToVerify) {
+        startPurchaseFirstOnboarding(opts).catch(function () {});
       } else {
         setOnboardingStep(opts.step || "verify");
         setOnboardingStatus("", false);
@@ -14968,13 +15910,15 @@
       persistLastAuthorizedContext();
 
       var firstRepo = orgProjects[0] ? orgProjects[0].name || orgProjects[0].project_id : null;
-      var addUrl = flow.buildSignupHandoffUrl({ origin: siteOrigin(), repo: firstRepo });
+      var buildProAddUrl = typeof flow.buildPurchaseHandoffUrl === "function" ? flow.buildPurchaseHandoffUrl : flow.buildSignupHandoffUrl;
+      var addUrl = buildProAddUrl({ origin: siteOrigin(), repo: firstRepo, source: "admin" });
       var signupLink = byId("admin-add-capacity-link");
       if (signupLink) signupLink.href = addUrl;
       var ovLink = byId("overview-add-repo-link");
       if (ovLink) ovLink.href = addUrl;
       var qaSignupLink = byId("overview-qa-signup");
       if (qaSignupLink) qaSignupLink.href = addUrl;
+      syncUnboundPaidSeatsBanner();
 
       // DEFER ALL 9 ADMIN PANEL RPCS when unified Darkmatter stage is active and Settings drawer is closed (#614)!
       if (unifiedStage && !settingsDrawerOpen) {
@@ -14993,7 +15937,8 @@
             var obIntent = incomingOnboardingIntent;
             incomingOnboardingIntent = null;
             openOnboardingDrawer(obIntent);
-          } else if (orgProjects.length === 0 && buildAuthorizedDarkmatterRepositories().length === 0) {
+          } else if (orgProjects.length === 0 && buildAuthorizedDarkmatterRepositories().length === 0 &&
+              !(activeOrg && Number(activeOrg.available_repository_slots || 0) > 0)) {
             openOnboardingDrawer({ step: "verify" });
           }
         }
@@ -15093,9 +16038,10 @@
       }
       accountSnapshot = result;
       syncHostedDarkmatterProfile(currentUser, result);
+      adminOrgs = flow.listAdminOrganizations(result.organizations);
       applySharingHistory(result);
       accountSnapshotBootEpoch = mySessionEpoch;
-      adminOrgs = flow.listAdminOrganizations(result.organizations);
+      syncUnboundPaidSeatsBanner();
 
       var currentProviders = flow.listVerifiedProviders(currentUser);
       var unconfirmedLocal = Array.isArray(result.confirmed_providers)
@@ -15359,43 +16305,17 @@
       var govReqParam = query.get("governance_request");
       var govProjParam = query.get("project_id");
 
-      // Parse inline onboarding & checkout return parameters (#613 / #454 / desktop-to-web purchase convergence).
-      var parsedPurchase = typeof flow.parsePurchaseIntent === "function" ? flow.parsePurchaseIntent(query) : null;
+      // Parse inline onboarding, purchase-first intent & checkout return parameters.
       var parsedRepoParam = typeof flow.parseRepoSearch === "function" ? flow.parseRepoSearch(query) : { valid: false };
       var parsedSourceParam = typeof flow.parseSourceParam === "function" ? flow.parseSourceParam(query) : { valid: false };
       var parsedSeatParam = typeof flow.parseSeatParam === "function" ? flow.parseSeatParam(query) : { valid: false };
-      var parsedObserverParam = typeof flow.parseObserverParam === "function" ? flow.parseObserverParam(query) : { valid: false };
       var parsedBillingParam = typeof flow.parseBillingParam === "function" ? flow.parseBillingParam(query) : { valid: false };
-      var parsedRepoCountParam = typeof flow.parseRepoCountParam === "function" ? flow.parseRepoCountParam(query) : { valid: false };
       var parsedContParam = typeof flow.parseContinuationParam === "function" ? flow.parseContinuationParam(query) : { valid: false };
+      var parsedPurchase = typeof flow.parsePurchaseIntent === "function" ? flow.parsePurchaseIntent(query) : null;
       var checkoutParam = query.get("checkout");
       var intentParam = query.get("intent");
-
-      function savePendingPurchaseIntent(intentObj) {
-        if (!intentObj) return;
-        try {
-          if (typeof sessionStorage !== "undefined") {
-            sessionStorage.setItem("decapod:pending-purchase-intent", JSON.stringify({
-              savedAt: nowSec(),
-              intent: intentObj
-            }));
-          }
-        } catch (_) {}
-      }
-
-      function loadPendingPurchaseIntent() {
-        try {
-          if (typeof sessionStorage === "undefined") return null;
-          var raw = sessionStorage.getItem("decapod:pending-purchase-intent");
-          if (!raw || raw.length > 8192) return null;
-          var parsed = JSON.parse(raw);
-          if (!parsed || typeof parsed !== "object" || !parsed.intent || typeof parsed.intent !== "object") return null;
-          if (!Number.isSafeInteger(parsed.savedAt) || (nowSec() - parsed.savedAt) > 3600) return null;
-          return parsed.intent;
-        } catch (_) {
-          return null;
-        }
-      }
+      var contractParam = String(query.get("purchase_contract") || "").trim().toLowerCase();
+      var hasExplicitPurchaseContract = contractParam === "darkmatter_pro" || contractParam === "v1";
 
       if (checkoutParam === "returned" && parsedContParam.valid) {
         incomingCheckoutReturn = { checkout: "returned", continuation: parsedContParam.continuation };
@@ -15403,32 +16323,48 @@
         incomingCheckoutReturn = { checkout: checkoutParam, continuation: parsedContParam.valid ? parsedContParam.continuation : null };
       } else if (checkoutParam === "canceled") {
         incomingCheckoutReturn = { checkout: "canceled", continuation: parsedContParam.continuation };
-        var restoredCanceledIntent = loadPendingPurchaseIntent();
-        if (restoredCanceledIntent) {
-          incomingOnboardingIntent = restoredCanceledIntent;
-        }
-      } else if ((parsedPurchase && parsedPurchase.present) || parsedRepoParam.valid || intentParam === "onboard" || parsedSourceParam.source === "cli" || parsedSourceParam.source === "desktop") {
+      } else if (intentParam === "onboard" || hasExplicitPurchaseContract || parsedRepoParam.valid || parsedSourceParam.source === "cli") {
         var rawOverseerParam = query.get("overseer_seats") || query.get("observers") || "";
-        var parsedOverseerSeats = parsedObserverParam.valid
-          ? parsedObserverParam.observers
-          : (/^[0-9]{1,4}$/.test(rawOverseerParam.trim())
-            ? Math.min(1000, Math.max(0, Number(rawOverseerParam.trim())))
-            : 0);
+        var parsedOverseerSeats = /^[0-9]{1,4}$/.test(rawOverseerParam.trim())
+          ? Math.min(1000, Math.max(0, Number(rawOverseerParam.trim())))
+          : 0;
+        var resolvedReposCount = parsedPurchase && parsedPurchase.repos ? parsedPurchase.repos : null;
+        var resolvedSeatsCount = (parsedPurchase && parsedPurchase.seats) || (parsedSeatParam.valid ? parsedSeatParam.seats : 1);
+        var resolvedBilling = (parsedPurchase && parsedPurchase.billing) || (parsedBillingParam.valid ? parsedBillingParam.billing : "month");
+        var resolvedRepoSlug = (parsedPurchase && parsedPurchase.repo) || (parsedRepoParam.valid ? parsedRepoParam.slug : "");
+        var resolvedSource = (parsedPurchase && parsedPurchase.source) || (parsedSourceParam.valid ? parsedSourceParam.source : null);
+        var storedPurchase = readPendingPurchaseIntentStorage();
+        var isPurchaseFirst = Boolean(
+          (intentParam === "onboard" || hasExplicitPurchaseContract) &&
+          resolvedSource !== "cli" &&
+          !(resolvedRepoSlug && !hasExplicitPurchaseContract && !resolvedReposCount && resolvedSource === "cli")
+        );
+        var mergedPlan = isPurchaseFirst
+          ? normalizePurchasePlanFromIntent({
+              repos: resolvedReposCount || (storedPurchase && storedPurchase.repos) || 1,
+              seats: resolvedSeatsCount,
+              overseerSeats: parsedOverseerSeats,
+              billing: resolvedBilling,
+              repo: resolvedRepoSlug,
+              source: resolvedSource || "pricing",
+              purchaseContract: hasExplicitPurchaseContract ? contractParam : "darkmatter_pro",
+              allocations: storedPurchase && Array.isArray(storedPurchase.allocations) ? storedPurchase.allocations : null
+            })
+          : null;
         incomingOnboardingIntent = {
-          step: "verify",
-          repo: parsedRepoParam.valid ? parsedRepoParam.slug : "",
-          repos: parsedRepoCountParam.valid ? parsedRepoCountParam.repos : (parsedRepoParam.valid ? 1 : null),
-          source: parsedSourceParam.valid ? parsedSourceParam.source : null,
-          purchaseContract: parsedPurchase && parsedPurchase.purchaseContract ? parsedPurchase.purchaseContract : "darkmatter_pro",
-          seats: parsedSeatParam.valid ? parsedSeatParam.seats : 1,
-          overseerSeats: parsedOverseerSeats,
-          billing: parsedBillingParam.valid ? parsedBillingParam.billing : "month"
+          step: isPurchaseFirst ? "purchase" : "verify",
+          isPurchaseFirst: isPurchaseFirst,
+          purchaseContract: hasExplicitPurchaseContract ? contractParam : (isPurchaseFirst ? "darkmatter_pro" : null),
+          repo: resolvedRepoSlug,
+          repos: mergedPlan ? mergedPlan.repos : (resolvedReposCount || 1),
+          source: resolvedSource,
+          seats: mergedPlan ? mergedPlan.seats : resolvedSeatsCount,
+          overseerSeats: mergedPlan ? mergedPlan.overseerSeats : parsedOverseerSeats,
+          billing: mergedPlan ? mergedPlan.billing : resolvedBilling,
+          allocations: mergedPlan ? mergedPlan.allocations : null
         };
-        savePendingPurchaseIntent(incomingOnboardingIntent);
-      } else if (!requestedTeamOptions && !query.has("code") && !query.has("error")) {
-        var restoredReloadIntent = loadPendingPurchaseIntent();
-        if (restoredReloadIntent && (restoredReloadIntent.source === "desktop" || restoredReloadIntent.source === "pricing" || restoredReloadIntent.purchaseContract === "darkmatter_pro")) {
-          incomingOnboardingIntent = restoredReloadIntent;
+        if (mergedPlan) {
+          onboardingState.purchasePlan = mergedPlan;
         }
       }
 
@@ -15506,10 +16442,20 @@
       }
 
       // Anonymous previews must not probe the hosted control plane. Only an existing
-      // session, OAuth return or explicit team setup needs a profile at this point.
+      // session (or refreshable session returning from Checkout), OAuth return or explicit team setup needs a profile at this point.
       var hasCallback = pendingFlowBeforeScrub && (query.has("code") || query.has("error") || fragment.has("error"));
-      var canResume = flow.validateSessionRecord(storeGet("session"), null, nowSec());
-      if (!hostileFragment && (canResume || hasCallback) && !await ensureAuthProfile(mySessionEpoch)) return;
+      var rawStoredBeforeAuth = storeGet("session");
+      var canResume = flow.validateSessionRecord(rawStoredBeforeAuth, null, nowSec());
+      var canRefreshStored = Boolean(
+        !canResume &&
+        rawStoredBeforeAuth &&
+        typeof rawStoredBeforeAuth === "object" &&
+        typeof rawStoredBeforeAuth.refresh_token === "string" &&
+        rawStoredBeforeAuth.refresh_token.length > 0 &&
+        rawStoredBeforeAuth.refresh_token.length <= 4096 &&
+        !/\s/.test(rawStoredBeforeAuth.refresh_token)
+      );
+      if (!hostileFragment && (canResume || canRefreshStored || hasCallback) && !await ensureAuthProfile(mySessionEpoch)) return;
       syncPrepaid24mSelectors();
 
       if (invId && invSecret && flow.UUID_PATTERN.test(invId) && flow.PKCE_HASH_PATTERN.test(invSecret)) {
@@ -15525,6 +16471,12 @@
         storeRemove("last_authorized_context");
       }
       var storedSession = storeGet("session");
+      if (profile && storedSession && !flow.validateSessionRecord(storedSession, profile.projectOrigin, nowSec()) &&
+          typeof storedSession.refresh_token === "string" && storedSession.refresh_token) {
+        var refreshedOnBoot = await tryRefreshSessionRecord(storedSession, mySessionEpoch);
+        if (mySessionEpoch !== sessionEpoch) return;
+        if (refreshedOnBoot) storedSession = refreshedOnBoot;
+      }
       session = profile && flow.validateSessionRecord(storedSession, profile.projectOrigin, nowSec()) ? storedSession : null;
       if (!session && storedSession) storeRemove("session");
 
@@ -15664,6 +16616,10 @@
           origin: profile.projectOrigin,
           contract_version: flow.CONTRACT_VERSION
         };
+        if (typeof exchanged.refresh_token === "string" && exchanged.refresh_token &&
+            exchanged.refresh_token.length <= 4096 && !/\s/.test(exchanged.refresh_token)) {
+          session.refresh_token = exchanged.refresh_token;
+        }
         storeSet("session", session);
         storeRemove("flow");
         verificationReturnAccount = pendingFlow.verification_account_id || null;
@@ -15783,6 +16739,28 @@
       await loadAuthenticatedAccount(mySessionEpoch, { prefetchedUser: prefetchedUser });
       if (mySessionEpoch !== sessionEpoch) return;
       var authenticatedActorId = currentUser && currentUser.id;
+      var pendingGuidedConnect = storeGet("pending_guided_repo_connect", 2048);
+      if (pendingGuidedConnect && authenticatedActorId) {
+        if (pendingGuidedConnect.actor && pendingGuidedConnect.actor !== authenticatedActorId) {
+          storeRemove("pending_guided_repo_connect");
+        } else if (inMemoryProviderToken && Number.isSafeInteger(pendingGuidedConnect.savedAt) &&
+            (nowSec() - pendingGuidedConnect.savedAt) < 1800 && pendingGuidedConnect.repo) {
+          storeRemove("pending_guided_repo_connect");
+          openOnboardingDrawer({
+            step: "ready",
+            guidedMeta: {
+              organizationId: pendingGuidedConnect.organizationId || (activeOrg ? activeOrg.id : null),
+              availableRepositorySlots: 1,
+              nextStep: "enroll_repository",
+              targetRepo: pendingGuidedConnect.repo,
+              summaryText: "Connecting " + pendingGuidedConnect.repo + " to your paid workspace…"
+            }
+          });
+          var guidedIn = byId("dm-onboard-guided-repo-input");
+          if (guidedIn) guidedIn.value = pendingGuidedConnect.repo;
+          await connectGuidedRepository();
+        }
+      }
       if (restoreConsentDraftAfterAccountLoad && authenticatedActorId) {
         if (restoreConsentDraftAfterAccountLoad.actor && restoreConsentDraftAfterAccountLoad.actor !== authenticatedActorId) {
           clearPendingRepoConsentDrafts();
@@ -16449,15 +17427,258 @@
       var onboardPollRetry = byId("dm-onboard-poll-retry-btn");
       if (onboardPollRetry) onboardPollRetry.onclick = function () {
         if (onboardingState.continuation) {
-          pollOnboardingContinuation(onboardingState.continuation, onboardingState.checkCanceledSession).catch(function () {});
+          pollOnboardingContinuation(onboardingState.continuation, onboardingState.checkCanceledSession, true).catch(function () {});
         } else {
           reconcileCheckoutWithoutContinuation(onboardingState.reconcileCheckoutHint || "returned").catch(function () {});
         }
       };
+      var onboardPollRetryCheckout = byId("dm-onboard-poll-retry-checkout-btn");
+      if (onboardPollRetryCheckout) onboardPollRetryCheckout.onclick = function () {
+        var planToRetry = onboardingState.purchasePlan || readPendingPurchaseIntentStorage();
+        if (planToRetry && byId("dm-onboard-step-purchase")) {
+          startPurchaseFirstOnboarding(planToRetry).catch(function () {});
+        } else {
+          restoreOnboardingDraft();
+          setOnboardingStep("verify");
+        }
+      };
       var onboardPollBack = byId("dm-onboard-poll-back-btn");
       if (onboardPollBack) onboardPollBack.onclick = function () {
-        restoreOnboardingDraft();
+        var planToEdit = onboardingState.purchasePlan || readPendingPurchaseIntentStorage();
+        if (planToEdit && byId("dm-onboard-step-purchase")) {
+          startPurchaseFirstOnboarding(planToEdit).catch(function () {});
+        } else {
+          restoreOnboardingDraft();
+          setOnboardingStep("verify");
+        }
+      };
+
+      // Signed-Out Purchase-First Panel bindings
+      function updateSignedOutPurchasePlan(mutator) {
+        if (!onboardingState.purchasePlan) {
+          onboardingState.purchasePlan = normalizePurchasePlanFromIntent(incomingOnboardingIntent || {});
+        }
+        mutator(onboardingState.purchasePlan);
+        onboardingState.purchasePlan = normalizePurchasePlanFromIntent(onboardingState.purchasePlan);
+        if (incomingOnboardingIntent) {
+          incomingOnboardingIntent.repos = onboardingState.purchasePlan.repos;
+          incomingOnboardingIntent.seats = onboardingState.purchasePlan.seats;
+          incomingOnboardingIntent.overseerSeats = onboardingState.purchasePlan.overseerSeats;
+          incomingOnboardingIntent.billing = onboardingState.purchasePlan.billing;
+          incomingOnboardingIntent.allocations = onboardingState.purchasePlan.allocations;
+        }
+        writePendingPurchaseIntentStorage(onboardingState.purchasePlan);
+        renderSignedOutPurchasePanel();
+      }
+      var pCadMonth = byId("dm-purchase-cadence-month");
+      var pCadYear = byId("dm-purchase-cadence-year");
+      if (pCadMonth) pCadMonth.onclick = function () { updateSignedOutPurchasePlan(function (p) { p.billing = "month"; }); };
+      if (pCadYear) pCadYear.onclick = function () { updateSignedOutPurchasePlan(function (p) { p.billing = "year"; }); };
+      var pReposIn = byId("dm-purchase-repos");
+      var pContribIn = byId("dm-purchase-contributors");
+      var pObsIn = byId("dm-purchase-observers");
+      if (pReposIn) pReposIn.oninput = function () {
+        var nextRepos = Math.max(1, Math.min(100, Math.floor(Number(pReposIn.value) || 1)));
+        updateSignedOutPurchasePlan(function (p) {
+          p.repos = nextRepos;
+          if (p.seats < nextRepos) p.seats = nextRepos;
+          p.allocations = null;
+        });
+      };
+      if (pContribIn) pContribIn.oninput = function () {
+        var nextSeats = Math.max(1, Math.min(1000, Math.floor(Number(pContribIn.value) || 1)));
+        updateSignedOutPurchasePlan(function (p) {
+          p.seats = Math.max(p.repos, nextSeats);
+          p.allocations = null;
+        });
+      };
+      if (pObsIn) pObsIn.oninput = function () {
+        var nextObs = Math.max(0, Math.min(1000, Math.floor(Number(pObsIn.value) || 0)));
+        updateSignedOutPurchasePlan(function (p) {
+          p.overseerSeats = nextObs;
+          p.allocations = null;
+        });
+      };
+      var pSignInBtn = byId("dm-purchase-signin-btn");
+      if (pSignInBtn) pSignInBtn.onclick = function () {
+        var pStatus = byId("dm-purchase-status");
+        if (onboardingState.purchasePlan) {
+          writePendingPurchaseIntentStorage(onboardingState.purchasePlan);
+          incomingOnboardingIntent = Object.assign({}, incomingOnboardingIntent || {}, {
+            step: "purchase",
+            isPurchaseFirst: true,
+            purchaseContract: "darkmatter_pro",
+            repos: onboardingState.purchasePlan.repos,
+            seats: onboardingState.purchasePlan.seats,
+            overseerSeats: onboardingState.purchasePlan.overseerSeats,
+            billing: onboardingState.purchasePlan.billing,
+            repo: onboardingState.purchasePlan.repo || "",
+            source: onboardingState.purchasePlan.source || "pricing",
+            allocations: onboardingState.purchasePlan.allocations
+          });
+        }
+        if (pStatus) pStatus.textContent = "Redirecting to GitHub for identity sign-in…";
+        beginAuth("github", "sign_in", false).catch(function () {
+          if (pStatus) pStatus.textContent = "Could not start GitHub sign-in. Please try again.";
+        });
+      };
+      var pExploreBtn = byId("dm-purchase-explore-btn");
+      if (pExploreBtn) pExploreBtn.onclick = function () {
+        onboardingState.purchasePanelDismissed = true;
+        syncAuthGateUi();
+      };
+
+      // Signed-In Purchase-First Controls inside Onboarding Drawer
+      var obPurchaseTimer = null;
+      function schedulePurchaseFirstRequote(mutator) {
+        if (!onboardingState.purchasePlan) {
+          onboardingState.purchasePlan = normalizePurchasePlanFromIntent({});
+        }
+        mutator(onboardingState.purchasePlan);
+        onboardingState.purchasePlan = normalizePurchasePlanFromIntent(onboardingState.purchasePlan);
+        writePendingPurchaseIntentStorage(onboardingState.purchasePlan);
+        renderPurchaseFirstControls();
+        if (obPurchaseTimer !== null) clearTimeoutFn(obPurchaseTimer);
+        obPurchaseTimer = setTimeoutFn(function () {
+          obPurchaseTimer = null;
+          quotePurchaseFirstPlan().catch(function () {});
+        }, 180);
+      }
+      var obPWsLabel = byId("dm-onboard-purchase-workspace-label");
+      var obPRepos = byId("dm-onboard-purchase-repos");
+      var obPContrib = byId("dm-onboard-purchase-contributors");
+      var obPObs = byId("dm-onboard-purchase-observers");
+      var obPCad = byId("dm-onboard-purchase-cadence");
+      if (obPWsLabel) obPWsLabel.onchange = function () {
+        if (onboardingState.purchasePlan) onboardingState.purchasePlan.workspaceLabel = String(obPWsLabel.value || "").trim().slice(0, 100);
+      };
+      if (obPRepos) obPRepos.onchange = function () {
+        var rVal = Math.max(1, Math.min(100, Math.floor(Number(obPRepos.value) || 1)));
+        schedulePurchaseFirstRequote(function (p) {
+          p.repos = rVal;
+          if (p.seats < rVal) p.seats = rVal;
+          p.allocations = null;
+        });
+      };
+      if (obPContrib) obPContrib.onchange = function () {
+        var cVal = Math.max(1, Math.min(1000, Math.floor(Number(obPContrib.value) || 1)));
+        schedulePurchaseFirstRequote(function (p) {
+          p.seats = Math.max(p.repos, cVal);
+          p.allocations = null;
+        });
+      };
+      if (obPObs) obPObs.onchange = function () {
+        var oVal = Math.max(0, Math.min(1000, Math.floor(Number(obPObs.value) || 0)));
+        schedulePurchaseFirstRequote(function (p) {
+          p.overseerSeats = oVal;
+          p.allocations = null;
+        });
+      };
+      if (obPCad) obPCad.onchange = function () {
+        var cadVal = obPCad.value === "year" ? "year" : "month";
+        schedulePurchaseFirstRequote(function (p) { p.billing = cadVal; });
+      };
+      var obPConsent = byId("dm-onboard-purchase-consent");
+      if (obPConsent) obPConsent.onchange = function () { syncPurchaseFirstCheckoutButton(); };
+      var obPCheckoutBtn = byId("dm-onboard-purchase-checkout-btn");
+      if (obPCheckoutBtn) obPCheckoutBtn.onclick = function () { submitPurchaseFirstCheckout().catch(function () {}); };
+      var obSwitchVerifyBtn = byId("dm-onboard-switch-to-verify-btn");
+      if (obSwitchVerifyBtn) obSwitchVerifyBtn.onclick = function () {
         setOnboardingStep("verify");
+        loadAccessibleGitHubRepos().catch(function () {});
+      };
+      var obResumePendingBtn = byId("dm-onboard-resume-pending-btn");
+      if (obResumePendingBtn) obResumePendingBtn.onclick = function () {
+        var pend = onboardingState.purchasePendingOrder;
+        if (pend && pend.checkout_url && flow.isAllowedCheckoutUrl(pend.checkout_url)) {
+          navigateFn(pend.checkout_url);
+          return;
+        }
+        if (pend && flow.CONTINUATION_PATTERN.test(pend.continuation || "")) {
+          pollOnboardingContinuation(pend.continuation, false, true).catch(function () {});
+          return;
+        }
+        reconcileCheckoutWithoutContinuation("returned").catch(function () {});
+      };
+      var obCancelPendingBtn = byId("dm-onboard-cancel-pending-btn");
+      if (obCancelPendingBtn) obCancelPendingBtn.onclick = async function () {
+        var pend = onboardingState.purchasePendingOrder;
+        var orgId = (pend && pend.organization_id) || onboardingState.organizationId;
+        if (!orgId) return;
+        obCancelPendingBtn.disabled = true;
+        setOnboardingStatus("Canceling earlier checkout session…", false);
+        try {
+          if (pend && pend.order_id) {
+            await edgePost("billing-manage", {
+              action: "order_cancel",
+              organization_id: orgId,
+              order_id: pend.order_id
+            }, {
+              sessionEpoch: sessionEpoch,
+              signal: sessionAbortController ? sessionAbortController.signal : null
+            });
+          }
+          onboardingState.purchasePendingOrder = null;
+          await quotePurchaseFirstPlan();
+        } catch (_) {
+          setOnboardingStatus("Could not cancel the open checkout right now. Select Resume open checkout or try again.", true);
+        } finally {
+          obCancelPendingBtn.disabled = false;
+        }
+      };
+
+      // Guided Post-Payment Provisioning & Unbound Paid Seats Resume Banner bindings
+      var guidedEnrollBtn = byId("dm-onboard-guided-enroll-btn");
+      if (guidedEnrollBtn) guidedEnrollBtn.onclick = function () { connectGuidedRepository().catch(function () {}); };
+      var guidedDeferBtn = byId("dm-onboard-guided-defer-btn");
+      if (guidedDeferBtn) guidedDeferBtn.onclick = function () {
+        var connectCard = byId("dm-onboard-guided-connect");
+        if (connectCard) connectCard.hidden = true;
+        setOnboardingStatus("Your paid seats remain safely reserved. Connect repositories anytime or invite an engineering administrator in Settings -> Organization.", false);
+      };
+      var guidedPortalBtn = byId("dm-onboard-guided-portal-btn");
+      if (guidedPortalBtn) guidedPortalBtn.onclick = async function () {
+        var orgId = (onboardingState.guidedEntitlement && onboardingState.guidedEntitlement.organizationId) ||
+          onboardingState.organizationId || (activeOrg ? activeOrg.id : null);
+        if (!orgId) return;
+        guidedPortalBtn.disabled = true;
+        try {
+          var res = await edgePost("billing-portal", { organization_id: orgId }, {
+            sessionEpoch: sessionEpoch,
+            signal: sessionAbortController ? sessionAbortController.signal : null
+          });
+          if (res && res.portal_url && flow.isAllowedCheckoutUrl(res.portal_url)) {
+            navigateFn(res.portal_url);
+          }
+        } catch (_) {
+          setOnboardingStatus("Billing portal is currently unavailable. Open Settings -> Billing to manage your subscription.", true);
+        } finally {
+          guidedPortalBtn.disabled = false;
+        }
+      };
+      var unboundResumeBtn = byId("dm-unbound-seats-resume-btn");
+      if (unboundResumeBtn) unboundResumeBtn.onclick = function () {
+        var orgWithSlots = adminOrgs.find(function (o) {
+          return o && Number(o.available_repository_slots || 0) > 0;
+        }) || activeOrg;
+        if (!orgWithSlots) return;
+        openOnboardingDrawer({
+          step: "ready",
+          guidedMeta: {
+            organizationId: orgWithSlots.id,
+            availableRepositorySlots: Number(orgWithSlots.available_repository_slots || 0),
+            availableReservedSeats: Number(orgWithSlots.available_reserved_seats || orgWithSlots.purchased_contributor_capacity || 0),
+            availableReservedOverseerSeats: Number(orgWithSlots.available_reserved_overseer_seats || orgWithSlots.purchased_overseer_capacity || 0),
+            nextStep: "enroll_repository",
+            summaryText: "Your Darkmatter Pro seats are active on " + orgDisplayName(orgWithSlots) + ". Connect a repository below to activate your paid slot."
+          }
+        });
+      };
+      var unboundDismissBtn = byId("dm-unbound-seats-dismiss-btn");
+      if (unboundDismissBtn) unboundDismissBtn.onclick = function () {
+        onboardingState.unboundBannerDismissed = true;
+        var b = byId("dm-unbound-seats-banner");
+        if (b) b.hidden = true;
       };
       var onboardEnterBtn = byId("dm-onboard-enter-btn");
       if (onboardEnterBtn) {
@@ -18481,7 +19702,7 @@
       containers.summaryEl.textContent =
         String(spaces.length) + " accepted space(s) · " +
         String(activeGrantCount) + " active plane grant(s) · " +
-        String(invites.length) + " pending recipient-bound invite(s). Personal stores remain isolated (personal_store_linked = false, grants_readiness = false).";
+        String(invites.length) + " pending recipient-bound invite(s). Personal stores remain isolated; hosted collaboration never grants repository readiness.";
     }
 
     if (containers.spacesListEl) {
@@ -18594,7 +19815,7 @@
       containers.advisoriesEl.textContent =
         "Advisories: " + String(totalAdv) + " total · " +
         String(ackedAdv) + " acked · " +
-        String(pendingAdv) + " pending. Non-authoritative pointers only (grants_execution = false, grants_policy_promotion = false, understanding_claimed = false).";
+        String(pendingAdv) + " pending. Informational pointers only; they do not grant execution, policy promotion, or attest reviewer understanding.";
     }
 
     return {

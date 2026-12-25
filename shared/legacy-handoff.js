@@ -20,7 +20,6 @@
     "overseer_seats",
     "billing",
     "cadence",
-    "purchase_contract",
     "org",
     "invitation_id",
     "admin_invitation_id",
@@ -29,7 +28,8 @@
     "project_id",
     "decision_id",
     "request_id",
-    "intent"
+    "intent",
+    "purchase_contract"
   ]);
 
   var HOSTILE_FRAGMENT_KEYS = Object.freeze([
