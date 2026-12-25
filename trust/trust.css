@@ -19,13 +19,11 @@
 /* Commanding Obsidian Trust Cover */
 .trust-hero {
   background:
-    radial-gradient(ellipse 64% 52% at 20% 0%, rgba(229, 72, 38, 0.13), transparent 72%),
-    linear-gradient(rgba(255, 255, 255, 0.026) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.026) 1px, transparent 1px),
+    radial-gradient(ellipse 64% 52% at 20% 0%, rgba(209, 59, 27, 0.10), transparent 72%),
+    radial-gradient(ellipse 48% 42% at 86% 12%, rgba(110, 193, 232, 0.06), transparent 72%),
     var(--obsidian);
-  background-size: 100% 100%, 76px 76px, 76px 76px, 100% 100%;
   color: var(--obsidian-ink);
-  padding: clamp(56px, 7.5vw, 96px) 0 clamp(48px, 6vw, 76px);
+  padding: clamp(52px, 6.8vw, 88px) 0 clamp(44px, 5.5vw, 72px);
   border-bottom: 1px solid var(--obsidian-border);
 }
 
@@ -87,14 +85,14 @@
 .trust-qa-nav a {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: 44px;
   padding: 6px 14px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(244, 241, 234, 0.14);
+  background: rgba(244, 241, 234, 0.04);
   color: var(--obsidian-ink);
-  font-size: 12.5px;
-  font-weight: 560;
+  font-size: 13px;
+  font-weight: 520;
   text-decoration: none;
   transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease, transform 0.14s cubic-bezier(0.23, 1, 0.32, 1);
 }

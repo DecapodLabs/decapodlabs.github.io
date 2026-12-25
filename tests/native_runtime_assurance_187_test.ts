@@ -84,7 +84,7 @@ function verifyAssuranceRuntimeDisclosures(assurance: string, home: string) {
   assert(!home.includes('partial native qualification'), 'index.html moves detailed native qualification caveats to /assurance/');
   assert(!home.includes('openai/codex/issues/65305'), 'index.html moves Codex RFC #65305 to /assurance/');
   for (const required of [
-    'Supported today · v0.196.1',
+    'Supported today · Standalone CLI &amp; RPC',
     'Released API · qualification partial',
     'LibraryRpcRequest',
     'execute_library_rpc',

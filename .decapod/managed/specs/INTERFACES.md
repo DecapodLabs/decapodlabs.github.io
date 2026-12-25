@@ -1,5 +1,14 @@
 # Interfaces
 
+## Celestial Atelier Unified Public Site Chrome, Cache-Busted Assets & Zero-Overflow Mobile Surface (`bugs_01maqbew65zyc15b`)
+
+- **Unified Cache-Busted Assets Across All 25 Site-Owned Routes:** `styles.css?v=20261225-atelier`, `main.js?v=20261225-atelier`, `darkmatter-stage.js?v=20261225-atelier`, `tecr.css?v=20261225-atelier`, `trust/trust.css?v=20261225-atelier`, and pinned `specs/specs.css?v=d4539e7df568ebf3093a26fd4db654982802c153545742f241bfecdfbaf28b17` across all 4 zero-script `/specs/**` documents.
+- **Unified `<header class="nav nav-obsidian">` Contract:** All 25 site-owned routes (`index.html`, `products.html`, `decapod.html`, `enterprise/`, `assurance/`, `trust/`, `research/**`, `gate/`, `films/`, `contact/`, `specs/**`, `status/`, `clack/`, and founder essays) render uniform `65px` desktop / `59px` mobile obsidian headers ordering `Features`, `Architecture`, `Products` (`Memoria`, `Darkmatter`, `Decapod`, `Clack`, `Amnion`), `For teams`, `Research`, `Docs`, and non-pill `Pricing`, paired with harmonized `Talk to us` and `GitHub` right actions. `/specs/**` exposes zero-JS `<details class="specs-mobile-nav">` for mobile navigation without introducing executable scripts.
+- **Homepage & Subpage Interface Refinements:**
+  - `GET /`: `#dmHudBar` shows the Darkmatter diamond mark plus `#dmHudCommit` telemetry without `.dm-hud-attribution`, labels the second dataset toggle `"Darkmatter"` without stale `v5.2.10`, renders orb-avoiding foreground glass-pill labels in `darkmatter-stage.js`, wraps `#dmHeroCopybarWrap` cleanly on `390x844`, and positions `.homepage-film-play` at bottom-right above native controls without occluding poster text.
+  - `GET /enterprise/`, `/assurance/`, `/research/`, `/gate/`, `/films/`, `/contact/`, `/products.html`, `/decapod.html`, `/status/`: Present unified button hierarchy (`.dl-btn-primary` / `.btn-dm-blue` luminous warm ivory, `.dl-btn-ghost` / `.btn-ghost-dark` hairline platinum glass, `.dl-sublink-row` tertiary links), omit stale `v0.196.1` and `darkmatter v5.2.10, decapod v0.201.x, memoria v0.2.0` badges, frame Darkmatter/Amnion/Pincher/Clack as direct human surfaces and Decapod/Dactyl/Memoria as coding-agent-operated substrates reviewed in Darkmatter and GitHub PRs, and maintain `0px` horizontal overflow at both `1440x900` and `390x844`.
+- **Preserved Immutable Portal Boundaries:** `cloud-app-manifest.json`, `darkmatter/**`, `admin/**`, `pricing.html`, `pricing/index.html`, and `scripts/check-site.ts` remain byte-unchanged, with zero `U+2014` em-dashes across all edited surfaces.
+
 ## Refreshed `b921507ee` Portal Activation Continuity & Purchase-First Entrance Surface (`code_01maqa2c56bc5fq5`)
 
 - **`GET /cloud-app-manifest.json`:** Publishes `asset_release: "20261224-pro-purchase-first-v2"`, `source_revision: "b921507eecbc5b91365a7296cb3f0f9073d3f753"`, `source_clean: true`, and exact SHA-256 digests across all 96 bundle files (`cloud-flow.js` `2506a8d2...`, `signup/signup.js` `12422035...`, `admin/admin.js` `6f98c1f4...`).
@@ -679,8 +688,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cd5e3a206cc68527c4f76a2eae56961e8bc5dfbbcb821f3a808ea7ff60209b1c`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (22 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `f0dbb73e99cf4a17c8c803b21de3d3df58c482aaa6c25536d1de1354133d0488`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (23 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

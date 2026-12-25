@@ -19,13 +19,11 @@
 /* Obsidian architectural cover */
 .specs-cover {
   background:
-    radial-gradient(ellipse 68% 54% at 18% 0%, rgba(229, 72, 38, 0.14), transparent 72%),
-    linear-gradient(rgba(255, 255, 255, 0.026) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.026) 1px, transparent 1px),
+    radial-gradient(ellipse 64% 52% at 18% 0%, rgba(209, 59, 27, 0.10), transparent 72%),
+    radial-gradient(ellipse 48% 44% at 86% 12%, rgba(110, 193, 232, 0.06), transparent 72%),
     var(--obsidian);
-  background-size: 100% 100%, 76px 76px, 76px 76px, 100% 100%;
   color: var(--obsidian-ink);
-  padding: clamp(56px, 7.2vw, 92px) 0 clamp(46px, 5.8vw, 72px);
+  padding: clamp(48px, 6.4vw, 84px) 0 clamp(42px, 5.2vw, 68px);
   border-bottom: 1px solid var(--obsidian-border);
 }
 
@@ -676,7 +674,91 @@
   color: var(--obsidian-secondary);
 }
 
+/* Zero-JS accessible mobile navigation drawer for /specs/ routes */
+.specs-mobile-nav {
+  display: none;
+  position: relative;
+}
+
+.specs-mobile-nav > summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(244, 241, 234, 0.18);
+  background: rgba(244, 241, 234, 0.06);
+  color: var(--obsidian-ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 540;
+  cursor: pointer;
+  user-select: none;
+}
+
+.specs-mobile-nav > summary::-webkit-details-marker {
+  display: none;
+}
+
+.specs-mobile-panel {
+  display: none;
+  position: fixed;
+  top: 59px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 220;
+  background: rgba(6, 7, 10, 0.98);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid rgba(244, 241, 234, 0.12);
+  padding: 20px 20px 36px;
+  overflow-y: auto;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.specs-mobile-nav[open] .specs-mobile-panel {
+  display: flex;
+}
+
+.specs-mobile-panel a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: #f4f1ea;
+  font-size: 15px;
+  font-weight: 520;
+  text-decoration: none;
+  border: 1px solid rgba(244, 241, 234, 0.08);
+  background: rgba(244, 241, 234, 0.03);
+}
+
+.specs-mobile-panel a:hover {
+  background: rgba(244, 241, 234, 0.08);
+  border-color: rgba(244, 241, 234, 0.22);
+}
+
 @media (max-width: 960px) {
+  .specs-page .nav-links,
+  .specs-page .nav-right-actions .nav-talk,
+  .specs-page .nav-right-actions .nav-cta {
+    display: none;
+  }
+  .specs-page .nav-content {
+    flex-wrap: nowrap;
+    min-height: 58px;
+    padding: 6px 0;
+  }
+  .specs-mobile-nav {
+    display: block;
+  }
   .specs-cover-grid,
   .specs-grid-2,
   .specs-grid-3,
@@ -691,6 +773,10 @@
   }
   .specs-rail {
     position: static;
+  }
+  .specs-rail-link {
+    min-height: 44px;
+    padding: 6px 12px;
   }
   .specs-code-block pre {
     padding: 14px 16px;

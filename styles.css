@@ -21,37 +21,39 @@
 }
 
 :root {
-  /* Gallery Paper & Structural Hairlines */
-  --bg: #fafaf8;
-  --paper: #fafaf8;
-  --surface: #ffffff;
-  --milk: #f3f2ee;
-  --bg-muted: #eae8e2;
+  /* Museum Alabaster / Warm Vellum & Mineral Hairlines */
+  --bg: #f8f6f0;
+  --paper: #f8f6f0;
+  --surface: #fdfcf9;
+  --milk: #f1ede4;
+  --bg-muted: #e8e3d8;
 
-  /* Cinema Obsidian Palette */
-  --obsidian: #07080a;
-  --obsidian-surface: #0e1015;
-  --obsidian-elevated: #151821;
-  --obsidian-border: rgba(255, 255, 255, 0.09);
-  --obsidian-border-strong: rgba(255, 255, 255, 0.16);
-  --obsidian-ink: #f6f5f1;
-  --obsidian-secondary: rgba(246, 245, 241, 0.72);
-  --obsidian-muted: rgba(246, 245, 241, 0.50);
+  /* Deep Warm Obsidian Palette */
+  --obsidian: #06070a;
+  --obsidian-surface: #0c0e13;
+  --obsidian-elevated: #13161e;
+  --obsidian-border: rgba(244, 241, 234, 0.085);
+  --obsidian-border-strong: rgba(244, 241, 234, 0.16);
+  --obsidian-ink: #f4f1ea;
+  --obsidian-secondary: rgba(244, 241, 234, 0.72);
+  --obsidian-muted: rgba(244, 241, 234, 0.50);
 
   /* Editorial Ink Hierarchy */
   --ink: #0b0d11;
   --ink-secondary: #373c46;
-  --ink-muted: #606775;
+  --ink-muted: #5c6370;
   --ink-subtle: #838a98;
 
-  /* Precision Vermilion: matched to Decapod Labs wordmark */
-  --orange: #e54826;
-  --orange-bright: #ff5a36;
-  --orange2: #cc3a1b;
-  --accent-ink: #be3518;
-  --accent-soft: rgba(229, 72, 38, 0.08);
-  --accent-border: rgba(229, 72, 38, 0.24);
-  --sun: #f5b942;
+  /* Horological Decapod Vermilion (WCAG AA >= 4.5:1 with white ink) */
+  --orange: #d13b1b;
+  --orange-bright: #e54826;
+  --orange2: #b53014;
+  --accent-ink: #b22f13;
+  --accent-soft: rgba(209, 59, 27, 0.08);
+  --accent-border: rgba(209, 59, 27, 0.24);
+  --celestial: #6ec1e8;
+  --celestial-light: #156485;
+  --sun: #e8b04a;
 
   --border: rgba(11, 13, 17, 0.09);
   --border-strong: rgba(11, 13, 17, 0.15);
@@ -112,6 +114,8 @@ body.home-obsidian {
 
 main {
   flex: 1 0 auto;
+  min-width: 0;
+  max-width: 100%;
 }
 
 a {
@@ -288,30 +292,30 @@ pre code {
 }
 
 .nav-links > a.nav-pricing {
-  color: var(--accent-ink);
-  font-weight: 600;
-  padding: 5px 12px;
-  border-radius: var(--radius-pill);
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-border);
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  color: var(--ink-secondary);
+  font-weight: 500;
+  padding: 6px 0;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  transition: color 0.15s ease;
 }
 
 .nav-links > a.nav-pricing:hover {
-  background: var(--orange);
-  border-color: var(--orange);
-  color: #ffffff;
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink);
 }
 
 .nav.nav-obsidian .nav-links > a.nav-pricing {
-  color: #ff947c;
-  background: rgba(229, 72, 38, 0.14);
-  border-color: rgba(229, 72, 38, 0.34);
+  color: var(--obsidian-secondary);
+  background: transparent;
+  border: 0;
 }
 
 .nav.nav-obsidian .nav-links > a.nav-pricing:hover {
-  background: var(--orange);
-  border-color: var(--orange);
+  background: transparent;
+  border-color: transparent;
   color: #ffffff;
 }
 
@@ -447,16 +451,19 @@ pre code {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 14px;
-  border-radius: var(--radius-sm);
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 8px;
   background: var(--ink);
   color: #ffffff;
+  font-family: var(--font-sans);
   font-size: 13px;
-  font-weight: 560;
+  font-weight: 540;
+  letter-spacing: -0.008em;
   text-decoration: none;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: background 0.15s ease;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
 .nav-cta:hover {
@@ -464,14 +471,16 @@ pre code {
 }
 
 .nav.nav-obsidian .nav-cta {
-  background: rgba(255, 255, 255, 0.07);
-  color: #ffffff;
-  border: 1px solid var(--obsidian-border-strong);
+  background: rgba(244, 241, 234, 0.08);
+  color: var(--obsidian-ink);
+  border: 1px solid rgba(244, 241, 234, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
 }
 
 .nav.nav-obsidian .nav-cta:hover {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(244, 241, 234, 0.15);
+  border-color: rgba(244, 241, 234, 0.34);
+  color: #ffffff;
 }
 
 /* ==========================================================================
@@ -950,36 +959,37 @@ pre code {
 
 .homepage-film-play {
   position: absolute;
-  inset: 50% auto auto 50%;
-  transform: translate(-50%, -50%);
-  width: 72px;
-  height: 72px;
+  inset: auto 22px 58px auto;
+  transform: none;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.34);
-  background: rgba(7, 8, 10, 0.78);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  border: 1px solid rgba(244, 241, 234, 0.32);
+  background: rgba(6, 7, 10, 0.84);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 12px 32px rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+  transition: transform 0.18s cubic-bezier(0.23, 1, 0.32, 1), background 0.16s ease, border-color 0.16s ease;
 }
 
 .homepage-film-play:hover {
-  transform: translate(-50%, -50%) scale(1.06);
-  background: var(--orange);
-  border-color: var(--orange);
+  transform: scale(1.06);
+  background: #d13b1b;
+  border-color: #e54826;
 }
 
 .homepage-film-play span {
   display: block;
   width: 0;
   height: 0;
-  margin-left: 5px;
+  margin-left: 4px;
   border-style: solid;
-  border-width: 11px 0 11px 19px;
-  border-color: transparent transparent transparent #ffffff;
+  border-width: 9px 0 9px 15px;
+  border-color: transparent transparent transparent #f4f1ea;
 }
 
 /* ==========================================================================
@@ -2859,22 +2869,26 @@ pre code {
   gap: 8px;
   min-height: 44px;
   padding: 10px 20px;
-  border-radius: var(--radius-sm);
-  background: #38bdf8;
-  color: #04111e;
-  border: 1px solid #38bdf8;
+  border-radius: 8px;
+  background: #f4f1ea;
+  color: #0b0d11;
+  border: 1px solid rgba(244, 241, 234, 0.92);
+  font-family: var(--font-sans);
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  text-transform: none;
   text-decoration: none;
+  box-shadow: inset 0 1px 0 #ffffff, 0 8px 24px rgba(0, 0, 0, 0.28);
   transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease, box-shadow 0.18s ease, border-color 0.16s ease;
 }
 
 .btn-dm-blue:hover {
-  background: #7dd3fc;
-  border-color: #7dd3fc;
-  color: #04111e;
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #06070a;
   transform: translateY(-1px);
-  box-shadow: 0 12px 30px rgba(56, 189, 248, 0.32);
+  box-shadow: inset 0 1px 0 #ffffff, 0 12px 30px rgba(244, 241, 234, 0.16);
 }
 
 /* Deep burnt-orange Darkmatter Pro CTA (WCAG AA 5.75:1 white ink on #b83a14) */
@@ -5282,24 +5296,26 @@ pre code {
   display: inline-flex;
   align-items: center;
   min-height: 36px;
-  padding: 0 12px;
-  border: 1px solid var(--obsidian-border-strong);
-  border-radius: 2px;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  padding: 0 13px;
+  border: 1px solid rgba(244, 241, 234, 0.14);
+  border-radius: 8px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.008em;
+  text-transform: none;
   text-decoration: none;
-  color: var(--obsidian-ink);
-  background: rgba(255, 255, 255, 0.03);
+  color: rgba(244, 241, 234, 0.84);
+  background: rgba(244, 241, 234, 0.025);
   white-space: nowrap;
-  transition: border-color 140ms ease, background 140ms ease;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
 }
 
 .nav-talk:hover,
 .nav-talk[aria-current="page"] {
-  border-color: var(--orange);
-  background: rgba(229, 72, 38, 0.12);
+  border-color: rgba(244, 241, 234, 0.30);
+  background: rgba(244, 241, 234, 0.08);
+  color: #ffffff;
 }
 
 .footer-status-link {
@@ -5473,59 +5489,93 @@ body.dl-obsidian-page code {
   color: var(--obsidian-secondary);
 }
 
-/* Precision Rectangular Buttons */
+/* Unified Architectural Atelier Buttons (calm Geist Sans, zero shouting ALL-CAPS) */
 .dl-action-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  align-items: center;
+  gap: 10px 12px;
   margin-top: 28px;
+}
+
+.dl-sublink-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  margin-top: 18px;
+}
+
+.dl-sublink-row a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgba(244, 241, 234, 0.72);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(244, 241, 234, 0.18);
+  padding-bottom: 2px;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+
+.dl-sublink-row a:hover {
+  color: #ffffff;
+  border-bottom-color: rgba(244, 241, 234, 0.56);
 }
 
 .dl-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 42px;
-  padding: 0 18px;
-  border-radius: 7px;
-  font-family: var(--font-mono);
-  font-size: 0.78rem;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 8px;
+  font-family: var(--font-sans);
+  font-size: 14px;
   font-weight: 560;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: -0.012em;
+  text-transform: none;
   text-decoration: none;
   cursor: pointer;
-  transition: background 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease, transform 140ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 160ms ease;
 }
 
 .dl-btn-primary,
 a.dl-btn-primary,
 .dl-obsidian-page a.dl-btn-primary {
-  background: var(--obsidian-ink);
-  color: var(--obsidian);
-  border: 1px solid var(--obsidian-ink);
+  background: #f4f1ea;
+  color: #0b0d11;
+  border: 1px solid rgba(244, 241, 234, 0.92);
+  box-shadow: inset 0 1px 0 #ffffff, 0 8px 24px rgba(0, 0, 0, 0.28);
 }
 
 .dl-btn-primary:hover,
 a.dl-btn-primary:hover,
 .dl-obsidian-page a.dl-btn-primary:hover {
   background: #ffffff;
-  color: #07080a;
+  color: #06070a;
   border-color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 #ffffff, 0 12px 30px rgba(244, 241, 234, 0.14);
 }
 
 .dl-btn-ghost,
 a.dl-btn-ghost {
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(244, 241, 234, 0.04);
   color: var(--obsidian-ink);
-  border: 1px solid var(--obsidian-border-strong);
+  border: 1px solid rgba(244, 241, 234, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .dl-btn-ghost:hover,
 a.dl-btn-ghost:hover {
-  border-color: var(--obsidian-ink);
+  border-color: rgba(244, 241, 234, 0.34);
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(244, 241, 234, 0.09);
 }
 
 /* Architectural Panels & Grids */
@@ -5660,23 +5710,26 @@ a.dl-btn-ghost:hover {
 
 /* P0 Discovery-Call Booking Shell (#313) */
 .contact-page .dl-page-hero {
-  padding: clamp(40px, 5vw, 60px) 0 clamp(26px, 3.2vw, 38px);
+  padding: clamp(28px, 3.6vw, 44px) 0 clamp(18px, 2.2vw, 26px);
+  background:
+    radial-gradient(ellipse 56% 80% at 18% 0%, rgba(209, 59, 27, 0.08), transparent 72%),
+    var(--obsidian);
 }
 
 .contact-page #discovery-call {
-  padding-top: clamp(28px, 3.5vw, 44px);
+  padding-top: clamp(18px, 2.2vw, 28px);
 }
 
 .contact-page #discovery-call .wrap-narrow {
-  width: min(1020px, calc(100% - 48px));
+  width: min(980px, calc(100% - 48px));
 }
 
 .dl-booking-shell {
-  background: var(--obsidian-surface);
-  border: 1px solid var(--obsidian-border-strong);
-  border-radius: 14px;
+  background: #0c0e13;
+  border: 1px solid rgba(244, 241, 234, 0.14);
+  border-radius: 16px;
   padding: clamp(24px, 2.8vw, 32px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(244, 241, 234, 0.09), 0 28px 72px rgba(0, 0, 0, 0.48);
 }
 
 .dl-booking-head {
@@ -6973,21 +7026,18 @@ body.dl-obsidian-page ::selection,
 
 /* Distinguished Research Index & Monograph Cover */
 body.research-page {
-  background: #faf9f5;
+  background: #f8f6f0;
   color: var(--ink);
 }
 
 .research-cover {
   background:
-    radial-gradient(ellipse 68% 58% at 18% 0%, rgba(229, 72, 38, 0.15), transparent 70%),
-    radial-gradient(ellipse 52% 48% at 86% 10%, rgba(56, 189, 248, 0.11), transparent 72%),
-    linear-gradient(rgba(255, 255, 255, 0.024) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
-    #07090e;
-  background-size: 100% 100%, 100% 100%, 72px 72px, 72px 72px, 100% 100%;
+    radial-gradient(ellipse 64% 54% at 18% 0%, rgba(209, 59, 27, 0.11), transparent 70%),
+    radial-gradient(ellipse 48% 44% at 86% 12%, rgba(110, 193, 232, 0.08), transparent 72%),
+    #06070a;
   color: var(--obsidian-ink);
-  padding: clamp(56px, 7.5vw, 96px) 0 clamp(44px, 5.5vw, 72px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding: clamp(52px, 6.5vw, 84px) 0 clamp(40px, 5vw, 64px);
+  border-bottom: 1px solid rgba(244, 241, 234, 0.09);
 }
 
 .research-cover-inner {
@@ -7000,21 +7050,21 @@ body.research-page {
 }
 
 .research-cover h1 {
-  margin: 0 0 18px;
-  font-family: var(--font-serif);
-  font-size: clamp(42px, 5.6vw, 68px);
-  font-weight: 700;
-  letter-spacing: -0.036em;
-  line-height: 1.02;
-  color: #f7f6f2;
+  margin: 0 0 16px;
+  font-family: var(--font-sans);
+  font-size: clamp(38px, 5vw, 60px);
+  font-weight: 650;
+  letter-spacing: -0.044em;
+  line-height: 1.04;
+  color: #f4f1ea;
 }
 
 .research-cover-lead {
   margin: 0;
   max-width: 58ch;
-  font-size: clamp(16.5px, 1.4vw, 19px);
+  font-size: clamp(16.5px, 1.35vw, 18.5px);
   line-height: 1.64;
-  color: rgba(246, 245, 241, 0.74);
+  color: rgba(244, 241, 234, 0.72);
 }
 
 .research-index-wrap {
@@ -7034,9 +7084,9 @@ body.research-page {
   position: relative;
   padding: clamp(24px, 3vw, 32px);
   border-radius: 14px;
-  background: #ffffff;
-  border: 1px solid rgba(11, 13, 17, 0.12);
-  box-shadow: 0 2px 6px rgba(11, 13, 17, 0.04), 0 16px 36px rgba(11, 13, 17, 0.05);
+  background: #fdfcf9;
+  border: 1px solid rgba(11, 13, 17, 0.10);
+  box-shadow: 0 1px 3px rgba(11, 13, 17, 0.03), 0 14px 32px rgba(11, 13, 17, 0.04);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -7045,8 +7095,8 @@ body.research-page {
 
 .research-featured-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(229, 72, 38, 0.42);
-  box-shadow: 0 18px 42px rgba(11, 13, 17, 0.09);
+  border-color: rgba(209, 59, 27, 0.36);
+  box-shadow: 0 18px 42px rgba(11, 13, 17, 0.08);
 }
 
 .research-featured-card .kicker {
@@ -7061,10 +7111,11 @@ body.research-page {
 
 .research-featured-card h2 {
   margin: 0;
-  font-family: var(--font-serif);
-  font-size: clamp(22px, 2.2vw, 26px);
-  line-height: 1.18;
-  letter-spacing: -0.02em;
+  font-family: var(--font-sans);
+  font-size: clamp(20px, 2vw, 24px);
+  font-weight: 640;
+  line-height: 1.2;
+  letter-spacing: -0.028em;
 }
 
 .research-featured-card h2 a {
@@ -7136,10 +7187,11 @@ body.research-page {
 
 .research-page .research-index-list dt {
   margin: 0;
-  font-family: var(--font-serif);
-  font-size: 17.5px;
-  font-weight: 700;
-  line-height: 1.3;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 620;
+  letter-spacing: -0.018em;
+  line-height: 1.32;
 }
 
 .research-page .research-index-list dt a {
@@ -7645,9 +7697,7 @@ body.rollback-page {
    ANDURIL x VERCEL x FLY.IO x DATABUDDY: EMPIRICAL INSTRUMENTATION & TACTILE PHYSICS
    ========================================================================== */
 
-/* Aerospace registration corner reticles on flagship empirical & obsidian plates
- * Always pair explicit dark background-color with layered reticle gradients so light-paper parents never bleed through.
- */
+/* Serene obsidian glass elevation plates (detached tactical corner reticles removed for unibody poise) */
 .launch-proof,
 .dl-chart-card,
 .dl-booking-shell,
@@ -7655,40 +7705,22 @@ body.rollback-page {
 .research-colophon,
 .pricing-card.is-pro {
   position: relative;
-  background-color: #0a0e17;
-  background-image:
-    linear-gradient(to right, rgba(246, 245, 241, 0.34) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(246, 245, 241, 0.34) 1px, transparent 1px),
-    linear-gradient(to left, rgba(246, 245, 241, 0.34) 1px, transparent 1px),
-    linear-gradient(to top, rgba(246, 245, 241, 0.34) 1px, transparent 1px);
-  background-size: 12px 12px;
-  background-position: 8px 8px, 8px 8px, calc(100% - 8px) calc(100% - 8px), calc(100% - 8px) calc(100% - 8px);
+  background-color: #0c0e13;
+  background-image: linear-gradient(180deg, rgba(244, 241, 234, 0.028) 0%, rgba(12, 14, 19, 0) 36%);
   background-repeat: no-repeat;
 }
 
 .research-colophon {
   background-color: #090d16;
-  background-image:
-    linear-gradient(to right, rgba(125, 211, 252, 0.42) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(125, 211, 252, 0.42) 1px, transparent 1px),
-    linear-gradient(to left, rgba(125, 211, 252, 0.42) 1px, transparent 1px),
-    linear-gradient(to top, rgba(125, 211, 252, 0.42) 1px, transparent 1px),
-    linear-gradient(155deg, #0d1424 0%, #07090e 100%);
-  background-size: 12px 12px, 12px 12px, 12px 12px, 12px 12px, 100% 100%;
-  background-position: 10px 10px, 10px 10px, calc(100% - 10px) calc(100% - 10px), calc(100% - 10px) calc(100% - 10px), 0 0;
+  background-image: linear-gradient(155deg, #101420 0%, #090d16 100%);
   background-repeat: no-repeat;
+  border: 1px solid rgba(244, 241, 234, 0.12);
 }
 
 .pricing-card.is-pro {
-  background-color: #0b0f18;
-  background-image:
-    linear-gradient(to right, rgba(125, 211, 252, 0.48) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(125, 211, 252, 0.48) 1px, transparent 1px),
-    linear-gradient(to left, rgba(125, 211, 252, 0.48) 1px, transparent 1px),
-    linear-gradient(to top, rgba(125, 211, 252, 0.48) 1px, transparent 1px),
-    radial-gradient(ellipse 80% 52% at 50% 0%, rgba(56, 189, 248, 0.08), transparent 72%);
-  background-size: 11px 11px, 11px 11px, 11px 11px, 11px 11px, 100% 100%;
-  background-position: 10px 10px, 10px 10px, calc(100% - 10px) calc(100% - 10px), calc(100% - 10px) calc(100% - 10px), 0 0;
+  background-color: #0c0f16;
+  background-image: radial-gradient(ellipse 80% 48% at 50% 0%, rgba(244, 241, 234, 0.05), transparent 72%);
+  border-color: rgba(244, 241, 234, 0.22);
   background-repeat: no-repeat;
 }
 
@@ -7993,16 +8025,16 @@ body.home-obsidian.has-dm-stage > header.nav.is-dm-revealed {
   pointer-events: auto;
 }
 
-/* Fixed 3D Darkmatter spatial cosmos that expands radially and fades materially with zero seam */
+/* Fixed 3D Darkmatter spatial cosmos that expands radially and fades materially with zero seam or banding */
 .dm-field-backdrop {
   position: fixed;
   inset: 0;
   z-index: 0;
   background:
-    radial-gradient(ellipse 68% 58% at 50% 42%, rgba(28, 78, 138, 0.24), transparent 70%),
-    radial-gradient(ellipse 42% 38% at 22% 28%, rgba(56, 189, 248, 0.11), transparent 65%),
-    radial-gradient(ellipse 40% 36% at 80% 62%, rgba(255, 90, 54, 0.08), transparent 68%),
-    #05070d;
+    radial-gradient(ellipse 72% 62% at 50% 42%, rgba(22, 48, 86, 0.22), transparent 72%),
+    radial-gradient(ellipse 46% 40% at 24% 26%, rgba(110, 193, 232, 0.07), transparent 68%),
+    radial-gradient(ellipse 42% 38% at 78% 64%, rgba(209, 59, 27, 0.055), transparent 70%),
+    #05060a;
   pointer-events: none;
   overflow: hidden;
 }
@@ -8010,13 +8042,15 @@ body.home-obsidian.has-dm-stage > header.nav.is-dm-revealed {
 .dm-field-backdrop .dm-ambient-plate {
   position: absolute;
   inset: 0;
-  opacity: 0.22;
+  opacity: 0.05;
+  filter: blur(22px) saturate(0.8);
+  transform: scale(1.06);
   mix-blend-mode: screen;
   transition: opacity 0.4s ease;
 }
 
 .dm-field-backdrop.is-released .dm-ambient-plate {
-  opacity: 0.06;
+  opacity: 0.015;
 }
 
 .dm-spatial-canvas {
@@ -8624,11 +8658,12 @@ body.dm-is-dragging * {
 }
 
 .dl-evidence-tier.is-published {
-  border-top: 2px solid #38bdf8;
+  border-top: 1px solid rgba(110, 193, 232, 0.36);
+  box-shadow: inset 0 1px 0 rgba(110, 193, 232, 0.12);
 }
 
 .dl-evidence-tier.is-pending {
-  border-top: 2px solid rgba(255, 255, 255, 0.28);
+  border-top: 1px solid rgba(244, 241, 234, 0.22);
 }
 
 .dl-evidence-tier-code {
@@ -8636,7 +8671,7 @@ body.dm-is-dragging * {
   font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #7dd3fc;
+  color: #84c8e8;
 }
 
 .dl-evidence-tier.is-pending .dl-evidence-tier-code {
@@ -9618,17 +9653,342 @@ html.dl-mobile-nav-open {
   }
 
   .dm-hud-pill {
-    padding: 4px 6.5px;
-    font-size: 9.8px;
+    padding: 6px 9px;
+    font-size: 10.5px;
   }
 
   .dl-copybar-code {
-    font-size: 11px;
+    font-size: 11.5px;
   }
 
   .dl-copybar-btn {
-    min-width: 70px;
-    padding: 0 9px;
+    min-width: 72px;
+    padding: 0 11px;
+  }
+}
+
+/* ==========================================================================
+   CELESTIAL ATELIER / ARCHITECTURAL OBSERVATORY UNIFIED POLISH LAYER
+   ========================================================================== */
+
+/* Calm obsidian <-> alabaster section thresholds (zero harsh razor cuts) */
+.film-section {
+  background: linear-gradient(180deg, #f5f2ea 0%, #fdfcf9 84px, #fdfcf9 100%);
+  border-top: 1px solid rgba(11, 13, 17, 0.10);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.arch-section {
+  background: linear-gradient(180deg, #f8f6f0 0%, #f8f6f0 calc(100% - 72px), #f2eee4 100%);
+  border-top: 1px solid rgba(11, 13, 17, 0.08);
+  border-bottom: 1px solid rgba(244, 241, 234, 0.09);
+}
+
+.pricing-section {
+  background:
+    radial-gradient(ellipse 64% 38% at 50% 0%, rgba(244, 241, 234, 0.045), transparent 68%),
+    #06070a;
+  box-shadow: inset 0 1px 0 rgba(244, 241, 234, 0.09);
+}
+
+.dm-pillars-section .capability-cell.is-metacognition {
+  border-top: 1px solid rgba(110, 193, 232, 0.36);
+}
+
+.dm-pillars-section .capability-cell.is-constitution {
+  border-top: 1px solid rgba(229, 72, 38, 0.42);
+}
+
+.dm-pillars-section .capability-cell.is-featured {
+  border-top: 1px solid rgba(244, 241, 234, 0.22);
+}
+
+/* Quiet Spatial HUD refinement when attribution line is removed */
+.dm-hud-left {
+  align-items: center;
+}
+
+.dm-hud-mark {
+  background: rgba(110, 193, 232, 0.07);
+  border-color: rgba(110, 193, 232, 0.20);
+}
+
+.dm-hud-telemetry {
+  font-size: 11px;
+  letter-spacing: 0.01em;
+  color: rgba(212, 226, 240, 0.78);
+}
+
+.dm-hud-pill.is-active {
+  background: rgba(110, 193, 232, 0.16);
+  color: #f4f1ea;
+  box-shadow: inset 0 0 0 1px rgba(110, 193, 232, 0.34);
+}
+
+.dm-hud-explore {
+  border-color: rgba(244, 241, 234, 0.16);
+  background: rgba(244, 241, 234, 0.04);
+  color: rgba(244, 241, 234, 0.88);
+}
+
+.dm-hud-explore:hover {
+  background: rgba(244, 241, 234, 0.11);
+  border-color: rgba(244, 241, 234, 0.34);
+  color: #ffffff;
+}
+
+/* Composed architectural hero scale for /assurance/ (never oversized void billboard) */
+.assurance-page .products-cover {
+  padding: clamp(48px, 6vw, 76px) 0 clamp(38px, 4.6vw, 56px);
+  background:
+    radial-gradient(ellipse 62% 58% at 18% 0%, rgba(209, 59, 27, 0.10), transparent 72%),
+    radial-gradient(ellipse 48% 50% at 84% 12%, rgba(110, 193, 232, 0.06), transparent 72%),
+    #06070a;
+}
+
+.assurance-page .products-header {
+  max-width: 760px;
+}
+
+.assurance-page .products-header h1 {
+  font-size: clamp(32px, 4.1vw, 50px);
+  font-weight: 640;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  margin: 0 0 18px;
+  max-width: 24ch;
+  color: #f4f1ea;
+}
+
+.assurance-page .products-lead {
+  margin: 0;
+  font-size: clamp(16px, 1.3vw, 18px);
+  line-height: 1.64;
+  color: rgba(244, 241, 234, 0.72);
+  max-width: 60ch;
+}
+
+.assurance-page .products-body-wrap {
+  padding-top: clamp(40px, 5vw, 68px);
+}
+
+/* Calm /products.html glows, nested borders, and sleek architectural dock tabs */
+.products-page .products-dock {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 12px;
+  background: rgba(12, 14, 19, 0.84);
+  border: 1px solid rgba(244, 241, 234, 0.10);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.products-page .products-dock-pill {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(244, 241, 234, 0.80);
+  font-size: 13px;
+  font-weight: 520;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.products-page .products-dock-pill:hover {
+  transform: none;
+  background: rgba(244, 241, 234, 0.07);
+  border-color: rgba(244, 241, 234, 0.16);
+  color: #ffffff;
+}
+
+.products-page .products-dock-dot {
+  width: 6px;
+  height: 6px;
+  box-shadow: none !important;
+}
+
+.products-page .product-hub-card {
+  border-radius: 20px;
+  border-color: rgba(244, 241, 234, 0.09);
+  box-shadow: inset 0 1px 0 rgba(244, 241, 234, 0.07), 0 28px 68px rgba(0, 0, 0, 0.45);
+}
+
+.products-page .product-hub-card.is-darkmatter {
+  --stage-accent: #7ec4e6;
+  --stage-glow: rgba(110, 193, 232, 0.09);
+  background: linear-gradient(155deg, #0b111c 0%, #070a10 62%, #06070a 100%);
+}
+
+.products-page .product-hub-card.is-decapod {
+  --stage-accent: #e5532f;
+  --stage-glow: rgba(209, 59, 27, 0.09);
+  background: linear-gradient(155deg, #130e10 0%, #0a090c 62%, #06070a 100%);
+}
+
+.products-page .product-hub-card.is-memoria {
+  --stage-glow: rgba(149, 168, 255, 0.09);
+}
+
+.products-page .product-hub-card.is-amnion {
+  --stage-glow: rgba(110, 193, 232, 0.08);
+}
+
+.products-page .product-hub-card.is-pincher {
+  --stage-glow: rgba(229, 98, 46, 0.09);
+}
+
+.products-page .product-hub-card::after {
+  opacity: 0.42;
+}
+
+.products-page .product-hub-icon-frame.is-darkmatter,
+.products-page .product-hub-icon-frame.is-decapod,
+.products-page .product-hub-icon-frame.is-clack,
+.products-page .product-hub-icon-frame.is-memoria,
+.products-page .product-hub-icon-frame.is-amnion,
+.products-page .product-hub-icon-frame.is-pincher {
+  border-color: rgba(244, 241, 234, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+.products-page .product-tier-tile {
+  background: rgba(244, 241, 234, 0.024);
+  border-color: rgba(244, 241, 234, 0.08);
+}
+
+.products-page .product-tier-tile.is-pro {
+  background: linear-gradient(180deg, rgba(110, 193, 232, 0.07) 0%, rgba(12, 16, 24, 0.35) 100%);
+  border-color: rgba(110, 193, 232, 0.24);
+}
+
+/* Mobile perfection: 0px horizontal overflow & >= 44px comfortable touch targets everywhere */
+.dl-clean-list li,
+.dl-clean-list code,
+.dl-panel code,
+.decapod-page code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.decapod-page .decapod-main {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.decapod-jump-nav {
+  max-width: 100%;
+  overflow: hidden;
+}
+
+@media (max-width: 720px) {
+  /* Clean full-command visibility on 390px mobile without awkward clipping or right-edge overflow */
+  .dl-copybar-shell {
+    padding: 10px 10px 10px 12px;
+    gap: 8px;
+    align-items: start;
+  }
+
+  .dl-copybar-prompt {
+    padding-top: 1px;
+  }
+
+  .dl-copybar-btn {
+    align-self: center;
+  }
+
+  .dl-sublink-row a {
+    min-height: 44px;
+  }
+
+  .dl-copybar-scroll {
+    overflow-x: hidden;
+    padding-right: 0;
+  }
+
+  .dl-copybar-code {
+    display: block;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    font-size: 11.5px;
+    line-height: 1.44;
+  }
+
+  .dl-copybar-btn {
+    min-height: 44px;
+    height: auto;
+    padding: 0 12px;
+  }
+
+  .dl-copybar-tab {
+    min-height: 44px;
+    padding: 6px 12px;
+  }
+
+  .dm-hud-pill {
+    min-height: 40px;
+    padding: 6px 10px;
+    font-size: 10.5px;
+  }
+
+  .dl-mobile-nav-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /* Guarantee 0px overflow on /decapod.html */
+  .decapod-page table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .decapod-jump-inner {
+    width: calc(100% - 28px);
+    max-width: calc(100vw - 28px);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .decapod-jump-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 13px;
+    flex-shrink: 0;
+  }
+
+  .products-page .products-dock {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .products-page .products-dock-pill {
+    min-height: 44px;
+    justify-content: center;
+  }
+
+  .product-hub-sublinks a,
+  .capability-link,
+  .research-card-link,
+  .clack-tour-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .homepage-film-play {
+    inset: auto 14px 48px auto;
+    width: 48px;
+    height: 48px;
   }
 }
 

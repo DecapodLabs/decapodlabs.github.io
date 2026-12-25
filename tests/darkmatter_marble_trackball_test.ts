@@ -338,10 +338,10 @@ Deno.test('Restored pre-#347 constellation dimensions, dueling orange/blue amoeb
 
   // Cache-bust tokens, grab cursor ergonomics, and zero U+2014 em-dashes
   assert(
-    indexHtml.includes('darkmatter-stage.js?v=20261225-amoeba') &&
-      indexHtml.includes('styles.css?v=20261225-amoeba') &&
-      productsHtml.includes('/styles.css?v=20261225-amoeba'),
-    'index.html and products.html must advance cache-bust tokens to ?v=20261225-amoeba',
+    indexHtml.includes('darkmatter-stage.js?v=20261225-atelier') &&
+      indexHtml.includes('styles.css?v=20261225-atelier') &&
+      productsHtml.includes('/styles.css?v=20261225-atelier'),
+    'index.html and products.html must advance cache-bust tokens to ?v=20261225-atelier',
   );
   assert(
     stylesCss.includes('cursor: grab;') &&

@@ -185,7 +185,7 @@ Deno.test('#235 Open specification pages match site design system, SHA-256 CSS c
     assert(!/<meta\s+name="robots"\s+content="[^"]*noindex/i.test(html), `${page.path} must be indexable`);
     assert(html.includes(`<link rel="canonical" href="${page.canonical}">`), `${page.path} canonical URL mismatch`);
     assert(html.includes(`/specs/specs.css?v=${cssSha256}`), `${page.path} must pin exact SHA-256 cache-buster for specs/specs.css`);
-    assert(html.includes('/styles.css?v=20261214-metacog'), `${page.path} loads shared site stylesheet`);
+    assert(html.includes('/styles.css?v=20261225-atelier'), `${page.path} loads shared site stylesheet`);
 
     // Zero inline or external scripts
     assert(!/<script(?![^>]*type="application\/ld\+json")[^>]*>/i.test(html), `${page.path} must contain zero executable scripts`);

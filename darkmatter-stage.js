@@ -3,15 +3,15 @@
 
   const PROJECTION_URL = "/assets/site-darkmatter-projection.json";
   const LAYER_COLORS = Object.freeze({
-    governance: "#ff5a36",
-    spec: "#ff6b47",
-    docs: "#95a8ff",
-    research: "#a8b8ff",
-    test: "#38f2c2",
-    workflow: "#4ee6c0",
-    runtime: "#38bdf8",
-    ui: "#5ccbff",
-    default: "#38bdf8",
+    governance: "#e5532f",
+    spec: "#ec6a48",
+    docs: "#9baeff",
+    research: "#acbaff",
+    test: "#4dd9b4",
+    workflow: "#5cd8ba",
+    runtime: "#6ec1e8",
+    ui: "#84cdf0",
+    default: "#6ec1e8",
   });
 
   function classifyModuleColor(comp) {
@@ -1361,8 +1361,9 @@
       }
     }
 
-    // 5. Draw real module stars back-to-front with halo, velocity streak on cosmic expansion, and labels on key hubs
+    // 5A. Draw all real module stars back-to-front with halo and velocity streak on cosmic expansion
     projected.sort((a, b) => b.depthOrder - a.depthOrder);
+    const labelCandidates = [];
     for (let i = 0; i < projected.length; i++) {
       const n = projected[i];
       if (n.screenX < -120 || n.screenX > w + 120 || n.screenY < -120 || n.screenY > h + 120) continue;
@@ -1387,38 +1388,144 @@
       }
 
       // Soft optical halo
-      ctx.globalAlpha = alpha * (isFocused ? 0.42 : 0.18);
+      ctx.globalAlpha = alpha * (isFocused ? 0.38 : 0.15);
       ctx.fillStyle = n.color;
       ctx.beginPath();
-      ctx.arc(n.screenX, n.screenY, n.screenR * (isFocused ? 3.1 : 2.2), 0, Math.PI * 2);
+      ctx.arc(n.screenX, n.screenY, n.screenR * (isFocused ? 2.9 : 2.1), 0, Math.PI * 2);
       ctx.fill();
 
       // Core module node body
       ctx.globalAlpha = alpha;
-      ctx.fillStyle = isFocused ? "#ffffff" : n.color;
+      ctx.fillStyle = isFocused ? "#f4f1ea" : n.color;
       ctx.beginPath();
       ctx.arc(n.screenX, n.screenY, n.screenR, 0, Math.PI * 2);
       ctx.fill();
 
       if (isFocused) {
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = "rgba(244, 241, 234, 0.88)";
+        ctx.lineWidth = 1.3;
         ctx.beginPath();
         ctx.arc(n.screenX, n.screenY, n.screenR + 5, 0, Math.PI * 2);
         ctx.stroke();
       }
 
-      // Crisp micro-labels for focused node, neighbors, or top architectural hubs while inside Darkmatter
       const showLabel =
         t < 0.24 &&
         (isFocused ||
           (isNeighbor && state.width >= 640) ||
           (!activeFocusId && n.degree >= (state.width < 640 ? 7 : 5)));
       if (showLabel) {
-        ctx.globalAlpha = alpha * clamp(1 - t * 4, 0, 1) * (isFocused ? 0.98 : 0.72);
-        ctx.font = `${isFocused ? "600 12px" : "500 10.5px"} "Geist Mono", ui-monospace, SFMono-Regular, monospace`;
-        ctx.fillStyle = isFocused ? "#ffffff" : "rgba(226, 232, 240, 0.88)";
-        ctx.fillText(n.comp.id, n.screenX + n.screenR + 7, n.screenY + 3.5);
+        labelCandidates.push({ node: n, isFocused, alpha });
+      }
+    }
+
+    // 5B. Foreground label pass painted strictly above all orbs with orb-avoidance & glass backdrop
+    if (labelCandidates.length > 0) {
+      labelCandidates.sort((a, b) => (b.isFocused ? 1 : 0) - (a.isFocused ? 1 : 0) || b.node.degree - a.node.degree);
+      const placedBoxes = [];
+      const padX = 7;
+      const boxH = 20;
+      const edgePad = 10;
+
+      for (let i = 0; i < labelCandidates.length; i++) {
+        const item = labelCandidates[i];
+        const n = item.node;
+        const text = n.comp.id;
+        ctx.font = `${item.isFocused ? "600 11.5px" : "500 10.5px"} "Geist Mono", ui-monospace, SFMono-Regular, monospace`;
+        const textW = ctx.measureText(text).width;
+        const boxW = textW + padX * 2;
+        const gap = n.screenR + 10;
+
+        // Candidate anchor rectangles: right, above, below, left, plus diagonal offsets
+        const candidates = [
+          { x: n.screenX + gap, y: n.screenY - boxH * 0.5 },
+          { x: n.screenX - boxW * 0.5, y: n.screenY - gap - boxH },
+          { x: n.screenX - boxW * 0.5, y: n.screenY + gap },
+          { x: n.screenX - gap - boxW, y: n.screenY - boxH * 0.5 },
+          { x: n.screenX + gap * 0.7, y: n.screenY - gap - boxH },
+          { x: n.screenX + gap * 0.7, y: n.screenY + gap },
+          { x: n.screenX - gap * 0.7 - boxW, y: n.screenY - gap - boxH },
+          { x: n.screenX - gap * 0.7 - boxW, y: n.screenY + gap },
+        ];
+
+        let best = null;
+        let bestScore = Infinity;
+
+        for (let c = 0; c < candidates.length; c++) {
+          const rx = clamp(candidates[c].x, edgePad, Math.max(edgePad, w - boxW - edgePad));
+          const ry = clamp(candidates[c].y, 68, Math.max(68, h - boxH - 120));
+          let penalty = c * 0.15;
+
+          // Penalize proximity/overlap with any visible module orb (including halos)
+          for (let j = 0; j < projected.length; j++) {
+            const o = projected[j];
+            if (o.screenAlpha < 0.18) continue;
+            const orbR = o.screenR * 1.65 + 4;
+            const nearestX = clamp(o.screenX, rx, rx + boxW);
+            const nearestY = clamp(o.screenY, ry, ry + boxH);
+            const dist = Math.hypot(o.screenX - nearestX, o.screenY - nearestY);
+            if (dist < orbR) {
+              penalty += (orbR - dist) * 18 + 60;
+            }
+          }
+
+          // Penalize overlap with already-placed label boxes
+          for (let p = 0; p < placedBoxes.length; p++) {
+            const pb = placedBoxes[p];
+            if (rx < pb.x + pb.w + 6 && rx + boxW + 6 > pb.x && ry < pb.y + pb.h + 4 && ry + boxH + 4 > pb.y) {
+              penalty += 240;
+            }
+          }
+
+          if (penalty < bestScore) {
+            bestScore = penalty;
+            best = { x: rx, y: ry, w: boxW, h: boxH };
+          }
+        }
+
+        if (!best) continue;
+        placedBoxes.push(best);
+
+        const labelAlpha = item.alpha * clamp(1 - t * 4, 0, 1) * (item.isFocused ? 0.98 : 0.88);
+        if (labelAlpha <= 0.04) continue;
+
+        // Subtle leader line if offset significantly from the node orb
+        const anchorX = clamp(n.screenX, best.x, best.x + best.w);
+        const anchorY = clamp(n.screenY, best.y, best.y + best.h);
+        if (Math.hypot(anchorX - n.screenX, anchorY - n.screenY) > n.screenR + 4) {
+          ctx.globalAlpha = labelAlpha * 0.36;
+          ctx.strokeStyle = item.isFocused ? "rgba(244, 241, 234, 0.72)" : "rgba(180, 206, 232, 0.5)";
+          ctx.lineWidth = 0.85;
+          ctx.beginPath();
+          ctx.moveTo(n.screenX, n.screenY);
+          ctx.lineTo(anchorX, anchorY);
+          ctx.stroke();
+        }
+
+        // Translucent obsidian glass pill behind label text for guaranteed legibility over any edge or star
+        const radius = 5;
+        ctx.globalAlpha = labelAlpha * 0.86;
+        ctx.fillStyle = "rgba(6, 7, 11, 0.86)";
+        ctx.beginPath();
+        ctx.moveTo(best.x + radius, best.y);
+        ctx.lineTo(best.x + best.w - radius, best.y);
+        ctx.quadraticCurveTo(best.x + best.w, best.y, best.x + best.w, best.y + radius);
+        ctx.lineTo(best.x + best.w, best.y + best.h - radius);
+        ctx.quadraticCurveTo(best.x + best.w, best.y + best.h, best.x + best.w - radius, best.y + best.h);
+        ctx.lineTo(best.x + radius, best.y + best.h);
+        ctx.quadraticCurveTo(best.x, best.y + best.h, best.x, best.y + best.h - radius);
+        ctx.lineTo(best.x, best.y + radius);
+        ctx.quadraticCurveTo(best.x, best.y, best.x + radius, best.y);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.strokeStyle = item.isFocused ? "rgba(244, 241, 234, 0.32)" : "rgba(244, 241, 234, 0.14)";
+        ctx.lineWidth = 0.85;
+        ctx.stroke();
+
+        ctx.globalAlpha = labelAlpha;
+        ctx.fillStyle = item.isFocused ? "#ffffff" : "rgba(244, 241, 234, 0.92)";
+        ctx.fillText(text, best.x + padX, best.y + 13.5);
       }
     }
 
