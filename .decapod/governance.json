@@ -171,6 +171,15 @@
         "deno-test:94/94-passed",
         "scripts/check-site.ts:passed"
       ]
+    },
+    {
+      "id": "cp-hero-spec-reviews",
+      "summary": "Record current-content-bound living spec reviews across ARCHITECTURE, INTERFACES, SECURITY, and OPERATIONS",
+      "input_digest": "sha256:7859ea2f7a44c4d4dbf3165fce7470f6112b0d6086ad957551d73db2da608d97",
+      "proof_refs": [
+        "deno-test:94/94-passed",
+        "scripts/check-site.ts:passed"
+      ]
     }
   ],
   "intents": {
@@ -220,6 +229,40 @@
         "decapod validate --format json"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated ARCHITECTURE.md documenting removal of ::before shadow boxes, transparent floating typography, user-select/pointer-events drag architecture, null-safe darkmatter-stage.js handling, dmScrollPulseBounce reduced-motion fallback, single-occurrence metacognitive sentence placement in #features, and standalone essay title updates.",
+          "reviewed_code_fingerprint": "7c94d59f0464b8a792e66c10d55dd0489e40d2c0290790c6964003693336758d",
+          "reviewed_diff_fingerprint": "35036388fa5f0d14bbca852306c8cd0cf7a3d3c91904d555c273d08cacd94b6f",
+          "spec_material_hash": "86c64d6f19a4a2f20f54a110a143365ac30810e094f57f67d727845ee3d848a7"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated INTERFACES.md documenting updated GET / hero DOM/CSS/JS surface (?v=20261225-hero), standalone Governance Across Transient Execution title across /gate/, /decapod.html, /research/, and /llms.txt, preserved immutable portal/check-site boundaries, and 94/94 Deno + headless Chrome verification.",
+          "reviewed_code_fingerprint": "7c94d59f0464b8a792e66c10d55dd0489e40d2c0290790c6964003693336758d",
+          "reviewed_diff_fingerprint": "35036388fa5f0d14bbca852306c8cd0cf7a3d3c91904d555c273d08cacd94b6f",
+          "spec_material_hash": "730b7c8ccd8c9d1c47a138d7c61ee50db5843807c4c36277c896c4977e119f27"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Reviewed OPERATIONS.md against current candidate: static GitHub Pages delivery, cloud-app-manifest.json 95-file portal bundle, docs-publish workflow, and scripts/check-site.ts qualification procedure remain unchanged.",
+          "reviewed_code_fingerprint": "7c94d59f0464b8a792e66c10d55dd0489e40d2c0290790c6964003693336758d",
+          "reviewed_diff_fingerprint": "35036388fa5f0d14bbca852306c8cd0cf7a3d3c91904d555c273d08cacd94b6f",
+          "spec_material_hash": "cb1d86d1e49244bdae3a2a41620323a0bb8b7b9714dd0116c0dfc68cdf0dede2"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Reviewed SECURITY.md against current candidate: no portal assets, CSP rules, external origins, or data-handling boundaries changed; darkmatter-stage.js retains strict same-origin fail-closed JSON validation and textContent-only DOM updates with zero new DOM sinks or external requests.",
+          "reviewed_code_fingerprint": "7c94d59f0464b8a792e66c10d55dd0489e40d2c0290790c6964003693336758d",
+          "reviewed_diff_fingerprint": "35036388fa5f0d14bbca852306c8cd0cf7a3d3c91904d555c273d08cacd94b6f",
+          "spec_material_hash": "b83ffcd31d6c9c419518082607787960ab6074bca2eefae5944769aede37f310"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Minimalist transparent homepage hero, drag-safe cosmos, and standalone Governance Across Transient Execution essay title",
@@ -228,7 +271,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798188340Z"
+      "updated_at": "1798188493Z"
     },
     "trajectory": {
       "active_boundaries": [
