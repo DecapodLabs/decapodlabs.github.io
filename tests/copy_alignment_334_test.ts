@@ -90,10 +90,10 @@ Deno.test('#334-2 Amnion copy aligns with terminal supervision UI boundary acros
   ]);
 
   assert(
-    indexHtml.includes('TERMINAL UI · GOVERNED AGENT WORK') &&
+    indexHtml.includes('TERMINAL UI · BUILT INTO DARKMATTER &amp; STANDALONE') &&
       indexHtml.includes('without running an agent loop or calling a model provider') &&
       indexHtml.includes('https://github.com/DecapodLabs/amnion'),
-    'index.html #components Amnion card must reflect terminal supervision UI boundary',
+    'index.html #components Amnion card must reflect built-into-Darkmatter/standalone terminal supervision UI boundary',
   );
   assert(
     mainJs.includes('sub: "Terminal UI for governed agent work"') &&

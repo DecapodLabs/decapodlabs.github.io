@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "b809bf8967733a5e112b326e62190052246dd280",
+    "accepted_commit": "df3482e2d702cbf323f24628efd62e6c15bc56db",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -57,6 +57,11 @@
       "claim:darkmatter-exploration-controls": {
         "falsifier": "The logo leaves v5; GitHub is unreadable or obstructs the inspector; the player requests YouTube before activation; or renderer digests differ.",
         "statement": "The public workspace preserves v5 with dismissible access and a user-initiated film.",
+        "status": "open"
+      },
+      "claim:darkmatter-marble-trackball-360": {
+        "falsifier": "Any sign-convention error on drag, clamping or gimbal lock over poles, non-unit quaternion drift, runaway or non-decaying toss inertia, text selection during drag, wheel/touch scroll hijacking, regression in #345/#346 tests or scripts/check-site.ts, modification to forbidden paths, U+2014 em-dash, console error or horizontal overflow in Chrome CDP, or decapod validate failure.",
+        "statement": "decapodlabs.ai #darkmatter-entry renders the real site-darkmatter-projection.json modules as a zoomed-out 3D spherical marble rotated by a gimbal-lock-free unit-quaternion trackball with physically consistent 360-degree drag and Google-Earth ballistic toss inertia, preserving #345/#346 contracts, native scroll, reduced-motion safety, and zero em-dashes.",
         "status": "open"
       },
       "claim:darkmatter-ux-274-published-bundle-and-browser-proof": {
@@ -143,6 +148,7 @@
       "trajectory:25f57ca02ab375a3": "Upstream 6bf412747c850087c7855c3f84f001c171eb2d60 retained asset_release 20261224-pro-purchase-first-funnel; post-merge Pages/CDN cache freshness should be confirmed on live deployment",
       "trajectory:3848f0711f1c471f": "The site has no public GitHub Release yet. A scheduled mirror would need authentication with Contents read on private Clack. Neither repo has a listed repository-level Actions secret. The organization-level secret inventory returned 403 with the current GitHub session.",
       "trajectory:41b73ae67ec24f4a": "Live after-deploy screenshots pending PR merge to origin/main",
+      "trajectory:5a0f530fd2680062": "Expose helpers on both globalThis.DecapodDarkmatterStage and globalThis.__DECAPOD_DARKMATTER_STAGE so existing Deno suites and new marble/trackball callers share the exact same frozen API surface.",
       "trajectory:7f7a21200f37746d": "Website origin/main and workspace HEAD were 4ca4f7f73aa7357528ea0502e93fdeda030683f2. The public DMG, checksum file and GitHub v0.9.14 release metadata all gave SHA-256 8df5da4613b7da022644f6fd41704c45d76140d2066217fd4275c6a49a85e480.",
       "trajectory:c8792d9ce24cf68b": "Normal Clack release distribution must use the upstream publisher; the latest public release remains reserved for Clack.",
       "trajectory:d7a59a07d39cca5d": "Live Pages screenshot capture pending PR merge and Pages deployment",
@@ -150,31 +156,40 @@
     }
   },
   "change": {
-    "id": "change_01MAPAFM139S8SHA1HP6X2APFP",
-    "base_commit": "b809bf8967733a5e112b326e62190052246dd280",
+    "id": "change_01MAPD0RX6QZP1DJG6H9952DMP",
+    "base_commit": "df3482e2d702cbf323f24628efd62e6c15bc56db",
     "target_base": "origin/main"
   },
   "claims": {
-    "darkmatter-marble-trackball-360": {
-      "statement": "decapodlabs.ai #darkmatter-entry renders the real site-darkmatter-projection.json modules as a zoomed-out 3D spherical marble rotated by a gimbal-lock-free unit-quaternion trackball with physically consistent 360-degree drag and Google-Earth ballistic toss inertia, preserving #345/#346 contracts, native scroll, reduced-motion safety, and zero em-dashes.",
-      "falsifier": "Any sign-convention error on drag, clamping or gimbal lock over poles, non-unit quaternion drift, runaway or non-decaying toss inertia, text selection during drag, wheel/touch scroll hijacking, regression in #345/#346 tests or scripts/check-site.ts, modification to forbidden paths, U+2014 em-dash, console error or horizontal overflow in Chrome CDP, or decapod validate failure.",
-      "status": "open"
+    "claim-amoeba-hero-and-pincher-3x2": {
+      "statement": "Removed #dmTitleGravityCanvas ring/box behind Darkmatter, implemented letter-clipped dueling orange/blue amoeba hover spotlight, arranged exact 5-step vertical hero stack with WCAG AA 5.75:1 deep burnt-orange Darkmatter Pro CTA, updated Amnion to built into Darkmatter and standalone, and added Pincher with official Clack claw icon in a symmetric 6-card 3x2 #components grid and products.html",
+      "falsifier": "Any background ring/box/spill outside Darkmatter letters, missing amoeba animation or reduced-motion freeze, wrong hero stack order or button count, contrast < 5.0:1, broken Pincher icon, or asymmetric #components grid",
+      "status": "supported",
+      "proof_refs": [
+        "scripts/check-site.ts (846 assets) + 98/98 Deno tests + live Chrome CDP PNG visual inspection"
+      ]
+    },
+    "claim-pre347-constellation-quaternion": {
+      "statement": "Restored exact pre-#347 constellation dimensions (520x300 desktop, 290x240 mobile, zShell=440, cameraZ=760, focal=680, subtle orbital rings, zero spherical marble/graticule) while keeping 100% of #347 unit-quaternion 360-degree trackball drag, ballistic flick/toss inertia, instant grab-brake, hold-pause-release stop, and module inspector",
+      "falsifier": "Any marble shell/graticule code remaining, spread != 520x300 or 290x240, quaternion non-unit norm, inverted drag sign, or failing grab-brake/scroll behavior",
+      "status": "supported",
+      "proof_refs": [
+        "deno test tests/darkmatter_marble_trackball_test.ts + live Chrome CDP 1440x900/390x844 flick telemetry"
+      ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-darkmatter-marble-trackball",
-      "summary": "Zoomed-out 3D Darkmatter marble, 360-degree unit-quaternion trackball, Google-Earth ballistic toss physics, mathematical tests, and refreshed living specs",
-      "input_digest": "sha256:37c15d478ae006861b439bf90ef1019972b6e307fa69a2522aa20125eb6328c2",
+      "id": "cp-hero-constellation-amoeba-pincher",
+      "summary": "Restore exact pre-#347 3D constellation scale/shape with #347 quaternion flick/toss, remove Darkmatter background ring/box, add letter-clipped orange/blue amoeba hover, 5-step hero stack with burnt-orange Darkmatter Pro CTA, and Amnion built-in + Pincher 3x2 grid",
+      "input_digest": "sha256:1a17b444470b810b3e92aebb25fb6168cce538f5b54d8f6bf86edf9fd457d035",
       "proof_refs": [
-        "chrome-cdp-desktop-mobile-drag-toss",
-        "deno-test-suite-98",
-        "static-source"
+        "scripts/check-site.ts + deno test (98/98) + Chrome CDP 1440x900/390x844 audit"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MAPAFM139S8SHA1HP6X2APFP": {
+    "intent:change_01MAPD0RX6QZP1DJG6H9952DMP": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -184,14 +199,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAPAFM139S8SHA1HP6X2APFP",
+      "id": "intent:change_01MAPD0RX6QZP1DJG6H9952DMP",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Zoomed-out 3D marble and omni-directional quaternion trackball toss physics on decapodlabs.ai",
-      "refined_intent": "Zoomed-out 3D marble and omni-directional quaternion trackball toss physics on decapodlabs.ai",
+      "raw_intent": "Polish Darkmatter hero: original 3D constellation dimensions with quaternion flick/toss, orange/blue amoeba letter hover, 5-step hero stack, Amnion built-in + Pincher 3x2 grid",
+      "refined_intent": "Polish Darkmatter hero: original 3D constellation dimensions with quaternion flick/toss, orange/blue amoeba letter hover, 5-step hero stack, Amnion built-in + Pincher 3x2 grid",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -200,198 +215,176 @@
     "plan": {
       "constraints": {
         "file_touch_budget": null,
-        "forbidden_paths": []
+        "forbidden_paths": [
+          "cloud-app-manifest.json",
+          "darkmatter/",
+          "admin/",
+          "pricing.html",
+          "pricing/index.html",
+          "scripts/check-site.ts",
+          "assets/site-darkmatter-projection.json"
+        ]
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Replace clamped 1-axis Euler orbit on decapodlabs.ai #darkmatter-entry with a zoomed-out 3D spherical marble composition and gimbal-lock-free unit-quaternion trackball with Google-Earth ballistic toss physics, preserving all #345/#346 contracts and immutable boundaries.",
+      "intent": "Polish Darkmatter hero: original 3D constellation dimensions with quaternion flick/toss, orange/blue amoeba letter hover, 5-step hero stack, Amnion built-in + Pincher 3x2 grid",
       "phases": [],
       "proof_hooks": [
-        "decapod validate",
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests/"
+        "deno test --no-remote --no-npm --allow-read=. tests/",
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented zoomed-out 3D spherical marble geometry, multi-pass graticule/Fresnel/hemisphere rendering, unit-quaternion screen-space trackball, and analytical toss damping.",
-          "reviewed_code_fingerprint": "2f198dfd6e4605a62ab9fcfd80374b3d449e66995afe2905800b5f990a1d643c",
-          "reviewed_diff_fingerprint": "1f5326182c5835dd90341cd1821fd4411a3e39b243da3af86ba8d179ac120855",
-          "spec_material_hash": "23e2943a96d8503d1d590be7d591c4f5e8105d3e7b3f48534547d79939393bbf"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented globalThis.__DECAPOD_DARKMATTER_STAGE / DecapodDarkmatterStage exports, grab/grabbing/pointer cursor states, and ?v=20261225-marble cache-bust tokens.",
-          "reviewed_code_fingerprint": "2f198dfd6e4605a62ab9fcfd80374b3d449e66995afe2905800b5f990a1d643c",
-          "reviewed_diff_fingerprint": "1f5326182c5835dd90341cd1821fd4411a3e39b243da3af86ba8d179ac120855",
-          "spec_material_hash": "d0ce8a3cfd7287c54bf88651558d092290790476fb73ef3b400fa61eb684718c"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Static GitHub Pages delivery, workflows, and operational procedures are unchanged by this client-side canvas interaction upgrade.",
-          "reviewed_code_fingerprint": "2f198dfd6e4605a62ab9fcfd80374b3d449e66995afe2905800b5f990a1d643c",
-          "reviewed_diff_fingerprint": "1f5326182c5835dd90341cd1821fd4411a3e39b243da3af86ba8d179ac120855",
-          "spec_material_hash": "cb1d86d1e49244bdae3a2a41620323a0bb8b7b9714dd0116c0dfc68cdf0dede2"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Zero new network egress, external scripts, storage writes, or credential surfaces; preserves read-only same-origin projection fetch and portal manifest integrity.",
-          "reviewed_code_fingerprint": "2f198dfd6e4605a62ab9fcfd80374b3d449e66995afe2905800b5f990a1d643c",
-          "reviewed_diff_fingerprint": "1f5326182c5835dd90341cd1821fd4411a3e39b243da3af86ba8d179ac120855",
-          "spec_material_hash": "b83ffcd31d6c9c419518082607787960ab6074bca2eefae5944769aede37f310"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Zoomed-out 3D marble and omni-directional quaternion trackball toss physics on decapodlabs.ai",
+      "title": "Polish Darkmatter hero: original 3D constellation dimensions with quaternion flick/toss, orange/blue amoeba letter hover, 5-step hero stack, Amnion built-in + Pincher 3x2 grid",
       "todo_ids": [
-        "code_01mapaavt6tecdsv"
+        "fend_01mapc0c9cpybpbt"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798193645Z"
+      "updated_at": "1798196916Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:7ad87bb1c86fd3d1062c26bc4109dc80737ebbf41e16bccfb08df1108859f9d8",
+      "artifact_hash": "sha256:8c1ba34dcef9bdaceb76fedb13b0e3fafa8a72f81ab6788fe22efc647cc5d8da",
       "checks": [
         {
-          "name": "chrome-cdp-desktop-mobile-drag-toss",
+          "name": "cdp_visual_and_physics_audit",
           "status": "passed"
         },
         {
-          "name": "deno-test-suite-98",
+          "name": "deno_test_suite",
           "status": "passed"
         },
         {
-          "name": "static-source",
+          "name": "static_source",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verification_complete",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAPAFM139S8SHA1HP6X2APFP",
+            "intent_id": "intent:change_01MAPD0RX6QZP1DJG6H9952DMP",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAPAFM139S8SHA1HP6X2APFP",
+            "intent_id": "intent:change_01MAPD0RX6QZP1DJG6H9952DMP",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAPAFM6NKR2CEN6F8BWS08P5",
+            "detail": "trajectory:branch_01MAPD0S5Z7CCXT6WY5CZPZXC4",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAPAFM139S8SHA1HP6X2APFP",
+            "intent_id": "intent:change_01MAPD0RX6QZP1DJG6H9952DMP",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MAPAFM6NKR2CEN6F8BWS08P5",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MAPAFM139S8SHA1HP6X2APFP",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAPAFM6NKR2CEN6F8BWS08P5": {
+          "branch_01MAPD0S5Z7CCXT6WY5CZPZXC4": {
             "evidence_only": true,
-            "id": "branch_01MAPAFM6NKR2CEN6F8BWS08P5",
-            "intent_id": "intent:change_01MAPAFM139S8SHA1HP6X2APFP",
+            "id": "branch_01MAPD0S5Z7CCXT6WY5CZPZXC4",
+            "intent_id": "intent:change_01MAPD0RX6QZP1DJG6H9952DMP",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "verification_complete",
+                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
                 "custody_event_id": "event:4",
                 "observations": [
                   "darkmatter-stage.js",
                   "index.html",
+                  "products.html",
                   "styles.css",
-                  "assets/site-darkmatter-projection.json",
-                  "tests/site_uplift_311_318_test.ts",
-                  "tests/end_user_copy_and_footer_test.ts",
-                  "scripts/check-site.ts"
-                ],
-                "proof_refs": [],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": [
-                  "Expose helpers on both globalThis.DecapodDarkmatterStage and globalThis.__DECAPOD_DARKMATTER_STAGE so existing Deno suites and new marble/trackball callers share the exact same frozen API surface."
-                ]
-              },
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "darkmatter-stage.js",
-                  "styles.css",
-                  "index.html",
+                  "scripts/check-site.ts",
                   "tests/darkmatter_marble_trackball_test.ts",
+                  "tests/copy_alignment_334_test.ts",
+                  "tests/craftsman_ui_ux_test.ts",
+                  "tests/product_walkthrough_205_206_207_test.ts",
+                  "tests/site_uplift_311_318_test.ts",
+                  "darkmatter-stage.js",
+                  "index.html",
+                  "products.html",
+                  "styles.css",
+                  "assets/icons/pincher.png",
+                  "assets/icons/pincher.webp",
+                  "tests/darkmatter_marble_trackball_test.ts",
+                  "tests/copy_alignment_334_test.ts",
+                  "tests/craftsman_ui_ux_test.ts",
+                  "tests/product_walkthrough_205_206_207_test.ts",
+                  "tests/site_uplift_311_318_test.ts",
                   ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
                   ".decapod/managed/specs/VALIDATION.md",
-                  "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts: 16 docs, 836 local assets, 210 fragments, 74 sitemap URLs, javascript_compiled=true",
-                  "deno test --no-remote --no-npm --allow-read=. tests/: 98 passed, 0 failed across 20 files including darkmatter_marble_trackball_test.ts",
-                  "Chrome CDP 1440x900 + 390x844: diagonal up-right drag delta=48.71deg (front +157.49X/-120.92Y), toss 3.49->1.95 rad/s coasting 50.44deg/300ms, instant grab-brake speed=0, selection='', inspector opened on .decapod/governance, wheel scrollY=1080 headerRevealed=true, 0 console errors, 0 failed local requests, 0px overflow"
+                  "scripts/check-site.ts passed (16 docs, 846 local assets, 212 fragment links, 12 JSON-LD blocks, 74 sitemap URLs, JS compiled)",
+                  "deno test passed 98/98 across 20 test files with 0 failures",
+                  "Headless Chrome CDP desktop 1440x900 and mobile 390x844 verified 0 console errors, 0px overflow, 354px/327px open middle constellation window, animated orange/blue letter-clipped amoeba hover, 3D diagonal flick coasting + grab-brake + inspector + wheel scroll, symmetric 3x2 #components grid, and decoded 256x256 Pincher claw WebP on index.html and products.html"
                 ],
                 "proof_refs": [
-                  "static-source",
-                  "deno-test-suite-98",
-                  "chrome-cdp-desktop-mobile-drag-toss"
+                  "static_source",
+                  "deno_test_suite",
+                  "cdp_visual_and_physics_audit"
                 ],
                 "scope": [
                   "root"
                 ],
-                "sequence": 5,
+                "sequence": 4,
                 "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. tests/",
+        "live headless Chrome CDP visual and physics audit at 1440x900 and 390x844"
+      ],
       "destination": "pull request",
       "evidence": [
-        "Chrome CDP 1440x900 + 390x844: diagonal up-right drag delta=48.71deg (front +157.49X/-120.92Y), toss 3.49->1.95 rad/s coasting 50.44deg/300ms, instant grab-brake speed=0, selection='', inspector opened on .decapod/governance, wheel scrollY=1080 headerRevealed=true, 0 console errors, 0 failed local requests, 0px overflow",
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts: 16 docs, 836 local assets, 210 fragments, 74 sitemap URLs, javascript_compiled=true",
-        "deno test --no-remote --no-npm --allow-read=. tests/: 98 passed, 0 failed across 20 files including darkmatter_marble_trackball_test.ts"
+        "Headless Chrome CDP desktop 1440x900 and mobile 390x844 verified 0 console errors, 0px overflow, 354px/327px open middle constellation window, animated orange/blue letter-clipped amoeba hover, 3D diagonal flick coasting + grab-brake + inspector + wheel scroll, symmetric 3x2 #components grid, and decoded 256x256 Pincher claw WebP on index.html and products.html",
+        "deno test passed 98/98 across 20 test files with 0 failures",
+        "scripts/check-site.ts passed (16 docs, 846 local assets, 212 fragment links, 12 JSON-LD blocks, 74 sitemap URLs, JS compiled)"
       ],
       "inspected_files": [
-        "assets/site-darkmatter-projection.json",
         "darkmatter-stage.js",
         "index.html",
+        "products.html",
         "scripts/check-site.ts",
         "styles.css",
-        "tests/end_user_copy_and_footer_test.ts",
+        "tests/copy_alignment_334_test.ts",
+        "tests/craftsman_ui_ux_test.ts",
+        "tests/darkmatter_marble_trackball_test.ts",
+        "tests/product_walkthrough_205_206_207_test.ts",
         "tests/site_uplift_311_318_test.ts"
       ],
-      "intent_id": "intent:change_01MAPAFM139S8SHA1HP6X2APFP",
+      "intent_id": "intent:change_01MAPD0RX6QZP1DJG6H9952DMP",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/VALIDATION.md",
+        "assets/icons/pincher.png",
+        "assets/icons/pincher.webp",
         "darkmatter-stage.js",
         "index.html",
+        "products.html",
         "styles.css",
-        "tests/darkmatter_marble_trackball_test.ts"
+        "tests/copy_alignment_334_test.ts",
+        "tests/craftsman_ui_ux_test.ts",
+        "tests/darkmatter_marble_trackball_test.ts",
+        "tests/product_walkthrough_205_206_207_test.ts",
+        "tests/site_uplift_311_318_test.ts"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -399,14 +392,12 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAPAFM6NKR2CEN6F8BWS08P5",
+      "run_id": "branch_01MAPD0S5Z7CCXT6WY5CZPZXC4",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01mapaavt6tecdsv",
+      "task_id": "fend_01mapc0c9cpybpbt",
       "tool_calls": [],
-      "unresolved_assumptions": [
-        "Expose helpers on both globalThis.DecapodDarkmatterStage and globalThis.__DECAPOD_DARKMATTER_STAGE so existing Deno suites and new marble/trackball callers share the exact same frozen API surface."
-      ]
+      "unresolved_assumptions": []
     }
   }
 }

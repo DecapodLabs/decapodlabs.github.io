@@ -95,7 +95,7 @@
     return { ok: true, reason: "verified" };
   }
 
-  // True 3D Hubble-style cosmic expansion & gravity release transform.
+  // True 3D Hubble-style cosmic expansion & gravity release transform (exact pre-#347 camera/zoom).
   // At progress=0, objects remain in gravitational orbital equilibrium.
   // As progress increases 0 -> 1, objects detach and accelerate outward along their 3D vector:
   // foreground objects (z < 0) rush toward the camera (scale grows as camera depth shrinks),
@@ -176,10 +176,7 @@
     };
   }
 
-  // Deterministic gravitational-light typography field for the monumental Darkmatter title plane.
-  // Pointer proximity induces a local specular illumination / Einstein-ring lensing highlight and
-  // ultra-restrained spatial mass shift (<= 3.5px, zero layout shift). Under prefers-reduced-motion
-  // or when pointer is absent, the title remains static, sharp, and luminous at rest.
+  // Deterministic gravitational-light typography helper retained for API parity.
   function computeGravitationalTitleField(pointer, rect, reducedMotion) {
     const base = {
       active: false,
@@ -214,7 +211,6 @@
     const ny = clamp((py - cy) / (rect.height * 0.5), -1, 1);
     const glowX = clamp(((px - rect.left) / rect.width) * 100, 4, 96);
     const glowY = clamp(((py - rect.top) / rect.height) * 100, 8, 92);
-    // Gentle gravitational pull toward mass center (subtle counter-shift <= 3.5px)
     const shiftX = Number((-nx * 3.4 * strength).toFixed(2));
     const shiftY = Number((-ny * 2.2 * strength).toFixed(2));
     const ringAngle = Number(Math.atan2(py - cy, px - cx).toFixed(4));
@@ -230,6 +226,87 @@
       glowY: Number(glowY.toFixed(2)),
       ringAngle,
       reducedMotion: false,
+    };
+  }
+
+  // Deterministic dueling orange-vs-blue amoeba force field confined strictly inside a cursor circle.
+  // Warm burnt-orange and electric sapphire-blue lobes push, pull, deform, and wrap around each other
+  // inside radius R centered at (mx, my), painted exclusively inside the Darkmatter glyphs via
+  // background-clip: text + radial circular mask (zero spill outside letters, zero ring or box).
+  function computeAmoebaForceField(pointerLocal, timeSec, hoverStrength, reducedMotion) {
+    const strength = clamp(Number(hoverStrength) || 0, 0, 1);
+    const width = Math.max(1, Number(pointerLocal && pointerLocal.width) || 640);
+    const height = Math.max(1, Number(pointerLocal && pointerLocal.height) || 120);
+    const radius = clamp(
+      Number(pointerLocal && pointerLocal.radius) || Math.min(width * 0.24, height * 1.18),
+      84,
+      148,
+    );
+    const mx = clamp(Number(pointerLocal && pointerLocal.x), 0, width);
+    const my = clamp(Number(pointerLocal && pointerLocal.y), 0, height);
+    const safeMx = Number.isFinite(mx) ? mx : width * 0.5;
+    const safeMy = Number.isFinite(my) ? my : height * 0.5;
+
+    if (strength <= 0.002) {
+      return {
+        active: false,
+        strength: 0,
+        mx: safeMx,
+        my: safeMy,
+        radius,
+        reducedMotion: Boolean(reducedMotion),
+        push: 0,
+        orange: [],
+        blue: [],
+        clash: { x: safeMx, y: safeMy },
+      };
+    }
+
+    // Under prefers-reduced-motion, freeze at a calm static snapshot on hover (zero oscillation)
+    const t = reducedMotion ? 0.35 : Number(timeSec) || 0;
+    const theta = t * 1.18 + 0.52 * Math.sin(t * 0.74);
+    const push = Math.sin(t * 2.05) * 0.46 + Math.sin(t * 3.35 + 1.1) * 0.22;
+    const lateral = Math.cos(t * 1.62 + 0.5);
+
+    const ux = Math.cos(theta);
+    const uy = Math.sin(theta);
+    const px = -uy;
+    const py = ux;
+
+    const place = (alongU, alongP, rxFrac, ryFrac) => ({
+      x: Number((safeMx + (ux * alongU + px * alongP) * radius).toFixed(2)),
+      y: Number((safeMy + (uy * alongU + py * alongP) * radius).toFixed(2)),
+      rx: Number((radius * rxFrac).toFixed(2)),
+      ry: Number((radius * ryFrac).toFixed(2)),
+    });
+
+    // Orange force pushes along +u; expands when push > 0 and splits into flanking tendrils when compressed
+    const o1 = place(0.32 - push * 0.14, 0.09 * lateral, 0.66 + push * 0.14, 0.56 - push * 0.10);
+    const o2 = place(0.24 + push * 0.06, 0.38 - push * 0.11, 0.46 - push * 0.06, 0.39 + push * 0.06);
+    const o3 = place(0.18 + push * 0.05, -0.35 - push * 0.09, 0.42, 0.36);
+
+    // Blue force pushes opposite along -u; expands when push < 0 and wraps around orange when pushed back
+    const b1 = place(-0.32 - push * 0.14, -0.09 * lateral, 0.66 - push * 0.14, 0.56 + push * 0.10);
+    const b2 = place(-0.24 + push * 0.06, -0.38 - push * 0.11, 0.46 + push * 0.06, 0.39 - push * 0.06);
+    const b3 = place(-0.18 + push * 0.05, 0.35 - push * 0.09, 0.42, 0.36);
+
+    // Collision boundary moves dynamically along u as orange and blue push/pull against each other
+    const clash = {
+      x: Number((safeMx + ux * push * 0.24 * radius).toFixed(2)),
+      y: Number((safeMy + uy * push * 0.24 * radius).toFixed(2)),
+    };
+
+    return {
+      active: true,
+      strength: Number(strength.toFixed(4)),
+      mx: Number(safeMx.toFixed(2)),
+      my: Number(safeMy.toFixed(2)),
+      radius: Number(radius.toFixed(2)),
+      reducedMotion: Boolean(reducedMotion),
+      push: Number(push.toFixed(4)),
+      orange: [o1, o2, o3],
+      blue: [b1, b2, b3],
+      clash,
     };
   }
 
@@ -358,7 +435,7 @@
     return isArray ? [rx, ry, rz] : { x: rx, y: ry, z: rz };
   }
 
-  // Screen-space Google-Earth trackball rotation.
+  // Screen-space 3D ball trackball rotation.
   // Coordinate convention matches computeExpansionTransform:
   //   +X right, +Y down, +Z into screen (front hemisphere faces viewer at z < 0).
   // Axis a = (+dy, -dx, 0) satisfies a x (0, 0, -R) = (+R*dx, +R*dy, 0), so dragging
@@ -370,13 +447,13 @@
     const ddy = Number(dy) || 0;
     const dist = Math.hypot(ddx, ddy);
     if (!(dist > 1e-9)) return base;
-    const safeRadius = Math.max(40, Number(radiusPx) || 220);
+    const safeRadius = Math.max(40, Number(radiusPx) || 260);
     const angle = dist / safeRadius;
     const dq = quatFromAxisAngle(ddy / dist, -ddx / dist, 0, angle);
     return quatNormalize(quatMultiply(dq, base));
   }
 
-  // Frame-rate-independent analytical exponential damping for Google-Earth ballistic toss physics.
+  // Frame-rate-independent analytical exponential damping for ballistic flick/toss physics.
   function stepTrackballInertia(vel, dtSec, reducedMotion) {
     const dt = Math.max(0, Number(dtSec) || 0);
     const rawAx = Number(vel && (Array.isArray(vel.axis) ? vel.axis[0] : vel.ax)) || 0;
@@ -440,31 +517,55 @@
     };
   }
 
-  // Deterministic equal-area spherical marble projection for real repository components.
-  // Preserves architectural cluster proximity from (nx, ny) while stratifying shell radius
-  // by degree so high-connectivity hubs sit on the luminous outer rim and leaf modules add
-  // interior 3D crystalline volume inside the zoomed-out orb.
-  function projectPointOnSphere(nx, ny, degree, hash, marbleRadius) {
-    const rBase = Math.max(40, Number(marbleRadius) || 240);
-    const h = (Number(hash) || 0) >>> 0;
-    const lonJitter = (((h & 255) / 255) - 0.5) * 0.26;
-    const latJitter = ((((h >> 8) & 255) / 255) - 0.5) * 0.14;
-    const radJitter = ((((h >> 16) & 255) / 255) - 0.5) * 0.06;
+  // Exact original pre-#347 constellation layout & dimensions (spreadX/spreadY/zShell/z/jitter).
+  function computeConstellationLayout(components, edges, width) {
+    if (!Array.isArray(components) || components.length === 0) return [];
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    for (const c of components) {
+      if (c.x < minX) minX = c.x;
+      if (c.x > maxX) maxX = c.x;
+      if (c.y < minY) minY = c.y;
+      if (c.y > maxY) maxY = c.y;
+    }
+    const spanX = Math.max(1, maxX - minX);
+    const spanY = Math.max(1, maxY - minY);
+    const narrow = Number(width) < 640;
+    const spreadX = narrow ? 290 : 520;
+    const spreadY = narrow ? 240 : 300;
 
-    const lon = clamp(Number(nx) || 0, -1, 1) * Math.PI * 0.96 + lonJitter;
-    const sinLat = clamp((Number(ny) || 0) * 0.88 + latJitter, -0.94, 0.94);
-    const cosLat = Math.sqrt(Math.max(0, 1 - sinLat * sinLat));
+    const degreeMap = new Map();
+    if (Array.isArray(edges)) {
+      for (const e of edges) {
+        degreeMap.set(e.from, (degreeMap.get(e.from) || 0) + 1);
+        degreeMap.set(e.to, (degreeMap.get(e.to) || 0) + 1);
+      }
+    }
 
-    const degNorm = clamp(Math.log2(1 + Math.max(0, Number(degree) || 0)) / 5, 0, 1);
-    const shellFrac = clamp(0.72 + degNorm * 0.28 + radJitter, 0.66, 1.02);
-    const r = rBase * shellFrac;
-
-    return {
-      x: r * cosLat * Math.sin(lon),
-      y: r * sinLat,
-      z: -r * cosLat * Math.cos(lon),
-      shellFrac,
-    };
+    return components.map((comp) => {
+      const nx = ((comp.x - minX) / spanX - 0.5) * 2;
+      const ny = ((comp.y - minY) / spanY - 0.5) * 2;
+      const h = hashString32(comp.id);
+      const zShell = (((h % 1000) / 1000) - 0.5) * 440;
+      const deg = degreeMap.get(comp.id) || 0;
+      const z = zShell - Math.min(deg * 9, 135);
+      const radius = clamp(
+        3.4 + Math.log2(Math.max(1, comp.mass || 1)) * 1.35 + Math.min(deg * 0.25, 3.2),
+        3.6,
+        11.5,
+      );
+      return {
+        comp,
+        degree: deg,
+        x: nx * spreadX + (((h >> 4) % 100) / 100 - 0.5) * 34,
+        y: ny * spreadY + (((h >> 12) % 100) / 100 - 0.5) * 34 - (narrow ? 40 : 12),
+        z,
+        radius,
+        color: classifyModuleColor(comp),
+      };
+    });
   }
 
   // Export deterministic helpers for automated Deno verification & browser inspection.
@@ -474,6 +575,8 @@
     computeExpansionTransform,
     computeHeaderRevealState,
     computeGravitationalTitleField,
+    computeAmoebaForceField,
+    computeConstellationLayout,
     buildModuleSourceUrl,
     evaluateProjectionViewState,
     classifyModuleColor,
@@ -484,7 +587,6 @@
     rotateVec3ByQuat,
     applyTrackballDrag,
     stepTrackballInertia,
-    projectPointOnSphere,
     TRACKBALL_DAMPING,
     TRACKBALL_MAX_SPEED,
     getStageState() {
@@ -540,74 +642,25 @@
   const stageScrollCue = document.getElementById("dmScrollCue");
   const monumentPlaneEl = document.getElementById("dmMonumentPlane");
   const monumentWordEl = document.getElementById("dmMonumentWord");
-  const titleGravityCanvas = document.getElementById("dmTitleGravityCanvas");
-  const titleGravityCtx =
-    titleGravityCanvas && typeof titleGravityCanvas.getContext === "function"
-      ? titleGravityCanvas.getContext("2d")
-      : null;
+  const heroCopyWrapEl = stageSection.querySelector(".dm-hero-copybar-wrap");
   const heroInnerEl = stageSection.querySelector(".hero-inner");
 
-  const INITIAL_ORIENTATION = quatNormalize(
-    quatMultiply(
-      quatFromAxisAngle(1, 0, 0, -0.22),
-      quatFromAxisAngle(0, -1, 0, -0.32),
-    ),
-  );
+  // Matches pre-#347 exact resting pitch (-0.06 rad) with unit-quaternion representation.
+  const INITIAL_ORIENTATION = quatFromAxisAngle(1, 0, 0, -0.06);
   const AMBIENT_AXIS = (() => {
-    const ax = 0.14;
-    const ay = -0.986;
-    const az = 0.088;
+    const ax = 0.12;
+    const ay = -0.988;
+    const az = 0.095;
     const n = Math.hypot(ax, ay, az);
     return [ax / n, ay / n, az / n];
   })();
-  const AMBIENT_SPIN_SPEED = 0.068;
+  const AMBIENT_SPIN_SPEED = 0.042;
   const INTERACTIVE_EXCLUDE_SELECTOR =
     "a, button, input, textarea, select, .dl-copybar, .dm-hud-bar, .dm-inspector, .dm-matrix-overlay, .dm-scroll-cue";
 
-  function buildMarbleGraticule() {
-    const parallels = [-60, -30, 0, 30, 60];
-    const meridians = [0, 30, 60, 90, 120, 150];
-    const segments = 72;
-    const rings = [];
-
-    for (const deg of parallels) {
-      const lat = (deg * Math.PI) / 180;
-      const cosLat = Math.cos(lat);
-      const sinLat = Math.sin(lat);
-      const pts = [];
-      for (let i = 0; i <= segments; i++) {
-        const lon = (i / segments) * Math.PI * 2;
-        pts.push({
-          x: cosLat * Math.sin(lon),
-          y: sinLat,
-          z: -cosLat * Math.cos(lon),
-        });
-      }
-      rings.push({ kind: deg === 0 ? "equator" : "parallel", pts });
-    }
-
-    for (const deg of meridians) {
-      const lon = (deg * Math.PI) / 180;
-      const sinLon = Math.sin(lon);
-      const cosLon = Math.cos(lon);
-      const pts = [];
-      for (let i = 0; i <= segments; i++) {
-        const theta = (i / segments) * Math.PI * 2;
-        const cosT = Math.cos(theta);
-        const sinT = Math.sin(theta);
-        pts.push({
-          x: cosT * sinLon,
-          y: sinT,
-          z: -cosT * cosLon,
-        });
-      }
-      rings.push({ kind: deg === 0 ? "prime" : "meridian", pts });
-    }
-
-    return rings;
+  function computeTrackballRadius(w, h) {
+    return Math.max(120, Math.min(w, h) * 0.4);
   }
-
-  const MARBLE_GRATICULE = buildMarbleGraticule();
 
   const state = {
     bundle: null,
@@ -622,7 +675,7 @@
     starOrientation: INITIAL_ORIENTATION.slice(),
     spinVel: { ax: 0, ay: -1, az: 0, speed: 0 },
     dragOmega: { x: 0, y: 0, z: 0 },
-    marbleRadius: 250,
+    trackballRadius: computeTrackballRadius(window.innerWidth || 1280, window.innerHeight || 800),
     scrollProgress: 0,
     smoothProgress: 0,
     width: window.innerWidth || 1280,
@@ -640,11 +693,17 @@
     time: 0,
     lastFrameMs: 0,
     rafId: 0,
-    gravityTarget: { active: false, strength: 0, shiftX: 0, shiftY: 0, glowX: 50, glowY: 50, ringAngle: 0 },
-    gravityCurrent: { strength: 0, shiftX: 0, shiftY: 0, glowX: 50, glowY: 50, ringAngle: 0 },
-    gravityWidth: 0,
-    gravityHeight: 0,
-    gravityRaf: 0,
+    amoebaHoverTarget: 0,
+    amoebaHover: 0,
+    amoebaTargetX: 0,
+    amoebaTargetY: 0,
+    amoebaX: 0,
+    amoebaY: 0,
+    amoebaWidth: 0,
+    amoebaHeight: 0,
+    amoebaTime: 0,
+    amoebaLastMs: 0,
+    amoebaRaf: 0,
   };
 
   runtimeStateReader = () => ({
@@ -656,7 +715,7 @@
       speed: state.spinVel.speed,
     },
     dragging: state.dragging,
-    marbleRadius: state.marbleRadius,
+    trackballRadius: state.trackballRadius,
     datasetKey: state.datasetKey,
     viewMode: state.viewMode,
     nodeCount: state.nodes.length,
@@ -665,6 +724,8 @@
     hoveredId: state.hoveredId,
     scrollProgress: state.scrollProgress,
     dragDistance: state.dragDistance,
+    amoebaHover: Number(state.amoebaHover.toFixed(4)),
+    amoebaActive: state.amoebaHover > 0.02,
   });
 
   function applyProjectionUiState(status, ds, reason) {
@@ -705,170 +766,155 @@
     }
   }
 
-  // Dedicated isolated decorative gravitational-light canvas for the monumental title plane.
-  // Renders warm ivory/silver lensing horizon arcs & subtle orbital starlight dust, visually
-  // distinct from the electric-blue/coral/mint repository architecture graph behind it.
-  function resizeTitleGravityCanvas() {
-    if (!titleGravityCanvas || !titleGravityCtx || !monumentPlaneEl) return;
-    const rect = monumentPlaneEl.getBoundingClientRect();
-    const w = Math.max(1, Math.round(rect.width));
-    const h = Math.max(1, Math.round(rect.height));
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    state.gravityWidth = w;
-    state.gravityHeight = h;
-    titleGravityCanvas.width = Math.round(w * dpr);
-    titleGravityCanvas.height = Math.round(h * dpr);
-    titleGravityCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawTitleGravityField();
+  // Apply dueling orange/blue amoeba CSS custom properties strictly onto #dmMonumentWord
+  // (letter-only via background-clip: text + circular cursor mask; zero box/ring outside letters).
+  function applyAmoebaStyles(field) {
+    if (!monumentWordEl) return;
+    monumentWordEl.style.setProperty("--title-hover", field.strength.toFixed(4));
+    monumentWordEl.style.setProperty("--mx", field.mx.toFixed(1) + "px");
+    monumentWordEl.style.setProperty("--my", field.my.toFixed(1) + "px");
+    monumentWordEl.style.setProperty("--amoeba-r", field.radius.toFixed(1) + "px");
+
+    if (field.active && field.orange.length >= 3 && field.blue.length >= 3) {
+      const [o1, o2, o3] = field.orange;
+      const [b1, b2, b3] = field.blue;
+      monumentWordEl.style.setProperty("--o1x", o1.x + "px");
+      monumentWordEl.style.setProperty("--o1y", o1.y + "px");
+      monumentWordEl.style.setProperty("--o1rx", o1.rx + "px");
+      monumentWordEl.style.setProperty("--o1ry", o1.ry + "px");
+      monumentWordEl.style.setProperty("--o2x", o2.x + "px");
+      monumentWordEl.style.setProperty("--o2y", o2.y + "px");
+      monumentWordEl.style.setProperty("--o2rx", o2.rx + "px");
+      monumentWordEl.style.setProperty("--o2ry", o2.ry + "px");
+      monumentWordEl.style.setProperty("--o3x", o3.x + "px");
+      monumentWordEl.style.setProperty("--o3y", o3.y + "px");
+      monumentWordEl.style.setProperty("--o3rx", o3.rx + "px");
+      monumentWordEl.style.setProperty("--o3ry", o3.ry + "px");
+      monumentWordEl.style.setProperty("--b1x", b1.x + "px");
+      monumentWordEl.style.setProperty("--b1y", b1.y + "px");
+      monumentWordEl.style.setProperty("--b1rx", b1.rx + "px");
+      monumentWordEl.style.setProperty("--b1ry", b1.ry + "px");
+      monumentWordEl.style.setProperty("--b2x", b2.x + "px");
+      monumentWordEl.style.setProperty("--b2y", b2.y + "px");
+      monumentWordEl.style.setProperty("--b2rx", b2.rx + "px");
+      monumentWordEl.style.setProperty("--b2ry", b2.ry + "px");
+      monumentWordEl.style.setProperty("--b3x", b3.x + "px");
+      monumentWordEl.style.setProperty("--b3y", b3.y + "px");
+      monumentWordEl.style.setProperty("--b3rx", b3.rx + "px");
+      monumentWordEl.style.setProperty("--b3ry", b3.ry + "px");
+      monumentWordEl.style.setProperty("--clash-x", field.clash.x + "px");
+      monumentWordEl.style.setProperty("--clash-y", field.clash.y + "px");
+    }
   }
 
-  function drawTitleGravityField() {
-    if (!titleGravityCtx || !monumentPlaneEl) return;
-    const w = state.gravityWidth;
-    const h = state.gravityHeight;
-    if (!(w > 0 && h > 0)) return;
-    const g = state.gravityCurrent;
+  function stepAmoebaForceField(nowMs) {
+    state.amoebaRaf = 0;
+    if (!monumentWordEl) return;
+
     const reduced = Boolean(reducedMotionQuery.matches);
+    const ts = typeof nowMs === "number" && nowMs > 0 ? nowMs : performance.now();
+    const dt = state.amoebaLastMs > 0 ? clamp((ts - state.amoebaLastMs) / 1000, 0.001, 0.05) : 1 / 60;
+    state.amoebaLastMs = ts;
 
-    titleGravityCtx.clearRect(0, 0, w, h);
-
-    const cx = w * 0.5;
-    const cy = h * 0.5;
-    const rx = Math.min(w * 0.44, 520);
-    const ry = Math.max(h * 0.34, 48);
-
-    // Keep monumental title completely silent at rest (zero visual box/ring noise);
-    // awaken warm-ivory Einstein-ring lensing arc only on pointer proximity.
-    if (!reduced && g.strength > 0.015) {
-      const lx = (g.glowX / 100) * w;
-      const ly = (g.glowY / 100) * h;
-
-      // Subtle horizon ellipse emerging solely under pointer proximity
-      titleGravityCtx.save();
-      titleGravityCtx.translate(cx + g.shiftX * 0.65, cy + g.shiftY * 0.65);
-      titleGravityCtx.strokeStyle = `rgba(247, 244, 236, ${(0.18 * g.strength).toFixed(3)})`;
-      titleGravityCtx.lineWidth = 1;
-      titleGravityCtx.beginPath();
-      titleGravityCtx.ellipse(0, 0, rx, ry, -0.025, 0, Math.PI * 2);
-      titleGravityCtx.stroke();
-      titleGravityCtx.restore();
-
-      // Soft warm starlight caustic halo behind the lettering (strictly atmospheric, zero glyph blur)
-      const grad = titleGravityCtx.createRadialGradient(lx, ly, 4, lx, ly, Math.min(w * 0.32, 320));
-      grad.addColorStop(0, `rgba(255, 252, 242, ${(0.14 * g.strength).toFixed(3)})`);
-      grad.addColorStop(0.45, `rgba(232, 226, 210, ${(0.055 * g.strength).toFixed(3)})`);
-      grad.addColorStop(1, "rgba(232, 226, 210, 0)");
-      titleGravityCtx.fillStyle = grad;
-      titleGravityCtx.fillRect(0, 0, w, h);
-
-      // Focused curved gravitational lensing arc tangent to pointer bearing around the title mass
-      const arcSpan = 0.62 + g.strength * 0.45;
-      titleGravityCtx.save();
-      titleGravityCtx.translate(cx + g.shiftX, cy + g.shiftY);
-      titleGravityCtx.strokeStyle = `rgba(255, 252, 244, ${(0.42 * g.strength).toFixed(3)})`;
-      titleGravityCtx.lineWidth = 1.4;
-      titleGravityCtx.beginPath();
-      titleGravityCtx.ellipse(0, 0, rx, ry, -0.025, g.ringAngle - arcSpan * 0.5, g.ringAngle + arcSpan * 0.5);
-      titleGravityCtx.stroke();
-
-      // Subtle warm-ivory orbital micro-filaments curving around the mass rim
-      for (let i = -2; i <= 2; i++) {
-        const a = g.ringAngle + i * 0.24;
-        const ox = Math.cos(a) * rx * (1 + Math.abs(i) * 0.03);
-        const oy = Math.sin(a) * ry * (1 + Math.abs(i) * 0.03);
-        const dotAlpha = (0.52 - Math.abs(i) * 0.1) * g.strength;
-        titleGravityCtx.fillStyle = `rgba(255, 253, 245, ${Math.max(0.05, dotAlpha).toFixed(3)})`;
-        titleGravityCtx.beginPath();
-        titleGravityCtx.arc(ox, oy, i === 0 ? 2.1 : 1.35, 0, Math.PI * 2);
-        titleGravityCtx.fill();
-      }
-      titleGravityCtx.restore();
+    if (reduced) {
+      state.amoebaHover = state.amoebaHoverTarget;
+      state.amoebaX = state.amoebaTargetX;
+      state.amoebaY = state.amoebaTargetY;
+      const staticField = computeAmoebaForceField(
+        {
+          x: state.amoebaX,
+          y: state.amoebaY,
+          width: state.amoebaWidth || monumentWordEl.clientWidth || 640,
+          height: state.amoebaHeight || monumentWordEl.clientHeight || 120,
+        },
+        0.35,
+        state.amoebaHover,
+        true,
+      );
+      applyAmoebaStyles(staticField);
+      return;
     }
 
-    // Apply crisp CSS custom properties to the monumental title plane (zero layout shift)
-    monumentPlaneEl.style.setProperty("--dm-gx", g.glowX.toFixed(2) + "%");
-    monumentPlaneEl.style.setProperty("--dm-gy", g.glowY.toFixed(2) + "%");
-    monumentPlaneEl.style.setProperty("--dm-g-strength", g.strength.toFixed(4));
-    monumentPlaneEl.style.setProperty("--dm-shift-x", g.shiftX.toFixed(2) + "px");
-    monumentPlaneEl.style.setProperty("--dm-shift-y", g.shiftY.toFixed(2) + "px");
-  }
+    state.amoebaTime += dt;
+    const hoverEase = state.amoebaHoverTarget > state.amoebaHover ? 0.22 : 0.14;
+    state.amoebaHover += (state.amoebaHoverTarget - state.amoebaHover) * hoverEase;
+    state.amoebaX += (state.amoebaTargetX - state.amoebaX) * 0.26;
+    state.amoebaY += (state.amoebaTargetY - state.amoebaY) * 0.26;
 
-  function stepTitleGravity() {
-    state.gravityRaf = 0;
-    const t = state.gravityTarget;
-    const c = state.gravityCurrent;
-    const ease = 0.16;
-    c.strength += (t.strength - c.strength) * ease;
-    c.shiftX += (t.shiftX - c.shiftX) * ease;
-    c.shiftY += (t.shiftY - c.shiftY) * ease;
-    c.glowX += (t.glowX - c.glowX) * ease;
-    c.glowY += (t.glowY - c.glowY) * ease;
-    // Shortest-angle interpolation for lensing arc orientation
-    let da = t.ringAngle - c.ringAngle;
-    while (da > Math.PI) da -= Math.PI * 2;
-    while (da < -Math.PI) da += Math.PI * 2;
-    c.ringAngle += da * ease;
-
-    drawTitleGravityField();
-
-    const delta =
-      Math.abs(t.strength - c.strength) +
-      Math.abs(t.shiftX - c.shiftX) * 0.1 +
-      Math.abs(t.shiftY - c.shiftY) * 0.1 +
-      Math.abs(t.glowX - c.glowX) * 0.01 +
-      Math.abs(t.glowY - c.glowY) * 0.01;
-    // 0Hz idle guarantee: stop scheduling frames once converged!
-    if (delta > 0.002) {
-      state.gravityRaf = window.requestAnimationFrame(stepTitleGravity);
-    } else {
-      c.strength = t.strength;
-      c.shiftX = t.shiftX;
-      c.shiftY = t.shiftY;
-      c.glowX = t.glowX;
-      c.glowY = t.glowY;
-      c.ringAngle = t.ringAngle;
-      drawTitleGravityField();
+    if (state.amoebaHoverTarget === 0 && state.amoebaHover < 0.004) {
+      state.amoebaHover = 0;
+      state.amoebaLastMs = 0;
+      const offField = computeAmoebaForceField(
+        {
+          x: state.amoebaX,
+          y: state.amoebaY,
+          width: state.amoebaWidth || monumentWordEl.clientWidth || 640,
+          height: state.amoebaHeight || monumentWordEl.clientHeight || 120,
+        },
+        state.amoebaTime,
+        0,
+        false,
+      );
+      applyAmoebaStyles(offField);
+      return;
     }
-  }
 
-  function scheduleTitleGravityStep() {
-    if (!state.gravityRaf) {
-      state.gravityRaf = window.requestAnimationFrame(stepTitleGravity);
-    }
-  }
-
-  function updateTitleGravityFromPointer(clientX, clientY) {
-    if (!monumentPlaneEl) return;
-    const rect = monumentPlaneEl.getBoundingClientRect();
-    const field = computeGravitationalTitleField(
-      { x: clientX, y: clientY },
-      rect,
-      Boolean(reducedMotionQuery.matches),
+    const field = computeAmoebaForceField(
+      {
+        x: state.amoebaX,
+        y: state.amoebaY,
+        width: state.amoebaWidth || monumentWordEl.clientWidth || 640,
+        height: state.amoebaHeight || monumentWordEl.clientHeight || 120,
+      },
+      state.amoebaTime,
+      state.amoebaHover,
+      false,
     );
-    state.gravityTarget = field;
-    scheduleTitleGravityStep();
+    applyAmoebaStyles(field);
+
+    // Continue animating organically while hovered or fading out; 0Hz idle once faded to 0
+    if (state.amoebaHoverTarget > 0 || state.amoebaHover > 0.004) {
+      state.amoebaRaf = window.requestAnimationFrame(stepAmoebaForceField);
+    }
   }
 
-  function resetTitleGravity() {
-    state.gravityTarget = {
-      active: false,
-      strength: 0,
-      shiftX: 0,
-      shiftY: 0,
-      glowX: 50,
-      glowY: 50,
-      ringAngle: state.gravityCurrent.ringAngle,
-    };
-    scheduleTitleGravityStep();
+  function scheduleAmoebaStep() {
+    if (Boolean(reducedMotionQuery.matches)) {
+      stepAmoebaForceField(performance.now());
+      return;
+    }
+    if (!state.amoebaRaf) {
+      state.amoebaLastMs = 0;
+      state.amoebaRaf = window.requestAnimationFrame(stepAmoebaForceField);
+    }
   }
 
-  function computeMarbleRadius(w, h) {
-    return Math.min(w, h) * (w < 640 ? 0.27 : 0.30);
+  function updateAmoebaFromPointer(clientX, clientY, isEntering) {
+    if (!monumentWordEl) return;
+    const rect = monumentWordEl.getBoundingClientRect();
+    if (!(rect.width > 0 && rect.height > 0)) return;
+    state.amoebaWidth = rect.width;
+    state.amoebaHeight = rect.height;
+    const lx = clamp(clientX - rect.left, 0, rect.width);
+    const ly = clamp(clientY - rect.top, 0, rect.height);
+    state.amoebaTargetX = lx;
+    state.amoebaTargetY = ly;
+    if (isEntering || state.amoebaHover < 0.02) {
+      state.amoebaX = lx;
+      state.amoebaY = ly;
+    }
+    state.amoebaHoverTarget = 1;
+    scheduleAmoebaStep();
   }
 
+  function leaveAmoebaHover() {
+    state.amoebaHoverTarget = 0;
+    scheduleAmoebaStep();
+  }
+
+  // Exact original pre-#347 ambient cosmic starfield dimensions.
   function buildAmbientStars() {
-    const count = state.width < 640 ? 120 : 220;
-    const minShell = Math.max(320, state.marbleRadius * 1.48);
+    const count = state.width < 640 ? 115 : 210;
     const stars = [];
     for (let i = 0; i < count; i++) {
       const h1 = hashString32("dm-star-a-" + i);
@@ -876,10 +922,10 @@
       const h3 = hashString32("dm-star-c-" + i);
       const theta = ((h1 % 3600) / 3600) * Math.PI * 2;
       const phi = Math.acos(2 * ((h2 % 10000) / 10000) - 1);
-      const radius = minShell + ((h3 % 1000) / 1000) * 560;
+      const radius = 260 + ((h3 % 1000) / 1000) * 620;
       const x = radius * Math.sin(phi) * Math.cos(theta);
-      const y = radius * Math.cos(phi) * 0.88;
-      const z = radius * Math.sin(phi) * Math.sin(theta) + 40;
+      const y = radius * Math.cos(phi) * 0.72;
+      const z = radius * Math.sin(phi) * Math.sin(theta) - 60;
       const tintPick = h1 % 10;
       const color =
         tintPick === 0
@@ -893,8 +939,8 @@
         x,
         y,
         z,
-        size: 0.65 + ((h2 % 100) / 100) * 1.45,
-        baseAlpha: 0.14 + ((h3 % 100) / 100) * 0.38,
+        size: 0.7 + ((h2 % 100) / 100) * 1.55,
+        baseAlpha: 0.16 + ((h3 % 100) / 100) * 0.42,
         twinklePhase: (h1 % 628) / 100,
         color,
       });
@@ -906,58 +952,25 @@
     if (!state.bundle || !state.bundle.datasets[key]) return;
     const ds = state.bundle.datasets[key];
     state.datasetKey = key;
-    state.marbleRadius = computeMarbleRadius(state.width, state.height);
+    state.trackballRadius = computeTrackballRadius(state.width, state.height);
 
-    let minX = Infinity;
-    let maxX = -Infinity;
-    let minY = Infinity;
-    let maxY = -Infinity;
-    for (const c of ds.components) {
-      if (c.x < minX) minX = c.x;
-      if (c.x > maxX) maxX = c.x;
-      if (c.y < minY) minY = c.y;
-      if (c.y > maxY) maxY = c.y;
-    }
-    const spanX = Math.max(1, maxX - minX);
-    const spanY = Math.max(1, maxY - minY);
-
-    const degreeMap = new Map();
-    for (const e of ds.edges) {
-      degreeMap.set(e.from, (degreeMap.get(e.from) || 0) + 1);
-      degreeMap.set(e.to, (degreeMap.get(e.to) || 0) + 1);
-    }
-
-    const sizeScale = state.width < 640 ? 0.8 : 0.94;
-    state.nodes = ds.components.map((comp) => {
-      const nx = ((comp.x - minX) / spanX - 0.5) * 2;
-      const ny = ((comp.y - minY) / spanY - 0.5) * 2;
-      const h = hashString32(comp.id);
-      const deg = degreeMap.get(comp.id) || 0;
-      const pt = projectPointOnSphere(nx, ny, deg, h, state.marbleRadius);
-      const radius = clamp(
-        (2.8 + Math.log2(Math.max(1, comp.mass || 1)) * 1.05 + Math.min(deg * 0.2, 2.5)) * sizeScale,
-        2.6,
-        9.4,
-      );
-      return {
-        comp,
-        degree: deg,
-        x: pt.x,
-        y: pt.y,
-        z: pt.z,
-        shellFrac: pt.shellFrac,
-        radius,
-        color: classifyModuleColor(comp),
-        rotX: pt.x,
-        rotY: pt.y,
-        rotZ: pt.z,
-        depthNorm: 0,
-        screenX: 0,
-        screenY: 0,
-        screenR: 4,
-        screenAlpha: 1,
-      };
-    });
+    const layout = computeConstellationLayout(ds.components, ds.edges, state.width);
+    state.nodes = layout.map((item) => ({
+      comp: item.comp,
+      degree: item.degree,
+      x: item.x,
+      y: item.y,
+      z: item.z,
+      radius: item.radius,
+      color: item.color,
+      screenX: 0,
+      screenY: 0,
+      screenR: 4,
+      screenAlpha: 1,
+      behindCamera: false,
+      streak: 0,
+      depthOrder: item.z,
+    }));
 
     const nodeById = new Map(state.nodes.map((n) => [n.comp.id, n]));
     state.edges = ds.edges
@@ -1123,14 +1136,13 @@
     state.width = window.innerWidth || 1280;
     state.height = window.innerHeight || 800;
     state.dpr = Math.min(window.devicePixelRatio || 1, 2);
-    state.marbleRadius = computeMarbleRadius(state.width, state.height);
+    state.trackballRadius = computeTrackballRadius(state.width, state.height);
     canvas.width = Math.round(state.width * state.dpr);
     canvas.height = Math.round(state.height * state.dpr);
     canvas.style.width = state.width + "px";
     canvas.style.height = state.height + "px";
     ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
     buildAmbientStars();
-    resizeTitleGravityCanvas();
     if (state.bundle) {
       buildNodesForDataset(state.datasetKey);
     }
@@ -1168,6 +1180,12 @@
       monumentPlaneEl.style.opacity = String(titleFade);
       monumentPlaneEl.style.transform = `translate3d(0, ${titleLift.toFixed(1)}px, 0) scale(${titleScale.toFixed(4)})`;
     }
+    if (heroCopyWrapEl && !reducedMotionQuery.matches) {
+      const copyFade = clamp(1 - Math.max(0, res.progress - 0.10) * 1.55, 0, 1);
+      const copyLift = -res.progress * 36;
+      heroCopyWrapEl.style.opacity = String(copyFade);
+      heroCopyWrapEl.style.transform = `translate3d(0, ${copyLift.toFixed(1)}px, 0)`;
+    }
     if (heroInnerEl && !reducedMotionQuery.matches) {
       const heroFade = clamp(1 - Math.max(0, res.progress - 0.14) * 1.45, 0, 1);
       const heroLift = -res.progress * 32;
@@ -1177,124 +1195,6 @@
     if (!res.interactiveGravity && state.selectedId) {
       closeInspector();
     }
-  }
-
-  function drawMarbleShell(cx, cy, marbleR, t, reduced) {
-    const shellFade = Math.pow(clamp(1 - t * 1.18, 0, 1), 1.25);
-    if (shellFade <= 0.004) return;
-
-    const expand = reduced ? 0 : Math.pow(t, 1.52);
-    const effectiveR = marbleR * (1 + expand * 2.15);
-    const camZ = Math.max(120, 760 - (reduced ? 0 : expand * 420));
-    const focal = 680;
-    // Exact perspective silhouette radius of sphere of radius effectiveR at distance camZ
-    const denom = Math.sqrt(Math.max(900, camZ * camZ - effectiveR * effectiveR));
-    const screenR = clamp((focal * effectiveR) / denom, 24, Math.max(state.width, state.height) * 1.6);
-
-    ctx.save();
-    // 1. Soft obsidian-sapphire Fresnel outer atmosphere halo
-    const haloGrad = ctx.createRadialGradient(cx, cy, screenR * 0.86, cx, cy, screenR * 1.32);
-    haloGrad.addColorStop(0, `rgba(56, 189, 248, ${(0.16 * shellFade).toFixed(3)})`);
-    haloGrad.addColorStop(0.42, `rgba(37, 99, 235, ${(0.075 * shellFade).toFixed(3)})`);
-    haloGrad.addColorStop(1, "rgba(5, 7, 13, 0)");
-    ctx.fillStyle = haloGrad;
-    ctx.beginPath();
-    ctx.arc(cx, cy, screenR * 1.32, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 2. Dark crystal marble body with subtle upper-left orbital limb shading & Fresnel edge glow
-    const bodyGrad = ctx.createRadialGradient(
-      cx - screenR * 0.34,
-      cy - screenR * 0.36,
-      screenR * 0.08,
-      cx,
-      cy,
-      screenR,
-    );
-    bodyGrad.addColorStop(0, `rgba(22, 46, 82, ${(0.32 * shellFade).toFixed(3)})`);
-    bodyGrad.addColorStop(0.55, `rgba(7, 13, 28, ${(0.56 * shellFade).toFixed(3)})`);
-    bodyGrad.addColorStop(0.88, `rgba(14, 34, 64, ${(0.44 * shellFade).toFixed(3)})`);
-    bodyGrad.addColorStop(0.97, `rgba(56, 189, 248, ${(0.20 * shellFade).toFixed(3)})`);
-    bodyGrad.addColorStop(1, `rgba(125, 211, 252, ${(0.28 * shellFade).toFixed(3)})`);
-    ctx.fillStyle = bodyGrad;
-    ctx.beginPath();
-    ctx.arc(cx, cy, screenR, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 3. Delicate crisp spherical silhouette hairline
-    ctx.strokeStyle = `rgba(125, 211, 252, ${(0.30 * shellFade).toFixed(3)})`;
-    ctx.lineWidth = 1.05;
-    ctx.beginPath();
-    ctx.arc(cx, cy, screenR, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // 4. Subtle upper-left specular glass crescent inside the marble limb
-    ctx.strokeStyle = `rgba(224, 242, 254, ${(0.16 * shellFade).toFixed(3)})`;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.arc(cx, cy, screenR - 1.5, -Math.PI * 0.84, -Math.PI * 0.42);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  function drawMarbleGraticulePass(cx, cy, marbleR, q, t, reduced, pass) {
-    const graticuleFade = clamp(1 - t * 1.4, 0, 1);
-    if (graticuleFade <= 0.01) return;
-
-    const isFront = pass === "front";
-    ctx.save();
-    for (let r = 0; r < MARBLE_GRATICULE.length; r++) {
-      const ring = MARBLE_GRATICULE[r];
-      const isMajor = ring.kind === "equator" || ring.kind === "prime";
-      const baseAlpha = isFront
-        ? isMajor
-          ? 0.25
-          : 0.145
-        : isMajor
-          ? 0.075
-          : 0.042;
-      ctx.strokeStyle =
-        ring.kind === "equator"
-          ? `rgba(125, 211, 252, ${(baseAlpha * graticuleFade).toFixed(3)})`
-          : `rgba(96, 165, 250, ${(baseAlpha * graticuleFade).toFixed(3)})`;
-      ctx.lineWidth = isFront ? (isMajor ? 1.05 : 0.72) : 0.6;
-
-      let prev = null;
-      let prevRotZ = 0;
-      ctx.beginPath();
-      let drawing = false;
-
-      for (let i = 0; i < ring.pts.length; i++) {
-        const u = ring.pts[i];
-        const rot = rotateVec3ByQuat(
-          { x: u.x * marbleR, y: u.y * marbleR, z: u.z * marbleR },
-          q,
-        );
-        const tr = computeExpansionTransform(rot, t, reduced);
-        const sx = cx + tr.sx;
-        const sy = cy + tr.sy;
-
-        if (prev && !tr.behindCamera && !prev.behindCamera) {
-          const midZ = (prevRotZ + rot.z) * 0.5;
-          const inPass = isFront ? midZ < 0 : midZ >= 0;
-          if (inPass) {
-            if (!drawing) {
-              ctx.moveTo(prev.sx, prev.sy);
-              drawing = true;
-            }
-            ctx.lineTo(sx, sy);
-          } else {
-            drawing = false;
-          }
-        } else {
-          drawing = false;
-        }
-        prev = { sx, sy, behindCamera: tr.behindCamera };
-        prevRotZ = rot.z;
-      }
-      ctx.stroke();
-    }
-    ctx.restore();
   }
 
   function renderFrame(nowMs) {
@@ -1313,8 +1213,7 @@
     const w = state.width;
     const h = state.height;
     const cx = w * 0.5;
-    const cy = h * (w < 640 ? 0.44 : 0.47);
-    const marbleR = state.marbleRadius;
+    const cy = h * (w < 640 ? 0.38 : 0.44);
 
     ctx.clearRect(0, 0, w, h);
 
@@ -1324,8 +1223,8 @@
       return;
     }
 
-    // Update quaternion physics: drag decay while held still, ballistic toss coasting after release,
-    // or gentle planetary ambient rotation at rest (never snapping back, zero gimbal lock).
+    // Update quaternion physics: drag decay while held still, ballistic flick coasting after release,
+    // or gentle orbital drift at rest (never snapping back, zero gimbal lock).
     if (state.dragging) {
       const idleMs = performance.now() - state.lastActiveMoveTime;
       if (idleMs > 36) {
@@ -1338,25 +1237,42 @@
       const stepped = stepTrackballInertia(state.spinVel, dtSec, false);
       if (stepped.deltaAngle > 0) {
         state.orientation = quatNormalize(quatMultiply(stepped.deltaQuat, state.orientation));
-        const starDq = quatFromAxisAngle(stepped.ax, stepped.ay, stepped.az, stepped.deltaAngle * 0.28);
+        const starDq = quatFromAxisAngle(stepped.ax, stepped.ay, stepped.az, stepped.deltaAngle * 0.35);
         state.starOrientation = quatNormalize(quatMultiply(starDq, state.starOrientation));
       }
       state.spinVel = { ax: stepped.ax, ay: stepped.ay, az: stepped.az, speed: stepped.speed };
 
-      // Smoothly blend gentle Earth-like planetary drift once toss settles
+      // Smoothly blend gentle deep-space drift once flick settles
       const ambientWeight = clamp(1 - stepped.speed / 0.35, 0, 1) * (1 - t);
       if (ambientWeight > 0.01) {
         const ambAngle = AMBIENT_SPIN_SPEED * ambientWeight * dtSec;
         const ambDq = quatFromAxisAngle(AMBIENT_AXIS[0], AMBIENT_AXIS[1], AMBIENT_AXIS[2], ambAngle);
         state.orientation = quatNormalize(quatMultiply(ambDq, state.orientation));
-        const starAmbDq = quatFromAxisAngle(AMBIENT_AXIS[0], AMBIENT_AXIS[1], AMBIENT_AXIS[2], ambAngle * 0.25);
+        const starAmbDq = quatFromAxisAngle(AMBIENT_AXIS[0], AMBIENT_AXIS[1], AMBIENT_AXIS[2], ambAngle * 0.32);
         state.starOrientation = quatNormalize(quatMultiply(starAmbDq, state.starOrientation));
       }
     } else if (state.spinVel.speed > 0) {
       state.spinVel = { ax: 0, ay: -1, az: 0, speed: 0 };
     }
 
-    // 1. Deep surrounding cosmic starfield rotating in subtle 3D parallax with the marble
+    // 1. Subtle deep-space observatory orbital gravity rings (exact pre-#347 atmosphere)
+    const ringAlpha = clamp((1 - t * 1.45) * 0.22, 0, 0.22);
+    if (ringAlpha > 0.004) {
+      const expandScale = 1 + Math.pow(t, 1.45) * 2.4;
+      const baseR = Math.min(w, h) * 0.28 * expandScale;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.strokeStyle = `rgba(56, 189, 248, ${ringAlpha.toFixed(3)})`;
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 3; i++) {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, baseR * i * 0.72, baseR * i * 0.44, 0.12, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 2. 3D ambient cosmic starfield rotating in subtle 3D parallax with the constellation
     for (let i = 0; i < state.stars.length; i++) {
       const s = state.stars[i];
       const rot = rotateVec3ByQuat(s, state.starOrientation);
@@ -1368,7 +1284,7 @@
 
       const twinkle = reduced ? 1 : 0.78 + 0.22 * Math.sin(state.time * 4.5 + s.twinklePhase);
       const alpha = s.baseAlpha * tr.alpha * twinkle;
-      const r = clamp(s.size * tr.scale * 1.02, 0.5, 4.8);
+      const r = clamp(s.size * tr.scale * 1.05, 0.55, 5.2);
 
       if (tr.streak > 0.08) {
         const vx = px - cx;
@@ -1392,13 +1308,7 @@
     }
     ctx.globalAlpha = 1;
 
-    // 2. Zoomed-out obsidian-sapphire marble body, limb shading & Fresnel atmosphere halo
-    drawMarbleShell(cx, cy, marbleR, t, reduced);
-
-    // 3. Back-hemisphere rotated latitude & meridian filaments
-    drawMarbleGraticulePass(cx, cy, marbleR, state.orientation, t, reduced, "back");
-
-    // 4. Project all real Darkmatter module nodes using the exact unit-quaternion orientation
+    // 3. Project all real Darkmatter module nodes using exact unit-quaternion orientation
     const activeFocusId = state.selectedId || state.hoveredId;
     const connectedIds = new Set();
     if (activeFocusId) {
@@ -1412,19 +1322,12 @@
     const projected = [];
     for (let i = 0; i < state.nodes.length; i++) {
       const n = state.nodes[i];
-      const rot = rotateVec3ByQuat(n, state.orientation);
+      const rot = rotateVec3ByQuat({ x: n.x, y: n.y, z: n.z }, state.orientation);
       const tr = computeExpansionTransform(rot, t, reduced);
-      // depthNorm: +1 at front pole (z = -marbleR), -1 at back pole (z = +marbleR)
-      const depthNorm = clamp(-rot.z / Math.max(1, marbleR), -1, 1);
-      const hemisphereFade = 0.30 + smoothstep(-0.85, 0.55, depthNorm) * 0.70;
-      n.rotX = rot.x;
-      n.rotY = rot.y;
-      n.rotZ = rot.z;
-      n.depthNorm = depthNorm;
       n.screenX = cx + tr.sx;
       n.screenY = cy + tr.sy;
-      n.screenR = clamp(n.radius * tr.scale * (0.84 + 0.22 * (depthNorm * 0.5 + 0.5)), 1.6, 18);
-      n.screenAlpha = tr.alpha * hemisphereFade;
+      n.screenR = clamp(n.radius * tr.scale, 1.8, 22);
+      n.screenAlpha = tr.alpha;
       n.behindCamera = tr.behindCamera;
       n.streak = tr.streak;
       n.depthOrder = rot.z;
@@ -1433,7 +1336,7 @@
       }
     }
 
-    // 5. Draw recorded Darkmatter dependency filaments curved around the 3D marble
+    // 4. Draw recorded Darkmatter dependency filaments (exact pre-#347 organic curvature)
     const edgeFieldAlpha = clamp(1 - t * 1.45, 0, 1);
     if (edgeFieldAlpha > 0.01) {
       for (let i = 0; i < state.edges.length; i++) {
@@ -1442,44 +1345,23 @@
         const isHighlighted =
           activeFocusId &&
           (pair.a.comp.id === activeFocusId || pair.b.comp.id === activeFocusId);
-        const avgDepth = (pair.a.depthNorm + pair.b.depthNorm) * 0.5;
-        const hemiEdge = 0.26 + smoothstep(-0.8, 0.5, avgDepth) * 0.74;
-        const baseOpacity = activeFocusId ? (isHighlighted ? 0.78 : 0.055) : 0.28;
-        const alpha = baseOpacity * edgeFieldAlpha * hemiEdge * Math.min(pair.a.screenAlpha, pair.b.screenAlpha);
+        const baseOpacity = activeFocusId ? (isHighlighted ? 0.68 : 0.06) : 0.19;
+        const alpha = baseOpacity * edgeFieldAlpha * Math.min(pair.a.screenAlpha, pair.b.screenAlpha);
         if (alpha <= 0.008) continue;
 
-        // Spherical chord arc midpoint pushed slightly outward along the marble surface normal
-        const mx = (pair.a.rotX + pair.b.rotX) * 0.5;
-        const my = (pair.a.rotY + pair.b.rotY) * 0.5;
-        const mz = (pair.a.rotZ + pair.b.rotZ) * 0.5;
-        const mLen = Math.hypot(mx, my, mz);
-        const arcLift = mLen > 8 ? (marbleR * 1.03) / mLen : 1;
-        const ctrlBlend = 1 + (arcLift - 1) * 0.42;
-        const midTr = computeExpansionTransform(
-          { x: mx * ctrlBlend, y: my * ctrlBlend, z: mz * ctrlBlend },
-          t,
-          reduced,
-        );
-
         ctx.globalAlpha = alpha;
-        ctx.strokeStyle = isHighlighted ? "#7dd3fc" : "rgba(125, 211, 252, 0.88)";
-        ctx.lineWidth = isHighlighted ? 1.55 : avgDepth > 0 ? 0.92 : 0.62;
+        ctx.strokeStyle = isHighlighted ? "#5ccbff" : "rgba(125, 211, 252, 0.85)";
+        ctx.lineWidth = isHighlighted ? 1.55 : 0.85;
         ctx.beginPath();
+        const midX = (pair.a.screenX + pair.b.screenX) * 0.5;
+        const midY = (pair.a.screenY + pair.b.screenY) * 0.5 - 16 * (1 - t);
         ctx.moveTo(pair.a.screenX, pair.a.screenY);
-        if (!midTr.behindCamera) {
-          ctx.quadraticCurveTo(cx + midTr.sx, cy + midTr.sy, pair.b.screenX, pair.b.screenY);
-        } else {
-          ctx.lineTo(pair.b.screenX, pair.b.screenY);
-        }
+        ctx.quadraticCurveTo(midX, midY, pair.b.screenX, pair.b.screenY);
         ctx.stroke();
       }
     }
 
-    // 6. Front-hemisphere rotated latitude & meridian filaments (crisp 3D rotation cue)
-    ctx.globalAlpha = 1;
-    drawMarbleGraticulePass(cx, cy, marbleR, state.orientation, t, reduced, "front");
-
-    // 7. Draw real module stars back-to-front with atmospheric depth, halos, and front-side hub labels
+    // 5. Draw real module stars back-to-front with halo, velocity streak on cosmic expansion, and labels on key hubs
     projected.sort((a, b) => b.depthOrder - a.depthOrder);
     for (let i = 0; i < projected.length; i++) {
       const n = projected[i];
@@ -1487,7 +1369,7 @@
 
       const isFocused = activeFocusId === n.comp.id;
       const isNeighbor = activeFocusId && connectedIds.has(n.comp.id);
-      const dimFactor = activeFocusId ? (isFocused || isNeighbor ? 1 : 0.20) : 1;
+      const dimFactor = activeFocusId ? (isFocused || isNeighbor ? 1 : 0.22) : 1;
       const alpha = n.screenAlpha * dimFactor;
 
       if (n.streak > 0.06) {
@@ -1505,10 +1387,10 @@
       }
 
       // Soft optical halo
-      ctx.globalAlpha = alpha * (isFocused ? 0.48 : n.depthNorm > 0 ? 0.24 : 0.12);
+      ctx.globalAlpha = alpha * (isFocused ? 0.42 : 0.18);
       ctx.fillStyle = n.color;
       ctx.beginPath();
-      ctx.arc(n.screenX, n.screenY, n.screenR * (isFocused ? 3.2 : 2.3), 0, Math.PI * 2);
+      ctx.arc(n.screenX, n.screenY, n.screenR * (isFocused ? 3.1 : 2.2), 0, Math.PI * 2);
       ctx.fill();
 
       // Core module node body
@@ -1518,17 +1400,7 @@
       ctx.arc(n.screenX, n.screenY, n.screenR, 0, Math.PI * 2);
       ctx.fill();
 
-      // Luminous specular core dot on front-facing nodes
-      if (n.depthNorm > 0.15 || isFocused) {
-        ctx.globalAlpha = alpha * 0.72;
-        ctx.fillStyle = "#f8fafc";
-        ctx.beginPath();
-        ctx.arc(n.screenX - n.screenR * 0.24, n.screenY - n.screenR * 0.24, Math.max(0.85, n.screenR * 0.3), 0, Math.PI * 2);
-        ctx.fill();
-      }
-
       if (isFocused) {
-        ctx.globalAlpha = alpha;
         ctx.strokeStyle = "#ffffff";
         ctx.lineWidth = 1.4;
         ctx.beginPath();
@@ -1536,17 +1408,16 @@
         ctx.stroke();
       }
 
-      // Crisp micro-labels for focused/hovered node, desktop neighbors, or top front-pole anchor hubs
-      const isFrontSide = n.depthNorm > 0.35;
+      // Crisp micro-labels for focused node, neighbors, or top architectural hubs while inside Darkmatter
       const showLabel =
         t < 0.24 &&
         (isFocused ||
           (isNeighbor && state.width >= 640) ||
-          (!activeFocusId && state.width >= 640 && isFrontSide && n.degree >= 16));
+          (!activeFocusId && n.degree >= (state.width < 640 ? 7 : 5)));
       if (showLabel) {
-        ctx.globalAlpha = alpha * clamp(1 - t * 4, 0, 1) * (isFocused ? 0.98 : 0.76);
+        ctx.globalAlpha = alpha * clamp(1 - t * 4, 0, 1) * (isFocused ? 0.98 : 0.72);
         ctx.font = `${isFocused ? "600 12px" : "500 10.5px"} "Geist Mono", ui-monospace, SFMono-Regular, monospace`;
-        ctx.fillStyle = isFocused ? "#ffffff" : "rgba(226, 232, 240, 0.9)";
+        ctx.fillStyle = isFocused ? "#ffffff" : "rgba(226, 232, 240, 0.88)";
         ctx.fillText(n.comp.id, n.screenX + n.screenR + 7, n.screenY + 3.5);
       }
     }
@@ -1570,8 +1441,8 @@
       const dist = Math.sqrt(dx * dx + dy * dy);
       const tol = Math.max(baseTol, n.screenR + 10);
       if (dist <= tol) {
-        // Favor front-hemisphere nodes when front and far-side nodes overlap along a ray
-        const score = dist + (n.depthNorm < 0 ? 18 : 0);
+        // Favor closer foreground nodes when front and rear nodes overlap along a ray
+        const score = dist + (n.depthOrder > 0 ? 14 : 0);
         if (score < bestScore) {
           bestScore = score;
           best = n;
@@ -1635,7 +1506,7 @@
     state.dragOmega = { x: 0, y: 0, z: 0 };
   }
 
-  // Interactive handlers: full 360-degree quaternion trackball + Google-Earth toss.
+  // Interactive handlers: full 360-degree quaternion trackball + ballistic flick/toss.
   // NEVER preventDefault on touch or wheel vertical scrolling!
   stageSection.addEventListener("pointerdown", (ev) => {
     if (state.scrollProgress >= 0.16 || state.viewMode === "matrix") return;
@@ -1647,7 +1518,7 @@
       return;
     }
 
-    // Catch & brake any active toss spin immediately under the user's hand
+    // Catch & brake any active flick spin immediately under the user's hand
     state.spinVel = { ax: 0, ay: -1, az: 0, speed: 0 };
     state.dragOmega = { x: 0, y: 0, z: 0 };
 
@@ -1703,9 +1574,9 @@
         state.dragMoved = true;
       }
 
-      const r = Math.max(40, state.marbleRadius);
+      const r = Math.max(40, state.trackballRadius);
       state.orientation = applyTrackballDrag(state.orientation, stepDx, stepDy, r);
-      state.starOrientation = applyTrackballDrag(state.starOrientation, stepDx * 0.28, stepDy * 0.28, r);
+      state.starOrientation = applyTrackballDrag(state.starOrientation, stepDx * 0.35, stepDy * 0.35, r);
 
       const dtSec = dtMs / 1000;
       const instAngle = stepDist / r;
@@ -1732,10 +1603,12 @@
   });
 
   stageSection.addEventListener("pointermove", (ev) => {
-    if (state.scrollProgress < 0.24 && state.viewMode !== "matrix") {
-      updateTitleGravityFromPointer(ev.clientX, ev.clientY);
-    }
     if (state.dragging || state.scrollProgress >= 0.16 || state.viewMode === "matrix") return;
+    if (ev.target && ev.target.closest("#dmMonumentWord")) {
+      state.hoveredId = null;
+      stageSection.style.cursor = "grab";
+      return;
+    }
     if (ev.target && ev.target.closest(INTERACTIVE_EXCLUDE_SELECTOR)) {
       state.hoveredId = null;
       stageSection.style.cursor = "";
@@ -1747,19 +1620,29 @@
   });
 
   stageSection.addEventListener("pointerleave", () => {
-    resetTitleGravity();
+    leaveAmoebaHover();
     if (!state.dragging) {
       state.hoveredId = null;
     }
   });
 
   if (monumentWordEl) {
-    monumentWordEl.addEventListener("focusin", () => {
-      if (!monumentPlaneEl) return;
-      const rect = monumentPlaneEl.getBoundingClientRect();
-      updateTitleGravityFromPointer(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5);
+    monumentWordEl.addEventListener("pointerenter", (ev) => {
+      if (state.scrollProgress >= 0.24 || state.viewMode === "matrix") return;
+      updateAmoebaFromPointer(ev.clientX, ev.clientY, true);
     });
-    monumentWordEl.addEventListener("focusout", resetTitleGravity);
+    monumentWordEl.addEventListener("pointermove", (ev) => {
+      if (state.scrollProgress >= 0.24 || state.viewMode === "matrix") return;
+      updateAmoebaFromPointer(ev.clientX, ev.clientY, false);
+    });
+    monumentWordEl.addEventListener("pointerleave", () => {
+      leaveAmoebaHover();
+    });
+    monumentWordEl.addEventListener("focusin", () => {
+      const rect = monumentWordEl.getBoundingClientRect();
+      updateAmoebaFromPointer(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5, true);
+    });
+    monumentWordEl.addEventListener("focusout", leaveAmoebaHover);
   }
 
   window.addEventListener("pointerup", (ev) => releaseDrag(ev, false));

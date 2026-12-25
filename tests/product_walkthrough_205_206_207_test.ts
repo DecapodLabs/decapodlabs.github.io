@@ -201,9 +201,9 @@ function verifyHomepageNavDarkmatterAndNoAutoplay(indexHtml: string) {
   const hero = indexHtml.match(/<section\b[^>]*class="hero-stage"[^>]*>[\s\S]*?<\/section>/)?.[0];
   assert(hero, 'index.html has hero section');
   for (const required of [
-    'href="#quickstart">Install Darkmatter <span aria-hidden="true">→</span></a>',
-    'href="https://decapodlabs.ai/darkmatter/">Open in browser <span aria-hidden="true">→</span></a>',
     'href="#pricing">Darkmatter Pro ($50/mo) <span aria-hidden="true">→</span></a>',
+    'href="https://decapodlabs.ai/darkmatter/">Open in browser <span aria-hidden="true">→</span></a>',
+    'href="/contact/" data-dl-talk-trigger>Talk to us <span aria-hidden="true">→</span></a>',
     'brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter',
   ]) {
     assert(hero!.includes(required), `index.html hero missing CTA destination: ${required}`);

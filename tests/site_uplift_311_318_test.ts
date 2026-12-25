@@ -452,7 +452,7 @@ Deno.test('Darkmatter by Decapod Labs interactive 3D entrance, falsifiable v5.2.
   assert(entryIdx > 0 && featuresIdx > entryIdx && componentsIdx > featuresIdx && memoriaIdx > componentsIdx, 'index.html must order Darkmatter entrance -> features -> individual components -> standalone Memoria');
 
   const compSlice = indexHtml.slice(componentsIdx, memoriaIdx);
-  for (const name of ['Darkmatter', 'Decapod', 'Memoria', 'Amnion', 'Clack']) {
+  for (const name of ['Darkmatter', 'Decapod', 'Memoria', 'Amnion', 'Pincher', 'Clack']) {
     assert(compSlice.includes(`<h3>${name}</h3>`), `#components must explicitly map out ${name}`);
   }
 
