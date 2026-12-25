@@ -156,46 +156,56 @@
     }
   },
   "change": {
-    "id": "change_01MAPCHGETAZ63V3AWA92CZ2HQ",
+    "id": "change_01MAPD0RX6QZP1DJG6H9952DMP",
     "base_commit": "df3482e2d702cbf323f24628efd62e6c15bc56db",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim-pro-multiviewport-ux-polish": {
-      "statement": "Multi-viewport headless Chrome audit across 1440x900, 1280x800, 768x1024, and 390x844 on /trust/, /enterprise/, /status/, and /contact/ confirms 0px horizontal overflow, 0 JS/console errors, 0 failed local assets, clean keyboard focus visibility, repaired /trust/#incident-accountability layout and mobile table legibility, crisp print/PDF output, and zero modifications to exported portal files.",
-      "falsifier": "Any viewport overflow > 0px, JS/console error, broken local asset, invisible print output, or diff in forbidden portal paths.",
+    "claim-amoeba-hero-and-pincher-3x2": {
+      "statement": "Removed #dmTitleGravityCanvas ring/box behind Darkmatter, implemented letter-clipped dueling orange/blue amoeba hover spotlight, arranged exact 5-step vertical hero stack with WCAG AA 5.75:1 deep burnt-orange Darkmatter Pro CTA, updated Amnion to built into Darkmatter and standalone, and added Pincher with official Clack claw icon in a symmetric 6-card 3x2 #components grid and products.html",
+      "falsifier": "Any background ring/box/spill outside Darkmatter letters, missing amoeba animation or reduced-motion freeze, wrong hero stack order or button count, contrast < 5.0:1, broken Pincher icon, or asymmetric #components grid",
       "status": "supported",
       "proof_refs": [
-        "headless-chrome-16-of-16-pass",
-        "verify-enterprise-print.pdf",
-        "verify-trust-print.pdf"
+        "scripts/check-site.ts (846 assets) + 98/98 Deno tests + live Chrome CDP PNG visual inspection"
       ]
     },
-    "claim-pro-procurement-packet": {
-      "statement": "Authoritative /trust/darkmatter-pro-evaluation-brief.md matches live Darkmatter Pro commercial terms, subprocessors, role-separation boundaries, and honest enterprise-review disclosures with zero fabricated certifications/SLAs/prepaid-24m claims, and exposes CSP-compliant download, copy-markdown, and print/PDF controls on /trust/ and /enterprise/.",
-      "falsifier": "Any failure in tests/procurement_packet_test.ts, tests/commercial_convergence_test.ts, tests/trust_privacy_contract_test.ts, scripts/check-site.ts, or interactive headless Chrome verification.",
+    "claim-pre347-constellation-quaternion": {
+      "statement": "Restored exact pre-#347 constellation dimensions (520x300 desktop, 290x240 mobile, zShell=440, cameraZ=760, focal=680, subtle orbital rings, zero spherical marble/graticule) while keeping 100% of #347 unit-quaternion 360-degree trackball drag, ballistic flick/toss inertia, instant grab-brake, hold-pause-release stop, and module inspector",
+      "falsifier": "Any marble shell/graticule code remaining, spread != 520x300 or 290x240, quaternion non-unit norm, inverted drag sign, or failing grab-brake/scroll behavior",
       "status": "supported",
       "proof_refs": [
-        "chrome-verify-copy-14554B",
-        "scripts/check-site.ts",
-        "tests/procurement_packet_test.ts"
+        "deno test tests/darkmatter_marble_trackball_test.ts + live Chrome CDP 1440x900/390x844 flick telemetry"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-pro-procurement-packet-ux",
-      "summary": "Deliver downloadable/shareable Darkmatter Pro procurement evaluation packet and multi-viewport Chrome/print UX polish across trust, enterprise, status, and contact",
-      "input_digest": "sha256:cd697ee17c6d4d16b52d3cbbb5ea3eafceaf48b32dfc5fe59a9efbbba64d350a",
+      "id": "cp-hero-constellation-amoeba-pincher",
+      "summary": "Restore exact pre-#347 3D constellation scale/shape with #347 quaternion flick/toss, remove Darkmatter background ring/box, add letter-clipped orange/blue amoeba hover, 5-step hero stack with burnt-orange Darkmatter Pro CTA, and Amnion built-in + Pincher 3x2 grid",
+      "input_digest": "sha256:1a17b444470b810b3e92aebb25fb6168cce538f5b54d8f6bf86edf9fd457d035",
       "proof_refs": [
-        "headless-chrome-16-of-16-pass",
-        "scripts/check-site.ts",
-        "tests/procurement_packet_test.ts"
+        "scripts/check-site.ts + deno test (98/98) + Chrome CDP 1440x900/390x844 audit"
+      ]
+    },
+    {
+      "id": "cp-merge-origin-main-94999e8a",
+      "summary": "Merge origin/main (post-#348 94999e8a), reconcile governance journal and living spec projections, and verify 102/102 Deno tests + scripts/check-site.ts",
+      "input_digest": "sha256:ad9d9c988d7047d967ec35244ea779ef2024cc4047c0ed80973deecc884a9042",
+      "proof_refs": [
+        "scripts/check-site.ts (864 assets) + deno test (102/102)"
+      ]
+    },
+    {
+      "id": "cp-spec-reviews-complete",
+      "summary": "Record explicit review-spec dispositions across canonical living specs (INTERFACES, ARCHITECTURE, SECURITY, OPERATIONS)",
+      "input_digest": "sha256:793a4db0231257dd34a1d691793c87a47793d5df000bb33ae84bda3bd4c052a9",
+      "proof_refs": [
+        "scripts/check-site.ts + deno test (102/102) + live Chrome CDP visual/physics audit"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MAPCHGETAZ63V3AWA92CZ2HQ": {
+    "intent:change_01MAPD0RX6QZP1DJG6H9952DMP": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -205,14 +215,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAPCHGETAZ63V3AWA92CZ2HQ",
+      "id": "intent:change_01MAPD0RX6QZP1DJG6H9952DMP",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Darkmatter Pro procurement evaluation packet and multi-viewport UX polish for trust, enterprise, status, and contact surfaces",
-      "refined_intent": "Darkmatter Pro procurement evaluation packet and multi-viewport UX polish for trust, enterprise, status, and contact surfaces",
+      "raw_intent": "Polish Darkmatter hero: original 3D constellation dimensions with quaternion flick/toss, orange/blue amoeba letter hover, 5-step hero stack, Amnion built-in + Pincher 3x2 grid",
+      "refined_intent": "Polish Darkmatter hero: original 3D constellation dimensions with quaternion flick/toss, orange/blue amoeba letter hover, 5-step hero stack, Amnion built-in + Pincher 3x2 grid",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -222,188 +232,163 @@
       "constraints": {
         "file_touch_budget": null,
         "forbidden_paths": [
-          "admin/",
-          "darkmatter/",
-          "pricing/",
-          "pricing.html",
-          "pricing.js",
-          "pricing.css",
-          "cloud-flow.js",
           "cloud-app-manifest.json",
-          "shared/",
-          "signup/",
-          "scripts/check-site.ts"
+          "darkmatter/",
+          "admin/",
+          "pricing.html",
+          "pricing/index.html",
+          "scripts/check-site.ts",
+          "assets/site-darkmatter-projection.json"
         ]
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Deliver authoritative downloadable and shareable Darkmatter Pro procurement evaluation packet (/trust/darkmatter-pro-evaluation-brief.md + UI controls on /trust/ and /enterprise/) and multi-viewport UX and print polish across /trust/, /enterprise/, /status/, and /contact/ with zero portal bundle or homepage drift.",
+      "intent": "Polish Darkmatter hero: original 3D constellation dimensions with quaternion flick/toss, orange/blue amoeba letter hover, 5-step hero stack, Amnion built-in + Pincher 3x2 grid",
       "phases": [],
       "proof_hooks": [
-        "decapod validate",
-        "deno test --no-remote --no-npm --allow-read=.",
-        "headless-chrome-multi-viewport-audit(1440x900,1280x800,768x1024,390x844,print)"
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. tests/",
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented zero-conflict scoped procurement-packet JS/CSS architecture, CSP-compliant clipboard fallback and print-details lifecycle, and repaired /trust/#incident-accountability split grid.",
-          "reviewed_code_fingerprint": "ec721e47bf2af1c5930677061f5b06b92c90143bad8a2a18c6f72242f211dd3b",
-          "reviewed_diff_fingerprint": "63da309d59ad34a7d01b983cd347691a634bf76f10fc65a857c2d8ecf242df93",
-          "spec_material_hash": "316e9737094d71076b03dc0904eb3b63996a763143705b8f8dee4c5db70d8ed3"
+          "reason": "Updated ARCHITECTURE.md documenting computeConstellationLayout, unit-quaternion trackball, computeAmoebaForceField CSS clipping, 5-step hero flex geometry, and 6-card 3x2 #components grid + products.html emblem stages.",
+          "reviewed_code_fingerprint": "12b3aab87f9d7ecc19d4cd13812b4163fcb26e2155642e40f0da459f3c3a4f69",
+          "reviewed_diff_fingerprint": "d69f7936ca536779d29a0e6ff1070e901df2f019001521a7fd4b23f5f1fb1095",
+          "spec_material_hash": "b7aac0ff5e397dc47a2119e5255ce7eb0e63fa04576121b7f4dbb32857c0be6c"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented GET /trust/darkmatter-pro-evaluation-brief.md, [data-procurement-packet] UI controls on /trust/ and /enterprise/, globalThis.DecapodProcurementPacket exports, and @media print contracts.",
-          "reviewed_code_fingerprint": "ec721e47bf2af1c5930677061f5b06b92c90143bad8a2a18c6f72242f211dd3b",
-          "reviewed_diff_fingerprint": "63da309d59ad34a7d01b983cd347691a634bf76f10fc65a857c2d8ecf242df93",
-          "spec_material_hash": "7e37fd34d330292410bbaa58d79e82c24dfebb06de1574054a1700fd009373b6"
+          "reason": "Updated INTERFACES.md covering GET /, GET /products.html, GET /assets/icons/pincher.{png,webp}, cache-bust ?v=20261225-amoeba, and DecapodDarkmatterStage helper exports.",
+          "reviewed_code_fingerprint": "12b3aab87f9d7ecc19d4cd13812b4163fcb26e2155642e40f0da459f3c3a4f69",
+          "reviewed_diff_fingerprint": "d69f7936ca536779d29a0e6ff1070e901df2f019001521a7fd4b23f5f1fb1095",
+          "spec_material_hash": "3b3d005ad637b1c4ac8018fe719bbb960efa37b2e075621e5ad51ab1bec35cdd"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No change to deployment workflows, portal bundle export pipeline, or GitHub Pages hosting operations; all new assets are standard static files under /trust/ verified by untouched scripts/check-site.ts.",
-          "reviewed_code_fingerprint": "ec721e47bf2af1c5930677061f5b06b92c90143bad8a2a18c6f72242f211dd3b",
-          "reviewed_diff_fingerprint": "63da309d59ad34a7d01b983cd347691a634bf76f10fc65a857c2d8ecf242df93",
+          "reason": "Static GitHub Pages delivery, workflows, and release operations unchanged.",
+          "reviewed_code_fingerprint": "12b3aab87f9d7ecc19d4cd13812b4163fcb26e2155642e40f0da459f3c3a4f69",
+          "reviewed_diff_fingerprint": "d69f7936ca536779d29a0e6ff1070e901df2f019001521a7fd4b23f5f1fb1095",
           "spec_material_hash": "cb1d86d1e49244bdae3a2a41620323a0bb8b7b9714dd0116c0dfc68cdf0dede2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No change to underlying authentication, egress, or CSP trust invariants; new same-origin trust/procurement-packet.js enforces strict same-origin .md path validation, zero inline scripts, zero trackers, and zero unsafe DOM sinks verified by tests/procurement_packet_test.ts and tests/trust_privacy_contract_test.ts.",
-          "reviewed_code_fingerprint": "ec721e47bf2af1c5930677061f5b06b92c90143bad8a2a18c6f72242f211dd3b",
-          "reviewed_diff_fingerprint": "63da309d59ad34a7d01b983cd347691a634bf76f10fc65a857c2d8ecf242df93",
+          "reason": "No security boundary, CSP, auth, or portal manifest changes; zero third-party scripts or forbidden path modifications.",
+          "reviewed_code_fingerprint": "12b3aab87f9d7ecc19d4cd13812b4163fcb26e2155642e40f0da459f3c3a4f69",
+          "reviewed_diff_fingerprint": "d69f7936ca536779d29a0e6ff1070e901df2f019001521a7fd4b23f5f1fb1095",
           "spec_material_hash": "b83ffcd31d6c9c419518082607787960ab6074bca2eefae5944769aede37f310"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Darkmatter Pro procurement evaluation packet and multi-viewport UX polish for trust, enterprise, status, and contact surfaces",
+      "title": "Polish Darkmatter hero: original 3D constellation dimensions with quaternion flick/toss, orange/blue amoeba letter hover, 5-step hero stack, Amnion built-in + Pincher 3x2 grid",
       "todo_ids": [
-        "code_01mapc4xza9cnqmc"
+        "fend_01mapc0c9cpybpbt"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798196061Z"
+      "updated_at": "1798197223Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch",
-        "Zero-conflict scope strictly limited to /trust/, /enterprise/, /status/, /contact/, tests/, and .decapod/ specs/governance; exported portal bundle paths forbidden."
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:5ace6b2821598ea12cc63c7d47ba5ae2d736e3a82aa9e9deeb3587d35e6a00c8",
+      "artifact_hash": "sha256:8c1ba34dcef9bdaceb76fedb13b0e3fafa8a72f81ab6788fe22efc647cc5d8da",
       "checks": [
         {
-          "name": "chrome-multi-viewport-audit",
+          "name": "cdp_visual_and_physics_audit",
           "status": "passed"
         },
         {
-          "name": "deno-test-suite",
+          "name": "deno_test_suite",
           "status": "passed"
         },
         {
-          "name": "print-pdf-verification",
-          "status": "passed"
-        },
-        {
-          "name": "static-source",
+          "name": "static_source",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "verification_complete",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAPCHGETAZ63V3AWA92CZ2HQ",
+            "intent_id": "intent:change_01MAPD0RX6QZP1DJG6H9952DMP",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAPCHGETAZ63V3AWA92CZ2HQ",
+            "intent_id": "intent:change_01MAPD0RX6QZP1DJG6H9952DMP",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAPCHGS4Y7KDQE38R8394ZGX",
+            "detail": "trajectory:branch_01MAPD0S5Z7CCXT6WY5CZPZXC4",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAPCHGETAZ63V3AWA92CZ2HQ",
+            "intent_id": "intent:change_01MAPD0RX6QZP1DJG6H9952DMP",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MAPCHGS4Y7KDQE38R8394ZGX",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MAPCHGETAZ63V3AWA92CZ2HQ",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAPCHGS4Y7KDQE38R8394ZGX": {
+          "branch_01MAPD0S5Z7CCXT6WY5CZPZXC4": {
             "evidence_only": true,
-            "id": "branch_01MAPCHGS4Y7KDQE38R8394ZGX",
-            "intent_id": "intent:change_01MAPCHGETAZ63V3AWA92CZ2HQ",
+            "id": "branch_01MAPD0S5Z7CCXT6WY5CZPZXC4",
+            "intent_id": "intent:change_01MAPD0RX6QZP1DJG6H9952DMP",
             "steps": [
               {
-                "action": "implementation",
+                "action": "verification_complete",
+                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "trust/index.html",
-                  "trust/trust.css",
-                  "enterprise/index.html",
-                  "status/index.html",
-                  "contact/index.html",
+                  "darkmatter-stage.js",
+                  "index.html",
+                  "products.html",
+                  "styles.css",
                   "scripts/check-site.ts",
-                  "tests/commercial_convergence_test.ts",
-                  "tests/trust_privacy_contract_test.ts",
-                  "Baseline headless Chrome audit (16 route x viewport checks + print): identified missing @media print CSS (black-bg/white-text invisible print on /enterprise/ and header/dark-band bloat on /trust/), broken gray border-strong background bleed inside /trust/#incident-accountability .trust-grid-2, cramped mobile tables on /trust/ (314px width for 4-col table), footer link mismatch on /trust/, and outline:none on .dl-copybar-btn:focus-visible."
-                ],
-                "proof_refs": [],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "trust/darkmatter-pro-evaluation-brief.md",
-                  "trust/procurement-packet.js",
-                  "trust/procurement-packet.css",
-                  "trust/trust.css",
-                  "trust/index.html",
-                  "enterprise/index.html",
-                  "status/index.html",
-                  "contact/index.html",
-                  "tests/procurement_packet_test.ts",
+                  "tests/darkmatter_marble_trackball_test.ts",
+                  "tests/copy_alignment_334_test.ts",
+                  "tests/craftsman_ui_ux_test.ts",
+                  "tests/product_walkthrough_205_206_207_test.ts",
+                  "tests/site_uplift_311_318_test.ts",
+                  "darkmatter-stage.js",
+                  "index.html",
+                  "products.html",
+                  "styles.css",
+                  "assets/icons/pincher.png",
+                  "assets/icons/pincher.webp",
+                  "tests/darkmatter_marble_trackball_test.ts",
+                  "tests/copy_alignment_334_test.ts",
+                  "tests/craftsman_ui_ux_test.ts",
+                  "tests/product_walkthrough_205_206_207_test.ts",
+                  "tests/site_uplift_311_318_test.ts",
                   ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
                   ".decapod/managed/specs/VALIDATION.md",
-                  "scripts/check-site.ts PASS (16 docs, 854 local assets, 211 fragment links, 12 JSON-LD blocks, 74 sitemap URLs); deno test PASS (102 passed | 0 failed across 21 files including tests/procurement_packet_test.ts); headless Chrome PASS (16/16 route x viewport checks with 0px overflow, 0 JS/console errors, 0 failed local assets, 0 broken images, 16/16 footer visible, Copy Brief verified 14,554 bytes on /trust/ and /enterprise/, clean black-on-white print PDFs inspected for /trust/ and /enterprise/)."
+                  "scripts/check-site.ts passed (16 docs, 846 local assets, 212 fragment links, 12 JSON-LD blocks, 74 sitemap URLs, JS compiled)",
+                  "deno test passed 98/98 across 20 test files with 0 failures",
+                  "Headless Chrome CDP desktop 1440x900 and mobile 390x844 verified 0 console errors, 0px overflow, 354px/327px open middle constellation window, animated orange/blue letter-clipped amoeba hover, 3D diagonal flick coasting + grab-brake + inspector + wheel scroll, symmetric 3x2 #components grid, and decoded 256x256 Pincher claw WebP on index.html and products.html"
                 ],
                 "proof_refs": [
-                  "static-source",
-                  "deno-test-suite",
-                  "chrome-multi-viewport-audit",
-                  "print-pdf-verification"
+                  "static_source",
+                  "deno_test_suite",
+                  "cdp_visual_and_physics_audit"
                 ],
                 "scope": [
-                  "root",
-                  "trust/,enterprise/,status/,contact/,tests/,.decapod/"
+                  "root"
                 ],
-                "sequence": 5,
+                "sequence": 4,
                 "validation_findings": []
               }
             ]
@@ -412,51 +397,55 @@
       },
       "declared_commands": [
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=.",
-        "headless-chrome-multi-viewport-audit(1440x900,1280x800,768x1024,390x844,print)"
+        "deno test --no-remote --no-npm --allow-read=. tests/",
+        "live headless Chrome CDP visual and physics audit at 1440x900 and 390x844"
       ],
       "destination": "pull request",
       "evidence": [
-        "Baseline headless Chrome audit (16 route x viewport checks + print): identified missing @media print CSS (black-bg/white-text invisible print on /enterprise/ and header/dark-band bloat on /trust/), broken gray border-strong background bleed inside /trust/#incident-accountability .trust-grid-2, cramped mobile tables on /trust/ (314px width for 4-col table), footer link mismatch on /trust/, and outline:none on .dl-copybar-btn:focus-visible.",
-        "scripts/check-site.ts PASS (16 docs, 854 local assets, 211 fragment links, 12 JSON-LD blocks, 74 sitemap URLs); deno test PASS (102 passed | 0 failed across 21 files including tests/procurement_packet_test.ts); headless Chrome PASS (16/16 route x viewport checks with 0px overflow, 0 JS/console errors, 0 failed local assets, 0 broken images, 16/16 footer visible, Copy Brief verified 14,554 bytes on /trust/ and /enterprise/, clean black-on-white print PDFs inspected for /trust/ and /enterprise/)."
+        "Headless Chrome CDP desktop 1440x900 and mobile 390x844 verified 0 console errors, 0px overflow, 354px/327px open middle constellation window, animated orange/blue letter-clipped amoeba hover, 3D diagonal flick coasting + grab-brake + inspector + wheel scroll, symmetric 3x2 #components grid, and decoded 256x256 Pincher claw WebP on index.html and products.html",
+        "deno test passed 98/98 across 20 test files with 0 failures",
+        "scripts/check-site.ts passed (16 docs, 846 local assets, 212 fragment links, 12 JSON-LD blocks, 74 sitemap URLs, JS compiled)"
       ],
       "inspected_files": [
-        "contact/index.html",
-        "enterprise/index.html",
+        "darkmatter-stage.js",
+        "index.html",
+        "products.html",
         "scripts/check-site.ts",
-        "status/index.html",
-        "tests/commercial_convergence_test.ts",
-        "tests/trust_privacy_contract_test.ts",
-        "trust/index.html",
-        "trust/trust.css"
+        "styles.css",
+        "tests/copy_alignment_334_test.ts",
+        "tests/craftsman_ui_ux_test.ts",
+        "tests/darkmatter_marble_trackball_test.ts",
+        "tests/product_walkthrough_205_206_207_test.ts",
+        "tests/site_uplift_311_318_test.ts"
       ],
-      "intent_id": "intent:change_01MAPCHGETAZ63V3AWA92CZ2HQ",
+      "intent_id": "intent:change_01MAPD0RX6QZP1DJG6H9952DMP",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/VALIDATION.md",
-        "contact/index.html",
-        "enterprise/index.html",
-        "status/index.html",
-        "tests/procurement_packet_test.ts",
-        "trust/darkmatter-pro-evaluation-brief.md",
-        "trust/index.html",
-        "trust/procurement-packet.css",
-        "trust/procurement-packet.js",
-        "trust/trust.css"
+        "assets/icons/pincher.png",
+        "assets/icons/pincher.webp",
+        "darkmatter-stage.js",
+        "index.html",
+        "products.html",
+        "styles.css",
+        "tests/copy_alignment_334_test.ts",
+        "tests/craftsman_ui_ux_test.ts",
+        "tests/darkmatter_marble_trackball_test.ts",
+        "tests/product_walkthrough_205_206_207_test.ts",
+        "tests/site_uplift_311_318_test.ts"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root",
-        "trust/,enterprise/,status/,contact/,tests/,.decapod/"
+        "root"
       ],
-      "run_id": "branch_01MAPCHGS4Y7KDQE38R8394ZGX",
+      "run_id": "branch_01MAPD0S5Z7CCXT6WY5CZPZXC4",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01mapc4xza9cnqmc",
+      "task_id": "fend_01mapc0c9cpybpbt",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

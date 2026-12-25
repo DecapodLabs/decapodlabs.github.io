@@ -122,13 +122,15 @@ Deno.test('Optical layout rhythm, header obsidian unity, Talk-to-Us focus polish
   const navAlpha = Number(stylesCss.match(/\.nav\.nav-obsidian\s*\{[^}]*rgba\(\s*7\s*,\s*9\s*,\s*14\s*,\s*([0-9.]+)\s*\)/)?.[1] ?? '0');
   assert(navAlpha >= 0.92, `.nav.nav-obsidian alpha must be >= 0.92 to stay deep obsidian on light pages (found ${navAlpha})`);
 
-  // Balanced 3+2 architectural grids on #components and /research/ evidence ladder + level command baselines
+  // Symmetric 3x2 6-card architectural grid on #components + 3+2 /research/ evidence ladder + level command baselines
   assert(
-    stylesCss.includes('.dm-component-card:nth-child(4)') &&
+    /\.dm-components-grid\s*\{[^}]*grid-template-columns:\s*repeat\(6,\s*minmax\(0,\s*1fr\)\)/s.test(stylesCss) &&
+      /\.dm-component-card\s*\{[^}]*grid-column:\s*span\s*2/s.test(stylesCss) &&
+      !stylesCss.includes('.dm-component-card:nth-child(4)') &&
       /\.dm-component-cmd\s*\{[^}]*margin-top:\s*auto/s.test(stylesCss) &&
       stylesCss.includes('.dl-evidence-tier:nth-child(4)') &&
       stylesCss.includes('.closing-sublinks'),
-    'styles.css must preserve 3+2 balanced grids, level .dm-component-cmd baselines, and .closing-sublinks band',
+    'styles.css must preserve symmetric 3x2 #components grid, level .dm-component-cmd baselines, 3+2 evidence ladder, and .closing-sublinks band',
   );
 
   // Talk-to-Us drawer focuses dialog container rather than close button to avoid jarring orange focus ring on click

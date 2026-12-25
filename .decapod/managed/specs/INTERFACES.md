@@ -1,5 +1,12 @@
 # Interfaces
 
+## Restored Original-Dimensions Darkmatter 3D Constellation, Amoeba Title Hover, 5-Step Hero & Pincher/Amnion Surface (`fend_01mapc0c9cpybpbt`)
+
+- **`GET /` (`index.html`, `styles.css?v=20261225-amoeba`, `darkmatter-stage.js?v=20261225-amoeba`):** Serves the restored pre-`#347`-dimensions 3D constellation inside `#darkmatter-entry` (`#dmSpatialCanvas`) with full 360-degree quaternion drag/flick physics (`cursor: grab` / `grabbing`, `touch-action: pan-y`, zero wheel hijacking, zero text selection). Renders `#dmMonumentPlane` (no `#dmTitleGravityCanvas`, zero background/box/ring/halo) with `#dmMonumentWord` letter-clipped orange/blue amoeba hover spotlight, followed by `#dmHeroCopybarWrap`, wide-open middle constellation window, `.dm-hero-inner` bottom-30% headline/copy + 3-button `.dm-hero-actions` row (`.btn-dm-pro` `Darkmatter Pro ($50/mo) ->`, `Open in browser ->`, `Talk to us ->`), and `#dmScrollCue` (`↓`). Renders `#components` as a 6-card symmetric 3x2 desktop grid (`Darkmatter`, `Decapod`, `Memoria`, `Amnion` built into Darkmatter & standalone, `Pincher` built into Darkmatter & standalone with `/assets/icons/pincher.{webp,png}`, `Clack`).
+- **`GET /products.html` (`styles.css?v=20261225-amoeba`) & `GET /assets/icons/pincher.{png,webp}`:** Exposes 6 product dock pills and 6 `.product-hub-card` stages (`#darkmatter`, `#decapod`, `#clack`, `#memoria-product`, `#amnion`, `#pincher`), matching JSON-LD `SoftwareApplication` entries, and official `256x256` Pincher claw icons.
+- **Deterministic Stage Helper Exports (`globalThis.DecapodDarkmatterStage` & `globalThis.__DECAPOD_DARKMATTER_STAGE`):** Preserves all quaternion trackball and projection helpers (`quatIdentity`, `quatNormalize`, `quatMultiply`, `quatFromAxisAngle`, `rotateVec3ByQuat`, `applyTrackballDrag`, `stepTrackballInertia`, `TRACKBALL_DAMPING`, `TRACKBALL_MAX_SPEED`, `computeGravitationalTitleField`, `computeExpansionTransform`, `computeHeaderRevealState`, `getStageState()`) and adds `computeConstellationLayout` and `computeAmoebaForceField` (retiring spherical `projectPointOnSphere`).
+- **Preserved Immutable Boundaries:** `cloud-app-manifest.json`, `darkmatter/`, `admin/`, `pricing.html`, `pricing/index.html`, `scripts/check-site.ts`, and `assets/site-darkmatter-projection.json` remain byte-untouched, with zero `U+2014` em-dashes across all edited files.
+
 ## Downloadable Darkmatter Pro Procurement Packet & Scoped Print/UX Surfaces (`code_01mapc4xza9cnqmc`)
 
 - **`GET /trust/darkmatter-pro-evaluation-brief.md`:** Static, account-free Markdown brief summarizing Darkmatter Pro commercial catalog terms (`human x repository`, `$50/mo` or `$552/yr` Contributor, `$20/mo` or `$220.80/yr` Observer / Operator, `$0` Darkmatter Local unlimited repos, zero per-agent/per-device fees, paid overages OFF by default, disabled/unoffered 24-month commitments), contracting entity and direct contact channels, 6-role separation-of-duties matrix, data handling/portability/retention, declared subprocessors (Cloudflare stateless Worker relay, Supabase Auth/PG RLS/Edge, Stripe, GitHub/GitLab in-memory OAuth), security architecture/status/incident response, and explicit enterprise-review boundaries with zero fabricated certifications, SLAs, testimonials, internal codenames, or `U+2014` em-dashes.
@@ -655,7 +662,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ec721e47bf2af1c5930677061f5b06b92c90143bad8a2a18c6f72242f211dd3b`
+- Repository signal fingerprint: `12b3aab87f9d7ecc19d4cd13812b4163fcb26e2155642e40f0da459f3c3a4f69`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (22 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
