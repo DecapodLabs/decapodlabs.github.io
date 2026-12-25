@@ -1,5 +1,11 @@
 # Security
 
+## `b921507ee` Portal Provenance, No-Duplicate-Purchase Continuity & Public Homebrew Path Boundary (`code_01maqa2c56bc5fq5`)
+
+- **Immutable 96-File Verbatim Provenance (`cloud-app-manifest.json`, `tests/publication_provenance_test.ts`):** All 96 portal files (`source_revision: "b921507eecbc5b91365a7296cb3f0f9073d3f753"`, `source_clean: true`, `asset_release: "20261224-pro-purchase-first-v2"`) are exported verbatim from clean upstream source with `96/96` SHA-256 verification, zero inline `<script>` tags, `<meta name="referrer" content="no-referrer">`, zero unsafe DOM sinks (`innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write`), zero `localStorage`/`serviceWorker` usage, zero `U+2014` em-dashes, and zero third-party trackers.
+- **Post-Payment No-Duplicate-Checkout & Pre-Auth Boundaries (`cloud-flow.js`, `admin/admin.js`, `signup/signup.js`):** `buildActivationProgression` computes presentation-only stage tracking (`allowDuplicateCheckout: !paymentConfirmed`) and `admin/admin.js` hides checkout retry navigation once server receipts confirm settlement, while granting zero client-side entitlement or authorization authority (all organization provisioning, repository authorization, and seat grants remain server-enforced). Purchase-first admission of `?source=desktop`, `?source=agent`, and `?purchase_contract=darkmatter_pro&source=cli` initiates zero pre-auth Stripe network requests and preserves identity-only pre-payment GitHub OAuth (`scope=user:email`).
+- **Narrow Public Homebrew Binary Path Allowlist (`tests/publication_provenance_test.ts`):** `containsRendererSourceLocator` allowlists solely the exact public Apple Silicon Homebrew binary path `/opt/homebrew/bin/darkmatter` published in rebuilt `docs/darkmatter/` pages while preserving fail-closed negative controls rejecting prefixed or arbitrary binary locators.
+
 ## 96-File Verbatim Portal Provenance & Public-Only Pricing Catalog Boundary (`20261224-pro-purchase-first-v2`, `bugs_01map2g9y8g4v9ns`)
 
 - **Immutable 96-File Verbatim Provenance (`cloud-app-manifest.json`, `tests/publication_provenance_test.ts`):** All 96 portal files under `asset_release: "20261224-pro-purchase-first-v2"` are exported verbatim from clean upstream revision `9f25ca7f779e811a92627dac9d9f97f8d4856b31` (`source_clean: true`), verified by SHA-256 digest (`96/96`), and preserve zero inline `<script>` tags, `<meta name="referrer" content="no-referrer">`, zero unsafe DOM sinks (`innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write`), zero `localStorage`/`serviceWorker` usage, zero `U+2014` em-dashes, and zero third-party trackers.
@@ -298,7 +304,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8885df11c3b0696bb08ef01ecd894291b046d19ee68dcba75dfd138638a569fe`
+- Repository signal fingerprint: `cd5e3a206cc68527c4f76a2eae56961e8bc5dfbbcb821f3a808ea7ff60209b1c`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (22 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

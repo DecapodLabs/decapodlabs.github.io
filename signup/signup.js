@@ -49,6 +49,7 @@
     var winLocation = d.location || root.location;
     var winHistory = d.history || (typeof history !== "undefined" ? history : null);
     var storage = d.sessionStorage || (typeof sessionStorage !== "undefined" ? sessionStorage : null);
+    var durableStorage = d.intentStorage || null;
     var fetchFn = d.fetch || (typeof fetch !== "undefined" ? fetch.bind(root) : null);
     var navigateFn = d.navigateFn || function (url) { winLocation.assign(url); };
     var nowSec = d.nowSec || function () { return Math.floor(Date.now() / 1000); };
@@ -70,9 +71,12 @@
     var originRepoSlug = null;
     var originProjectId = null;
     var sourceMode = null;
+    var purchaseContractVersion = null;
+    var savedIntentActorId = null;
     var pricingReposCount = 1;
     var preferredBilling = "month";
     var preferredSeats = 1;
+    var preferredObservers = 0;
     var seatsExplicitInUrl = false;
     var checkoutReturned = false;
     var checkoutCanceled = false;
@@ -329,40 +333,48 @@
     }
 
     function savePendingIntent() {
-      if (!storage) return;
-      try {
-        var repoToKeep = originRepoSlug || preselectedRepo;
-        if (repoToKeep) {
-          storage.setItem("decapod:pending-repo-intent", repoToKeep);
-        } else {
-          storage.removeItem("decapod:pending-repo-intent");
-        }
-        storage.setItem("decapod:pending-checkout-intent", JSON.stringify({
-          repo: preselectedRepo || null,
-          originRepo: originRepoSlug || preselectedRepo || null,
-          reposCount: pricingReposCount,
-          billing: preferredBilling === "year" ? "year" : "month",
-          seats: preferredSeats,
-          source: sourceMode || null,
-          organizationId: activeOrganizationId || null,
-          allocations: orderAllocations.map(function (a) {
-            return {
-              project_id: a.project_id,
-              slug: a.slug,
-              capacity: a.capacity,
-              currentCapacity: a.currentCapacity || 0,
-              isOrigin: Boolean(a.isOrigin)
-            };
-          }),
-          reservations: orderReservations.map(function (r) {
-            return {
-              reservation_id: r.reservation_id || null,
-              capacity: clampSeats(r.capacity),
-              existing: Boolean(r.existing && r.reservation_id)
-            };
-          })
-        }));
-      } catch (_) {}
+      var payload = JSON.stringify({
+        actorId: (currentUser && currentUser.id) || savedIntentActorId || null,
+        repo: preselectedRepo || null,
+        originRepo: originRepoSlug || preselectedRepo || null,
+        reposCount: pricingReposCount,
+        billing: preferredBilling === "year" ? "year" : "month",
+        seats: preferredSeats,
+        observers: preferredObservers,
+        source: sourceMode || null,
+        purchaseContract: purchaseContractVersion || null,
+        organizationId: activeOrganizationId || null,
+        allocations: orderAllocations.map(function (a) {
+          return {
+            project_id: a.project_id,
+            slug: a.slug,
+            capacity: a.capacity,
+            currentCapacity: a.currentCapacity || 0,
+            isOrigin: Boolean(a.isOrigin)
+          };
+        }),
+        reservations: orderReservations.map(function (r) {
+          return {
+            reservation_id: r.reservation_id || null,
+            capacity: clampSeats(r.capacity),
+            existing: Boolean(r.existing && r.reservation_id)
+          };
+        })
+      });
+      var repoToKeep = originRepoSlug || preselectedRepo;
+      var stores = [storage, durableStorage];
+      for (var i = 0; i < stores.length; i++) {
+        var st = stores[i];
+        if (!st) continue;
+        try {
+          if (repoToKeep) {
+            st.setItem("decapod:pending-repo-intent", repoToKeep);
+          } else {
+            st.removeItem("decapod:pending-repo-intent");
+          }
+          st.setItem("decapod:pending-checkout-intent", payload);
+        } catch (_) {}
+      }
     }
 
     function clearPendingIntent() {
@@ -370,16 +382,25 @@
       originRepoSlug = null;
       originProjectId = null;
       sourceMode = null;
+      purchaseContractVersion = null;
+      savedIntentActorId = null;
       pricingReposCount = 1;
+      preferredSeats = 1;
+      preferredObservers = 0;
+      preferredBilling = "month";
       orderAllocations = [];
       existingOrgCapacities = [];
       orderReservations = [];
       existingOrgReservations = [];
-      if (!storage) return;
-      try {
-        storage.removeItem("decapod:pending-repo-intent");
-        storage.removeItem("decapod:pending-checkout-intent");
-      } catch (_) {}
+      var stores = [storage, durableStorage];
+      for (var i = 0; i < stores.length; i++) {
+        var st = stores[i];
+        if (!st) continue;
+        try {
+          st.removeItem("decapod:pending-repo-intent");
+          st.removeItem("decapod:pending-checkout-intent");
+        } catch (_) {}
+      }
     }
 
     function renderAuthIntentPreview() {
@@ -392,8 +413,12 @@
       } else if (pricingReposCount > 1) {
         parts.push(pricingReposCount + " repositories");
       }
-      if (sourceMode === "pricing" || pricingReposCount > 1 || preferredSeats > 1 || preferredBilling === "year") {
+      if (sourceMode === "pricing" || sourceMode === "desktop" || sourceMode === "web" || sourceMode === "agent" ||
+          pricingReposCount > 1 || preferredSeats > 1 || preferredObservers > 0 || preferredBilling === "year") {
         parts.push(preferredSeats + (preferredSeats === 1 ? " seat/repo" : " seats/repo"));
+        if (preferredObservers > 0) {
+          parts.push(preferredObservers + (preferredObservers === 1 ? " observer" : " observers"));
+        }
         parts.push(preferredBilling === "year" ? "Annual ($552/yr)" : "Monthly ($50/mo)");
       }
       if (!parts.length) {
@@ -978,7 +1003,7 @@
       lastStateKind = kind;
       hideAllProtectedPanels();
       renderAccountBar();
-      setStep(kind === "pending_fulfillment" ? "confirm" : "review");
+      setStep(kind === "pending_fulfillment" || kind === "paid_pending_activation" || kind === "pending_timeout" ? "confirm" : "review");
       var card = byId("step-state");
       if (!card) return;
       byId("state-kicker").textContent = kicker;
@@ -1268,6 +1293,17 @@
       var card = byId("step-ready");
       var summary = byId("ready-summary");
       if (!card || !summary) return;
+      if (flowOk && typeof flow.buildActivationProgression === "function" && typeof card.setAttribute === "function") {
+        var readyProg = flow.buildActivationProgression({
+          purchaseSubmitted: true,
+          paymentConfirmed: true,
+          organizationId: activeOrganizationId || (accessStatus && accessStatus.organization_id) || "org",
+          backendAuthorized: true,
+          firstSharedEvidenceVerified: Boolean(accessStatus && accessStatus.first_shared_evidence_verified === true)
+        });
+        card.setAttribute("data-activation-stage", readyProg.currentStageId);
+        card.setAttribute("data-payment-confirmed", "true");
+      }
       var targetId = originProjectId || (accessStatus && accessStatus.project_id) || projectId;
       var resolvedProject = resolveDisplayProjectSlug(
         targetId,
@@ -1661,22 +1697,57 @@
       }
       var pendingRef = (outcome.lastError && outcome.lastError.correlationId) || targetProjectRef;
       var refDetail = pendingRef ? ("Ref: " + pendingRef) : "";
-      showFailClosedState(
-        "pending_timeout",
-        "Settlement pending",
-        "Still confirming your subscription",
-        "Your payment confirmation has not arrived from Stripe yet. Do not pay again; select Check status in a moment.",
-        refDetail,
-        true,
-        false,
-        false
+      var paidPending = Boolean(
+        lastSnapshot &&
+        (lastSnapshot.payment_verified === true ||
+         String(lastSnapshot.order_state || "").toLowerCase() === "paid" ||
+         lastSnapshot.can_retry_checkout === false)
       );
+      var prog = (flowOk && typeof flow.buildActivationProgression === "function")
+        ? flow.buildActivationProgression({
+            purchaseSubmitted: true,
+            paymentConfirmed: paidPending,
+            organizationId: (lastSnapshot && lastSnapshot.organization_id) || activeOrganizationId || null,
+            repositoryAuthorized: Boolean(lastSnapshot && lastSnapshot.repository_authorized === true),
+            seatsAssigned: Boolean(lastSnapshot && lastSnapshot.seats_assigned === true),
+            backendAuthorized: false
+          })
+        : null;
+      var stateCard = byId("step-state");
+      if (stateCard && typeof stateCard.setAttribute === "function" && prog) {
+        stateCard.setAttribute("data-activation-stage", prog.currentStageId);
+        stateCard.setAttribute("data-payment-confirmed", paidPending ? "true" : "false");
+      }
+      var stageDetail = prog ? (prog.summary + (refDetail ? (" " + refDetail) : "")) : refDetail;
+      if (paidPending) {
+        showFailClosedState(
+          "paid_pending_activation",
+          "Payment confirmed",
+          "Payment received -- activation in progress",
+          "Your billing payment is confirmed. Darkmatter is finishing provisioning and repository authorization. Do not pay again; select Check status to resume.",
+          stageDetail,
+          true,
+          false,
+          false
+        );
+      } else {
+        showFailClosedState(
+          "pending_timeout",
+          "Settlement pending",
+          "Still confirming your subscription",
+          "Your payment confirmation has not arrived from Stripe yet. Do not pay again; select Check status in a moment.",
+          stageDetail,
+          true,
+          false,
+          false
+        );
+      }
       if (flowOk && profile) {
         coherenceChannel.broadcastCheckoutEvent("fulfillment_status", {
           projectOrigin: profile.projectOrigin,
           organizationId: activeOrganizationId,
           projectId: targetProjectRef,
-          state: "pending_timeout"
+          state: paidPending ? "paid_pending_activation" : "pending_timeout"
         });
       }
     }
@@ -3179,7 +3250,14 @@
       var bearer = requireToken();
       var fetchedUser = await fetchUser(bearer, reqOpts);
       if (mySessionEpoch !== sessionEpoch || !session) return;
+      if (savedIntentActorId && fetchedUser && fetchedUser.id && savedIntentActorId !== fetchedUser.id) {
+        clearPendingIntent();
+      }
       currentUser = fetchedUser;
+      if (currentUser && currentUser.id) {
+        savedIntentActorId = currentUser.id;
+        savePendingIntent();
+      }
       var result = await edgePost("account-register", { operation: "account" }, reqOpts);
       if (mySessionEpoch !== sessionEpoch || !session) return;
       if (result.account_id !== currentUser.id) {
@@ -3305,21 +3383,31 @@
       var fragment = new URLSearchParams(rawHash.startsWith("#") ? rawHash.slice(1) : rawHash);
 
       try {
-        var savedCheckoutIntentRaw = storage ? storage.getItem("decapod:pending-checkout-intent") : null;
+        var savedCheckoutIntentRaw = (storage ? storage.getItem("decapod:pending-checkout-intent") : null) ||
+          (durableStorage ? durableStorage.getItem("decapod:pending-checkout-intent") : null);
         if (savedCheckoutIntentRaw && savedCheckoutIntentRaw.length < 16384) {
           var savedCheckoutIntent = JSON.parse(savedCheckoutIntentRaw);
           if (savedCheckoutIntent && typeof savedCheckoutIntent === "object") {
+            if (typeof savedCheckoutIntent.actorId === "string" && savedCheckoutIntent.actorId) {
+              savedIntentActorId = savedCheckoutIntent.actorId;
+            }
             if (savedCheckoutIntent.billing === "year" || savedCheckoutIntent.billing === "month") {
               preferredBilling = savedCheckoutIntent.billing;
             }
             if (Number.isSafeInteger(savedCheckoutIntent.seats) && savedCheckoutIntent.seats >= 1 && savedCheckoutIntent.seats <= 1000) {
               preferredSeats = savedCheckoutIntent.seats;
             }
+            if (Number.isSafeInteger(savedCheckoutIntent.observers) && savedCheckoutIntent.observers >= 0 && savedCheckoutIntent.observers <= 1000) {
+              preferredObservers = savedCheckoutIntent.observers;
+            }
             if (Number.isSafeInteger(savedCheckoutIntent.reposCount) && savedCheckoutIntent.reposCount >= 1 && savedCheckoutIntent.reposCount <= 100) {
               pricingReposCount = savedCheckoutIntent.reposCount;
             }
-            if (typeof savedCheckoutIntent.source === "string" && ["pricing", "cli", "admin"].includes(savedCheckoutIntent.source)) {
+            if (typeof savedCheckoutIntent.source === "string" && ["desktop", "web", "cli", "agent", "pricing", "admin"].includes(savedCheckoutIntent.source)) {
               sourceMode = savedCheckoutIntent.source;
+            }
+            if (savedCheckoutIntent.purchaseContract === "v1") {
+              purchaseContractVersion = "v1";
             }
             if (savedCheckoutIntent.originRepo) {
               var parsedOrig = flow.parseRepoSlug(savedCheckoutIntent.originRepo);
@@ -3349,7 +3437,8 @@
         setBanner("invalid", "Repository parameter could not be read", "Enter your owner/repository below.");
       } else if (!preselectedRepo) {
         try {
-          var legacySavedRepo = storage ? storage.getItem("decapod:pending-repo-intent") : null;
+          var legacySavedRepo = (storage ? storage.getItem("decapod:pending-repo-intent") : null) ||
+            (durableStorage ? durableStorage.getItem("decapod:pending-repo-intent") : null);
           var parsedLegacy = flow.parseRepoSlug(legacySavedRepo);
           if (parsedLegacy) {
             preselectedRepo = parsedLegacy.slug;
@@ -3365,6 +3454,12 @@
         preferredSeats = seatCheck.seats;
         seatsExplicitInUrl = true;
       }
+      var observerCheck = typeof flow.parseObserverParam === "function"
+        ? flow.parseObserverParam(query)
+        : { status: "absent" };
+      if (observerCheck.status === "valid") {
+        preferredObservers = observerCheck.observers;
+      }
       var repoCountCheck = typeof flow.parseRepoCountParam === "function"
         ? flow.parseRepoCountParam(query)
         : { status: "absent" };
@@ -3377,6 +3472,12 @@
         if (sourceMode === "cli" && !seatsExplicitInUrl) {
           preferredSeats = 1;
         }
+      }
+      var contractCheck = typeof flow.parsePurchaseContractParam === "function"
+        ? flow.parsePurchaseContractParam(query)
+        : { status: "absent" };
+      if (contractCheck.status === "valid") {
+        purchaseContractVersion = contractCheck.contract;
       }
       savePendingIntent();
 
@@ -3693,7 +3794,7 @@
       var stateRetryBtn = byId("state-retry-btn");
       if (stateRetryBtn) {
         stateRetryBtn.onclick = function () {
-          if (lastStateKind === "pending_fulfillment") {
+          if (lastStateKind === "pending_fulfillment" || lastStateKind === "paid_pending_activation" || lastStateKind === "pending_timeout") {
             runContinuationPoll(activeContinuation, originProjectId || activeProjectId, originRepoSlug || preselectedRepo).catch(function () {});
           } else if (activeProjectId) {
             inspectProjectAccess(activeOrganizationId, activeProjectId, preselectedRepo || activeProjectId)

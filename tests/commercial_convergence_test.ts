@@ -41,6 +41,18 @@ interface CloudFlowApi {
   parseRepoSearch: (s: string) => { status: string; slug: string | null; alias?: string; valid: boolean };
   parseRepoCountParam: (s: string) => { status: string; repos: number | null; valid: boolean };
   parsePurchaseContractParam: (s: string) => { status: string; contract: string | null; valid: boolean };
+  ACTIVATION_STAGES: ReadonlyArray<{ id: string; label: string }>;
+  buildActivationProgression: (input?: Record<string, unknown>) => {
+    stages: Array<{ id: string; label: string; status: string }>;
+    completedCount: number;
+    totalCount: number;
+    currentStageId: string;
+    currentStageLabel: string;
+    paymentConfirmed: boolean;
+    activationComplete: boolean;
+    allowDuplicateCheckout: boolean;
+    summary: string;
+  };
   parsePurchaseIntent: (s: string) => {
     present: boolean;
     purchaseContract: string | null;
@@ -183,6 +195,30 @@ Deno.test('cloud-flow.js accepts source=desktop plus canonical and legacy deskto
     assert(t.searchParams.get('repo') === 'acme/core', 'legacy handoff canonicalizes repository -> repo');
     assert(t.searchParams.get('intent') === 'onboard', 'legacy handoff ensures explicit intent=onboard');
   }
+
+  // 7-stage durable post-payment activation continuity & no-duplicate-purchase guard
+  assert(Array.isArray(flow.ACTIVATION_STAGES) && flow.ACTIVATION_STAGES.length === 7, '7 activation stages defined');
+  const prePay = flow.buildActivationProgression({ purchaseSubmitted: false });
+  assert(prePay.totalCount === 7 && prePay.completedCount === 0 && prePay.currentStageId === 'purchase', 'pre-payment starts at stage 1');
+  assert(prePay.paymentConfirmed === false && prePay.allowDuplicateCheckout === true, 'pre-payment permits checkout');
+
+  const paidPendingOrg = flow.buildActivationProgression({
+    purchaseSubmitted: true,
+    orderState: 'paid',
+  });
+  assert(paidPendingOrg.paymentConfirmed === true && paidPendingOrg.allowDuplicateCheckout === false, 'confirmed payment blocks duplicate checkout');
+  assert(paidPendingOrg.completedCount === 2 && paidPendingOrg.currentStageId === 'organization_provisioned', 'confirmed payment advances to organization_provisioned');
+  assert(paidPendingOrg.summary.includes('do not pay again'), 'confirmed payment summary warns against duplicate payment');
+
+  const completeActivation = flow.buildActivationProgression({
+    purchaseSubmitted: true,
+    paymentVerified: true,
+    organizationId: 'org_test',
+    backendAuthorized: true,
+    firstSharedEvidenceVerified: true,
+  });
+  assert(completeActivation.completedCount === 7 && completeActivation.activationComplete === true, 'all 7 stages complete');
+  assert(completeActivation.allowDuplicateCheckout === false, 'completed activation forbids duplicate checkout');
 });
 
 Deno.test('Public purchasing estimator calculates golden 5x6=30 seats ($1,500/mo), uneven mixed-role fleets, annual discount, portable exports, and checkout handoff', async () => {

@@ -391,23 +391,29 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     assert(html.includes('<meta name="referrer" content="no-referrer">'), `${cloudHtml} must enforce no-referrer metadata`);
   }
   const cloudFlowJs = await Deno.readTextFile('cloud-flow.js');
-  for (const symbol of ['classifyCustomerTransition', 'capacity_limit', 'payment_pending', 'service_maintenance', 'unknown_outcome', 'computeRetryDelayMs', 'extractRetryAfterSeconds']) {
-    assert(cloudFlowJs.includes(symbol), `cloud-flow.js must expose customer transition continuity helper/state: ${symbol}`);
+  for (const symbol of ['classifyCustomerTransition', 'capacity_limit', 'payment_pending', 'service_maintenance', 'unknown_outcome', 'computeRetryDelayMs', 'extractRetryAfterSeconds', 'ACTIVATION_STAGES', 'buildActivationProgression']) {
+    assert(cloudFlowJs.includes(symbol), `cloud-flow.js must expose customer transition/activation helper/state: ${symbol}`);
   }
   assert(
     signupJs.includes('classifyCustomerTransition') &&
       signupJs.includes('service_maintenance') &&
       signupJs.includes('unknown_outcome') &&
       signupJs.includes('capacity_limit') &&
-      signupJs.includes('payment_pending'),
-    'signup/signup.js must handle degraded, maintenance, capacity-limit, payment-pending, and unknown-outcome customer transitions',
+      signupJs.includes('payment_pending') &&
+      signupJs.includes('d.intentStorage'),
+    'signup/signup.js must handle degraded, maintenance, capacity-limit, payment-pending, unknown-outcome transitions and durable intent storage',
   );
   assert(
     adminJs.includes('classifyCustomerTransition') &&
       adminJs.includes('placement_generation_stale') &&
       adminJs.includes('reconcileRequired') &&
-      adminJs.includes('isNetworkDrop'),
-    'admin/admin.js must handle customer transition continuity, stale placement recovery, and post-drop reconciliation',
+      adminJs.includes('isNetworkDrop') &&
+      adminJs.includes('flow.buildActivationProgression') &&
+      adminJs.includes('data-activation-stage') &&
+      adminJs.includes('data-payment-confirmed') &&
+      adminJs.includes('Do not start a duplicate purchase.') &&
+      adminJs.includes('!(resolvedSource === "cli" && !hasExplicitPurchaseContract)'),
+    'admin/admin.js must handle customer transition continuity, 7-stage post-payment activation continuity, no-duplicate-purchase protection, and purchase-first source routing',
   );
   for (const [label, src] of [['cloud-flow.js', cloudFlowJs], ['signup/signup.js', signupJs], ['admin/admin.js', adminJs]] as const) {
     assert(src.includes('no-store'), `${label} must enforce cache: no-store on control-plane requests`);
@@ -480,7 +486,8 @@ function containsRendererSourceLocator(text: string): boolean {
     .replace(/(?<![\w./-])(?:https:\/\/decapodlabs\.ai)?\/?docs\/darkmatter(?=$|[\s'"\x60/.?#])/gi, '')
     .replace(/(?<![\w./-])(?:https:\/\/github\.com\/)?DecapodLabs\/darkmatter(?=$|[\s'"\x60/.?#])/gi, '')
     .replace(/(?<![\w./-])decapodlabs\/tap\/darkmatter(?=$|[\s'"\x60/.?#])/gi, '')
-    .replace(/(?<![\w./-])Formula\/darkmatter\.rb(?=$|[\s'"\x60/.?#<])/g, '');
+    .replace(/(?<![\w./-])Formula\/darkmatter\.rb(?=$|[\s'"\x60/.?#<])/g, '')
+    .replace(/(?<![\w./-])\/opt\/homebrew\/bin\/darkmatter(?=$|[\s'"\x60/.?#<])/g, '');
   return /\b[\w.-]+\\?\/darkmatter(?=$|[\s'"\x60/.?#])/i.test(withoutAllowedPublicRefs);
 }
 
@@ -494,6 +501,8 @@ Deno.test('The Cloud renderer name is portable and source locators remain privat
   assert(containsRendererSourceLocator(['evil-DecapodLabs', 'darkmatter'].join('/')), 'reject spoofed org locator');
   assert(containsRendererSourceLocator(['DecapodLabs', 'darkmatter'].join('\\/')), 'reject escaped org locator');
   assert(containsRendererSourceLocator(['evil', 'Formula', 'darkmatter.rb'].join('/')), 'reject prefixed spoofed Homebrew formula locator');
+  assert(containsRendererSourceLocator(['/evil', 'opt', 'homebrew', 'bin', 'darkmatter'].join('/')), 'reject prefixed spoofed Homebrew binary path');
+  assert(containsRendererSourceLocator(['evil', 'bin', 'darkmatter'].join('/')), 'reject arbitrary binary path');
   assert(!containsRendererSourceLocator('Darkmatter'), 'allow the product label');
   assert(!containsRendererSourceLocator('https://decapodlabs.ai/darkmatter/'), 'allow first-party Darkmatter product route');
   assert(!containsRendererSourceLocator('decapodlabs.ai/darkmatter/'), 'allow first-party Darkmatter domain link text');
@@ -504,6 +513,7 @@ Deno.test('The Cloud renderer name is portable and source locators remain privat
   assert(!containsRendererSourceLocator('DecapodLabs/darkmatter'), 'allow public open-source DecapodLabs/darkmatter repo label');
   assert(!containsRendererSourceLocator('brew install decapodlabs/tap/darkmatter && darkmatter'), 'allow public Homebrew tap install command');
   assert(!containsRendererSourceLocator('Formula/darkmatter.rb'), 'allow public Homebrew formula path');
+  assert(!containsRendererSourceLocator('/opt/homebrew/bin/darkmatter'), 'allow public Apple silicon Homebrew binary path');
   assert(!containsRendererSourceLocator('/admin/darkmatter-ui.js'), 'allow versioned browser assets');
 
   const manifest = JSON.parse(await Deno.readTextFile('cloud-app-manifest.json'));
