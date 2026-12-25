@@ -1,0 +1,235 @@
+/*!
+ * Decapod Labs: Procurement Evaluation Packet & Multi-Viewport Print/Focus Styles (20261225-proc)
+ * Scoped to /enterprise/, /status/, and /contact/ without mutating global styles.css.
+ */
+
+.dl-packet-panel {
+  margin-top: 28px;
+  border-color: rgba(246, 245, 241, 0.2);
+  position: relative;
+}
+
+.dl-packet-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: var(--orange-bright);
+  border-radius: 10px 10px 0 0;
+}
+
+.dl-packet-panel .packet-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.dl-packet-panel .packet-btn.is-copied {
+  border-color: #22c55e;
+  color: #86efac;
+}
+
+.packet-status {
+  margin: 12px 0 0;
+  min-height: 20px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--obsidian-secondary);
+}
+
+.packet-status:empty {
+  display: none;
+}
+
+/* Crisp keyboard focus visibility across obsidian utility controls */
+.enterprise-page a:focus-visible,
+.enterprise-page button:focus-visible,
+.status-page a:focus-visible,
+.status-page button:focus-visible,
+.contact-page a:focus-visible,
+.contact-page button:focus-visible,
+.status-page .dl-copybar-btn:focus-visible {
+  outline: 2px solid var(--orange-bright);
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .dl-packet-panel .packet-action-row {
+    flex-direction: column;
+  }
+
+  .dl-packet-panel .packet-action-row .dl-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Executive Black-on-White Print / Save-as-PDF Stylesheet */
+@media print {
+  @page {
+    margin: 14mm 14mm 16mm;
+  }
+
+  body.enterprise-page,
+  body.status-page,
+  body.contact-page {
+    background: #ffffff !important;
+    color: #111111 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .enterprise-page header.nav,
+  .enterprise-page footer.footer,
+  .enterprise-page .skip,
+  .enterprise-page .dl-hero-backdrop,
+  .enterprise-page .dl-hero-scrim,
+  .enterprise-page .dl-action-row,
+  .enterprise-page .packet-action-row,
+  .enterprise-page .packet-status,
+  .status-page header.nav,
+  .status-page footer.footer,
+  .status-page .skip,
+  .status-page #statusRefreshBtn,
+  .status-page .dl-copybar-btn,
+  .contact-page header.nav,
+  .contact-page footer.footer,
+  .contact-page .skip,
+  .contact-page .dl-booking-embed-host,
+  .contact-page .dl-action-row {
+    display: none !important;
+  }
+
+  .enterprise-page .dl-cinematic-hero,
+  .enterprise-page .dl-band,
+  .status-page .dl-page-hero,
+  .status-page .dl-band,
+  .contact-page .dl-page-hero,
+  .contact-page .dl-band {
+    background: #ffffff !important;
+    color: #111111 !important;
+    padding: 14pt 0 !important;
+    min-height: 0 !important;
+    border-color: #d4d4d8 !important;
+  }
+
+  .enterprise-page h1,
+  .enterprise-page h2,
+  .enterprise-page h3,
+  .enterprise-page strong,
+  .enterprise-page .dl-table-price,
+  .status-page h1,
+  .status-page h2,
+  .status-page h3,
+  .status-page strong,
+  .contact-page h1,
+  .contact-page h2,
+  .contact-page h3,
+  .contact-page strong {
+    color: #111111 !important;
+  }
+
+  .enterprise-page p,
+  .enterprise-page li,
+  .enterprise-page td,
+  .enterprise-page th,
+  .enterprise-page .dl-lead,
+  .enterprise-page .dl-kicker,
+  .enterprise-page .dl-mono-step,
+  .enterprise-page code,
+  .status-page p,
+  .status-page li,
+  .status-page .dl-lead,
+  .status-page .dl-kicker,
+  .status-page .dl-status-detail,
+  .status-page code,
+  .contact-page p,
+  .contact-page li,
+  .contact-page dd,
+  .contact-page dt,
+  .contact-page .dl-lead,
+  .contact-page .dl-kicker,
+  .contact-page code {
+    color: #27272a !important;
+  }
+
+  .enterprise-page code,
+  .status-page code,
+  .contact-page code {
+    background: #f4f4f5 !important;
+    border: 1px solid #d4d4d8 !important;
+    color: #18181b !important;
+  }
+
+  .enterprise-page a,
+  .status-page a,
+  .contact-page a {
+    color: #111111 !important;
+    text-decoration: underline !important;
+  }
+
+  .enterprise-page .dl-panel,
+  .enterprise-page .dl-arch-stage,
+  .enterprise-page .dl-table-wrap,
+  .status-page .dl-status-banner,
+  .status-page .dl-status-row,
+  .status-page .dl-panel,
+  .contact-page .dl-booking-shell,
+  .contact-page .dl-panel {
+    background: #ffffff !important;
+    border: 1px solid #d4d4d8 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .enterprise-page .dl-packet-panel::before {
+    display: none !important;
+  }
+
+  .enterprise-page .dl-arch-diagram,
+  .enterprise-page .dl-two-col,
+  .contact-page .dl-two-col {
+    grid-template-columns: 1fr !important;
+    gap: 10pt !important;
+    background: transparent !important;
+    border: 0 !important;
+  }
+
+  .enterprise-page .dl-arch-svg {
+    display: none !important;
+  }
+
+  .enterprise-page .dl-table-wrap {
+    overflow: visible !important;
+  }
+
+  .enterprise-page .dl-data-table thead {
+    display: table-header-group;
+  }
+
+  .enterprise-page .dl-data-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .enterprise-page .dl-data-table th,
+  .enterprise-page .dl-data-table td {
+    border-color: #d4d4d8 !important;
+    padding: 7pt 8pt !important;
+    font-size: 9.5pt !important;
+  }
+
+  .enterprise-page main::after {
+    content: "Source: https://decapodlabs.ai/enterprise/  |  Procurement Brief: https://decapodlabs.ai/trust/darkmatter-pro-evaluation-brief.md";
+    display: block;
+    margin-top: 18pt;
+    padding-top: 8pt;
+    border-top: 1px solid #d4d4d8;
+    font-family: monospace;
+    font-size: 8.5pt;
+    color: #52525b;
+  }
+}

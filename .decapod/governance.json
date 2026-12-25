@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "b809bf8967733a5e112b326e62190052246dd280",
+    "accepted_commit": "df3482e2d702cbf323f24628efd62e6c15bc56db",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -57,6 +57,11 @@
       "claim:darkmatter-exploration-controls": {
         "falsifier": "The logo leaves v5; GitHub is unreadable or obstructs the inspector; the player requests YouTube before activation; or renderer digests differ.",
         "statement": "The public workspace preserves v5 with dismissible access and a user-initiated film.",
+        "status": "open"
+      },
+      "claim:darkmatter-marble-trackball-360": {
+        "falsifier": "Any sign-convention error on drag, clamping or gimbal lock over poles, non-unit quaternion drift, runaway or non-decaying toss inertia, text selection during drag, wheel/touch scroll hijacking, regression in #345/#346 tests or scripts/check-site.ts, modification to forbidden paths, U+2014 em-dash, console error or horizontal overflow in Chrome CDP, or decapod validate failure.",
+        "statement": "decapodlabs.ai #darkmatter-entry renders the real site-darkmatter-projection.json modules as a zoomed-out 3D spherical marble rotated by a gimbal-lock-free unit-quaternion trackball with physically consistent 360-degree drag and Google-Earth ballistic toss inertia, preserving #345/#346 contracts, native scroll, reduced-motion safety, and zero em-dashes.",
         "status": "open"
       },
       "claim:darkmatter-ux-274-published-bundle-and-browser-proof": {
@@ -143,6 +148,7 @@
       "trajectory:25f57ca02ab375a3": "Upstream 6bf412747c850087c7855c3f84f001c171eb2d60 retained asset_release 20261224-pro-purchase-first-funnel; post-merge Pages/CDN cache freshness should be confirmed on live deployment",
       "trajectory:3848f0711f1c471f": "The site has no public GitHub Release yet. A scheduled mirror would need authentication with Contents read on private Clack. Neither repo has a listed repository-level Actions secret. The organization-level secret inventory returned 403 with the current GitHub session.",
       "trajectory:41b73ae67ec24f4a": "Live after-deploy screenshots pending PR merge to origin/main",
+      "trajectory:5a0f530fd2680062": "Expose helpers on both globalThis.DecapodDarkmatterStage and globalThis.__DECAPOD_DARKMATTER_STAGE so existing Deno suites and new marble/trackball callers share the exact same frozen API surface.",
       "trajectory:7f7a21200f37746d": "Website origin/main and workspace HEAD were 4ca4f7f73aa7357528ea0502e93fdeda030683f2. The public DMG, checksum file and GitHub v0.9.14 release metadata all gave SHA-256 8df5da4613b7da022644f6fd41704c45d76140d2066217fd4275c6a49a85e480.",
       "trajectory:c8792d9ce24cf68b": "Normal Clack release distribution must use the upstream publisher; the latest public release remains reserved for Clack.",
       "trajectory:d7a59a07d39cca5d": "Live Pages screenshot capture pending PR merge and Pages deployment",
@@ -150,31 +156,46 @@
     }
   },
   "change": {
-    "id": "change_01MAPAFM139S8SHA1HP6X2APFP",
-    "base_commit": "b809bf8967733a5e112b326e62190052246dd280",
+    "id": "change_01MAPCHGETAZ63V3AWA92CZ2HQ",
+    "base_commit": "df3482e2d702cbf323f24628efd62e6c15bc56db",
     "target_base": "origin/main"
   },
   "claims": {
-    "darkmatter-marble-trackball-360": {
-      "statement": "decapodlabs.ai #darkmatter-entry renders the real site-darkmatter-projection.json modules as a zoomed-out 3D spherical marble rotated by a gimbal-lock-free unit-quaternion trackball with physically consistent 360-degree drag and Google-Earth ballistic toss inertia, preserving #345/#346 contracts, native scroll, reduced-motion safety, and zero em-dashes.",
-      "falsifier": "Any sign-convention error on drag, clamping or gimbal lock over poles, non-unit quaternion drift, runaway or non-decaying toss inertia, text selection during drag, wheel/touch scroll hijacking, regression in #345/#346 tests or scripts/check-site.ts, modification to forbidden paths, U+2014 em-dash, console error or horizontal overflow in Chrome CDP, or decapod validate failure.",
-      "status": "open"
+    "claim-pro-multiviewport-ux-polish": {
+      "statement": "Multi-viewport headless Chrome audit across 1440x900, 1280x800, 768x1024, and 390x844 on /trust/, /enterprise/, /status/, and /contact/ confirms 0px horizontal overflow, 0 JS/console errors, 0 failed local assets, clean keyboard focus visibility, repaired /trust/#incident-accountability layout and mobile table legibility, crisp print/PDF output, and zero modifications to exported portal files.",
+      "falsifier": "Any viewport overflow > 0px, JS/console error, broken local asset, invisible print output, or diff in forbidden portal paths.",
+      "status": "supported",
+      "proof_refs": [
+        "headless-chrome-16-of-16-pass",
+        "verify-enterprise-print.pdf",
+        "verify-trust-print.pdf"
+      ]
+    },
+    "claim-pro-procurement-packet": {
+      "statement": "Authoritative /trust/darkmatter-pro-evaluation-brief.md matches live Darkmatter Pro commercial terms, subprocessors, role-separation boundaries, and honest enterprise-review disclosures with zero fabricated certifications/SLAs/prepaid-24m claims, and exposes CSP-compliant download, copy-markdown, and print/PDF controls on /trust/ and /enterprise/.",
+      "falsifier": "Any failure in tests/procurement_packet_test.ts, tests/commercial_convergence_test.ts, tests/trust_privacy_contract_test.ts, scripts/check-site.ts, or interactive headless Chrome verification.",
+      "status": "supported",
+      "proof_refs": [
+        "chrome-verify-copy-14554B",
+        "scripts/check-site.ts",
+        "tests/procurement_packet_test.ts"
+      ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-darkmatter-marble-trackball",
-      "summary": "Zoomed-out 3D Darkmatter marble, 360-degree unit-quaternion trackball, Google-Earth ballistic toss physics, mathematical tests, and refreshed living specs",
-      "input_digest": "sha256:37c15d478ae006861b439bf90ef1019972b6e307fa69a2522aa20125eb6328c2",
+      "id": "chk-pro-procurement-packet-ux",
+      "summary": "Deliver downloadable/shareable Darkmatter Pro procurement evaluation packet and multi-viewport Chrome/print UX polish across trust, enterprise, status, and contact",
+      "input_digest": "sha256:cd697ee17c6d4d16b52d3cbbb5ea3eafceaf48b32dfc5fe59a9efbbba64d350a",
       "proof_refs": [
-        "chrome-cdp-desktop-mobile-drag-toss",
-        "deno-test-suite-98",
-        "static-source"
+        "headless-chrome-16-of-16-pass",
+        "scripts/check-site.ts",
+        "tests/procurement_packet_test.ts"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MAPAFM139S8SHA1HP6X2APFP": {
+    "intent:change_01MAPCHGETAZ63V3AWA92CZ2HQ": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -184,14 +205,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAPAFM139S8SHA1HP6X2APFP",
+      "id": "intent:change_01MAPCHGETAZ63V3AWA92CZ2HQ",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Zoomed-out 3D marble and omni-directional quaternion trackball toss physics on decapodlabs.ai",
-      "refined_intent": "Zoomed-out 3D marble and omni-directional quaternion trackball toss physics on decapodlabs.ai",
+      "raw_intent": "Darkmatter Pro procurement evaluation packet and multi-viewport UX polish for trust, enterprise, status, and contact surfaces",
+      "refined_intent": "Darkmatter Pro procurement evaluation packet and multi-viewport UX polish for trust, enterprise, status, and contact surfaces",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -200,74 +221,91 @@
     "plan": {
       "constraints": {
         "file_touch_budget": null,
-        "forbidden_paths": []
+        "forbidden_paths": [
+          "admin/",
+          "darkmatter/",
+          "pricing/",
+          "pricing.html",
+          "pricing.js",
+          "pricing.css",
+          "cloud-flow.js",
+          "cloud-app-manifest.json",
+          "shared/",
+          "signup/",
+          "scripts/check-site.ts"
+        ]
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Replace clamped 1-axis Euler orbit on decapodlabs.ai #darkmatter-entry with a zoomed-out 3D spherical marble composition and gimbal-lock-free unit-quaternion trackball with Google-Earth ballistic toss physics, preserving all #345/#346 contracts and immutable boundaries.",
+      "intent": "Deliver authoritative downloadable and shareable Darkmatter Pro procurement evaluation packet (/trust/darkmatter-pro-evaluation-brief.md + UI controls on /trust/ and /enterprise/) and multi-viewport UX and print polish across /trust/, /enterprise/, /status/, and /contact/ with zero portal bundle or homepage drift.",
       "phases": [],
       "proof_hooks": [
         "decapod validate",
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests/"
+        "deno test --no-remote --no-npm --allow-read=.",
+        "headless-chrome-multi-viewport-audit(1440x900,1280x800,768x1024,390x844,print)"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented zoomed-out 3D spherical marble geometry, multi-pass graticule/Fresnel/hemisphere rendering, unit-quaternion screen-space trackball, and analytical toss damping.",
-          "reviewed_code_fingerprint": "2f198dfd6e4605a62ab9fcfd80374b3d449e66995afe2905800b5f990a1d643c",
-          "reviewed_diff_fingerprint": "1f5326182c5835dd90341cd1821fd4411a3e39b243da3af86ba8d179ac120855",
-          "spec_material_hash": "23e2943a96d8503d1d590be7d591c4f5e8105d3e7b3f48534547d79939393bbf"
+          "reason": "Documented zero-conflict scoped procurement-packet JS/CSS architecture, CSP-compliant clipboard fallback and print-details lifecycle, and repaired /trust/#incident-accountability split grid.",
+          "reviewed_code_fingerprint": "ec721e47bf2af1c5930677061f5b06b92c90143bad8a2a18c6f72242f211dd3b",
+          "reviewed_diff_fingerprint": "63da309d59ad34a7d01b983cd347691a634bf76f10fc65a857c2d8ecf242df93",
+          "spec_material_hash": "316e9737094d71076b03dc0904eb3b63996a763143705b8f8dee4c5db70d8ed3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented globalThis.__DECAPOD_DARKMATTER_STAGE / DecapodDarkmatterStage exports, grab/grabbing/pointer cursor states, and ?v=20261225-marble cache-bust tokens.",
-          "reviewed_code_fingerprint": "2f198dfd6e4605a62ab9fcfd80374b3d449e66995afe2905800b5f990a1d643c",
-          "reviewed_diff_fingerprint": "1f5326182c5835dd90341cd1821fd4411a3e39b243da3af86ba8d179ac120855",
-          "spec_material_hash": "d0ce8a3cfd7287c54bf88651558d092290790476fb73ef3b400fa61eb684718c"
+          "reason": "Documented GET /trust/darkmatter-pro-evaluation-brief.md, [data-procurement-packet] UI controls on /trust/ and /enterprise/, globalThis.DecapodProcurementPacket exports, and @media print contracts.",
+          "reviewed_code_fingerprint": "ec721e47bf2af1c5930677061f5b06b92c90143bad8a2a18c6f72242f211dd3b",
+          "reviewed_diff_fingerprint": "63da309d59ad34a7d01b983cd347691a634bf76f10fc65a857c2d8ecf242df93",
+          "spec_material_hash": "7e37fd34d330292410bbaa58d79e82c24dfebb06de1574054a1700fd009373b6"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Static GitHub Pages delivery, workflows, and operational procedures are unchanged by this client-side canvas interaction upgrade.",
-          "reviewed_code_fingerprint": "2f198dfd6e4605a62ab9fcfd80374b3d449e66995afe2905800b5f990a1d643c",
-          "reviewed_diff_fingerprint": "1f5326182c5835dd90341cd1821fd4411a3e39b243da3af86ba8d179ac120855",
+          "reason": "No change to deployment workflows, portal bundle export pipeline, or GitHub Pages hosting operations; all new assets are standard static files under /trust/ verified by untouched scripts/check-site.ts.",
+          "reviewed_code_fingerprint": "ec721e47bf2af1c5930677061f5b06b92c90143bad8a2a18c6f72242f211dd3b",
+          "reviewed_diff_fingerprint": "63da309d59ad34a7d01b983cd347691a634bf76f10fc65a857c2d8ecf242df93",
           "spec_material_hash": "cb1d86d1e49244bdae3a2a41620323a0bb8b7b9714dd0116c0dfc68cdf0dede2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Zero new network egress, external scripts, storage writes, or credential surfaces; preserves read-only same-origin projection fetch and portal manifest integrity.",
-          "reviewed_code_fingerprint": "2f198dfd6e4605a62ab9fcfd80374b3d449e66995afe2905800b5f990a1d643c",
-          "reviewed_diff_fingerprint": "1f5326182c5835dd90341cd1821fd4411a3e39b243da3af86ba8d179ac120855",
+          "reason": "No change to underlying authentication, egress, or CSP trust invariants; new same-origin trust/procurement-packet.js enforces strict same-origin .md path validation, zero inline scripts, zero trackers, and zero unsafe DOM sinks verified by tests/procurement_packet_test.ts and tests/trust_privacy_contract_test.ts.",
+          "reviewed_code_fingerprint": "ec721e47bf2af1c5930677061f5b06b92c90143bad8a2a18c6f72242f211dd3b",
+          "reviewed_diff_fingerprint": "63da309d59ad34a7d01b983cd347691a634bf76f10fc65a857c2d8ecf242df93",
           "spec_material_hash": "b83ffcd31d6c9c419518082607787960ab6074bca2eefae5944769aede37f310"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Zoomed-out 3D marble and omni-directional quaternion trackball toss physics on decapodlabs.ai",
+      "title": "Darkmatter Pro procurement evaluation packet and multi-viewport UX polish for trust, enterprise, status, and contact surfaces",
       "todo_ids": [
-        "code_01mapaavt6tecdsv"
+        "code_01mapc4xza9cnqmc"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798193645Z"
+      "updated_at": "1798196061Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Current claimed task and isolated work branch",
+        "Zero-conflict scope strictly limited to /trust/, /enterprise/, /status/, /contact/, tests/, and .decapod/ specs/governance; exported portal bundle paths forbidden."
       ],
-      "artifact_hash": "sha256:7ad87bb1c86fd3d1062c26bc4109dc80737ebbf41e16bccfb08df1108859f9d8",
+      "artifact_hash": "sha256:5ace6b2821598ea12cc63c7d47ba5ae2d736e3a82aa9e9deeb3587d35e6a00c8",
       "checks": [
         {
-          "name": "chrome-cdp-desktop-mobile-drag-toss",
+          "name": "chrome-multi-viewport-audit",
           "status": "passed"
         },
         {
-          "name": "deno-test-suite-98",
+          "name": "deno-test-suite",
+          "status": "passed"
+        },
+        {
+          "name": "print-pdf-verification",
           "status": "passed"
         },
         {
@@ -275,32 +313,32 @@
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAPAFM139S8SHA1HP6X2APFP",
+            "intent_id": "intent:change_01MAPCHGETAZ63V3AWA92CZ2HQ",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAPAFM139S8SHA1HP6X2APFP",
+            "intent_id": "intent:change_01MAPCHGETAZ63V3AWA92CZ2HQ",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAPAFM6NKR2CEN6F8BWS08P5",
+            "detail": "trajectory:branch_01MAPCHGS4Y7KDQE38R8394ZGX",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAPAFM139S8SHA1HP6X2APFP",
+            "intent_id": "intent:change_01MAPCHGETAZ63V3AWA92CZ2HQ",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:branch_01MAPAFM6NKR2CEN6F8BWS08P5",
+            "detail": "trajectory:branch_01MAPCHGS4Y7KDQE38R8394ZGX",
             "event_id": "event:5",
-            "intent_id": "intent:change_01MAPAFM139S8SHA1HP6X2APFP",
+            "intent_id": "intent:change_01MAPCHGETAZ63V3AWA92CZ2HQ",
             "kind": "trajectory_step_recorded",
             "sequence": 5
           }
@@ -309,55 +347,61 @@
         "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAPAFM6NKR2CEN6F8BWS08P5": {
+          "branch_01MAPCHGS4Y7KDQE38R8394ZGX": {
             "evidence_only": true,
-            "id": "branch_01MAPAFM6NKR2CEN6F8BWS08P5",
-            "intent_id": "intent:change_01MAPAFM139S8SHA1HP6X2APFP",
+            "id": "branch_01MAPCHGS4Y7KDQE38R8394ZGX",
+            "intent_id": "intent:change_01MAPCHGETAZ63V3AWA92CZ2HQ",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "implementation",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "darkmatter-stage.js",
-                  "index.html",
-                  "styles.css",
-                  "assets/site-darkmatter-projection.json",
-                  "tests/site_uplift_311_318_test.ts",
-                  "tests/end_user_copy_and_footer_test.ts",
-                  "scripts/check-site.ts"
+                  "trust/index.html",
+                  "trust/trust.css",
+                  "enterprise/index.html",
+                  "status/index.html",
+                  "contact/index.html",
+                  "scripts/check-site.ts",
+                  "tests/commercial_convergence_test.ts",
+                  "tests/trust_privacy_contract_test.ts",
+                  "Baseline headless Chrome audit (16 route x viewport checks + print): identified missing @media print CSS (black-bg/white-text invisible print on /enterprise/ and header/dark-band bloat on /trust/), broken gray border-strong background bleed inside /trust/#incident-accountability .trust-grid-2, cramped mobile tables on /trust/ (314px width for 4-col table), footer link mismatch on /trust/, and outline:none on .dl-copybar-btn:focus-visible."
                 ],
                 "proof_refs": [],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
-                "validation_findings": [
-                  "Expose helpers on both globalThis.DecapodDarkmatterStage and globalThis.__DECAPOD_DARKMATTER_STAGE so existing Deno suites and new marble/trackball callers share the exact same frozen API surface."
-                ]
+                "validation_findings": []
               },
               {
-                "action": "trajectory.record",
+                "action": "verification",
+                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
                 "custody_event_id": "event:5",
                 "observations": [
-                  "darkmatter-stage.js",
-                  "styles.css",
-                  "index.html",
-                  "tests/darkmatter_marble_trackball_test.ts",
+                  "trust/darkmatter-pro-evaluation-brief.md",
+                  "trust/procurement-packet.js",
+                  "trust/procurement-packet.css",
+                  "trust/trust.css",
+                  "trust/index.html",
+                  "enterprise/index.html",
+                  "status/index.html",
+                  "contact/index.html",
+                  "tests/procurement_packet_test.ts",
                   ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
                   ".decapod/managed/specs/VALIDATION.md",
-                  "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts: 16 docs, 836 local assets, 210 fragments, 74 sitemap URLs, javascript_compiled=true",
-                  "deno test --no-remote --no-npm --allow-read=. tests/: 98 passed, 0 failed across 20 files including darkmatter_marble_trackball_test.ts",
-                  "Chrome CDP 1440x900 + 390x844: diagonal up-right drag delta=48.71deg (front +157.49X/-120.92Y), toss 3.49->1.95 rad/s coasting 50.44deg/300ms, instant grab-brake speed=0, selection='', inspector opened on .decapod/governance, wheel scrollY=1080 headerRevealed=true, 0 console errors, 0 failed local requests, 0px overflow"
+                  "scripts/check-site.ts PASS (16 docs, 854 local assets, 211 fragment links, 12 JSON-LD blocks, 74 sitemap URLs); deno test PASS (102 passed | 0 failed across 21 files including tests/procurement_packet_test.ts); headless Chrome PASS (16/16 route x viewport checks with 0px overflow, 0 JS/console errors, 0 failed local assets, 0 broken images, 16/16 footer visible, Copy Brief verified 14,554 bytes on /trust/ and /enterprise/, clean black-on-white print PDFs inspected for /trust/ and /enterprise/)."
                 ],
                 "proof_refs": [
                   "static-source",
-                  "deno-test-suite-98",
-                  "chrome-cdp-desktop-mobile-drag-toss"
+                  "deno-test-suite",
+                  "chrome-multi-viewport-audit",
+                  "print-pdf-verification"
                 ],
                 "scope": [
-                  "root"
+                  "root",
+                  "trust/,enterprise/,status/,contact/,tests/,.decapod/"
                 ],
                 "sequence": 5,
                 "validation_findings": []
@@ -366,47 +410,55 @@
           }
         }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=.",
+        "headless-chrome-multi-viewport-audit(1440x900,1280x800,768x1024,390x844,print)"
+      ],
       "destination": "pull request",
       "evidence": [
-        "Chrome CDP 1440x900 + 390x844: diagonal up-right drag delta=48.71deg (front +157.49X/-120.92Y), toss 3.49->1.95 rad/s coasting 50.44deg/300ms, instant grab-brake speed=0, selection='', inspector opened on .decapod/governance, wheel scrollY=1080 headerRevealed=true, 0 console errors, 0 failed local requests, 0px overflow",
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts: 16 docs, 836 local assets, 210 fragments, 74 sitemap URLs, javascript_compiled=true",
-        "deno test --no-remote --no-npm --allow-read=. tests/: 98 passed, 0 failed across 20 files including darkmatter_marble_trackball_test.ts"
+        "Baseline headless Chrome audit (16 route x viewport checks + print): identified missing @media print CSS (black-bg/white-text invisible print on /enterprise/ and header/dark-band bloat on /trust/), broken gray border-strong background bleed inside /trust/#incident-accountability .trust-grid-2, cramped mobile tables on /trust/ (314px width for 4-col table), footer link mismatch on /trust/, and outline:none on .dl-copybar-btn:focus-visible.",
+        "scripts/check-site.ts PASS (16 docs, 854 local assets, 211 fragment links, 12 JSON-LD blocks, 74 sitemap URLs); deno test PASS (102 passed | 0 failed across 21 files including tests/procurement_packet_test.ts); headless Chrome PASS (16/16 route x viewport checks with 0px overflow, 0 JS/console errors, 0 failed local assets, 0 broken images, 16/16 footer visible, Copy Brief verified 14,554 bytes on /trust/ and /enterprise/, clean black-on-white print PDFs inspected for /trust/ and /enterprise/)."
       ],
       "inspected_files": [
-        "assets/site-darkmatter-projection.json",
-        "darkmatter-stage.js",
-        "index.html",
+        "contact/index.html",
+        "enterprise/index.html",
         "scripts/check-site.ts",
-        "styles.css",
-        "tests/end_user_copy_and_footer_test.ts",
-        "tests/site_uplift_311_318_test.ts"
+        "status/index.html",
+        "tests/commercial_convergence_test.ts",
+        "tests/trust_privacy_contract_test.ts",
+        "trust/index.html",
+        "trust/trust.css"
       ],
-      "intent_id": "intent:change_01MAPAFM139S8SHA1HP6X2APFP",
+      "intent_id": "intent:change_01MAPCHGETAZ63V3AWA92CZ2HQ",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/VALIDATION.md",
-        "darkmatter-stage.js",
-        "index.html",
-        "styles.css",
-        "tests/darkmatter_marble_trackball_test.ts"
+        "contact/index.html",
+        "enterprise/index.html",
+        "status/index.html",
+        "tests/procurement_packet_test.ts",
+        "trust/darkmatter-pro-evaluation-brief.md",
+        "trust/index.html",
+        "trust/procurement-packet.css",
+        "trust/procurement-packet.js",
+        "trust/trust.css"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        "root",
+        "trust/,enterprise/,status/,contact/,tests/,.decapod/"
       ],
-      "run_id": "branch_01MAPAFM6NKR2CEN6F8BWS08P5",
+      "run_id": "branch_01MAPCHGS4Y7KDQE38R8394ZGX",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01mapaavt6tecdsv",
+      "task_id": "code_01mapc4xza9cnqmc",
       "tool_calls": [],
-      "unresolved_assumptions": [
-        "Expose helpers on both globalThis.DecapodDarkmatterStage and globalThis.__DECAPOD_DARKMATTER_STAGE so existing Deno suites and new marble/trackball callers share the exact same frozen API surface."
-      ]
+      "unresolved_assumptions": []
     }
   }
 }
