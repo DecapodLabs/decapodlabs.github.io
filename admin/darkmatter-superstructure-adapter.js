@@ -7533,8 +7533,44 @@ const RATELIMIT_PREVIEW = Object.freeze({
   ]),
 });
 
+const DECAPODLABS_CONSTELLATION_ARTIFACT = Object.freeze({
+  marker: 'decapodlabs-constellation',
+  artifactSha256: '884d441d9ef1fd12d8b08bd5fb747b09a0b5608eaa50aa256738bac05bbfef4a',
+  maxBytes: 32 * 1024,
+});
+
 const PUBLIC_PREVIEW_CATALOG = Object.freeze([
   RATELIMIT_PREVIEW,
+  Object.freeze({
+    marker: 'decapodlabs-decapod-v0.201.2',
+    repository: 'DecapodLabs/decapod',
+    tag: 'v0.201.2',
+    tier: 'Core Kernel',
+    language: 'rust',
+    tagline: 'Deterministic metacognitive governance kernel & proof-gated agent control plane (live cached governance)',
+    commit: '024c69f8447de8643626b7e54ae5c0f50a8b764c',
+    tree: '5e450315137aa8a07b4ad028f0fed7054272df24',
+    artifactSha256: '92806e502750f0fe5895a26b673456a16355d8a4b288d72ad5674ea411f228a2',
+    maxBytes: 1536 * 1024,
+    components: 52,
+    spdx: 'MIT',
+    governed: true,
+  }),
+  Object.freeze({
+    marker: 'decapodlabs-dactyl-v0.29.0',
+    repository: 'DecapodLabs/dactyl',
+    tag: 'v0.29.0',
+    tier: 'Substrate',
+    language: 'rust',
+    tagline: 'Embedded typed ledger, proof receipts & deterministic state engine (live cached governance)',
+    commit: '5a69ca24a20546c833ca74e38fde394e849b38cb',
+    tree: '135159e407077f9a374e2b3cc593dec63338df51',
+    artifactSha256: 'bbdf1f435b217cc40bf51bc7355eabf0cdb5f0920c96053651dd5552b840b614',
+    maxBytes: 1024 * 1024,
+    components: 33,
+    spdx: 'MIT',
+    governed: true,
+  }),
   Object.freeze({
     marker: 'zap-v1.28.0',
     repository: 'uber-go/zap',
@@ -7765,6 +7801,33 @@ function createPublicRatelimitPreview({ hostMenuActions = [] } = {}, versionSuff
     return entry;
   };
   const corpusPromises = new Map();
+  let fleetConstellationPromise = null;
+
+  function loadFleetConstellation() {
+    if (!fleetConstellationPromise) {
+      const url = new URL(`../darkmatter/preview/${DECAPODLABS_CONSTELLATION_ARTIFACT.marker}.json${versionSuffix}`, import.meta.url);
+      fleetConstellationPromise = (async () => {
+        const response = await fetch(url, { credentials: 'omit', redirect: 'error' });
+        if (!response.ok || Number(response.headers.get('content-length')) > DECAPODLABS_CONSTELLATION_ARTIFACT.maxBytes) {
+          throw new Error('Public fleet constellation snapshot unavailable.');
+        }
+        const bytes = await response.arrayBuffer();
+        if (bytes.byteLength > DECAPODLABS_CONSTELLATION_ARTIFACT.maxBytes) {
+          throw new Error('Public fleet constellation snapshot exceeds the size limit.');
+        }
+        const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+        const digestHex = Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
+        if (digestHex !== DECAPODLABS_CONSTELLATION_ARTIFACT.artifactSha256) {
+          throw new Error('Public fleet constellation snapshot integrity check failed.');
+        }
+        return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+      })().catch((error) => {
+        fleetConstellationPromise = null;
+        throw error;
+      });
+    }
+    return fleetConstellationPromise;
+  }
 
   function loadCorpus(entry) {
     if (!corpusPromises.has(entry.marker)) {
@@ -7947,6 +8010,65 @@ function createPublicRatelimitPreview({ hostMenuActions = [] } = {}, versionSuff
         loc: file.loc,
         symbols: file.symbols.slice(0, 32),
       };
+    },
+    async fetchCodebaseOverlay(scope = {}) {
+      const entry = validateScope(scope);
+      if (!entry) return unavailable();
+      const corpus = await loadCorpus(entry);
+      return corpus.overlay || { schema_version: 'darkmatter.codebase_overlay.v1', repository: entry.repository, overlays: [] };
+    },
+    async fetchCodebaseMetrics(scope = {}) {
+      const entry = validateScope(scope);
+      if (!entry) return unavailable();
+      const corpus = await loadCorpus(entry);
+      return corpus.metrics || { schema_version: 'darkmatter.codebase_metrics.v1', repository: entry.repository, components: [] };
+    },
+    async fetchEpochIndex(scope = {}) {
+      const entry = validateScope(scope);
+      if (!entry) return unavailable();
+      const corpus = await loadCorpus(entry);
+      return corpus.epochs || { schema_version: 'darkmatter.epoch_index.v1', repository: entry.repository, epochs: [] };
+    },
+    async fetchCodebaseHistory(scope = {}) {
+      const entry = validateScope(scope);
+      if (!entry) return unavailable();
+      const corpus = await loadCorpus(entry);
+      return corpus.history || { schema_version: 'darkmatter.codebase_history.v1', repository: entry.repository, commits: corpus.commits || [] };
+    },
+    async fetchGitCommits(scope = {}) {
+      const entry = validateScope(scope);
+      if (!entry) return unavailable();
+      const corpus = await loadCorpus(entry);
+      return { repository: entry.repository, commits: Array.isArray(corpus.commits) ? corpus.commits : [] };
+    },
+    async fetchGovernanceScene(scope = {}) {
+      const entry = validateScope(scope);
+      if (!entry) return unavailable();
+      const corpus = await loadCorpus(entry);
+      if (corpus.scene) return corpus.scene;
+      return {
+        schema_version: 'darkmatter.scene.v1',
+        repository: entry.repository,
+        entities: [],
+        edges: [],
+        events: [],
+        read_only: true,
+      };
+    },
+    async fetchLiveActivity(scope = {}) {
+      const entry = validateScope(scope);
+      if (!entry) return unavailable();
+      const corpus = await loadCorpus(entry);
+      return corpus.activity || { repository: entry.repository, events: [] };
+    },
+    async fetchDiscoveryIllumination(scope = {}) {
+      const entry = validateScope(scope);
+      if (!entry) return unavailable();
+      const corpus = await loadCorpus(entry);
+      return corpus.discovery || null;
+    },
+    async fetchFleetConstellation() {
+      return loadFleetConstellation();
     },
   });
 }

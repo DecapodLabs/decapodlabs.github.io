@@ -1,5 +1,12 @@
 # Interfaces
 
+## Hosted Darkmatter Mobile UX & Pre-Cached DecapodLabs Governance Estate Surface (`code_01manrvjwxfwph73`)
+
+- **`GET /cloud-app-manifest.json`:** Pins `version: 1`, `product: "decapod-cloud-web"`, `contract_version: 1`, `asset_release: "20261224-pro-purchase-first-funnel"`, `source_revision: "6bf412747c850087c7855c3f84f001c171eb2d60"`, `source_clean: true`, and exact SHA-256 digests across all 86 published portal files (82 text assets and 4 binary assets).
+- **`GET /darkmatter/preview/decapodlabs-{decapod-v0.201.2,dactyl-v0.29.0,constellation}.json`:** Public static read-only JSON snapshots fetched lazily via `credentials: "omit"` and verified against pinned SHA-256 digests in `admin/darkmatter-superstructure-adapter.js` (`92806e502750f0fe5895a26b673456a16355d8a4b288d72ad5674ea411f228a2`, `bbdf1f435b217cc40bf51bc7355eabf0cdb5f0920c96053651dd5552b840b614`, `884d441d9ef1fd12d8b08bd5fb747b09a0b5608eaa50aa256738bac05bbfef4a`) to populate Custody proofs, Spacetime commits, and non-atomic cross-repo fleet ribbons (`read_only: true`, `grants_readiness: false`).
+- **`GET /darkmatter/` (`darkmatter/index.html`, `admin/admin.css`, `admin/darkmatter-superstructure-adapter.js`):** Exposes the 18-repository public estate (`DecapodLabs/decapod`, `DecapodLabs/dactyl`, plus 16 open-source repositories across 11 organizations), single-row mobile top bar (`<= 640px`, `0px` horizontal overflow, zero overlapping pills across `390x844` and `320x568`), overlay-aware preview chrome hiding, `#dm-preview-demo-signin-btn` (`Start Darkmatter Pro ($50/mo)`), `#dm-preview-demo-install-btn` (`Run locally (Free)`), and `/pricing/` comparison link while preserving all `#274`/`#297`/`#298` investigation and onboarding controls.
+- **Verification Surface:** Verified by `verify-cloud-web-publication.mjs --verify-source` (`86/86` files matched verbatim to upstream `6bf412747c850087c7855c3f84f001c171eb2d60`), untouched `scripts/check-site.ts`, all 17 Deno test suites (`85/85` passing including updated `tests/publication_provenance_test.ts` and `tests/darkmatter_ux_274_test.ts`), Python em-dash and `#434` confidentiality scans, and headless Chrome desktop (`1440x900`) and mobile (`390x844`, `320x568`) layout checks.
+
 ## Public Copy & Product-Identity Alignment (`#334`, `bend_01manp2qnqcb8wr5`)
 
 - **`GET /decapod.html#evolving-context-scope` (`styles.css?v=20261225-334`, `main.js?v=20261225-334`):** Documents `repo.backend = "local"` (`local verified`) alongside canonical `repo.backend = "darkmatter"` (`decapod init --backend darkmatter`, `isolated full-stack qualified` and `hosted rollout gated`), removing stale `repo.backend = "cloud"` while preserving all `v0.183.0` walkthrough snippets and non-guarantee disclosures.
@@ -591,7 +598,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fbb12a08a8c75fcefabf71b85b88b58b66b643b76d053ece518716ba19739cd9`
+- Repository signal fingerprint: `49e465a367282e156fcb074c8bbb7d7de539ac2d819c9d81b6b3f7f3da01bbb5`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (18 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "3df75da39e5223246d9c0507b12f13ba16735adf",
+    "accepted_commit": "5b84a7d8634c2380ab21309f5e5871667ddfd9a4",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -144,62 +144,39 @@
     }
   },
   "change": {
-    "id": "change_01MANP5C4S9Q7TRQEQGT44VRT2",
-    "base_commit": "3df75da39e5223246d9c0507b12f13ba16735adf",
+    "id": "change_01MANS7PTT8ZYPZQ7NW41V6Y2R",
+    "base_commit": "5b84a7d8634c2380ab21309f5e5871667ddfd9a4",
     "target_base": "origin/main"
   },
   "claims": {
-    "copy-alignment-334": {
-      "statement": "All four #334 public copy and product-identity contradictions are resolved across decapodlabs.ai: decapod.html uses repo.backend=darkmatter with truthful isolated-full-stack-qualified and hosted-rollout-gated badges, Amnion reads Terminal UI for governed agent work across all site/docs/JS/llms surfaces, index.html preserves monumental Darkmatter screen-1 order and single metacognitive autonomy sentence above Memoria, and #swarms replaces undated screenshots and Carbon/Hydrogen text with a versioned public proof strip linking /decapod.html#proof, /gate/, and /research/ while keeping zero em-dashes, zero Propodus leaks, and untouched assets/site-darkmatter-projection.json and cloud-app-manifest.json.",
-      "falsifier": "Any failure in scripts/check-site.ts, deno test tests/ (including tests/copy_alignment_334_test.ts and tests/publication_provenance_test.ts), decapod validate, or live HTTPS readback on decapodlabs.ai.",
+    "hosted-darkmatter-1031-bundle": {
+      "statement": "All 86 compiled portal files exported verbatim from clean upstream revision 6bf412747c850087c7855c3f84f001c171eb2d60 pass SHA-256 and upstream source parity verification, ship the mobile single-row top bar (0px overflow, 0 overlapping pills across 390x844 and 320x568) plus pre-cached DecapodLabs/decapod, DecapodLabs/dactyl, and fleet constellation governance snapshots with zero U+2014 em-dashes and zero #434 confidentiality leaks, while passing scripts/check-site.ts and all 85 Deno tests.",
+      "falsifier": "Any failure in verify-cloud-web-publication.mjs --verify-source, scripts/check-site.ts, deno test tests/, Python em-dash or confidentiality scan, or headless Chrome mobile/desktop layout check.",
       "status": "supported",
       "proof_refs": [
-        "scripts/check-site.ts",
-        "tests/copy_alignment_334_test.ts",
-        "tests/publication_provenance_test.ts"
+        "deno-test:85/85-pass",
+        "headless-chrome-cdp:desktop-1440-mobile-390-320-0px-overflow-0-overlaps",
+        "python-em-dash-and-434-scan:0-hits",
+        "scripts/check-site.ts:pass",
+        "verify-cloud-web-publication.mjs:86/86-source-verified"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-copy-alignment-334",
-      "summary": "Resolve all 4 #334 copy and product-identity contradictions, update living specs and regression tests",
-      "input_digest": "sha256:1845ca1f37cee974a93500828871e487d4190cd7b875ee03808aff03336ba206",
+      "id": "cp-hosted-darkmatter-1031",
+      "summary": "Publish Propodus #1031 hosted Darkmatter mobile UX and pre-cached DecapodLabs governance estate bundle (86 files)",
+      "input_digest": "sha256:8f704a74882d06f9c843eb7a543fdd8fde4d825aecf792db51d5d36b78ba1d57",
       "proof_refs": [
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests/"
-      ]
-    },
-    {
-      "id": "cp-copy-alignment-334-reconcile",
-      "summary": "Reconcile reviewed_sources_digest for scripts/build-docs.ts nav alignment and refresh canonical spec reviews",
-      "input_digest": "sha256:0a1f4f77d05763966ea27bc3d917802d48001dcd5626757f31c93964fad088a9",
-      "proof_refs": [
-        "scripts/check-site.ts",
-        "tests/copy_alignment_334_test.ts"
-      ]
-    },
-    {
-      "id": "cp-copy-alignment-334-manifest",
-      "summary": "Commit refreshed .decapod/managed/.manifest.json after reviewed_sources_digest update",
-      "input_digest": "sha256:7d5d768e2b7f26b3a2abcb5b017e6310ac5dcb9c3d825ef9612891df7e274650",
-      "proof_refs": [
-        "scripts/check-site.ts"
-      ]
-    },
-    {
-      "id": "cp-copy-alignment-334-final",
-      "summary": "Resolve all 4 #334 copy and product-identity contradictions, update living specs, reconcile reviewed_sources_digest, and bind canonical spec reviews",
-      "input_digest": "sha256:5707aa5f6b63e8905ef17000328f32980f974811666ffa8ab1a1e4ce9236a3a5",
-      "proof_refs": [
-        "scripts/check-site.ts",
-        "tests/copy_alignment_334_test.ts",
-        "tests/publication_provenance_test.ts"
+        "deno test --no-remote --no-npm --allow-read=. tests/",
+        "headless-chrome-cdp:desktop-1440-mobile-390-320",
+        "verify-cloud-web-publication.mjs:86/86-source-verified"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MANP5C4S9Q7TRQEQGT44VRT2": {
+    "intent:change_01MANS7PTT8ZYPZQ7NW41V6Y2R": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -209,14 +186,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MANP5C4S9Q7TRQEQGT44VRT2",
+      "id": "intent:change_01MANS7PTT8ZYPZQ7NW41V6Y2R",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Resolve all 4 public copy & product-identity contradictions from #334 (decapod.html Darkmatter backend/status, Amnion nav/copy alignment, verified screen-1 order, and #swarms Propodus scrub / public proof strip)",
-      "refined_intent": "Resolve all 4 public copy & product-identity contradictions from #334 (decapod.html Darkmatter backend/status, Amnion nav/copy alignment, verified screen-1 order, and #swarms Propodus scrub / public proof strip)",
+      "raw_intent": "Publish Propodus #1031 hosted Darkmatter mobile UX and pre-cached DecapodLabs governance estate bundle",
+      "refined_intent": "Publish Propodus #1031 hosted Darkmatter mobile UX and pre-cached DecapodLabs governance estate bundle",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -229,7 +206,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Resolve all 4 public copy & product-identity contradictions from #334 (decapod.html Darkmatter backend/status, Amnion nav/copy alignment, verified screen-1 order, and #swarms Propodus scrub / public proof strip)",
+      "intent": "Publish Propodus #1031 hosted Darkmatter mobile UX and pre-cached DecapodLabs governance estate bundle",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -239,58 +216,70 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #334 repo.backend=darkmatter badge styling, site-wide Amnion nav alignment, #swarms public proof strip replacing undated carousel, and tests/copy_alignment_334_test.ts.",
-          "reviewed_code_fingerprint": "fbb12a08a8c75fcefabf71b85b88b58b66b643b76d053ece518716ba19739cd9",
-          "reviewed_diff_fingerprint": "f65dcf126ee88ed35616fff445458b436eb4aa0e3c88a66f06dc78c265576b63",
-          "spec_material_hash": "23bb53b4852cd3cd74419f82ad011c9c008135dbc9a434862b0e78e4a3395557"
+          "reason": "Documented 86-file verbatim bundle, SHA-256-verified governance & fleet constellation adapter, mobile single-row top bar CSS, and provenance/UX regression updates",
+          "reviewed_code_fingerprint": "49e465a367282e156fcb074c8bbb7d7de539ac2d819c9d81b6b3f7f3da01bbb5",
+          "reviewed_diff_fingerprint": "083582a856af03bbcb217d8d3e98e72534bd58753c4325949aba649d745096db",
+          "spec_material_hash": "8450fd6ef0ebbc9742b4342f51e8d1d9e7240aa7e0f02b66179c3ae2b58e6a57"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented updated /decapod.html#evolving-context-scope, site-wide Amnion nav/component/llms.txt labels, /#swarms public proof strip links, and preserved immutable projection/portal contracts.",
-          "reviewed_code_fingerprint": "fbb12a08a8c75fcefabf71b85b88b58b66b643b76d053ece518716ba19739cd9",
-          "reviewed_diff_fingerprint": "f65dcf126ee88ed35616fff445458b436eb4aa0e3c88a66f06dc78c265576b63",
-          "spec_material_hash": "6cab359d439ee87925f8d97bbf35913755c62210e60e5dac02bb7c4f4729ac53"
+          "reason": "Documented updated cloud-app-manifest.json (86 files), /darkmatter/preview/decapodlabs-*.json static endpoints, and /darkmatter/ mobile/estate surfaces",
+          "reviewed_code_fingerprint": "49e465a367282e156fcb074c8bbb7d7de539ac2d819c9d81b6b3f7f3da01bbb5",
+          "reviewed_diff_fingerprint": "083582a856af03bbcb217d8d3e98e72534bd58753c4325949aba649d745096db",
+          "spec_material_hash": "fbc935acdb9ba359102551202dc0786d47005e9f1e28440288c8b79ed54fe772"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reconciled .decapod/config.toml reviewed_sources_digest non-weakeningly for 1-line Amnion nav alignment in scripts/build-docs.ts; deployment and static verification procedures remain unchanged.",
-          "reviewed_code_fingerprint": "fbb12a08a8c75fcefabf71b85b88b58b66b643b76d053ece518716ba19739cd9",
-          "reviewed_diff_fingerprint": "f65dcf126ee88ed35616fff445458b436eb4aa0e3c88a66f06dc78c265576b63",
-          "spec_material_hash": "2dc96b35ea0d75d644d2c6ce067d1f012e278e9d0b3cd35102b8b3f9ceae6fd6"
+          "reason": "Documented clean export from 6bf412747c850087c7855c3f84f001c171eb2d60, verification gates, and post-merge cache freshness check",
+          "reviewed_code_fingerprint": "49e465a367282e156fcb074c8bbb7d7de539ac2d819c9d81b6b3f7f3da01bbb5",
+          "reviewed_diff_fingerprint": "083582a856af03bbcb217d8d3e98e72534bd58753c4325949aba649d745096db",
+          "spec_material_hash": "ee80a58b870a7b76912b6c0a52e0ef8332c64b9fb02c3b7eb4f6a085768b9340"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented Carbon/Hydrogen alt-text scrub, deleted undated swarm screenshots, honest isolated-qualified vs hosted-rollout-gated boundaries, and untouched cloud-app-manifest.json and /specs/ integrity.",
-          "reviewed_code_fingerprint": "fbb12a08a8c75fcefabf71b85b88b58b66b643b76d053ece518716ba19739cd9",
-          "reviewed_diff_fingerprint": "f65dcf126ee88ed35616fff445458b436eb4aa0e3c88a66f06dc78c265576b63",
-          "spec_material_hash": "e82476c939b820f4272d611689673ce4be8d5e3d0db29729247159b4475d8a5b"
+          "reason": "Documented 86-file SHA-256 provenance, read_only/grants_readiness=false integrity-checked governance snapshots, zero #434 leaks, and Formula/darkmatter.rb allowlist",
+          "reviewed_code_fingerprint": "49e465a367282e156fcb074c8bbb7d7de539ac2d819c9d81b6b3f7f3da01bbb5",
+          "reviewed_diff_fingerprint": "083582a856af03bbcb217d8d3e98e72534bd58753c4325949aba649d745096db",
+          "spec_material_hash": "75914c65abd5c2aca206bbd24fe7c0748574d94627c706d5279190842ebcecd8"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Resolve all 4 public copy & product-identity contradictions from #334 (decapod.html Darkmatter backend/status, Amnion nav/copy alignment, verified screen-1 order, and #swarms Propodus scrub / public proof strip)",
+      "title": "Publish Propodus #1031 hosted Darkmatter mobile UX and pre-cached DecapodLabs governance estate bundle",
       "todo_ids": [
-        "bend_01manp2qnqcb8wr5"
+        "code_01manrvjwxfwph73"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798173334Z"
+      "updated_at": "1798175343Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:87645f4386f4bf8da6669a0d094bb2f0bdf5cf6e91a20eb16bbb7fb83835a6cd",
+      "artifact_hash": "sha256:d9b81507a5366f2c0568ad1edd5874f1c32ebb14a4ddbaab09f0ec5359a89194",
       "checks": [
         {
-          "name": "deno-tests",
+          "name": "deno-test-suite",
+          "status": "passed"
+        },
+        {
+          "name": "em-dash-and-434-scan",
+          "status": "passed"
+        },
+        {
+          "name": "headless-chrome-mobile-desktop",
           "status": "passed"
         },
         {
           "name": "static-source",
+          "status": "passed"
+        },
+        {
+          "name": "verify-cloud-web-publication",
           "status": "passed"
         }
       ],
@@ -299,20 +288,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MANP5C4S9Q7TRQEQGT44VRT2",
+            "intent_id": "intent:change_01MANS7PTT8ZYPZQ7NW41V6Y2R",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MANP5C4S9Q7TRQEQGT44VRT2",
+            "intent_id": "intent:change_01MANS7PTT8ZYPZQ7NW41V6Y2R",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MANP5CK95JMWS5XCNM2BZKPR",
+            "detail": "trajectory:branch_01MANS7Q2NBGHH4JC5Y0HCJK04",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MANP5C4S9Q7TRQEQGT44VRT2",
+            "intent_id": "intent:change_01MANS7PTT8ZYPZQ7NW41V6Y2R",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -321,45 +310,53 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MANP5CK95JMWS5XCNM2BZKPR": {
+          "branch_01MANS7Q2NBGHH4JC5Y0HCJK04": {
             "evidence_only": true,
-            "id": "branch_01MANP5CK95JMWS5XCNM2BZKPR",
-            "intent_id": "intent:change_01MANP5C4S9Q7TRQEQGT44VRT2",
+            "id": "branch_01MANS7Q2NBGHH4JC5Y0HCJK04",
+            "intent_id": "intent:change_01MANS7PTT8ZYPZQ7NW41V6Y2R",
             "steps": [
               {
                 "action": "verification",
-                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+                "command": "node portal/build-cloud-web.mjs",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "decapod.html",
-                  "index.html",
-                  "main.js",
-                  "styles.css",
-                  "llms.txt",
-                  "research/index.html",
-                  "scripts/build-docs.ts",
+                  "cloud-app-manifest.json",
                   "scripts/check-site.ts",
                   "tests/publication_provenance_test.ts",
-                  "decapod.html",
-                  "index.html",
-                  "main.js",
-                  "styles.css",
-                  "llms.txt",
-                  "research/index.html",
-                  "scripts/build-docs.ts",
+                  "tests/darkmatter_ux_274_test.ts",
+                  "cloud-app-manifest.json",
+                  "admin/admin.css",
+                  "admin/darkmatter-superstructure-adapter.js",
+                  "darkmatter/index.html",
+                  "darkmatter/preview/decapodlabs-decapod-v0.201.2.json",
+                  "darkmatter/preview/decapodlabs-dactyl-v0.29.0.json",
+                  "darkmatter/preview/decapodlabs-constellation.json",
                   "tests/publication_provenance_test.ts",
-                  "tests/copy_alignment_334_test.ts",
-                  "check-site.ts: 16 docs, 827 local assets, 209 fragment links, 74 sitemap URLs, JS compiled; deno test: 85 passed, 0 failed"
+                  "tests/darkmatter_ux_274_test.ts",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "verify-cloud-web-publication.mjs verified 86/86 files with source_verified=true against 6bf412747c850087c7855c3f84f001c171eb2d60",
+                  "scripts/check-site.ts passed (16 docs, 827 local assets, 209 fragment links, 74 sitemap URLs)",
+                  "deno test tests/ passed 85/85 across all 17 suites",
+                  "Headless Chrome verified 0px horizontal overflow, single-row top bar (top=66px), 0 overlapping pills across 390x844 and 320x568, and 200 OK on all 3 decapodlabs-*.json governance snapshots"
                 ],
                 "proof_refs": [
+                  "verify-cloud-web-publication",
                   "static-source",
-                  "deno-tests"
+                  "deno-test-suite",
+                  "em-dash-and-434-scan",
+                  "headless-chrome-mobile-desktop"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
-                "validation_findings": []
+                "validation_findings": [
+                  "Upstream 6bf412747c850087c7855c3f84f001c171eb2d60 retained asset_release 20261224-pro-purchase-first-funnel; post-merge Pages/CDN cache freshness should be confirmed on live deployment"
+                ]
               }
             ]
           }
@@ -367,48 +364,54 @@
       },
       "declared_commands": [
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests/"
+        "deno test --no-remote --no-npm --allow-read=. tests/",
+        "node portal/build-cloud-web.mjs",
+        "node portal/verify-cloud-web-publication.mjs --dir --expected-source-revision 6bf412747c850087c7855c3f84f001c171eb2d60 --verify-source"
       ],
       "destination": "pull request",
       "evidence": [
-        "check-site.ts: 16 docs, 827 local assets, 209 fragment links, 74 sitemap URLs, JS compiled; deno test: 85 passed, 0 failed"
+        "Headless Chrome verified 0px horizontal overflow, single-row top bar (top=66px), 0 overlapping pills across 390x844 and 320x568, and 200 OK on all 3 decapodlabs-*.json governance snapshots",
+        "deno test tests/ passed 85/85 across all 17 suites",
+        "scripts/check-site.ts passed (16 docs, 827 local assets, 209 fragment links, 74 sitemap URLs)",
+        "verify-cloud-web-publication.mjs verified 86/86 files with source_verified=true against 6bf412747c850087c7855c3f84f001c171eb2d60"
       ],
       "inspected_files": [
-        "decapod.html",
-        "index.html",
-        "llms.txt",
-        "main.js",
-        "research/index.html",
-        "scripts/build-docs.ts",
+        "cloud-app-manifest.json",
         "scripts/check-site.ts",
-        "styles.css",
+        "tests/darkmatter_ux_274_test.ts",
         "tests/publication_provenance_test.ts"
       ],
-      "intent_id": "intent:change_01MANP5C4S9Q7TRQEQGT44VRT2",
+      "intent_id": "intent:change_01MANS7PTT8ZYPZQ7NW41V6Y2R",
       "modified_files": [
-        "decapod.html",
-        "index.html",
-        "llms.txt",
-        "main.js",
-        "research/index.html",
-        "scripts/build-docs.ts",
-        "styles.css",
-        "tests/copy_alignment_334_test.ts",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "admin/admin.css",
+        "admin/darkmatter-superstructure-adapter.js",
+        "cloud-app-manifest.json",
+        "darkmatter/index.html",
+        "darkmatter/preview/decapodlabs-constellation.json",
+        "darkmatter/preview/decapodlabs-dactyl-v0.29.0.json",
+        "darkmatter/preview/decapodlabs-decapod-v0.201.2.json",
+        "tests/darkmatter_ux_274_test.ts",
         "tests/publication_provenance_test.ts"
       ],
       "next_transitions": [
-        "Commit checkpointed changes and run decapod validate",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MANP5CK95JMWS5XCNM2BZKPR",
+      "run_id": "branch_01MANS7Q2NBGHH4JC5Y0HCJK04",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bend_01manp2qnqcb8wr5",
+      "task_id": "code_01manrvjwxfwph73",
       "tool_calls": [],
-      "unresolved_assumptions": []
+      "unresolved_assumptions": [
+        "Upstream 6bf412747c850087c7855c3f84f001c171eb2d60 retained asset_release 20261224-pro-purchase-first-funnel; post-merge Pages/CDN cache freshness should be confirmed on live deployment"
+      ]
     }
   }
 }
