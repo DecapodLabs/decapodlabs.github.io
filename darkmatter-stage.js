@@ -340,6 +340,7 @@
   const inspectorCopyBtn = document.getElementById("dmInspectorCopyBtn");
   const stageFieldWrap = document.getElementById("dmFieldBackdrop");
   const stageHudEl = document.getElementById("dmHudBar");
+  const inspectHintEl = document.getElementById("dmInspectHint");
   const stageScrollCue = document.getElementById("dmScrollCue");
   const monumentPlaneEl = document.getElementById("dmMonumentPlane");
   const monumentWordEl = document.getElementById("dmMonumentWord");
@@ -451,32 +452,26 @@
     const rx = Math.min(w * 0.44, 520);
     const ry = Math.max(h * 0.34, 48);
 
-    // 1. Calm at-rest gravitational horizon ellipse (warm silver-ivory, never competes with data blue)
-    const restAlpha = 0.11 + g.strength * 0.18;
-    titleGravityCtx.save();
-    titleGravityCtx.translate(cx + g.shiftX * 0.65, cy + g.shiftY * 0.65);
-    titleGravityCtx.strokeStyle = `rgba(247, 244, 236, ${restAlpha.toFixed(3)})`;
-    titleGravityCtx.lineWidth = 1;
-    titleGravityCtx.beginPath();
-    titleGravityCtx.ellipse(0, 0, rx, ry, -0.025, 0, Math.PI * 2);
-    titleGravityCtx.stroke();
-
-    // Secondary outer gravitational contour
-    titleGravityCtx.strokeStyle = `rgba(236, 231, 218, ${(0.055 + g.strength * 0.11).toFixed(3)})`;
-    titleGravityCtx.beginPath();
-    titleGravityCtx.ellipse(0, 0, rx * 1.12, ry * 1.18, 0.02, 0, Math.PI * 2);
-    titleGravityCtx.stroke();
-    titleGravityCtx.restore();
-
-    // 2. Pointer-responsive Einstein-ring lensing arc & luminous dust highlight (progressive enhancement)
+    // Keep monumental title completely silent at rest (zero visual box/ring noise);
+    // awaken warm-ivory Einstein-ring lensing arc only on pointer proximity.
     if (!reduced && g.strength > 0.015) {
       const lx = (g.glowX / 100) * w;
       const ly = (g.glowY / 100) * h;
 
+      // Subtle horizon ellipse emerging solely under pointer proximity
+      titleGravityCtx.save();
+      titleGravityCtx.translate(cx + g.shiftX * 0.65, cy + g.shiftY * 0.65);
+      titleGravityCtx.strokeStyle = `rgba(247, 244, 236, ${(0.18 * g.strength).toFixed(3)})`;
+      titleGravityCtx.lineWidth = 1;
+      titleGravityCtx.beginPath();
+      titleGravityCtx.ellipse(0, 0, rx, ry, -0.025, 0, Math.PI * 2);
+      titleGravityCtx.stroke();
+      titleGravityCtx.restore();
+
       // Soft warm starlight caustic halo behind the lettering (strictly atmospheric, zero glyph blur)
       const grad = titleGravityCtx.createRadialGradient(lx, ly, 4, lx, ly, Math.min(w * 0.32, 320));
-      grad.addColorStop(0, `rgba(255, 252, 242, ${(0.16 * g.strength).toFixed(3)})`);
-      grad.addColorStop(0.45, `rgba(232, 226, 210, ${(0.065 * g.strength).toFixed(3)})`);
+      grad.addColorStop(0, `rgba(255, 252, 242, ${(0.14 * g.strength).toFixed(3)})`);
+      grad.addColorStop(0.45, `rgba(232, 226, 210, ${(0.055 * g.strength).toFixed(3)})`);
       grad.addColorStop(1, "rgba(232, 226, 210, 0)");
       titleGravityCtx.fillStyle = grad;
       titleGravityCtx.fillRect(0, 0, w, h);
@@ -818,11 +813,13 @@
       inspectorCopyBtn.textContent = "Copy verify command";
     }
     inspectorEl.hidden = false;
+    if (inspectHintEl) inspectHintEl.classList.add("is-inspected");
   }
 
   function closeInspector() {
     state.selectedId = null;
     if (inspectorEl) inspectorEl.hidden = true;
+    if (inspectHintEl) inspectHintEl.classList.remove("is-inspected");
   }
 
   function resize() {
@@ -859,7 +856,12 @@
       stageHudEl.style.pointerEvents = hudOpacity > 0.25 ? "auto" : "none";
     }
     if (stageScrollCue) {
-      stageScrollCue.style.opacity = String(clamp(1 - res.progress * 4.5, 0, 1));
+      const cueOpacity = clamp(1 - res.progress * 4.5, 0, 1);
+      stageScrollCue.style.opacity = String(cueOpacity);
+      stageScrollCue.style.pointerEvents = cueOpacity > 0.2 ? "auto" : "none";
+    }
+    if (inspectHintEl) {
+      inspectHintEl.style.opacity = String(clamp(1 - res.progress * 3.8, 0, 1));
     }
     if (monumentPlaneEl && !reducedMotionQuery.matches) {
       const titleFade = clamp(1 - Math.max(0, res.progress - 0.08) * 1.65, 0, 1);
@@ -1142,10 +1144,11 @@
 
   stageSection.addEventListener("pointerdown", (ev) => {
     if (state.scrollProgress >= 0.16 || state.viewMode === "matrix") return;
-    if (ev.target && ev.target.closest("a, button, input, .dl-copybar, .dm-hud-bar, .dm-inspector, .dm-matrix-overlay")) {
+    if (ev.target && ev.target.closest("a, button, input, .dl-copybar, .dm-hud-bar, .dm-inspector, .dm-matrix-overlay, .dm-scroll-cue")) {
       return;
     }
     if (ev.pointerType === "mouse") {
+      ev.preventDefault();
       state.dragging = true;
       state.dragMoved = false;
       state.dragStartX = ev.clientX;
@@ -1163,7 +1166,7 @@
       state.dragMoved = false;
       return;
     }
-    if (ev.target && ev.target.closest("a, button, input, .dl-copybar, .dm-hud-bar, .dm-inspector, .dm-matrix-overlay")) {
+    if (ev.target && ev.target.closest("a, button, input, .dl-copybar, .dm-hud-bar, .dm-inspector, .dm-matrix-overlay, .dm-scroll-cue")) {
       return;
     }
     const hit = hitTestNode(ev.clientX, ev.clientY);

@@ -6791,6 +6791,11 @@ body.dl-obsidian-page ::selection,
   color: #ffffff;
 }
 
+#darkmatter-entry ::selection {
+  background: transparent;
+  color: inherit;
+}
+
 :focus-visible {
   outline: 2px solid var(--orange-bright);
   outline-offset: 3px;
@@ -7932,42 +7937,45 @@ body.home-obsidian.has-dm-stage > header.nav.is-dm-revealed {
   z-index: 2;
   min-height: 100svh;
   min-height: 100dvh;
-  padding: 16px 0 clamp(28px, 4.5vh, 52px);
+  padding: 16px 0 clamp(88px, 11vh, 118px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   background: transparent;
   border-bottom: 0;
   touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 #darkmatter-entry.hero-stage::after {
   display: none;
 }
 
-/* Floating Darkmatter Spatial HUD bar (not a traditional site header) */
+/* Floating Darkmatter Spatial HUD bar (borderless and whisper-quiet over the cosmos) */
 .dm-hud-bar {
   position: relative;
   z-index: 5;
   width: min(1320px, calc(100% - 36px));
   margin: 0 auto;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: rgba(7, 11, 20, 0.62);
-  border: 1px solid rgba(125, 211, 252, 0.18);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  padding: 6px 2px;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px 18px;
   flex-wrap: wrap;
+  pointer-events: none;
 }
 
 .dm-hud-left {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   min-width: 0;
 }
 
@@ -7975,18 +7983,18 @@ body.home-obsidian.has-dm-stage > header.nav.is-dm-revealed {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 30px;
+  height: 30px;
   border-radius: 8px;
-  background: rgba(56, 189, 248, 0.1);
-  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.22);
   flex-shrink: 0;
 }
 
 .dm-hud-mark img {
   display: block;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   object-fit: contain;
 }
 
@@ -7998,17 +8006,19 @@ body.home-obsidian.has-dm-stage > header.nav.is-dm-revealed {
 }
 
 .dm-hud-attribution {
-  font-size: 13px;
-  font-weight: 620;
+  font-size: 12.5px;
+  font-weight: 580;
   letter-spacing: -0.01em;
-  color: #f4f7fb;
+  color: rgba(244, 247, 251, 0.88);
+  text-shadow: 0 1px 10px rgba(2, 4, 10, 0.96);
   white-space: nowrap;
 }
 
 .dm-hud-telemetry {
   font-family: var(--font-mono);
-  font-size: 11px;
-  color: rgba(148, 197, 232, 0.82);
+  font-size: 10.5px;
+  color: rgba(148, 197, 232, 0.68);
+  text-shadow: 0 1px 10px rgba(2, 4, 10, 0.96);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -8019,25 +8029,28 @@ body.home-obsidian.has-dm-stage > header.nav.is-dm-revealed {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  pointer-events: auto;
 }
 
 .dm-hud-pill-group {
   display: inline-flex;
   padding: 2px;
   border-radius: 8px;
-  background: rgba(15, 23, 42, 0.72);
-  border: 1px solid rgba(148, 163, 184, 0.18);
+  background: rgba(7, 11, 20, 0.44);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
 .dm-hud-pill {
   border: 0;
   background: transparent;
-  color: rgba(226, 232, 240, 0.72);
+  color: rgba(226, 232, 240, 0.66);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 500;
-  padding: 6px 10px;
-  min-height: 30px;
+  padding: 5px 9px;
+  min-height: 28px;
   border-radius: 6px;
   cursor: pointer;
   white-space: nowrap;
@@ -8049,47 +8062,54 @@ body.home-obsidian.has-dm-stage > header.nav.is-dm-revealed {
 }
 
 .dm-hud-pill.is-active {
-  background: rgba(56, 189, 248, 0.22);
+  background: rgba(56, 189, 248, 0.2);
   color: #e0f2fe;
-  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.45);
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.4);
 }
 
 .dm-hud-explore {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 34px;
-  padding: 0 12px;
+  min-height: 32px;
+  padding: 0 11px;
   border-radius: 8px;
-  border: 1px solid rgba(56, 189, 248, 0.34);
-  background: rgba(14, 165, 233, 0.12);
-  color: #e0f2fe;
+  border: 1px solid rgba(56, 189, 248, 0.26);
+  background: rgba(14, 165, 233, 0.08);
+  color: rgba(224, 242, 254, 0.9);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
-  transition: background 0.16s ease, border-color 0.16s ease;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
 }
 
 .dm-hud-explore:hover {
-  background: rgba(14, 165, 233, 0.24);
-  border-color: rgba(56, 189, 248, 0.65);
+  background: rgba(14, 165, 233, 0.2);
+  border-color: rgba(56, 189, 248, 0.56);
+  color: #ffffff;
 }
 
 /* Monumental Darkmatter Spatial Title Plane + Gravitational Typography (#315 / #737)
- * Liberates Darkmatter from the diminutive eyebrow into its own universe-scale typographic
- * plane above the untouched conversion composition. High-luminance ivory over a local calm
- * dark negative-space field (>12:1 contrast), spectacular at rest, gravitational-light
- * progressive enhancement on pointer proximity, and 100% static under reduced-motion/no-JS. */
+ * 100% transparent container floating directly in the obsidian cosmos (zero shadow box),
+ * luminous ivory glyphs with tight glyph-only drop shadow, pointer-responsive specular
+ * shimmer, and 100% static under reduced-motion/no-JS. */
 .dm-monument-plane {
   position: relative;
   z-index: 4;
   width: min(1320px, calc(100% - 36px));
-  margin: clamp(16px, 2.8vh, 30px) auto clamp(8px, 1.4vh, 16px);
-  padding: clamp(14px, 2.2vh, 24px) clamp(12px, 2.5vw, 32px) clamp(14px, 2vh, 22px);
+  margin: clamp(22px, 5vh, 60px) auto clamp(10px, 2vh, 24px);
+  padding: clamp(12px, 1.8vh, 20px) clamp(12px, 2.5vw, 32px) clamp(12px, 1.6vh, 18px);
   text-align: center;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
   isolation: isolate;
   --dm-gx: 50%;
   --dm-gy: 50%;
@@ -8097,18 +8117,6 @@ body.home-obsidian.has-dm-stage > header.nav.is-dm-revealed {
   --dm-shift-x: 0px;
   --dm-shift-y: 0px;
   will-change: transform, opacity;
-}
-
-/* Dedicated calm dark negative-space gravitational halo so bright constellation nodes
- * around the plane never visually compete with the luminous ivory glyphs */
-.dm-monument-plane::before {
-  content: "";
-  position: absolute;
-  inset: -18px -28px;
-  z-index: -2;
-  background:
-    radial-gradient(ellipse 68% 66% at 50% 52%, rgba(4, 6, 12, 0.88) 0%, rgba(4, 6, 12, 0.62) 48%, rgba(4, 6, 12, 0.18) 76%, transparent 100%);
-  pointer-events: none;
 }
 
 .dm-monument-lens-canvas {
@@ -8136,22 +8144,23 @@ body.home-obsidian.has-dm-stage > header.nav.is-dm-revealed {
   place-items: center;
   margin: 0;
   font-family: var(--font-sans);
-  font-size: clamp(48px, 9.4vw, 138px);
+  font-size: clamp(50px, 9.6vw, 140px);
   font-weight: 700;
   line-height: 0.92;
   letter-spacing: -0.052em;
-  user-select: text;
-  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
 }
 
 .dm-monument-word-base {
   grid-area: 1 / 1;
   color: #f8f6ef;
-  background: linear-gradient(180deg, #fffdf8 0%, #f5f2e8 58%, #dad4c5 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #f8f6ef 56%, #e4dfd1 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 10px 32px rgba(3, 5, 11, 0.92)) drop-shadow(0 0 42px rgba(248, 245, 236, 0.14));
+  filter: drop-shadow(0 6px 26px rgba(2, 4, 10, 0.96)) drop-shadow(0 1px 4px rgba(2, 4, 10, 0.94));
 }
 
 /* Pointer-responsive specular Einstein-ring illumination layer (crisp masked light, ZERO glyph blur) */
@@ -8159,6 +8168,7 @@ body.home-obsidian.has-dm-stage > header.nav.is-dm-revealed {
   grid-area: 1 / 1;
   pointer-events: none;
   user-select: none;
+  -webkit-user-select: none;
   color: transparent;
   background-image: radial-gradient(
     circle 260px at var(--dm-gx, 50%) var(--dm-gy, 50%),
@@ -8169,28 +8179,27 @@ body.home-obsidian.has-dm-stage > header.nav.is-dm-revealed {
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  opacity: calc(0.18 + var(--dm-g-strength, 0) * 0.82);
+  opacity: calc(0.16 + var(--dm-g-strength, 0) * 0.84);
   transition: opacity 0.2s ease;
 }
 
-/* Interactive Darkmatter Hero Foreground (UNTOUCHED conversion composition) */
+/* Interactive Darkmatter Hero Foreground (100% transparent, zero shadow box, pointer passthrough) */
 .dm-hero-inner {
   position: relative;
   z-index: 4;
-  margin-top: clamp(2px, 0.8vh, 8px);
+  margin-top: clamp(8px, 2vh, 24px);
   margin-bottom: auto;
   padding: clamp(4px, 0.9vh, 12px) 0 0;
-  max-width: 860px;
-  will-change: transform, opacity;
-}
-
-.dm-hero-inner::before {
-  content: "";
-  position: absolute;
-  inset: -18px -28px;
-  z-index: -1;
-  background: radial-gradient(ellipse 84% 78% at 38% 48%, rgba(5, 8, 16, 0.86) 0%, rgba(5, 8, 16, 0.56) 58%, transparent 100%);
+  max-width: 780px;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform, opacity;
 }
 
 #darkmatter-entry .hero-display {
@@ -8199,174 +8208,93 @@ body.home-obsidian.has-dm-stage > header.nav.is-dm-revealed {
   letter-spacing: -0.036em;
   max-width: 21ch;
   margin: 0 0 12px;
-  text-shadow: 0 8px 36px rgba(5, 7, 13, 0.85);
+  color: #ffffff;
+  text-shadow: 0 2px 14px rgba(2, 4, 10, 0.98), 0 6px 32px rgba(2, 4, 10, 0.88);
+}
+
+#darkmatter-entry .hero-accent {
+  color: #ff7b57;
+  text-shadow: 0 2px 14px rgba(2, 4, 10, 0.98), 0 0 26px rgba(255, 123, 87, 0.24);
 }
 
 #darkmatter-entry .hero-body {
-  max-width: 62ch;
+  max-width: 52ch;
   margin: 0;
-  font-size: clamp(15.5px, 1.3vw, 17.5px);
-  line-height: 1.54;
-  color: rgba(240, 244, 248, 0.88);
-  text-shadow: 0 2px 16px rgba(5, 7, 13, 0.9);
+  font-size: clamp(16px, 1.35vw, 18.5px);
+  line-height: 1.48;
+  font-weight: 460;
+  color: #e8eef7;
+  text-shadow: 0 1px 12px rgba(2, 4, 10, 0.98), 0 4px 24px rgba(2, 4, 10, 0.9);
 }
 
 .dm-primary-install {
-  margin-top: 18px;
-  max-width: 740px;
+  margin-top: 20px;
+  max-width: 780px;
+  pointer-events: none;
 }
 
 .dm-hero-copybar {
-  background: rgba(7, 12, 22, 0.88);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  max-width: 660px;
+  background-color: rgba(6, 10, 19, 0.82);
+  background-image: linear-gradient(180deg, rgba(16, 22, 36, 0.82) 0%, rgba(7, 10, 18, 0.9) 100%);
+  border-color: rgba(125, 211, 252, 0.2);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  pointer-events: auto;
 }
 
-.dm-hero-copybar .dl-copybar-head {
-  flex-wrap: wrap;
-  gap: 4px 12px;
-}
-
-.dm-hero-copybar .dl-copybar-note a {
-  color: #7dd3fc;
-  text-decoration: underline;
-  text-underline-offset: 2px;
+.dm-hero-copybar .dl-copybar-shell {
+  padding: 11px 10px 11px 15px;
 }
 
 .dm-hero-actions {
-  margin-top: 13px;
+  margin-top: 15px;
   align-items: center;
-  gap: 10px 16px;
+  gap: 10px 18px;
+  pointer-events: none;
 }
 
-.dm-provenance-block {
-  margin-top: 11px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  max-width: 100%;
+.dm-hero-actions a,
+.dm-hero-actions button {
+  pointer-events: auto;
 }
 
-.dm-provenance-strip {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5px 9px;
-  padding: 6px 11px;
-  border-radius: 9px;
-  background: rgba(7, 11, 20, 0.86);
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  color: rgba(226, 232, 240, 0.86);
-  width: fit-content;
-  max-width: 100%;
+#darkmatter-entry .btn-ghost-dark {
+  background: rgba(6, 10, 20, 0.56);
+  border-color: rgba(226, 232, 240, 0.24);
+  color: #f8fafc;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 
-.dm-provenance-block[data-projection-state="failed"] .dm-provenance-strip {
-  border-color: rgba(255, 90, 54, 0.55);
-  background: rgba(28, 12, 14, 0.88);
-}
-
-.dm-provenance-block[data-projection-state="failed"] .dm-provenance-dot {
-  background: #ff5a36;
-  box-shadow: 0 0 10px rgba(255, 90, 54, 0.85);
-}
-
-.dm-provenance-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #38bdf8;
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
-  flex-shrink: 0;
-}
-
-.dm-provenance-state {
-  color: #e6e2d8;
-  font-weight: 600;
-}
-
-.dm-provenance-strip strong {
+#darkmatter-entry .btn-ghost-dark:hover {
+  background: rgba(14, 22, 38, 0.78);
+  border-color: rgba(226, 232, 240, 0.44);
   color: #ffffff;
-  font-weight: 600;
 }
 
-.dm-provenance-strip code {
-  color: #93c5fd;
+#darkmatter-entry .hero-text-link {
+  color: #edf3fb;
+  text-shadow: 0 1px 12px rgba(2, 4, 10, 0.98), 0 2px 20px rgba(2, 4, 10, 0.86);
+}
+
+#darkmatter-entry .hero-text-link:hover {
+  color: #7dd3fc;
+}
+
+.dm-inspect-hint {
+  margin-top: 16px;
+  font-family: var(--font-mono);
   font-size: 11px;
+  letter-spacing: 0.08em;
+  color: rgba(196, 218, 240, 0.66);
+  text-shadow: 0 1px 12px rgba(2, 4, 10, 0.98);
+  transition: opacity 0.28s ease;
+  pointer-events: none;
 }
 
-.dm-provenance-link {
-  color: #7dd3fc;
-  text-decoration: none;
-  font-weight: 600;
-}
-
-.dm-provenance-link:hover {
-  text-decoration: underline;
-}
-
-.dm-provenance-cmd-btn {
-  border: 1px solid rgba(125, 211, 252, 0.34);
-  background: rgba(56, 189, 248, 0.12);
-  color: #e0f2fe;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.dm-provenance-cmd-btn:hover {
-  background: rgba(56, 189, 248, 0.24);
-}
-
-.dm-provenance-explain {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 14px;
-  padding: 2px 4px;
-  font-size: 12.5px;
-  line-height: 1.48;
-  color: rgba(232, 229, 220, 0.78);
-}
-
-.dm-provenance-explain strong {
-  color: #f8f6ef;
-  font-weight: 620;
-}
-
-.dm-provenance-explain code {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  color: #bae6fd;
-}
-
-.dm-provenance-bridge {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-}
-
-.dm-provenance-bridge a {
-  color: #f8f6ef;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: rgba(248, 246, 239, 0.42);
-}
-
-.dm-provenance-bridge a:hover {
-  color: #7dd3fc;
-  text-decoration-color: #7dd3fc;
+.dm-inspect-hint.is-inspected {
+  opacity: 0.28;
 }
 
 .dm-inspector-actions {
@@ -8594,29 +8522,55 @@ body.home-obsidian.has-dm-stage > header.nav.is-dm-revealed {
     -webkit-text-fill-color: #f8f6ef;
     color: #f8f6ef;
   }
+  .dm-scroll-arrow {
+    animation: none !important;
+    transform: none !important;
+    opacity: 0.92 !important;
+  }
 }
 
 .dm-scroll-cue {
-  margin-top: 16px;
+  position: absolute;
+  left: 50%;
+  bottom: clamp(18px, 3vh, 32px);
+  transform: translateX(-50%);
+  z-index: 5;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  letter-spacing: 0.04em;
-  color: rgba(186, 212, 238, 0.78);
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  text-decoration: none;
+  pointer-events: auto;
   transition: opacity 0.25s ease;
 }
 
 .dm-scroll-arrow {
   display: inline-block;
+  font-size: clamp(30px, 2.8vw, 38px);
+  line-height: 1;
+  font-weight: 400;
   color: #38bdf8;
-  animation: dmFloatDown 2.1s ease-in-out infinite;
+  will-change: transform, opacity;
+  animation: dmScrollPulseBounce 2.4s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
 }
 
-@keyframes dmFloatDown {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(4px); }
+.dm-scroll-cue:hover .dm-scroll-arrow {
+  color: #7dd3fc;
+}
+
+@keyframes dmScrollPulseBounce {
+  0%, 100% {
+    transform: translateY(0) scale(0.94);
+    opacity: 0.72;
+    filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.36)) drop-shadow(0 2px 10px rgba(2, 4, 10, 0.92));
+  }
+  50% {
+    transform: translateY(8px) scale(1.12);
+    opacity: 1;
+    filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.88)) drop-shadow(0 0 32px rgba(56, 189, 248, 0.4)) drop-shadow(0 4px 12px rgba(2, 4, 10, 0.92));
+  }
 }
 
 /* Floating Falsifiable Module Inspector */
@@ -9292,14 +9246,14 @@ html.dl-mobile-nav-open {
   }
 
   #darkmatter-entry.hero-stage {
-    padding: 12px 0 28px;
+    padding: 12px 0 86px;
     overflow-x: clip;
   }
 
   .dm-hud-bar {
     width: calc(100% - 20px);
     max-width: calc(100vw - 20px);
-    padding: 8px 10px;
+    padding: 4px 0;
     gap: 6px;
     box-sizing: border-box;
   }
@@ -9341,17 +9295,13 @@ html.dl-mobile-nav-open {
   .dm-monument-plane {
     width: calc(100% - 20px);
     max-width: calc(100vw - 20px);
-    margin: 18px auto 12px;
-    padding: 16px 8px 16px;
+    margin: 22px auto 12px;
+    padding: 10px 8px 8px;
     box-sizing: border-box;
   }
 
-  .dm-monument-plane::before {
-    inset: -8px -10px;
-  }
-
   .dm-monument-word {
-    font-size: clamp(42px, 13.4vw, 62px);
+    font-size: clamp(44px, 13.4vw, 62px);
     letter-spacing: -0.048em;
   }
 
@@ -9361,11 +9311,6 @@ html.dl-mobile-nav-open {
     box-sizing: border-box;
   }
 
-  .dm-hero-inner::before {
-    inset: -12px -14px;
-    background: radial-gradient(ellipse 92% 84% at 50% 48%, rgba(5, 8, 16, 0.88) 0%, rgba(5, 8, 16, 0.62) 64%, transparent 100%);
-  }
-
   #darkmatter-entry .hero-display {
     font-size: clamp(26px, 7.6vw, 36px);
     line-height: 1.06;
@@ -9373,22 +9318,17 @@ html.dl-mobile-nav-open {
   }
 
   #darkmatter-entry .hero-body {
-    font-size: 14.5px;
-    line-height: 1.5;
-  }
-
-  .dm-provenance-strip {
-    font-size: 10.5px;
-    padding: 7px 10px;
-  }
-
-  .dm-provenance-explain {
-    font-size: 12px;
+    font-size: 15px;
+    line-height: 1.48;
   }
 
   .dm-primary-install {
-    margin-top: 14px;
+    margin-top: 16px;
     max-width: 100%;
+  }
+
+  .dm-scroll-cue {
+    bottom: 16px;
   }
 
   .decapod-jump-inner {
@@ -9406,12 +9346,14 @@ html.dl-mobile-nav-open {
   }
 
   .dm-hero-actions {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
   }
 
   .dm-hero-actions .btn {
+    flex: 1 1 100%;
     width: 100%;
     justify-content: center;
   }
