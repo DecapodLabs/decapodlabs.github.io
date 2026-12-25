@@ -186,6 +186,14 @@
       "proof_refs": [
         "scripts/check-site.ts + deno test (98/98) + Chrome CDP 1440x900/390x844 audit"
       ]
+    },
+    {
+      "id": "cp-merge-origin-main-94999e8a",
+      "summary": "Merge origin/main (post-#348 94999e8a), reconcile governance journal and living spec projections, and verify 102/102 Deno tests + scripts/check-site.ts",
+      "input_digest": "sha256:ad9d9c988d7047d967ec35244ea779ef2024cc4047c0ed80973deecc884a9042",
+      "proof_refs": [
+        "scripts/check-site.ts (864 assets) + deno test (102/102)"
+      ]
     }
   ],
   "intents": {
