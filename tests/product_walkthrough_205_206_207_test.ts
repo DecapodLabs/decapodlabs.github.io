@@ -296,9 +296,9 @@ function verifyRecordedPiRepairDisclosure(indexHtml: string, decapodHtml: string
   const workExamples = indexHtml.match(/<div\b[^>]*class="work-examples"[^>]*>[\s\S]*?<\/div>/)?.[0];
   assert(workExamples, 'index.html has .work-examples recorded repair section');
   for (const required of [
-    '01 · RECORDED TEST',
+    '<p class="eyebrow">RECORDED TEST</p>',
     'seeded authorization defect',
-    '02 · INDEPENDENT CHECK',
+    '<p class="eyebrow">INDEPENDENT CHECK</p>',
     'Both required checks passed on the new commit.',
     'It remained unmerged.',
     'href="/decapod.html#proof"',

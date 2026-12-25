@@ -57,19 +57,19 @@
   const installMeta = Object.freeze({
     brew: {
       command: "brew install decapodlabs/tap/darkmatter && darkmatter",
-      note: "Verified macOS 14+ Apple Silicon bundle (darkmatter v5.2.10 with Decapod, Amnion, and Pincher). Offline read-only mode: darkmatter --repo . --read-only.",
+      note: "Verified macOS 14+ Apple Silicon bundle (darkmatter v5.2.10 with Decapod, Memoria, Amnion, and Pincher built in). Offline read-only mode: darkmatter --repo . --read-only.",
       href: "https://github.com/DecapodLabs/homebrew-tap",
       label: "Homebrew tap ↗"
     },
     homebrew: {
       command: "brew install DecapodLabs/tap/decapod",
-      note: "Standalone Decapod CLI (macOS & Linux). Then open your preferred coding agent in your repo and paste: use decapod in this repo",
+      note: "Standalone Decapod CLI with Memoria built in (macOS & Linux). Then open your coding agent in any repo and paste: use decapod in this repo",
       href: "https://github.com/DecapodLabs/homebrew-tap",
       label: "Homebrew tap ↗"
     },
     memoria: {
       command: "brew install decapodlabs/tap/memoria && memoria --version",
-      note: "Standalone Git-native knowledge graph (v0.2.0, macOS & Linux). Zero external database; initialize locally with memoria init ~/my-memoria --local-only.",
+      note: "Built into Decapod and also available standalone (v0.2.0, macOS & Linux). Zero external database; initialize locally with memoria init ~/my-memoria --local-only.",
       href: "https://decapodlabs.ai/docs/memoria/installation/",
       label: "Memoria install docs →"
     },
@@ -1368,7 +1368,7 @@
       const title = document.createElement("h2");
       title.id = "dlTalkDrawerTitle";
       title.className = "dl-talk-title";
-      title.textContent = "30-min Founder Call";
+      title.textContent = "Talk about Darkmatter";
 
       const who = document.createElement("span");
       who.className = "dl-talk-who";
@@ -1380,7 +1380,7 @@
 
       const sub = document.createElement("p");
       sub.className = "dl-talk-sub";
-      sub.textContent = "Architecture, agent governance, 2027 security remediation & Darkmatter Pro";
+      sub.textContent = "Darkmatter walkthrough & team rollout";
 
       headText.appendChild(headRow);
       headText.appendChild(sub);

@@ -1,5 +1,13 @@
 # Intent
 
+## Direct End-User Tool Copy, Built-In/Standalone Stack Positioning & P0 Footer Stacking Fix (`code_01manvrf1ngbvxer`)
+
+Replace VC pitch-deck eyebrows, compliance-memo pricing boilerplate, and dramatization copy across `index.html`, `products.html`, and `enterprise/index.html` with crisp end-user tool language, communicate the built-in and standalone stack story (`Darkmatter` ships with `Decapod` and `Memoria` built in; `Decapod` ships with `Memoria` built in and runs standalone; `Memoria` runs standalone), and fix the P0 footer occlusion bug where `.dm-field-backdrop` covered `footer.footer` on `index.html`:
+- **Homepage Monument, Film & Eyebrow Cleanup (`index.html`, `styles.css`):** Remove the redundant `.dm-monument-attribution` (`DARKMATTER BY DECAPOD LABS`) bar above the monumental `Darkmatter` display word, strip VC-deck and leaked-prompt section eyebrows (`ONE FLAGSHIP EXPERIENCE · THREE CAPABILITIES`, `DEMONSTRATE THE EXPERIENCE`, `DECAPOD · GOVERNED AGENT EXECUTION · 60 SECONDS`, `ENGINEERING DEPTH · HOW THE KERNEL GOVERNS WORK`, `ONE KERNEL, TWO INTEGRATION FORMS`, `ONE PRODUCT · TWO MODES`, `INCLUDED WITH DARKMATTER PRO · FIRST SHARED REPO`, `INSTALL & FIRST OUTCOME`, `INDIVIDUAL COMPONENTS · INDEPENDENT OSS ACCESS`, `VERIFIED PUBLIC EVIDENCE`), strip decorative `01 · ` / `02 · ` numbering from `RECORDED TEST` / `INDEPENDENT CHECK`, rewrite `#features` intro without company-pitch framing, and replace the `#darkmatter-film` audiobook dramatization copy (and matching JSON-LD `VideoObject` description) with a direct invitation to spatial software engineering.
+- **Crisp Pricing Overhaul & Built-In/Standalone Stack Positioning (`index.html`, `products.html`, `enterprise/index.html`, `main.js`):** Simplify the `#pricing` intro, Darkmatter Local (`$0 forever`) card, and Darkmatter Pro (`$50/mo` per Contributor per repo, `$20/mo` Observer / Operator, free guided first-repo setup included) card by removing legalistic compliance-memo copy, `.guided-setup-callout`, and `.dm-browser-secondary-note`, while preserving exact catalog prices, Homebrew install commands, and untouched `scripts/check-site.ts` and `cloud-app-manifest.json` contracts. Rewrite `#features`, `#quickstart`, `#components`, `#memoria`, `products.html`, `enterprise/index.html`, and `main.js` `installMeta` notes so **Darkmatter** markets spatial engineering with Decapod and Memoria built in, **Decapod** leads with metacognition and ships built into Darkmatter or standalone (with Memoria built in), and **Memoria** ships built into Decapod and also standalone.
+- **Talk-to-Us Drawer & `/contact/` Direct Darkmatter Copy (`main.js`, `contact/index.html`):** Replace `"30-min Founder Call"` and `"Architecture, agent governance, 2027 security remediation & Darkmatter Pro"` in `main.js` with `"Talk about Darkmatter"` and `"Darkmatter walkthrough & team rollout"`, and remove `"bounded guided setup"`, `"shared repository custody"`, and `"no implied SLA"` boilerplate from `contact/index.html` while keeping the live appointment embed, timezone indicator, direct fallback link, and schema intact.
+- **P0 Footer Occlusion Fix & Dark Pricing Contrast (`styles.css`, `index.html`, `tests/end_user_copy_and_footer_test.ts`):** Establish an explicit stacking context on `.footer` (`position: relative; z-index: 3;`) so `footer.footer` paints strictly above the fixed opaque `.dm-field-backdrop` (`z-index: 0`), restore legible contrast for `.pricing-section .capabilities-heading > p` and `.pricing-section .text-link`, tighten `.footer-tagline`, and enforce permanent Deno negative-control tests plus desktop (`1440x900`) and mobile (`390x844`) real headless Chrome `document.elementFromPoint(...)` verification.
+
 ## Hosted Darkmatter Mobile UX Convergence & Pre-Cached DecapodLabs Governance Estate Publication (`code_01manrvjwxfwph73`)
 
 Publish the compiled 86-file hosted Darkmatter portal bundle (`asset_release: 20261224-pro-purchase-first-funnel`, `source_revision: 6bf412747c850087c7855c3f84f001c171eb2d60`, `source_clean: true`) to `https://decapodlabs.ai/darkmatter/` so visitors on desktop and mobile immediately experience real Decapod governance data with clean mobile ergonomics and zero database migration:
@@ -531,7 +539,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 375 across `.github/` (2), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (315), `darkmatter-stage.js/` (1), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (10), `shared/` (1), `signup/` (1), `status/` (1), `tests/` (18), `whole-system/` (2)
+- Tracked significant codebase files: 376 across `.github/` (2), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (315), `darkmatter-stage.js/` (1), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (10), `shared/` (1), `signup/` (1), `status/` (1), `tests/` (19), `whole-system/` (2)
 - Core modules: 0 | Workflows: 2 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -539,8 +547,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `49e465a367282e156fcb074c8bbb7d7de539ac2d819c9d81b6b3f7f3da01bbb5`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (18 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `e56885a4a344be1539d2a459efee90a41a3c12962bbb9813b3c3bd9b30daf3d5`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (19 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

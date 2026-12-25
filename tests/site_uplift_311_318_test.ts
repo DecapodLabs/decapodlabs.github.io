@@ -346,7 +346,9 @@ Deno.test('Compact zero-scroll Talk to us calendar drawer and /contact/ booking 
   );
   assert(
     mainJs.includes('syncTalkFrameScale') &&
-      mainJs.includes('30-min Founder Call') &&
+      mainJs.includes('Talk about Darkmatter') &&
+      mainJs.includes('Darkmatter walkthrough & team rollout') &&
+      !mainJs.includes('2027 security remediation') &&
       mainJs.includes('dl-cal-mask-clack') &&
       mainJs.includes('/assets/mascot-github-avatar.png') &&
       mainJs.includes('renderNativeTalkScheduler') &&
@@ -505,10 +507,11 @@ Deno.test('#315/#317 Monumental gravitational Darkmatter title plane and exact s
   const monumentSlice = indexHtml.slice(monumentIdx, heroInnerIdx);
   assert(!/<p\b/i.test(monumentSlice), 'monumental title plane must not place any <p> ahead of .hero-body');
   assert(
-    monumentSlice.includes('DARKMATTER BY DECAPOD LABS') &&
+    !monumentSlice.includes('DARKMATTER BY DECAPOD LABS') &&
+      !monumentSlice.includes('dm-monument-attribution') &&
       monumentSlice.includes('Darkmatter') &&
       monumentSlice.includes('Know your software.'),
-    'monumental title plane must present exact attribution, Darkmatter display word, and separated tagline',
+    'monumental title plane must omit redundant DARKMATTER BY DECAPOD LABS attribution while presenting Darkmatter display word and separated tagline',
   );
   assert(
     stylesCss.includes('.dm-monument-word-base') &&

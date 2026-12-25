@@ -1794,6 +1794,8 @@ pre code {
 }
 
 .footer {
+  position: relative;
+  z-index: 3;
   background: #050608;
   color: var(--obsidian-ink);
   border-top: 1px solid var(--obsidian-border);
@@ -4780,6 +4782,10 @@ pre code {
   color: #f4f3ef;
 }
 
+.pricing-section .capabilities-heading > p {
+  color: rgba(244, 243, 239, 0.78);
+}
+
 .pricing-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4858,30 +4864,14 @@ pre code {
   color: rgba(244, 243, 239, 0.88);
 }
 
-.guided-setup-callout {
-  padding: 16px 18px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(7, 8, 10, 0.55);
+.pricing-section .text-link {
+  color: #7dd3fc;
+  border-bottom-color: rgba(125, 211, 252, 0.35);
 }
 
-.guided-setup-callout h4 {
-  margin: 4px 0 8px;
-  font-size: 17px;
-  color: #fff;
-}
-
-.guided-setup-callout p {
-  margin: 0 0 10px;
-  font-size: 14px;
-  line-height: 1.55;
-  color: rgba(244, 243, 239, 0.84);
-}
-
-.guided-setup-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 20px;
+.pricing-section .text-link:hover {
+  color: #bae6fd;
+  border-bottom-color: #bae6fd;
 }
 
 .pricing-actions {
@@ -7886,30 +7876,6 @@ body.home-obsidian.has-dm-stage > header.nav.is-dm-revealed {
   transform: translate3d(var(--dm-shift-x, 0px), var(--dm-shift-y, 0px), 0);
 }
 
-.dm-monument-attribution {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  margin: 0 0 clamp(10px, 1.4vh, 16px);
-  font-family: var(--font-mono);
-  font-size: clamp(11.5px, 0.98vw, 14px);
-  font-weight: 650;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: #ede9df;
-  line-height: 1.3;
-  text-shadow: 0 2px 14px rgba(3, 5, 10, 0.95);
-}
-
-.dm-monument-rule {
-  display: inline-block;
-  width: clamp(20px, 3.6vw, 54px);
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(237, 233, 223, 0.56), transparent);
-  flex-shrink: 0;
-}
-
 .dm-monument-word {
   position: relative;
   display: inline-grid;
@@ -8713,27 +8679,6 @@ body.home-obsidian.has-dm-stage > header.nav.is-dm-revealed {
   color: #7dd3fc;
 }
 
-.dm-browser-secondary-note {
-  margin: 22px 0 0;
-  padding: 14px 18px;
-  border-radius: 10px;
-  background: rgba(15, 23, 42, 0.48);
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  font-size: 14px;
-  line-height: 1.55;
-  color: rgba(226, 232, 240, 0.82);
-}
-
-.dm-browser-secondary-note a {
-  color: #7dd3fc;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.dm-browser-secondary-note a:hover {
-  text-decoration: underline;
-}
-
 /* Individual Component Map Section (#components) */
 .dm-components-section {
   padding: clamp(64px, 7.5vw, 104px) 0;
@@ -9120,17 +9065,6 @@ html.dl-mobile-nav-open {
 
   .dm-monument-plane::before {
     inset: -8px -10px;
-  }
-
-  .dm-monument-attribution {
-    font-size: 10.5px;
-    letter-spacing: 0.14em;
-    gap: 8px;
-    margin-bottom: 8px;
-  }
-
-  .dm-monument-rule {
-    width: 16px;
   }
 
   .dm-monument-word {
