@@ -192,7 +192,7 @@
       reason: 'approved',
       timeZone: tz,
       directUrl: check.url,
-      headline: 'Select a time for a 30-minute founder discovery call',
+      headline: 'Select a time for a 30-minute Darkmatter walkthrough',
       detail: 'Times are shown in your detected timezone (' + tz + '). No Decapod account required; confirmation includes meeting link, cancellation, and rescheduling.',
     };
   }

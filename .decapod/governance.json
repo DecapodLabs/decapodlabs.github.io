@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "47c91138a500206fc36eef84cae8fe7cb203e2b0",
+    "accepted_commit": "cfc4cb48724aa4e6a336d20e4e91a8ba70324b59",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -145,62 +145,62 @@
     }
   },
   "change": {
-    "id": "change_01MANVV5H789SNENT55W87JE40",
-    "base_commit": "47c91138a500206fc36eef84cae8fe7cb203e2b0",
+    "id": "change_01MANXPBA50VFZD0T4EREGYAFN",
+    "base_commit": "cfc4cb48724aa4e6a336d20e4e91a8ba70324b59",
     "target_base": "origin/main"
   },
   "claims": {
-    "end-user-copy-stack-and-footer-fix": {
-      "statement": "Homepage, Products, and Enterprise pages replace VC pitch-deck eyebrows, compliance-memo pricing boilerplate, and audiobook dramatization with direct end-user tool copy and built-in/standalone Darkmatter-Decapod-Memoria positioning, while .footer renders above .dm-field-backdrop with verified hit-test visibility, zero overflow, zero JS errors, zero U+2014 em-dashes, and untouched cloud-app-manifest.json and scripts/check-site.ts.",
-      "falsifier": "Any failure in scripts/check-site.ts, 88/88 Deno tests (including tests/end_user_copy_and_footer_test.ts), headless Chrome desktop/mobile footer elementFromPoint or overflow checks, cloud-app-manifest.json diff check, or decapod validate.",
+    "claim_craft_boundaries_02": {
+      "statement": "Signed portal provenance surfaces (cloud-app-manifest.json, darkmatter/, admin/, pricing.html, pricing/index.html) and scripts/check-site.ts remain untouched, with zero U+2014 em-dashes and exact catalog pricing preserved",
+      "falsifier": "git diff --name-only origin/main touches any forbidden provenance path or scripts/check-site.ts, or check-site.ts / publication_provenance_test.ts / end_user_copy_and_footer_test.ts fails",
       "status": "supported",
       "proof_refs": [
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests/",
-        "headless-chrome-cdp:1440x900,390x844:overflow=0:jsErrors=0:footer.hitInsideFooter=true"
+        "tests/end_user_copy_and_footer_test.ts",
+        "tests/publication_provenance_test.ts"
+      ]
+    },
+    "claim_craft_contrast_01": {
+      "statement": "All 22 public routes of decapodlabs.ai pass WCAG AA contrast with zero contrast violations, zero horizontal overflow, zero JS/console errors, zero local 404s, zero broken images, and hit-testable footers on both 1440x900 desktop and 390x844 mobile viewports",
+      "falsifier": "Headless Chrome CDP audit reports any contrast violation, overflowX > 0, JS error, local HTTP >= 400, broken image, or occluded footer via elementFromPoint on any of the 22 public routes",
+      "status": "supported",
+      "proof_refs": [
+        "deno test --no-remote --no-npm --allow-read=. tests/ (91 passed, 0 failed)",
+        "headless Chrome CDP 22-route desktop (1440x900) and mobile (390x844) audit + PNG visual inspection",
+        "tests/craftsman_ui_ux_test.ts"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-end-user-copy-and-footer",
-      "summary": "Replace VC pitch-deck eyebrows and compliance-memo boilerplate with direct end-user tool language, align built-in/standalone Darkmatter-Decapod-Memoria positioning, fix P0 footer occlusion above .dm-field-backdrop and pricing dark-surface contrast, and add negative-control Deno + headless Chrome tests.",
-      "input_digest": "sha256:e2543989f4e29f0c0c0e552b03cd9bb5969119220ced0880226b55b16db1bf4c",
+      "id": "ckpt_craftsman_ui_ux_01",
+      "summary": "Full-estate craftsman UI/UX refinement across decapodlabs.ai: P0 contrast rescue on /assurance/, /specs/, homepage #film, essays, /decapod.html, and WCAG AA vermilion CTAs; deep obsidian header & footer unity; balanced 3+2 component and evidence grids; compact mobile ergonomics; Talk-to-Us focus polish; living specs and tests/craftsman_ui_ux_test.ts",
+      "input_digest": "sha256:d5df69e540a43b37b11975836a1a14e72eebf97dc3fe728cf4cdea22d476237e",
       "proof_refs": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests/",
-        "headless-chrome-cdp:1440x900,390x844:overflow=0:jsErrors=0:footer.hitInsideFooter=true"
-      ]
-    },
-    {
-      "id": "cp-contact-and-drawer-craft",
-      "summary": "Replace 2027 security remediation and compliance boilerplate in main.js Talk-to-Us drawer and contact/index.html with direct Darkmatter walkthrough & team rollout copy, update negative-control tests, and refresh living specs.",
-      "input_digest": "sha256:c55b0ae9ee81c3ffc58812c9c2819836a8dbb12511dac605c16070bcf9c2b5d4",
-      "proof_refs": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests/"
+        "scripts/check-site.ts",
+        "tests/craftsman_ui_ux_test.ts"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MANVV5H789SNENT55W87JE40": {
+    "intent:change_01MANXPBA50VFZD0T4EREGYAFN": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "site"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MANVV5H789SNENT55W87JE40",
+      "id": "intent:change_01MANXPBA50VFZD0T4EREGYAFN",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Replace VC pitch-deck eyebrows and copy with direct end-user tool language\n\nReplace VC pitch-deck eyebrows and corporate framing with direct end-user tool language across index.html and matching pages, simplify Darkmatter Local (Free) and pricing section copy, add negative-control tests, and verify rendered layout.",
-      "refined_intent": "Replace VC pitch-deck eyebrows and copy with direct end-user tool language\n\nReplace VC pitch-deck eyebrows and corporate framing with direct end-user tool language across index.html and matching pages, simplify Darkmatter Local (Free) and pricing section copy, add negative-control tests, and verify rendered layout.",
+      "raw_intent": "Craftsman UI/UX audit and refinement across decapodlabs.ai public pages",
+      "refined_intent": "Craftsman UI/UX audit and refinement across decapodlabs.ai public pages",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -209,13 +209,23 @@
     "plan": {
       "constraints": {
         "file_touch_budget": null,
-        "forbidden_paths": []
+        "forbidden_paths": [
+          "cloud-app-manifest.json",
+          "darkmatter/",
+          "admin/",
+          "pricing.html",
+          "pricing/index.html",
+          "scripts/check-site.ts"
+        ]
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Replace VC pitch-deck eyebrows and copy with direct end-user tool language\n\nReplace VC pitch-deck eyebrows and corporate framing with direct end-user tool language across index.html and matching pages, simplify Darkmatter Local (Free) and pricing section copy, add negative-control tests, and verify rendered layout.",
+      "intent": "Visually inspect all major decapodlabs.ai pages at 1440x900 and 390x844 in headless Chrome and execute a bespoke craftsman UI/UX refinement pass fixing contrast regressions (/assurance/, /specs/, essay CTAs, decapod.html copy buttons and bylines, WCAG AA vermilion buttons), optical alignment, mobile ergonomics, nav/footer unity, and direct end-user built-in/standalone clarity without touching signed portal bundles or scripts/check-site.ts",
       "phases": [],
       "proof_hooks": [
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. tests/",
+        "headless Chrome 1440x900 + 390x844 visual screenshot & DOM audit across all modified routes",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
@@ -223,58 +233,42 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated for Talk-to-Us drawer and /contact/ Darkmatter walkthrough copy alongside footer stacking context and pricing contrast fixes.",
-          "reviewed_code_fingerprint": "e56885a4a344be1539d2a459efee90a41a3c12962bbb9813b3c3bd9b30daf3d5",
-          "reviewed_diff_fingerprint": "62cec5311dffecbea54c6c49dfbd281b56b1f48b3a554ba1fd48b38c63cbe205",
-          "spec_material_hash": "1bf1e24ce34d411c6adce237393b3d66accb55723206d0e5331d1ade3083f4fc"
+          "reason": "Documented obsidian surface scoping, WCAG AA vermilion floor, fallback background-color resilience, 3+2 6-column subgrids, deep obsidian nav opacity, and tests/craftsman_ui_ux_test.ts",
+          "reviewed_code_fingerprint": "ca4ada054c08fbf4c25acd94fc1ade403b8b57a471009fab6f6ba1ef11a5a16f",
+          "reviewed_diff_fingerprint": "db51c2cb4d3677f419d57a4b2bf907050d2faa1beee6dbb65229484b2fa089ad",
+          "spec_material_hash": "4059bac5d45356b0765bb393cec2a298b0ac5880dc6891a03c3812c7fa472348"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated for /contact/ and #dlTalkCalendarDrawer Darkmatter walkthrough copy alongside homepage/products/enterprise copy and footer fixes.",
-          "reviewed_code_fingerprint": "e56885a4a344be1539d2a459efee90a41a3c12962bbb9813b3c3bd9b30daf3d5",
-          "reviewed_diff_fingerprint": "62cec5311dffecbea54c6c49dfbd281b56b1f48b3a554ba1fd48b38c63cbe205",
-          "spec_material_hash": "0f2d18053865d68fa616c05709a82f3c8465af0150aade0378ae6251bc83c6b5"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Static marketing and scheduling copy plus CSS stacking fix; no deployment, workflow, or operational runbook change.",
-          "reviewed_code_fingerprint": "e56885a4a344be1539d2a459efee90a41a3c12962bbb9813b3c3bd9b30daf3d5",
-          "reviewed_diff_fingerprint": "62cec5311dffecbea54c6c49dfbd281b56b1f48b3a554ba1fd48b38c63cbe205",
-          "spec_material_hash": "ee80a58b870a7b76912b6c0a52e0ef8332c64b9fb02c3b7eb4f6a085768b9340"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security posture, CSP, credential, or portal manifest changes; cloud-app-manifest.json untouched.",
-          "reviewed_code_fingerprint": "e56885a4a344be1539d2a459efee90a41a3c12962bbb9813b3c3bd9b30daf3d5",
-          "reviewed_diff_fingerprint": "62cec5311dffecbea54c6c49dfbd281b56b1f48b3a554ba1fd48b38c63cbe205",
-          "spec_material_hash": "75914c65abd5c2aca206bbd24fe7c0748574d94627c706d5279190842ebcecd8"
+          "reason": "Documented cache-busted ?v=20261225-craft surfaces, updated specs/specs.css SHA-256 pin, unified nav/footer/walkthrough contracts, and 22-route Chrome + 91-test verification",
+          "reviewed_code_fingerprint": "ca4ada054c08fbf4c25acd94fc1ade403b8b57a471009fab6f6ba1ef11a5a16f",
+          "reviewed_diff_fingerprint": "db51c2cb4d3677f419d57a4b2bf907050d2faa1beee6dbb65229484b2fa089ad",
+          "spec_material_hash": "524a03646df36172b5c9a3bfc3e16fe82b89b87309a9010c13a2c8b42f21f289"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Replace VC pitch-deck eyebrows and copy with direct end-user tool language",
+      "title": "Craftsman UI/UX audit and refinement across decapodlabs.ai public pages",
       "todo_ids": [
-        "code_01manvrf1ngbvxer"
+        "fend_01manxjfprqjvtrb"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798178786Z"
+      "updated_at": "1798181474Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:35bea87a6c104c2f18ec196f692d96f853820333f7cbe4dcc3c564cec0cde92e",
+      "artifact_hash": "sha256:b14190c0e14bc3731f1f626267fc32bf10b071d894d5683422406d331518f27a",
       "checks": [
         {
-          "name": "chrome-cdp-desktop-mobile-footer",
+          "name": "chrome-visual-22-routes",
           "status": "passed"
         },
         {
-          "name": "deno-test-suite",
+          "name": "deno-tests-91",
           "status": "passed"
         },
         {
@@ -287,97 +281,98 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MANVV5H789SNENT55W87JE40",
+            "intent_id": "intent:change_01MANXPBA50VFZD0T4EREGYAFN",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MANVV5H789SNENT55W87JE40",
+            "intent_id": "intent:change_01MANXPBA50VFZD0T4EREGYAFN",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MANVV5VEMXP431PPSMABN6Z5",
+            "detail": "trajectory:branch_01MANXPBJKJHMRMAZQP38HZK34",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MANVV5H789SNENT55W87JE40",
+            "intent_id": "intent:change_01MANXPBA50VFZD0T4EREGYAFN",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MANVV5VEMXP431PPSMABN6Z5",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MANVV5H789SNENT55W87JE40",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MANVV5VEMXP431PPSMABN6Z5": {
+          "branch_01MANXPBJKJHMRMAZQP38HZK34": {
             "evidence_only": true,
-            "id": "branch_01MANVV5VEMXP431PPSMABN6Z5",
-            "intent_id": "intent:change_01MANVV5H789SNENT55W87JE40",
+            "id": "branch_01MANXPBJKJHMRMAZQP38HZK34",
+            "intent_id": "intent:change_01MANXPBA50VFZD0T4EREGYAFN",
             "steps": [
               {
                 "action": "verification",
                 "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
                 "custody_event_id": "event:4",
                 "observations": [
+                  "styles.css",
+                  "tecr.css",
+                  "specs/specs.css",
+                  "trust/trust.css",
+                  "main.js",
+                  "contact/booking.js",
                   "index.html",
                   "products.html",
+                  "decapod.html",
                   "enterprise/index.html",
+                  "assurance/index.html",
+                  "specs/index.html",
                   "styles.css",
+                  "tecr.css",
+                  "specs/specs.css",
+                  "trust/trust.css",
                   "main.js",
-                  "cloud-app-manifest.json",
-                  "scripts/check-site.ts",
+                  "contact/booking.js",
                   "index.html",
                   "products.html",
+                  "decapod.html",
                   "enterprise/index.html",
-                  "styles.css",
-                  "main.js",
-                  "tests/end_user_copy_and_footer_test.ts",
-                  "tests/site_uplift_311_318_test.ts",
-                  "tests/product_walkthrough_205_206_207_test.ts",
+                  "assurance/index.html",
+                  "contact/index.html",
+                  "films/index.html",
+                  "research/index.html",
+                  "research/benchmarks/index.html",
+                  "research/rollback/index.html",
+                  "research/cases/authorization-repair/index.html",
+                  "trust/index.html",
+                  "status/index.html",
+                  "clack/index.html",
+                  "gate/index.html",
+                  "trwa.html",
+                  "teea.html",
+                  "tbop.html",
+                  "tecr.html",
+                  "tiai.html",
+                  "ltaw/index.html",
+                  "specs/index.html",
+                  "specs/extension-sdk/index.html",
+                  "specs/causal-inquisition/index.html",
+                  "specs/crypto-agility/index.html",
+                  "tests/craftsman_ui_ux_test.ts",
                   ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
-                  "scripts/check-site.ts passed: 16 documents, 826 local assets, 209 fragment links, 12 JSON-LD blocks, 74 sitemap URLs",
-                  "deno test tests/ passed: 88 passed, 0 failed across 18 test files including end_user_copy_and_footer_test.ts",
-                  "Headless Chrome CDP verified /, /products.html, /enterprise/ at 1440x900 and 390x844: 0px overflow, 0 JS errors, footer height 521px desktop / 1550px mobile, footer.contains(elementFromPoint)===true, 0 clipped links, pricing intro & link contrast verified visually"
+                  "scripts/check-site.ts passed (16 docs, 838 local assets, 209 fragment links, 74 sitemap URLs)",
+                  "deno test passed 91/91 including new tests/craftsman_ui_ux_test.ts with WCAG AA negative control",
+                  "Headless Chrome 1440x900 + 390x844 verified 22/22 routes: 0 overflowX, 0 JS errors, 0 local 404s, 0 broken images, 0 WCAG contrast violations, 22/22 hit-testable footers on desktop and mobile"
                 ],
                 "proof_refs": [
                   "static-source",
-                  "deno-test-suite",
-                  "chrome-cdp-desktop-mobile-footer"
+                  "deno-tests-91",
+                  "chrome-visual-22-routes"
                 ],
                 "scope": [
-                  "site"
+                  "root"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "contact/index.html",
-                  "contact/index.html",
-                  "main.js",
-                  "tests/end_user_copy_and_footer_test.ts",
-                  "tests/site_uplift_311_318_test.ts",
-                  "Removed 2027 security remediation and compliance-memo boilerplate from main.js Talk-to-Us drawer and contact/index.html; 88/88 Deno tests and scripts/check-site.ts pass"
-                ],
-                "proof_refs": [
-                  "static-source",
-                  "deno-test-suite"
-                ],
-                "scope": [
-                  "site"
-                ],
-                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -387,51 +382,76 @@
       "declared_commands": [
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
         "deno test --no-remote --no-npm --allow-read=. tests/",
-        "headless-chrome-cdp-verify-1440x900-390x844"
+        "headless Chrome CDP 22-route desktop 1440x900 + mobile 390x844 visual and DOM audit"
       ],
       "destination": "pull request",
       "evidence": [
-        "Headless Chrome CDP verified /, /products.html, /enterprise/ at 1440x900 and 390x844: 0px overflow, 0 JS errors, footer height 521px desktop / 1550px mobile, footer.contains(elementFromPoint)===true, 0 clipped links, pricing intro & link contrast verified visually",
-        "Removed 2027 security remediation and compliance-memo boilerplate from main.js Talk-to-Us drawer and contact/index.html; 88/88 Deno tests and scripts/check-site.ts pass",
-        "deno test tests/ passed: 88 passed, 0 failed across 18 test files including end_user_copy_and_footer_test.ts",
-        "scripts/check-site.ts passed: 16 documents, 826 local assets, 209 fragment links, 12 JSON-LD blocks, 74 sitemap URLs"
+        "Headless Chrome 1440x900 + 390x844 verified 22/22 routes: 0 overflowX, 0 JS errors, 0 local 404s, 0 broken images, 0 WCAG contrast violations, 22/22 hit-testable footers on desktop and mobile",
+        "deno test passed 91/91 including new tests/craftsman_ui_ux_test.ts with WCAG AA negative control",
+        "scripts/check-site.ts passed (16 docs, 838 local assets, 209 fragment links, 74 sitemap URLs)"
       ],
       "inspected_files": [
-        "cloud-app-manifest.json",
-        "contact/index.html",
+        "assurance/index.html",
+        "contact/booking.js",
+        "decapod.html",
         "enterprise/index.html",
         "index.html",
         "main.js",
         "products.html",
-        "scripts/check-site.ts",
-        "styles.css"
+        "specs/index.html",
+        "specs/specs.css",
+        "styles.css",
+        "tecr.css",
+        "trust/trust.css"
       ],
-      "intent_id": "intent:change_01MANVV5H789SNENT55W87JE40",
+      "intent_id": "intent:change_01MANXPBA50VFZD0T4EREGYAFN",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
+        "assurance/index.html",
+        "clack/index.html",
+        "contact/booking.js",
         "contact/index.html",
+        "decapod.html",
         "enterprise/index.html",
+        "films/index.html",
+        "gate/index.html",
         "index.html",
+        "ltaw/index.html",
         "main.js",
         "products.html",
+        "research/benchmarks/index.html",
+        "research/cases/authorization-repair/index.html",
+        "research/index.html",
+        "research/rollback/index.html",
+        "specs/causal-inquisition/index.html",
+        "specs/crypto-agility/index.html",
+        "specs/extension-sdk/index.html",
+        "specs/index.html",
+        "specs/specs.css",
+        "status/index.html",
         "styles.css",
-        "tests/end_user_copy_and_footer_test.ts",
-        "tests/product_walkthrough_205_206_207_test.ts",
-        "tests/site_uplift_311_318_test.ts"
+        "tbop.html",
+        "tecr.css",
+        "tecr.html",
+        "teea.html",
+        "tests/craftsman_ui_ux_test.ts",
+        "tiai.html",
+        "trust/index.html",
+        "trust/trust.css",
+        "trwa.html"
       ],
       "next_transitions": [
-        "Refine plan and declare falsifiable checks",
-        "Stage authored changes, record governance checkpoint, commit, and run decapod validate --format json"
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "site"
+        "root"
       ],
-      "run_id": "branch_01MANVV5VEMXP431PPSMABN6Z5",
+      "run_id": "branch_01MANXPBJKJHMRMAZQP38HZK34",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01manvrf1ngbvxer",
+      "task_id": "fend_01manxjfprqjvtrb",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

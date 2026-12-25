@@ -400,7 +400,7 @@
   gap: 12px;
 }
 
-.specs-card a {
+.specs-card a:not(.btn) {
   color: var(--ink);
   font-weight: 560;
   text-decoration: underline;
@@ -408,18 +408,41 @@
   text-underline-offset: 3px;
 }
 
-.specs-card a:hover {
+.specs-card a:not(.btn):hover {
   color: var(--accent-ink);
   text-decoration-color: var(--accent-ink);
 }
 
-.specs-section-dark .specs-card a {
+.specs-section-dark .specs-card a:not(.btn) {
   color: #ffffff;
   text-decoration-color: var(--obsidian-border-strong);
 }
 
 .specs-card a.btn {
   text-decoration: none;
+}
+
+.specs-card a.btn-dark {
+  background: var(--obsidian);
+  border-color: var(--obsidian);
+  color: #ffffff;
+}
+
+.specs-card a.btn-dark:hover {
+  background: #1d2230;
+  border-color: #1d2230;
+  color: #ffffff;
+}
+
+.specs-page .btn-primary {
+  background: #d13b1b;
+  border-color: #d13b1b;
+  color: #ffffff;
+}
+
+.specs-page .btn-primary:hover {
+  background: #b93215;
+  border-color: #b93215;
 }
 
 /* Status pills distinguishing shipped vs open specification contracts */
