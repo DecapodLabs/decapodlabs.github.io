@@ -25,13 +25,13 @@
 <link rel="describedby" href="/llms.txt" type="text/plain">
 <link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
 <link rel="icon" type="image/png" href="assets/favicon.png">
-<link rel="stylesheet" href="styles.css?v=20261225-amoeba">
+<link rel="stylesheet" href="styles.css?v=20261225-molecular">
 <script>
 if (window.location.hash === "#tecr") window.location.replace("/tecr.html");
 else if (window.location.hash === "#thesis") window.location.replace("/decapod.html#thesis");
 </script>
-<script src="darkmatter-stage.js?v=20261225-amoeba" defer></script>
-<script src="main.js?v=20261225-craft" defer></script>
+<script src="darkmatter-stage.js?v=20261225-molecular" defer></script>
+<script src="main.js?v=20261225-molecular" defer></script>
 <title>Darkmatter by Decapod Labs | Know your software.</title>
 <script type="application/ld+json">
 {
@@ -187,25 +187,25 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
       <div class="nav-dropdown">
         <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
         <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/#memoria" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/memoria.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Memoria</strong><span>Agent-operated Git second brain</span></span>
+          </a>
           <a href="https://decapodlabs.ai/darkmatter/" class="nav-dropdown-item">
             <img class="nav-product-icon" src="/assets/icons/darkmatter-mark.webp" alt="" width="28" height="28">
             <span class="nav-dropdown-copy"><strong>Darkmatter</strong><span>Spatial workspace &amp; change provenance</span></span>
           </a>
           <a href="/decapod.html" class="nav-dropdown-item">
             <img class="nav-product-icon" src="/assets/icons/decapod.webp" alt="" width="28" height="28">
-            <span class="nav-dropdown-copy"><strong>Decapod</strong><span>Local-first governance kernel</span></span>
-          </a>
-          <a href="#memoria" class="nav-dropdown-item">
-            <img class="nav-product-icon" src="/assets/icons/memoria.webp" alt="" width="28" height="28">
-            <span class="nav-dropdown-copy"><strong>Memoria</strong><span>Your second brain, stored in Git</span></span>
-          </a>
-          <a href="/docs/darkmatter/amnion-and-tui/" class="nav-dropdown-item">
-            <img class="nav-product-icon" src="/assets/icons/amnion.webp" alt="" width="28" height="28">
-            <span class="nav-dropdown-copy"><strong>Amnion</strong><span>Terminal UI for governed agent work</span></span>
+            <span class="nav-dropdown-copy"><strong>Decapod</strong><span>Agent-operated governance kernel</span></span>
           </a>
           <a href="/clack/index.html" class="nav-dropdown-item">
             <img class="nav-product-icon" src="/assets/icons/clack.webp" alt="" width="28" height="28">
             <span class="nav-dropdown-copy"><strong>Clack</strong><span>Native macOS agent workspace</span></span>
+          </a>
+          <a href="/docs/darkmatter/amnion-and-tui/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/amnion.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Amnion</strong><span>Terminal UI for governed agent work</span></span>
           </a>
         </div>
       </div>
@@ -215,8 +215,9 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
       <a class="nav-pricing" href="/#pricing">Pricing</a>
     </nav>
     <div class="nav-right-actions">
+      <a class="nav-icon-link" href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer" aria-label="Decapod Labs on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
       <a class="nav-talk" href="/contact/">Talk to us</a>
-      <a class="nav-cta" href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      <a class="nav-cta" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>
     </div>
   </div>
 </header>
@@ -239,7 +240,6 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
         <img src="/assets/icons/darkmatter-mark.png" alt="Darkmatter mark" width="26" height="26" decoding="sync">
       </picture>
       <div class="dm-hud-identity">
-        <span class="dm-hud-attribution">Darkmatter by Decapod Labs</span>
         <span class="dm-hud-telemetry" id="dmHudCommit">DecapodLabs/decapodlabs.github.io @ c10d7f73</span>
       </div>
     </div>
@@ -247,7 +247,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
     <div class="dm-hud-controls">
       <div class="dm-hud-pill-group" role="group" aria-label="Loaded repository projection">
         <button type="button" class="dm-hud-pill is-active" data-dm-dataset="site" aria-pressed="true">This site</button>
-        <button type="button" class="dm-hud-pill" data-dm-dataset="darkmatter" aria-pressed="false">Darkmatter v5.2.10</button>
+        <button type="button" class="dm-hud-pill" data-dm-dataset="darkmatter" aria-pressed="false">Darkmatter</button>
       </div>
       <div class="dm-hud-pill-group" role="group" aria-label="Projection view">
         <button type="button" class="dm-hud-pill is-active" data-dm-view="constellation" aria-pressed="true">Constellation</button>
@@ -305,7 +305,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
   <div class="dm-matrix-overlay" id="dmMatrixOverlay" hidden role="region" aria-label="Real module adjacency matrix">
     <div class="dm-matrix-head">
       <div>
-        <span class="dm-inspector-kicker">RECORDED DEPENDENCY MATRIX · DARKMATTER/5.2.10</span>
+        <span class="dm-inspector-kicker">RECORDED DEPENDENCY MATRIX · DARKMATTER</span>
         <p class="dm-matrix-sub">Click any module row to focus it in the 3D constellation. Numbers count verified cross-module references.</p>
       </div>
       <button type="button" class="dm-inspector-close" data-dm-view="constellation" aria-label="Close matrix view">Close ✕</button>
@@ -316,7 +316,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
   <aside class="dm-inspector" id="dmInspector" hidden aria-live="polite" aria-label="Selected module structural projection">
     <div class="dm-inspector-head">
       <div>
-        <span class="dm-inspector-kicker">PINNED STRUCTURAL PROJECTION · DARKMATTER/5.2.10</span>
+        <span class="dm-inspector-kicker">PINNED STRUCTURAL PROJECTION · DARKMATTER</span>
         <h2 id="dmInspectorId" class="dm-inspector-title">.decapod/managed/specs</h2>
       </div>
       <button type="button" class="dm-inspector-close" id="dmInspectorClose" aria-label="Close module inspector">✕</button>
@@ -350,21 +350,21 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
         <span class="capability-index">DARKMATTER · SPATIAL ENGINEERING PLANE</span>
         <h3>Know Your Software</h3>
         <p>Navigate repository architecture, reciprocal dependencies, revision deltas, recorded decisions, and commit-bound evidence across Constellation, Matrix, Spacetime, and terminal views. Ships with Decapod and Memoria built in.</p>
-        <p class="pillar-qualification">Shipped today in <code>darkmatter v5.2.10</code> (macOS Apple Silicon + web). Source-local with zero auto-upload (<a href="/trust/index.html">Trust &amp; Privacy →</a>).</p>
+        <p class="pillar-qualification">Shipped today on macOS Apple Silicon and web. Source-local with zero auto-upload (<a href="/trust/index.html">Trust &amp; Privacy →</a>).</p>
         <a class="capability-link" href="https://decapodlabs.ai/darkmatter/">Explore in Darkmatter <span aria-hidden="true">→</span></a>
       </article>
       <article class="capability-cell is-featured is-constitution">
         <span class="capability-index">DECAPOD · BUILT INTO DARKMATTER &amp; STANDALONE</span>
         <h3>Fleet Coherence &amp; Accountable Execution</h3>
         <p>Decapod gives agents metacognitive autonomy. They check assumptions against project rules, correct mistakes, and verify the result across Codex, Claude Code, Cursor, Antigravity, and Pi with task claims, isolated worktrees, living specs, and commit-bound proof.</p>
-        <p class="pillar-qualification"><code>decapod v0.201.x</code> (MIT / Apache-2.0) with Memoria built in. Free locally; shared custody via <a href="/#pricing">Darkmatter Pro</a> (<a href="/assurance/">Assurance →</a>).</p>
+        <p class="pillar-qualification">Operated directly by your coding agents and harnesses (MIT / Apache-2.0) with Memoria built in; review outcomes in Darkmatter and GitHub PRs (<a href="/assurance/">Assurance →</a>).</p>
         <a class="capability-link" href="https://decapodlabs.ai/docs/decapod/workflows/multi-agent/">Multi-agent workflows <span aria-hidden="true">→</span></a>
       </article>
       <article class="capability-cell is-featured">
         <span class="capability-index">MEMORIA · BUILT INTO DECAPOD &amp; STANDALONE</span>
         <h3>Shared Agent Knowledge</h3>
-        <p>Keep project context, architectural lessons, and research across sessions, harnesses, and model providers in portable Git storage.</p>
-        <p class="pillar-qualification">Built into <strong>Decapod</strong> and <strong>Darkmatter</strong>, or standalone via <code>brew install decapodlabs/tap/memoria</code> (<code>v0.2.0</code>, MIT).</p>
+        <p>Keep project context, architectural lessons, and research across sessions, harnesses, and model providers in portable Git storage operated by your agents.</p>
+        <p class="pillar-qualification">Built into <strong>Decapod</strong> and <strong>Darkmatter</strong>, or standalone via <code>brew install decapodlabs/tap/memoria</code> (MIT).</p>
         <a class="capability-link" href="#memoria">Explore Memoria <span aria-hidden="true">→</span></a>
       </article>
     </div>
@@ -628,7 +628,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
           <button type="button" id="copyBtn" aria-label="Copy installation command">Copy</button>
         </div>
         <div class="hero-console-foot">
-          <p class="hero-install-promise" id="copyStatus" aria-live="polite">macOS 14+ Apple Silicon bundle (darkmatter v5.2.10: Decapod, Memoria, Amnion, Pincher). Offline: darkmatter --repo . --read-only.</p>
+          <p class="hero-install-promise" id="copyStatus" aria-live="polite">macOS 14+ Apple Silicon bundle (Darkmatter with Decapod, Memoria, Amnion, and Pincher built in). Offline: darkmatter --repo . --read-only.</p>
           <a class="hero-text-link" id="installSource" href="https://github.com/DecapodLabs/homebrew-tap" target="_blank" rel="noopener noreferrer">Homebrew tap ↗</a>
           <p class="hero-install-finish">Run Decapod and Darkmatter <strong>free locally</strong> with multiple agents. Paid team access lets people and their agents share the same repository record.</p>
         </div>
@@ -658,11 +658,11 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
             <img src="/assets/icons/darkmatter-mark.png" alt="Darkmatter mark" width="44" height="44">
           </picture>
           <div>
-            <span class="dm-component-role">SPATIAL WORKSPACE · v5.2.10</span>
+            <span class="dm-component-role">SPATIAL WORKSPACE · HUMAN INTERFACE</span>
             <h3>Darkmatter</h3>
           </div>
         </div>
-        <p>Spatial workspace for live system architecture, revision deltas, and agent steering. Ships with Decapod and Memoria built in.</p>
+        <p>Direct human workspace for live system architecture, revision deltas, and agent steering. Ships with Decapod and Memoria built in.</p>
         <code class="dm-component-cmd">brew install decapodlabs/tap/darkmatter</code>
         <div class="dm-component-links">
           <a href="https://decapodlabs.ai/darkmatter/">Web workspace →</a>
@@ -875,8 +875,8 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
     <div class="closing-action">
       <p>Install Darkmatter free locally, explore in the browser, or upgrade to Pro when your team shares a repo.</p>
       <div class="closing-buttons">
-        <a class="btn btn-dm-blue" href="#quickstart">Install Darkmatter · Free <span aria-hidden="true">→</span></a>
         <a class="btn btn-primary" href="https://decapodlabs.ai/darkmatter/?intent=onboard&amp;purchase_contract=darkmatter_pro&amp;source=web&amp;seats=1&amp;billing=month">Get Darkmatter Pro <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost-dark" href="#quickstart">Install Darkmatter · Free <span aria-hidden="true">→</span></a>
         <a class="btn btn-ghost-dark" href="/pricing/">Estimate team cost <span aria-hidden="true">→</span></a>
         <a class="btn btn-ghost-dark" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>
       </div>

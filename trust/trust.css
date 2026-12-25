@@ -16,17 +16,16 @@
   outline-offset: 3px;
 }
 
-/* Commanding Obsidian Trust Cover */
+/* Commanding Obsidian Trust Cover with smooth alabaster depth bridge */
 .trust-hero {
   background:
-    radial-gradient(ellipse 64% 52% at 20% 0%, rgba(229, 72, 38, 0.13), transparent 72%),
-    linear-gradient(rgba(255, 255, 255, 0.026) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.026) 1px, transparent 1px),
+    radial-gradient(ellipse 64% 52% at 20% 0%, rgba(214, 62, 31, 0.11), transparent 72%),
+    radial-gradient(ellipse 48% 44% at 84% 12%, rgba(124, 198, 232, 0.085), transparent 70%),
     var(--obsidian);
-  background-size: 100% 100%, 76px 76px, 76px 76px, 100% 100%;
   color: var(--obsidian-ink);
-  padding: clamp(56px, 7.5vw, 96px) 0 clamp(48px, 6vw, 76px);
+  padding: clamp(56px, 7.2vw, 92px) 0 clamp(48px, 6vw, 72px);
   border-bottom: 1px solid var(--obsidian-border);
+  box-shadow: 0 22px 46px -26px rgba(6, 7, 10, 0.34);
 }
 
 .trust-hero-grid {

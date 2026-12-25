@@ -12,18 +12,17 @@ body.tecr-page {
   background: var(--bg);
 }
 
-/* Dramatic Obsidian Editorial Masthead */
+/* Obsidian Editorial Masthead with Molecular Continuity bridge */
 .letter-masthead {
   position: relative;
   background:
-    radial-gradient(ellipse 62% 52% at 20% 0%, rgba(229, 72, 38, 0.14), transparent 72%),
-    linear-gradient(rgba(255, 255, 255, 0.026) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.026) 1px, transparent 1px),
+    radial-gradient(ellipse 62% 52% at 20% 0%, rgba(214, 62, 31, 0.11), transparent 72%),
+    radial-gradient(ellipse 46% 40% at 84% 12%, rgba(124, 198, 232, 0.08), transparent 70%),
     var(--obsidian);
-  background-size: 100% 100%, 76px 76px, 76px 76px, 100% 100%;
   color: var(--obsidian-ink);
-  padding: clamp(44px, 6.5vw, 76px) 0 clamp(44px, 6vw, 68px);
+  padding: clamp(44px, 6.2vw, 72px) 0 clamp(44px, 5.6vw, 64px);
   border-bottom: 1px solid var(--obsidian-border);
+  box-shadow: 0 22px 46px -26px rgba(6, 7, 10, 0.32);
 }
 
 .letter-masthead-inner {
@@ -65,14 +64,14 @@ body.tecr-page {
 }
 
 .letter-header h1 {
-  max-width: 18ch;
-  font-family: var(--font-serif);
-  font-size: clamp(40px, 5.6vw, 66px);
-  font-weight: 700;
-  letter-spacing: -0.032em;
-  line-height: 1.05;
-  margin: 0 0 24px;
-  color: #f7f6f2;
+  max-width: 19ch;
+  font-family: var(--font-sans);
+  font-size: clamp(36px, 5vw, 58px);
+  font-weight: 680;
+  letter-spacing: -0.044em;
+  line-height: 1.04;
+  margin: 0 0 22px;
+  color: #f8f6f1;
   text-wrap: balance;
 }
 
@@ -321,12 +320,9 @@ body.tecr-page {
 
 .letter-masthead {
   background:
-    radial-gradient(ellipse 64% 52% at 18% 0%, rgba(229, 72, 38, 0.16), transparent 70%),
-    radial-gradient(ellipse 46% 44% at 88% 12%, rgba(56, 189, 248, 0.08), transparent 72%),
-    linear-gradient(rgba(255, 255, 255, 0.024) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.024) 1px, transparent 1px),
-    #07090e;
-  background-size: 100% 100%, 100% 100%, 72px 72px, 72px 72px, 100% 100%;
+    radial-gradient(ellipse 62% 52% at 18% 0%, rgba(214, 62, 31, 0.11), transparent 70%),
+    radial-gradient(ellipse 46% 44% at 88% 12%, rgba(124, 198, 232, 0.08), transparent 72%),
+    var(--obsidian);
 }
 
 .letter-closing {

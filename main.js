@@ -57,7 +57,7 @@
   const installMeta = Object.freeze({
     brew: {
       command: "brew install decapodlabs/tap/darkmatter && darkmatter",
-      note: "Verified macOS 14+ Apple Silicon bundle (darkmatter v5.2.10 with Decapod, Memoria, Amnion, and Pincher built in). Offline read-only mode: darkmatter --repo . --read-only.",
+      note: "macOS 14+ Apple Silicon bundle (Darkmatter with Decapod, Memoria, Amnion, and Pincher built in). Offline read-only mode: darkmatter --repo . --read-only.",
       href: "https://github.com/DecapodLabs/homebrew-tap",
       label: "Homebrew tap ↗"
     },
@@ -69,7 +69,7 @@
     },
     memoria: {
       command: "brew install decapodlabs/tap/memoria && memoria --version",
-      note: "Built into Decapod and also available standalone (v0.2.0, macOS & Linux). Zero external database; initialize locally with memoria init ~/my-memoria --local-only.",
+      note: "Built into Decapod and also available standalone (macOS & Linux). Agent-operated Git knowledge graph with zero external databases.",
       href: "https://decapodlabs.ai/docs/memoria/installation/",
       label: "Memoria install docs →"
     },

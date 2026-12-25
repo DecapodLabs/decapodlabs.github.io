@@ -1262,7 +1262,7 @@
       const baseR = Math.min(w, h) * 0.28 * expandScale;
       ctx.save();
       ctx.translate(cx, cy);
-      ctx.strokeStyle = `rgba(56, 189, 248, ${ringAlpha.toFixed(3)})`;
+      ctx.strokeStyle = `rgba(124, 198, 232, ${(ringAlpha * 0.82).toFixed(3)})`;
       ctx.lineWidth = 1;
       for (let i = 1; i <= 3; i++) {
         ctx.beginPath();
@@ -1350,7 +1350,7 @@
         if (alpha <= 0.008) continue;
 
         ctx.globalAlpha = alpha;
-        ctx.strokeStyle = isHighlighted ? "#5ccbff" : "rgba(125, 211, 252, 0.85)";
+        ctx.strokeStyle = isHighlighted ? "#7cc6e8" : "rgba(124, 198, 232, 0.78)";
         ctx.lineWidth = isHighlighted ? 1.55 : 0.85;
         ctx.beginPath();
         const midX = (pair.a.screenX + pair.b.screenX) * 0.5;
@@ -1361,8 +1361,9 @@
       }
     }
 
-    // 5. Draw real module stars back-to-front with halo, velocity streak on cosmic expansion, and labels on key hubs
+    // 5a. Draw all real module stars back-to-front (halos, velocity streaks, node bodies)
     projected.sort((a, b) => b.depthOrder - a.depthOrder);
+    const labelCandidates = [];
     for (let i = 0; i < projected.length; i++) {
       const n = projected[i];
       if (n.screenX < -120 || n.screenX > w + 120 || n.screenY < -120 || n.screenY > h + 120) continue;
@@ -1408,18 +1409,98 @@
         ctx.stroke();
       }
 
-      // Crisp micro-labels for focused node, neighbors, or top architectural hubs while inside Darkmatter
       const showLabel =
         t < 0.24 &&
         (isFocused ||
           (isNeighbor && state.width >= 640) ||
-          (!activeFocusId && n.degree >= (state.width < 640 ? 7 : 5)));
+          (!activeFocusId && n.degree >= (state.width < 640 ? 8 : 5)));
       if (showLabel) {
-        ctx.globalAlpha = alpha * clamp(1 - t * 4, 0, 1) * (isFocused ? 0.98 : 0.72);
-        ctx.font = `${isFocused ? "600 12px" : "500 10.5px"} "Geist Mono", ui-monospace, SFMono-Regular, monospace`;
-        ctx.fillStyle = isFocused ? "#ffffff" : "rgba(226, 232, 240, 0.88)";
-        ctx.fillText(n.comp.id, n.screenX + n.screenR + 7, n.screenY + 3.5);
+        labelCandidates.push({ node: n, isFocused, isNeighbor, alpha });
       }
+    }
+
+    // 5b. Dedicated collision-free top pass for constellation labels so no node ever overlaps text
+    if (labelCandidates.length > 0) {
+      labelCandidates.sort((a, b) => {
+        if (a.isFocused !== b.isFocused) return a.isFocused ? -1 : 1;
+        if (a.isNeighbor !== b.isNeighbor) return a.isNeighbor ? -1 : 1;
+        if (a.node.degree !== b.node.degree) return b.node.degree - a.node.degree;
+        return a.node.depthOrder - b.node.depthOrder;
+      });
+
+      const placedRects = [];
+      const maxLabels = activeFocusId ? (state.width < 640 ? 3 : 8) : (state.width < 640 ? 3 : 9);
+      const edgePad = state.width < 640 ? 14 : 18;
+      const topPad = state.width < 640 ? 92 : 68;
+      const bottomPad = state.width < 640 ? h - 220 : h - 180;
+      const labelFade = clamp(1 - t * 4, 0, 1);
+
+      function rectCollidesWithNodes(rx, ry, rw, rh, ownerNode) {
+        for (let j = 0; j < projected.length; j++) {
+          const other = projected[j];
+          if (other === ownerNode || other.screenAlpha < 0.16) continue;
+          const closestX = clamp(other.screenX, rx, rx + rw);
+          const closestY = clamp(other.screenY, ry, ry + rh);
+          const dx = other.screenX - closestX;
+          const dy = other.screenY - closestY;
+          const clearance = other.screenR + 6;
+          if (dx * dx + dy * dy < clearance * clearance) return true;
+        }
+        return false;
+      }
+
+      function rectCollidesWithLabels(rx, ry, rw, rh) {
+        for (let j = 0; j < placedRects.length; j++) {
+          const r = placedRects[j];
+          if (rx < r.x + r.w + 8 && rx + rw + 8 > r.x && ry < r.y + r.h + 5 && ry + rh + 5 > r.y) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      ctx.save();
+      ctx.textBaseline = "middle";
+      for (let i = 0; i < labelCandidates.length && placedRects.length < maxLabels; i++) {
+        const cand = labelCandidates[i];
+        const n = cand.node;
+        const fontSpec = `${cand.isFocused ? "600 12px" : "500 10.5px"} "Geist Mono", ui-monospace, SFMono-Regular, monospace`;
+        ctx.font = fontSpec;
+        const labelText = n.comp.id;
+        const textW = ctx.measureText(labelText).width;
+        const textH = cand.isFocused ? 16 : 14;
+        const gap = n.screenR + 9;
+
+        const spots = [
+          { x: n.screenX + gap, y: n.screenY - textH * 0.5 },
+          { x: n.screenX - gap - textW, y: n.screenY - textH * 0.5 },
+          { x: n.screenX - textW * 0.5, y: n.screenY - n.screenR - textH - 6 },
+          { x: n.screenX - textW * 0.5, y: n.screenY + n.screenR + 6 },
+        ];
+
+        let chosen = null;
+        for (let s = 0; s < spots.length; s++) {
+          const spot = spots[s];
+          if (spot.x < edgePad || spot.x + textW > w - edgePad) continue;
+          if (!cand.isFocused && (spot.y < topPad || spot.y + textH > bottomPad)) continue;
+          if (spot.y < 14 || spot.y + textH > h - 14) continue;
+          if (rectCollidesWithLabels(spot.x, spot.y, textW, textH)) continue;
+          if (!cand.isFocused && rectCollidesWithNodes(spot.x, spot.y, textW, textH, n)) continue;
+          if (cand.isFocused && s < 2 && rectCollidesWithNodes(spot.x, spot.y, textW, textH, n)) continue;
+          chosen = spot;
+          break;
+        }
+
+        if (!chosen) continue;
+        placedRects.push({ x: chosen.x, y: chosen.y, w: textW, h: textH });
+
+        ctx.globalAlpha = cand.alpha * labelFade * (cand.isFocused ? 0.98 : 0.78);
+        ctx.shadowColor = "rgba(6, 7, 10, 0.94)";
+        ctx.shadowBlur = 8;
+        ctx.fillStyle = cand.isFocused ? "#f8f6f1" : "rgba(232, 236, 244, 0.9)";
+        ctx.fillText(labelText, chosen.x, chosen.y + textH * 0.5);
+      }
+      ctx.restore();
     }
 
     ctx.globalAlpha = 1;
