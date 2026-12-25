@@ -180,6 +180,15 @@
         "scripts/check-site.ts",
         "tests/craftsman_ui_ux_test.ts"
       ]
+    },
+    {
+      "id": "ckpt_craftsman_ui_ux_02",
+      "summary": "Recorded explicit SECURITY.md and OPERATIONS.md spec reviews bound to current craftsman UI/UX candidate",
+      "input_digest": "sha256:6a0c84c161039dabce898180fb78bb5c2762bdd9bc6c5370da511a20dd3283f2",
+      "proof_refs": [
+        "scripts/check-site.ts",
+        "tests/craftsman_ui_ux_test.ts"
+      ]
     }
   ],
   "intents": {
@@ -245,6 +254,22 @@
           "reviewed_code_fingerprint": "ca4ada054c08fbf4c25acd94fc1ade403b8b57a471009fab6f6ba1ef11a5a16f",
           "reviewed_diff_fingerprint": "db51c2cb4d3677f419d57a4b2bf907050d2faa1beee6dbb65229484b2fa089ad",
           "spec_material_hash": "524a03646df36172b5c9a3bfc3e16fe82b89b87309a9010c13a2c8b42f21f289"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No workflow, portal export procedure, or deployment topology changed; verification remains offline check-site.ts, Deno test suite (91/91), and headless Chrome CDP visual verification",
+          "reviewed_code_fingerprint": "ca4ada054c08fbf4c25acd94fc1ade403b8b57a471009fab6f6ba1ef11a5a16f",
+          "reviewed_diff_fingerprint": "db51c2cb4d3677f419d57a4b2bf907050d2faa1beee6dbb65229484b2fa089ad",
+          "spec_material_hash": "ee80a58b870a7b76912b6c0a52e0ef8332c64b9fb02c3b7eb4f6a085768b9340"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Verified strictly static visual/CSS/HTML craft and WCAG AA contrast updates only: all 86 cloud-app-manifest.json portal files, darkmatter/, admin/, pricing*, scripts/check-site.ts, zero-script /specs/** (with recomputed exact SHA-256 specs/specs.css pin), zero-analytics boundaries, and confidentiality gates remain untouched and verified by 91/91 Deno tests",
+          "reviewed_code_fingerprint": "ca4ada054c08fbf4c25acd94fc1ade403b8b57a471009fab6f6ba1ef11a5a16f",
+          "reviewed_diff_fingerprint": "db51c2cb4d3677f419d57a4b2bf907050d2faa1beee6dbb65229484b2fa089ad",
+          "spec_material_hash": "75914c65abd5c2aca206bbd24fe7c0748574d94627c706d5279190842ebcecd8"
         }
       ],
       "state": "APPROVED",
@@ -255,7 +280,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798181474Z"
+      "updated_at": "1798181632Z"
     },
     "trajectory": {
       "active_boundaries": [
