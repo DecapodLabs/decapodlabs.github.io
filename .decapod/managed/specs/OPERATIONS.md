@@ -1,5 +1,10 @@
 # Operations
 
+## Hosted Darkmatter Mobile UX & Pre-Cached Governance Estate Publication (`code_01manrvjwxfwph73`)
+
+- **Clean Verbatim Portal Export & Source Verification (`cloud-app-manifest.json`, `darkmatter/preview/decapodlabs-*.json`):** Export the 86-file portal bundle from clean upstream commit `6bf412747c850087c7855c3f84f001c171eb2d60` (`source_clean: true`, `asset_release: "20261224-pro-purchase-first-funnel"`) into an isolated site worktree while retaining all prior revision-addressed `darkmatter/morphogenesis/<rev>/` directories, and verify `86/86` SHA-256 digests and byte-for-byte upstream source parity (`source_verified: true`). Note that because upstream commit `6bf412747c850087c7855c3f84f001c171eb2d60` retained `asset_release: "20261224-pro-purchase-first-funnel"`, operators should confirm post-merge edge cache freshness on `admin/admin.css`, `admin/darkmatter-superstructure-adapter.js`, and `darkmatter/index.html` after GitHub Pages deploys.
+- **Full Offline, Rendered & Governed Qualification Gate (`scripts/check-site.ts`, `tests/`, Headless Chrome, `decapod validate`):** Run untouched `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts`, all 17 Deno test suites (`85/85` passing), Python em-dash and `#434` confidentiality scans (`0` hits), and headless Chrome rendered checks across `1440x900`, `390x844`, and `320x568` (`0px` overflow, `0` overlapping preview pills, `200 OK` on all three `decapodlabs-*.json` governance snapshots, `0` runtime exceptions), followed by `decapod rpc --op specs.refresh`, governance plan/claim/spec-review/trajectory/checkpoint updates, and `decapod validate --format json` (`publication_ready: true`) prior to PR creation.
+
 ## Unified Site Funnel & `20261224-pro-purchase-first-funnel` Portal Bundle Publication (`cicd_01man5qr4x6svfx8`)
 
 - **Clean Portal Bundle Sync & Provenance Verification (`cloud-app-manifest.json`, `tests/publication_provenance_test.ts`):** Copy all 83 compiled portal files and `cloud-app-manifest.json` verbatim from clean upstream revision `14902399e650f0a729b39447c285a4e1dabdd954` (`source_clean: true`, `asset_release: "20261224-pro-purchase-first-funnel"`), keeping `pricing.html` marked `noindex,nofollow` while `pricing/index.html` stays canonical and indexable.
@@ -144,7 +149,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fbb12a08a8c75fcefabf71b85b88b58b66b643b76d053ece518716ba19739cd9`
+- Repository signal fingerprint: `49e465a367282e156fcb074c8bbb7d7de539ac2d819c9d81b6b3f7f3da01bbb5`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (18 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

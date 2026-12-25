@@ -1,5 +1,11 @@
 # Security
 
+## 86-File Verbatim Portal Bundle Provenance & Read-Only Governance Snapshot Boundary (`code_01manrvjwxfwph73`)
+
+- **Immutable 86-File Verbatim Portal Provenance (`cloud-app-manifest.json`, `tests/publication_provenance_test.ts`):** All 86 portal assets (`source_revision: "6bf412747c850087c7855c3f84f001c171eb2d60"`, `source_clean: true`) are exported verbatim from clean accepted upstream source and verified by SHA-256 digest (`86/86`), preserving zero inline `<script>` tags, `<meta name="referrer" content="no-referrer">`, zero `innerHTML`/`localStorage`/`serviceWorker` usage, zero U+2014 em-dashes, and zero third-party analytics or trackers.
+- **Integrity-Checked Read-Only Governance Previews (`darkmatter/preview/decapodlabs-*.json`, `admin/darkmatter-superstructure-adapter.js`):** Pre-cached snapshots of `DecapodLabs/decapod` (`v0.201.2`), `DecapodLabs/dactyl` (`v0.29.0`), and the non-atomic fleet constellation (`darkmatter.fleet_constellation.v1`) are strictly public open-source observations fetched with `credentials: "omit"` and `redirect: "error"`, bounded in byte size, validated via WebCrypto SHA-256 before JSON parsing, and explicitly marked `read_only: true` and `grants_readiness: false` (granting zero execution, admission, or workspace authority).
+- **Confidentiality & Renderer Source-Locator Hygiene (`tests/publication_provenance_test.ts`):** All 7 newly published/updated portal artifacts and all living specs pass automated commercial confidentiality and private-infrastructure redaction checks with zero `#434` leaks; `containsRendererSourceLocator` allowlists only the exact public Homebrew formula path `Formula/darkmatter.rb` while preserving rejection of prefixed or spoofed paths.
+
 ## Public Copy Hygiene, Confidentiality Scrub & Portal Integrity (`#334`, `bend_01manp2qnqcb8wr5`)
 
 - **Internal Codename & Model-Name Scrub (`index.html`, `main.js`, `tests/copy_alignment_334_test.ts`):** Retires the undated `#swarms` screenshot carousel and deletes `assets/swarm-{decapod-wog,decapod-p0s,platform-delivery}.webp`, eliminating all residual `Carbon/Hydrogen` alt-text and preventing private backend codename leaks on public landing pages.
@@ -282,7 +288,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `fbb12a08a8c75fcefabf71b85b88b58b66b643b76d053ece518716ba19739cd9`
+- Repository signal fingerprint: `49e465a367282e156fcb074c8bbb7d7de539ac2d819c9d81b6b3f7f3da01bbb5`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (18 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

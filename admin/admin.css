@@ -3931,16 +3931,75 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
 }
 
 @media (max-width: 640px) {
+  .dm-landing:has(#dm-preview-access-popover) {
+    --dm-preview-film-top: max(3.65rem, calc(env(safe-area-inset-top) + 3.25rem));
+    --dm-preview-dock-top: max(3.65rem, calc(env(safe-area-inset-top) + 3.25rem));
+    --dm-preview-dock-edge: 0.625rem;
+  }
+
+  .dm-preview-film {
+    inset: var(--dm-preview-film-top) auto auto var(--dm-preview-dock-edge);
+    transform: none;
+  }
+
+  .dm-landing:has(#dm-preview-access-popover) .dm-access-shelf {
+    inset: var(--dm-preview-film-top) auto auto calc(var(--dm-preview-dock-edge) + 2.45rem);
+  }
+
+  .dm-preview-film-trigger {
+    inline-size: 2rem;
+    block-size: 2rem;
+    min-height: 2rem;
+  }
+
+  .dm-preview-film-icon {
+    inline-size: 1.45rem;
+    block-size: 1.45rem;
+  }
+
+  .dm-access-shelf .dm-preview-access-trigger {
+    min-height: 2rem;
+    padding-inline: 0.72rem;
+    font-size: 0.74rem;
+  }
+
   .dm-preview-demo-dock {
-    inset: calc(var(--dm-preview-dock-edge, 0.75rem) + 3.1rem) var(--dm-preview-dock-edge, 0.75rem) auto auto;
+    inset: var(--dm-preview-film-top) var(--dm-preview-dock-edge) auto auto;
   }
+
+  .dm-preview-demo-trigger {
+    min-height: 2rem;
+    padding: 0.2rem 0.68rem;
+    font-size: 0.72rem;
+  }
+
+  /* Reclaim mobile viewport height: View your own drawer holds the full public estate guide + Pro CTA */
   .dm-preview-orientation {
-    inset-block-start: calc(var(--dm-preview-film-top, 0.75rem) + 5.75rem);
+    display: none;
   }
-  .dm-preview-orientation-pill {
-    border-radius: 0.85rem;
-    padding: 0.42rem 0.65rem;
-    text-align: center;
+
+  /* Precision mobile ergonomics on hosted stage: keep topbar untruncated, camera dock clear of Company Matrix, and Amnion route pill single-line */
+  .workspace-app #btn-isolate {
+    display: none !important;
+  }
+
+  .workspace-app .view-guide-dock {
+    right: 10px !important;
+    bottom: 112px !important;
+  }
+
+  .workspace-app .camera-preset-slots {
+    display: none !important;
+  }
+
+  .workspace-app .amnion-horizon .pop-header {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .workspace-app .dm-amnion-route-pill {
+    white-space: nowrap !important;
+    flex-shrink: 0;
   }
 }
 
@@ -4068,6 +4127,15 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
   background: #000;
 }
 
+/* Hide hosted preview chrome whenever any blocking workspace modal, Amnion horizon, drawer, or popover is open (all viewports). */
+.dm-landing:has(:is(.workspace-app.has-blocking-overlay, #amnion-backdrop:not(.hidden), #amnion-horizon:not(.hidden), #spotlight-backdrop:not(.hidden), #shortcuts-backdrop:not(.hidden), #settings-backdrop:not(.hidden), #popover-view-guide:not(.hidden), #popover-estate:not(.hidden), #popover-isolate:not(.hidden), #popover-role-perspective:not(.hidden), #popover-cockpits:not(.hidden), #drawer-tree:not(.hidden), #drawer-extensions:not(.hidden), #drawer-intent-plane:not(.hidden), #drawer-pr-workbench:not(.hidden), #drawer-security-lens:not(.hidden), #drawer-inquisition-cockpit:not(.hidden), #drawer-steering-cockpit:not(.hidden), #drawer-identity-cockpit:not(.hidden), #drawer-warroom:not(.hidden), #drawer-scorecards:not(.hidden), #drawer-marketplace:not(.hidden), #drawer-sandbox:not(.hidden), #drawer-diligence:not(.hidden), #drawer-formal:not(.hidden), .workspace-app #drawer-control-plane:not(.hidden), #company-constellation-panel:not(.hidden), #day0-illumination-panel:not(.hidden))) .dm-preview-film,
+.dm-landing:has(:is(.workspace-app.has-blocking-overlay, #amnion-backdrop:not(.hidden), #amnion-horizon:not(.hidden), #spotlight-backdrop:not(.hidden), #shortcuts-backdrop:not(.hidden), #settings-backdrop:not(.hidden), #popover-view-guide:not(.hidden), #popover-estate:not(.hidden), #popover-isolate:not(.hidden), #popover-role-perspective:not(.hidden), #popover-cockpits:not(.hidden), #drawer-tree:not(.hidden), #drawer-extensions:not(.hidden), #drawer-intent-plane:not(.hidden), #drawer-pr-workbench:not(.hidden), #drawer-security-lens:not(.hidden), #drawer-inquisition-cockpit:not(.hidden), #drawer-steering-cockpit:not(.hidden), #drawer-identity-cockpit:not(.hidden), #drawer-warroom:not(.hidden), #drawer-scorecards:not(.hidden), #drawer-marketplace:not(.hidden), #drawer-sandbox:not(.hidden), #drawer-diligence:not(.hidden), #drawer-formal:not(.hidden), .workspace-app #drawer-control-plane:not(.hidden), #company-constellation-panel:not(.hidden), #day0-illumination-panel:not(.hidden))) .dm-preview-demo-dock,
+.dm-landing:has(:is(.workspace-app.has-blocking-overlay, #amnion-backdrop:not(.hidden), #amnion-horizon:not(.hidden), #spotlight-backdrop:not(.hidden), #shortcuts-backdrop:not(.hidden), #settings-backdrop:not(.hidden), #popover-view-guide:not(.hidden), #popover-estate:not(.hidden), #popover-isolate:not(.hidden), #popover-role-perspective:not(.hidden), #popover-cockpits:not(.hidden), #drawer-tree:not(.hidden), #drawer-extensions:not(.hidden), #drawer-intent-plane:not(.hidden), #drawer-pr-workbench:not(.hidden), #drawer-security-lens:not(.hidden), #drawer-inquisition-cockpit:not(.hidden), #drawer-steering-cockpit:not(.hidden), #drawer-identity-cockpit:not(.hidden), #drawer-warroom:not(.hidden), #drawer-scorecards:not(.hidden), #drawer-marketplace:not(.hidden), #drawer-sandbox:not(.hidden), #drawer-diligence:not(.hidden), #drawer-formal:not(.hidden), .workspace-app #drawer-control-plane:not(.hidden), #company-constellation-panel:not(.hidden), #day0-illumination-panel:not(.hidden))) .dm-preview-orientation,
+.dm-landing:has(:is(.workspace-app.has-blocking-overlay, #amnion-backdrop:not(.hidden), #amnion-horizon:not(.hidden), #spotlight-backdrop:not(.hidden), #shortcuts-backdrop:not(.hidden), #settings-backdrop:not(.hidden), #popover-view-guide:not(.hidden), #popover-estate:not(.hidden), #popover-isolate:not(.hidden), #popover-role-perspective:not(.hidden), #popover-cockpits:not(.hidden), #drawer-tree:not(.hidden), #drawer-extensions:not(.hidden), #drawer-intent-plane:not(.hidden), #drawer-pr-workbench:not(.hidden), #drawer-security-lens:not(.hidden), #drawer-inquisition-cockpit:not(.hidden), #drawer-steering-cockpit:not(.hidden), #drawer-identity-cockpit:not(.hidden), #drawer-warroom:not(.hidden), #drawer-scorecards:not(.hidden), #drawer-marketplace:not(.hidden), #drawer-sandbox:not(.hidden), #drawer-diligence:not(.hidden), #drawer-formal:not(.hidden), .workspace-app #drawer-control-plane:not(.hidden), #company-constellation-panel:not(.hidden), #day0-illumination-panel:not(.hidden))) .dm-access-shelf {
+  visibility: hidden;
+  pointer-events: none;
+}
+
 @media (max-width: 84rem) {
   .dm-landing:has(#dm-preview-access-popover) {
     --dm-preview-film-top: max(4.15rem, calc(env(safe-area-inset-top) + 3.45rem));
@@ -4076,19 +4144,12 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
   .dm-landing:has(#dm-preview-access-popover) .dm-floating-banner {
     top: calc(var(--dm-preview-film-top) + 3.2rem);
   }
-
-  .dm-landing:has(:is(#popover-estate, #popover-isolate, #popover-role-perspective, #popover-cockpits, #drawer-tree, #drawer-extensions, #drawer-intent-plane, #drawer-pr-workbench, #drawer-security-lens, #drawer-inquisition-cockpit, #drawer-steering-cockpit, #drawer-identity-cockpit, #drawer-warroom, #drawer-scorecards, #drawer-marketplace, #drawer-sandbox, #drawer-diligence, #drawer-formal, .workspace-app #drawer-control-plane, #company-constellation-panel, #day0-illumination-panel):not(.hidden)) .dm-preview-film,
-  .dm-landing:has(:is(#popover-estate, #popover-isolate, #popover-role-perspective, #popover-cockpits, #drawer-tree, #drawer-extensions, #drawer-intent-plane, #drawer-pr-workbench, #drawer-security-lens, #drawer-inquisition-cockpit, #drawer-steering-cockpit, #drawer-identity-cockpit, #drawer-warroom, #drawer-scorecards, #drawer-marketplace, #drawer-sandbox, #drawer-diligence, #drawer-formal, .workspace-app #drawer-control-plane, #company-constellation-panel, #day0-illumination-panel):not(.hidden)) .dm-preview-demo-dock,
-  .dm-landing:has(:is(#popover-estate, #popover-isolate, #popover-role-perspective, #popover-cockpits, #drawer-tree, #drawer-extensions, #drawer-intent-plane, #drawer-pr-workbench, #drawer-security-lens, #drawer-inquisition-cockpit, #drawer-steering-cockpit, #drawer-identity-cockpit, #drawer-warroom, #drawer-scorecards, #drawer-marketplace, #drawer-sandbox, #drawer-diligence, #drawer-formal, .workspace-app #drawer-control-plane, #company-constellation-panel, #day0-illumination-panel):not(.hidden)) .dm-preview-orientation,
-  .dm-landing:has(:is(#popover-estate, #popover-isolate, #popover-role-perspective, #popover-cockpits, #drawer-tree, #drawer-extensions, #drawer-intent-plane, #drawer-pr-workbench, #drawer-security-lens, #drawer-inquisition-cockpit, #drawer-steering-cockpit, #drawer-identity-cockpit, #drawer-warroom, #drawer-scorecards, #drawer-marketplace, #drawer-sandbox, #drawer-diligence, #drawer-formal, .workspace-app #drawer-control-plane, #company-constellation-panel, #day0-illumination-panel):not(.hidden)) .dm-access-shelf {
-    visibility: hidden;
-  }
 }
 
-@media (max-width: 48rem) {
+@media (max-width: 48rem) and (min-width: 641px) {
   .dm-landing:has(#dm-preview-access-popover) {
-    --dm-preview-film-top: max(6.35rem, calc(env(safe-area-inset-top) + 5.6rem));
-    --dm-preview-dock-top: max(6.35rem, calc(env(safe-area-inset-top) + 5.6rem));
+    --dm-preview-film-top: max(4.4rem, calc(env(safe-area-inset-top) + 3.7rem));
+    --dm-preview-dock-top: max(4.4rem, calc(env(safe-area-inset-top) + 3.7rem));
     --dm-preview-dock-edge: 0.75rem;
   }
 }

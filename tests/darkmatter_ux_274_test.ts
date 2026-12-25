@@ -15,11 +15,15 @@ Deno.test('#274: /darkmatter/ provides non-blocking orientation cue and optional
   const evidenceRaw = await Deno.readTextFile('assets/decapod-two-agents-studio-v2-evidence.json');
   const evidence = JSON.parse(evidenceRaw);
 
-  // 1. Non-blocking orientation cue distinguishing live 16-repo estate from single-repo onboarding
+  // 1. Non-blocking orientation cue covering DecapodLabs governance estate + 16 OSS repos and single-repo onboarding
   assert(html.includes('id="dm-preview-orientation-bar"'), 'orientation bar present');
   assert(html.includes('role="region" aria-label="Workspace orientation"'), 'orientation bar accessible region');
   assert(html.includes('Live Public Estate'), 'identifies live public estate truthfully');
-  assert(html.includes('Your own workspace starts with a single repository.') || html.includes('Your own workspace begins with a single repository.'), 'distinguishes single-repository onboarding');
+  assert(
+    html.includes('DecapodLabs/decapod &amp; dactyl + 16 OSS repos') &&
+      html.includes('DecapodLabs/decapod</strong> and <strong>DecapodLabs/dactyl</strong>'),
+    'identifies pre-cached DecapodLabs governance estate alongside 16 OSS repos',
+  );
   assert(html.includes('id="dm-preview-orientation-dismiss"'), 'orientation bar is dismissible');
   assert(html.includes('id="dm-preview-demo-dock"') && html.includes('View your own'), 'preserves direct View your own dock');
   assert(html.includes('id="admin-auth-gate"') && html.includes('id="admin-auth-github"'), 'preserves existing GitHub auth gate');
@@ -38,10 +42,16 @@ Deno.test('#274: /darkmatter/ provides non-blocking orientation cue and optional
   assert(html.includes('id="dm-preview-investigation-own-btn"') && html.includes('Start with a single repository'), 'offers direct path to single-repo onboarding');
   assert(html.includes('id="dm-preview-demo-investigate-btn"'), 'View your own popover also links to optional investigation');
 
-  // 3. Full 16-repo open-source estate preserved in cloud-app-manifest.json
+  // 3. Full 16-repo OSS + 2 governed DecapodLabs repos + constellation estate preserved in cloud-app-manifest.json
   const manifest = JSON.parse(await Deno.readTextFile('cloud-app-manifest.json'));
   const previewSnapshots = Object.keys(manifest.files).filter((p) => p.startsWith('darkmatter/preview/') && p.endsWith('.json'));
-  assert(previewSnapshots.length === 16, `expected 16 live open-source estate snapshots, got ${previewSnapshots.length}`);
+  assert(previewSnapshots.length === 19, `expected 19 live public estate snapshots (DecapodLabs governance + constellation + 16 OSS), got ${previewSnapshots.length}`);
+  assert(
+    previewSnapshots.includes('darkmatter/preview/decapodlabs-decapod-v0.201.2.json') &&
+      previewSnapshots.includes('darkmatter/preview/decapodlabs-dactyl-v0.29.0.json') &&
+      previewSnapshots.includes('darkmatter/preview/decapodlabs-constellation.json'),
+    'pre-cached DecapodLabs governance snapshots and fleet constellation present in manifest',
+  );
 
   // 4. CSS non-blocking pointer-events and mobile reflow hygiene
   assert(css.includes('.dm-preview-orientation') && css.includes('pointer-events: none'), 'orientation wrapper does not block canvas interaction');
