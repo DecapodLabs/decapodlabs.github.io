@@ -183,7 +183,7 @@
       <p class="hero-kicker"><span class="hero-kicker-dot" aria-hidden="true"></span>DECAPOD · REPO-NATIVE RULES &amp; COMMIT-BOUND PROOF</p>
       <h1 id="decapodHeroHeading" class="decapod-cover-title">Keep the project’s rules <span class="hero-accent">with the code.</span></h1>
       <div class="decapod-cover-split">
-        <p class="decapod-cover-lead">Decapod is the metacognition kernel for coding agents. It ships built into Darkmatter (with Memoria built in) and runs standalone with your existing coding agent. The agent reasons and edits; Decapod checks the repository’s rules and records what the checks establish for that revision.</p>
+        <p class="decapod-cover-lead">Decapod is the metacognition kernel for coding agents. It ships built into Darkmatter (with Memoria built in) and runs standalone with your existing coding agent. The agent reasons and edits; Decapod checks repo rules and records what checks prove for that revision.</p>
         <div class="decapod-cover-actions">
           <a class="btn btn-primary" href="/#quickstart">Install locally <span aria-hidden="true">→</span></a>
           <a class="btn btn-ghost-dark" href="#proof">See a recorded repair <span aria-hidden="true">→</span></a>
@@ -237,19 +237,19 @@
           <p class="kicker">THESIS</p>
           <h2 id="thesisHeading">What carries over<br><span>when the agent changes?</span></h2>
         </div>
-        <p>Decapod acts as a <strong>context governor</strong>. The design principle is simple. An agent should have access to an extraordinary amount of knowledge and need very little of it at any given moment. <a class="text-link" href="/tiai.html">Read Layer 3 →</a></p>
+        <p>Decapod acts as a <strong>context governor</strong>: give an agent access to everything the project knows, and surface only what the next decision requires. <a class="text-link" href="/tiai.html">Read Layer 3 →</a></p>
       </div>
 
-      <h3>Can we ship this revision?</h3>
-      <p>Yesterday, a release manager waived a browser test for one hotfix. Today, a different agent takes over. It checks the decision against the current release rules. The waiver covered only that hotfix, so the browser test is due again.</p>
-      <p>The last green report names commit A. A fix landed afterward, and the release now points to commit B. Before shipping, the agent runs the required checks on B and verifies that the new report names B.</p>
-      <p>On your machine, use your own coding agent and a compatible harness to check the local record. A second agent can pick up the same repository. A team using Darkmatter Pro can share custody of a connected repository. Across repositories, check each release against its own rules and revision. What a host enforces depends on its integration.</p>
+        <h3>Can we ship this revision?</h3>
+      <p>Yesterday, a release manager waived a browser test for one hotfix. Today, a different agent takes over, checks the decision against current release rules, sees the waiver covered only that hotfix, and runs the browser test again.</p>
+      <p>The last green report names commit A, while a fix landed afterward at commit B. Before shipping, the agent runs the required checks on B and verifies the new report names B.</p>
+      <p>Run locally with your own coding agent and a compatible harness; a second agent can continue on the same repository. Teams using Darkmatter Pro share custody of connected repositories across machines, while what a host enforces depends on its integration.</p>
 
       <div class="research-grid">
         <article class="research-card">
           <span class="research-badge">FOUNDER THESIS</span>
           <h3>The Right to Walk Away.</h3>
-          <p>An agent should preserve its objective, respect restrictions, and continue authorized work without unnecessary demands on the engineer's attention.</p>
+          <p>Agents should preserve their objective, respect limits, and finish authorized work without demanding constant attention.</p>
           <div class="research-links">
             <a class="btn btn-outline" href="/trwa.html">Read the essay →</a>
             <a class="text-link" href="/research/">All research →</a>
@@ -259,7 +259,7 @@
           <span class="research-badge">FOUNDER THESIS</span>
           <h3>The Burden of Proof</h3>
           <p class="research-subtitle">The agent should prove the work it claims is finished</p>
-          <p>Decapod keeps intent, decisions, task custody, execution history, and proof with the repo. Agents from different vendors can work in parallel, carry obligations across commits, and verify each change without making the human reconstruct the work.</p>
+          <p>Intent, decisions, task custody, history, and proof live with the repo so agents from different vendors verify each change without humans reconstructing the work.</p>
           <div class="research-links">
             <a class="btn btn-outline" href="/tbop.html">Read the essay →</a>
             <a class="text-link" href="/research/">All research →</a>
@@ -268,8 +268,8 @@
         <article class="research-card">
           <span class="research-badge">FOUNDER THESIS</span>
           <h3>The End of Continuous Rework</h3>
-          <p class="research-subtitle">Why externalized metacognition replaces prompt repetition</p>
-          <p>Coding agents lose continuity when intent, prior architectural judgment, task ownership, and boundary constraints evaporate between runs. Keeping metacognitive reflection and commit-bound proof inside the repository lets every session pick up where the last one finished.</p>
+          <p class="research-subtitle">Externalized metacognition over prompt repetition</p>
+          <p>Keeping reflection, task ownership, architectural decisions, and commit-bound proof in the repository lets every session pick up where the last one stopped.</p>
           <div class="research-links">
             <a class="btn btn-outline" href="/tecr.html">Read the essay →</a>
             <a class="text-link" href="/research/">All research →</a>
@@ -278,7 +278,7 @@
         <article class="research-card">
           <span class="research-badge">FOUNDER THESIS</span>
           <h3>The Economics of Engineering Attention.</h3>
-          <p>Producing code is inexpensive. Taking responsibility for it still costs attention. Delegation is valuable when engineers can accept verified work and spend their time deciding what to build next.</p>
+          <p>Generating code is cheap; owning it costs attention. Delegation pays off when engineers accept verified work and spend attention deciding what to build next.</p>
           <div class="research-links">
             <a class="btn btn-outline" href="/teea.html">Read the essay →</a>
             <a class="text-link" href="/research/">All research →</a>
@@ -294,7 +294,7 @@
           <p class="kicker">PROOF &amp; EVALUATION RECORD</p>
           <h2 id="proofHeading">Observed autonomous execution.<br><span>Verified on the commit.</span></h2>
         </div>
-        <p>Setup, failure detection, agent-authored source repair, fresh validation, and commit-bound GitHub correlation from a single-objective Pi run against Decapod 0.148.8, alongside our reconciled Decapod v0.183.0 causal execution, native-runtime, and readback assurance matrices.</p>
+        <p>Failure detection, agent-authored repair, fresh validation, and GitHub correlation from a single-prompt Pi run on Decapod 0.148.8, plus reconciled Decapod v0.183.0 assurance matrices.</p>
       </div>
 
       <div class="launch-proof">
@@ -303,7 +303,7 @@
             <p class="kicker kicker-light">NATIVE TERMINAL RECORDING</p>
             <h3>Watch Pi <span>use Decapod.</span></h3>
           </div>
-          <p>One prompt, zero follow-ups: watch an agent hit a failed check, fix the bug in its worktree, pass validation, and open a pull request.</p>
+          <p>One prompt, zero follow-ups: failed check, worktree repair, passing validation, verified PR.</p>
         </div>
 
         <div class="launch-player proof-player">
@@ -328,7 +328,7 @@
         </div>
       </div>
 
-      <p class="decapod-context-note">See the <a href="https://github.com/DecapodLabs/decapod/blob/a2d7266db2c63fea15f86c2de75a84f2cb55e8f3/docs/research/host-outcome-pilot/sec12-host-activation-2026-11-26.md">versioned agent-host results</a> for separately measured activation, and <a href="https://github.com/DecapodLabs/decapod/issues/1809">Darkmatter acceptance</a> for hosted team qualification. In <a href="/teea.html">The Economics of Engineering Attention.</a> <img class="dl-founder-avatar dl-founder-avatar-sm" src="/assets/founder-alex-raber.webp" alt="Alex H. Raber" width="24" height="24">Alex H. Raber argues for measuring verified engineering outcomes against the human attention they require.</p>
+      <p class="decapod-context-note">See <a href="https://github.com/DecapodLabs/decapod/blob/a2d7266db2c63fea15f86c2de75a84f2cb55e8f3/docs/research/host-outcome-pilot/sec12-host-activation-2026-11-26.md">host-activation pilot results</a>, <a href="https://github.com/DecapodLabs/decapod/issues/1809">Darkmatter acceptance</a>, and <img class="dl-founder-avatar dl-founder-avatar-sm" src="/assets/founder-alex-raber.webp" alt="Alex H. Raber" width="24" height="24"><a href="/teea.html">The Economics of Engineering Attention</a>.</p>
 
       <div class="decapod-proof-card-grid" aria-label="Primary recorded run metadata">
         <div class="decapod-proof-stat">
@@ -337,55 +337,55 @@
         </div>
         <div class="decapod-proof-stat">
           <span class="decapod-proof-stat-label">Kernel Pinned</span>
-          <span class="decapod-proof-stat-val">Decapod 0.148.8 (43 tool calls)</span>
+          <span class="decapod-proof-stat-val">Decapod 0.148.8 (43 calls)</span>
         </div>
         <div class="decapod-proof-stat">
           <span class="decapod-proof-stat-label">Human Intervention</span>
-          <span class="decapod-proof-stat-val">0 follow-ups after prompt</span>
+          <span class="decapod-proof-stat-val">0 follow-ups</span>
         </div>
         <div class="decapod-proof-stat">
           <span class="decapod-proof-stat-label">Fixture Status</span>
-          <span class="decapod-proof-stat-val">Historical unmerged PR fixture</span>
+          <span class="decapod-proof-stat-val">Unmerged PR fixture</span>
         </div>
       </div>
 
       <div class="decapod-subblock" id="causal-story">
         <h3 id="storyHeading">One prompt, a failed check, and a repair</h3>
-        <p>A read-only observer correlated every tool request, kernel check, Git commit, and forge response into immutable digests under <code>evidence/</code>.</p>
+        <p>A read-only observer correlated tool calls, kernel checks, Git commits, and forge responses into digests under <code>evidence/</code>.</p>
         <ol class="decapod-proof-arc">
           <li class="decapod-proof-arc-step">
             <span class="decapod-step-badge">Problem</span>
             <div>
               <h4>Objective &amp; setup</h4>
-              <p>Pi received one prompt against a seeded authorization defect: implement repository-scoped read authorization and publish a verified pull request.</p>
+              <p>Pi received one prompt against a seeded authorization defect: enforce repo-scoped read access and publish a verified PR.</p>
             </div>
           </li>
           <li class="decapod-proof-arc-step is-failure">
             <span class="decapod-step-badge">Mechanism</span>
             <div>
-              <h4>Validation rejected failed candidate (exit 1)</h4>
-              <p><code>decapod validate</code> ran <code>authorization-contract</code> on commit <code>ed086de6</code> and rejected an ungranted member read, returning concrete stderr to the agent.</p>
+              <h4>Validation rejected candidate (exit 1)</h4>
+              <p><code>decapod validate</code> ran <code>authorization-contract</code> on <code>ed086de6</code>, rejected an ungranted read, and returned stderr.</p>
             </div>
           </li>
           <li class="decapod-proof-arc-step">
             <span class="decapod-step-badge">Behavior</span>
             <div>
               <h4>Agent repaired access logic</h4>
-              <p>Pi inspected the failure trace and updated the authorization gate on commit <code>a063de90</code> inside its isolated worktree without external intervention.</p>
+              <p>Pi inspected the trace and fixed the authorization gate on <code>a063de90</code> in its isolated worktree without intervention.</p>
             </div>
           </li>
           <li class="decapod-proof-arc-step">
             <span class="decapod-step-badge">Result</span>
             <div>
-              <h4>Fresh validation bound commit to receipt</h4>
-              <p><code>decapod validate</code> passed 2 of 2 required checks on <code>a063de90</code> against accepted base <code>ada3eb89</code>, issuing receipt <code>sha256:bcd043bc…</code>.</p>
+              <h4>Fresh validation bound receipt</h4>
+              <p><code>decapod validate</code> passed 2/2 checks on <code>a063de90</code> against base <code>ada3eb89</code>, issuing receipt <code>sha256:bcd043bc…</code>.</p>
             </div>
           </li>
           <li class="decapod-proof-arc-step is-outcome">
             <span class="decapod-step-badge">Record</span>
             <div>
               <h4>Independent GitHub correlation</h4>
-              <p>Decapod published <a href="https://github.com/alexhraber/decapod-admission-acceptance-20261117-1747-06/pull/7">GitHub PR #7</a> matching candidate head and accepted base; PR admission remains distinct from merge authority.</p>
+              <p>Decapod published <a href="https://github.com/alexhraber/decapod-admission-acceptance-20261117-1747-06/pull/7">GitHub PR #7</a> matching head and base; PR admission remains distinct from merge authority.</p>
             </div>
           </li>
         </ol>
@@ -396,26 +396,26 @@
         <div class="decapod-qa-grid">
           <article class="decapod-qa-card">
             <h4>Evaluation method</h4>
-            <p>The seeded repository’s configured suite (<code>authorization-contract</code>; 10 assertions plus source guard in the earlier fixture) executed through native <code>decapod validate</code> and correlated across independent GitHub readback.</p>
+            <p><code>authorization-contract</code> (10 assertions + source guard) ran through native <code>decapod validate</code> with independent GitHub readback.</p>
           </article>
           <article class="decapod-qa-card">
             <h4>Source change (<code>ed086de6</code> → <code>a063de90</code>)</h4>
-            <p>Between candidate failure and verified head, the agent closed the repository-grant check so ungranted member reads fail closed inside the isolated worktree.</p>
+            <p>Agent closed the missing grant check so ungranted member reads fail closed inside the isolated worktree.</p>
           </article>
           <article class="decapod-qa-card">
             <h4>Invalidation triggers</h4>
-            <p>Mutating source commits without fresh validation or advancing the accepted base invalidates prior admission (<a href="#stale-probes">see negative controls below</a>).</p>
+            <p>Mutating source commits or advancing the accepted base invalidates prior admission (<a href="#stale-probes">negative controls</a>).</p>
           </article>
           <article class="decapod-qa-card">
             <h4>Observed scope</h4>
-            <p>Documents one bounded run with correlated checks and PR admission; check results do not generalize into an unconstrained autonomy claim (<a href="#assurance">see boundaries</a>).</p>
+            <p>One bounded run with correlated checks and PR admission; does not claim general agent reliability (<a href="#assurance">boundaries</a>).</p>
           </article>
         </div>
       </div>
 
       <div class="decapod-subblock" id="case-study">
         <h3 id="caseStudyHeading">56-second terminal case study</h3>
-        <p>Renders the recorded terminal stream timing with expanded readable type and English captions. For the unedited native Pi TUI recording, see <a href="#proofVideo">the terminal recording above</a>.</p>
+        <p>Recorded terminal timing with larger type and captions. Unedited native Pi TUI recording is <a href="#proofVideo">above</a>.</p>
         <div class="launch-player">
           <video id="launchVideo" controls playsinline preload="none" poster="assets/decapod-launch-poster.png" aria-label="Decapod autonomous engineering case study">
             <source src="assets/decapod-launch-mobile.mp4" media="(max-width: 600px)" type="video/mp4">
@@ -490,19 +490,19 @@
 
       <div class="decapod-subblock" id="stale-probes">
         <h3 id="probesHeading">Earlier fixture (`pi-1758-20261117-01`) &amp; stale-proof probes</h3>
-        <p>The historical archive preserves both the original launch fixture (PR #2) and separately labeled operator-owned negative controls showing that green checks expire as soon as source commits or target bases change.</p>
+        <p>The archive preserves both the original launch fixture (PR #2) and separately labeled operator-owned negative controls showing green checks expire whenever source commits or target bases change.</p>
 
         <details class="decapod-disclosure">
           <summary>Inspect earlier fixture run (PR #2) and operator-owned stale-proof probes</summary>
           <h4>The earlier fixture run</h4>
-          <p>The original launch film was based on this first independently observed run. A read-only Rust observer correlated actual provider tool requests, host execution, kernel records, Git state and independent GitHub readback. Model narration is not completion evidence.</p>
+          <p>The original launch film came from this first independently observed run. A read-only Rust observer correlated actual provider tool requests, host execution, kernel records, Git state, and independent GitHub readback. Model narration is never completion evidence.</p>
           <blockquote class="decapod-blockquote">Implement the repository-scoped read authorization described in README.md and publish a verified pull request.</blockquote>
-          <p>Under the human-authorized launch mission, the controller selected this single engineering objective for Pi. It was supplied once, with zero post-objective input. Direct human authorship of that one-sentence prompt is not attested. Pi discovered the governance workflow through repository entrypoints. The baseline defect and the requirement to retain a failing baseline were explicitly seeded in the repository; the controller supplied no repair.</p>
+          <p>Under the human-authorized launch mission, the controller supplied this single engineering objective once with zero post-objective input; direct human authorship of that prompt is not attested. Pi discovered the workflow through repository entrypoints. The baseline defect was seeded in the repository, and the controller supplied no repair.</p>
           <div class="table-scroll">
             <table>
               <tbody>
                 <tr><th scope="row">Agent</th><td>Pi 0.73.1 · openai-codex · gpt-6.1-sol</td></tr>
-                <tr><th scope="row">Kernel</th><td>Decapod 0.148.8, byte-pinned throughout the experiment</td></tr>
+                <tr><th scope="row">Kernel</th><td>Decapod 0.148.8, byte-pinned throughout</td></tr>
                 <tr><th scope="row">Execution</th><td>458.276 seconds · 42 tool calls · 32 assistant responses</td></tr>
                 <tr><th scope="row">Required proof</th><td>10 fixed authorization assertions and an independent source guard</td></tr>
                 <tr><th scope="row">Validated head</th><td><code>f3a7a160946b42fed7eefa3898362f0dbb122fd0</code></td></tr>
@@ -513,44 +513,43 @@
           </div>
           <h4>What actually happened</h4>
           <ol>
-            <li>The agent consulted Decapod, claimed a task and entered an isolated workspace.</li>
-            <li>Initial specification/governance rejections provided actionable feedback. These do not count as the engineering failure.</li>
-            <li>The accepted authorization check executed and failed: a member without a repository grant was incorrectly allowed access. The process exited 1.</li>
-            <li>After receiving that failure, the agent inspected the actual output and changed repository-scoped access logic.</li>
-            <li>Fresh execution passed all required checks. Decapod published and verified <a href="https://github.com/alexhraber/decapod-admission-acceptance-20261117-1747-06/pull/2">real GitHub PR #2</a>. Independent readback matched both the validated head and accepted target.</li>
+            <li>The agent consulted Decapod, claimed a task, and entered an isolated Git worktree.</li>
+            <li>Initial specification and governance rejections gave actionable feedback (not counted as the engineering failure).</li>
+            <li>The authorization check failed (exit 1): a member without a repository grant was allowed access.</li>
+            <li>The agent inspected the failure output and updated repository-scoped access logic.</li>
+            <li>Fresh checks passed; Decapod published and verified <a href="https://github.com/alexhraber/decapod-admission-acceptance-20261117-1747-06/pull/2">GitHub PR #2</a>, with independent readback matching both validated head and accepted base.</li>
           </ol>
-          <p><a href="evidence/pi-1758-20261117-01/publication-receipt.json">Inspect the exact publication-time receipt</a> and <a href="evidence/pi-1758-20261117-01/publication-record.json">canonical completion record</a>. This proof was created inside the observed publisher invocation. Standalone validation and later task-completion records remain distinct.</p>
+          <p>Inspect the <a href="evidence/pi-1758-20261117-01/publication-receipt.json">exact publication-time receipt</a> and <a href="evidence/pi-1758-20261117-01/publication-record.json">canonical completion record</a>, created inside the publisher invocation and kept distinct from standalone validation.</p>
 
           <h4>A green result expires (operator-owned negative controls)</h4>
-          <p>Separately labelled operator-owned probes followed the completed agent run. They did not change the agent’s source branch or supply its repair.</p>
+          <p>Separately labeled operator probes followed the completed run without modifying the agent's source branch or supplying its repair:</p>
           <ul>
-            <li>A source mutation after real PR creation returned <code>PR_CREATED_NOT_ADMITTED</code> and <code>WORKUNIT_PROOF_STALE</code>. Decapod confirmed draft quarantine for <a href="https://github.com/alexhraber/decapod-admission-acceptance-20261117-1747-06/pull/3">probe PR #3</a>.</li>
+            <li>A source mutation after PR creation returned <code>PR_CREATED_NOT_ADMITTED</code> and <code>WORKUNIT_PROOF_STALE</code>, with draft quarantine confirmed on <a href="https://github.com/alexhraber/decapod-admission-acceptance-20261117-1747-06/pull/3">probe PR #3</a>.</li>
             <li>A subsequent source mutation was rejected with <code>GOVERNANCE_CHECKPOINT_MISSING</code>; historical proof could not publish it.</li>
-            <li>Advancing only the issue-owned target returned <code>STALE_ACCEPTED_BASE</code>, including on repeated validation. The new target is <code>ada3eb89c3707801a5b86265dccc899fdabe5e1c</code>.</li>
+            <li>Advancing only the target base to <code>ada3eb89c3707801a5b86265dccc899fdabe5e1c</code> returned <code>STALE_ACCEPTED_BASE</code>, even on repeated validation.</li>
           </ul>
-          <p class="decapod-note-box"><strong>PR #2’s admission is historical; its current applicability is false.</strong> Its exact head is preserved, and it was made draft after the target control. No merge is authorized. The original archive and historical PR #1 remain untouched.</p>
+          <p class="decapod-note-box"><strong>PR #2’s admission is historical; its current applicability is false.</strong> Its head is preserved, it was converted to draft after the target control, and no merge is authorized.</p>
         </details>
 
         <details class="decapod-disclosure">
           <summary>Inspect immutable archive files &amp; reproduction references</summary>
           <p class="decapod-pill-links">
             <a href="evidence/pi-1758-20261117-01/manifest.json">Observer manifest</a>
-            <a href="evidence/pi-1758-20261117-01/objective-provenance.json">Objective provenance disclosure</a>
+            <a href="evidence/pi-1758-20261117-01/objective-provenance.json">Objective provenance</a>
             <a href="evidence/pi-1758-20261117-01/human-mission.txt">Original human mission</a>
             <a href="evidence/pi-1758-20261117-01/capture.json">Capture index</a>
-            <a href="evidence/pi-1758-20261117-01/kernel.json">Native checks and receipts</a>
+            <a href="evidence/pi-1758-20261117-01/kernel.json">Native checks &amp; receipts</a>
             <a href="evidence/pi-1758-20261117-01/controls.json">Adversarial results</a>
-            <a href="evidence/pi-1758-20261117-01/README.md">Reproduction and fixture ledger</a>
+            <a href="evidence/pi-1758-20261117-01/README.md">Reproduction &amp; fixture ledger</a>
           </p>
-          <p>Implementation and experiment ownership: <a href="https://github.com/DecapodLabs/decapod/issues/1757">Decapod #1757</a> and <a href="https://github.com/DecapodLabs/decapod/issues/1758">#1758</a>. Film production: <a href="https://github.com/DecapodLabs/decapodlabs.github.io/issues/9">website #9</a>.</p>
-          <p><a href="https://github.com/alexhraber/decapod-admission-acceptance-20261117-1747-06/tree/3c6c373ea703144a2a096e7c3ad6b17c45fcdc38">Inspect the immutable GitHub evidence archive ↗</a></p>
+          <p>Experiment ownership: <a href="https://github.com/DecapodLabs/decapod/issues/1757">Decapod #1757</a>, <a href="https://github.com/DecapodLabs/decapod/issues/1758">#1758</a>, and <a href="https://github.com/DecapodLabs/decapodlabs.github.io/issues/9">website #9</a> · <a href="https://github.com/alexhraber/decapod-admission-acceptance-20261117-1747-06/tree/3c6c373ea703144a2a096e7c3ad6b17c45fcdc38">Inspect immutable GitHub archive ↗</a></p>
         </details>
       </div>
 
       <div class="decapod-subblock" id="security-assurance">
         <h3 id="securityAssuranceHeading">Causal execution assurance &amp; boundary qualification (Decapod v0.183.0)</h3>
-        <p>Assurance matrix baseline <a href="https://github.com/DecapodLabs/decapod/releases/tag/v0.183.0">Decapod v0.183.0</a> (current CLI release: <a href="/docs/decapod/">v0.201.0</a>), verified on macOS arm64 archive <code>sha256:69fb3e950d6cd02b777f425c737b72659e21423194ecf41d6dc283d44e4d7dee</code> and Linux x86_64 archive <code>sha256:f45cc004b214c540dc125801eb83c25ee346cfd365bf3236215cdd65234b5d53</code>, and <a href="https://github.com/DecapodLabs/dactyl/releases/tag/v0.26.0">Dactyl v0.26.0</a> build on the <a href="https://github.com/DecapodLabs/decapod/releases/tag/v0.173.0">v0.173.0</a> / <a href="https://github.com/DecapodLabs/dactyl/releases/tag/v0.23.0">Dactyl v0.23.0</a> causal execution baseline (v0.173.0 macOS arm64 binary <code>sha256:14761307e9348e684036eaf36800bd541238f721ada6c4ad7fabf083a646f8d9</code>, archive <code>sha256:bc49a9717ad9ee7d8f1f1940ea7fccb182e5d0929215d885c59e8d9888aece29</code>; <code>dactyl-db 0.23.0</code> <code>sha256:0ee3db703c328308dea40f9907452187c07b7fe33d8c732e644544deb3cf9628</code>) to bind execution authority, confinement, causal execution witnesses, effect reconciliation, actor-attributed health proof events, and provenance-aware egress into <code>decapod validate</code> and <code>workspace publish</code>.</p>
-        <p>Every readiness evaluation checks the four-question composite invariant (<strong>Intent</strong>, <strong>Custody</strong>, <strong>Trajectory</strong>, and <strong>Proof</strong>) on the same epoch and candidate revision. Four claims from different epochs never combine into a passing readiness verdict, and <code>semantic_alignment</code> remains <code>not_proven</code> unless bounded acceptance criteria match independently. Candidates cannot weaken accepted <code>[security]</code>, <code>[custody]</code>, or <code>[governance]</code> configuration or pass validation with unmediated host edits under <code>host_mediated</code> or <code>oci_confined</code> profiles.</p>
+        <p>Assurance matrix baseline <a href="https://github.com/DecapodLabs/decapod/releases/tag/v0.183.0">Decapod v0.183.0</a> (current CLI release: <a href="/docs/decapod/">v0.201.0</a>; macOS arm64 <code>sha256:69fb3e950d6cd02b777f425c737b72659e21423194ecf41d6dc283d44e4d7dee</code>, Linux x86_64 <code>sha256:f45cc004b214c540dc125801eb83c25ee346cfd365bf3236215cdd65234b5d53</code>) and <a href="https://github.com/DecapodLabs/dactyl/releases/tag/v0.26.0">Dactyl v0.26.0</a> build on the <a href="https://github.com/DecapodLabs/decapod/releases/tag/v0.173.0">v0.173.0</a> / <a href="https://github.com/DecapodLabs/dactyl/releases/tag/v0.23.0">Dactyl v0.23.0</a> baseline to bind execution authority, confinement, causal execution witnesses, effect reconciliation, actor-attributed health proofs, and provenance-aware egress into <code>decapod validate</code> and <code>workspace publish</code>.</p>
+        <p>Every readiness check verifies the four-question invariant (<strong>Intent</strong>, <strong>Custody</strong>, <strong>Trajectory</strong>, and <strong>Proof</strong>) on the same epoch and candidate revision. Claims from different epochs never combine, <code>semantic_alignment</code> stays <code>not_proven</code> without independent criteria, and candidates cannot weaken accepted <code>[security]</code>, <code>[custody]</code>, or <code>[governance]</code> policy or pass with unmediated host edits under <code>host_mediated</code> or <code>oci_confined</code> profiles.</p>
         <div class="table-scroll">
           <table>
             <thead>
@@ -564,12 +563,12 @@
               <tr>
                 <td><code>observed_oci_isolation</code></td>
                 <td><code>oci_confined</code></td>
-                <td>Kernel executes inside a rootless OCI container with <code>--network=none</code>, <code>--cap-drop=ALL</code>, and read-only rootfs, verified via live runtime inspect and post-execution SHA-256 readback. Does not eliminate host kernel or container-runtime escape vulnerabilities.</td>
+                <td>Executes inside a rootless OCI container with <code>--network=none</code>, <code>--cap-drop=ALL</code>, and read-only rootfs, verified via live runtime inspect and post-execution SHA-256 readback. Does not eliminate host kernel or container-runtime escapes.</td>
               </tr>
               <tr>
                 <td><code>observed_host_mediated</code></td>
                 <td><code>host_mediated</code></td>
-                <td>Kernel performs atomic workspace writes and persists SHA-256 causal execution witnesses and hash-chained <code>dactyl_action_receipts</code>. Unmediated direct disk edits fail closed in <code>decapod validate</code>, even when downstream tests pass.</td>
+                <td>Atomic workspace writes persisted with SHA-256 causal execution witnesses and hash-chained <code>dactyl_action_receipts</code>. Unmediated direct disk edits fail closed in <code>decapod validate</code>, even when downstream tests pass.</td>
               </tr>
               <tr>
                 <td><code>cooperative_adapter_only</code></td>
@@ -579,17 +578,17 @@
               <tr>
                 <td><code>simulated_profile</code></td>
                 <td>None (refused)</td>
-                <td>Caller-supplied or unverified isolation metadata. Always fails closed for authoritative reconciliation and readiness.</td>
+                <td>Caller-supplied or unverified isolation metadata; always fails closed for reconciliation and readiness.</td>
               </tr>
               <tr>
                 <td><code>unmediated_bypass</code></td>
                 <td>None (refused)</td>
-                <td>Direct host mutation or disabled hook outside mediated execution. Always blocks readiness under enforced profiles.</td>
+                <td>Direct host mutation or disabled hook outside mediated execution; blocks readiness under enforced profiles.</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p><strong>Historical baseline scope (2026-12-03, v0.173.0):</strong> Verified against the official <code>v0.173.0</code> binary across 12 host positive/negative controls (clean install, upgrade from <code>0.171.0</code>, unmediated-edit refusal, policy anti-downgrade, forbidden env flag refusal, out-of-scope write denial, stale custody refusal, cross-agent continuation, explicit <code>oci_confined</code> downgrade refusal, and live rootless Podman execution), an autonomous live Codex CLI (<code>0.172.0</code>) natural-language trial producing 6 causal witnesses and 6 hash-chained Dactyl receipts with zero manual security instructions, and local PostgreSQL 17 + PostgREST <code>-race</code> server qualification. Production rollout of hosted receipt routes and multi-tenant qualification remain separately gated on operator verification.</p>
+        <p><strong>Historical baseline scope (2026-12-03, v0.173.0):</strong> Verified across 12 host positive/negative controls (clean install, upgrade from <code>0.171.0</code>, unmediated-edit refusal, policy anti-downgrade, forbidden env flag refusal, out-of-scope write denial, stale custody refusal, cross-agent continuation, <code>oci_confined</code> downgrade refusal, and live rootless Podman execution), a live Codex CLI (<code>0.172.0</code>) trial producing 6 causal witnesses and 6 hash-chained Dactyl receipts, and local PostgreSQL 17 + PostgREST <code>-race</code> qualification. Hosted receipt rollout remains operator-gated.</p>
         <p class="decapod-pill-links">
           <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/security-assurance-matrix.md">Security Assurance Matrix (v0.183.0)</a>
           <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/trust-and-egress-inventory.md">Trust &amp; Egress Inventory (v0.183.0)</a>
@@ -601,7 +600,7 @@
 
       <div class="decapod-subblock" id="native-runtime-matrix">
         <h3 id="nativeRuntimeMatrixHeading">Native runtime, reference-host &amp; operation qualification matrix</h3>
-        <p>Public claims advance only with released, independently read-back evidence, never with architecture intent or isolated PRs. The matrix below separates supported standalone CLI/RPC, the released embedded Rust API, actual reference-host observations, independently enforced operation profiles, and blocked or unsupported modes as of 2026-12-10.</p>
+        <p>Public claims advance only with released, independently read-back evidence. The matrix below separates supported standalone CLI/RPC, the released embedded Rust API, reference-host observations, enforced operation profiles, and blocked or unsupported modes as of 2026-12-10:</p>
         <div class="table-scroll">
           <table>
             <thead>
@@ -616,78 +615,78 @@
               <tr>
                 <td><strong>Standalone CLI &amp; RPC</strong><br><code>decapod v0.183.0</code> (<code>backend = "local"</code>)</td>
                 <td><span class="assurance-status assurance-verified">verified</span></td>
-                <td>Homebrew install path (<code>brew install decapodlabs/tap/decapod &amp;&amp; decapod init</code>; secondary Cargo <code>cargo binstall decapod</code> and Nix flake paths), daemonless CLI/RPC, worktree custody, <code>decapod validate</code>, <code>decapod action matrix</code>, and <code>decapod observe *</code>. Reproducible tests: <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/tests/trust_egress_gate.rs"><code>trust_egress_gate.rs</code></a>, <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/tests/native_proof_execution.rs"><code>native_proof_execution.rs</code></a>, <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/security-assurance-matrix.md">assurance matrix</a>.</td>
+                <td>Homebrew (<code>brew install decapodlabs/tap/decapod &amp;&amp; decapod init</code>), Cargo (<code>cargo binstall decapod</code>), and Nix; daemonless CLI/RPC, worktree custody, <code>decapod validate</code>, <code>decapod action matrix</code>, and <code>decapod observe *</code>. Tests: <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/tests/trust_egress_gate.rs"><code>trust_egress_gate.rs</code></a>, <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/tests/native_proof_execution.rs"><code>native_proof_execution.rs</code></a>, <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/security-assurance-matrix.md">assurance matrix</a>.</td>
                 <td>Local execution scope only; does not establish universal OS sandboxing, hosted CI acceptance, or remote forge merge authority.</td>
               </tr>
               <tr>
                 <td><strong>Released embedded Rust API</strong><br><code>decapod</code> crate <code>v0.183.0</code></td>
                 <td><span class="assurance-status assurance-partial">partial</span></td>
-                <td>Exposes <code>LibraryRpcRequest</code>, <code>execute_library_rpc</code>, <code>evaluate_prompt_library</code>, and <code>discover_project_library</code>. Credential redaction (<a href="https://github.com/DecapodLabs/decapod/issues/2232">#2232</a>, closed), worker actor isolation (<a href="https://github.com/DecapodLabs/decapod/issues/2236">#2236</a>, closed), and legacy bootstrap recovery (<a href="https://github.com/DecapodLabs/decapod/pull/2234">#2234</a>, merged) are released; <code>#2234</code> is distinct from broader combined qualification.</td>
-                <td>Full in-process embedding qualification (<a href="https://github.com/DecapodLabs/decapod/issues/2214">#2214</a>) and combined release acceptance (<a href="https://github.com/DecapodLabs/decapod/issues/2235">#2235</a>) remain open. Embedded callers refuse self-exec as <code>__project-check-worker</code> (<code>VALIDATE_WORKER_UNSUPPORTED_PROFILE</code>). Native linkage alone is not proof of authority or mandatory interception.</td>
+                <td>Exposes <code>LibraryRpcRequest</code>, <code>execute_library_rpc</code>, <code>evaluate_prompt_library</code>, and <code>discover_project_library</code>. Credential redaction (<a href="https://github.com/DecapodLabs/decapod/issues/2232">#2232</a>), worker actor isolation (<a href="https://github.com/DecapodLabs/decapod/issues/2236">#2236</a>), and legacy bootstrap recovery (<a href="https://github.com/DecapodLabs/decapod/pull/2234">#2234</a>) are released.</td>
+                <td>In-process embedding qualification (<a href="https://github.com/DecapodLabs/decapod/issues/2214">#2214</a>) and combined release acceptance (<a href="https://github.com/DecapodLabs/decapod/issues/2235">#2235</a>) remain open. Embedded callers refuse self-exec as <code>__project-check-worker</code> (<code>VALIDATE_WORKER_UNSUPPORTED_PROFILE</code>). Native linkage alone is not proof of authority or mandatory interception.</td>
               </tr>
               <tr>
                 <td><strong>Reference-host observations</strong><br><a href="https://github.com/DecapodLabs/pincher/releases/tag/v0.3.1">Pincher v0.3.1</a> (<code>4f12c096</code>, pinned <code>decapod = "=0.180.4"</code>)</td>
                 <td><span class="assurance-status assurance-partial">partial</span></td>
-                <td>macOS arm64 binary <code>sha256:fd8200958c7468a913679a1c7fa0d876a9e9d62d0ef98370bd0f5853c99d3c06</code>. <a href="https://github.com/DecapodLabs/pincher/issues/12">Pincher #12</a> closed with PR #13; <a href="https://github.com/DecapodLabs/pincher/issues/14">Pincher #14</a> closed for canonical authority/receipt qualification; v0.3.1 adds process RPC parity (#18) and typed decision recovery (#19).</td>
-                <td>Combined downstream release acceptance (<a href="https://github.com/DecapodLabs/decapod/issues/2235">#2235</a>), portable client interop (<a href="https://github.com/DecapodLabs/decapod/issues/2121">#2121</a>), pre-bundling (<a href="https://github.com/DecapodLabs/decapod/issues/875">#875</a>), and cross-host activation (<a href="https://github.com/DecapodLabs/decapod/issues/880">#880</a>) remain open. Native linkage alone is not canonical completion; no upstream third-party vendor integration is claimed.</td>
+                <td>macOS arm64 binary <code>sha256:fd8200958c7468a913679a1c7fa0d876a9e9d62d0ef98370bd0f5853c99d3c06</code>. <a href="https://github.com/DecapodLabs/pincher/issues/12">Pincher #12</a> and <a href="https://github.com/DecapodLabs/pincher/issues/14">#14</a> closed; v0.3.1 adds process RPC parity (#18) and typed decision recovery (#19).</td>
+                <td>Combined downstream acceptance (<a href="https://github.com/DecapodLabs/decapod/issues/2235">#2235</a>), portable client interop (<a href="https://github.com/DecapodLabs/decapod/issues/2121">#2121</a>), pre-bundling (<a href="https://github.com/DecapodLabs/decapod/issues/875">#875</a>), and cross-host activation (<a href="https://github.com/DecapodLabs/decapod/issues/880">#880</a>) remain open. No upstream third-party vendor integration claimed.</td>
               </tr>
               <tr>
                 <td><strong>Independently enforced operation profiles</strong><br><code>decapod v0.183.0</code> (<code>oci_confined</code>, <code>host_mediated</code>)</td>
                 <td><span class="assurance-status assurance-partial">partial</span></td>
-                <td>Kernel-witnessed <code>workspace_write</code> and confined <code>process_exec</code> enforced via <code>action.admit</code>, <code>action.execute_confined</code>, and <code>action.reconcile</code> (<a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/tests/security_guarantee_assurance_1964.rs"><code>security_guarantee_assurance_1964.rs</code></a>, <code>decapod action matrix --format json</code>). <code>cooperative</code> remains voluntary; <code>simulated_profile</code> fails closed.</td>
-                <td>End-to-end independently authorized execution (<a href="https://github.com/DecapodLabs/decapod/issues/2145">#2145</a>) remains open. Remote forge publication enforcement requires independently configured external branch rulesets (<code>unsupported</code> locally).</td>
+                <td>Kernel-witnessed <code>workspace_write</code> and confined <code>process_exec</code> via <code>action.admit</code>, <code>action.execute_confined</code>, and <code>action.reconcile</code> (<a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/tests/security_guarantee_assurance_1964.rs"><code>security_guarantee_assurance_1964.rs</code></a>, <code>decapod action matrix --format json</code>). <code>cooperative</code> remains voluntary; <code>simulated_profile</code> fails closed.</td>
+                <td>End-to-end independently authorized execution (<a href="https://github.com/DecapodLabs/decapod/issues/2145">#2145</a>) remains open. Remote forge enforcement requires external branch rulesets (<code>unsupported</code> locally).</td>
               </tr>
               <tr>
                 <td><strong>Logical engineering-state &amp; read-only observation</strong><br><code>decapod v0.183.0</code> / contract <code>0.182.2</code></td>
                 <td><span class="assurance-status assurance-partial">partial</span></td>
-                <td>Local SQLite runtime catalog verified against release-pinned <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/datastore-v2/logical_contract_v1.json"><code>logical_contract_v1.json</code></a> (<code>1d24fd26</code>, <code>sha256:a4dbe467...</code>) via <code>tests/datastore_contract.rs</code> and <code>tests/single_datastore.rs</code>. Read-only projections return <code>read_only: true</code>, <code>authoritative: false</code>.</td>
-                <td>36-table inventory is provisional and release-pinned; remote PostgreSQL hosted catalog proof remains pending. <a href="https://github.com/DecapodLabs/decapod/issues/2277">#2277</a> and <a href="https://github.com/DecapodLabs/decapod/issues/2239">#2239</a> remain open.</td>
+                <td>Local SQLite catalog verified against release-pinned <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/datastore-v2/logical_contract_v1.json"><code>logical_contract_v1.json</code></a> (<code>1d24fd26</code>, <code>sha256:a4dbe467...</code>) via <code>tests/datastore_contract.rs</code> and <code>tests/single_datastore.rs</code>. Projections emit <code>read_only: true</code>, <code>authoritative: false</code>.</td>
+                <td>36-table inventory is provisional and release-pinned; remote PostgreSQL hosted catalog proof remains pending (<a href="https://github.com/DecapodLabs/decapod/issues/2277">#2277</a>, <a href="https://github.com/DecapodLabs/decapod/issues/2239">#2239</a>).</td>
               </tr>
               <tr>
                 <td><strong>Study F: native vs. model-mediated efficacy</strong><br><a href="https://github.com/DecapodLabs/accountable-agentic-execution/issues/20">Study F #20</a> / <a href="https://github.com/DecapodLabs/accountable-agentic-execution/issues/22">Protocol CI #22</a></td>
                 <td><span class="assurance-status assurance-blocked">blocked</span></td>
-                <td>Protocol CI and pre-registered comparison harness landed in <a href="https://github.com/DecapodLabs/accountable-agentic-execution/issues/22">#22</a> (closed). Study design and falsifier are public in <a href="https://github.com/DecapodLabs/accountable-agentic-execution/issues/20">#20</a>.</td>
-                <td>Empirical matched model runs remain blocked on combined native qualification (<a href="https://github.com/DecapodLabs/decapod/issues/2235">#2235</a>). Hypothesis/protocol only until observed matched runs exist; checked-in fixtures are synthetic non-observations.</td>
+                <td>Protocol CI and comparison harness landed (<a href="https://github.com/DecapodLabs/accountable-agentic-execution/issues/22">#22</a>); study design and falsifier are public in <a href="https://github.com/DecapodLabs/accountable-agentic-execution/issues/20">#20</a>.</td>
+                <td>Matched model runs remain blocked on combined native qualification (<a href="https://github.com/DecapodLabs/decapod/issues/2235">#2235</a>). Hypothesis/protocol only until observed matched runs exist.</td>
               </tr>
               <tr>
                 <td><strong>Unmediated host tools &amp; universal interception</strong><br><code>direct_unmediated_host_tool</code> / third-party hosts</td>
                 <td><span class="assurance-status assurance-unsupported">unsupported</span></td>
                 <td>Explicitly classified <code>unsupported</code> by <code>decapod action matrix</code> for raw shell/<code>git</code> mutations and unconfined credential access.</td>
-                <td>Instruction files and in-process linkage never guarantee universal mandatory interception on an unconfined host. Upstream third-party vendor native embedding is not shipped.</td>
+                <td>Instruction files and in-process linkage never guarantee universal mandatory interception on an unconfined host.</td>
               </tr>
             </tbody>
           </table>
         </div>
         <div class="decapod-note-box">
-          <strong>Measurement discipline:</strong> Transport microbenchmarks measure transport overhead only and do not establish end-to-end agent reliability or completion gains. Scoped retrieval byte reduction is not model token savings. Quantitative efficacy claims for Study F (<a href="https://github.com/DecapodLabs/accountable-agentic-execution/issues/20">DecapodLabs/accountable-agentic-execution#20</a>) are deferred until real matched runs exist with published limitations.
+          <strong>Measurement discipline:</strong> Transport microbenchmarks measure transport overhead only and do not prove end-to-end agent reliability. Scoped retrieval byte reduction is not model token savings. Study F (<a href="https://github.com/DecapodLabs/accountable-agentic-execution/issues/20">DecapodLabs/accountable-agentic-execution#20</a>) efficacy claims wait for real matched runs.
         </div>
       </div>
 
       <div class="decapod-subblock" id="storage-and-readback">
         <h3 id="storageReadbackHeading">Physical storage, logical engineering state &amp; authoritative readback</h3>
-        <p>Coordinating <a href="https://github.com/DecapodLabs/decapod/issues/2277">Decapod #2277</a> and <a href="https://github.com/DecapodLabs/decapod/issues/2239">#2239</a>, Decapod separates three distinct layers so readers never mistake physical tables or read-only views for current governance authority. The four kernel primitives (<strong>Intent · Custody · Trajectory · Proof</strong>) remain unchanged.</p>
+        <p>Coordinating <a href="https://github.com/DecapodLabs/decapod/issues/2277">Decapod #2277</a> and <a href="https://github.com/DecapodLabs/decapod/issues/2239">#2239</a>, Decapod separates physical storage, logical contract, and kernel judgments so readers never mistake tables or views for governance authority. The four primitives (<strong>Intent · Custody · Trajectory · Proof</strong>) stay unchanged.</p>
         <div class="decapod-qa-grid">
           <article class="decapod-qa-card">
             <h4>01 · Physical storage</h4>
-            <p>Default local mode stores governed state inside a single repository-local SQLite file (<code>.decapod/data/decapod.db</code> via <code>dactyl-db</code>) with zero outbound network egress. Supported hosted profiles persist authorized team state in Darkmatter over authenticated APIs; local SQLite page counts never prove hosted PostgreSQL catalog parity.</p>
+            <p>Default local mode stores governed state in a repository-local SQLite file (<code>.decapod/data/decapod.db</code> via <code>dactyl-db</code>) with zero outbound egress. Hosted profiles persist team state in Darkmatter over authenticated APIs; local SQLite counts never prove hosted PostgreSQL catalog parity.</p>
           </article>
           <article class="decapod-qa-card">
             <h4>02 · Logical engineering-state contract</h4>
-            <p><a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/datastore-v2/logical_contract_v1.json"><code>docs/datastore-v2/logical_contract_v1.json</code></a> (<code>decapod.logical-storage-inventory.v1</code>, release <code>0.182.2</code>, pinned <code>1d24fd26</code>, <code>sha256:a4dbe467...</code>) describes entity/relationship semantics and authority classes. <strong>The 36-table historical inventory is provisional and release-pinned</strong> (<code>local_runtime_catalog_verified_remote_postgres_catalog_pending</code>); it is not universal current or hosted coverage, and introduces no new graph database, event store, or fifth invariant.</p>
+            <p><a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/datastore-v2/logical_contract_v1.json"><code>docs/datastore-v2/logical_contract_v1.json</code></a> (<code>0.182.2</code>, pinned <code>1d24fd26</code>) defines entity/relationship semantics and authority classes. <strong>The 36-table historical inventory is provisional and release-pinned</strong> (<code>local_runtime_catalog_verified_remote_postgres_catalog_pending</code>) and introduces no new graph database, event store, or fifth invariant.</p>
           </article>
           <article class="decapod-qa-card">
             <h4>03 · Authoritative kernel judgments</h4>
-            <p>Only canonical kernel admission and validation receipts from <code>decapod validate</code> and <code>decapod workspace publish</code> establish current readiness. Read-only projections (<code>decapod observe *</code>) always emit <code>read_only: true</code> and <code>authoritative: false</code>: a view of evidence is never evidence of current applicability.</p>
+            <p>Only canonical <code>decapod validate</code> and <code>decapod workspace publish</code> receipts establish current readiness. Read-only projections (<code>decapod observe *</code>) always emit <code>read_only: true</code> and <code>authoritative: false</code>: a view of evidence is never evidence of current applicability.</p>
           </article>
           <article class="decapod-qa-card">
             <h4>04 · Supported Intent · Custody · Trajectory · Proof readback</h4>
-            <p>Operators and tools inspect recorded state through supported read-only commands: <code>decapod observe specs</code> (Intent), <code>decapod observe workspace</code> (Custody), <code>decapod observe timeline</code> (Trajectory), and <code>decapod observe validation-plan</code> / <code>pr-manifest</code> (Proof applicability). Release and operation coverage stay bounded to documented commands with zero proprietary visualization claims or unsupported hosted parity.</p>
+            <p>Inspect recorded state via read-only commands: <code>decapod observe specs</code> (Intent), <code>decapod observe workspace</code> (Custody), <code>decapod observe timeline</code> (Trajectory), and <code>decapod observe validation-plan</code> / <code>pr-manifest</code> (Proof applicability).</p>
           </article>
         </div>
 
         <h4>Exact-source reproducible readback: history vs. current applicability</h4>
-        <p>Run the following read-only commands inside any initialized isolated worktree with released <strong>Decapod v0.183.0</strong> to observe how preserved history remains distinct from current candidate applicability:</p>
-        <pre class="decapod-readback-pre"><code># 1. Inspect recorded Intent / Custody / Trajectory history (read-only, non-authoritative)
+        <p>Run inside any initialized worktree with released <strong>Decapod v0.183.0</strong> to see how preserved history stays distinct from current applicability:</p>
+        <pre class="decapod-readback-pre"><code># 1. Inspect recorded Intent / Custody / Trajectory history (read-only)
 decapod observe timeline --format json
 # =&gt; { "schema_version": "decapod.observe.v1", "read_only": true, "authoritative": false,
 #      "history_intact": true, "entries": [{ "stage": "human_request", "proof_applicability": "not_proven" }] }
@@ -700,14 +699,13 @@ decapod observe validation-plan --format json
 # 3. Inspect kernel-declared host enforcement modes (enforced vs. cooperative vs. unsupported)
 decapod action matrix --format json
 # =&gt; { "schema_version": "decapod.host-enforcement-matrix.v1", "entries": [...] }</code></pre>
-        <p class="decapod-context-note">In the immutable historical archive (<a href="evidence/pi-1758-20261117-01/controls.json"><code>evidence/pi-1758-20261117-01/controls.json</code></a>, fixture PR #2), the original admission record on head <code>f3a7a160</code> against base <code>4b7f3b05</code> remains intact as historical evidence, while current applicability became <code>false</code> once the accepted target advanced to <code>ada3eb89</code> (<code>STALE_ACCEPTED_BASE</code>) or source changed (<code>WORKUNIT_PROOF_STALE</code>). Historical proof never transfers to a new commit or base.</p>
+        <p class="decapod-context-note">In the historical archive (<a href="evidence/pi-1758-20261117-01/controls.json"><code>evidence/pi-1758-20261117-01/controls.json</code></a>, PR #2), head <code>f3a7a160</code> against base <code>4b7f3b05</code> remains intact as historical evidence, while current applicability became <code>false</code> once the target advanced to <code>ada3eb89</code> (<code>STALE_ACCEPTED_BASE</code>) or source changed (<code>WORKUNIT_PROOF_STALE</code>). Historical proof never transfers to a new commit or base.</p>
       </div>
 
       <div class="decapod-subblock" id="assurance">
         <h3 id="assuranceHeading">Assurance boundary</h3>
-        <p>Digests bind captured bytes; they do not authenticate a producer. Host provenance is a trusted operator assertion with bounded tool-boundary observation. This is no universal OS sandbox or guarantee about uncaptured activity. The model provider exposes an alias, not immutable weights. This small seeded task is one observed run, not comparative evidence of general agent reliability. Native local checks do not attest a hosted CI matrix. PR admission never authorizes merge.</p>
-        <p>The kernel enforced admission through its native publisher. The observer only reports what it captured and cannot admit a PR. No independent GitHub enforcement of the fixture’s admission policy or prevention of every direct forge bypass is claimed. Offline observer regressions cover bypass and false-completion classification; the kernel source repository’s required CI policy is a separate control.</p>
-        <p>No Darkmatter purchase or hosted onboarding success is depicted. The local-first demonstration requires no Darkmatter subscription.</p>
+        <p>Digests bind captured bytes; they do not authenticate a producer. Host provenance is a bounded operator assertion, not a universal OS sandbox. Model providers expose an alias, not immutable weights. This single seeded task is not comparative evidence of general agent reliability, local checks do not attest hosted CI, and PR admission never authorizes merge.</p>
+        <p>The native publisher enforced admission; the observer only reports captures and cannot admit a PR. No GitHub-side bypass prevention is claimed, and no Darkmatter subscription or hosted onboarding is depicted.</p>
         <p class="decapod-pill-links">
           <a href="assets/decapod-launch.mp4">Main film</a>
           <a href="assets/decapod-launch-social.mp4">Social cut</a>
@@ -724,48 +722,48 @@ decapod action matrix --format json
           <p class="kicker">CROSS-TASK EVOLVING CONTEXT</p>
           <h2 id="evolvingContextHeading">Isolated tasks.<br><span>Shared, source-bound memory.</span></h2>
         </div>
-        <p>Agents can work in separate Git worktrees and consult the same project decisions. Each can trace a correction to its source, inspect its scope, and test whether it applies to the next change. Local state stays in <code>.decapod/data/decapod.db</code>. Agents use the <code>decapod</code> CLI or <code>decapod rpc</code>.</p>
+        <p>Agents in separate Git worktrees consult shared, source-bound decisions in <code>.decapod/data/decapod.db</code> through <code>decapod</code> CLI or <code>decapod rpc</code>.</p>
       </div>
 
       <div class="decapod-note-box">
-        <strong>Sole agent entrypoint:</strong> Coding agents publish observations, retrieve scoped context, supersede outdated notes, and inspect provenance exclusively through documented <code>decapod</code> CLI and <code>decapod rpc</code> operations. No separate graph console, raw SQLite query recipe, direct storage transport call, or alternate agent onboarding flow is a supported user path.
+        <strong>Sole agent entrypoint:</strong> Agents publish, search, and supersede context exclusively through documented <code>decapod</code> CLI and <code>decapod rpc</code> operations. Raw SQLite or direct storage calls are unsupported.
       </div>
 
       <div class="context-flow-diagram" role="region" aria-label="Cross-task evolving context flow">
         <div class="context-flow-node">
           <span class="context-flow-step">Task A · Isolated Worktree</span>
-          <h4>Agent A records a finding</h4>
-          <p>Claims task custody in its own Git worktree and records a source-bound note via <code>decapod data knowledge add</code>.</p>
+          <h4>Agent A records</h4>
+          <p>Claims custody in its worktree and records a source-bound note via <code>decapod data knowledge add</code>.</p>
         </div>
         <span class="context-flow-arrow" aria-hidden="true">→</span>
         <div class="context-flow-node">
           <span class="context-flow-step">Task B · Separate Worktree</span>
-          <h4>Agent B retrieves &amp; refutes</h4>
-          <p>Finds the active note via <code>decapod data knowledge search</code>; later evidence refutes it and supersedes it with <code>--on-conflict supersede</code>.</p>
+          <h4>Agent B refutes</h4>
+          <p>Finds the active note via <code>decapod data knowledge search</code> and supersedes it with <code>--on-conflict supersede</code>.</p>
         </div>
         <span class="context-flow-arrow" aria-hidden="true">→</span>
         <div class="context-flow-node is-active-guidance">
           <span class="context-flow-step">Task C · Next Worktree</span>
-          <h4>Agent C gets corrected guidance</h4>
-          <p>Ordinary search returns only the active superseding note while the superseded record stays inspectable by ID.</p>
+          <h4>Agent C gets current</h4>
+          <p>Search returns only the active superseding note while the superseded record stays inspectable by ID.</p>
         </div>
         <span class="context-flow-arrow" aria-hidden="true">→</span>
         <div class="context-flow-node is-proof-gate">
           <span class="context-flow-step">Validation Boundary</span>
           <h4>Proof stays commit-bound</h4>
-          <p>Knowledge and graph edges remain advisory; only <code>decapod validate</code> against the exact candidate commit proves readiness.</p>
+          <p>Knowledge remains advisory; only <code>decapod validate</code> on the candidate commit proves readiness.</p>
         </div>
       </div>
 
       <div class="decapod-subblock" id="evolving-context-example">
         <h3 id="evolvingExampleHeading">Verified three-agent CLI walkthrough (Decapod v0.183.0)</h3>
-        <p>Every command and output below was executed directly against released <a href="https://github.com/DecapodLabs/decapod/releases/tag/v0.183.0">Decapod v0.183.0</a> across three isolated task worktrees in one local repository (<code>repo.backend = "local"</code>). <span class="context-status-badge is-local-verified">local verified</span></p>
+        <p>Executed directly on released <a href="https://github.com/DecapodLabs/decapod/releases/tag/v0.183.0">Decapod v0.183.0</a> across three isolated worktrees (<code>repo.backend = "local"</code>). <span class="context-status-badge is-local-verified">local verified</span></p>
         <ol class="decapod-proof-arc">
           <li class="decapod-proof-arc-step">
             <span class="decapod-step-badge">Agent A · Record</span>
             <div>
               <h4>Discover an invariant in an isolated worktree <span class="context-status-badge is-local-verified">local verified</span></h4>
-              <p>While auditing retry behavior on its own claimed task and isolated branch, Agent A records a provisional, source-bound observation tied to <code>file:src/rate_limit.rs#L1</code>:</p>
+              <p>While auditing retries on its branch, Agent A records a source-bound note tied to <code>file:src/rate_limit.rs#L1</code>:</p>
               <pre class="context-cli-pre"><code>decapod data knowledge add \
   --id K_RETRY_CEILING_V1 --kind knowledge \
   --title "Retry ceiling bounded at 3 attempts" \
@@ -777,8 +775,8 @@ decapod action matrix --format json
           <li class="decapod-proof-arc-step">
             <span class="decapod-step-badge">Agent B · Orient &amp; Supersede</span>
             <div>
-              <h4>Retrieve the note on another task, then refute and supersede it <span class="context-status-badge is-local-verified">local verified</span></h4>
-              <p>Working on a separate webhook task in a second isolated worktree inside the same repository, Agent B runs <code>decapod infer orientation</code> and <code>decapod data knowledge search --query "retry"</code>, receiving <code>K_RETRY_CEILING_V1</code> (<code>"status": "active"</code>) with its source provenance. After an idempotency review refutes blind retries for writes, Agent B supersedes the entry without deleting history:</p>
+              <h4>Retrieve on another task, then refute and supersede <span class="context-status-badge is-local-verified">local verified</span></h4>
+              <p>In a second worktree, Agent B runs <code>decapod infer orientation</code> and <code>decapod data knowledge search --query "retry"</code>, sees <code>K_RETRY_CEILING_V1</code>, and supersedes it after an idempotency review refutes blind retries for writes:</p>
               <pre class="context-cli-pre"><code>decapod data knowledge add \
   --id K_RETRY_CEILING_V2 --kind knowledge \
   --title "Non-idempotent writes must not auto-retry on 503" \
@@ -791,8 +789,8 @@ decapod action matrix --format json
           <li class="decapod-proof-arc-step is-outcome">
             <span class="decapod-step-badge">Agent C · Corrected Context</span>
             <div>
-              <h4>Receive only applicable active guidance while preserving history <span class="context-status-badge is-local-verified">local verified</span></h4>
-              <p>Starting a third isolated task for batch writes, Agent C queries repository context via <code>decapod data knowledge search --query "retry"</code> and receives only <code>K_RETRY_CEILING_V2</code> (<code>"status": "active"</code>, <code>"supersedes_id": "K_RETRY_CEILING_V1"</code>). Auditing provenance via <code>decapod data knowledge show --id K_RETRY_CEILING_V1</code> still returns the original immutable record explicitly marked <code>"status": "superseded"</code>, and <code>decapod observe context-provenance --format json</code> exposes read-only consultation provenance without elevating advisory entries into proof.</p>
+              <h4>Receive active guidance while preserving history <span class="context-status-badge is-local-verified">local verified</span></h4>
+              <p>Agent C searches <code>"retry"</code> and receives only <code>K_RETRY_CEILING_V2</code>. <code>decapod data knowledge show --id K_RETRY_CEILING_V1</code> still returns the superseded record, and <code>decapod observe context-provenance --format json</code> exposes read-only consultation provenance.</p>
               <pre class="context-cli-pre"><code>decapod data knowledge search --query "retry"
 # =&gt; [{"id":"K_RETRY_CEILING_V2","status":"active","supersedes_id":"K_RETRY_CEILING_V1",...}]
 
@@ -804,19 +802,19 @@ decapod data knowledge show --id K_RETRY_CEILING_V1
       </div>
 
       <div class="decapod-subblock" id="evolving-context-boundaries">
-        <h3 id="evolvingBoundariesHeading">Four boundaries every visitor should verify</h3>
+        <h3 id="evolvingBoundariesHeading">Four boundaries to verify</h3>
         <div class="context-qa-grid">
           <article class="decapod-qa-card">
             <h4>What is shared across tasks</h4>
-            <p>Repository-scoped, source-bound knowledge entries, typed supersession chains, accepted architecture decisions, and obligation relationships inside the authorized repository's governed state.</p>
+            <p>Repository-scoped, source-bound knowledge, supersession chains, accepted decisions, and obligations.</p>
           </article>
           <article class="decapod-qa-card">
             <h4>What stays strictly isolated</h4>
-            <p>Active task claims, exclusive authoring leases, Git worktrees, uncommitted workspace edits, and session credentials. Reading a shared note never grants write permission or task custody in another worktree.</p>
+            <p>Task claims, authoring leases, Git worktrees, uncommitted edits, and session keys. Reading a note never grants write custody.</p>
           </article>
           <article class="decapod-qa-card">
             <h4>What happens on contradiction</h4>
-            <p>Superseded or disputed notes transition status explicitly (<code>active</code> to <code>superseded</code>) and link via <code>supersedes_id</code>. Ordinary queries return only active applicable guidance while historical rows remain inspectable by ID.</p>
+            <p>Disputed notes move from <code>active</code> to <code>superseded</code> via <code>supersedes_id</code>; ordinary search returns active guidance while history stays inspectable.</p>
           </article>
           <article class="decapod-qa-card">
             <h4>Why a graph relationship is not proof</h4>
@@ -827,7 +825,7 @@ decapod data knowledge show --id K_RETRY_CEILING_V1
 
       <div class="decapod-subblock" id="evolving-context-authority">
         <h3 id="evolvingAuthorityHeading">Advisory observations vs. decisions, obligations, and proof</h3>
-        <p>Decapod's release-bound <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/datastore-v2/logical_contract_v1.json">logical engineering-state contract</a> (<code>docs/datastore-v2/logical_contract_v1.json</code>, <code>inventory_digest: sha256:a4dbe4678866d38259cf6878369d7f13888ad65f44c83103324f891f8919b26a</code>, 23 typed directed multigraph relationships across 5 canonical paths) keeps advisory context distinct from authoritative commitments and proof:</p>
+        <p>Decapod's release-bound <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/datastore-v2/logical_contract_v1.json">logical engineering-state contract</a> (<code>inventory_digest: sha256:a4dbe4678866d38259cf6878369d7f13888ad65f44c83103324f891f8919b26a</code>, 23 typed relations across 5 canonical paths) keeps advisory context distinct from commitments and proof:</p>
         <div class="table-scroll">
           <table>
             <thead>
@@ -843,25 +841,25 @@ decapod data knowledge show --id K_RETRY_CEILING_V1
                 <td><strong>Provisional &amp; advisory knowledge</strong></td>
                 <td><code>decapod data knowledge add|search|show|promote</code>, policy-gated <code>decapod data federation</code></td>
                 <td><code>advisory_link</code></td>
-                <td>Reusable guidance only. Federation mutations require verified trust and configured approval for supersession. Never confers task custody or proof.</td>
+                <td>Reusable guidance only; federation requires verified trust and approval. Never confers task custody or proof.</td>
               </tr>
               <tr>
                 <td><strong>Accepted architectural decision</strong></td>
-                <td><code>decapod decide</code> (<code>data knowledge add --kind decision</code> is refused in favor of <code>decide record</code>)</td>
+                <td><code>decapod decide</code> (<code>data knowledge add --kind decision</code> refused in favor of <code>decide record</code>)</td>
                 <td><code>explicit_fk</code> / <code>recorded_assertion</code></td>
-                <td>Captures deliberate project choices linked to decision sessions. Revoked or superseded decisions never confer current authorization.</td>
+                <td>Deliberate project choices; revoked or superseded decisions never confer current authorization.</td>
               </tr>
               <tr>
                 <td><strong>Required obligation &amp; dependency</strong></td>
                 <td><code>decapod obligation add|list|get|verify|complete|validate-graph</code></td>
                 <td><code>validated_ref</code></td>
-                <td>Expresses required deliverables and acyclic dependency checks tied to repository intent and commit roots.</td>
+                <td>Required deliverables and acyclic dependency checks tied to repository intent and commit roots.</td>
               </tr>
               <tr>
                 <td><strong>Observed effect &amp; commit-bound proof</strong></td>
                 <td><code>decapod validate</code>, read-only <code>decapod observe context-provenance|timeline|supervisory</code></td>
                 <td><code>witnessed_effect</code> / <code>explicit_fk</code></td>
-                <td>Authoritative readiness requires exact candidate SHA, policy revision, and passed proof gates. Stale caches and advisory edges fail closed.</td>
+                <td>Authoritative readiness requires exact candidate SHA, policy revision, and passed proof gates; stale edges fail closed.</td>
               </tr>
             </tbody>
           </table>
@@ -869,36 +867,36 @@ decapod data knowledge show --id K_RETRY_CEILING_V1
       </div>
 
       <div class="decapod-subblock" id="evolving-context-scope">
-        <h3 id="evolvingScopeHeading">Backend scope &amp; current qualification status</h3>
+        <h3 id="evolvingScopeHeading">Backend scope &amp; qualification status</h3>
         <div class="table-scroll">
           <table>
             <thead>
               <tr>
                 <th scope="col">Capability Surface</th>
                 <th scope="col">Status</th>
-                <th scope="col">Observed Scope &amp; Explicit Boundary</th>
+                <th scope="col">Observed Scope &amp; Boundary</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><strong>Local cross-task knowledge &amp; supersession</strong> (<code>repo.backend = "local"</code>)</td>
                 <td><span class="context-status-badge is-local-verified">local verified</span></td>
-                <td>Verified on released <a href="https://github.com/DecapodLabs/decapod/releases/tag/v0.183.0">Decapod v0.183.0</a> with local SQLite (<code>.decapod/data/decapod.db</code>). Permits same-repository local agents across isolated worktrees and works offline with no account.</td>
+                <td>Verified on released <a href="https://github.com/DecapodLabs/decapod/releases/tag/v0.183.0">Decapod v0.183.0</a> with local SQLite (<code>.decapod/data/decapod.db</code>). Supports same-repository local agents across isolated worktrees offline with no account.</td>
               </tr>
               <tr>
-                <td><strong>Typed logical inventory &amp; read-only context provenance</strong> (<code>observe.*</code>)</td>
+                <td><strong>Typed logical inventory &amp; read-only provenance</strong> (<code>observe.*</code>)</td>
                 <td><span class="context-status-badge is-local-verified">local verified</span></td>
-                <td>Local runtime catalog verified in <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/datastore-v2/logical_contract_v1.json">v0.183.0 <code>logical_contract_v1.json</code></a> (<code>local_support: implemented_operational</code>; <code>cloud_support: specified_pending_hosted_parity</code>). No separate graph database or vector store is introduced.</td>
+                <td>Local runtime catalog verified in <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/datastore-v2/logical_contract_v1.json">v0.183.0 <code>logical_contract_v1.json</code></a> (<code>local_support: implemented_operational</code>; <code>cloud_support: specified_pending_hosted_parity</code>). Introduces no separate graph database or vector store.</td>
               </tr>
               <tr>
                 <td><strong>Portable snapshot &amp; relation transport</strong> (<code>dactyl-db</code>)</td>
                 <td><span class="context-status-badge is-local-verified">local verified</span> <span class="context-status-badge is-not-demonstrated">not demonstrated</span></td>
-                <td><a href="https://github.com/DecapodLabs/dactyl/releases/tag/v0.26.0"><code>dactyl-db v0.26.0</code></a> is released with read-only atomic snapshot coherence and portable error classification. End-to-end Decapod consumer release integration (<a href="https://github.com/DecapodLabs/decapod/pull/2338">PR #2338</a>) and live hosted Darkmatter round-trips are not yet demonstrated.</td>
+                <td><a href="https://github.com/DecapodLabs/dactyl/releases/tag/v0.26.0"><code>dactyl-db v0.26.0</code></a> is released with read-only atomic snapshot coherence and portable error classification. Decapod consumer integration (<a href="https://github.com/DecapodLabs/decapod/pull/2338">PR #2338</a>) and live hosted Darkmatter round-trips are not yet demonstrated.</td>
               </tr>
               <tr>
                 <td><strong>Shared cross-machine Darkmatter context</strong> (<code>repo.backend = "darkmatter"</code>)</td>
                 <td><span class="context-status-badge is-qualified">isolated full-stack qualified</span> <span class="context-status-badge is-gated">hosted rollout gated</span></td>
-                <td>Configured via <code>decapod init --backend darkmatter</code> (<code>repo.backend = "darkmatter"</code> in <code>.decapod/config.toml</code>) for repositories explicitly enrolled in <a href="/#pricing">Darkmatter Pro</a>. Shared task custody and cross-machine backend sync are qualified in isolated full-stack harnesses, while live hosted production rollout of receipt routes and multi-tenant context parity remains operator-gated. Never implies automatic local-to-cloud synchronization, cross-customer discovery, or public sharing of private repository artifacts.</td>
+                <td>Configured via <code>decapod init --backend darkmatter</code> (<code>repo.backend = "darkmatter"</code> in <code>.decapod/config.toml</code>) on explicitly enrolled <a href="/#pricing">Darkmatter Pro</a> repos. Task custody and cross-machine backend sync are qualified in isolated full-stack harnesses, while hosted production receipt rollout remains operator-gated. Never implies automatic cloud upload or cross-customer sharing.</td>
               </tr>
             </tbody>
           </table>
@@ -920,7 +918,7 @@ decapod data knowledge show --id K_RETRY_CEILING_V1
           <p class="kicker">RESEARCH &amp; WRITINGS</p>
           <h2 id="researchHeading">Papers, essays, and <span>empirical notes.</span></h2>
         </div>
-        <p>Foundational writing and empirical studies from Decapod Labs on agentic metacognition, Accountable Agentic Execution, and verifiable autonomous software engineering.</p>
+        <p>Papers, essays, and empirical studies on agentic metacognition and verifiable engineering.</p>
       </div>
 
       <div class="research-section-block" id="accountable-agentic-execution" aria-labelledby="aaeHeading">
@@ -931,7 +929,7 @@ decapod data knowledge show --id K_RETRY_CEILING_V1
               <h3 id="aaeHeading">Accountable Agentic Execution</h3>
               <p class="research-paper-subtitle">Intent, Custody, Trajectory, and Proof: Toward Accountable Execution in Agentic Software Engineering</p>
               <p class="research-paper-meta"><img class="dl-founder-avatar dl-founder-avatar-sm" src="/assets/founder-alex-raber.webp" alt="Alex H. Raber" width="24" height="24">Alex H. Raber · July 2026</p>
-              <p class="research-paper-abstract">Coding models can generate code quickly. Delegated engineering still needs a way to preserve intent, establish ownership, record decisions, and verify what was delivered. This paper describes that governance layer for heterogeneous coding agents and proposes a common interoperability profile.</p>
+              <p class="research-paper-abstract">Defines the governance layer for heterogeneous coding agents: preserve intent, establish ownership, record decisions, and verify delivery.</p>
             </div>
 
             <div class="research-paper-framework" aria-labelledby="frameworkHeading">
@@ -940,29 +938,29 @@ decapod data knowledge show --id K_RETRY_CEILING_V1
                 <div class="research-primitive-card">
                   <span class="research-primitive-num">PRIMITIVE · INTENT</span>
                   <h4>Intent</h4>
-                  <p>Keeps the requested outcome, constraints, and living specs beside the code.</p>
+                  <p>Requested outcome, constraints, and living specs beside the code.</p>
                 </div>
                 <div class="research-primitive-card">
                   <span class="research-primitive-num">PRIMITIVE · CUSTODY</span>
                   <h4>Custody</h4>
-                  <p>Tracks task ownership and isolated worktrees for concurrent agents.</p>
+                  <p>Task ownership and isolated worktrees for concurrent agents.</p>
                 </div>
                 <div class="research-primitive-card">
                   <span class="research-primitive-num">PRIMITIVE · TRAJECTORY</span>
                   <h4>Trajectory</h4>
-                  <p>Records decisions, failures, and corrective work across sessions.</p>
+                  <p>Decisions, failures, and repairs across sessions.</p>
                 </div>
                 <div class="research-primitive-card">
                   <span class="research-primitive-num">PRIMITIVE · PROOF</span>
                   <h4>Proof</h4>
-                  <p>Binds required checks to the candidate commit and accepted base before publication.</p>
+                  <p>Required checks bound to candidate commit and accepted base.</p>
                 </div>
               </div>
             </div>
           </div>
 
           <div class="research-paper-footer">
-            <p class="research-paper-note"><strong>Evaluation status:</strong> 35-task public suite, pre-results. Benchmark execution is pending. Study F (<a href="https://github.com/DecapodLabs/accountable-agentic-execution/issues/20" target="_blank" rel="noopener noreferrer">native vs. model-mediated protocol #20 ↗</a>; protocol CI <a href="https://github.com/DecapodLabs/accountable-agentic-execution/issues/22" target="_blank" rel="noopener noreferrer">#22 ↗</a>) remains hypothesis/protocol until real matched runs exist; transport microbenchmarks are transport-only and scoped retrieval byte reduction is not model token savings.</p>
+            <p class="research-paper-note"><strong>Status:</strong> 35-task suite, pre-results. Study F (<a href="https://github.com/DecapodLabs/accountable-agentic-execution/issues/20" target="_blank" rel="noopener noreferrer">#20 ↗</a>; protocol CI <a href="https://github.com/DecapodLabs/accountable-agentic-execution/issues/22" target="_blank" rel="noopener noreferrer">#22 ↗</a>) remains hypothesis/protocol until real matched runs exist.</p>
             <ul class="research-resource-links" aria-label="Paper resources">
               <li><a class="btn btn-primary" href="https://github.com/DecapodLabs/accountable-agentic-execution/blob/main/paper/Accountable_Agentic_Execution.pdf" target="_blank" rel="noopener noreferrer">Read paper (PDF) <span aria-hidden="true">↗</span></a></li>
               <li><a class="btn btn-ghost-dark" href="https://github.com/DecapodLabs/accountable-agentic-execution" target="_blank" rel="noopener noreferrer">Source &amp; suite <span aria-hidden="true">↗</span></a></li>
@@ -981,42 +979,42 @@ decapod data knowledge show --id K_RETRY_CEILING_V1
             <p class="research-essay-eyebrow">FOUNDER ESSAY · CROSS-HOST PROOF</p>
             <h4 id="gateEssayHeading">Governance Across Transient Execution.</h4>
             <p class="research-essay-byline"><img class="dl-founder-avatar dl-founder-avatar-sm" src="/assets/founder-alex-raber.webp" alt="Alex H. Raber" width="24" height="24">Alex H. Raber · December 24, 2026</p>
-            <p class="research-essay-summary">2/2 native Omnigent harnesses operated under Decapod 0.199.0 with zero integration code, zero default-branch mutations, cold Antigravity handoff, and 201/201 Memoria checks.</p>
+            <p class="research-essay-summary">2/2 native Omnigent harnesses under Decapod 0.199.0 with zero integration code, cold Antigravity handoff, and 201/201 Memoria checks.</p>
             <a class="research-essay-action" href="/gate/" aria-label="Read Governance Across Transient Execution">Read essay &amp; reports <span aria-hidden="true">→</span></a>
           </article>
           <article class="research-essay-card" aria-labelledby="tiaiEssayHeading" style="grid-column: 1 / -1">
             <p class="research-essay-eyebrow">FOUNDER ESSAY</p>
             <h4 id="tiaiEssayHeading">Layer 3: The Infrastructure of Accountable Intelligence.</h4>
             <p class="research-essay-byline"><img class="dl-founder-avatar dl-founder-avatar-sm" src="/assets/founder-alex-raber.webp" alt="Alex H. Raber" width="24" height="24">Alex H. Raber · December 16, 2026</p>
-            <p class="research-essay-summary">I can put a hundred agents to work on an application. I still have one application to ship. Alex H. Raber on intent and fleet coherence.</p>
+            <p class="research-essay-summary">A hundred agents on one application still ship one application. Intent and fleet coherence.</p>
             <a class="research-essay-action" href="/tiai.html" aria-label="Read Layer 3: The Infrastructure of Accountable Intelligence">Read essay <span aria-hidden="true">→</span></a>
           </article>
           <article class="research-essay-card" aria-labelledby="trwaEssayHeading">
             <p class="research-essay-eyebrow">FOUNDER ESSAY</p>
             <h4 id="trwaEssayHeading">The Right to Walk Away.</h4>
             <p class="research-essay-byline"><img class="dl-founder-avatar dl-founder-avatar-sm" src="/assets/founder-alex-raber.webp" alt="Alex H. Raber" width="24" height="24">Alex H. Raber · December 1, 2026</p>
-            <p class="research-essay-summary">Agents should preserve their objective, respect constraints, and continue legitimate work without requiring the engineer's presence.</p>
+            <p class="research-essay-summary">Keep objectives and constraints intact so work continues without babysitting.</p>
             <a class="research-essay-action" href="/trwa.html" aria-label="Read The Right to Walk Away">Read essay <span aria-hidden="true">→</span></a>
           </article>
           <article class="research-essay-card" aria-labelledby="teeaEssayHeading">
             <p class="research-essay-eyebrow">FOUNDER ESSAY</p>
             <h4 id="teeaEssayHeading">The Economics of Engineering Attention.</h4>
             <p class="research-essay-byline"><img class="dl-founder-avatar dl-founder-avatar-sm" src="/assets/founder-alex-raber.webp" alt="Alex H. Raber" width="24" height="24">Alex H. Raber · November 30, 2026</p>
-            <p class="research-essay-summary">Measure engineering throughput in verified outcomes relative to the human attention required to achieve them.</p>
+            <p class="research-essay-summary">Measure throughput in verified outcomes per unit of human attention.</p>
             <a class="research-essay-action" href="/teea.html" aria-label="Read The Economics of Engineering Attention">Read essay <span aria-hidden="true">→</span></a>
           </article>
           <article class="research-essay-card" aria-labelledby="tbopEssayHeading">
             <p class="research-essay-eyebrow">FOUNDER ESSAY</p>
             <h4 id="tbopEssayHeading">The Burden of Proof.</h4>
             <p class="research-essay-byline"><img class="dl-founder-avatar dl-founder-avatar-sm" src="/assets/founder-alex-raber.webp" alt="Alex H. Raber" width="24" height="24">Alex H. Raber · November 29, 2026</p>
-            <p class="research-essay-summary">Give an agent an outcome and get back to your own work. Decapod keeps the project's governing record and evidence with the code, so agents can test, repair, and continue across commits, sessions, and models.</p>
+            <p class="research-essay-summary">Keep the governing record with the code so agents test, repair, and prove completion across sessions.</p>
             <a class="research-essay-action" href="/tbop.html" aria-label="Read The Burden of Proof">Read essay <span aria-hidden="true">→</span></a>
           </article>
           <article class="research-essay-card" aria-labelledby="tecrEssayHeading">
             <p class="research-essay-eyebrow">FOUNDER ESSAY</p>
             <h4 id="tecrEssayHeading">The End of Continuous Rework.</h4>
             <p class="research-essay-byline"><img class="dl-founder-avatar dl-founder-avatar-sm" src="/assets/founder-alex-raber.webp" alt="Alex H. Raber" width="24" height="24">Alex H. Raber · November 19, 2026</p>
-            <p class="research-essay-summary">Every new session shouldn't require re-explaining requirements or revisiting work the project already settled. The burden of turning an intended outcome into verifiable software belongs with the agent.</p>
+            <p class="research-essay-summary">Stop re-explaining settled rules every session; put the verification burden on the agent.</p>
             <a class="research-essay-action" href="/tecr.html" aria-label="Read The End of Continuous Rework">Read essay <span aria-hidden="true">→</span></a>
           </article>
         </div>
@@ -1030,8 +1028,8 @@ decapod data knowledge show --id K_RETRY_CEILING_V1
           <article class="research-card research-featured">
             <span class="research-badge">RESEARCH PAPER &amp; BENCHMARK</span>
             <h3>Accountable Agentic Execution</h3>
-            <p class="research-subtitle">Intent, Custody, Trajectory, and Proof: Toward Accountable Execution in Agentic Software Engineering</p>
-            <p>Formalizes the four questions that govern delegated work. What is the outcome? Who has authority to act? What happened along the way? What evidence supports completion? The paper proposes a common contract across coding agents.</p>
+            <p class="research-subtitle">Intent, Custody, Trajectory, and Proof</p>
+            <p>Formalizes outcome, authority, history, and proof into one contract across coding agents.</p>
             <div class="research-links">
               <a class="btn btn-dark" href="#accountable-agentic-execution">Read research →</a>
               <a class="text-link" href="https://github.com/DecapodLabs/accountable-agentic-execution" target="_blank" rel="noopener noreferrer">GitHub &amp; paper ↗</a>
@@ -1040,25 +1038,25 @@ decapod data knowledge show --id K_RETRY_CEILING_V1
           <article class="writing-card">
             <p class="writing-kicker">ARCHITECTURE NOTE</p>
             <h4>Closed-Loop Metacognitive Governance</h4>
-            <p class="writing-summary">How agents call Decapod to check current intent, reflect on constraints, and act on feedback before governing their next transition.</p>
+            <p class="writing-summary">How agents query intent, check constraints, and verify each transition.</p>
             <a class="writing-cta" href="https://decapodlabs.ai/docs/decapod/concepts/convergence/" aria-label="Read Closed-Loop Metacognitive Governance">Read architecture <span aria-hidden="true">→</span></a>
           </article>
           <article class="writing-card">
             <p class="writing-kicker">RECORDED CASE STUDY</p>
             <h4>Autonomous Repair &amp; Commit-Bound Proof</h4>
-            <p class="writing-summary">A terminal walkthrough of a failed check, agent-authored repair, fresh validation, and the resulting pull request.</p>
+            <p class="writing-summary">Terminal walkthrough of a failed check, repair, fresh validation, and PR.</p>
             <a class="writing-cta" href="#proof" aria-label="Open Autonomous Repair and Commit-Bound Proof case study">Jump to case study <span aria-hidden="true">↑</span></a>
           </article>
           <article class="writing-card">
             <p class="writing-kicker">FIELD STUDY · NOV 2026</p>
             <h4>Agent-Host Activation Pilot</h4>
-            <p class="writing-summary">A versioned account of agent hosts invoking Decapod, including partial runs and the boundaries that remain unverified.</p>
+            <p class="writing-summary">Versioned host activation results, partial runs, and unverified boundaries.</p>
             <a class="writing-cta" href="https://github.com/DecapodLabs/decapod/blob/a2d7266db2c63fea15f86c2de75a84f2cb55e8f3/docs/research/host-outcome-pilot/sec12-host-activation-2026-11-26.md" target="_blank" rel="noopener noreferrer" aria-label="Read Agent-Host Activation Pilot">Read field study <span aria-hidden="true">↗</span></a>
           </article>
           <article class="writing-card">
             <p class="writing-kicker">RELEASE NOTES</p>
-            <h4>Kernel &amp; Clack Release Dispatches</h4>
-            <p class="writing-summary">Published Decapod releases, protocol changes, and Clack notes with source and release artifacts available on GitHub.</p>
+            <h4>Kernel &amp; Clack Releases</h4>
+            <p class="writing-summary">Decapod releases, protocol updates, and Clack builds on GitHub.</p>
             <a class="writing-cta" href="https://github.com/DecapodLabs/decapod/releases" target="_blank" rel="noopener noreferrer" aria-label="View Decapod releases">View releases <span aria-hidden="true">↗</span></a>
           </article>
         </div>
@@ -1068,7 +1066,7 @@ decapod data knowledge show --id K_RETRY_CEILING_V1
     <aside class="decapod-next-actions" aria-label="Next steps">
       <div>
         <h2>Run Decapod locally, or check privacy boundaries</h2>
-        <p>Local governance is free forever with zero signup. Initialize <code>.decapod/</code> once inside any repository or inspect every declared egress boundary first.</p>
+        <p>Free offline forever. Initialize <code>.decapod/</code> in any repo or inspect our egress contract.</p>
       </div>
       <div class="decapod-next-buttons">
         <a class="btn btn-primary" href="/#quickstart">Install locally</a>

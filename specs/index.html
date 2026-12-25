@@ -110,7 +110,7 @@
       <div>
         <p class="specs-eyebrow">OPEN SPECIFICATIONS · VENDOR-NEUTRAL CONTRACTS</p>
         <h1 id="specsHubHeading">Open protocols for <span>verifiable engineering.</span></h1>
-        <p class="specs-lead">Decapod publishes its extension carrier contracts, commit-anchored causal graph schemas, read-only inquisition queries, and post-quantum cryptographic envelope specifications in the open. External plugin authors, security auditors, and agent runtime engineers can build against these contracts without vendor lock-in.</p>
+        <p class="specs-lead">Public extension contracts, commit-anchored causal graphs, read-only inquisition queries, and post-quantum envelope specs for plugin authors, auditors, and runtime engineers.</p>
         <div class="specs-cover-actions">
           <a class="btn btn-primary" href="/specs/extension-sdk/">Extension SDK Spec <span aria-hidden="true">→</span></a>
           <a class="btn btn-ghost-dark" href="/specs/causal-inquisition/">Causal Inquisition <span aria-hidden="true">→</span></a>
@@ -118,14 +118,14 @@
         </div>
       </div>
       <aside class="specs-meta-ledger" aria-label="Specification index metadata">
-        <h2>Specification Suite Metadata</h2>
+        <h2>Suite Metadata</h2>
         <ul class="specs-meta-list">
-          <li><strong>Scope</strong><span>Strictly public, open-source, vendor-neutral contracts for <code>DecapodLabs/decapod</code> and <code>DecapodLabs/dactyl</code></span></li>
-          <li><strong>Canonical Throughline</strong><span><code>(repo_id, commit_sha, hash_alg, branch, tag)</code> supporting SHA-1 and SHA-256</span></li>
-          <li><strong>Machine-Readable Schemas</strong><span>5 Draft 2020-12 JSON Schemas published under <code>/specs/schemas/</code></span></li>
-          <li><strong>Authority Boundary</strong><span>External observations and inquisitions carry <code>grants_readiness: false</code></span></li>
+          <li><strong>Scope</strong><span>Public, vendor-neutral contracts for <code>DecapodLabs/decapod</code> and <code>DecapodLabs/dactyl</code></span></li>
+          <li><strong>Throughline</strong><span><code>(repo_id, commit_sha, hash_alg, branch, tag)</code> (SHA-1 &amp; SHA-256)</span></li>
+          <li><strong>Schemas</strong><span>5 Draft 2020-12 JSON Schemas under <code>/specs/schemas/</code></span></li>
+          <li><strong>Boundary</strong><span>Observations and inquisitions carry <code>grants_readiness: false</code></span></li>
         </ul>
-        <p class="specs-meta-note"><strong>Implementation Honesty:</strong> Every specification page separates currently shipped <code>decapod</code> runtime capabilities from open Horizon 1-4 contracts under active public development. A published schema is a design contract, never proof of shipped runtime availability.</p>
+        <p class="specs-meta-note"><strong>Honesty:</strong> Every spec separates shipped <code>decapod</code> behavior from Horizon 1-4 roadmap contracts. A schema is a contract, not proof of shipped availability.</p>
       </aside>
     </div>
   </section>
@@ -147,13 +147,13 @@
       <div class="specs-heading">
         <p class="specs-eyebrow">SPECIFICATION SUITE</p>
         <h2 id="specsDirectoryHeading">Three open architectural specifications.</h2>
-        <p>Each specification defines deterministic wire formats, fail-closed security invariants, negative conformance controls, and explicit boundaries against Decapod's authoritative kernel gate (<code>decapod validate</code>).</p>
+        <p>Deterministic wire formats, fail-closed invariants, conformance controls, and explicit boundaries against <code>decapod validate</code>.</p>
       </div>
       <div class="specs-grid-3">
         <article class="specs-card" id="spec-card-sdk">
           <span class="specs-card-tag">SPEC 01 · EXTENSION SDK &amp; INFRA</span>
           <h3>Universal Extension SDK</h3>
-          <p>Signed manifests (<code>decapod.extension-manifest.v1</code>), sandboxed <code>wasm32-wasip2</code> WIT and scrubbed stdio JSON-RPC 2.0 carriers, default-deny egress, zero-plaintext secret leases (<code>decapod.secret.ref.v1</code>), provider-neutral target infra primitives (<code>decapod.infra.graph.v1</code>), tri-mode delivery policies, and the <code>decapod ext verify</code> adversarial conformance suite.</p>
+          <p>Signed manifests (<code>decapod.extension-manifest.v1</code>), sandboxed <code>wasm32-wasip2</code> WIT and scrubbed stdio JSON-RPC 2.0 carriers, default-deny egress, zero-plaintext secret leases (<code>decapod.secret.ref.v1</code>), provider-neutral target infra graphs (<code>decapod.infra.graph.v1</code>), tri-mode delivery policies, and the <code>decapod ext verify</code> conformance suite.</p>
           <ul>
             <li>Zero raw sockets, ambient environment, or disk secret persistence</li>
             <li>Read-only default vs operator-governed vs hook-delegated execution modes</li>
@@ -168,11 +168,11 @@
         <article class="specs-card" id="spec-card-inquisition">
           <span class="specs-card-tag">SPEC 02 · GRAPH &amp; INQUISITION</span>
           <h3>Causal Inquisition &amp; Throughline</h3>
-          <p>The commit/branch/tag throughline <code>(repo_id, commit_sha, hash_alg, branch, tag)</code>, 22-entity 6-stratum <code>decapod.causal-graph.v1</code>, the 5 native read-only Inquisitions (<code>impact</code>, <code>coverage</code>, <code>root_cause</code>, <code>delivery_chain</code>, <code>handoff</code>), zero-fabrication abstention semantics, ticket-agnostic <code>decapod.intent.intake.v1</code>, and zero-egress repo-group federation (<code>decapod.federation.group.v1</code>).</p>
+          <p>Commit/branch/tag throughline <code>(repo_id, commit_sha, hash_alg, branch, tag)</code>, 22-entity 6-stratum <code>decapod.causal-graph.v1</code>, 5 native read-only Inquisitions (<code>impact</code>, <code>coverage</code>, <code>root_cause</code>, <code>delivery_chain</code>, <code>handoff</code>), zero-fabrication abstention, ticket-agnostic <code>decapod.intent.intake.v1</code>, and zero-egress repo-group federation (<code>decapod.federation.group.v1</code>).</p>
           <ul>
             <li>Physically zero-write WAL snapshot queries with deterministic receipts</li>
             <li>Explicit blind-spot and <code>CauseUnknown</code> honesty (no synthetic green scores)</li>
-            <li>Hard non-spoofing across federated repositories via <code>CrossRepoReceiptRef</code></li>
+            <li>Non-spoofable cross-repo verification via <code>CrossRepoReceiptRef</code></li>
           </ul>
           <div class="specs-card-actions">
             <a class="btn btn-dark" href="/specs/causal-inquisition/">Read Causal Inquisition Spec →</a>
@@ -183,7 +183,7 @@
         <article class="specs-card" id="spec-card-pqc">
           <span class="specs-card-tag">SPEC 03 · CRYPTO-AGILITY &amp; CBOM</span>
           <h3>Post-Quantum Crypto-Agility</h3>
-          <p>Algorithm-agile envelopes (<code>decapod.crypto-agility.v1</code>) pairing classical primitives with NIST FIPS 203 (<code>ML-KEM</code>), FIPS 204 (<code>ML-DSA</code>), and FIPS 205 (<code>SLH-DSA</code>) hybrid custody, dual SHA-1/SHA-256 Git commit anchors, repo-local Cryptographic Bill of Materials (<code>decapod.cbom.v1</code>), and offline-verifiable Merkle compliance packs (<code>decapod.compliance_pack.v1</code>).</p>
+          <p>Algorithm-agile envelopes (<code>decapod.crypto-agility.v1</code>) pairing classical primitives with NIST FIPS 203 (<code>ML-KEM</code>), FIPS 204 (<code>ML-DSA</code>), and FIPS 205 (<code>SLH-DSA</code>) hybrid custody, dual SHA-1/SHA-256 Git commit anchors, repo-local CBOM (<code>decapod.cbom.v1</code>), and offline-verifiable Merkle compliance packs (<code>decapod.compliance_pack.v1</code>).</p>
           <ul>
             <li>Explicit <code>(sig_alg, hash_alg, kem_alg)</code> descriptors with zero hardcoded curves</li>
             <li>Harvest-Now-Decrypt-Later resistance for long-lived custody chains</li>
@@ -202,39 +202,39 @@
     <div class="wrap">
       <div class="specs-heading">
         <p class="specs-eyebrow">NON-NEGOTIABLE KERNEL INVARIANTS</p>
-        <h2 id="invariantsHeading">Five invariants every open specification enforces.</h2>
-        <p>Extensions, causal projections, federation manifests, and post-quantum envelopes operate inside the same kernel authority boundary defined by the public roadmap index (<a href="https://github.com/DecapodLabs/decapod/issues/2444" target="_blank" rel="noopener noreferrer">DecapodLabs/decapod#2444 ↗</a>).</p>
+        <h2 id="invariantsHeading">Five invariants every specification enforces.</h2>
+        <p>All specs stay inside the kernel authority boundary (<a href="https://github.com/DecapodLabs/decapod/issues/2444" target="_blank" rel="noopener noreferrer">DecapodLabs/decapod#2444 ↗</a>).</p>
       </div>
       <div class="specs-grid-3">
         <article class="specs-card">
           <span class="specs-card-tag">INVARIANT 01</span>
           <h3>One Kernel, Zero Competing Authority</h3>
-          <p>External SDLC observations, extensions, inquisition readbacks, and compliance summaries carry <code>grants_readiness: false</code>, enforced in static types and SQLite DDL <code>CHECK(grants_readiness = 0)</code>. Only <code>decapod validate</code> against an exact candidate commit and accepted base confers publication readiness.</p>
+          <p>External SDLC observations, extensions, inquisition readbacks, and compliance summaries enforce <code>grants_readiness: false</code> via static types and SQLite <code>CHECK(grants_readiness = 0)</code>. Only <code>decapod validate</code> on the exact candidate commit and accepted base confers readiness.</p>
         </article>
         <article class="specs-card">
           <span class="specs-card-tag">INVARIANT 02</span>
           <h3>Epistemic Honesty (Zero Fabrication)</h3>
-          <p>Missing, stale, unanchored (<code>unanchored_sha</code> / <code>sha_unavailable</code>), timed-out, or permission-denied signals surface as explicit structured states. Degraded evidence never collapses into an empty green pass or a synthetic summary percentage.</p>
+          <p>Missing, stale, unanchored (<code>unanchored_sha</code> / <code>sha_unavailable</code>), timed-out, or permission-denied signals surface as explicit structured states and never collapse into a synthetic green pass.</p>
         </article>
         <article class="specs-card">
           <span class="specs-card-tag">INVARIANT 03</span>
           <h3>Local-First, Daemonless &amp; Zero-Plaintext Secrets</h3>
-          <p><code>INV-DAEMONLESS</code>, local zero-egress defaults, zero silent SQLite fallback on remote profiles, and strict <code>INV-ZERO-PLAINTEXT-SECRETS</code> ensure repositories store opaque locators only while leased secret bytes stay confined in ephemeral memory or <code>0400</code> tmpfs.</p>
+          <p><code>INV-DAEMONLESS</code>, local zero-egress defaults, zero silent SQLite fallback on remote profiles, and <code>INV-ZERO-PLAINTEXT-SECRETS</code> keep repos limited to opaque locators while leased secrets stay in ephemeral memory or <code>0400</code> tmpfs.</p>
         </article>
         <article class="specs-card">
           <span class="specs-card-tag">INVARIANT 04</span>
           <h3>Policy-Controlled Delivery &amp; BYO Tooling</h3>
-          <p>Teams bring existing ticket managers (GitHub Issues, Jira, Linear, GitLab), CI runners, IaC engines, and secret stores with zero rewrite. Delivery posture (<code>read_only_observation</code>, <code>operator_governed_execute</code>, <code>autonomous_hook_delivery</code>) is governed explicitly per repository.</p>
+          <p>Bring GitHub Issues, Jira, Linear, GitLab, CI runners, IaC engines, and secret stores with zero rewrite. Delivery posture (<code>read_only_observation</code>, <code>operator_governed_execute</code>, <code>autonomous_hook_delivery</code>) is governed explicitly per repository.</p>
         </article>
         <article class="specs-card">
           <span class="specs-card-tag">INVARIANT 05</span>
           <h3>Provider-Neutral &amp; Post-Quantum Ready</h3>
-          <p>All signed envelopes version <code>(sig_alg, hash_alg, kem_alg)</code> explicitly and anchor Git revisions across both SHA-1 (40-hex) and SHA-256 (64-hex) object formats so historical proof chains remain verifiable across decades.</p>
+          <p>Signed envelopes version <code>(sig_alg, hash_alg, kem_alg)</code> and anchor both SHA-1 and SHA-256 Git commits for long-term verification.</p>
         </article>
         <article class="specs-card">
           <span class="specs-card-tag">VERIFICATION BOUNDARY</span>
-          <h3>Public-Only Open Specification Scope</h3>
-          <p>Every schema, CLI contract, and conformance vector documented under <code>/specs/</code> applies solely to open-source Decapod and Dactyl repositories. Refer to the <a href="/trust/">Trust &amp; Privacy Contract</a> for runtime egress disclosures across released software.</p>
+          <h3>Public-Only Open Scope</h3>
+          <p>Applies strictly to open-source Decapod and Dactyl repos. See <a href="/trust/">Trust &amp; Privacy</a> for runtime egress disclosures.</p>
         </article>
       </div>
     </div>
@@ -244,8 +244,8 @@
     <div class="wrap">
       <div class="specs-heading">
         <p class="specs-eyebrow">SHIPPED RUNTIME VS OPEN SPECIFICATIONS</p>
-        <h2 id="maturityHeading">Explicit boundary between released runtime and active roadmap contracts.</h2>
-        <p>Decapod treats implementation honesty as a hard requirement. The matrix below distinguishes currently shipped <code>decapod</code> CLI/RPC primitives from open specification contracts under Horizon 1 through Horizon 4 implementation.</p>
+        <h2 id="maturityHeading">Released runtime vs. roadmap contracts.</h2>
+        <p>Separates shipped <code>decapod</code> CLI/RPC behavior from Horizon 1-4 open specifications.</p>
       </div>
       <div class="specs-table-wrap">
         <table class="specs-table">
@@ -253,52 +253,52 @@
             <tr>
               <th scope="col">Capability Area</th>
               <th scope="col">Status</th>
-              <th scope="col">What Ships Today vs Open Specification Scope</th>
-              <th scope="col">Public Reference</th>
+              <th scope="col">Shipped vs. Spec Scope</th>
+              <th scope="col">Reference</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><strong>Core Governance Kernel, Prompt Safety &amp; Confinement</strong></td>
+              <td><strong>Core Kernel, Prompt Safety &amp; Confinement</strong></td>
               <td><span class="spec-badge is-shipped">Shipped today</span></td>
-              <td>Standalone daemonless <code>decapod</code> CLI/RPC (<code>decapod eval</code>, <code>decapod init</code>, <code>decapod todo</code>, <code>decapod workspace ensure</code>, <code>decapod action</code> host-mediated / OCI confinement witnesses, <code>decapod observe timeline|context-provenance|validation-plan</code> returning <code>read_only: true, authoritative: false</code>, and <code>decapod validate</code>).</td>
+              <td>Daemonless <code>decapod</code> CLI/RPC (<code>eval</code>, <code>init</code>, <code>todo</code>, <code>workspace ensure</code>, <code>action</code> confinement witnesses, read-only <code>observe *</code> returning <code>read_only: true, authoritative: false</code>, and <code>validate</code>).</td>
               <td><a href="/decapod.html#native-runtime-matrix">Assurance Matrix</a></td>
             </tr>
             <tr>
-              <td><strong>Causal Graph (<code>decapod.causal-graph.v1</code>) &amp; 5 Native Inquisitions</strong></td>
+              <td><strong>Causal Graph (<code>decapod.causal-graph.v1</code>) &amp; 5 Inquisitions</strong></td>
               <td><span class="spec-badge is-horizon1">Horizon 1 spec</span></td>
-              <td>Open specification expanding existing 10-entity evidence queries into the 22-entity, 6-stratum commit-anchored graph, local observation ingestion (<code>decapod observe ingest</code>), and deterministic zero-write inquisitions (<code>impact</code>, <code>coverage</code>, <code>root_cause</code>, <code>delivery_chain</code>, <code>handoff</code>).</td>
+              <td>Expands 10-entity evidence into a 22-entity, 6-stratum graph, <code>observe ingest</code>, and zero-write inquisitions (<code>impact</code>, <code>coverage</code>, <code>root_cause</code>, <code>delivery_chain</code>, <code>handoff</code>).</td>
               <td><a href="https://github.com/DecapodLabs/decapod/issues/2446" target="_blank" rel="noopener noreferrer">#2446 ↗</a> · <a href="https://github.com/DecapodLabs/decapod/issues/2447" target="_blank" rel="noopener noreferrer">#2447 ↗</a></td>
             </tr>
             <tr>
-              <td><strong>Ticket-Agnostic Intent Intake (<code>decapod.intent.intake.v1</code>)</strong></td>
+              <td><strong>Intent Intake (<code>decapod.intent.intake.v1</code>)</strong></td>
               <td><span class="spec-badge is-horizon1">Horizon 1 spec</span></td>
-              <td>Open schema binding external issue URIs (GitHub, Jira, Linear, GitLab, direct prompt) with mandatory <code>decapod eval</code> admission and read-only verified status projection outward. Not yet shipped as a CLI subcommand flag in released binaries.</td>
+              <td>Binds external issue URIs (GitHub, Jira, Linear, GitLab) with <code>decapod eval</code> safety admission and read-only status projection. Not yet in released CLI flags.</td>
               <td><a href="https://github.com/DecapodLabs/decapod/issues/2464" target="_blank" rel="noopener noreferrer">#2464 ↗</a></td>
             </tr>
             <tr>
-              <td><strong>Zero-Plaintext Secret Leases &amp; Universal Extension SDK</strong></td>
+              <td><strong>Secret Leases &amp; Extension SDK</strong></td>
               <td><span class="spec-badge is-horizon1">Horizon 1 spec</span></td>
-              <td>Open contracts for <code>decapod.secret.ref.v1</code>, <code>SecretStorePlugin</code>, <code>decapod.infra.graph.v1</code>, <code>decapod-provider-sdk</code> (<code>wasm32-wasip2</code> + scrubbed stdio JSON-RPC), and <code>decapod ext verify</code>. Builds on shipped <code>action_admission</code> and egress gate primitives.</td>
+              <td>Contracts for <code>decapod.secret.ref.v1</code>, <code>SecretStorePlugin</code>, <code>decapod.infra.graph.v1</code>, <code>decapod-provider-sdk</code>, and <code>decapod ext verify</code>.</td>
               <td><a href="https://github.com/DecapodLabs/decapod/issues/2449" target="_blank" rel="noopener noreferrer">#2449 ↗</a> · <a href="https://github.com/DecapodLabs/decapod/issues/2450" target="_blank" rel="noopener noreferrer">#2450 ↗</a></td>
             </tr>
             <tr>
               <td><strong>Repo-Group Federation (<code>decapod.federation.group.v1</code>)</strong></td>
               <td><span class="spec-badge is-horizon2">Horizon 2 spec</span></td>
-              <td>Open specification for local-first <code>decapod-group.toml</code> manifests, zero-egress <code>decapod group init|discover|status</code>, 4-hop cross-repo projections, and non-spoofable <code>CrossRepoReceiptRef</code> links.</td>
+              <td>Local-first <code>decapod-group.toml</code>, zero-egress <code>decapod group init|discover|status</code>, 4-hop projections, and <code>CrossRepoReceiptRef</code> links.</td>
               <td><a href="https://github.com/DecapodLabs/decapod/issues/2448" target="_blank" rel="noopener noreferrer">#2448 ↗</a></td>
             </tr>
             <tr>
-              <td><strong>Post-Quantum Crypto-Agility, CBOM &amp; Merkle Compliance Packs</strong></td>
+              <td><strong>Post-Quantum Agility, CBOM &amp; Compliance Packs</strong></td>
               <td><span class="spec-badge is-horizon2">Horizon 2-4 spec</span></td>
-              <td>Open specification for <code>(sig_alg, hash_alg, kem_alg)</code> envelopes, hybrid Ed25519+ML-DSA-65 / X25519+ML-KEM-768 / SLH-DSA archival seals, dual SHA-1/SHA-256 Git anchors, <code>decapod crypto cbom</code>, and offline-verifiable <code>decapod.compliance_pack.v1</code> bundles.</td>
+              <td><code>(sig_alg, hash_alg, kem_alg)</code> envelopes, hybrid Ed25519+ML-DSA-65 / X25519+ML-KEM-768 / SLH-DSA, dual Git anchors, <code>decapod crypto cbom</code>, and offline <code>decapod.compliance_pack.v1</code>.</td>
               <td><a href="https://github.com/DecapodLabs/decapod/issues/2454" target="_blank" rel="noopener noreferrer">#2454 ↗</a></td>
             </tr>
           </tbody>
         </table>
       </div>
       <div class="specs-callout" role="note">
-        <strong>Authoritative contract lookup for installed binaries:</strong> Always run <code>decapod docs ingest</code> against your installed binary to inspect exact operational contracts for commands shipped in that release. Use the specifications here to design plugins, integrations, and migrations against the open Horizon 1-4 architecture.
+        <strong>Installed binary contracts:</strong> Run <code>decapod docs ingest</code> to inspect shipped commands; use these specs to build against Horizon 1-4 contracts.
       </div>
     </div>
   </section>
@@ -308,7 +308,7 @@
       <div class="specs-heading">
         <p class="specs-eyebrow">MACHINE-READABLE SCHEMAS</p>
         <h2 id="schemaRegistryHeading">Draft 2020-12 JSON Schema registry.</h2>
-        <p>Every open specification publishes a strict JSON Schema artifact with <code>additionalProperties: false</code> and normative invariant constants (such as <code>"grants_readiness": { "const": false }</code>) for offline validation in CI pipelines and SDK generators.</p>
+        <p>Strict schemas with <code>additionalProperties: false</code> and normative constants (e.g. <code>"grants_readiness": { "const": false }</code>) for offline CI validation.</p>
       </div>
       <div class="specs-table-wrap">
         <table class="specs-table">
@@ -342,13 +342,13 @@
             <tr>
               <td><code>decapod.crypto-agility.v1</code></td>
               <td><a href="/specs/crypto-agility/">Crypto-Agility</a></td>
-              <td>Explicit <code>(sig_alg, hash_alg, kem_alg)</code>, FIPS 203/204/205 hybrid profiles, dual Git hashes, offline Merkle compliance pack 5-state verdicts.</td>
+              <td>Explicit <code>(sig_alg, hash_alg, kem_alg)</code>, FIPS 203/204/205 hybrid profiles, dual Git hashes, offline Merkle compliance 5-state verdicts.</td>
               <td><a href="/specs/schemas/decapod.crypto-agility.v1.schema.json">JSON Schema ↗</a></td>
             </tr>
             <tr>
               <td><code>decapod.cbom.v1</code></td>
               <td><a href="/specs/crypto-agility/#cbom">CBOM Inventory</a></td>
-              <td>Repo-local cryptographic asset discovery, FIPS standard tags, 4-state PQ migration readiness, explicit <code>unscanned_paths</code> honesty.</td>
+              <td>Repo-local cryptographic discovery, FIPS standard tags, 4-state PQ migration readiness, explicit <code>unscanned_paths</code> honesty.</td>
               <td><a href="/specs/schemas/decapod.cbom.v1.schema.json">JSON Schema ↗</a></td>
             </tr>
           </tbody>
