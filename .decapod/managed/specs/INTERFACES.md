@@ -1,5 +1,12 @@
 # Interfaces
 
+## End-User Marketing Copy, Pricing Presentation & Footer Surface (`code_01manvrf1ngbvxer`)
+
+- **`GET /` (`index.html`, `styles.css?v=20261225-copy`, `main.js?v=20261225-copy`):** Renders `#dmMonumentPlane` with monumental `Darkmatter` display word and `Know your software.` tagline (no `.dm-monument-attribution`), preserves the verbatim single-occurrence hero sentence `"Decapod gives agents metacognitive autonomy."`, strips pitch-deck and numbered eyebrows across `#features`, `#darkmatter-film`, `#film`, `#architecture`, `#pricing`, `.home-install`, `#components`, and `#swarms`, presents crisp Free Local (`$0 forever`) and Darkmatter Pro (`$50/mo` per Contributor per repo, `$552/yr`, `$20/mo` / `$220.80/yr` Observer / Operator, free guided first-repo setup linked to `/contact/#guided-setup`) cards without `.guided-setup-callout` or `.dm-browser-secondary-note`, communicates built-in and standalone packaging across Darkmatter, Decapod (metacognition lead), and Memoria, and renders `footer.footer` at `position: relative; z-index: 3;` strictly above `.dm-field-backdrop`.
+- **`GET /products.html` & `GET /enterprise/` (`styles.css?v=20261225-copy`, `main.js?v=20261225-copy`):** Removes redundant `DARKMATTER BY DECAPOD LABS ·` kicker prefixes and legalistic onboarding qualifiers, aligns Darkmatter, Decapod (metacognition kernel built into Darkmatter and standalone), and Memoria (built into Decapod and standalone) descriptions with `index.html`, and preserves all canonical Pro purchase-intent CTAs, `/pricing/` estimator links, and free-local vs paid-hosted disclosures.
+- **Preserved Immutable Contracts:** `cloud-app-manifest.json` and all 86 portal-owned routes (including `darkmatter/`, `pricing.html`, `pricing/index.html`, `admin/`, `metrics/`, `404.html`), `scripts/check-site.ts`, `assets/site-darkmatter-projection.json`, and `/specs/**` remain byte-untouched.
+- **Verification Surface:** Verified by untouched `scripts/check-site.ts`, all 18 Deno test suites (`88/88` passing including `tests/end_user_copy_and_footer_test.ts`), and headless Chrome CDP renders across desktop (`1440x900`) and mobile (`390x844`) confirming `0px` horizontal overflow, `0` JS/console errors, legible dark-surface pricing contrast, and `footer.contains(document.elementFromPoint(...)) === true` with zero clipped links on `/`, `/products.html`, and `/enterprise/`.
+
 ## Hosted Darkmatter Mobile UX & Pre-Cached DecapodLabs Governance Estate Surface (`code_01manrvjwxfwph73`)
 
 - **`GET /cloud-app-manifest.json`:** Pins `version: 1`, `product: "decapod-cloud-web"`, `contract_version: 1`, `asset_release: "20261224-pro-purchase-first-funnel"`, `source_revision: "6bf412747c850087c7855c3f84f001c171eb2d60"`, `source_clean: true`, and exact SHA-256 digests across all 86 published portal files (82 text assets and 4 binary assets).
@@ -598,8 +605,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `49e465a367282e156fcb074c8bbb7d7de539ac2d819c9d81b6b3f7f3da01bbb5`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (18 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `2c3005ca85d6e98758d95958201bfe5370e1b5dbf5d46e80f32a03d6906a1be8`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (19 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
