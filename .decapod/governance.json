@@ -194,6 +194,14 @@
       "proof_refs": [
         "scripts/check-site.ts (864 assets) + deno test (102/102)"
       ]
+    },
+    {
+      "id": "cp-spec-reviews-complete",
+      "summary": "Record explicit review-spec dispositions across canonical living specs (INTERFACES, ARCHITECTURE, SECURITY, OPERATIONS)",
+      "input_digest": "sha256:793a4db0231257dd34a1d691793c87a47793d5df000bb33ae84bda3bd4c052a9",
+      "proof_refs": [
+        "scripts/check-site.ts + deno test (102/102) + live Chrome CDP visual/physics audit"
+      ]
     }
   ],
   "intents": {
@@ -243,6 +251,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated ARCHITECTURE.md documenting computeConstellationLayout, unit-quaternion trackball, computeAmoebaForceField CSS clipping, 5-step hero flex geometry, and 6-card 3x2 #components grid + products.html emblem stages.",
+          "reviewed_code_fingerprint": "12b3aab87f9d7ecc19d4cd13812b4163fcb26e2155642e40f0da459f3c3a4f69",
+          "reviewed_diff_fingerprint": "d69f7936ca536779d29a0e6ff1070e901df2f019001521a7fd4b23f5f1fb1095",
+          "spec_material_hash": "b7aac0ff5e397dc47a2119e5255ce7eb0e63fa04576121b7f4dbb32857c0be6c"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated INTERFACES.md covering GET /, GET /products.html, GET /assets/icons/pincher.{png,webp}, cache-bust ?v=20261225-amoeba, and DecapodDarkmatterStage helper exports.",
+          "reviewed_code_fingerprint": "12b3aab87f9d7ecc19d4cd13812b4163fcb26e2155642e40f0da459f3c3a4f69",
+          "reviewed_diff_fingerprint": "d69f7936ca536779d29a0e6ff1070e901df2f019001521a7fd4b23f5f1fb1095",
+          "spec_material_hash": "3b3d005ad637b1c4ac8018fe719bbb960efa37b2e075621e5ad51ab1bec35cdd"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Static GitHub Pages delivery, workflows, and release operations unchanged.",
+          "reviewed_code_fingerprint": "12b3aab87f9d7ecc19d4cd13812b4163fcb26e2155642e40f0da459f3c3a4f69",
+          "reviewed_diff_fingerprint": "d69f7936ca536779d29a0e6ff1070e901df2f019001521a7fd4b23f5f1fb1095",
+          "spec_material_hash": "cb1d86d1e49244bdae3a2a41620323a0bb8b7b9714dd0116c0dfc68cdf0dede2"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "No security boundary, CSP, auth, or portal manifest changes; zero third-party scripts or forbidden path modifications.",
+          "reviewed_code_fingerprint": "12b3aab87f9d7ecc19d4cd13812b4163fcb26e2155642e40f0da459f3c3a4f69",
+          "reviewed_diff_fingerprint": "d69f7936ca536779d29a0e6ff1070e901df2f019001521a7fd4b23f5f1fb1095",
+          "spec_material_hash": "b83ffcd31d6c9c419518082607787960ab6074bca2eefae5944769aede37f310"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Polish Darkmatter hero: original 3D constellation dimensions with quaternion flick/toss, orange/blue amoeba letter hover, 5-step hero stack, Amnion built-in + Pincher 3x2 grid",
@@ -251,7 +293,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798196916Z"
+      "updated_at": "1798197223Z"
     },
     "trajectory": {
       "active_boundaries": [
