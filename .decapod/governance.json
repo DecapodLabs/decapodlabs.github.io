@@ -171,6 +171,15 @@
         "deno test --no-remote --no-npm --allow-read=. tests/",
         "headless-chrome-cdp:1440x900,390x844:overflow=0:jsErrors=0:footer.hitInsideFooter=true"
       ]
+    },
+    {
+      "id": "cp-contact-and-drawer-craft",
+      "summary": "Replace 2027 security remediation and compliance boilerplate in main.js Talk-to-Us drawer and contact/index.html with direct Darkmatter walkthrough & team rollout copy, update negative-control tests, and refresh living specs.",
+      "input_digest": "sha256:c55b0ae9ee81c3ffc58812c9c2819836a8dbb12511dac605c16070bcf9c2b5d4",
+      "proof_refs": [
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. tests/"
+      ]
     }
   ],
   "intents": {
@@ -214,33 +223,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented .footer z-index: 3 stacking context above .dm-field-backdrop, pricing contrast fix, dead selector cleanup, and regression gate.",
-          "reviewed_code_fingerprint": "2c3005ca85d6e98758d95958201bfe5370e1b5dbf5d46e80f32a03d6906a1be8",
-          "reviewed_diff_fingerprint": "eb3ec80b97d65fcc249167af3e073e4e82e548a302213755d488c877559b8064",
-          "spec_material_hash": "f62f16ccb6ce96787e768aa37a214e077478062f1cfde8bc93ae3412f95aff1b"
+          "reason": "Updated for Talk-to-Us drawer and /contact/ Darkmatter walkthrough copy alongside footer stacking context and pricing contrast fixes.",
+          "reviewed_code_fingerprint": "e56885a4a344be1539d2a459efee90a41a3c12962bbb9813b3c3bd9b30daf3d5",
+          "reviewed_diff_fingerprint": "62cec5311dffecbea54c6c49dfbd281b56b1f48b3a554ba1fd48b38c63cbe205",
+          "spec_material_hash": "1bf1e24ce34d411c6adce237393b3d66accb55723206d0e5331d1ade3083f4fc"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented updated /, /products.html, and /enterprise/ public copy, pricing presentation, and Chrome hit-test footer verification.",
-          "reviewed_code_fingerprint": "2c3005ca85d6e98758d95958201bfe5370e1b5dbf5d46e80f32a03d6906a1be8",
-          "reviewed_diff_fingerprint": "eb3ec80b97d65fcc249167af3e073e4e82e548a302213755d488c877559b8064",
-          "spec_material_hash": "c872e116dbf7b68675b4b5328ba8862f8921e60e618f9b87fca762d12a2801fb"
+          "reason": "Updated for /contact/ and #dlTalkCalendarDrawer Darkmatter walkthrough copy alongside homepage/products/enterprise copy and footer fixes.",
+          "reviewed_code_fingerprint": "e56885a4a344be1539d2a459efee90a41a3c12962bbb9813b3c3bd9b30daf3d5",
+          "reviewed_diff_fingerprint": "62cec5311dffecbea54c6c49dfbd281b56b1f48b3a554ba1fd48b38c63cbe205",
+          "spec_material_hash": "0f2d18053865d68fa616c05709a82f3c8465af0150aade0378ae6251bc83c6b5"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Static marketing copy and CSS stacking fix; no deployment, workflow, or operational runbook change.",
-          "reviewed_code_fingerprint": "2c3005ca85d6e98758d95958201bfe5370e1b5dbf5d46e80f32a03d6906a1be8",
-          "reviewed_diff_fingerprint": "eb3ec80b97d65fcc249167af3e073e4e82e548a302213755d488c877559b8064",
+          "reason": "Static marketing and scheduling copy plus CSS stacking fix; no deployment, workflow, or operational runbook change.",
+          "reviewed_code_fingerprint": "e56885a4a344be1539d2a459efee90a41a3c12962bbb9813b3c3bd9b30daf3d5",
+          "reviewed_diff_fingerprint": "62cec5311dffecbea54c6c49dfbd281b56b1f48b3a554ba1fd48b38c63cbe205",
           "spec_material_hash": "ee80a58b870a7b76912b6c0a52e0ef8332c64b9fb02c3b7eb4f6a085768b9340"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "No security posture, CSP, credential, or portal manifest changes; cloud-app-manifest.json untouched.",
-          "reviewed_code_fingerprint": "2c3005ca85d6e98758d95958201bfe5370e1b5dbf5d46e80f32a03d6906a1be8",
-          "reviewed_diff_fingerprint": "eb3ec80b97d65fcc249167af3e073e4e82e548a302213755d488c877559b8064",
+          "reviewed_code_fingerprint": "e56885a4a344be1539d2a459efee90a41a3c12962bbb9813b3c3bd9b30daf3d5",
+          "reviewed_diff_fingerprint": "62cec5311dffecbea54c6c49dfbd281b56b1f48b3a554ba1fd48b38c63cbe205",
           "spec_material_hash": "75914c65abd5c2aca206bbd24fe7c0748574d94627c706d5279190842ebcecd8"
         }
       ],
@@ -252,13 +261,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798178323Z"
+      "updated_at": "1798178786Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:d5b50e20d30468e06947e2b8c33a4e5a35deff8ae274f0b5f58ad014799c176d",
+      "artifact_hash": "sha256:35bea87a6c104c2f18ec196f692d96f853820333f7cbe4dcc3c564cec0cde92e",
       "checks": [
         {
           "name": "chrome-cdp-desktop-mobile-footer",
@@ -294,10 +303,17 @@
             "intent_id": "intent:change_01MANVV5H789SNENT55W87JE40",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MANVV5VEMXP431PPSMABN6Z5",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MANVV5H789SNENT55W87JE40",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MANVV5VEMXP431PPSMABN6Z5": {
@@ -342,6 +358,27 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "contact/index.html",
+                  "contact/index.html",
+                  "main.js",
+                  "tests/end_user_copy_and_footer_test.ts",
+                  "tests/site_uplift_311_318_test.ts",
+                  "Removed 2027 security remediation and compliance-memo boilerplate from main.js Talk-to-Us drawer and contact/index.html; 88/88 Deno tests and scripts/check-site.ts pass"
+                ],
+                "proof_refs": [
+                  "static-source",
+                  "deno-test-suite"
+                ],
+                "scope": [
+                  "site"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -355,11 +392,13 @@
       "destination": "pull request",
       "evidence": [
         "Headless Chrome CDP verified /, /products.html, /enterprise/ at 1440x900 and 390x844: 0px overflow, 0 JS errors, footer height 521px desktop / 1550px mobile, footer.contains(elementFromPoint)===true, 0 clipped links, pricing intro & link contrast verified visually",
+        "Removed 2027 security remediation and compliance-memo boilerplate from main.js Talk-to-Us drawer and contact/index.html; 88/88 Deno tests and scripts/check-site.ts pass",
         "deno test tests/ passed: 88 passed, 0 failed across 18 test files including end_user_copy_and_footer_test.ts",
         "scripts/check-site.ts passed: 16 documents, 826 local assets, 209 fragment links, 12 JSON-LD blocks, 74 sitemap URLs"
       ],
       "inspected_files": [
         "cloud-app-manifest.json",
+        "contact/index.html",
         "enterprise/index.html",
         "index.html",
         "main.js",
@@ -372,6 +411,7 @@
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
+        "contact/index.html",
         "enterprise/index.html",
         "index.html",
         "main.js",

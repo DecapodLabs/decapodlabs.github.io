@@ -346,7 +346,9 @@ Deno.test('Compact zero-scroll Talk to us calendar drawer and /contact/ booking 
   );
   assert(
     mainJs.includes('syncTalkFrameScale') &&
-      mainJs.includes('30-min Founder Call') &&
+      mainJs.includes('Talk about Darkmatter') &&
+      mainJs.includes('Darkmatter walkthrough & team rollout') &&
+      !mainJs.includes('2027 security remediation') &&
       mainJs.includes('dl-cal-mask-clack') &&
       mainJs.includes('/assets/mascot-github-avatar.png') &&
       mainJs.includes('renderNativeTalkScheduler') &&

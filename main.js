@@ -1368,7 +1368,7 @@
       const title = document.createElement("h2");
       title.id = "dlTalkDrawerTitle";
       title.className = "dl-talk-title";
-      title.textContent = "30-min Founder Call";
+      title.textContent = "Talk about Darkmatter";
 
       const who = document.createElement("span");
       who.className = "dl-talk-who";
@@ -1380,7 +1380,7 @@
 
       const sub = document.createElement("p");
       sub.className = "dl-talk-sub";
-      sub.textContent = "Architecture, agent governance, 2027 security remediation & Darkmatter Pro";
+      sub.textContent = "Darkmatter walkthrough & team rollout";
 
       headText.appendChild(headRow);
       headText.appendChild(sub);

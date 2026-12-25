@@ -31,10 +31,11 @@ Deno.test('P0 footer stacking context paints above fixed .dm-field-backdrop with
 });
 
 Deno.test('Homepage removes VC pitch-deck eyebrows, compliance boilerplate, and audiobook dramatization slop', async () => {
-  const [indexHtml, productsHtml, enterpriseHtml, mainJs, stylesCss] = await Promise.all([
+  const [indexHtml, productsHtml, enterpriseHtml, contactHtml, mainJs, stylesCss] = await Promise.all([
     Deno.readTextFile('index.html'),
     Deno.readTextFile('products.html'),
     Deno.readTextFile('enterprise/index.html'),
+    Deno.readTextFile('contact/index.html'),
     Deno.readTextFile('main.js'),
     Deno.readTextFile('styles.css'),
   ]);
@@ -98,11 +99,35 @@ Deno.test('Homepage removes VC pitch-deck eyebrows, compliance boilerplate, and 
     }
   }
 
+  // Talk-to-us drawer & /contact/ sell Darkmatter directly with zero 2027 security remediation or compliance-memo boilerplate
+  assert(
+    !mainJs.includes('2027 security remediation') &&
+      mainJs.includes('Talk about Darkmatter') &&
+      mainJs.includes('Darkmatter walkthrough & team rollout'),
+    'main.js Talk-to-us drawer must sell Darkmatter directly without 2027 security remediation copy',
+  );
+  for (const bad of [
+    '2027 security remediation',
+    'bounded guided setup',
+    'shared repository custody',
+    'INCLUDED WITH DARKMATTER PRO · FIRST SHARED REPO',
+    'no implied SLA',
+    'unlimited consulting',
+  ]) {
+    assert(!contactHtml.includes(bad), `contact/index.html must not contain compliance-memo string: "${bad}"`);
+  }
+  assert(
+    contactHtml.includes('Talk about Darkmatter') &&
+      contactHtml.includes('Darkmatter walkthrough &amp; team rollout'),
+    'contact/index.html must lead directly with Darkmatter walkthrough and team rollout',
+  );
+
   // Zero U+2014 em-dashes across edited public surfaces
   for (const [doc, text] of [
     ['index.html', indexHtml],
     ['products.html', productsHtml],
     ['enterprise/index.html', enterpriseHtml],
+    ['contact/index.html', contactHtml],
     ['main.js', mainJs],
     ['styles.css', stylesCss],
   ] as const) {
