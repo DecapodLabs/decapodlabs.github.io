@@ -94,7 +94,7 @@
     <div class="wrap-narrow">
       <p class="dl-kicker"><span class="dl-kicker-dot" aria-hidden="true"></span>OPERATIONS · SANITIZED LIVE READINESS</p>
       <h1>System status.</h1>
-      <p class="dl-lead">Direct readback from public sanitized hosted readiness endpoints on <code>api.decapodlabs.ai</code>. No historical uptime percentages, incident archives, or SLA assurances are fabricated here.</p>
+      <p class="dl-lead">Live readback from public readiness endpoints on <code>api.decapodlabs.ai</code>. No fabricated uptime percentages or SLAs.</p>
     </div>
   </section>
 
@@ -108,7 +108,7 @@
           </div>
           <button type="button" class="dl-btn dl-btn-ghost" id="statusRefreshBtn">Recheck now</button>
         </div>
-        <p id="statusSummary">Querying sanitized public healthz, readyz, and config endpoints from this browser.</p>
+        <p id="statusSummary">Checking public healthz, readyz, and config endpoints.</p>
         <p class="dl-mono-meta">Last checked (UTC): <time id="statusObservedAt">Not yet observed</time></p>
       </div>
 
@@ -126,21 +126,21 @@
           <span class="dl-status-badge is-unavailable">Unchecked</span>
         </li>
         <li class="dl-status-row" data-component-state="local_independent">
-          <div><strong>Decapod &amp; Darkmatter Local (Offline)</strong><span class="dl-status-detail">Runs locally on your machine; independent of hosted cloud availability.</span></div>
+          <div><strong>Decapod &amp; Darkmatter Local (Offline)</strong><span class="dl-status-detail">Runs locally; independent of cloud availability.</span></div>
           <span class="dl-status-badge is-local_independent">Offline Ready</span>
         </li>
       </ul>
 
       <noscript>
         <div class="dl-panel">
-          <p><strong>JavaScript is off.</strong> Verify live hosted readiness directly from any terminal:</p>
+          <p><strong>JavaScript is off.</strong> Verify readiness from any terminal:</p>
           <pre class="dl-code-block"><code>curl -fsS https://api.decapodlabs.ai/functions/v1/decapod-onboarding/readyz</code></pre>
         </div>
       </noscript>
 
       <div class="dl-panel dl-panel-spaced">
-        <p class="dl-kicker">METHOD &amp; OPERATIONAL SUPPORT</p>
-        <h3>How to verify or report an issue</h3>
+        <p class="dl-kicker">VERIFICATION &amp; SUPPORT</p>
+        <h3>Verify or report an issue</h3>
         <div class="dl-copybar" data-dl-copybar data-dl-spotlight data-dl-command="curl -fsS https://api.decapodlabs.ai/functions/v1/decapod-onboarding/readyz" style="margin: 14px 0 20px;">
           <div class="dl-copybar-shell">
             <span class="dl-copybar-prompt" aria-hidden="true">$</span>
@@ -155,10 +155,10 @@
           </div>
         </div>
         <ul class="dl-clean-list">
-          <li><strong>Direct CLI probe:</strong> <code>curl -fsS https://api.decapodlabs.ai/functions/v1/decapod-onboarding/readyz</code> returns <code>{"status":"ready","version":1}</code> when the hosted onboarding and shared-custody control plane is ready.</li>
-          <li><strong>Distinct failure states:</strong> This page separates <em>Operational</em>, <em>Degraded</em>, <em>Service Disruption</em>, <em>Observation Stale</em>, and <em>Status Unavailable</em> (browser/network reachability failure) without ever turning an unreachable probe into a healthy badge.</li>
-          <li><strong>Operational &amp; billing issues:</strong> Report service disruptions in <a href="https://github.com/DecapodLabs/decapod/issues" target="_blank" rel="noopener noreferrer">GitHub Issues ↗</a> or reach maintainers via <a href="/contact/">Contact →</a>.</li>
-          <li><strong>Security &amp; privacy incidents:</strong> Use private <a href="https://github.com/DecapodLabs/decapod/security/advisories/new" target="_blank" rel="noopener noreferrer">GitHub Security Advisories ↗</a> (<a href="/trust/index.html">Trust &amp; Privacy →</a>).</li>
+          <li><strong>Direct CLI probe:</strong> <code>curl -fsS https://api.decapodlabs.ai/functions/v1/decapod-onboarding/readyz</code> returns <code>{"status":"ready","version":1}</code> when hosted onboarding and shared custody are ready.</li>
+          <li><strong>Explicit states:</strong> Distinguishes <em>Operational</em>, <em>Degraded</em>, <em>Service Disruption</em>, <em>Observation Stale</em>, and <em>Status Unavailable</em>; unreachable probes never report healthy.</li>
+          <li><strong>Service &amp; billing issues:</strong> Report disruptions via <a href="https://github.com/DecapodLabs/decapod/issues" target="_blank" rel="noopener noreferrer">GitHub Issues ↗</a> or <a href="/contact/">Contact →</a>.</li>
+          <li><strong>Security &amp; privacy:</strong> Use private <a href="https://github.com/DecapodLabs/decapod/security/advisories/new" target="_blank" rel="noopener noreferrer">GitHub Security Advisories ↗</a> (<a href="/trust/index.html">Trust &amp; Privacy →</a>).</li>
         </ul>
       </div>
     </div>

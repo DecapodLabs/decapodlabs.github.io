@@ -101,7 +101,7 @@
       <div>
         <p class="trust-eyebrow">BEHAVIORAL PRIVACY &amp; TRUST CONTRACT</p>
         <h1 id="trust-heading">Every byte accounted for.<br><span>Zero covert collection.</span></h1>
-        <p class="trust-intro">Every network transmission in Decapod Labs software is a documented consequence of an explicitly selected capability. Local governance stays on your machine; hosted features disclose exact destinations, relay behavior, key boundaries, and revocation controls below.</p>
+        <p class="trust-intro">Every network call is a documented consequence of a capability you enabled. Local governance stays on your machine; hosted endpoints, relay behavior, key boundaries, and revocation controls are listed below.</p>
         <nav class="trust-qa-nav" aria-label="Jump to question">
           <a href="#surface-scope-heading">What stays local?</a>
           <a href="#egress-table">What does Darkmatter send?</a>
@@ -128,52 +128,52 @@
     <div class="wrap">
       <div class="trust-section-heading">
         <p class="trust-eyebrow">WHAT STAYS LOCAL VS WHAT TOUCHES THE NETWORK</p>
-        <h2 id="surface-scope-heading">Product boundaries and explicit defaults.</h2>
-        <p>We distinguish strictly between offline local-first products and explicitly enabled hosted services. We never claim a hosted service observes nothing, and we never advertise unqualified zero-network claims for cloud features.</p>
+        <h2 id="surface-scope-heading">Product boundaries and defaults.</h2>
+        <p>We separate offline local tools from opt-in hosted services and never make unqualified zero-network claims for hosted features.</p>
       </div>
       <div class="trust-grid-2">
         <article class="trust-card" id="scope-local-decapod">
           <span class="trust-card-tag">DECAPOD LOCAL CLI &amp; CORE</span>
           <h3>Default-local, no default telemetry or analytics.</h3>
-          <p>Running <code>decapod</code> in default <code>local</code> mode stores governance state, SQLite databases, trajectories, causal execution witnesses, and proofs strictly inside your local repository.</p>
+          <p>Default <code>local</code> mode keeps SQLite databases, trajectories, witnesses, and proofs inside your repository.</p>
           <ul>
             <li>No background daemon, heartbeat, crash reporter, or default usage telemetry.</li>
-            <li>Local observability projections remain read-only files in your repository with no default upload.</li>
-            <li>Network egress occurs only when you explicitly select the Darkmatter backend, enable an explicit remote check, or invoke a remote command, as documented in the <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/trust-and-egress-inventory.md">Trust and Egress Inventory</a> and <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/security-assurance-matrix.md">Security Assurance Matrix</a>.</li>
+            <li>Local projections stay read-only files in your repository with no default upload.</li>
+            <li>Network egress runs only when you enable Darkmatter or invoke a remote check, as documented in the <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/trust-and-egress-inventory.md">Trust and Egress Inventory</a> and <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/security-assurance-matrix.md">Security Assurance Matrix</a>.</li>
           </ul>
         </article>
         <article class="trust-card" id="scope-decapod-cloud">
           <span class="trust-card-tag">DARKMATTER (HOSTED)</span>
-          <h3>Strictly declared service endpoints.</h3>
-          <p>When you opt in to Darkmatter, hosted APIs necessarily process authenticated identity, repository-scoped task/proof traffic, and billing state.</p>
+          <h3>Declared service endpoints only.</h3>
+          <p>Opt-in Darkmatter processes authenticated identity, repo-scoped task/proof traffic, and billing state.</p>
           <ul>
-            <li><strong>Declared endpoints only:</strong> GitHub OAuth &amp; API (and optional GitLab when enabled), Supabase Auth/PostgREST/Edge Functions, Stripe API for billing, and our first-party Cloudflare Worker API gateway.</li>
-            <li>Zero third-party analytics SDKs, ad networks, or tracking pixels on the website, Darkmatter Signup, or Darkmatter Admin.</li>
-            <li>Minimal operational diagnostics scrub credentials, tokens, emails, and DSNs before logging.</li>
+            <li><strong>Declared endpoints:</strong> GitHub OAuth &amp; API (optional GitLab), Supabase Auth/PostgREST/Edge Functions, Stripe API, and our Cloudflare Worker gateway.</li>
+            <li>Zero third-party analytics SDKs, ad networks, or tracking pixels on the website, Signup, or Admin.</li>
+            <li>Operational diagnostics scrub credentials, tokens, emails, and DSNs before logging.</li>
           </ul>
         </article>
         <article class="trust-card" id="scope-dactyl">
           <span class="trust-card-tag">DACTYL STORAGE ADAPTER</span>
           <h3>Local SQLite = zero egress.</h3>
-          <p>Dactyl provides bounded, origin-validated storage transport with explicit backend selection.</p>
+          <p>Origin-validated storage transport with explicit backend selection.</p>
           <ul>
-            <li><strong>Local SQLite mode:</strong> Performs zero network egress outside loopback test fixtures.</li>
-            <li><strong>Optional remote modes (<code>neon</code> / <code>supabase</code>):</strong> Enforce HTTPS-only connections, strict origin validation, and disabled cross-origin redirects.</li>
+            <li><strong>Local SQLite:</strong> Zero network egress outside loopback tests.</li>
+            <li><strong>Optional remote (<code>neon</code> / <code>supabase</code>):</strong> HTTPS-only, strict origin checks, cross-origin redirects disabled.</li>
           </ul>
         </article>
         <article class="trust-card" id="scope-clack">
           <span class="trust-card-tag">CLACK FOR MACOS</span>
-          <h3>Local workspace isolation &amp; opt-in boundaries.</h3>
-          <p>Clack keeps project files and home-directory state local while making external integrations explicit user choices.</p>
+          <h3>Local workspace &amp; opt-in boundaries.</h3>
+          <p>Project files stay local; external integrations require explicit user action.</p>
           <ul>
-            <li><strong>Local models:</strong> Loopback Ollama communication stays on your machine.</li>
-            <li><strong>Coding agent providers:</strong> Subprocess execution invokes only the coding agent executable you select; that provider's own CLI and ambient environment form an explicit external trust boundary.</li>
-            <li><strong>Solana &amp; Browser:</strong> Solana mainnet RPC runs only for deliberate wallet actions; the built-in browser navigates only where you direct it.</li>
+            <li><strong>Local models:</strong> Loopback Ollama stays on your Mac.</li>
+            <li><strong>Coding agent CLIs:</strong> Runs only the coding executable you select under its own external boundary.</li>
+            <li><strong>Solana &amp; Browser:</strong> Mainnet RPC runs only on deliberate wallet actions; the browser navigates only where directed.</li>
           </ul>
         </article>
       </div>
       <div class="trust-limitations" role="note" aria-label="Material trust boundaries">
-        <strong>Material boundaries:</strong> Your chosen coding model provider (OpenAI, Anthropic, Google, local Ollama, etc.) sees the repository context you permit; hosted Darkmatter routes require authenticated GitHub/GitLab identity; and Decapod’s public website, documentation, Signup, and Admin use zero analytics scripts or tracking pixels.
+        <strong>Material boundaries:</strong> Your model provider sees the context you permit; hosted Darkmatter requires GitHub/GitLab identity; public website, docs, Signup, and Admin carry zero analytics or pixels.
       </div>
     </div>
   </section>
@@ -182,8 +182,8 @@
     <div class="wrap">
       <div class="trust-section-heading">
         <h2 id="website-privacy-heading">Public website and hosting</h2>
-        <p>Decapod’s public pages, documentation, Signup, and Admin load without browser analytics or tracking pixels. Our hosting configuration disables automatic analytics injection on these routes.</p>
-        <p>Cloudflare may provide a Network Error Logging policy in response headers. Supported browsers can send network-failure reports to Cloudflare for connectivity diagnostics. Cloudflare operates that reporting separately from page analytics and Darkmatter API logs.</p>
+        <p>Public pages, docs, Signup, and Admin load without analytics or pixels, and hosting disables automatic analytics injection.</p>
+        <p>Cloudflare may emit Network Error Logging headers for browser connectivity diagnostics, separate from analytics and Darkmatter API logs.</p>
         <a class="text-link" href="https://github.com/DecapodLabs/decapodlabs.github.io/blob/main/docs/website-egress-inventory.md">Read the website egress inventory</a>
       </div>
     </div>
@@ -194,8 +194,8 @@
       <div class="trust-section-heading">
         <p class="trust-eyebrow">WHAT DARKMATTER TRANSMITS</p>
         <h2 id="endpoints-heading">Declared outbound destinations and consent rules.</h2>
-        <p>The Darkmatter film on the homepage uses YouTube’s privacy-enhanced player. When the player loads, your browser contacts YouTube. YouTube handles playback, captions and fullscreen controls.</p>
-        <p>Automated build and test gates fail if undocumented third-party analytics, tracking beacons, or undeclared outbound origins are introduced. Paid overages remain OFF by default (<code>$0</code> automatic overage spend).</p>
+        <p>The Darkmatter film on the homepage uses YouTube's privacy-enhanced player; when loaded, your browser contacts YouTube for playback, captions, and fullscreen controls.</p>
+        <p>Automated build and test gates fail if undocumented analytics, tracking beacons, or undeclared outbound origins appear. Paid overages remain OFF by default (<code>$0</code> automatic overage spend).</p>
       </div>
       <details class="trust-details" open>
         <summary>Inspect declared outbound endpoint &amp; data-scope table (GitHub, GitLab, Stripe, Darkmatter)</summary>
@@ -212,7 +212,7 @@
             <tbody>
               <tr>
                 <td><code>https://github.com</code> &amp; <code>https://api.github.com</code></td>
-                <td>User OAuth sign-in, repository enrollment, or authorized operator grant check</td>
+                <td>User OAuth sign-in, repository enrollment, or operator grant check</td>
                 <td>OAuth PKCE code, in-memory token, numeric user/repo/org IDs, admin permission check</td>
                 <td>Provider tokens used once in memory and never persisted; HTTPS + no-redirect enforced</td>
               </tr>
@@ -224,7 +224,7 @@
               </tr>
               <tr>
                 <td><code>https://api.stripe.com</code></td>
-                <td>Billing admin checkout, portal, or explicitly opted-in overage metering</td>
+                <td>Billing checkout, portal, or explicitly opted-in overage metering</td>
                 <td>Merchant/customer/price IDs, seat quantities, bounded meter units</td>
                 <td>Restricted mode-bound keys, merchant/product firewall, default-OFF paid overages</td>
               </tr>
@@ -246,7 +246,7 @@
       <div class="trust-section-heading">
         <p class="trust-eyebrow">CLOUDFLARE WORKERS RELAY TRANSPARENCY</p>
         <h2 id="relay-heading">What our API gateway sees, forwards, and refuses to keep.</h2>
-        <p>Public API traffic at <code>https://api.decapodlabs.ai</code> passes through a stateless Cloudflare Worker relay to our primary Supabase backend. No Worker KV, D1, R2, or Cache persistence is bound.</p>
+        <p><code>https://api.decapodlabs.ai</code> passes through a stateless Cloudflare Worker relay to our primary Supabase backend with zero Worker KV, D1, R2, or Cache persistence bound.</p>
       </div>
       <details class="trust-details trust-details-dark" open>
         <summary>Inspect edge metadata, stripped proxy headers &amp; zero-persistence controls</summary>
@@ -264,7 +264,7 @@
             <span class="trust-card-tag">STRIPPED &amp; ATTESTED</span>
             <h3>Header normalization</h3>
             <ul>
-              <li>Strips caller-supplied proxy spoofing headers (<code>X-Forwarded-Host</code>, <code>Forwarded</code>, and unauthenticated proxy headers).</li>
+              <li>Strips caller-supplied proxy spoofing headers (<code>X-Forwarded-Host</code>, <code>Forwarded</code>).</li>
               <li>Signs bounded HMAC-SHA256 route attestation headers for DPoP URI verification.</li>
               <li>Forwards raw webhook payloads untouched and enforces <code>redirect: manual</code>.</li>
             </ul>
@@ -288,39 +288,39 @@
       <div class="trust-section-heading">
         <p class="trust-eyebrow">ENTERPRISE PROCUREMENT &amp; COMMERCIAL GOVERNANCE</p>
         <h2 id="procurement-heading">Purchasing terms, data handling, subprocessors &amp; boundaries.</h2>
-        <p>This procurement brief summarizes commercial, legal, security, and operational terms for evaluating and purchasing <strong>Darkmatter Pro</strong>. Where an enterprise requires custom terms, tax forms, or security questionnaires, those items are explicitly marked as subject to enterprise review and written agreement.</p>
+        <p>Commercial, security, and operational terms for <strong>Darkmatter Pro</strong>. Custom contracts, tax forms, or questionnaires are explicitly marked subject to enterprise review and written agreement.</p>
       </div>
 
       <div class="trust-grid-2">
         <article class="trust-card" id="procurement-entity">
           <span class="trust-card-tag">CONTRACTING ENTITY &amp; CONTACT</span>
-          <h3>Who you contract with and how to reach us</h3>
+          <h3>Entity &amp; direct contacts</h3>
           <ul>
-            <li><strong>Contracting entity:</strong> Decapod Labs (<code>https://decapodlabs.ai</code>). Formal legal entity registration details, W-9 / tax documentation, and executed order forms are provided upon request during enterprise procurement review.</li>
-            <li><strong>Procurement &amp; architecture contact:</strong> Schedule a founder discovery or procurement review via <a href="/contact/">Contact &amp; Discovery Call</a>.</li>
-            <li><strong>Security &amp; privacy disclosures:</strong> Submit confidential reports via <a href="https://github.com/DecapodLabs/decapod/security/advisories/new">GitHub Security Advisories ↗</a>; non-sensitive questions via <a href="https://github.com/DecapodLabs/decapod/issues">DecapodLabs/decapod ↗</a>.</li>
-            <li><strong>Public pricing model:</strong> Model team budgets without signing in on the <a href="/pricing/">Darkmatter Pro Purchasing Estimator</a>.</li>
+            <li><strong>Contracting entity:</strong> Decapod Labs (<code>https://decapodlabs.ai</code>). Legal registration, W-9/tax forms, and executed order forms provided on request during enterprise review.</li>
+            <li><strong>Procurement &amp; architecture:</strong> Book a review via <a href="/contact/">Contact &amp; Discovery Call</a>.</li>
+            <li><strong>Security reports:</strong> <a href="https://github.com/DecapodLabs/decapod/security/advisories/new">GitHub Security Advisories ↗</a>; general questions via <a href="https://github.com/DecapodLabs/decapod/issues">DecapodLabs/decapod ↗</a>.</li>
+            <li><strong>Budget modeling:</strong> No-login <a href="/pricing/">Darkmatter Pro Purchasing Estimator</a>.</li>
           </ul>
         </article>
 
         <article class="trust-card" id="procurement-terms">
           <span class="trust-card-tag">PURCHASING, RENEWAL &amp; PAYMENTS</span>
-          <h3>Catalog terms, billing cadence &amp; jurisdictions</h3>
+          <h3>Catalog terms, billing &amp; jurisdictions</h3>
           <ul>
-            <li><strong>Published rates (USD, before tax):</strong> Contributor seats are <strong>$50/mo</strong> or <strong>$552/yr</strong> (8% annual discount); Observer / Operator seats are <strong>$20/mo</strong> or <strong>$220.80/yr</strong> (8% annual discount), per person per explicitly enrolled repository. Each enrolled shared repository requires at least 1 Contributor seat.</li>
-            <li><strong>Cancellation &amp; renewal:</strong> Subscriptions renew automatically on the selected monthly or annual cadence until canceled by a billing-authorized administrator in Darkmatter Billing. Cancellation stops future renewals at the end of the current paid period. Paid overages remain OFF by default (<code>$0</code> automatic overage spend).</li>
-            <li><strong>Invoices &amp; payment methods:</strong> Self-serve checkout, receipts, invoices, and card/supported payment methods are processed by Stripe. Custom invoicing, purchase orders (PO), net payment terms, or custom MSAs are <strong>subject to enterprise review and written agreement</strong>.</li>
-            <li><strong>Supported jurisdictions:</strong> Self-serve checkout is available in jurisdictions supported by Stripe and subject to applicable export control and sanctions compliance. Region-specific tax or data residency requirements are subject to enterprise review.</li>
+            <li><strong>Published rates (USD, before tax):</strong> Contributor <strong>$50/mo</strong> or <strong>$552/yr</strong> (8% off); Observer / Operator <strong>$20/mo</strong> or <strong>$220.80/yr</strong> (8% off) per person per enrolled repo. Min. 1 Contributor per enrolled repo.</li>
+            <li><strong>Cancellation &amp; renewal:</strong> Auto-renews monthly or annually until canceled in Darkmatter Billing; cancellation stops renewal at period end. Paid overages default OFF (<code>$0</code> automatic spend).</li>
+            <li><strong>Invoices &amp; payment methods:</strong> Self-serve checkout and invoicing via Stripe. POs, net terms, and custom MSAs are <strong>subject to enterprise review and written agreement</strong>.</li>
+            <li><strong>Supported jurisdictions:</strong> Stripe-supported jurisdictions under export/sanctions rules; custom tax or residency is subject to enterprise review.</li>
           </ul>
         </article>
 
         <article class="trust-card" id="procurement-data">
           <span class="trust-card-tag">DATA HANDLING, RETENTION &amp; EXPORT</span>
-          <h3>Source code stays local; governance records stay portable</h3>
+          <h3>Source stays local; governance stays portable</h3>
           <ul>
-            <li><strong>Repository source boundary:</strong> Darkmatter Pro does not require uploading your source tree. Hosted storage carries repository-scoped governance records, tasks, decisions, trajectories, and commit-bound proof metadata.</li>
-            <li><strong>Local export &amp; portability:</strong> Local Decapod and Darkmatter Local state lives in <code>.decapod/</code> inside your own Git repository and is directly inspectable and portable at any time.</li>
-            <li><strong>Retention &amp; deletion:</strong> Hosted metadata follows explicit lifecycle separation (Invariant 03): sensitive payloads can be redacted and garbage-collected without falsifying structural audit digests. Organization administrators can export workspace records and request repository or account deletion via Darkmatter controls or <a href="/contact/">Contact</a>. Custom retention schedules or Data Processing Addenda (DPAs) are <strong>subject to enterprise review and written agreement</strong>.</li>
+            <li><strong>Source boundary:</strong> Darkmatter Pro does not upload your source tree; hosted storage holds repo governance records, tasks, decisions, trajectories, and proof metadata.</li>
+            <li><strong>Local portability:</strong> Local state lives in <code>.decapod/</code> inside your Git repo, inspectable anytime.</li>
+            <li><strong>Retention &amp; deletion:</strong> Payloads redact and GC without falsifying audit digests (Invariant 03). Export records or request deletion via Darkmatter or <a href="/contact/">Contact</a>. Custom retention or DPAs are <strong>subject to enterprise review and written agreement</strong>.</li>
           </ul>
         </article>
 
@@ -328,10 +328,10 @@
           <span class="trust-card-tag">HOSTING, SUBPROCESSORS &amp; COMPLIANCE POSTURE</span>
           <h3>Declared infrastructure &amp; honest compliance scope</h3>
           <ul>
-            <li><strong>Infrastructure subprocessors:</strong> Cloudflare (stateless Workers API relay and edge static delivery with zero Worker KV/D1/R2/Cache persistence), Supabase (hosted authentication, tenant-scoped PostgreSQL with Row-Level Security, and Edge Functions), Stripe (payment processing, invoicing, and subscription billing), and GitHub / GitLab (user-authorized OAuth identity and repository permission verification; provider tokens used in memory and never persisted).</li>
-            <li><strong>Security architecture:</strong> HTTPS-only transport, RFC 9449 DPoP proof-of-possession device keys, AAL2 MFA step-up for sensitive administrative changes, tenant-scoped RLS, immediate revocation, and zero third-party analytics or tracking pixels.</li>
-            <li><strong>Compliance &amp; SLA posture:</strong> Decapod Labs does <strong>not</strong> claim third-party certifications (such as SOC 2, ISO 27001, HIPAA, or FedRAMP) or guaranteed uptime SLAs on self-serve plans. Security questionnaires, custom compliance reviews, and contractual SLAs are <strong>subject to enterprise review and written agreement</strong>.</li>
-            <li><strong>Operational status &amp; support:</strong> Inspect live sanitized readiness probes on <a href="/status/">System Status</a> (zero fabricated uptime percentages). Bounded <a href="/contact/#guided-setup">free guided setup</a> is included for your first Darkmatter Pro shared repository; custom support tiers are subject to enterprise agreement.</li>
+            <li><strong>Infrastructure subprocessors:</strong> Cloudflare (stateless Worker API relay and edge static delivery with zero Worker KV/D1/R2/Cache persistence), Supabase (hosted auth, tenant-RLS PostgreSQL, and Edge Functions), Stripe (billing and invoicing), and GitHub / GitLab (user-authorized OAuth identity and repo permission checks; tokens used in memory and never persisted).</li>
+            <li><strong>Security controls:</strong> HTTPS-only transport, RFC 9449 DPoP device keys, AAL2 MFA step-up for sensitive changes, tenant-scoped RLS, immediate revocation, and zero third-party analytics or tracking pixels.</li>
+            <li><strong>Compliance &amp; SLA posture:</strong> Decapod Labs does <strong>not</strong> claim third-party certifications (SOC 2, ISO 27001, HIPAA, FedRAMP) or uptime SLAs on self-serve plans. Security questionnaires, custom compliance reviews, and contractual SLAs are <strong>subject to enterprise review and written agreement</strong>.</li>
+            <li><strong>Status &amp; support:</strong> Inspect live sanitized readiness probes on <a href="/status/">System Status</a> (zero fabricated uptime). <a href="/contact/#guided-setup">Free guided setup</a> is included for your first Darkmatter Pro shared repo; custom support tiers require enterprise agreement.</li>
           </ul>
         </article>
       </div>
@@ -354,13 +354,13 @@
           <tbody>
             <tr>
               <td><strong>CTO / Technical Evaluator</strong></td>
-              <td>Reviews architecture, trust disclosures, and team budgets using the public <a href="/pricing/">Purchasing Estimator</a></td>
+              <td>Reviews architecture, trust disclosures, and team budgets via the public <a href="/pricing/">Purchasing Estimator</a></td>
               <td>Requires zero account creation and zero GitHub/GitLab repository authorization</td>
             </tr>
             <tr>
               <td><strong>Procurement / Finance / Billing Admin</strong></td>
               <td>Manages subscriptions, invoices, payment methods, and seat capacity in Darkmatter Billing</td>
-              <td>Needs <strong>zero GitHub repository admin privileges</strong>; billing authority does not grant source-code write access</td>
+              <td>Needs <strong>zero GitHub repository admin privileges</strong>; billing authority grants no source-code write access</td>
             </tr>
             <tr>
               <td><strong>GitHub Repository Admin</strong></td>
@@ -369,13 +369,13 @@
             </tr>
             <tr>
               <td><strong>Organization Admin</strong></td>
-              <td>Manages organization settings, member role assignments, and governance policy in the console</td>
+              <td>Manages organization settings, member roles, and governance policy in the console</td>
               <td>Console and billing management requires <strong>no unnecessary paid Contributor seats</strong></td>
             </tr>
             <tr>
               <td><strong>Contributor ($50/mo · $552/yr)</strong></td>
               <td>Claims shared tasks, records decisions, and submits commit-bound proof on enrolled repositories</td>
-              <td>Scoped strictly to explicitly enrolled repositories; minimum 1 Contributor per enrolled repo</td>
+              <td>Scoped strictly to enrolled repositories; minimum 1 Contributor per enrolled repo</td>
             </tr>
             <tr>
               <td><strong>Observer / Operator ($20/mo · $220.80/yr)</strong></td>
@@ -393,18 +393,18 @@
       <div class="trust-section-heading">
         <p class="trust-eyebrow">PERMANENT GUARANTEES</p>
         <h2 id="invariants-heading">Nine permanent trust invariants.</h2>
-        <p>These invariants govern architecture, engineering reviews, and automated verification across Decapod, Dactyl, Darkmatter, Clack, and decapodlabs.ai.</p>
+        <p>Enforced across architecture, reviews, and automated tests in Decapod, Dactyl, Darkmatter, Clack, and decapodlabs.ai.</p>
       </div>
       <div class="trust-invariants">
-        <article class="trust-invariant"><span>DATA SCOPE</span><h3>Purpose minimization</h3><p>Only fields strictly needed for the selected action are transmitted. Ambient home-directory secrets and unrelated repositories are never read or uploaded.</p></article>
-        <article class="trust-invariant"><span>AUTHORIZATION</span><h3>Fail-closed boundaries</h3><p>Darkmatter operations require verified JWT + local AAL2 MFA step-up for sensitive changes, RFC 9449 DPoP proof-of-possession, and tenant-scoped RLS.</p></article>
-        <article class="trust-invariant"><span>RETENTION</span><h3>Explicit lifecycle separation</h3><p>Sensitive payloads can be redacted and garbage-collected without falsifying immutable structural audit digests. Legal retention stays governed by explicit policy.</p></article>
-        <article class="trust-invariant"><span>CONSENT</span><h3>Default-OFF paid overages</h3><p>Paid overages are off by default with zero silent spend. Enabling overages requires an explicit billing-admin action, versioned terms consent, and a finite spend cap.</p></article>
-        <article class="trust-invariant"><span>REVOCATION</span><h3>Effective immediately</h3><p>Revoking a device key, session, provider link, or repository grant takes immediate effect at the control plane; refresh token reuse revokes the entire session family.</p></article>
-        <article class="trust-invariant"><span>SOVEREIGNTY</span><h3>Identity sovereignty</h3><p>Accounts across GitHub, Google, and GitLab are never silently auto-merged. Linking requires live authenticated session continuity and explicit user confirmation.</p></article>
-        <article class="trust-invariant"><span>NO FINGERPRINTING</span><h3>Zero cross-site tracking</h3><p>Zero browser fingerprinting, zero third-party analytics, zero ad pixels, and zero cross-tenant correlation via unhashed identifiers.</p></article>
-        <article class="trust-invariant"><span>CREDENTIAL ISOLATION</span><h3>Strict key boundaries</h3><p>Provider tokens stay isolated to their fixed origin; billing keys are pinned to Stripe; administrative DB credentials are forbidden in routine operations.</p></article>
-        <article class="trust-invariant"><span>INTEGRITY &amp; ACCOUNTABILITY</span><h3>Verifiable artifacts</h3><p>Release downloads include SHA-256 checksums, commits are cryptographically signed, backups are AES-256-GCM verified, and outbound egress gates enforce fail-closed zero-leak checks.</p></article>
+        <article class="trust-invariant"><span>DATA SCOPE</span><h3>Purpose minimization</h3><p>Transmit only fields required for the selected action. Never read or upload ambient secrets or unrelated repos.</p></article>
+        <article class="trust-invariant"><span>AUTHORIZATION</span><h3>Fail-closed boundaries</h3><p>Verified JWT, AAL2 MFA step-up for sensitive changes, RFC 9449 DPoP proof, and tenant-scoped RLS.</p></article>
+        <article class="trust-invariant"><span>RETENTION</span><h3>Explicit lifecycle separation</h3><p>Redact and GC sensitive payloads without falsifying immutable structural audit digests.</p></article>
+        <article class="trust-invariant"><span>CONSENT</span><h3>Default-OFF paid overages</h3><p>Off by default with zero silent spend. Enabling requires billing-admin consent and a finite cap.</p></article>
+        <article class="trust-invariant"><span>REVOCATION</span><h3>Effective immediately</h3><p>Revoking a key, session, or repo grant takes immediate effect; refresh reuse revokes the session family.</p></article>
+        <article class="trust-invariant"><span>SOVEREIGNTY</span><h3>Identity sovereignty</h3><p>GitHub, Google, and GitLab accounts never auto-merge; linking requires live confirmation.</p></article>
+        <article class="trust-invariant"><span>NO FINGERPRINTING</span><h3>Zero cross-site tracking</h3><p>Zero browser fingerprinting, zero third-party analytics, zero ad pixels, zero cross-tenant correlation.</p></article>
+        <article class="trust-invariant"><span>CREDENTIAL ISOLATION</span><h3>Strict key boundaries</h3><p>Provider tokens stay bound to their origin; billing keys stay pinned to Stripe; no routine admin DB keys.</p></article>
+        <article class="trust-invariant"><span>INTEGRITY &amp; ACCOUNTABILITY</span><h3>Verifiable artifacts</h3><p>SHA-256 release checksums, signed commits, AES-256-GCM verified backups, and fail-closed egress gates.</p></article>
       </div>
     </div>
   </section>
@@ -414,28 +414,28 @@
       <div>
         <div class="trust-section-heading">
           <p class="trust-eyebrow">INCIDENT ACCOUNTABILITY &amp; REVOCATION</p>
-          <h2 id="incident-heading">How to report a concern or revoke access.</h2>
-          <p>Security disclosures, privacy questions, and suspected credential exposures are handled directly by Decapod Labs maintainers with deterministic containment and commit-bound evidence.</p>
+          <h2 id="incident-heading">Report a concern or revoke access.</h2>
+          <p>Maintainers handle disclosures directly with deterministic containment and commit-bound evidence.</p>
         </div>
         <div class="trust-card">
-          <h3>Disclosure &amp; Revocation Channels</h3>
+          <h3>Disclosure &amp; Revocation</h3>
           <ul>
-            <li><strong>Security &amp; Privacy Advisories:</strong> Submit a private vulnerability report via <a href="https://github.com/DecapodLabs/decapod/security/advisories/new">GitHub Security Advisories ↗</a> or open an issue on <a href="https://github.com/DecapodLabs/decapod/issues">DecapodLabs/decapod ↗</a> for non-sensitive contract questions.</li>
-            <li><strong>Self-Service Revocation:</strong> Revoke enrolled device keys and active sessions immediately from <a href="/darkmatter/">Darkmatter</a> or via the CLI device-revocation flow.</li>
-            <li><strong>Response Commitment:</strong> Suspected token or egress anomalies trigger immediate key rotation, fail-closed access fencing, and redacted post-incident verification tied to exact commit SHAs.</li>
+            <li><strong>Advisories:</strong> Submit private reports via <a href="https://github.com/DecapodLabs/decapod/security/advisories/new">GitHub Security Advisories ↗</a> or public questions on <a href="https://github.com/DecapodLabs/decapod/issues">DecapodLabs/decapod ↗</a>.</li>
+            <li><strong>Self-Service Revocation:</strong> Revoke device keys and active sessions immediately in <a href="/darkmatter/">Darkmatter</a> or via CLI.</li>
+            <li><strong>Response:</strong> Token or egress anomalies trigger immediate key rotation, fail-closed fencing, and commit-bound verification.</li>
           </ul>
         </div>
       </div>
       <div>
         <div class="trust-section-heading">
           <p class="trust-eyebrow">CONTRACT CHANGELOG</p>
-          <h2 id="changelog-heading">Version history &amp; next steps.</h2>
-          <p>No guarantee in this contract may be weakened or removed without incrementing the contract version and documenting the change here.</p>
+          <h2 id="changelog-heading">Version history.</h2>
+          <p>Weakening or removing any guarantee requires incrementing the contract version and documenting it here.</p>
         </div>
         <ul class="trust-changelog">
-          <li><strong>v1.0.2 (2026-12-03):</strong> Replaces the unqualified local telemetry headline with scoped default-local language aligned to Decapod v0.173.0, links the Trust and Egress Inventory and Security Assurance Matrix, and clarifies invariant 09 around fail-closed outbound egress checks.</li>
-          <li><strong>v1.0.1 (2026-11-27):</strong> Documents the hosting control for browser analytics and the separate Network Error Logging policy.</li>
-          <li><strong>v1.0.0 (2026-11-24):</strong> Initial Behavioral Privacy &amp; Trust Contract covering Decapod Local CLI, Darkmatter, Dactyl, Clack, Cloudflare Workers relay transparency, declared endpoints, all 9 permanent trust invariants, and incident accountability channels.</li>
+          <li><strong>v1.0.2 (2026-12-03):</strong> Aligned local scope to Decapod v0.173.0, linked Trust &amp; Egress Inventory and Security Assurance Matrix, clarified invariant 09 egress checks.</li>
+          <li><strong>v1.0.1 (2026-11-27):</strong> Documented hosting analytics controls and Cloudflare Network Error Logging.</li>
+          <li><strong>v1.0.0 (2026-11-24):</strong> Initial Behavioral Privacy &amp; Trust Contract covering CLI, Darkmatter, Dactyl, Clack, Worker relay, declared endpoints, 9 invariants, and advisories.</li>
         </ul>
         <div class="trust-next-row">
           <a class="btn btn-dark" href="/decapod.html#proof">Inspect Recorded Proof</a>
