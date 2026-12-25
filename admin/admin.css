@@ -5182,6 +5182,7 @@ body.dm-unified-app[data-theme="light"] .dm-account-pop-actions {
   font-size: 11.5px;
   opacity: 0.85;
   padding: 0 6px;
+}
 
 .dm-onboard-repo-row {
   display: flex;
@@ -5219,4 +5220,233 @@ body.dm-unified-app[data-theme="light"] .dm-account-pop-actions {
   margin: 10px 0;
   padding: 10px 12px;
   border-radius: 10px;
+}
+
+/* Purchase-First Commercial Panel & Guided Post-Payment Provisioning */
+.dm-overlay-layer .dm-purchase-overlay,
+.dm-overlay-layer .dm-unbound-seats-banner {
+  pointer-events: auto;
+}
+
+.dm-purchase-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 48;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 3vw, 28px);
+  overflow-y: auto;
+  background: radial-gradient(circle at 50% 35%, rgba(11, 15, 25, 0.72), rgba(7, 11, 19, 0.86) 80%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.dm-purchase-overlay[hidden] {
+  display: none;
+}
+
+.dm-purchase-card {
+  width: 100%;
+  max-width: 560px;
+  padding: clamp(18px, 3.2vw, 28px);
+  border-radius: 14px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.56);
+  box-sizing: border-box;
+}
+
+.dm-purchase-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.dm-purchase-lead {
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  line-height: 1.52;
+}
+
+.dm-purchase-repo-pill {
+  margin: 0 0 12px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(56, 189, 248, 0.1);
+  font-family: var(--ds-font-mono);
+  font-size: 12px;
+  color: var(--ds-fg);
+  word-break: break-word;
+}
+
+.dm-purchase-cadence-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  border-radius: 9px;
+  border: 1px solid var(--ds-border);
+  background: rgba(255, 255, 255, 0.03);
+  margin-bottom: 14px;
+}
+
+.dm-purchase-cadence-btn {
+  border: 0;
+  border-radius: 7px;
+  padding: 8px 10px;
+  background: transparent;
+  color: var(--ds-fg-muted);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dm-purchase-cadence-btn.is-active {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.dm-purchase-grid,
+.dm-purchase-inline-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.dm-purchase-grid .ds-field,
+.dm-purchase-inline-grid .ds-field {
+  min-width: 0;
+}
+
+.dm-purchase-breakdown {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  list-style: none;
+  border-radius: 8px;
+  border: 1px solid var(--ds-border);
+  background: rgba(255, 255, 255, 0.03);
+  display: grid;
+  gap: 6px;
+  font-size: 12.5px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.dm-purchase-breakdown li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+}
+
+.dm-purchase-estimate-box {
+  margin-top: 14px;
+}
+
+.dm-purchase-disclosures {
+  margin: 12px 0 14px;
+  padding-left: 18px;
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  line-height: 1.48;
+  color: var(--ds-fg-muted);
+}
+
+.dm-purchase-cta-stack {
+  display: grid;
+  gap: 8px;
+}
+
+.dm-purchase-primary-btn {
+  width: 100%;
+  justify-content: center;
+  min-height: 44px;
+  font-size: 14.5px;
+  font-weight: 650;
+}
+
+.dm-purchase-explore-btn {
+  justify-self: center;
+  font-size: 13px;
+}
+
+.dm-purchase-consent-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.dm-purchase-consent-row input[type="checkbox"] {
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+.dm-poll-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.dm-poll-step {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--ds-border);
+  color: var(--ds-fg-muted);
+}
+
+.dm-poll-step.is-active {
+  border-color: rgba(56, 189, 248, 0.5);
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--ds-fg);
+}
+
+.dm-poll-step.is-done {
+  border-color: rgba(16, 185, 129, 0.5);
+  background: rgba(16, 185, 129, 0.14);
+  color: #6ee7b7;
+}
+
+.dm-unbound-seats-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  max-width: min(640px, calc(100vw - 24px));
+}
+
+.dm-unbound-seats-banner[hidden] {
+  display: none;
+}
+
+.dm-unbound-seats-copy {
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+  min-width: 0;
+}
+
+.dm-unbound-seats-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 520px) {
+  .dm-purchase-grid,
+  .dm-purchase-inline-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dm-purchase-card {
+    padding: 16px;
+  }
 }

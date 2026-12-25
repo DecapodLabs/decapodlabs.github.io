@@ -7,21 +7,21 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex,nofollow">
 <meta name="decapod-flow-contract" content="1">
-<meta name="decapod-asset-release" content="20261224-portal-brand-assurance-1020">
+<meta name="decapod-asset-release" content="20261224-pro-purchase-first-funnel">
 <meta name="darkmatter-shared-source" content="8cf166eb6ad750fe2cc0d4c35d70832c3e647131">
 <meta name="description" content="Explore a sample repository in Darkmatter, connect your own with GitHub, or install the spatial workspace on Apple Silicon.">
 <link rel="canonical" href="https://decapodlabs.ai/darkmatter/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261224-portal-brand-assurance-1020">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/8cf166eb6ad750fe2cc0d4c35d70832c3e647131/superstructure.css?v=20261224-portal-brand-assurance-1020">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/8cf166eb6ad750fe2cc0d4c35d70832c3e647131/workspace.css?v=20261224-portal-brand-assurance-1020">
-<link rel="stylesheet" href="/admin/admin.css?v=20261224-portal-brand-assurance-1020&amp;preview=film-dock">
-<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261224-portal-brand-assurance-1020">
-<script src="/cloud-flow.js?v=20261224-portal-brand-assurance-1020" defer></script>
-<script src="/admin/darkmatter-cloud-parity.js?v=20261224-portal-brand-assurance-1020" defer></script>
-<script src="/admin/darkmatter-ui.js?v=20261224-portal-brand-assurance-1020" defer></script>
-<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261224-portal-brand-assurance-1020"></script>
-<script src="/admin/admin.js?v=20261224-portal-brand-assurance-1020&amp;preview=film-dock" defer></script>
+<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261224-pro-purchase-first-funnel">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/8cf166eb6ad750fe2cc0d4c35d70832c3e647131/superstructure.css?v=20261224-pro-purchase-first-funnel">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/8cf166eb6ad750fe2cc0d4c35d70832c3e647131/workspace.css?v=20261224-pro-purchase-first-funnel">
+<link rel="stylesheet" href="/admin/admin.css?v=20261224-pro-purchase-first-funnel&amp;preview=film-dock">
+<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261224-pro-purchase-first-funnel">
+<script src="/cloud-flow.js?v=20261224-pro-purchase-first-funnel" defer></script>
+<script src="/admin/darkmatter-cloud-parity.js?v=20261224-pro-purchase-first-funnel" defer></script>
+<script src="/admin/darkmatter-ui.js?v=20261224-pro-purchase-first-funnel" defer></script>
+<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261224-pro-purchase-first-funnel"></script>
+<script src="/admin/admin.js?v=20261224-pro-purchase-first-funnel&amp;preview=film-dock" defer></script>
 <title>Darkmatter · Know your software.</title>
 </head>
 <body class="ds-body admin-page dm-unified-app dm-landing" data-theme="dark" data-team-offers="enabled">
@@ -92,6 +92,18 @@
 
     <div class="ds-banner dm-floating-banner" id="admin-status" role="status" aria-live="polite" hidden></div>
 
+    <!-- Unbound Paid Seats Resume Banner (returning paid customers with pre-purchased repository slots) -->
+    <div class="ds-banner dm-floating-banner dm-unbound-seats-banner" id="dm-unbound-seats-banner" role="region" aria-label="Paid seat activation" hidden>
+      <div class="dm-unbound-seats-copy">
+        <strong id="dm-unbound-seats-title">Finish activating your paid seats</strong>
+        <span id="dm-unbound-seats-detail"></span>
+      </div>
+      <div class="dm-unbound-seats-actions">
+        <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="dm-unbound-seats-resume-btn">Connect a repository</button>
+        <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="dm-unbound-seats-dismiss-btn" aria-label="Dismiss activation reminder">&times;</button>
+      </div>
+    </div>
+
     <div class="dm-access-shelf" id="admin-auth-gate" hidden>
       <section class="dm-access-panel" aria-labelledby="admin-auth-heading">
         <div class="dm-access-intro">
@@ -134,6 +146,68 @@
           </div>
         </div>
 
+      </section>
+    </div>
+
+    <!-- Signed-Out Purchase-First Commercial Panel (shown ONLY when purchase intent is present) -->
+    <div class="dm-purchase-overlay" id="dm-purchase-panel" hidden role="dialog" aria-modal="true" aria-labelledby="dm-purchase-heading">
+      <section class="ds-card dm-glass-card dm-purchase-card">
+        <header class="dm-purchase-head">
+          <div>
+            <p class="ds-eyebrow">Darkmatter Pro · Team Plan</p>
+            <h1 class="ds-section-title" id="dm-purchase-heading">Start your Darkmatter Pro workspace</h1>
+          </div>
+          <span class="ds-badge ds-badge-success" id="dm-purchase-cadence-badge">Monthly</span>
+        </header>
+
+        <p class="ds-copy dm-purchase-lead" id="dm-purchase-lead">Select your seats and billing cycle, verify your identity with GitHub, and review an exact server quote before Stripe Checkout. No GitHub repository admin access is required to purchase.</p>
+
+        <p class="dm-purchase-repo-pill" id="dm-purchase-repo-pill" hidden></p>
+
+        <div class="dm-purchase-cadence-row" role="group" aria-label="Billing cycle">
+          <button type="button" class="dm-purchase-cadence-btn is-active" id="dm-purchase-cadence-month" aria-pressed="true">Monthly</button>
+          <button type="button" class="dm-purchase-cadence-btn" id="dm-purchase-cadence-year" aria-pressed="false">Annual (Save 8%)</button>
+        </div>
+
+        <div class="dm-purchase-grid">
+          <div class="ds-field">
+            <label for="dm-purchase-repos">Repositories</label>
+            <input id="dm-purchase-repos" class="ds-input ds-tabular" type="number" min="1" max="100" step="1" value="1">
+          </div>
+          <div class="ds-field">
+            <label for="dm-purchase-contributors">Contributors ($50/mo)</label>
+            <input id="dm-purchase-contributors" class="ds-input ds-tabular" type="number" min="1" max="1000" step="1" value="1">
+          </div>
+          <div class="ds-field" id="dm-purchase-observers-wrap">
+            <label for="dm-purchase-observers">Observers ($20/mo)</label>
+            <input id="dm-purchase-observers" class="ds-input ds-tabular" type="number" min="0" max="1000" step="1" value="0">
+          </div>
+        </div>
+
+        <ul class="dm-purchase-breakdown" id="dm-purchase-breakdown-list" aria-label="Per-repository seat plan" hidden></ul>
+
+        <div class="exp-quote-box dm-purchase-estimate-box">
+          <div class="exp-quote-row">
+            <span>Pre-tax estimate</span>
+            <strong class="exp-quote-total ds-tabular" id="dm-purchase-estimate-total">$50.00 / mo</strong>
+          </div>
+          <p class="ds-hint ds-tabular" id="dm-purchase-estimate-sub" style="margin:6px 0 0">1 repository · 1 Contributor · USD before applicable tax</p>
+        </div>
+
+        <ul class="dm-purchase-disclosures" aria-label="Commercial disclosures">
+          <li>Renews automatically at the selected cycle; cancel anytime to stop future renewals.</li>
+          <li>Applicable sales tax or VAT is calculated at Stripe Checkout. Zero agent or device fees.</li>
+          <li>Zero GitHub repository admin privileges required to purchase; connect repositories after payment or invite an engineering admin.</li>
+        </ul>
+
+        <div class="dm-purchase-cta-stack">
+          <button type="button" class="ds-btn dm-access-primary dm-purchase-primary-btn" id="dm-purchase-signin-btn">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+            <span id="dm-purchase-signin-label">Continue with GitHub to Checkout →</span>
+          </button>
+          <button type="button" class="ds-link-btn dm-purchase-explore-btn" id="dm-purchase-explore-btn">Explore free live estate</button>
+        </div>
+        <p class="ds-hint" id="dm-purchase-status" role="status" aria-live="polite" style="margin:8px 0 0"></p>
       </section>
     </div>
 
@@ -225,6 +299,69 @@
 
         <p class="ds-hint" id="dm-onboard-status" role="status" aria-live="polite"></p>
 
+        <!-- Step 0: Signed-In Purchase-First Review & Confirm (zero repo enrollment required before payment) -->
+        <section id="dm-onboard-step-purchase" hidden>
+          <p class="ds-copy" style="margin:0 0 10px">Review your exact server-verified quote below and proceed directly to Stripe Checkout. Connect your repositories right after payment or invite an engineering admin later.</p>
+
+          <div class="ds-field" style="margin-bottom:10px">
+            <label for="dm-onboard-purchase-workspace-label">Workspace name (optional)</label>
+            <input id="dm-onboard-purchase-workspace-label" class="ds-input" type="text" maxlength="100" autocomplete="organization" placeholder="Acme Engineering">
+          </div>
+
+          <div class="dm-purchase-inline-grid">
+            <div class="ds-field">
+              <label for="dm-onboard-purchase-repos">Repositories</label>
+              <input id="dm-onboard-purchase-repos" class="ds-input ds-tabular" type="number" min="1" max="100" step="1" value="1">
+            </div>
+            <div class="ds-field">
+              <label for="dm-onboard-purchase-contributors">Contributors</label>
+              <input id="dm-onboard-purchase-contributors" class="ds-input ds-tabular" type="number" min="1" max="1000" step="1" value="1">
+            </div>
+            <div class="ds-field" id="dm-onboard-purchase-observers-wrap">
+              <label for="dm-onboard-purchase-observers">Observers</label>
+              <input id="dm-onboard-purchase-observers" class="ds-input ds-tabular" type="number" min="0" max="1000" step="1" value="0">
+            </div>
+          </div>
+
+          <div class="ds-field" style="margin-top:10px">
+            <label for="dm-onboard-purchase-cadence">Billing cycle</label>
+            <select id="dm-onboard-purchase-cadence" class="ds-select">
+              <option value="month">Monthly</option>
+              <option value="year">Annual (Save 8%)</option>
+            </select>
+          </div>
+
+          <ul class="dm-purchase-breakdown" id="dm-onboard-purchase-breakdown" aria-label="Planned repository slot breakdown" hidden></ul>
+
+          <div class="exp-quote-box" id="dm-onboard-purchase-quote-box" style="margin-top:12px">
+            <div class="exp-quote-row">
+              <span>Server-verified total</span>
+              <strong id="dm-onboard-purchase-quote-total" class="exp-quote-total ds-tabular">Calculating…</strong>
+            </div>
+            <p class="ds-hint ds-tabular" id="dm-onboard-purchase-quote-breakdown" style="margin:6px 0 0"></p>
+            <p class="ds-hint ds-tabular" id="dm-onboard-purchase-quote-details" style="margin:4px 0 0"></p>
+            <p class="ds-hint" id="dm-onboard-purchase-overseer-note" hidden style="margin:6px 0 0"></p>
+          </div>
+
+          <div class="ds-card-subtle dm-pending-recovery-card" id="dm-onboard-pending-order-recovery" hidden style="margin-top:12px">
+            <p class="ds-hint" id="dm-onboard-pending-order-msg" style="margin:0 0 10px">An earlier checkout session is still open for this workspace. Resume it or cancel it to start fresh with updated seats.</p>
+            <div class="admin-actions" style="margin-top:0">
+              <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="dm-onboard-resume-pending-btn">Resume open checkout</button>
+              <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="dm-onboard-cancel-pending-btn">Update seats &amp; start fresh</button>
+            </div>
+          </div>
+
+          <label class="checkbox-row dm-purchase-consent-row" style="margin-top:12px">
+            <input type="checkbox" id="dm-onboard-purchase-consent">
+            <span>I authorize recurring billing for the verified total above (applicable tax calculated at Stripe Checkout). Cancellation stops future renewals.</span>
+          </label>
+
+          <div class="admin-actions" style="margin-top:12px">
+            <button type="button" class="ds-btn ds-btn-primary" id="dm-onboard-purchase-checkout-btn" disabled style="width:100%">Proceed to Stripe Checkout →</button>
+            <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="dm-onboard-switch-to-verify-btn" style="width:100%">Connect a repository first instead</button>
+          </div>
+        </section>
+
         <!-- Step 1: Select or enter GitHub repositories -->
         <section id="dm-onboard-step-verify">
           <div class="dm-onboard-picker-wrap" id="dm-onboard-picker-wrap" hidden>
@@ -296,6 +433,11 @@
 
         <!-- Step 3: Post-checkout continuation poller -->
         <section id="dm-onboard-step-polling" hidden aria-live="polite">
+          <div class="dm-poll-steps" id="dm-onboard-poll-steps" aria-label="Payment confirmation progress">
+            <span class="dm-poll-step is-active" id="dm-onboard-poll-step-verify">1. Verifying payment with Stripe</span>
+            <span class="dm-poll-step-arrow" aria-hidden="true">→</span>
+            <span class="dm-poll-step" id="dm-onboard-poll-step-activate">2. Activating seats</span>
+          </div>
           <h3 class="ds-section-title" id="dm-onboard-poll-heading">Confirming your workspace…</h3>
           <p class="ds-copy" id="dm-onboard-poll-message" style="margin-top:6px"></p>
           <p class="ds-hint" id="dm-onboard-poll-detail" role="status"></p>
@@ -314,15 +456,41 @@
           </div>
           <div class="admin-actions">
             <button type="button" class="ds-btn ds-btn-primary" id="dm-onboard-poll-retry-btn" hidden>Check status</button>
+            <button type="button" class="ds-btn ds-btn-primary" id="dm-onboard-poll-retry-checkout-btn" hidden>Retry checkout</button>
             <button type="button" class="ds-btn ds-btn-secondary" id="dm-onboard-poll-back-btn" hidden>Back to setup</button>
           </div>
         </section>
 
-        <!-- Step 4: Active workspace + CLI resume confirmation -->
+        <!-- Step 4: Active workspace + Guided Post-Payment Provisioning & CLI resume confirmation -->
         <section id="dm-onboard-step-ready" hidden>
           <span class="ds-badge ds-badge-success" id="dm-onboard-ready-badge"><span class="ds-dot" aria-hidden="true"></span> Pro Active</span>
           <h3 class="ds-section-title" style="margin-top:10px">Your workspace is active</h3>
           <p class="ds-copy" id="dm-onboard-ready-summary" style="margin-top:6px"></p>
+
+          <div class="ds-card-subtle dm-guided-entitlement" id="dm-onboard-guided-entitlement" hidden style="margin-top:12px">
+            <div class="section-head-row">
+              <div>
+                <span class="admin-setup-eyebrow">Active Darkmatter Pro entitlement</span>
+                <p class="ds-hint ds-tabular" id="dm-onboard-guided-entitlement-seats" style="margin:4px 0 0"></p>
+                <p class="ds-hint ds-tabular" id="dm-onboard-guided-entitlement-renewal" style="margin:2px 0 0"></p>
+              </div>
+              <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="dm-onboard-guided-portal-btn">Manage billing ↗</button>
+            </div>
+          </div>
+
+          <div class="ds-card-subtle dm-guided-connect" id="dm-onboard-guided-connect" hidden style="margin-top:12px">
+            <span class="admin-setup-eyebrow">Connect your first repository</span>
+            <p class="ds-hint" id="dm-onboard-guided-connect-copy" style="margin:6px 0 10px">Your seats are active and reserved. Connect a GitHub repository now to activate your first paid slot, or hand off setup to an engineering admin later.</p>
+            <div class="ds-field" style="margin-bottom:10px">
+              <label for="dm-onboard-guided-repo-input">GitHub repository (owner/repo)</label>
+              <input id="dm-onboard-guided-repo-input" class="ds-input ds-mono" type="text" autocomplete="off" spellcheck="false" placeholder="acme/core-service" maxlength="201">
+            </div>
+            <div class="admin-actions" style="margin-top:0">
+              <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="dm-onboard-guided-enroll-btn">Connect GitHub &amp; activate repository</button>
+              <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="dm-onboard-guided-defer-btn">I'll invite an engineering admin / connect repos later</button>
+            </div>
+            <p class="ds-hint" id="dm-onboard-guided-connect-status" role="status" aria-live="polite" style="margin:6px 0 0"></p>
+          </div>
 
           <div class="ds-card-subtle dm-onboard-overseer-card" id="dm-onboard-overseer-followup" hidden style="margin-top:12px">
             <span class="admin-setup-eyebrow">Step 2: Observer seats</span>
@@ -340,7 +508,7 @@
           </div>
 
           <div class="repo-init-card" id="dm-onboard-init-card" style="margin-top:14px">
-            <p class="repo-init-copy" style="margin-top:0">Activate your local Darkmatter app and CLI:</p>
+            <p class="repo-init-copy" style="margin-top:0">Optional local setup (Darkmatter Desktop or Decapod CLI):</p>
             <div class="terminal-snippet-box dm-snippet-box" style="margin-bottom:10px">
               <div class="dm-snippet-head">
                 <span class="dm-snippet-label">Local CLI setup</span>
@@ -354,7 +522,7 @@
               </div>
             </div>
             <p class="ds-hint" id="dm-onboard-cli-copy-status" role="status"></p>
-            <p class="ds-hint" id="dm-onboard-local-handoff-note" style="margin:6px 0 12px">Return to Darkmatter. Run <code class="ds-mono">decapod init --backend darkmatter</code> in your checkout to authenticate and bind <code class="ds-mono">[repo].backend = "darkmatter"</code> in <code class="ds-mono">.decapod/config.toml</code>; local Darkmatter pulls automatically from the verified shared backend.</p>
+            <p class="ds-hint" id="dm-onboard-local-handoff-note" style="margin:6px 0 12px">Run <code class="ds-mono">decapod init --backend darkmatter</code> in your checkout to connect Decapod to your shared workspace, or install Darkmatter Desktop with <code class="ds-mono">brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter</code>.</p>
 
             <p class="repo-init-copy" style="margin-top:0">Or paste this prompt into your coding agent inside a local checkout:</p>
             <div class="terminal-snippet-box dm-snippet-box">
@@ -484,13 +652,13 @@
               </article>
               <article class="ds-card" id="control-plane-noninteractive-section" style="margin-top:14px">
                 <h3 class="ds-section-title">Non-Interactive Auth &amp; GitHub SSH-Key Login</h3>
-                <p class="ds-hint" id="control-plane-noninteractive-summary" style="margin:4px 0 10px">Per-user admin-approved grants scoped strictly to live seats and assigned repositories (zero static keys, grants_readiness = false).</p>
+                <p class="ds-hint" id="control-plane-noninteractive-summary" style="margin:4px 0 10px">Per-user admin-approved grants scoped strictly to live seats and assigned repositories (zero static keys; hosted grants never bypass repository verification).</p>
                 <ul class="ds-list" id="control-plane-noninteractive-grants-list"></ul>
                 <ul class="ds-list" id="control-plane-ssh-keys-list" style="margin-top:8px"></ul>
               </article>
               <article class="ds-card" id="control-plane-collaboration-section" style="margin-top:14px">
                 <h3 class="ds-section-title">Collaboration &amp; Shared Spaces</h3>
-                <p class="ds-hint" id="control-plane-collaboration-summary" style="margin:4px 0 10px">Named shared spaces with strictly separated 4-plane grants, live revocation, and non-authoritative advisories (personal_store_linked = false, grants_execution = false).</p>
+                <p class="ds-hint" id="control-plane-collaboration-summary" style="margin:4px 0 10px">Named shared spaces with strictly separated access planes, live revocation, and informational advisories (personal stores remain isolated and advisories never grant execution authority).</p>
                 <p class="ds-hint" id="control-plane-collaboration-status" role="status" aria-live="polite" style="margin:4px 0 8px"></p>
                 <h4 class="ds-eyebrow" style="margin:8px 0 4px">Accepted Spaces &amp; Scope</h4>
                 <ul class="ds-list" id="control-plane-collaboration-spaces-list"></ul>
@@ -499,11 +667,11 @@
                 <h4 class="ds-eyebrow" style="margin:10px 0 4px">Pending Recipient-Bound Invitations</h4>
                 <ul class="ds-list" id="control-plane-collaboration-invites-list"></ul>
                 <h4 class="ds-eyebrow" style="margin:10px 0 4px">Advisory &amp; ACK Posture</h4>
-                <p class="ds-hint" id="control-plane-collaboration-advisories-status" style="margin:4px 0 0">Advisories are non-authoritative pointers only (grants_execution = false, grants_policy_promotion = false, understanding_claimed = false).</p>
+                <p class="ds-hint" id="control-plane-collaboration-advisories-status" style="margin:4px 0 0">Advisories are informational pointers only; they do not grant execution, promote policy, or attest reviewer approval.</p>
               </article>
               <article class="ds-card" id="control-plane-audit-section" hidden style="margin-top:14px">
                 <h3 class="ds-section-title">Control-Plane Mutation Audit Receipts</h3>
-                <p class="ds-hint" style="margin:4px 0 10px">Tamper-evident hash-chained Org Admin mutation receipts (grants_readiness = false).</p>
+                <p class="ds-hint" style="margin:4px 0 10px">Tamper-evident hash-chained organization administrator audit receipts (informational custody records only).</p>
                 <ul class="ds-list" id="control-plane-audit-list"></ul>
               </article>
             </section>
@@ -956,7 +1124,7 @@
                     </div>
                     <label class="checkbox-row" style="margin-top:8px">
                       <input type="checkbox" id="admin-overage-terms-accept" disabled aria-disabled="true">
-                      <span>I accept the V7 metered compute and storage overage schedule up to this monthly cap.</span>
+                      <span>I accept the metered compute and storage overage schedule up to this monthly cap.</span>
                     </label>
                     <div class="admin-actions" style="margin-top:10px">
                       <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-overages-enable-btn" disabled aria-disabled="true">Enable paid overages</button>
@@ -1117,7 +1285,7 @@
                 <details class="ds-disclosure" id="org-sdlc-connectors-panel">
                   <summary><span>SDLC connectors, relays &amp; webhooks</span></summary>
                   <div class="ds-disclosure-body">
-                    <p class="ds-hint" style="margin:0 0 10px">Register read-only CI, IaC, deployment, and observability connectors under AAL2 step-up. Hosted SDLC observations are non-authoritative and never grant verification readiness.</p>
+                    <p class="ds-hint" style="margin:0 0 10px">Register read-only CI, IaC, deployment, and observability connectors with two-factor step-up verification. Hosted observations are informational and never grant verification readiness.</p>
                     <div class="ds-field">
                       <label for="admin-sdlc-repo-select">Repository</label>
                       <select id="admin-sdlc-repo-select" class="ds-select"></select>
@@ -1139,14 +1307,14 @@
                     <div class="ds-field">
                       <label for="admin-sdlc-ingest-mode">Ingest mode</label>
                       <select id="admin-sdlc-ingest-mode" class="ds-select">
-                        <option value="signed_push_relay">Signed push relay (AAL2 scoped key)</option>
-                        <option value="signed_push_dpop">Signed push (DPoP)</option>
+                        <option value="signed_push_relay">Signed push relay (scoped relay key)</option>
+                        <option value="signed_push_dpop">Signed push (bound device session)</option>
                         <option value="webhook_hmac">Webhook (HMAC-SHA256)</option>
                         <option value="federated_oidc_pull">Federated OIDC / WIF pull</option>
                       </select>
                     </div>
                     <div class="admin-actions">
-                      <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-sdlc-register-btn">Register connector (AAL2)</button>
+                      <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-sdlc-register-btn">Register connector</button>
                       <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-sdlc-refresh-btn">Refresh connectors</button>
                     </div>
                     <p class="ds-hint" id="admin-sdlc-status" role="status" aria-live="polite" style="margin-top:8px"></p>
@@ -1159,14 +1327,14 @@
                 <details class="ds-disclosure" id="org-fleet-delivery-bridge-panel">
                   <summary><span>Fleet federation, delivery policy &amp; ChatOps bridge</span></summary>
                   <div class="ds-disclosure-body">
-                    <p class="ds-hint" style="margin:0 0 10px">Inspect viewer-filtered repository groups, assurance indexes, tri-mode delivery policies (safe observe_only default with instant Emergency Stop), and read-only Slack or MS Teams digest routes. Hosted summaries never grant readiness or execution authority.</p>
+                    <p class="ds-hint" style="margin:0 0 10px">Inspect viewer-filtered repository groups, assurance indexes, tri-mode delivery policies (safe observe-only default with instant Emergency Stop), and read-only Slack or MS Teams digest routes. Hosted summaries never grant readiness or execution authority.</p>
                     <div class="ds-field">
                       <label for="admin-fleet-delivery-repo-select">Repository</label>
                       <select id="admin-fleet-delivery-repo-select" class="ds-select"></select>
                     </div>
                     <div class="admin-actions">
                       <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-fleet-delivery-refresh-btn">Refresh fleet &amp; delivery status</button>
-                      <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-delivery-estop-btn">Engage emergency stop (AAL2)</button>
+                      <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-delivery-estop-btn">Engage emergency stop</button>
                     </div>
                     <p class="ds-hint" id="admin-fleet-delivery-status" role="status" aria-live="polite" style="margin-top:8px"></p>
                     <ul class="ds-list" id="admin-fleet-groups-list" style="margin-top:10px"></ul>
@@ -1177,7 +1345,7 @@
                 <details class="ds-disclosure" id="org-finops-iam-broker-panel">
                   <summary><span>FinOps ledger, compliance vault &amp; enterprise identity broker</span></summary>
                   <div class="ds-disclosure-body">
-                    <p class="ds-hint" style="margin:0 0 10px">Inspect 100%-conserved exact-integer FinOps spend with min_cohort >= 2 anti-surveillance floors, Continuous Compliance Merkle packs, inbound SAML/OIDC/SCIM workforce IAM, and short-lived outbound OIDC/SPIFFE broker issuers (zero static keys, zero raw secrets). Hosted observations never grant readiness.</p>
+                    <p class="ds-hint" style="margin:0 0 10px">Inspect conserved exact-integer FinOps spend with privacy cohort floors (zero individual employee surveillance), Continuous Compliance Merkle packs, inbound SAML/OIDC/SCIM workforce IAM, and short-lived outbound OIDC/SPIFFE broker issuers (zero static keys, zero raw secrets). Hosted observations never grant readiness.</p>
                     <div class="admin-actions">
                       <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-finops-iam-refresh-btn">Refresh FinOps, IAM &amp; broker posture</button>
                     </div>
@@ -1191,13 +1359,13 @@
                 <details class="ds-disclosure" id="org-warroom-scorecards-marketplace-panel">
                   <summary><span>War-Room custody, maturity scorecards &amp; extension marketplace</span></summary>
                   <div class="ds-disclosure-body">
-                    <p class="ds-hint" style="margin:0 0 10px">Inspect active tenant-isolated incident War-Rooms, strict min-tier maturity ceilings with zero employee surveillance, and verified extension marketplace entitlements (zero static secrets, instant AAL2 kill-switch). Hosted projections never grant readiness.</p>
+                    <p class="ds-hint" style="margin:0 0 10px">Inspect active tenant-isolated incident War-Rooms, strict min-tier maturity ceilings with zero employee surveillance, and verified extension marketplace entitlements (zero static secrets, instant two-factor kill-switch). Hosted projections never grant readiness.</p>
                     <div class="admin-actions">
-                      <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-wave21-refresh-btn">Refresh War-Room, scorecards &amp; marketplace</button>
-                      <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-wave21-briefing-btn">Compile boardroom briefing</button>
-                      <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-marketplace-killswitch-btn">Engage marketplace kill-switch (AAL2)</button>
+                      <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="admin-warroom-refresh-btn">Refresh War-Room, scorecards &amp; marketplace</button>
+                      <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="admin-warroom-briefing-btn">Compile boardroom briefing</button>
+                      <button type="button" class="ds-btn ds-btn-danger ds-btn-sm" id="admin-marketplace-killswitch-btn">Engage marketplace kill-switch</button>
                     </div>
-                    <p class="ds-hint" id="admin-wave21-status" role="status" aria-live="polite" style="margin-top:8px"></p>
+                    <p class="ds-hint" id="admin-warroom-status" role="status" aria-live="polite" style="margin-top:8px"></p>
                     <ul class="ds-list" id="admin-warroom-sessions-list" style="margin-top:10px"></ul>
                     <ul class="ds-list" id="admin-marketplace-catalog-list" style="margin-top:10px"></ul>
                   </div>
@@ -1384,7 +1552,7 @@
 
         <div id="admin-exp-repos-pane" hidden>
           <div class="ds-banner" id="admin-exp-reauth-notice" role="status" aria-live="polite" hidden></div>
-          <p class="ds-hint" style="margin:0 0 10px">Enter one or more GitHub repositories (<code class="ds-mono">owner/repo</code>) in this organization and click Verify. Your purchasing admin account is automatically provisioned into the first Contributor seat on each newly funded repository.</p>
+          <p class="ds-hint" style="margin:0 0 10px">Enter one or more GitHub repositories (<code class="ds-mono">owner/repo</code>) in this organization and click Verify. Organization administrators manage billing without requiring a paid seat; you can assign Contributor and Observer seats to any teammate in Access after checkout.</p>
           <div class="ds-field">
             <label for="admin-exp-repos-input">GitHub repositories</label>
             <textarea id="admin-exp-repos-input" class="ds-input ds-mono exp-textarea" rows="2" autocomplete="off" spellcheck="false" placeholder="org/repository" maxlength="1024"></textarea>

@@ -148,6 +148,16 @@
     "target_base": "origin/main"
   },
   "claims": {
+    "site-and-portal-pro-funnel-unified": {
+      "statement": "Unified site-owned Darkmatter Pro commercial funnel (Part A) plus signed 83-file portal bundle 20261224-pro-purchase-first-funnel (source_revision 14902399e650f0a729b39447c285a4e1dabdd954, source_clean=true) pass scripts/check-site.ts (16 docs, 829 local assets), all 81/81 Deno tests with zero weakened assertions, and 30/30 Headless Chrome desktop+mobile CDP checks (1440x900, 390x844, 320x568) with 0px overflow and 0 console/page errors.",
+      "falsifier": "Any failure in scripts/check-site.ts, deno test tests/, Chrome CDP desktop/mobile checks, or decapod validate.",
+      "status": "supported",
+      "proof_refs": [
+        "Headless Chrome CDP 30/30 PASS",
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. tests/"
+      ]
+    },
     "site-pro-funnel-part-a": {
       "statement": "All site-owned Darkmatter Pro CTAs across index.html, products.html, enterprise/index.html, contact/index.html, research/index.html, and main.js (Talk drawer, Cmd+K palette, mobile nav drawer) route directly to canonical purchase-first intent (?intent=onboard&purchase_contract=darkmatter_pro&source=web&seats=1&billing=month), top-nav Pricing links are consistent, enterprise/index.html has zero disabled 24-month prepaid leaks, index.html and main.js have zero Propodus codename leaks, scripts/check-site.ts validates pricing/index.html and enterprise/index.html, and all 83 cloud-app-manifest.json portal files remain untouched in Part A.",
       "falsifier": "Any failure in scripts/check-site.ts, deno test tests/, em-dash scan, confidentiality scan, or cloud-app-manifest.json diff check.",
@@ -181,6 +191,15 @@
       "id": "part-a-all-spec-reviews",
       "summary": "Complete spec reviews across ARCHITECTURE, INTERFACES, SECURITY, and OPERATIONS for Part A",
       "input_digest": "sha256:7165c160fdcabd773fb71695880c987d9bc384d85e7b40253096c6707c5ae3b3",
+      "proof_refs": [
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. tests/"
+      ]
+    },
+    {
+      "id": "part-b-portal-bundle-and-cdp",
+      "summary": "Integrate clean 83-file 20261224-pro-purchase-first-funnel portal bundle (14902399e650), advance publication_provenance_test.ts release key, update living specs + spec reviews, verified by check-site.ts (16 docs), 81/81 Deno tests, and 30/30 Chrome CDP desktop+mobile checks",
+      "input_digest": "sha256:eeedc8b699a1adc19500cb8c465f2c174dff226db441e52b5cffb1983de6fa4e",
       "proof_refs": [
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
         "deno test --no-remote --no-npm --allow-read=. tests/"
@@ -228,34 +247,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md documenting Part A purchase-first CTA topology, mobile 1-tap drawer layout, zero-script /specs/ Pricing nav consistency, swarm asset hygiene, and 16-doc check-site.ts reconciliation.",
-          "reviewed_code_fingerprint": "f493b884e18d9e4ccb5bad40727dc59149821459d2f2c3f08fc1324eea4b286d",
-          "reviewed_diff_fingerprint": "3f1b61f98ae6c8f91902625759c7c3abd73d2055684a65162bf1b7c6b66663ac",
-          "spec_material_hash": "9c2cf0af468e9553a82e7aaa7ed33b5f06ad7c97b75403a63a08df6d4cf83c4e"
+          "reason": "Updated ARCHITECTURE.md with unified Part A site-owned CTA/nav funnel changes and Part B signed 83-file 20261224-pro-purchase-first-funnel portal bundle (source_revision 14902399e650f0a729b39447c285a4e1dabdd954).",
+          "reviewed_code_fingerprint": "463412d660f864ce9b72e59543d505d13a6b53ba39ec796c801dfefde6bb1998",
+          "reviewed_diff_fingerprint": "f597814a5673b05cebaa928cfe37f1a9e011ca429878c5ea717da92921c3cd8f",
+          "spec_material_hash": "5e7c9e57032933767e122277f8f4fc44a3a4e4f7c28e838aca980c55d17740bd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md specifying canonical purchase-intent checkout URLs across all site-owned pages and main.js surfaces, top-nav Pricing links, llms.txt/docs updates, and untouched 83-file portal bundle boundary.",
-          "reviewed_code_fingerprint": "f493b884e18d9e4ccb5bad40727dc59149821459d2f2c3f08fc1324eea4b286d",
-          "reviewed_diff_fingerprint": "3f1b61f98ae6c8f91902625759c7c3abd73d2055684a65162bf1b7c6b66663ac",
-          "spec_material_hash": "809c9d8fc519b046e139acb6e5dfd1d90d697fba0ca2c80f40b8f82f9c81855b"
+          "reason": "Updated INTERFACES.md covering canonical web purchase-intent URLs, top-nav Pricing links, #dm-purchase-panel signed-out flow, /pricing/ mobile drawer and 5x6=,500.00/mo handoff, and cloud-flow.js/legacy-handoff.js source and alias parity.",
+          "reviewed_code_fingerprint": "463412d660f864ce9b72e59543d505d13a6b53ba39ec796c801dfefde6bb1998",
+          "reviewed_diff_fingerprint": "f597814a5673b05cebaa928cfe37f1a9e011ca429878c5ea717da92921c3cd8f",
+          "spec_material_hash": "2ba6599e89ae80209f776c1ae3ccdba19b7f388ff0d762d351994db5171cccae"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed OPERATIONS.md against Part A diff: static deployment model, verification commands (scripts/check-site.ts expanded to 16 docs with reconciled reviewed_sources_digest, deno test tests/ 81/81), and non-weakening proof procedures remain accurate pending Part B portal bundle drop and Chrome CDP qualification.",
-          "reviewed_code_fingerprint": "f493b884e18d9e4ccb5bad40727dc59149821459d2f2c3f08fc1324eea4b286d",
-          "reviewed_diff_fingerprint": "3f1b61f98ae6c8f91902625759c7c3abd73d2055684a65162bf1b7c6b66663ac",
-          "spec_material_hash": "8ad70c2225b1d85c1ff747b64cc7d2cb8befa9dc4fd6fe2c02adb16d8c12c0e1"
+          "reason": "Updated OPERATIONS.md documenting clean portal bundle sync from 14902399e650f0a729b39447c285a4e1dabdd954, 16-doc check-site.ts reconciliation, 81/81 Deno tests, and 30/30 desktop+mobile Chrome CDP qualification.",
+          "reviewed_code_fingerprint": "463412d660f864ce9b72e59543d505d13a6b53ba39ec796c801dfefde6bb1998",
+          "reviewed_diff_fingerprint": "f597814a5673b05cebaa928cfe37f1a9e011ca429878c5ea717da92921c3cd8f",
+          "spec_material_hash": "2dc96b35ea0d75d644d2c6ce067d1f012e278e9d0b3cd35102b8b3f9ceae6fd6"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md against Part A diff: zero new network egress, trackers, inline scripts, or auth/payment authority added; /specs/** remains strictly zero-script; internal codename and disabled 24-month prepaid claims scrubbed; all 83 cloud-app-manifest.json portal files remain byte-unchanged.",
-          "reviewed_code_fingerprint": "f493b884e18d9e4ccb5bad40727dc59149821459d2f2c3f08fc1324eea4b286d",
-          "reviewed_diff_fingerprint": "3f1b61f98ae6c8f91902625759c7c3abd73d2055684a65162bf1b7c6b66663ac",
-          "spec_material_hash": "c5f6ab935337a1996e23504af27b496487218b3023663e14427d8638daea5c61"
+          "reason": "Updated SECURITY.md documenting 83/83 verbatim portal bundle SHA-256 provenance, signed-out purchase-first panel zero-auto-OAuth invariant, https origin enforcement, and zero-script /specs/ and confidentiality hygiene.",
+          "reviewed_code_fingerprint": "463412d660f864ce9b72e59543d505d13a6b53ba39ec796c801dfefde6bb1998",
+          "reviewed_diff_fingerprint": "f597814a5673b05cebaa928cfe37f1a9e011ca429878c5ea717da92921c3cd8f",
+          "spec_material_hash": "3aa596ee8ab7a0352499aa328f3236b7afb53652b97181e3ec9526f8ed1480e3"
         }
       ],
       "state": "APPROVED",
@@ -266,14 +285,18 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798155196Z"
+      "updated_at": "1798168183Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:a4ba6a84745f38c5df4767efc3aa98bec140110e353d943d819438694b743d35",
+      "artifact_hash": "sha256:bf4f97e16a50f97a3405629c9f26a2c94adbf6baad17f868c4147bc49c241cb5",
       "checks": [
+        {
+          "name": "chrome_cdp_desktop_mobile",
+          "status": "passed"
+        },
         {
           "name": "deno_test_suite",
           "status": "passed"
@@ -304,10 +327,17 @@
             "intent_id": "intent:change_01MAN5SJYPCVK66CMBVVX6105E",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAN5SK3MGATX583EKAJXBSM7",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAN5SJYPCVK66CMBVVX6105E",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAN5SK3MGATX583EKAJXBSM7": {
@@ -367,6 +397,37 @@
                 "validation_findings": [
                   "Part B freshly built Propodus portal bundle drop and desktop+mobile Chrome CDP qualification remain pending before PR creation"
                 ]
+              },
+              {
+                "action": "verification",
+                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "cloud-app-manifest.json",
+                  "darkmatter/index.html",
+                  "admin/admin.js",
+                  "admin/admin.css",
+                  "pricing/index.html",
+                  "pricing.html",
+                  "pricing.js",
+                  "pricing.css",
+                  "cloud-flow.js",
+                  "shared/legacy-handoff.js",
+                  "tests/publication_provenance_test.ts",
+                  "scripts/check-site.ts: 16 documents, 829 local_assets, 207 fragment_links, 12 json_ld_blocks, 74 sitemap_urls, javascript_compiled=true",
+                  "deno test tests/: 81 passed, 0 failed across 16 suites (83/83 SHA-256 manifest parity for 20261224-pro-purchase-first-funnel from 14902399e650f0a729b39447c285a4e1dabdd954)",
+                  "Headless Chrome CDP at https://decapodlabs.ai (1440x900, 390x844, 320x568): 30/30 checks passed, 0px horizontal overflow, 0 console/page errors, #dm-purchase-panel visible on commercial intent (/mo and golden 5x6=,500.00/mo handoff), hidden on plain /darkmatter/ with zero OAuth redirects, mobile nav drawers verified on / and /pricing/"
+                ],
+                "proof_refs": [
+                  "scripts/check-site.ts",
+                  "deno_test_suite",
+                  "chrome_cdp_desktop_mobile"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -374,12 +435,16 @@
       },
       "declared_commands": [
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno run -A cdp-qualify.ts (1440x900, 390x844, 320x568)",
         "deno test --no-remote --no-npm --allow-read=. tests/"
       ],
       "destination": "pull request",
       "evidence": [
+        "Headless Chrome CDP at https://decapodlabs.ai (1440x900, 390x844, 320x568): 30/30 checks passed, 0px horizontal overflow, 0 console/page errors, #dm-purchase-panel visible on commercial intent (/mo and golden 5x6=,500.00/mo handoff), hidden on plain /darkmatter/ with zero OAuth redirects, mobile nav drawers verified on / and /pricing/",
+        "deno test tests/: 81 passed, 0 failed across 16 suites (83/83 SHA-256 manifest parity for 20261224-pro-purchase-first-funnel from 14902399e650f0a729b39447c285a4e1dabdd954)",
         "deno test tests/: 81 passed, 0 failed across 16 suites; 0 portal-bundle files modified",
-        "scripts/check-site.ts: 16 documents, 819 local_assets, 203 fragment_links, 12 json_ld_blocks, 74 sitemap_urls, javascript_compiled=true"
+        "scripts/check-site.ts: 16 documents, 819 local_assets, 203 fragment_links, 12 json_ld_blocks, 74 sitemap_urls, javascript_compiled=true",
+        "scripts/check-site.ts: 16 documents, 829 local_assets, 207 fragment_links, 12 json_ld_blocks, 74 sitemap_urls, javascript_compiled=true"
       ],
       "inspected_files": [
         "contact/index.html",
@@ -394,9 +459,14 @@
       "intent_id": "intent:change_01MAN5SJYPCVK66CMBVVX6105E",
       "modified_files": [
         ".decapod/config.toml",
+        "admin/admin.css",
+        "admin/admin.js",
         "assets/swarm-platform-delivery.webp",
         "clack/index.html",
+        "cloud-app-manifest.json",
+        "cloud-flow.js",
         "contact/index.html",
+        "darkmatter/index.html",
         "decapod.html",
         "docs/cloud-app-publication.md",
         "enterprise/index.html",
@@ -404,9 +474,14 @@
         "llms.txt",
         "ltaw/index.html",
         "main.js",
+        "pricing.css",
+        "pricing.html",
+        "pricing.js",
+        "pricing/index.html",
         "products.html",
         "research/index.html",
         "scripts/check-site.ts",
+        "shared/legacy-handoff.js",
         "specs/causal-inquisition/index.html",
         "specs/crypto-agility/index.html",
         "specs/extension-sdk/index.html",
@@ -415,13 +490,15 @@
         "tecr.html",
         "teea.html",
         "tests/commercial_convergence_test.ts",
+        "tests/publication_provenance_test.ts",
         "tiai.html",
         "trust/index.html",
         "trwa.html"
       ],
       "next_transitions": [
         "Await Part B portal bundle drop from Propodus engineer into this worktree before final Chrome CDP qualification and PR creation",
-        "Refine plan and declare falsifiable checks"
+        "Refine plan and declare falsifiable checks",
+        "Run decapod validate, push branch, open PR against DecapodLabs/decapodlabs.github.io main, confirm PR CI green, and pause before merge"
       ],
       "repo_scope": [
         "root"

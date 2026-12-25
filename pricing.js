@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  var ASSET_RELEASE = "20261224-portal-brand-assurance-1020";
+  var ASSET_RELEASE = "20261224-pro-purchase-first-funnel";
   var SCHEMA_VERSION = "darkmatter.public_estimate.v1";
   var CONTRIBUTOR_MONTHLY_CENTS = 5000;
   var CONTRIBUTOR_ANNUAL_CENTS = 55200;
@@ -172,7 +172,7 @@
       "- **Billing Cadence:** " + est.cadenceLabel,
       "- **Repositories:** " + String(est.repoCount),
       "- **Total Contributor Seats:** " + String(est.totalContributors) + " ($50/mo or $552/yr per seat per repo)",
-      "- **Total Observer / Operator Seats:** " + String(est.totalObservers) + " ($20/mo or $220.80/yr per seat per repo)",
+      "- **Total Observer Seats:** " + String(est.totalObservers) + " ($20/mo or $220.80/yr per seat per repo)",
       "- **Gross Monthly List (before discounts/tax):** " + formatUsdCents(est.grossMonthlyListCents) + "/mo",
       est.billing === "year"
         ? "- **Annual Discount (8%):** -" + formatUsdCents(est.annualSavingsCents) + "/yr"
@@ -212,7 +212,7 @@
       "Billing Cadence: " + est.cadenceLabel,
       "Repositories: " + String(est.repoCount),
       "Contributors: " + String(est.totalContributors) + " ($50/mo or $552/yr per seat per repo)",
-      "Observers / Operators: " + String(est.totalObservers) + " ($20/mo or $220.80/yr per seat per repo)",
+      "Observers: " + String(est.totalObservers) + " ($20/mo or $220.80/yr per seat per repo)",
       "Gross Monthly List: " + formatUsdCents(est.grossMonthlyListCents) + "/mo",
       est.billing === "year"
         ? "Annual Discount (8%): -" + formatUsdCents(est.annualSavingsCents) + "/yr"
@@ -332,6 +332,16 @@
 
   function initBrowserEstimator() {
     if (typeof document === "undefined") return;
+    var navToggle = document.getElementById("pricing-nav-toggle");
+    var navDrawer = document.getElementById("pricing-nav-drawer");
+    if (navToggle && navDrawer) {
+      navToggle.addEventListener("click", function () {
+        var nextHidden = !navDrawer.hidden;
+        navDrawer.hidden = nextHidden;
+        navToggle.setAttribute("aria-expanded", nextHidden ? "false" : "true");
+      });
+    }
+
     var rootEl = document.getElementById("dm-estimator-app");
     if (!rootEl) return;
 
@@ -373,8 +383,13 @@
     }
 
     function siteOrigin() {
-      if (flow && typeof location !== "undefined" && typeof flow.isAllowedSiteOrigin === "function" && flow.isAllowedSiteOrigin(location.origin)) {
-        return location.origin;
+      if (typeof location !== "undefined" && location.origin) {
+        if (flow && typeof flow.isAllowedSiteOrigin === "function" && flow.isAllowedSiteOrigin(location.origin)) {
+          return location.origin;
+        }
+        if (/^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?$/.test(location.origin)) {
+          return location.origin;
+        }
       }
       return "https://decapodlabs.ai";
     }
@@ -534,11 +549,17 @@
         }
       }
       if (checkoutCta) {
-        checkoutCta.href = buildCheckoutHandoffUrl(est, {
+        var handoffOrigin = siteOrigin();
+        var handoffHref = buildCheckoutHandoffUrl(est, {
           flow: flow,
-          origin: siteOrigin(),
+          origin: handoffOrigin,
           source: state.source || "pricing"
         });
+        if (/^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?$/.test(handoffOrigin)) {
+          var parsedHref = new URL(handoffHref);
+          handoffHref = handoffOrigin + parsedHref.pathname + parsedHref.search;
+        }
+        checkoutCta.href = handoffHref;
       }
       return est;
     }
@@ -625,7 +646,7 @@
             sessionStorage.setItem("decapod:pending-purchase-intent", JSON.stringify({
               savedAt: Math.floor(Date.now() / 1000),
               intent: {
-                step: "verify",
+                step: "purchase",
                 repo: est.repoCount === 1 && flow && flow.parseRepoSlug(est.repos[0].name) ? flow.parseRepoSlug(est.repos[0].name).slug : "",
                 repos: est.repoCount,
                 source: state.source || "pricing",

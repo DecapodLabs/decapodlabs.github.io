@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  var ASSET_RELEASE = "20261224-portal-brand-assurance-1020";
+  var ASSET_RELEASE = "20261224-pro-purchase-first-funnel";
   var CONTRACT_VERSION = 1;
   var RUNTIME_CONFIG_CACHE_TTL_SEC = 300;
   var LEGACY_HANDOFF_QUERY_PARAMS = Object.freeze([
@@ -23,7 +23,6 @@
     "overseer_seats",
     "billing",
     "cadence",
-    "purchase_contract",
     "org",
     "invitation_id",
     "admin_invitation_id",
@@ -32,7 +31,8 @@
     "project_id",
     "decision_id",
     "request_id",
-    "intent"
+    "intent",
+    "purchase_contract"
   ]);
   var inFlightDiscoveryByFetch = typeof WeakMap === "function" ? new WeakMap() : null;
   var SUPPORTED_API_CONTRACT_MAJORS = Object.freeze([1]);
@@ -289,14 +289,34 @@
     return typeof raw === "string" && raw.trim().toLowerCase().startsWith("account:");
   }
 
+  function isPurchaseFirstBillingOrganization(org) {
+    if (!org || typeof org !== "object" || Array.isArray(org)) return false;
+    if (org.billing_workspace !== true) return false;
+    if (typeof org.id !== "string" || !org.id || org.id.length > 512) return false;
+    if (isObsoleteBootstrapOrgId(org.id)) return false;
+    if (typeof org.cloud_org_id !== "string" || !UUID_PATTERN.test(org.cloud_org_id)) return false;
+    if (isObsoleteBootstrapOrgId(org.cloud_org_id)) return false;
+    return org.id.toLowerCase() === org.cloud_org_id.toLowerCase();
+  }
+
   function formatOrganizationDisplayName(org) {
     if (!org || typeof org !== "object" || Array.isArray(org)) return "";
-    if (typeof org.scm_owner_slug !== "string") return "";
-    var slug = org.scm_owner_slug.trim();
-    if (!slug || isObsoleteBootstrapOrgId(slug) || /^github-org:/i.test(slug) || UUID_PATTERN.test(slug)) {
-      return "";
+    if (typeof org.scm_owner_slug === "string") {
+      var slug = org.scm_owner_slug.trim();
+      if (slug && !isObsoleteBootstrapOrgId(slug) && !/^github-org:/i.test(slug) && !UUID_PATTERN.test(slug)) {
+        return slug;
+      }
     }
-    return slug;
+    if (isPurchaseFirstBillingOrganization(org)) {
+      if (typeof org.workspace_label === "string") {
+        var label = org.workspace_label.trim();
+        if (label && !isObsoleteBootstrapOrgId(label) && !UUID_PATTERN.test(label)) {
+          return label;
+        }
+      }
+      return "Darkmatter Pro Workspace";
+    }
+    return "";
   }
 
   function isVerifiedCustomerOrganization(org) {
@@ -305,9 +325,36 @@
     if (isObsoleteBootstrapOrgId(org.id)) return false;
     if (typeof org.cloud_org_id !== "string" || !UUID_PATTERN.test(org.cloud_org_id)) return false;
     if (isObsoleteBootstrapOrgId(org.cloud_org_id)) return false;
+    if (isPurchaseFirstBillingOrganization(org)) {
+      return Boolean(formatOrganizationDisplayName(org));
+    }
     if (typeof org.scm_provider !== "string" || !org.scm_provider.trim()) return false;
     if (!formatOrganizationDisplayName(org)) return false;
     return true;
+  }
+
+  function normalizeAdminOrganizationRecord(item) {
+    var scmProvider = typeof item.scm_provider === "string" && item.scm_provider.trim()
+      ? item.scm_provider.trim()
+      : null;
+    var record = {
+      id: item.id,
+      cloud_org_id: item.cloud_org_id.toLowerCase(),
+      scm_provider: scmProvider,
+      scm_owner_id: typeof item.scm_owner_id === "string" ? item.scm_owner_id : null,
+      scm_owner_slug: formatOrganizationDisplayName(item),
+      scm_bound: item.scm_bound === true || Boolean(scmProvider),
+      billing_workspace: item.billing_workspace === true,
+      workspace_label: typeof item.workspace_label === "string" && item.workspace_label.trim() ? item.workspace_label.trim() : null,
+      billing_status: typeof item.billing_status === "string" && item.billing_status.trim() ? item.billing_status.trim() : null,
+      purchased_contributor_capacity: Number.isSafeInteger(item.purchased_contributor_capacity) ? item.purchased_contributor_capacity : 0,
+      purchased_overseer_capacity: Number.isSafeInteger(item.purchased_overseer_capacity) ? item.purchased_overseer_capacity : 0,
+      available_repository_slots: Number.isSafeInteger(item.available_repository_slots) ? item.available_repository_slots : 0,
+      available_reserved_seats: Number.isSafeInteger(item.available_reserved_seats) ? item.available_reserved_seats : 0,
+      available_reserved_overseer_seats: Number.isSafeInteger(item.available_reserved_overseer_seats) ? item.available_reserved_overseer_seats : 0,
+      admin: true
+    };
+    return record;
   }
 
   function listAdminOrganizations(organizations) {
@@ -317,14 +364,7 @@
       var item = organizations[i];
       if (!isVerifiedCustomerOrganization(item)) continue;
       if (item.admin !== true) continue;
-      out.push({
-        id: item.id,
-        cloud_org_id: item.cloud_org_id.toLowerCase(),
-        scm_provider: item.scm_provider.trim(),
-        scm_owner_id: typeof item.scm_owner_id === "string" ? item.scm_owner_id : null,
-        scm_owner_slug: formatOrganizationDisplayName(item),
-        admin: true
-      });
+      out.push(normalizeAdminOrganizationRecord(item));
     }
     return out;
   }
@@ -359,7 +399,8 @@
       return { status: "denied", reason: "ambiguous_organization", org: null };
     }
     var match = matches[0];
-    if (isObsoleteBootstrapOrgId(match.id) || typeof match.scm_provider !== "string" || !match.scm_provider.trim()) {
+    if (isObsoleteBootstrapOrgId(match.id) ||
+        (!isPurchaseFirstBillingOrganization(match) && (typeof match.scm_provider !== "string" || !match.scm_provider.trim()))) {
       return { status: "denied", reason: "obsolete_bootstrap_workspace", org: null };
     }
     if (!isVerifiedCustomerOrganization(match)) {
@@ -371,14 +412,7 @@
     return {
       status: "authorized",
       reason: null,
-      org: {
-        id: match.id,
-        cloud_org_id: match.cloud_org_id.toLowerCase(),
-        scm_provider: match.scm_provider.trim(),
-        scm_owner_id: typeof match.scm_owner_id === "string" ? match.scm_owner_id : null,
-        scm_owner_slug: formatOrganizationDisplayName(match),
-        admin: true
-      }
+      org: normalizeAdminOrganizationRecord(match)
     };
   }
 
@@ -745,7 +779,7 @@
     return { status: "valid", repos: count, valid: true };
   }
 
-  var ALLOWED_SOURCES = Object.freeze(["pricing", "cli", "admin", "desktop", "web", "agent"]);
+  var ALLOWED_SOURCES = Object.freeze(["desktop", "web", "pricing", "cli", "admin", "agent", "web_upsell"]);
 
   function parseSourceParam(search) {
     var params = search instanceof URLSearchParams
@@ -769,7 +803,7 @@
     if (values.length === 0) return { status: "absent", contract: null, valid: false };
     if (values.length !== 1) return { status: "invalid", contract: null, valid: false };
     var val = String(values[0] || "").trim().toLowerCase();
-    if (val === "darkmatter_pro" || val === "darkmatter-pro" || val === "pro") {
+    if (val === "darkmatter_pro" || val === "darkmatter-pro" || val === "pro" || val === "v1") {
       return { status: "valid", contract: "darkmatter_pro", valid: true };
     }
     return { status: "invalid", contract: null, valid: false };
@@ -792,7 +826,7 @@
       contract.valid ||
       intent === "onboard" ||
       repo.valid ||
-      (source.valid && (source.source === "desktop" || source.source === "pricing" || source.source === "cli" || source.source === "web" || source.source === "agent")) ||
+      (source.valid && (source.source === "desktop" || source.source === "pricing" || source.source === "cli" || source.source === "web" || source.source === "agent" || source.source === "web_upsell")) ||
       seats.valid ||
       observers.valid ||
       repos.valid ||
@@ -876,9 +910,8 @@
       throw new Error("hostile_return_url");
     }
     var url = new URL(base);
-    var repoVal = opts.repo || opts.repository;
-    if (repoVal) {
-      var parsed = parseRepoSlug(repoVal);
+    if (opts.repo) {
+      var parsed = parseRepoSlug(opts.repo);
       if (parsed) {
         url.searchParams.set("repo", parsed.slug);
       }
@@ -889,29 +922,18 @@
         url.searchParams.set("repos", String(repoNum));
       }
     }
-    var normalizedBilling = normalizeBillingToken(opts.billing !== undefined && opts.billing !== null ? opts.billing : opts.cadence);
+    var normalizedBilling = opts.billing === "annual" ? "year" : opts.billing;
     if (normalizedBilling === "month" || normalizedBilling === "year") {
       url.searchParams.set("billing", normalizedBilling);
     }
-    var seatInput = opts.seats !== undefined && opts.seats !== null ? opts.seats : opts.contributors;
-    if (seatInput !== undefined && seatInput !== null) {
-      var seatNum = Math.floor(Number(seatInput));
+    if (opts.seats !== undefined && opts.seats !== null) {
+      var seatNum = Math.floor(Number(opts.seats));
       if (Number.isSafeInteger(seatNum) && seatNum >= 1 && seatNum <= 1000) {
         url.searchParams.set("seats", String(seatNum));
       }
     }
-    var obsInput = opts.observers !== undefined && opts.observers !== null ? opts.observers : opts.overseerSeats;
-    if (obsInput !== undefined && obsInput !== null) {
-      var obsNum = Math.floor(Number(obsInput));
-      if (Number.isSafeInteger(obsNum) && obsNum >= 0 && obsNum <= 1000) {
-        url.searchParams.set("observers", String(obsNum));
-      }
-    }
-    if (typeof opts.source === "string" && ALLOWED_SOURCES.includes(opts.source.trim().toLowerCase())) {
+    if (typeof opts.source === "string" && ["pricing", "cli", "admin"].includes(opts.source.trim().toLowerCase())) {
       url.searchParams.set("source", opts.source.trim().toLowerCase());
-    }
-    if (opts.purchaseContract) {
-      url.searchParams.set("purchase_contract", "darkmatter_pro");
     }
     return url.href;
   }
@@ -1609,6 +1631,16 @@
       google: rawProviders ? Boolean(rawProviders.google) : false,
       gitlab: rawProviders ? Boolean(rawProviders.gitlab) : false
     };
+    var rawPricing = data.pricing_summary && typeof data.pricing_summary === "object" && !Array.isArray(data.pricing_summary)
+      ? data.pricing_summary
+      : null;
+    var pricingSummary = {
+      contributorMonthlyCents: rawPricing && Number.isSafeInteger(rawPricing.contributor_monthly_cents) ? rawPricing.contributor_monthly_cents : 5000,
+      contributorAnnualCents: rawPricing && Number.isSafeInteger(rawPricing.contributor_annual_cents) ? rawPricing.contributor_annual_cents : 55200,
+      overseerMonthlyCents: rawPricing && Number.isSafeInteger(rawPricing.overseer_monthly_cents) ? rawPricing.overseer_monthly_cents : 2000,
+      overseerAnnualCents: rawPricing && Number.isSafeInteger(rawPricing.overseer_annual_cents) ? rawPricing.overseer_annual_cents : 22080,
+      overseerEnabled: rawPricing ? Boolean(rawPricing.overseer_enabled) : false
+    };
     return {
       contractVersion: CONTRACT_VERSION,
       discoveredAt: nowSeconds(),
@@ -1621,7 +1653,8 @@
       liveSaleEnabled: data.live_sale_enabled === true && data.billing_enabled === true,
       prepaid24mEnabled: data.prepaid_24m_enabled === true,
       selfServeActivationEnabled: data.self_serve_activation_enabled === true && data.billing_enabled !== true,
-      pricingVersion: typeof data.pricing_version === "string" && data.pricing_version ? data.pricing_version : null
+      pricingVersion: typeof data.pricing_version === "string" && data.pricing_version ? data.pricing_version : null,
+      pricingSummary: pricingSummary
     };
   }
 
@@ -1930,10 +1963,10 @@
     buildAdminBrowserPath: buildAdminBrowserPath,
     buildCanonicalDarkmatterPath: buildCanonicalDarkmatterPath,
     buildDarkmatterHandoffTarget: buildDarkmatterHandoffTarget,
-    buildPurchaseHandoffUrl: buildPurchaseHandoffUrl,
     LEGACY_HANDOFF_QUERY_PARAMS: LEGACY_HANDOFF_QUERY_PARAMS,
     RUNTIME_CONFIG_CACHE_TTL_SEC: RUNTIME_CONFIG_CACHE_TTL_SEC,
     isObsoleteBootstrapOrgId: isObsoleteBootstrapOrgId,
+    isPurchaseFirstBillingOrganization: isPurchaseFirstBillingOrganization,
     isVerifiedCustomerOrganization: isVerifiedCustomerOrganization,
     formatOrganizationDisplayName: formatOrganizationDisplayName,
     listAdminOrganizations: listAdminOrganizations,
@@ -1950,6 +1983,7 @@
     isTrustedAuthUrl: isTrustedAuthUrl,
     isAllowedCheckoutUrl: isAllowedCheckoutUrl,
     buildAuthAuthorizeUrl: buildAuthAuthorizeUrl,
+    buildPurchaseHandoffUrl: buildPurchaseHandoffUrl,
     buildSignupHandoffUrl: buildSignupHandoffUrl,
     validateSessionRecord: validateSessionRecord,
     hasHostileFragmentTokens: hasHostileFragmentTokens,
