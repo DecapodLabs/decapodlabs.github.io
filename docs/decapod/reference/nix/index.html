@@ -82,7 +82,7 @@
 <main id="main" class="docs-shell">
   <aside id="docs-sidebar" class="docs-sidebar" aria-label="Decapod navigation">
   <div class="docs-sidebar-head">
-    <p class="docs-sidebar-title"><span>Decapod</span><span class="docs-badge docs-badge-accent">v0.202.0</span></p>
+    <p class="docs-sidebar-title"><span>Decapod</span><span class="docs-badge docs-badge-accent">v0.203.0</span></p>
     <p class="docs-sidebar-tagline">Keep coding agents aligned with repo rules and commit-bound proof.</p>
   </div>
 
@@ -120,8 +120,9 @@
     </nav>
     <div class="docs-prose">
       <h1 id="nix-packaging">Nix packaging</h1>
-<p>Decapod’s primary install path is Cargo (<code>cargo binstall decapod</code>). The repository also ships a Nix flake for packagers and Nix-native users.</p>
-<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>nix run github:DecapodLabs/decapod -- init
+<p>Decapod’s primary install path is Homebrew (<code>brew install DecapodLabs/tap/decapod</code>), followed by prompting your coding agent (<code>use decapod in this repo</code>). Cargo (<code>cargo binstall decapod</code> or <code>cargo install decapod --locked</code>) remains an alternative for Rust users. The repository also ships a Nix flake for packagers and Nix-native users.</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>nix profile install github:DecapodLabs/decapod
+nix run github:DecapodLabs/decapod -- init
 nix build github:DecapodLabs/decapod    # ./result/bin/decapod
 nix develop github:DecapodLabs/decapod  # optional shell</code></pre></div>
 <p>The package derives its crate graph from the committed <code>Cargo.lock</code> and builds with the repository-pinned Rust channel through the locked <code>rust-overlay</code> input. Continuous CI proves native <strong><code>x86_64-linux</code></strong> and <strong><code>aarch64-darwin</code></strong> builds (including a short <code>decapod system version</code> smoke). Other flake systems may evaluate without continuous proof.</p>

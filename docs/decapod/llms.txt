@@ -4,7 +4,7 @@
 
 - [Welcome](https://decapodlabs.ai/docs/decapod/): Introduction to Decapod: repo-native governance for AI coding agents.
 - [Introduction](https://decapodlabs.ai/docs/decapod/introduction/): Why Decapod exists and what problems it solves for autonomous coding agents.
-- [Quickstart](https://decapodlabs.ai/docs/decapod/quickstart/): Install Decapod, initialize a repository, and run your first governed agent workflow.
+- [Quickstart](https://decapodlabs.ai/docs/decapod/quickstart/): Install Decapod with Homebrew, prompt your coding agent to use Decapod in the repo, and run your first governed workflow.
 - [Mental Model](https://decapodlabs.ai/docs/decapod/mental-model/): Models produce intelligence; agents perform work; repositories preserve state; Decapod governs proof.
 - [Configuration](https://decapodlabs.ai/docs/decapod/configuration/): Configure Decapod repositories, backends, and validation profiles.
 - [Single-Agent Workflow](https://decapodlabs.ai/docs/decapod/workflows/single-agent/): End-to-end governed workflow for a single AI coding agent.

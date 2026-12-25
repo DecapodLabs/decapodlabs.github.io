@@ -6,21 +6,21 @@
 <meta name="theme-color" content="#07080a">
 <meta name="referrer" content="no-referrer">
 <title>Quickstart · Decapod Docs | Decapod Labs</title>
-<meta name="description" content="Install Decapod, initialize a repository, and run your first governed agent workflow.">
+<meta name="description" content="Install Decapod with Homebrew, prompt your coding agent to use Decapod in the repo, and run your first governed workflow.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Decapod Labs">
 <meta property="og:title" content="Quickstart · Decapod Docs | Decapod Labs">
-<meta property="og:description" content="Install Decapod, initialize a repository, and run your first governed agent workflow.">
+<meta property="og:description" content="Install Decapod with Homebrew, prompt your coding agent to use Decapod in the repo, and run your first governed workflow.">
 <meta property="og:url" content="https://decapodlabs.ai/docs/decapod/quickstart/">
 <meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Quickstart · Decapod Docs | Decapod Labs">
-<meta name="twitter:description" content="Install Decapod, initialize a repository, and run your first governed agent workflow.">
+<meta name="twitter:description" content="Install Decapod with Homebrew, prompt your coding agent to use Decapod in the repo, and run your first governed workflow.">
 <link rel="canonical" href="https://decapodlabs.ai/docs/decapod/quickstart/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="stylesheet" href="/styles.css?v=20261223-cal">
 <link rel="stylesheet" href="/docs/docs.css?v=20261224-docs-sponsors-v1">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Quickstart","description":"Install Decapod, initialize a repository, and run your first governed agent workflow.","url":"https://decapodlabs.ai/docs/decapod/quickstart/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Quickstart","description":"Install Decapod with Homebrew, prompt your coding agent to use Decapod in the repo, and run your first governed workflow.","url":"https://decapodlabs.ai/docs/decapod/quickstart/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
 </head>
 <body class="docs-page" data-docs-product="decapod">
 <a class="skip" href="#main">Skip to content</a>
@@ -82,7 +82,7 @@
 <main id="main" class="docs-shell">
   <aside id="docs-sidebar" class="docs-sidebar" aria-label="Decapod navigation">
   <div class="docs-sidebar-head">
-    <p class="docs-sidebar-title"><span>Decapod</span><span class="docs-badge docs-badge-accent">v0.202.0</span></p>
+    <p class="docs-sidebar-title"><span>Decapod</span><span class="docs-badge docs-badge-accent">v0.203.0</span></p>
     <p class="docs-sidebar-tagline">Keep coding agents aligned with repo rules and commit-bound proof.</p>
   </div>
 
@@ -120,49 +120,45 @@
     </nav>
     <div class="docs-prose">
       <h1 id="quickstart">Quickstart</h1>
-<p>Set up Decapod in your repository once so Codex, Claude Code, Cursor, Antigravity, or custom coding agents keep task ownership, isolated Git worktrees, living specs, and exact-commit proof gates in Git. Under the hood, those workflows run on Decapod's local-first metacognitive governance kernel.</p>
-<blockquote><p><strong>Who runs what:</strong> A <strong>human operator</strong> installs <code>decapod</code> and runs <code>decapod init</code> once per repository. After initialization, <strong>your coding agent</strong> (Codex, Claude Code, Cursor, Antigravity, or a custom agent client) invokes the remaining commands automatically via the generated repository entrypoints (<code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>CODEX.md</code>, <code>GEMINI.md</code>).</p></blockquote>
+<p>Install Decapod once with Homebrew and tell your coding agent to use Decapod in your repository so Codex, Claude Code, Cursor, Antigravity, or custom coding agents keep task ownership, isolated Git worktrees, living specs, and exact-commit proof gates in Git. Under the hood, those workflows run on Decapod's local-first metacognitive governance kernel.</p>
+<blockquote><p><strong>Who runs what:</strong> A <strong>human operator</strong> installs <code>decapod</code> once and prompts their coding agent in the project repository. <strong>Your coding agent</strong> (Codex, Claude Code, Cursor, Antigravity, or a custom agent client) inspects the repository (<code>decapod onboarding --format json</code>), handles non-interactive setup while preserving existing project instructions and authority, and invokes Decapod automatically at decision, workspace, and validation boundaries.</p></blockquote>
 <hr>
 <span class="docs-legacy-anchor" id="1-installation-human" aria-hidden="true"></span>
 <h2 id="1-install-the-binary-human">1. Install the binary (Human)<a class="docs-anchor" href="#1-install-the-binary-human" aria-label="Link to 1. Install the binary (Human)">#</a></h2>
-<p>Install with Homebrew (recommended on macOS and Linux), or install via Cargo (<code>cargo binstall</code> or building from source):</p>
-<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code># Recommended: prebuilt binary via Homebrew
-brew install decapodlabs/tap/decapod
-
-# Or prebuilt binary via cargo-binstall (requires Rust/Cargo + cargo-binstall):
+<p>Install Decapod with <strong>Homebrew</strong> (recommended):</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>sh</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>brew install decapodlabs/tap/decapod</code></pre></div>
+<p>Homebrew installs prebuilt native binaries for Apple Silicon and Intel macOS as well as ARM64 and x86-64 Linux via <a href="https://github.com/DecapodLabs/homebrew-tap" target="_blank" rel="noopener noreferrer"><code>DecapodLabs/homebrew-tap</code></a>, with no Rust toolchain required. Upgrade later with <code>brew upgrade decapodlabs/tap/decapod</code>.</p>
+<h3 id="alternative-installation-methods">Alternative installation methods<a class="docs-anchor" href="#alternative-installation-methods" aria-label="Link to Alternative installation methods">#</a></h3>
+<p>If you prefer Cargo or Nix:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code># Cargo prebuilt binary (requires Rust/Cargo + cargo-binstall):
 cargo binstall decapod
 
-# Or install via Homebrew (macOS / Linux):
-brew install decapodlabs/tap/decapod
-
 # Or compile directly from crates.io with locked dependencies:
-cargo install decapod --locked</code></pre></div>
+cargo install decapod --locked
+
+# Or install with Nix flakes:
+nix profile install github:DecapodLabs/decapod</code></pre></div>
 <p><strong>Local SQLite prerequisite:</strong> Default local mode (<code>backend = &quot;local&quot;</code>) uses a host SQLite shared library via Dactyl. If <code>decapod</code> reports <code>LOCAL_SQLITE_RUNTIME_REQUIRED</code>, install your OS SQLite runtime or set <code>DACTYL_SQLITE_LIBRARY</code>; see <a href="/docs/decapod/reference/errors/#local-dactyl-sqlite-prerequisite">Local Dactyl SQLite prerequisite</a>. Cloud-backed repositories do not require local SQLite.</p>
 <hr>
 <span class="docs-legacy-anchor" id="2-repository-initialization-human-once-per-repo" aria-hidden="true"></span>
-<h2 id="2-initialize-once-per-repository-human">2. Initialize once per repository (Human)<a class="docs-anchor" href="#2-initialize-once-per-repository-human" aria-label="Link to 2. Initialize once per repository (Human)">#</a></h2>
-<p>Run <code>decapod init</code> from your repository root:</p>
-<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code># Free local mode (SQLite in .decapod/data/decapod.db, offline, no signup):
-decapod init
-
-# Or Darkmatter (hosted team task coordination and repository-bound custody):
-decapod init --backend darkmatter</code></pre></div>
-<p>Interactive terminal setup steps through <strong>Project → Preferences → Review</strong> to generate <code>.decapod/config.toml</code>, <code>.decapod/governance.json</code>, living spec templates under <code>.decapod/managed/specs/</code>, and agent entrypoints. Scripted setups use <code>decapod init with</code> or <code>--proof</code> (for config-only preparation without signing in or claiming readiness). Existing repo upgrades and legacy JSONL imports are documented in <a href="/docs/decapod/configuration/#legacy-upgrades-and-config-backups">Configuration: Legacy Upgrades</a>.</p>
-<p>For <strong>Darkmatter</strong> teams:</p>
-<ul><li>Start a personal or team workspace and manage repository enrollment, seats, billing, and access policies in <a href="https://decapodlabs.ai/darkmatter/" target="_blank" rel="noopener noreferrer">Darkmatter</a>, and review <a href="/docs/decapod/reference/cloud-projects/">Cloud project routing</a>. Existing authorized contributors reuse their identity and repository access without a new signup or purchase.</li><li>Each teammate signs in per machine with <code>decapod cloud login</code>; credentials stay private, and missing authorization (<code>action_required</code> or <code>repository_denied</code>) fails closed without falling back to local SQLite (see <a href="/docs/decapod/reference/propodus/">Darkmatter Boundary</a>).</li></ul>
+<h2 id="2-tell-your-coding-agent-to-use-decapod">2. Tell your coding agent to use Decapod<a class="docs-anchor" href="#2-tell-your-coding-agent-to-use-decapod" aria-label="Link to 2. Tell your coding agent to use Decapod">#</a></h2>
+<p>Open your preferred coding agent in the project repository and paste:</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>text</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>use decapod in this repo</code></pre></div>
+<p>You do <strong>not</strong> need to run manual repository initialization commands, interactive terminal setup wizards, or manual cloud login choreography. Your coding agent drives setup and continuation directly through Decapod:</p>
+<ul><li><strong>Inspect first, never reinitialize existing clones:</strong> The agent runs <code>decapod onboarding --format json</code> (read-only, zero network calls) to detect whether <code>.decapod/</code> is already initialized (<code>initialized_resume</code>) or needs first-time local setup (<code>uninitialized_bootstrap</code>).</li><li><strong>Preserve existing instructions and authority:</strong> If the repository already has <code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>GEMINI.md</code>, <code>CODEX.md</code>, <code>.cursorrules</code>, or other project rules, the agent preserves those rules and repository authority rather than discarding them.</li><li><strong>Free offline local default:</strong> Decapod Local (<code>backend = &quot;local&quot;</code>) is free, unlimited, offline, and account-independent, including single-machine multi-agent work.</li><li><strong>Optional shared team state:</strong> When multiple engineers or agents across separate machines need shared durable tasks, decisions, project knowledge, current proof, and unfinished obligations, teams can configure repository-authorized shared custody in <a href="https://decapodlabs.ai/darkmatter/" target="_blank" rel="noopener noreferrer">Darkmatter</a> (see <a href="/docs/decapod/reference/cloud-projects/">Cloud project routing</a> and <a href="/docs/decapod/reference/propodus/">Darkmatter Boundary</a>). Existing repo upgrades and legacy JSONL imports are documented in <a href="/docs/decapod/configuration/#legacy-upgrades-and-config-backups">Configuration: Legacy Upgrades</a>.</li></ul>
 <hr>
 <span class="docs-legacy-anchor" id="3-prompt-gate--contract-ingestion-agent-invoked" aria-hidden="true"></span>
 <span class="docs-legacy-anchor" id="4-agent-session-custody-agent-invoked" aria-hidden="true"></span>
 <span class="docs-legacy-anchor" id="5-claiming-a-task-agent-invoked" aria-hidden="true"></span>
 <span class="docs-legacy-anchor" id="6-entering-an-isolated-workspace-agent-invoked" aria-hidden="true"></span>
 <span class="docs-legacy-anchor" id="7-decision-time-orientation--reflection-agent-invoked" aria-hidden="true"></span>
-<h2 id="3-hand-off-to-your-coding-agent">3. Hand off to your coding agent<a class="docs-anchor" href="#3-hand-off-to-your-coding-agent" aria-label="Link to 3. Hand off to your coding agent">#</a></h2>
-<p>Once <code>decapod init</code> succeeds, open your coding agent in the repository and ask for the engineering outcome you want in ordinary language, for example:</p>
+<h2 id="3-hand-off-your-engineering-outcome">3. Hand off your engineering outcome<a class="docs-anchor" href="#3-hand-off-your-engineering-outcome" aria-label="Link to 3. Hand off your engineering outcome">#</a></h2>
+<p>Once Decapod is active in the repository, ask your coding agent for the engineering outcome you want in ordinary language, for example:</p>
 <div class="docs-code-block"><div class="docs-code-head"><span>text</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>Fix the failing retry-backoff test.</code></pre></div>
 <p>(Or, for a UI/UX task: <code>Improve the terminal interface.</code>)</p>
 <p>You do <strong>not</strong> need to append <code>&quot;Read AGENTS.md, claim a task, write tests, update docs, commit, push, merge&quot;</code> or operate Decapod commands manually. Your repository entrypoints tell the agent how to identify concrete improvements, perform the implementation, add or update meaningful tests, keep affected documentation and living specs aligned, repair failures, and deliver through the repository's configured endpoint. By default, the agent stops at PR review; it advances autonomously only where explicitly configured in <a href="/docs/decapod/configuration/#standing-project-delegation">Standing Project Delegation</a>.</p>
-<p>At decision and commit boundaries, your agent invokes the kernel:</p>
-<div class="docs-table-wrap"><table><thead><tr><th>Stage</th><th>Agent command</th><th>Purpose</th></tr></thead><tbody><tr><td>Prompt &amp; contract gate</td><td>`printf '%s' '&lt;prompt&gt;' \</td><td>decapod eval --stdin --format json<code> &amp; </code>decapod docs ingest`</td><td>Screen untrusted input (<code>&quot;status&quot;: &quot;allow&quot;</code>) and load current binary contracts</td></tr><tr><td>Session &amp; task claim</td><td><code>decapod session acquire</code> &amp; <code>decapod todo claim --id &lt;task-id&gt;</code></td><td>Attribute custody and lease exclusive work ownership</td></tr><tr><td>Worktree isolation</td><td><code>decapod workspace ensure --branch agent/&lt;agent&gt;/&lt;task-id&gt;-&lt;topic&gt;</code></td><td>Keep <code>main</code>/<code>master</code> untouched (<code>--container</code> when <code>container_workspaces = true</code>)</td></tr><tr><td>Orientation</td><td><code>decapod infer orientation --task-id &lt;task-id&gt;</code> &amp; <code>decapod rpc --op context.resolve</code></td><td>Load task constraints, living specs, and optional bounded reflection</td></tr><tr><td>Validation &amp; proof</td><td><code>decapod govern artifacts checkpoint ...</code> &amp; <code>decapod validate</code></td><td>Bind exact candidate <code>HEAD</code> to configured proof checks</td></tr></tbody></table></div>
+<p>At onboarding, decision, and commit boundaries, your agent invokes the kernel:</p>
+<div class="docs-table-wrap"><table><thead><tr><th>Stage</th><th>Agent command</th><th>Purpose</th></tr></thead><tbody><tr><td>Read-only onboarding check</td><td><code>decapod onboarding --format json</code></td><td>Detect <code>initialized_resume</code> vs <code>uninitialized_bootstrap</code>, existing instruction files, and exact next steps with zero mutations or network calls</td></tr><tr><td>Prompt &amp; contract gate</td><td>`printf '%s' '&lt;prompt&gt;' \</td><td>decapod eval --stdin --format json<code> &amp; </code>decapod docs ingest`</td><td>Screen untrusted input (<code>&quot;status&quot;: &quot;allow&quot;</code>) and load current binary contracts</td></tr><tr><td>Session &amp; task claim</td><td><code>decapod session acquire</code> &amp; <code>decapod todo claim --id &lt;task-id&gt;</code></td><td>Attribute custody and lease exclusive work ownership</td></tr><tr><td>Worktree isolation</td><td><code>decapod workspace ensure --branch agent/&lt;agent&gt;/&lt;task-id&gt;-&lt;topic&gt;</code></td><td>Keep <code>main</code>/<code>master</code> untouched (<code>--container</code> when <code>container_workspaces = true</code>)</td></tr><tr><td>Orientation</td><td><code>decapod infer orientation --task-id &lt;task-id&gt;</code> &amp; <code>decapod rpc --op context.resolve</code></td><td>Load task constraints, living specs, and optional bounded reflection</td></tr><tr><td>Validation &amp; proof</td><td><code>decapod govern artifacts checkpoint ...</code> &amp; <code>decapod validate</code></td><td>Bind exact candidate <code>HEAD</code> to configured proof checks</td></tr></tbody></table></div>
 <p>See <a href="/docs/decapod/workflows/single-agent/">Single-Agent &amp; Handoff Workflow</a> and the <a href="/docs/decapod/reference/cli/">CLI Reference</a> for full flag contracts and mid-task agent handoffs.</p>
 <hr>
 <span class="docs-legacy-anchor" id="8-checkpoints-validation-and-proof-agent-invoked" aria-hidden="true"></span>
@@ -203,7 +199,7 @@ decapod todo done --id &lt;task-id&gt; --validated</code></pre></div>
   <aside class="docs-toc" aria-label="On this page">
   <p class="docs-toc-title">On this page</p>
   <ul class="docs-toc-list">
-    <li class="is-h2"><a href="#1-install-the-binary-human">1. Install the binary (Human)</a></li><li class="is-h2"><a href="#2-initialize-once-per-repository-human">2. Initialize once per repository (Human)</a></li><li class="is-h2"><a href="#3-hand-off-to-your-coding-agent">3. Hand off to your coding agent</a></li><li class="is-h2"><a href="#4-first-governed-result-walkthrough">4. First Governed Result Walkthrough</a></li>
+    <li class="is-h2"><a href="#1-install-the-binary-human">1. Install the binary (Human)</a></li><li class="is-h3"><a href="#alternative-installation-methods">Alternative installation methods</a></li><li class="is-h2"><a href="#2-tell-your-coding-agent-to-use-decapod">2. Tell your coding agent to use Decapod</a></li><li class="is-h2"><a href="#3-hand-off-your-engineering-outcome">3. Hand off your engineering outcome</a></li><li class="is-h2"><a href="#4-first-governed-result-walkthrough">4. First Governed Result Walkthrough</a></li>
   </ul>
 </aside>
 </main>

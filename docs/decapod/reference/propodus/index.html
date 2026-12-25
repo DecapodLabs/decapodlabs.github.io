@@ -82,7 +82,7 @@
 <main id="main" class="docs-shell">
   <aside id="docs-sidebar" class="docs-sidebar" aria-label="Decapod navigation">
   <div class="docs-sidebar-head">
-    <p class="docs-sidebar-title"><span>Decapod</span><span class="docs-badge docs-badge-accent">v0.202.0</span></p>
+    <p class="docs-sidebar-title"><span>Decapod</span><span class="docs-badge docs-badge-accent">v0.203.0</span></p>
     <p class="docs-sidebar-tagline">Keep coding agents aligned with repo rules and commit-bound proof.</p>
   </div>
 
@@ -125,11 +125,11 @@
 <div class="docs-code-block"><div class="docs-code-head"><span>toml</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>[repo]
 backend = &quot;darkmatter&quot;</code></pre></div>
 <p>No deployment URL, physical driver, copied token, price, membership roster, or role assignment belongs in this configuration. Local mode works without cloud credentials or cloud discovery.</p>
-<h2 id="human-setup-and-headless-continuation">Human setup and headless continuation<a class="docs-anchor" href="#human-setup-and-headless-continuation" aria-label="Link to Human setup and headless continuation">#</a></h2>
-<p>From a repository with a GitHub <code>origin</code>, run:</p>
+<h2 id="agent-setup-and-headless-continuation">Agent setup and headless continuation<a class="docs-anchor" href="#agent-setup-and-headless-continuation" aria-label="Link to Agent setup and headless continuation">#</a></h2>
+<p>From a repository with a GitHub <code>origin</code>, an agent or operator can run:</p>
 <div class="docs-code-block"><div class="docs-code-head"><span>text</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>decapod init --backend darkmatter</code></pre></div>
 <p>The same flow is used after manually changing the backend to <code>darkmatter</code>. A normal cloud task command or <code>decapod session acquire</code> starts or resumes the same repository-bound session. An existing unexpired session is reused; a session near expiry is refreshed while holding its private lock.</p>
-<p>If sign-in is needed, Decapod prints a validated, one-time browser handoff and returns a non-success <code>onboarding_pending</code> result with <code>authorization_url</code>. The agent shares that link and runs <code>decapod cloud login</code> every two seconds for up to five minutes. It resumes the task as soon as sign-in completes, without waiting for another user message. If still pending, it preserves the saved flow. The human runs init once per repository and completes browser actions; later CLI operations belong to the agent. Each invocation polls at most once.</p>
+<p>If sign-in is needed, Decapod prints a validated, one-time browser handoff and returns a non-success <code>onboarding_pending</code> result with <code>authorization_url</code>. The agent shares that link and runs <code>decapod cloud login</code> every two seconds for up to five minutes. It resumes the task as soon as sign-in completes, without waiting for another user message. If still pending, it preserves the saved flow. The coding agent handles initialization and CLI operations while the human completes browser sign-in actions when prompted. Each invocation polls at most once.</p>
 <p>The URL and a successful browser redirect are not initialization success. Decapod accepts the issued session, asks the service to complete the account handoff, and performs an authenticated, read-only repository task lookup. Only a successful authorized read produces the setup-ready message. It proves current read access; the service independently authorizes every later write, claim, completion, or privileged operation.</p>
 <p>The current service reports an unresolved account entitlement as <code>action_required</code>. The client does not guess whether payment or seat assignment will resolve it, and it does not invent an account-action URL. An explicit access denial is <code>repository_denied</code>. Both remain non-success outcomes. When a session has already been issued, a retry can recheck account completion with that same session without consuming another sign-in code.</p>
 <p><code>decapod cloud status</code> inspects private local state without network requests or printing a token. Its phase is a custody state; <code>server_readiness</code> is <code>not_checked</code>, even when the saved phase is <code>ready</code>. Use initialization or a normal cloud command or agent-owned <code>decapod cloud login</code> to obtain a current server decision.</p>
@@ -184,7 +184,7 @@ decapod data db recover --preserve-original-at /same-directory/decapod.before-re
   <aside class="docs-toc" aria-label="On this page">
   <p class="docs-toc-title">On this page</p>
   <ul class="docs-toc-list">
-    <li class="is-h2"><a href="#human-setup-and-headless-continuation">Human setup and headless continuation</a></li><li class="is-h2"><a href="#recovery-and-private-custody">Recovery and private custody</a></li><li class="is-h2"><a href="#cloud-task-boundary">Cloud task boundary</a></li><li class="is-h2"><a href="#identity-and-service-owned-authority">Identity and service-owned authority</a></li><li class="is-h2"><a href="#implementation-and-evidence-boundaries">Implementation and evidence boundaries</a></li><li class="is-h2"><a href="#local-sqlite-maintenance">Local SQLite maintenance</a></li>
+    <li class="is-h2"><a href="#agent-setup-and-headless-continuation">Agent setup and headless continuation</a></li><li class="is-h2"><a href="#recovery-and-private-custody">Recovery and private custody</a></li><li class="is-h2"><a href="#cloud-task-boundary">Cloud task boundary</a></li><li class="is-h2"><a href="#identity-and-service-owned-authority">Identity and service-owned authority</a></li><li class="is-h2"><a href="#implementation-and-evidence-boundaries">Implementation and evidence boundaries</a></li><li class="is-h2"><a href="#local-sqlite-maintenance">Local SQLite maintenance</a></li>
   </ul>
 </aside>
 </main>
