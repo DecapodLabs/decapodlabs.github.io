@@ -1,5 +1,12 @@
 # Intent
 
+## Zoomed-Out 3D Darkmatter Marble & Omni-Directional Quaternion Trackball Toss Physics (`code_01mapaavt6tecdsv`)
+
+Upgrade the interactive `#darkmatter-entry` hero canvas on `decapodlabs.ai` (`darkmatter-stage.js`, `styles.css`, `index.html`) atop `origin/main` (`b809bf89`, post-PRs `#345` and `#346`) from a clamped 1-axis Euler yaw orbit (`[-0.75, 0.75]`) into a zoomed-out, lunar-orbit 3D Darkmatter marble that visitors can grab, drag unconstrained in every 3D direction (360 degrees horizontally, vertically, diagonally, and over the poles with zero gimbal lock), and toss with smooth Google-Earth ballistic inertia:
+- **Gimbal-Lock-Free Unit-Quaternion Trackball & Ballistic Toss (`darkmatter-stage.js`, `styles.css`):** Replace clamped Euler `yaw`/`pitch` tracking with unit-quaternion state (`[w, x, y, z]`) and pure deterministic helpers exported on both `globalThis.DecapodDarkmatterStage` and `globalThis.__DECAPOD_DARKMATTER_STAGE` (`quatIdentity`, `quatNormalize`, `quatMultiply`, `quatFromAxisAngle`, `rotateVec3ByQuat`, `applyTrackballDrag`, `stepTrackballInertia`, `projectPointOnSphere`, plus read-only `getStageState()`). Lock drag signs strictly to screen directions under `computeExpansionTransform`'s `+X` right / `+Y` down / `z < 0` front-hemisphere convention via screen-space pre-multiplication (`dq * q`), apply frame-rate-independent analytical exponential toss damping (`TRACKBALL_DAMPING = 1.75 / s`, `TRACKBALL_MAX_SPEED = 5.5 rad/s`), immediately catch and brake any active spin on grab, settle cleanly on hold-pause-release (`> 90ms`), expose `grab` / `grabbing` / `pointer` cursor ergonomics, preserve native vertical scroll (`touch-action: pan-y`, zero wheel hijacking), and suppress ambient drift and toss coasting under `prefers-reduced-motion: reduce`.
+- **Zoomed-Out Google-Earth 3D Marble Composition (`darkmatter-stage.js`, `index.html`):** Map the real `assets/site-darkmatter-projection.json` modules (`site` 53 components / 38 edges; `darkmatter` 39 components / 134 edges) onto equal-area spherical shells (`marbleRadius = Math.min(w, h) * (w < 640 ? 0.27 : 0.30)`) stratified by architectural degree, accompanied by a soft obsidian-sapphire Fresnel rim and limb shading, 3D rotated latitude/meridian great-circle filaments (front-hemisphere crisp, back-hemisphere attenuated), curved spherical-chord dependency arcs, hemisphere depth attenuation, and 0.28x parallax starfield, advancing `index.html` cache-bust tokens to `?v=20261225-marble` while preserving 100% of `#345` transparent hero minimalism and `#346` copy compression.
+- **Mathematical Unit Tests, Live Chrome CDP Proof & Immutable Boundaries (`tests/darkmatter_marble_trackball_test.ts`):** Verify exact drag sign conventions, multi-revolution 360-degree pole-crossing unit stability, frame-rate-independent inertia decay, reduced-motion suppression, untouched `scripts/check-site.ts` and `cloud-app-manifest.json` / `darkmatter/` / `admin/` / `pricing*` / `assets/site-darkmatter-projection.json`, zero `U+2014` em-dashes, and real headless Chrome CDP desktop (`1440x900`) and mobile (`390x844`) drag, toss, grab-brake, module-inspector, and wheel-scroll verification.
+
 ## Measured 15%-20% Visible Body Fluff Reduction Across `decapodlabs.ai` & Subpages (`docs_01map5wsqdkrjja2`)
 
 Execute a founder-directed editorial compression pass across all 13 public product, marketing, trust, assurance, research, film, contact, Clack, status, GATE, and open-specification hub pages on `decapodlabs.ai` atop `origin/main` (`e234083a`, post-PR `#345`) to cut overall visible body word count squarely into the 15%-20% target window while preserving 100% of technical substance, install commands, exact pricing, built-in + standalone positioning, security/privacy/procurement commitments, and `#345` hero minimalism:
@@ -574,7 +581,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 377 across `.github/` (2), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (315), `darkmatter-stage.js/` (1), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (10), `shared/` (1), `signup/` (1), `status/` (1), `tests/` (20), `whole-system/` (2)
+- Tracked significant codebase files: 378 across `.github/` (2), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (315), `darkmatter-stage.js/` (1), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (10), `shared/` (1), `signup/` (1), `status/` (1), `tests/` (21), `whole-system/` (2)
 - Core modules: 0 | Workflows: 2 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -582,8 +589,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7c94d59f0464b8a792e66c10d55dd0489e40d2c0290790c6964003693336758d`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (20 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `2f198dfd6e4605a62ab9fcfd80374b3d449e66995afe2905800b5f990a1d643c`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (21 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

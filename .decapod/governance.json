@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "e234083a76eb0777bdab415e49097e0e864762b9",
+    "accepted_commit": "b809bf8967733a5e112b326e62190052246dd280",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -47,6 +47,11 @@
           "decapod validate --format json"
         ],
         "statement": "decapodlabs.ai public marketing pages (index.html, products.html, llms.txt) contain zero #cloud pricing section, zero pricing estimator, zero public-pricing.json, and zero public dollar pricing figures, verified fail-closed by scripts/check-site.ts",
+        "status": "open"
+      },
+      "claim:claim:fluff-reduction-15-20": {
+        "falsifier": "Total visible body word count reduction falls outside 15-20% against e234083a, #345 hero minimalism or standalone essay title regresses, any forbidden portal file or scripts/check-site.ts is modified, any U+2014 em-dash is introduced, any static-source or Deno test fails, headless Chrome reports overflow or console errors, or decapod validate fails.",
+        "statement": "Visible body word count across the 13 target decapodlabs.ai pages is reduced by 15-20% atop origin/main (e234083a) without removing #345 hero minimalism, technical capabilities, install commands, exact pricing, built-in+standalone positioning, security guarantees, IDs, links, or ARIA landmarks.",
         "status": "open"
       },
       "claim:darkmatter-exploration-controls": {
@@ -145,378 +150,216 @@
     }
   },
   "change": {
-    "id": "pr_fluff_reduction_20261225",
-    "base_commit": "e234083a76eb0777bdab415e49097e0e864762b9",
+    "id": "change_01MAPAFM139S8SHA1HP6X2APFP",
+    "base_commit": "b809bf8967733a5e112b326e62190052246dd280",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim:fluff-reduction-15-20": {
-      "statement": "Visible body word count across the 13 target decapodlabs.ai pages is reduced by 15-20% atop origin/main (e234083a) without removing #345 hero minimalism, technical capabilities, install commands, exact pricing, built-in+standalone positioning, security guarantees, IDs, links, or ARIA landmarks.",
-      "falsifier": "Total visible body word count reduction falls outside 15-20% against e234083a, #345 hero minimalism or standalone essay title regresses, any forbidden portal file or scripts/check-site.ts is modified, any U+2014 em-dash is introduced, any static-source or Deno test fails, headless Chrome reports overflow or console errors, or decapod validate fails.",
+    "darkmatter-marble-trackball-360": {
+      "statement": "decapodlabs.ai #darkmatter-entry renders the real site-darkmatter-projection.json modules as a zoomed-out 3D spherical marble rotated by a gimbal-lock-free unit-quaternion trackball with physically consistent 360-degree drag and Google-Earth ballistic toss inertia, preserving #345/#346 contracts, native scroll, reduced-motion safety, and zero em-dashes.",
+      "falsifier": "Any sign-convention error on drag, clamping or gimbal lock over poles, non-unit quaternion drift, runaway or non-decaying toss inertia, text selection during drag, wheel/touch scroll hijacking, regression in #345/#346 tests or scripts/check-site.ts, modification to forbidden paths, U+2014 em-dash, console error or horizontal overflow in Chrome CDP, or decapod validate failure.",
       "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "chk_fluff_reduction_v1",
-      "summary": "Reduce visible body fluff by 18.7% ws (14,988 -> 12,191) / 19.6% alnum (14,397 -> 11,580) across 13 decapodlabs.ai pages atop origin/main e234083a while preserving #345 hero minimalism, all technical/commercial/security substance, and 94/94 passing Deno tests.",
-      "input_digest": "sha256:7ec1c78c5e41d5d7770c51ed6c06ede97bc858b11cc3cd39ab3b2883ee806f51",
+      "id": "cp-darkmatter-marble-trackball",
+      "summary": "Zoomed-out 3D Darkmatter marble, 360-degree unit-quaternion trackball, Google-Earth ballistic toss physics, mathematical tests, and refreshed living specs",
+      "input_digest": "sha256:37c15d478ae006861b439bf90ef1019972b6e307fa69a2522aa20125eb6328c2",
       "proof_refs": [
-        "deno-test:94/94-passed",
-        "headless-chrome:14/14-passed",
-        "scripts/check-site.ts:passed",
-        "wordcount:14988-to-12191-ws-minus-18.7pct"
+        "chrome-cdp-desktop-mobile-drag-toss",
+        "deno-test-suite-98",
+        "static-source"
       ]
     }
   ],
   "intents": {
-    "intent:run_fluff_reduction_20261225": {
+    "intent:change_01MAPAFM139S8SHA1HP6X2APFP": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Zero edits to cloud-app-manifest.json, darkmatter/, admin/, pricing.html, pricing/index.html, scripts/check-site.ts, styles.css, main.js, or tests/",
-        "Preserve 100% of PR #345 hero minimalism and standalone Governance Across Transient Execution title",
-        "Zero U+2014 em-dashes across all edited files"
+        "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "13 target HTML pages plus .decapod/managed/specs/{INTENT,ARCHITECTURE,INTERFACES}.md and .decapod/governance.json"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:run_fluff_reduction_20261225",
+      "id": "intent:change_01MAPAFM139S8SHA1HP6X2APFP",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Reduce overall visible body fluff on decapodlabs.ai and decapodlabs.ai/* by 15%-20% atop origin/main e234083a while preserving substance, #345 hero minimalism, pricing, security/privacy guarantees, and immutable portal boundaries.",
-      "refined_intent": "Compress visible body prose across 13 target HTML pages to -18.7% whitespace words (14,988 -> 12,191) and -19.6% alphanumeric words (14,397 -> 11,580) with zero structural, test, or visual regressions.",
+      "raw_intent": "Zoomed-out 3D marble and omni-directional quaternion trackball toss physics on decapodlabs.ai",
+      "refined_intent": "Zoomed-out 3D marble and omni-directional quaternion trackball toss physics on decapodlabs.ai",
       "status": "refined",
       "updated_sequence": 3
     }
   },
   "sections": {
     "plan": {
-      "accepted_user_outcome": "Trim 15%-20% of visible body fluff across decapodlabs.ai and 12 sibling pages atop origin/main e234083a while preserving #345 hero minimalism, technical substance, exact pricing, built-in/standalone positioning, security/privacy commitments, and zero-script specs.",
       "constraints": {
         "file_touch_budget": null,
-        "forbidden_paths": [
-          "cloud-app-manifest.json",
-          "darkmatter/",
-          "admin/",
-          "pricing.html",
-          "pricing/index.html",
-          "scripts/check-site.ts"
-        ]
+        "forbidden_paths": []
       },
       "deferred_questions": [],
-      "delivery_endpoint": {
-        "accepted_main_merge": false,
-        "candidate_attempted_elevation": false,
-        "endpoint": "pull_request",
-        "explicit_narrowing": null,
-        "policy_revision": "sha256:e340c4a1ab12438b1d3a7eedbb731f8fd210342d451c5e1548729cc3f055a4c3",
-        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-        "remaining_steps": [
-          "verify_behavior_and_docs",
-          "decapod_validate",
-          "commit_and_push_branch",
-          "open_or_reuse_pr",
-          "await_human_pr_merge_authority"
-        ],
-        "requires_ci_checks": true,
-        "requires_pr_workflow": true,
-        "requires_review": true,
-        "standing_delegation_source": "accepted_repo_pr_workflow"
-      },
-      "delivery_phase": "planned",
-      "derived_duties": [
-        {
-          "acceptance_condition": "Recorded problem statement, bounded improvements, and observable UX criteria.",
-          "applicability_rationale": "Short UX outcome implies investigating user friction and defining observable acceptance.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:product:ux_problem_acceptance",
-          "evidence_kind": "interactive_observation",
-          "function": "product_research",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Trim 15%-20% of visible body fluff across decapodlabs.ai and 12 sibling pages atop origin/main e234083a while preserving #345 hero minimalism, technical substance, exact pricing, built-in/standalone positioning, security/privacy commitments, and zero-script specs. | Reduce visible copy fluff by 15%-20% across 13 decapodlabs.ai pages",
-          "owner": "antigravity-fluff-trim",
-          "policy_revision": "sha256:e340c4a1ab12438b1d3a7eedbb731f8fd210342d451c5e1548729cc3f055a4c3",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "e234083a76eb0777bdab415e49097e0e864762b9"
-        },
-        {
-          "acceptance_condition": "Navigation is spatially coherent, controls are discoverable, and instruction context stays visible while composing.",
-          "applicability_rationale": "Interactive UX work requires coherent navigation, feature discoverability, accessibility, and preserved work context.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ux:spatial_discoverability_context",
-          "evidence_kind": "interactive_observation",
-          "function": "design_ux",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Trim 15%-20% of visible body fluff across decapodlabs.ai and 12 sibling pages atop origin/main e234083a while preserving #345 hero minimalism, technical substance, exact pricing, built-in/standalone positioning, security/privacy commitments, and zero-script specs. | Reduce visible copy fluff by 15%-20% across 13 decapodlabs.ai pages",
-          "owner": "antigravity-fluff-trim",
-          "policy_revision": "sha256:e340c4a1ab12438b1d3a7eedbb731f8fd210342d451c5e1548729cc3f055a4c3",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "e234083a76eb0777bdab415e49097e0e864762b9"
-        },
-        {
-          "acceptance_condition": "Implementation preserves existing functionality and handles terminal/viewport boundaries.",
-          "applicability_rationale": "UX improvements must fit existing architecture and handle edge/error states cleanly.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:eng:ux_implementation_and_error_paths",
-          "evidence_kind": "behavior_regression_test",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Trim 15%-20% of visible body fluff across decapodlabs.ai and 12 sibling pages atop origin/main e234083a while preserving #345 hero minimalism, technical substance, exact pricing, built-in/standalone positioning, security/privacy commitments, and zero-script specs. | Reduce visible copy fluff by 15%-20% across 13 decapodlabs.ai pages",
-          "owner": "antigravity-fluff-trim",
-          "policy_revision": "sha256:e340c4a1ab12438b1d3a7eedbb731f8fd210342d451c5e1548729cc3f055a4c3",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "e234083a76eb0777bdab415e49097e0e864762b9"
-        },
-        {
-          "acceptance_condition": "Behavior-specific regression checks fail on broken baseline / negative control and pass on candidate.",
-          "applicability_rationale": "Pre-existing green tests do not prove UX behavior; add checks that fail on the defect and pass after fix.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:qa:behavior_negative_control_tests",
-          "evidence_kind": "failing_baseline_control",
-          "function": "engineering_qa",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Trim 15%-20% of visible body fluff across decapodlabs.ai and 12 sibling pages atop origin/main e234083a while preserving #345 hero minimalism, technical substance, exact pricing, built-in/standalone positioning, security/privacy commitments, and zero-script specs. | Reduce visible copy fluff by 15%-20% across 13 decapodlabs.ai pages",
-          "owner": "antigravity-fluff-trim",
-          "policy_revision": "sha256:e340c4a1ab12438b1d3a7eedbb731f8fd210342d451c5e1548729cc3f055a4c3",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "e234083a76eb0777bdab415e49097e0e864762b9"
-        },
-        {
-          "acceptance_condition": "Affected docs match implemented controls and keybindings.",
-          "applicability_rationale": "Updated shortcuts, controls, or workflows require accurate user/operator documentation.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:docs:affected_ux_guidance",
-          "evidence_kind": "docs_alignment_check",
-          "function": "docs_support",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Trim 15%-20% of visible body fluff across decapodlabs.ai and 12 sibling pages atop origin/main e234083a while preserving #345 hero minimalism, technical substance, exact pricing, built-in/standalone positioning, security/privacy commitments, and zero-script specs. | Reduce visible copy fluff by 15%-20% across 13 decapodlabs.ai pages",
-          "owner": "antigravity-fluff-trim",
-          "policy_revision": "sha256:e340c4a1ab12438b1d3a7eedbb731f8fd210342d451c5e1548729cc3f055a4c3",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "e234083a76eb0777bdab415e49097e0e864762b9"
-        },
-        {
-          "acceptance_condition": "No session leakage, crash, or lost input buffer across resize/abort.",
-          "applicability_rationale": "Interactive surface changes must preserve terminal/session safety and state persistence.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:ops:ux_runtime_reliability",
-          "evidence_kind": "behavior_regression_test",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "inferred_professional_means",
-          "originating_outcome": "Trim 15%-20% of visible body fluff across decapodlabs.ai and 12 sibling pages atop origin/main e234083a while preserving #345 hero minimalism, technical substance, exact pricing, built-in/standalone positioning, security/privacy commitments, and zero-script specs. | Reduce visible copy fluff by 15%-20% across 13 decapodlabs.ai pages",
-          "owner": "antigravity-fluff-trim",
-          "policy_revision": "sha256:e340c4a1ab12438b1d3a7eedbb731f8fd210342d451c5e1548729cc3f055a4c3",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "e234083a76eb0777bdab415e49097e0e864762b9"
-        },
-        {
-          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
-          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
-          "check_executed": false,
-          "check_passed": false,
-          "disposition": "planned",
-          "duty_id": "duty:delivery:authorized_endpoint_readback",
-          "evidence_kind": "delivery_readback",
-          "function": "security_privacy_data_ops",
-          "negative_control_verified": false,
-          "observed_execution": false,
-          "origin": "accepted_baseline_rule",
-          "originating_outcome": "Trim 15%-20% of visible body fluff across decapodlabs.ai and 12 sibling pages atop origin/main e234083a while preserving #345 hero minimalism, technical substance, exact pricing, built-in/standalone positioning, security/privacy commitments, and zero-script specs. | Reduce visible copy fluff by 15%-20% across 13 decapodlabs.ai pages",
-          "owner": "antigravity-fluff-trim",
-          "policy_revision": "sha256:e340c4a1ab12438b1d3a7eedbb731f8fd210342d451c5e1548729cc3f055a4c3",
-          "represented_in_plan": true,
-          "requested_behavior_covered": false,
-          "required": true,
-          "source_revision": "e234083a76eb0777bdab415e49097e0e864762b9"
-        }
-      ],
       "human_questions": [],
-      "intent": "Trim 15%-20% of visible body fluff across decapodlabs.ai and 12 sibling pages atop origin/main e234083a while preserving #345 hero minimalism, technical substance, exact pricing, built-in/standalone positioning, security/privacy commitments, and zero-script specs.",
-      "original_request": "Trim 15%-20% of visible body fluff across decapodlabs.ai and 12 sibling pages atop origin/main e234083a while preserving #345 hero minimalism, technical substance, exact pricing, built-in/standalone positioning, security/privacy commitments, and zero-script specs.",
+      "intent": "Replace clamped 1-axis Euler orbit on decapodlabs.ai #darkmatter-entry with a zoomed-out 3D spherical marble composition and gimbal-lock-free unit-quaternion trackball with Google-Earth ballistic toss physics, preserving all #345/#346 contracts and immutable boundaries.",
       "phases": [],
       "proof_hooks": [
+        "decapod validate",
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests/",
-        "decapod validate --format json"
+        "deno test --no-remote --no-npm --allow-read=. tests/"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md documenting content-only compression across all 13 HTML pages atop e234083a (-18.7% ws / -19.6% alnum), zero structural/hook drift, preserved immutable boundaries, and 94/94 Deno + 14/14 Chrome verification.",
-          "reviewed_code_fingerprint": "7c94d59f0464b8a792e66c10d55dd0489e40d2c0290790c6964003693336758d",
-          "reviewed_diff_fingerprint": "c4bc53fb0df0e43da41746a0d3c85c015526a2490c2cab5e2cacd6d5cb52d263",
-          "spec_material_hash": "ab6dc6bb5a5fcd154c6b0ea573819279758d22b60dd541d071b3b36c67152364"
+          "reason": "Documented zoomed-out 3D spherical marble geometry, multi-pass graticule/Fresnel/hemisphere rendering, unit-quaternion screen-space trackball, and analytical toss damping.",
+          "reviewed_code_fingerprint": "2f198dfd6e4605a62ab9fcfd80374b3d449e66995afe2905800b5f990a1d643c",
+          "reviewed_diff_fingerprint": "1f5326182c5835dd90341cd1821fd4411a3e39b243da3af86ba8d179ac120855",
+          "spec_material_hash": "23e2943a96d8503d1d590be7d591c4f5e8105d3e7b3f48534547d79939393bbf"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md documenting tightened visible copy across all 13 routes, preserved #345 hero minimalism and standalone essay title, exact Darkmatter Pro pricing, built-in/standalone packaging, zero-script /specs/, and verification proofs.",
-          "reviewed_code_fingerprint": "7c94d59f0464b8a792e66c10d55dd0489e40d2c0290790c6964003693336758d",
-          "reviewed_diff_fingerprint": "c4bc53fb0df0e43da41746a0d3c85c015526a2490c2cab5e2cacd6d5cb52d263",
-          "spec_material_hash": "a84f33b2046a2e461c552dfc66b3a9c3ad416bb6e7defc368269b3d4755c35a8"
+          "reason": "Documented globalThis.__DECAPOD_DARKMATTER_STAGE / DecapodDarkmatterStage exports, grab/grabbing/pointer cursor states, and ?v=20261225-marble cache-bust tokens.",
+          "reviewed_code_fingerprint": "2f198dfd6e4605a62ab9fcfd80374b3d449e66995afe2905800b5f990a1d643c",
+          "reviewed_diff_fingerprint": "1f5326182c5835dd90341cd1821fd4411a3e39b243da3af86ba8d179ac120855",
+          "spec_material_hash": "d0ce8a3cfd7287c54bf88651558d092290790476fb73ef3b400fa61eb684718c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed OPERATIONS.md against current candidate: static GitHub Pages deployment, 95-file cloud-app-manifest.json portal bundle, docs-publish workflow, and scripts/check-site.ts contract remain completely unchanged.",
-          "reviewed_code_fingerprint": "7c94d59f0464b8a792e66c10d55dd0489e40d2c0290790c6964003693336758d",
-          "reviewed_diff_fingerprint": "c4bc53fb0df0e43da41746a0d3c85c015526a2490c2cab5e2cacd6d5cb52d263",
+          "reason": "Static GitHub Pages delivery, workflows, and operational procedures are unchanged by this client-side canvas interaction upgrade.",
+          "reviewed_code_fingerprint": "2f198dfd6e4605a62ab9fcfd80374b3d449e66995afe2905800b5f990a1d643c",
+          "reviewed_diff_fingerprint": "1f5326182c5835dd90341cd1821fd4411a3e39b243da3af86ba8d179ac120855",
           "spec_material_hash": "cb1d86d1e49244bdae3a2a41620323a0bb8b7b9714dd0116c0dfc68cdf0dede2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md against current candidate: no scripts, CSP headers, portal assets, external origins, or security/privacy/procurement commitments were weakened or altered; zero-script /specs/ and SHA-256 specs.css pinning remain intact.",
-          "reviewed_code_fingerprint": "7c94d59f0464b8a792e66c10d55dd0489e40d2c0290790c6964003693336758d",
-          "reviewed_diff_fingerprint": "c4bc53fb0df0e43da41746a0d3c85c015526a2490c2cab5e2cacd6d5cb52d263",
+          "reason": "Zero new network egress, external scripts, storage writes, or credential surfaces; preserves read-only same-origin projection fetch and portal manifest integrity.",
+          "reviewed_code_fingerprint": "2f198dfd6e4605a62ab9fcfd80374b3d449e66995afe2905800b5f990a1d643c",
+          "reviewed_diff_fingerprint": "1f5326182c5835dd90341cd1821fd4411a3e39b243da3af86ba8d179ac120855",
           "spec_material_hash": "b83ffcd31d6c9c419518082607787960ab6074bca2eefae5944769aede37f310"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Reduce visible copy fluff by 15%-20% across 13 decapodlabs.ai pages",
+      "title": "Zoomed-out 3D marble and omni-directional quaternion trackball toss physics on decapodlabs.ai",
       "todo_ids": [
-        "docs_01map5wsqdkrjja2"
+        "code_01mapaavt6tecdsv"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798190165Z"
+      "updated_at": "1798193645Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Preserve 100% of PR #345 hero minimalism and standalone Governance Across Transient Execution title",
-        "Zero U+2014 em-dashes across all edited files",
-        "Zero edits to cloud-app-manifest.json, darkmatter/, admin/, pricing.html, pricing/index.html, scripts/check-site.ts, styles.css, main.js, or tests/"
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:9f9c7cd6d57f301e78f415a9f33e9367a273a5768e0d5958d1f0d4968346a924",
+      "artifact_hash": "sha256:7ad87bb1c86fd3d1062c26bc4109dc80737ebbf41e16bccfb08df1108859f9d8",
       "checks": [
         {
-          "name": "deno-test-suite",
+          "name": "chrome-cdp-desktop-mobile-drag-toss",
           "status": "passed"
         },
         {
-          "name": "headless-chrome-sanity",
+          "name": "deno-test-suite-98",
           "status": "passed"
         },
         {
-          "name": "scripts/check-site.ts",
-          "status": "passed"
-        },
-        {
-          "name": "wordcount-target-15-20",
+          "name": "static-source",
           "status": "passed"
         }
       ],
-      "current_phase": "ready-for-checkpoint",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:run_fluff_reduction_20261225",
+            "intent_id": "intent:change_01MAPAFM139S8SHA1HP6X2APFP",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:run_fluff_reduction_20261225",
+            "intent_id": "intent:change_01MAPAFM139S8SHA1HP6X2APFP",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:run_fluff_reduction_20261225",
+            "detail": "trajectory:branch_01MAPAFM6NKR2CEN6F8BWS08P5",
             "event_id": "event:4",
-            "intent_id": "intent:run_fluff_reduction_20261225",
+            "intent_id": "intent:change_01MAPAFM139S8SHA1HP6X2APFP",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAPAFM6NKR2CEN6F8BWS08P5",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAPAFM139S8SHA1HP6X2APFP",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "run_fluff_reduction_20261225": {
+          "branch_01MAPAFM6NKR2CEN6F8BWS08P5": {
             "evidence_only": true,
-            "id": "run_fluff_reduction_20261225",
-            "intent_id": "intent:run_fluff_reduction_20261225",
+            "id": "branch_01MAPAFM6NKR2CEN6F8BWS08P5",
+            "intent_id": "intent:change_01MAPAFM139S8SHA1HP6X2APFP",
             "steps": [
               {
-                "action": "ready-for-checkpoint",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
+                  "darkmatter-stage.js",
                   "index.html",
-                  "products.html",
-                  "decapod.html",
-                  "enterprise/index.html",
-                  "assurance/index.html",
-                  "trust/index.html",
-                  "research/index.html",
-                  "films/index.html",
-                  "contact/index.html",
-                  "gate/index.html",
-                  "clack/index.html",
-                  "specs/index.html",
-                  "status/index.html",
+                  "styles.css",
+                  "assets/site-darkmatter-projection.json",
+                  "tests/site_uplift_311_318_test.ts",
+                  "tests/end_user_copy_and_footer_test.ts",
+                  "scripts/check-site.ts"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": [
+                  "Expose helpers on both globalThis.DecapodDarkmatterStage and globalThis.__DECAPOD_DARKMATTER_STAGE so existing Deno suites and new marble/trackball callers share the exact same frozen API surface."
+                ]
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "darkmatter-stage.js",
+                  "styles.css",
+                  "index.html",
+                  "tests/darkmatter_marble_trackball_test.ts",
                   ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
-                  "Wordcount vs origin/main e234083a across 13 pages: 14,988 -> 12,191 ws (-2,797, -18.7%); 14,397 -> 11,580 alnum (-2,817, -19.6%).",
-                  "scripts/check-site.ts passed: 16 docs, 836 local assets, 210 fragment links, 12 JSON-LD blocks, 74 sitemap URLs, javascript_compiled=true.",
-                  "deno test passed: 94 passed, 0 failed across 19 test files with zero test modifications.",
-                  "Headless Chrome sanity check passed 14/14 renders (1440x900 desktop + 390x844 mobile across /, /decapod.html, /products.html, /trust/, /assurance/, /enterprise/, /research/): 0px overflow, 0 console errors, 0 contrast issues."
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts: 16 docs, 836 local assets, 210 fragments, 74 sitemap URLs, javascript_compiled=true",
+                  "deno test --no-remote --no-npm --allow-read=. tests/: 98 passed, 0 failed across 20 files including darkmatter_marble_trackball_test.ts",
+                  "Chrome CDP 1440x900 + 390x844: diagonal up-right drag delta=48.71deg (front +157.49X/-120.92Y), toss 3.49->1.95 rad/s coasting 50.44deg/300ms, instant grab-brake speed=0, selection='', inspector opened on .decapod/governance, wheel scrollY=1080 headerRevealed=true, 0 console errors, 0 failed local requests, 0px overflow"
                 ],
                 "proof_refs": [
-                  "scripts/check-site.ts",
-                  "deno-test-suite",
-                  "headless-chrome-sanity",
-                  "wordcount-target-15-20"
+                  "static-source",
+                  "deno-test-suite-98",
+                  "chrome-cdp-desktop-mobile-drag-toss"
                 ],
                 "scope": [
-                  "13 target HTML pages plus .decapod/managed/specs/{INTENT,ARCHITECTURE,INTERFACES}.md and .decapod/governance.json"
+                  "root"
                 ],
-                "sequence": 4,
+                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -524,42 +367,46 @@
         }
       },
       "declared_commands": [],
-      "destination": "publication_ready PR on DecapodLabs/decapodlabs.github.io (non-draft, human merge)",
+      "destination": "pull request",
       "evidence": [
-        "Headless Chrome sanity check passed 14/14 renders (1440x900 desktop + 390x844 mobile across /, /decapod.html, /products.html, /trust/, /assurance/, /enterprise/, /research/): 0px overflow, 0 console errors, 0 contrast issues.",
-        "Wordcount vs origin/main e234083a across 13 pages: 14,988 -> 12,191 ws (-2,797, -18.7%); 14,397 -> 11,580 alnum (-2,817, -19.6%).",
-        "deno test passed: 94 passed, 0 failed across 19 test files with zero test modifications.",
-        "scripts/check-site.ts passed: 16 docs, 836 local assets, 210 fragment links, 12 JSON-LD blocks, 74 sitemap URLs, javascript_compiled=true."
+        "Chrome CDP 1440x900 + 390x844: diagonal up-right drag delta=48.71deg (front +157.49X/-120.92Y), toss 3.49->1.95 rad/s coasting 50.44deg/300ms, instant grab-brake speed=0, selection='', inspector opened on .decapod/governance, wheel scrollY=1080 headerRevealed=true, 0 console errors, 0 failed local requests, 0px overflow",
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts: 16 docs, 836 local assets, 210 fragments, 74 sitemap URLs, javascript_compiled=true",
+        "deno test --no-remote --no-npm --allow-read=. tests/: 98 passed, 0 failed across 20 files including darkmatter_marble_trackball_test.ts"
       ],
-      "inspected_files": [],
-      "intent_id": "intent:run_fluff_reduction_20261225",
+      "inspected_files": [
+        "assets/site-darkmatter-projection.json",
+        "darkmatter-stage.js",
+        "index.html",
+        "scripts/check-site.ts",
+        "styles.css",
+        "tests/end_user_copy_and_footer_test.ts",
+        "tests/site_uplift_311_318_test.ts"
+      ],
+      "intent_id": "intent:change_01MAPAFM139S8SHA1HP6X2APFP",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
-        "assurance/index.html",
-        "clack/index.html",
-        "contact/index.html",
-        "decapod.html",
-        "enterprise/index.html",
-        "films/index.html",
-        "gate/index.html",
+        ".decapod/managed/specs/VALIDATION.md",
+        "darkmatter-stage.js",
         "index.html",
-        "products.html",
-        "research/index.html",
-        "specs/index.html",
-        "status/index.html",
-        "trust/index.html"
+        "styles.css",
+        "tests/darkmatter_marble_trackball_test.ts"
+      ],
+      "next_transitions": [
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "13 target HTML pages plus .decapod/managed/specs/{INTENT,ARCHITECTURE,INTERFACES}.md and .decapod/governance.json"
+        "root"
       ],
-      "run_id": "run_fluff_reduction_20261225",
+      "run_id": "branch_01MAPAFM6NKR2CEN6F8BWS08P5",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01map5wsqdkrjja2",
+      "task_id": "code_01mapaavt6tecdsv",
       "tool_calls": [],
-      "unresolved_assumptions": []
+      "unresolved_assumptions": [
+        "Expose helpers on both globalThis.DecapodDarkmatterStage and globalThis.__DECAPOD_DARKMATTER_STAGE so existing Deno suites and new marble/trackball callers share the exact same frozen API surface."
+      ]
     }
   }
 }
