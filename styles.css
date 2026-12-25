@@ -8086,8 +8086,8 @@ body.home-obsidian.has-dm-stage > header.nav.is-dm-revealed {
   position: relative;
   z-index: 4;
   width: min(1320px, calc(100% - 36px));
-  margin: clamp(8px, 1.6vh, 18px) auto clamp(2px, 0.8vh, 10px);
-  padding: clamp(10px, 1.6vh, 18px) clamp(12px, 2.5vw, 32px) clamp(8px, 1.2vh, 14px);
+  margin: clamp(16px, 2.8vh, 30px) auto clamp(8px, 1.4vh, 16px);
+  padding: clamp(14px, 2.2vh, 24px) clamp(12px, 2.5vw, 32px) clamp(14px, 2vh, 22px);
   text-align: center;
   pointer-events: none;
   isolation: isolate;
@@ -8171,17 +8171,6 @@ body.home-obsidian.has-dm-stage > header.nav.is-dm-revealed {
   -webkit-text-fill-color: transparent;
   opacity: calc(0.18 + var(--dm-g-strength, 0) * 0.82);
   transition: opacity 0.2s ease;
-}
-
-.dm-monument-tagline {
-  margin-top: clamp(12px, 1.5vh, 20px);
-  font-family: var(--font-sans);
-  font-size: clamp(20px, 2.3vw, 33px);
-  font-weight: 560;
-  letter-spacing: -0.025em;
-  line-height: 1.22;
-  color: #ece8dc;
-  text-shadow: 0 4px 24px rgba(3, 5, 10, 0.95);
 }
 
 /* Interactive Darkmatter Hero Foreground (UNTOUCHED conversion composition) */
@@ -9352,8 +9341,8 @@ html.dl-mobile-nav-open {
   .dm-monument-plane {
     width: calc(100% - 20px);
     max-width: calc(100vw - 20px);
-    margin: 12px auto 8px;
-    padding: 14px 8px 12px;
+    margin: 18px auto 12px;
+    padding: 16px 8px 16px;
     box-sizing: border-box;
   }
 
@@ -9364,11 +9353,6 @@ html.dl-mobile-nav-open {
   .dm-monument-word {
     font-size: clamp(42px, 13.4vw, 62px);
     letter-spacing: -0.048em;
-  }
-
-  .dm-monument-tagline {
-    margin-top: 9px;
-    font-size: clamp(17px, 5vw, 22px);
   }
 
   .dm-hero-inner {

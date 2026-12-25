@@ -1,5 +1,11 @@
 # Interfaces
 
+## Standalone Top-of-Page Darkmatter Monument Surface (`code_01map3ac0xww2907`)
+
+- **`GET /` (`index.html`, `styles.css?v=20261225-monument`, `darkmatter-stage.js?v=20261225-monument`):** Renders `#dmMonumentPlane` with `#dmTitleGravityCanvas` (centered at `cy = h * 0.5`) and `#dmMonumentWord` (`Darkmatter` alone, zero `.dm-monument-tagline` element and zero `"Know your software."` copy inside the monument plane), while preserving `"Know your software."` in `<head>` SEO/OG/Twitter/JSON-LD metadata and `.closing-stage` (`<h2>Know your software.<br><span>Govern your fleet.</span></h2>`).
+- **Preserved Immutable Boundaries:** `cloud-app-manifest.json` (95/95 verified portal files), `darkmatter/`, `admin/`, `pricing.html`, `pricing/index.html`, `scripts/check-site.ts`, `main.js`, and all sibling marketing/docs/specs pages remain byte-unchanged.
+- **Verification Surface:** Verified by untouched `scripts/check-site.ts` (`16` documents, `838` local assets, `209` fragment links, `74` sitemap URLs), all 19 Deno test suites (`92/92` passing including updated `tests/site_uplift_311_318_test.ts` and new `#dmMonumentPlane` regression check in `tests/end_user_copy_and_footer_test.ts`), headless Chrome CDP desktop (`1440x900`) and mobile (`390x844`) visual renders (`0` console errors, `0` failed local requests, `0px` horizontal overflow, `hasTaglineEl: false`, `projectionState: "verified"`), and `decapod validate --format json`.
+
 ## Default Public Decapod Labs Engineering Estate Portal Surface (`20261224-decapodlabs-public-estate-274`, `code_01map1d4akm31ppj`)
 
 - **`GET /cloud-app-manifest.json`:** Pins `version: 1`, `product: "decapod-cloud-web"`, `contract_version: 1`, `asset_release: "20261224-decapodlabs-public-estate-274"`, `source_revision: "aad2c35acc471d44cb6f7be683fb67514b78da7b"`, `source_clean: true`, and exact SHA-256 digests across all 95 published portal files (91 text assets and 4 binary assets).
@@ -619,7 +625,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f90025a806a47d03744848186cdb35f0795fd6f73007460370be2097213fef08`
+- Repository signal fingerprint: `37f2cf4bed090de31916227dedfe0e0fddb41addd22504ff7fb00360262757aa`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (20 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

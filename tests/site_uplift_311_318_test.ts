@@ -498,7 +498,7 @@ Deno.test('#315/#317 Monumental gravitational Darkmatter title plane and exact s
   assert(!indexHtml.includes('Live projection:'), 'homepage must label pinned export honestly, never as a live continuously refreshed projection');
   assert(indexHtml.includes('Explore the architecture behind this site.'), 'homepage provenance must include concise self-explanatory caption');
 
-  // Monumental Darkmatter title plane: liberated from .dm-hero-inner, 3 separated lines, luminous ivory, untouched conversion panel
+  // Monumental Darkmatter title plane: liberated from .dm-hero-inner, Darkmatter alone, luminous ivory, untouched conversion panel
   const monumentIdx = indexHtml.indexOf('id="dmMonumentPlane"');
   const heroInnerIdx = indexHtml.indexOf('class="wrap hero-inner dm-hero-inner"');
   const heroHeadingIdx = indexHtml.indexOf('id="heroHeading"');
@@ -509,16 +509,17 @@ Deno.test('#315/#317 Monumental gravitational Darkmatter title plane and exact s
   assert(
     !monumentSlice.includes('DARKMATTER BY DECAPOD LABS') &&
       !monumentSlice.includes('dm-monument-attribution') &&
-      monumentSlice.includes('Darkmatter') &&
-      monumentSlice.includes('Know your software.'),
-    'monumental title plane must omit redundant DARKMATTER BY DECAPOD LABS attribution while presenting Darkmatter display word and separated tagline',
+      !monumentSlice.includes('dm-monument-tagline') &&
+      !monumentSlice.includes('Know your software.') &&
+      monumentSlice.includes('Darkmatter'),
+    'monumental title plane must present Darkmatter alone with no attribution, no dm-monument-tagline, and no "Know your software."',
   );
   assert(
     stylesCss.includes('.dm-monument-word-base') &&
       stylesCss.includes('#f8f6ef') &&
-      stylesCss.includes('#ece8dc') &&
-      stylesCss.includes('.dm-monument-word-specular'),
-    'monumental title and tagline must use high-luminance ivory tokens with pointer-responsive specular layer',
+      stylesCss.includes('.dm-monument-word-specular') &&
+      !stylesCss.includes('.dm-monument-tagline'),
+    'monumental title must use high-luminance ivory tokens with pointer-responsive specular layer and omit retired .dm-monument-tagline styles',
   );
 
   // Gravitational typography field helper: at rest, pointer proximity, reduced-motion static fallback

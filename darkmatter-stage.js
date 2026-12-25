@@ -447,7 +447,7 @@
     titleGravityCtx.clearRect(0, 0, w, h);
 
     const cx = w * 0.5;
-    const cy = h * 0.54;
+    const cy = h * 0.5;
     const rx = Math.min(w * 0.44, 520);
     const ry = Math.max(h * 0.34, 48);
 
