@@ -70,6 +70,10 @@ Deno.test('Homepage removes VC pitch-deck eyebrows, compliance boilerplate, and 
     'guided-setup-callout',
     '3D dependency constellation, Matrix, Spacetime revision comparison',
     'STANDALONE OPEN-SOURCE KNOWLEDGE GRAPH',
+    'dm-provenance-bridge',
+    'GATE cross-harness proof',
+    'Evidence &amp; research',
+    'Evidence & research',
   ];
 
   for (const forbidden of forbiddenHomepageStrings) {
@@ -78,6 +82,21 @@ Deno.test('Homepage removes VC pitch-deck eyebrows, compliance boilerplate, and 
       `index.html must not contain retired VC-pitch or boilerplate string: "${forbidden}"`,
     );
   }
+
+  // Homepage #dmProvenanceExplain retains its pinned-revision caption without inline provenance bridge links or dead CSS
+  const provenanceExplainMatch = indexHtml.match(/<div\s+class="dm-provenance-explain"\s+id="dmProvenanceExplain">([\s\S]*?)<\/div>/);
+  assert(provenanceExplainMatch !== null, 'index.html must preserve #dmProvenanceExplain container');
+  const provenanceExplainInner = provenanceExplainMatch![1];
+  assert(
+    provenanceExplainInner.includes('Explore the architecture behind this site.') &&
+      provenanceExplainInner.includes('id="dmPinnedShaInline"') &&
+      !/<a\b/i.test(provenanceExplainInner),
+    '#dmProvenanceExplain must preserve the pinned revision caption and #dmPinnedShaInline with zero bridge links',
+  );
+  assert(
+    !stylesCss.includes('.dm-provenance-bridge'),
+    'styles.css must remove dead .dm-provenance-bridge selector rules',
+  );
 
   assert(!/audiobook/i.test(indexHtml), 'index.html must not mention audiobook anywhere (body or JSON-LD)');
 

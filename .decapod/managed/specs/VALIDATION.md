@@ -1,5 +1,10 @@
 # Validation
 
+## Homepage Provenance Bridge Link Removal (`fend_01map4wc90mxc28z`)
+
+- **Static Source & Full Deno Test Suite:** Verified untouched `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` (`16` documents, `836` local assets, `209` fragment links, `12` JSON-LD blocks, `74` sitemap URLs, JS compiled, `4` fragment-resolution controls) and `deno test --no-remote --no-npm --allow-read=. tests/` (`92 passed | 0 failed`, including updated `tests/end_user_copy_and_footer_test.ts` verifying removal of `dm-provenance-bridge`, `GATE cross-harness proof`, and `Evidence & research` from `index.html`, preserved `#dmProvenanceExplain` caption + `#dmPinnedShaInline` with zero `<a>` links, and removal of dead `.dm-provenance-bridge` CSS rules from `styles.css`), plus zero `U+2014` em-dashes and verified untouched `cloud-app-manifest.json`, `darkmatter/`, `admin/`, `pricing.html`, `pricing/index.html`, and `scripts/check-site.ts`.
+- **Rendered Visual Check & Governed Qualification:** Inspected real headless Google Chrome `1440x900` render confirming `#dmProvenanceExplain` aligns cleanly below `.dm-provenance-strip` within the first viewport without the bridge span, refreshed specs via `decapod rpc --op specs.refresh`, recorded spec reviews, claims, trajectory checks, and cumulative checkpoint, committed cleanly on the isolated branch from `origin/main` (`fa56a91`), and passed `decapod validate --format json` (`publication_ready: true`) against `origin/main` before opening a non-draft PR.
+
 ## Public Copy & Product-Identity Alignment (`#334`, `bend_01manp2qnqcb8wr5`)
 
 - **Static Source & Full Deno Test Suite:** Verified untouched `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` (`16` documents, `827` local assets, `209` fragment links, `12` JSON-LD blocks, `74` sitemap URLs, JS compiled) and `deno test --no-remote --no-npm --allow-read=. tests/` (`85 passed | 0 failed`, including new `tests/copy_alignment_334_test.ts` and updated `tests/publication_provenance_test.ts`), verifying canonical `repo.backend = "darkmatter"` with zero `repo.backend = "cloud"` or false `hosted verified` claims, aligned `"Terminal UI for governed agent work"` Amnion copy across all 82+ site/docs HTML pages, `scripts/build-docs.ts`, `main.js`, and `llms.txt`, preserved screen-1 Darkmatter monumental order with single metacognitive autonomy sentence, retired undated `#swarms` carousel and deleted `assets/swarm-*.webp` files replaced by versioned public proof links, zero U+2014 em-dashes, zero internal codename or `Carbon/Hydrogen` leaks, and untouched `assets/site-darkmatter-projection.json` and `cloud-app-manifest.json`.
@@ -297,7 +302,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `37f2cf4bed090de31916227dedfe0e0fddb41addd22504ff7fb00360262757aa`
+- Repository signal fingerprint: `4a2b751f31cb05f8bd2145528b6433ba4564562ff7fc41ee624971905597bbdc`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (20 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1,5 +1,11 @@
 # Interfaces
 
+## Homepage `#dmProvenanceExplain` Surface Update (`fend_01map4wc90mxc28z`)
+
+- **`GET /` (`index.html`, `styles.css?v=20261225-prov`):** Renders `#dmProvenanceExplain` inside `#dmProvenanceBlock` with the single pinned-revision caption (`Explore the architecture behind this site.` and `#dmPinnedShaInline`) aligned cleanly to `max-width: 740px` beneath `.dm-provenance-strip`, omitting the retired `.dm-provenance-bridge` span (`GATE cross-harness proof ->`, `·`, and `Evidence & research ->`) and its dead CSS rules. All other site routes and `/gate/` or `/research/` links in top navigation, `#quickstart`, `#swarms`, and footer remain intact.
+- **Preserved Immutable Contracts:** `cloud-app-manifest.json`, `darkmatter/`, `admin/`, `pricing.html`, `pricing/index.html`, `scripts/check-site.ts`, and `assets/site-darkmatter-projection.json` remain byte-untouched.
+- **Verification Surface:** Verified by untouched `scripts/check-site.ts` (`16` documents, `836` local assets, `209` fragment links, `12` JSON-LD blocks, `74` sitemap URLs, JS compiled), all 19 Deno test suites (`92/92` passing including new `#dmProvenanceExplain` and `.dm-provenance-bridge` assertions in `tests/end_user_copy_and_footer_test.ts`), zero `U+2014` em-dashes across modified files, headless Chrome desktop render inspection (`1440x900`), and `decapod validate --format json`.
+
 ## Standalone Top-of-Page Darkmatter Monument Surface (`code_01map3ac0xww2907`)
 
 - **`GET /` (`index.html`, `styles.css?v=20261225-monument`, `darkmatter-stage.js?v=20261225-monument`):** Renders `#dmMonumentPlane` with `#dmTitleGravityCanvas` (centered at `cy = h * 0.5`) and `#dmMonumentWord` (`Darkmatter` alone, zero `.dm-monument-tagline` element and zero `"Know your software."` copy inside the monument plane), while preserving `"Know your software."` in `<head>` SEO/OG/Twitter/JSON-LD metadata and `.closing-stage` (`<h2>Know your software.<br><span>Govern your fleet.</span></h2>`).
@@ -625,7 +631,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `37f2cf4bed090de31916227dedfe0e0fddb41addd22504ff7fb00360262757aa`
+- Repository signal fingerprint: `4a2b751f31cb05f8bd2145528b6433ba4564562ff7fc41ee624971905597bbdc`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (20 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

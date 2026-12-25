@@ -8326,12 +8326,9 @@ body.home-obsidian.has-dm-stage > header.nav.is-dm-revealed {
 }
 
 .dm-provenance-explain {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 14px;
-  padding: 2px 4px;
+  display: block;
+  max-width: 740px;
+  padding: 2px 2px 0;
   font-size: 12.5px;
   line-height: 1.48;
   color: rgba(232, 229, 220, 0.78);
@@ -8346,27 +8343,6 @@ body.home-obsidian.has-dm-stage > header.nav.is-dm-revealed {
   font-family: var(--font-mono);
   font-size: 11.5px;
   color: #bae6fd;
-}
-
-.dm-provenance-bridge {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-}
-
-.dm-provenance-bridge a {
-  color: #f8f6ef;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: rgba(248, 246, 239, 0.42);
-}
-
-.dm-provenance-bridge a:hover {
-  color: #7dd3fc;
-  text-decoration-color: #7dd3fc;
 }
 
 .dm-inspector-actions {

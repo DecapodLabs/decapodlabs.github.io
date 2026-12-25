@@ -1,5 +1,12 @@
 # Intent
 
+## Homepage Provenance Bridge Link Removal (`fend_01map4wc90mxc28z`)
+
+Streamline the homepage `#dmProvenanceExplain` provenance caption inside `#darkmatter-entry` (`index.html`) by removing the inline `<span class="dm-provenance-bridge">` link pair (`GATE cross-harness proof ->`, middle dot separator, and `Evidence & research ->`) while keeping the pinned structural export caption, `#dmPinnedShaInline` revision binding, and all other `/gate/` and `/research/` navigation/proof surfaces intact:
+- **Homepage Caption Cleanup (`index.html`):** Remove `<span class="dm-provenance-bridge">` and its `GATE cross-harness proof ->` / `·` / `Evidence & research ->` children from `#dmProvenanceExplain`, leaving the concise pinned-revision explanation (`Explore the architecture behind this site.` + `#dmPinnedShaInline`) directly beneath `.dm-provenance-strip` and bumping `styles.css?v=20261225-prov` on `index.html`.
+- **Dead Selector Removal & Tightened Alignment (`styles.css`):** Remove the unused `.dm-provenance-bridge`, `.dm-provenance-bridge a`, and `.dm-provenance-bridge a:hover` rules and tighten `.dm-provenance-explain` from `justify-content: space-between` flex layout to a left-aligned block (`max-width: 740px`) matching `.dm-primary-install`.
+- **Permanent Regression Gate (`tests/end_user_copy_and_footer_test.ts`):** Guard against re-introduction of `dm-provenance-bridge`, `GATE cross-harness proof`, and `Evidence & research` in `index.html`, verify `#dmProvenanceExplain` keeps `Explore the architecture behind this site.` and `#dmPinnedShaInline` with zero anchor links, and verify `styles.css` contains zero `.dm-provenance-bridge` rules while keeping `cloud-app-manifest.json`, `darkmatter/`, `admin/`, `pricing.html`, `pricing/index.html`, and `scripts/check-site.ts` byte-untouched and maintaining zero `U+2014` em-dashes.
+
 ## Standalone Top-of-Page Darkmatter Monument (`code_01map3ac0xww2907`)
 
 Execute a founder-directed surgical refinement on `decapodlabs.ai` (`index.html`, `styles.css`, `darkmatter-stage.js`) so the top-of-page `#dmMonumentPlane` presents **Darkmatter** alone without a secondary tagline, while preserving document metadata, closing-band copy, portal bundles, and static validation gates:
@@ -568,7 +575,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `37f2cf4bed090de31916227dedfe0e0fddb41addd22504ff7fb00360262757aa`
+- Repository signal fingerprint: `4a2b751f31cb05f8bd2145528b6433ba4564562ff7fc41ee624971905597bbdc`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (20 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

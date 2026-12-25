@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "85253be50922e54e63ba2f71514db5dbefb62feb",
+    "accepted_commit": "fa56a91d93f6e0150f56548011d78533282d8282",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -145,62 +145,53 @@
     }
   },
   "change": {
-    "id": "change_01MAP3DKY3SD0MDQNHQZP1BP5B",
-    "base_commit": "85253be50922e54e63ba2f71514db5dbefb62feb",
+    "id": "change_fend_01map4wc90mxc28z",
+    "base_commit": "fa56a91d93f6e0150f56548011d78533282d8282",
     "target_base": "origin/main"
   },
   "claims": {
-    "monument-darkmatter-alone": {
-      "statement": "Top-of-page #dmMonumentPlane on decapodlabs.ai renders 'Darkmatter' alone with no .dm-monument-tagline or 'Know your software.' line, optically balanced vertical rhythm and centered gravitational lensing ring on 1440x900 desktop and 390x844 mobile with 0 console errors and 0px horizontal overflow, while preserving 'Know your software.' in metadata and closing section and leaving cloud-app-manifest.json, darkmatter/, admin/, pricing*, and scripts/check-site.ts untouched.",
-      "falsifier": "Fails if #dmMonumentPlane contains dm-monument-tagline or 'Know your software.', if styles.css retains .dm-monument-tagline, if scripts/check-site.ts or deno test tests/ fails, if headless Chrome desktop/mobile renders show console errors or horizontal overflow or optical clipping, or if decapod validate is not publication_ready.",
+    "claim:homepage-provenance-bridge-removal": {
+      "statement": "Homepage index.html removes <span class=\"dm-provenance-bridge\"> (GATE cross-harness proof ->, middle dot, Evidence & research ->) from #dmProvenanceExplain while preserving #dmProvenanceExplain's pinned revision caption and #dmPinnedShaInline, removing dead .dm-provenance-bridge CSS rules from styles.css, keeping zero U+2014 em-dashes and untouched portal/validator boundaries, and enforcing regression coverage in tests/end_user_copy_and_footer_test.ts.",
+      "falsifier": "Fails if index.html contains dm-provenance-bridge, GATE cross-harness proof, or Evidence & research, if styles.css retains .dm-provenance-bridge, if any forbidden boundary path changes, or if scripts/check-site.ts, Deno test suites, or decapod validate fail.",
       "status": "supported",
       "proof_refs": [
-        "deno-test:92-passed-0-failed",
-        "headless-chrome:1440x900-390x844-0-errors-0px-overflow",
-        "scripts/check-site.ts:16-docs-838-assets-209-fragments-74-sitemap"
+        "decapod validate --format json",
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. tests/"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-monument-darkmatter-alone",
-      "summary": "Remove Know your software. tagline from top-of-page #dmMonumentPlane so Darkmatter stands alone, rebalance vertical rhythm and lensing center, update regression tests and living specs",
-      "input_digest": "sha256:637a163784e02c06a18c6221bc312dc2ac3a58d310b69e72c58c35e9216b4156",
+      "id": "ckpt-remove-provenance-bridge-fa56a91-01",
+      "summary": "Remove .dm-provenance-bridge links from homepage #dmProvenanceExplain, delete dead CSS rules, tighten .dm-provenance-explain layout, add regression tests, and update living specs on origin/main fa56a91.",
+      "input_digest": "sha256:7fe5a17a4ee3a48b43bdfa6e16977740776d78a24e13fc816f07356046b682c4",
       "proof_refs": [
-        "deno-test:92-passed-0-failed",
-        "headless-chrome:1440x900-390x844-verified",
-        "scripts/check-site.ts:passed"
-      ]
-    },
-    {
-      "id": "cp-monument-spec-reviews",
-      "summary": "Recorded current-content-bound spec reviews across ARCHITECTURE, INTERFACES, SECURITY, and OPERATIONS",
-      "input_digest": "sha256:0f1b4d459001bc51556b08d50baf72887f18097660b8c6bb06d180f295c8e094",
-      "proof_refs": [
-        "deno-test:92-passed-0-failed",
-        "scripts/check-site.ts:passed"
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. tests/",
+        "headless-chrome-1440x900-render"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MAP3DKY3SD0MDQNHQZP1BP5B": {
+    "intent:run_fend_01map4wc90mxc28z": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Do not touch cloud-app-manifest.json, darkmatter/, admin/, pricing.html, pricing/index.html, or scripts/check-site.ts; keep zero U+2014 em-dashes."
       ],
       "constraints": [
-        "frontend"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAP3DKY3SD0MDQNHQZP1BP5B",
+      "id": "intent:run_fend_01map4wc90mxc28z",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Remove Know your software tagline from top-of-page Darkmatter monument\n\nFounder-directed surgical edit on decapodlabs.ai: remove .dm-monument-tagline (Know your software.) from #dmMonumentPlane so Darkmatter stands alone, verify styles/JS/layout, update tests and living specs.",
-      "refined_intent": "Remove Know your software tagline from top-of-page Darkmatter monument\n\nFounder-directed surgical edit on decapodlabs.ai: remove .dm-monument-tagline (Know your software.) from #dmMonumentPlane so Darkmatter stands alone, verify styles/JS/layout, update tests and living specs.",
+      "raw_intent": "Remove GATE cross-harness proof ->, middle dot, and Evidence & research -> (<span class=\"dm-provenance-bridge\">) from #dmProvenanceExplain in index.html, clean up dead CSS/layout in styles.css, and add regression coverage in tests/end_user_copy_and_footer_test.ts.",
+      "refined_intent": "Remove .dm-provenance-bridge markup from index.html #dmProvenanceExplain, delete dead .dm-provenance-bridge CSS and tighten .dm-provenance-explain to block max-width 740px in styles.css, add regression assertions in tests/end_user_copy_and_footer_test.ts, update living specs, and verify via check-site, Deno tests, headless Chrome, and decapod validate.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -209,76 +200,81 @@
     "plan": {
       "constraints": {
         "file_touch_budget": null,
-        "forbidden_paths": []
+        "forbidden_paths": [
+          "cloud-app-manifest.json",
+          "darkmatter/",
+          "admin/",
+          "pricing.html",
+          "pricing/index.html",
+          "scripts/check-site.ts"
+        ]
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Remove Know your software tagline from top-of-page Darkmatter monument\n\nFounder-directed surgical edit on decapodlabs.ai: remove .dm-monument-tagline (Know your software.) from #dmMonumentPlane so Darkmatter stands alone, verify styles/JS/layout, update tests and living specs.",
+      "intent": "Remove <span class=\"dm-provenance-bridge\"> containing GATE cross-harness proof and Evidence & research links from #dmProvenanceExplain on homepage index.html, remove dead CSS rules and tighten .dm-provenance-explain layout in styles.css, add regression coverage in tests/end_user_copy_and_footer_test.ts, update living specs, and validate cleanly.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. tests/",
+        "decapod validate --format json"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented HTML/CSS/canvas vertical rhythm and lensing center adjustments plus updated tests/site_uplift_311_318_test.ts and tests/end_user_copy_and_footer_test.ts assertions",
-          "reviewed_code_fingerprint": "37f2cf4bed090de31916227dedfe0e0fddb41addd22504ff7fb00360262757aa",
-          "reviewed_diff_fingerprint": "d9f376fc69436302900d4b3acd5ece30da5fa7789c3545c8f5be53523c42f167",
-          "spec_material_hash": "22aabc5046767a329b03fd34c7e90953acfd3a5ce4c1a19ef593d5822600e1bc"
+          "reason": "Documented removal of .dm-provenance-bridge markup and dead CSS rules and simplified #dmProvenanceExplain layout.",
+          "reviewed_code_fingerprint": "4a2b751f31cb05f8bd2145528b6433ba4564562ff7fc41ee624971905597bbdc",
+          "reviewed_diff_fingerprint": "03ae77ce8e12e929df99efb88bfdd7c3d358be8dee9b0da8421a48a4a291e9dc",
+          "spec_material_hash": "b5de55f96637a39c8a9835b94a66b7ff714e862908acfcb6767c3cc575d38774"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented GET / monument contract (?v=20261225-monument), preserved immutable portal/script boundaries, and 92/92 Deno + headless Chrome desktop/mobile verification",
-          "reviewed_code_fingerprint": "37f2cf4bed090de31916227dedfe0e0fddb41addd22504ff7fb00360262757aa",
-          "reviewed_diff_fingerprint": "d9f376fc69436302900d4b3acd5ece30da5fa7789c3545c8f5be53523c42f167",
-          "spec_material_hash": "34f2687990a037954e2a5357b92a8930d44bca98390897fe8682294c00877eee"
+          "reason": "Documented streamlined GET / #dmProvenanceExplain surface, styles.css?v=20261225-prov cache key, preserved boundaries, and test coverage.",
+          "reviewed_code_fingerprint": "4a2b751f31cb05f8bd2145528b6433ba4564562ff7fc41ee624971905597bbdc",
+          "reviewed_diff_fingerprint": "03ae77ce8e12e929df99efb88bfdd7c3d358be8dee9b0da8421a48a4a291e9dc",
+          "spec_material_hash": "8eb381629b6e27e50568bc1a61c066878c9ef9faa4efe718a97cbaa6d17cba43"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No CI workflow, portal export procedure, or deployment topology changed; verification remains offline scripts/check-site.ts, Deno test suite (92/92), and headless Chrome visual checks",
-          "reviewed_code_fingerprint": "37f2cf4bed090de31916227dedfe0e0fddb41addd22504ff7fb00360262757aa",
-          "reviewed_diff_fingerprint": "d9f376fc69436302900d4b3acd5ece30da5fa7789c3545c8f5be53523c42f167",
+          "reason": "Homepage static HTML/CSS/test cleanup makes zero changes to workflows, deployment, release automation, or operational runbooks.",
+          "reviewed_code_fingerprint": "4a2b751f31cb05f8bd2145528b6433ba4564562ff7fc41ee624971905597bbdc",
+          "reviewed_diff_fingerprint": "03ae77ce8e12e929df99efb88bfdd7c3d358be8dee9b0da8421a48a4a291e9dc",
           "spec_material_hash": "cb1d86d1e49244bdae3a2a41620323a0bb8b7b9714dd0116c0dfc68cdf0dede2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Surgical static HTML/CSS/canvas spacing and test update only; all 95 cloud-app-manifest.json portal files, darkmatter/, admin/, pricing*, scripts/check-site.ts, zero-analytics boundaries, CSP/referrer rules, and confidentiality gates remain byte-unchanged and verified by 92/92 Deno tests",
-          "reviewed_code_fingerprint": "37f2cf4bed090de31916227dedfe0e0fddb41addd22504ff7fb00360262757aa",
-          "reviewed_diff_fingerprint": "d9f376fc69436302900d4b3acd5ece30da5fa7789c3545c8f5be53523c42f167",
+          "reason": "Removing two static anchor links inside #dmProvenanceExplain introduces no new egress, CSP, authentication, or trust boundary changes.",
+          "reviewed_code_fingerprint": "4a2b751f31cb05f8bd2145528b6433ba4564562ff7fc41ee624971905597bbdc",
+          "reviewed_diff_fingerprint": "03ae77ce8e12e929df99efb88bfdd7c3d358be8dee9b0da8421a48a4a291e9dc",
           "spec_material_hash": "b83ffcd31d6c9c419518082607787960ab6074bca2eefae5944769aede37f310"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Remove Know your software tagline from top-of-page Darkmatter monument",
+      "title": "Remove provenance bridge links from homepage #dmProvenanceExplain",
       "todo_ids": [
-        "code_01map3ac0xww2907"
+        "fend_01map4wc90mxc28z"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798186219Z"
+      "updated_at": "1798188434Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Do not touch cloud-app-manifest.json, darkmatter/, admin/, pricing.html, pricing/index.html, or scripts/check-site.ts; keep zero U+2014 em-dashes."
       ],
-      "artifact_hash": "sha256:68f9503bf39288d1816fd47507139e69d9d2e3db3d79c29cc09791ffc1ef92d1",
+      "artifact_hash": "sha256:20f16b115e12414fed209d45dabbe8f14b46cfe9a1996c13b23b91e260cf149c",
       "checks": [
         {
-          "name": "chrome-desktop-1440x900",
+          "name": "deno-test-suite",
           "status": "passed"
         },
         {
-          "name": "chrome-mobile-390x844",
-          "status": "passed"
-        },
-        {
-          "name": "deno-tests",
+          "name": "headless-chrome-render",
           "status": "passed"
         },
         {
@@ -286,93 +282,70 @@
           "status": "passed"
         }
       ],
-      "current_phase": "verify",
+      "completion_claim": "Removed .dm-provenance-bridge from index.html #dmProvenanceExplain, removed dead CSS rules and tightened .dm-provenance-explain alignment in styles.css, added regression assertions in tests/end_user_copy_and_footer_test.ts, updated living specs on origin/main fa56a91, and passed static-source and all 92 Deno tests.",
+      "current_phase": "validation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAP3DKY3SD0MDQNHQZP1BP5B",
+            "intent_id": "intent:run_fend_01map4wc90mxc28z",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAP3DKY3SD0MDQNHQZP1BP5B",
+            "intent_id": "intent:run_fend_01map4wc90mxc28z",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAP3DMCHDT2K650J0QY00J31",
+            "detail": "trajectory:run_fend_01map4wc90mxc28z",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAP3DKY3SD0MDQNHQZP1BP5B",
+            "intent_id": "intent:run_fend_01map4wc90mxc28z",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MAP3DMCHDT2K650J0QY00J31",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MAP3DKY3SD0MDQNHQZP1BP5B",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAP3DMCHDT2K650J0QY00J31": {
+          "run_fend_01map4wc90mxc28z": {
             "evidence_only": true,
-            "id": "branch_01MAP3DMCHDT2K650J0QY00J31",
-            "intent_id": "intent:change_01MAP3DKY3SD0MDQNHQZP1BP5B",
+            "id": "run_fend_01map4wc90mxc28z",
+            "intent_id": "intent:run_fend_01map4wc90mxc28z",
             "steps": [
               {
-                "action": "implement",
+                "action": "validation",
+                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
                 "custody_event_id": "event:4",
                 "observations": [
                   "index.html",
                   "styles.css",
                   "darkmatter-stage.js",
-                  "main.js",
-                  "tests/site_uplift_311_318_test.ts",
                   "tests/end_user_copy_and_footer_test.ts",
+                  "tests/site_uplift_311_318_test.ts",
                   "tests/craftsman_ui_ux_test.ts",
-                  ".decapod/config.toml",
-                  ".decapod/OVERRIDE.md"
-                ],
-                "proof_refs": [],
-                "scope": [
-                  "frontend"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "verify",
-                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-                "custody_event_id": "event:5",
-                "observations": [
                   "index.html",
                   "styles.css",
-                  "darkmatter-stage.js",
-                  "tests/site_uplift_311_318_test.ts",
                   "tests/end_user_copy_and_footer_test.ts",
                   ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
-                  "scripts/check-site.ts passed: 16 docs, 838 local assets, 209 fragment links, 74 sitemap URLs, javascript_compiled=true",
-                  "deno test tests/ passed: 92 passed, 0 failed across 19 suites including updated tests/site_uplift_311_318_test.ts and new #dmMonumentPlane test in tests/end_user_copy_and_footer_test.ts",
-                  "Headless Chrome CDP desktop (1440x900) and mobile (390x844) renders visually inspected via read_file: 0 console errors, 0 local 4xx/5xx, 0px overflow, hasTaglineEl=false, projectionState=verified, symmetric vertical rhythm (45px/46px desktop, 16px/16px mobile); scratch artifacts deleted"
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "scripts/check-site.ts passed: 16 documents, 836 local assets, 209 fragment links, 12 JSON-LD blocks, 74 sitemap URLs, JS compiled, 4 fragment controls.",
+                  "deno test tests/ passed: 92 passed | 0 failed across 19 suites including updated tests/end_user_copy_and_footer_test.ts.",
+                  "Headless Chrome 1440x900 render verified #dmProvenanceExplain aligns cleanly beneath .dm-provenance-strip with zero bridge links."
                 ],
                 "proof_refs": [
                   "static-source",
-                  "deno-tests",
-                  "chrome-desktop-1440x900",
-                  "chrome-mobile-390x844"
+                  "deno-test-suite",
+                  "headless-chrome-render"
                 ],
                 "scope": [
-                  "frontend"
+                  "root"
                 ],
-                "sequence": 5,
+                "sequence": 4,
                 "validation_findings": []
               }
             ]
@@ -380,51 +353,41 @@
         }
       },
       "declared_commands": [
-        "decapod rpc --op specs.refresh",
+        "decapod rpc --op specs.refresh --params '{}'",
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests/",
-        "headless Chrome CDP 1440x900 & 390x844 visual render & DOM verification"
+        "deno test --no-remote --no-npm --allow-read=. tests/"
       ],
       "destination": "pull request",
       "evidence": [
-        "Headless Chrome CDP desktop (1440x900) and mobile (390x844) renders visually inspected via read_file: 0 console errors, 0 local 4xx/5xx, 0px overflow, hasTaglineEl=false, projectionState=verified, symmetric vertical rhythm (45px/46px desktop, 16px/16px mobile); scratch artifacts deleted",
-        "deno test tests/ passed: 92 passed, 0 failed across 19 suites including updated tests/site_uplift_311_318_test.ts and new #dmMonumentPlane test in tests/end_user_copy_and_footer_test.ts",
-        "scripts/check-site.ts passed: 16 docs, 838 local assets, 209 fragment links, 74 sitemap URLs, javascript_compiled=true"
+        "Headless Chrome 1440x900 render verified #dmProvenanceExplain aligns cleanly beneath .dm-provenance-strip with zero bridge links.",
+        "deno test tests/ passed: 92 passed | 0 failed across 19 suites including updated tests/end_user_copy_and_footer_test.ts.",
+        "scripts/check-site.ts passed: 16 documents, 836 local assets, 209 fragment links, 12 JSON-LD blocks, 74 sitemap URLs, JS compiled, 4 fragment controls."
       ],
       "inspected_files": [
-        ".decapod/OVERRIDE.md",
-        ".decapod/config.toml",
         "darkmatter-stage.js",
         "index.html",
-        "main.js",
         "styles.css",
         "tests/craftsman_ui_ux_test.ts",
         "tests/end_user_copy_and_footer_test.ts",
         "tests/site_uplift_311_318_test.ts"
       ],
-      "intent_id": "intent:change_01MAP3DKY3SD0MDQNHQZP1BP5B",
+      "intent_id": "intent:run_fend_01map4wc90mxc28z",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
-        "darkmatter-stage.js",
+        ".decapod/managed/specs/VALIDATION.md",
         "index.html",
         "styles.css",
-        "tests/end_user_copy_and_footer_test.ts",
-        "tests/site_uplift_311_318_test.ts"
-      ],
-      "next_transitions": [
-        "Apply surgical monument edit, visually verify 1440x900 and 390x844 in headless Chrome, run check-site and Deno tests, update living specs, commit and validate",
-        "Checkpoint staged material, commit candidate, run decapod validate --format json",
-        "Refine plan and declare falsifiable checks"
+        "tests/end_user_copy_and_footer_test.ts"
       ],
       "repo_scope": [
-        "frontend"
+        "root"
       ],
-      "run_id": "branch_01MAP3DMCHDT2K650J0QY00J31",
+      "run_id": "run_fend_01map4wc90mxc28z",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01map3ac0xww2907",
+      "task_id": "fend_01map4wc90mxc28z",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
