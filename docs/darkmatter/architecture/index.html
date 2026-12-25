@@ -144,7 +144,7 @@
 +----------------------------------------------------------------------+
          |                                      |
          v (read-only)                          v (opt-in account)
-  Local Git checkout &amp;                  Decapod Cloud / Darkmatter Pro
+  Local Git checkout &amp;                  Darkmatter Pro
   .decapod/data/decapod.db              (internal/cloudaccount)</code></pre></div>
 <hr>
 <h2 id="core-components">Core Components<a class="docs-anchor" href="#core-components" aria-label="Link to Core Components">#</a></h2>
@@ -159,7 +159,7 @@
 <h3 id="5-bundled-runtime-amnion-bridge-internalbundle-internalamnionbridge">5. Bundled Runtime &amp; Amnion Bridge (<code>internal/bundle</code>, <code>internal/amnionbridge</code>)<a class="docs-anchor" href="#5-bundled-runtime-amnion-bridge-internalbundle-internalamnionbridge" aria-label="Link to 5. Bundled Runtime &amp; Amnion Bridge (internal/bundle, internal/amnionbridge)">#</a></h3>
 <ul><li>Verifies bundled <code>Pincher</code>, <code>Amnion</code>, and <code>Decapod</code> binaries against embedded SHA-256 digests (<code>darkmatter components --json</code>).</li><li>Automatically disables the local action boundary whenever Darkmatter runs with <code>--read-only</code>, <code>--fixture</code>, <code>--snapshot</code>, or <code>--remote-view-config</code>.</li></ul>
 <h3 id="6-local-vs-hosted-permission-boundary-internalcloudaccount">6. Local vs. Hosted Permission Boundary (<code>internal/cloudaccount</code>)<a class="docs-anchor" href="#6-local-vs-hosted-permission-boundary-internalcloudaccount" aria-label="Link to 6. Local vs. Hosted Permission Boundary (internal/cloudaccount)">#</a></h3>
-<ul><li>Solo local inspection requires no sign-in and keeps <code>.decapod/data/decapod.db</code> strictly on your machine.</li><li>When signed in to Darkmatter Pro / Decapod Cloud, repository access and Observer vs. Contributor permissions are enforced at the service boundary.</li></ul>
+<ul><li>Solo local inspection requires no sign-in and keeps <code>.decapod/data/decapod.db</code> strictly on your machine.</li><li>When signed in to Darkmatter Pro, repository access and Observer vs. Contributor permissions are enforced at the service boundary.</li></ul>
     </div>
     <div class="docs-article-meta">
       <span>Owned by <code>DecapodLabs/darkmatter</code></span>
