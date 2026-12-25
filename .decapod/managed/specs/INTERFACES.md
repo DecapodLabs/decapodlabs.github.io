@@ -1,5 +1,11 @@
 # Interfaces
 
+## Published `20261224-pro-purchase-first-v2` Portal & Embedded Pricing Catalog Surface (`bugs_01map2g9y8g4v9ns`)
+
+- **`GET /cloud-app-manifest.json` & `GET /shared/pricing-catalog.js?v=20261224-pro-purchase-first-v2`:** Publishes `asset_release: "20261224-pro-purchase-first-v2"`, `source_revision: "9f25ca7f779e811a92627dac9d9f97f8d4856b31"`, `source_clean: true`, and exact SHA-256 digests across all 96 bundle files (`95` from `20261224-decapodlabs-public-estate-274` + `shared/pricing-catalog.js`). `shared/pricing-catalog.js` exposes frozen `globalThis.DecapodPricingCatalog` (`pricing_version: "2026_11_18_v6"`, `currency: "usd"`, standard Contributor `$50/mo` / `$552/yr`, Observer `$20/mo` / `$220.80/yr`, volume threshold rules, and `calculatePlanSubtotal`).
+- **`GET /darkmatter/`, `GET /admin/`, `GET /pricing/`, & `GET /pricing.html`:** All four routes load `/shared/pricing-catalog.js?v=20261224-pro-purchase-first-v2` (`defer`), stamp `<meta name="decapod-asset-release" content="20261224-pro-purchase-first-v2">`, expose uniform (`Repositories x Contributors per repository` + `Observers per repository`) and `Customize per repository` allocation controls with zero silent coercion, render `#dm-purchase-panel` for both pre- and post-OAuth checkout with `#dm-purchase-target-choice` (`#dm-purchase-target-new`, `#dm-purchase-target-existing`) and `"Calculated at Stripe Checkout"` tax notice, omit `#dm-onboard-switch-to-verify-btn`, and preserve plain `/darkmatter/` organic preview untouched.
+- **Verification Surface:** Verified by untouched `scripts/check-site.ts`, updated `tests/publication_provenance_test.ts` (`96/96` SHA-256 digest & metadata verification) and full Deno test suite (`tests/`), `decapod validate --format json`, and post-deploy live Chrome Desktop + Mobile checks against `https://decapodlabs.ai/darkmatter/`.
+
 ## Restored Original-Dimensions Darkmatter 3D Constellation, Amoeba Title Hover, 5-Step Hero & Pincher/Amnion Surface (`fend_01mapc0c9cpybpbt`)
 
 - **`GET /` (`index.html`, `styles.css?v=20261225-amoeba`, `darkmatter-stage.js?v=20261225-amoeba`):** Serves the restored pre-`#347`-dimensions 3D constellation inside `#darkmatter-entry` (`#dmSpatialCanvas`) with full 360-degree quaternion drag/flick physics (`cursor: grab` / `grabbing`, `touch-action: pan-y`, zero wheel hijacking, zero text selection). Renders `#dmMonumentPlane` (no `#dmTitleGravityCanvas`, zero background/box/ring/halo) with `#dmMonumentWord` letter-clipped orange/blue amoeba hover spotlight, followed by `#dmHeroCopybarWrap`, wide-open middle constellation window, `.dm-hero-inner` bottom-30% headline/copy + 3-button `.dm-hero-actions` row (`.btn-dm-pro` `Darkmatter Pro ($50/mo) ->`, `Open in browser ->`, `Talk to us ->`), and `#dmScrollCue` (`↓`). Renders `#components` as a 6-card symmetric 3x2 desktop grid (`Darkmatter`, `Decapod`, `Memoria`, `Amnion` built into Darkmatter & standalone, `Pincher` built into Darkmatter & standalone with `/assets/icons/pincher.{webp,png}`, `Clack`).
@@ -662,8 +668,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `12b3aab87f9d7ecc19d4cd13812b4163fcb26e2155642e40f0da459f3c3a4f69`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (22 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `8885df11c3b0696bb08ef01ecd894291b046d19ee68dcba75dfd138638a569fe`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (22 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

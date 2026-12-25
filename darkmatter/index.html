@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#070b13">
 <meta name="referrer" content="no-referrer">
 <meta name="decapod-flow-contract" content="1">
-<meta name="decapod-asset-release" content="20261224-decapodlabs-public-estate-274">
+<meta name="decapod-asset-release" content="20261224-pro-purchase-first-v2">
 <meta name="darkmatter-shared-source" content="8cf166eb6ad750fe2cc0d4c35d70832c3e647131">
 <meta name="darkmatter-public-preview" content="decapodlabs-estate">
 <meta name="description" content="Explore repository architecture, dependencies, and revision history in Darkmatter. Connect a GitHub repository for shared team decisions and commit-bound checks, or install on Apple Silicon.">
@@ -27,16 +27,17 @@
 <meta name="twitter:image:alt" content="Darkmatter v5 spatial architecture graph showing source modules, dependencies, and revision timeline">
 <link rel="canonical" href="https://decapodlabs.ai/darkmatter/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261224-decapodlabs-public-estate-274">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/8cf166eb6ad750fe2cc0d4c35d70832c3e647131/superstructure.css?v=20261224-decapodlabs-public-estate-274">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/8cf166eb6ad750fe2cc0d4c35d70832c3e647131/workspace.css?v=20261224-decapodlabs-public-estate-274">
-<link rel="stylesheet" href="/admin/admin.css?v=20261224-decapodlabs-public-estate-274&amp;preview=film-dock">
-<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261224-decapodlabs-public-estate-274">
-<script src="/cloud-flow.js?v=20261224-decapodlabs-public-estate-274" defer></script>
-<script src="/admin/darkmatter-cloud-parity.js?v=20261224-decapodlabs-public-estate-274" defer></script>
-<script src="/admin/darkmatter-ui.js?v=20261224-decapodlabs-public-estate-274" defer></script>
-<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261224-decapodlabs-public-estate-274"></script>
-<script src="/admin/admin.js?v=20261224-decapodlabs-public-estate-274&amp;preview=film-dock" defer></script>
+<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261224-pro-purchase-first-v2">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/8cf166eb6ad750fe2cc0d4c35d70832c3e647131/superstructure.css?v=20261224-pro-purchase-first-v2">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/8cf166eb6ad750fe2cc0d4c35d70832c3e647131/workspace.css?v=20261224-pro-purchase-first-v2">
+<link rel="stylesheet" href="/admin/admin.css?v=20261224-pro-purchase-first-v2&amp;preview=film-dock">
+<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261224-pro-purchase-first-v2">
+<script src="/shared/pricing-catalog.js?v=20261224-pro-purchase-first-v2" defer></script>
+<script src="/cloud-flow.js?v=20261224-pro-purchase-first-v2" defer></script>
+<script src="/admin/darkmatter-cloud-parity.js?v=20261224-pro-purchase-first-v2" defer></script>
+<script src="/admin/darkmatter-ui.js?v=20261224-pro-purchase-first-v2" defer></script>
+<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261224-pro-purchase-first-v2"></script>
+<script src="/admin/admin.js?v=20261224-pro-purchase-first-v2&amp;preview=film-dock" defer></script>
 <title>Darkmatter · Know your software.</title>
 </head>
 <body class="ds-body admin-page dm-unified-app dm-landing" data-theme="dark" data-team-offers="enabled">
@@ -305,64 +306,166 @@
       </section>
     </div>
 
-    <!-- Signed-Out Purchase-First Commercial Panel (shown ONLY when purchase intent is present) -->
-    <div class="dm-purchase-overlay" id="dm-purchase-panel" hidden role="dialog" aria-modal="true" aria-labelledby="dm-purchase-heading">
+    <!-- Unified Purchase-First Commercial Panel (mounted for BOTH pre-login configuration AND post-login confirmation) -->
+    <div class="dm-purchase-overlay" id="dm-purchase-panel" data-auth-state="signed-out" hidden role="dialog" aria-modal="true" aria-labelledby="dm-purchase-heading">
       <section class="ds-card dm-glass-card dm-purchase-card">
         <header class="dm-purchase-head">
           <div>
-            <p class="ds-eyebrow">Darkmatter Pro · Team Plan</p>
+            <p class="ds-eyebrow" id="dm-purchase-eyebrow">Darkmatter Pro · Team Plan</p>
             <h1 class="ds-section-title" id="dm-purchase-heading">Start your Darkmatter Pro workspace</h1>
           </div>
-          <span class="ds-badge ds-badge-success" id="dm-purchase-cadence-badge">Monthly</span>
+          <div class="dm-purchase-head-right">
+            <span class="ds-badge ds-badge-success" id="dm-purchase-cadence-badge">Monthly</span>
+            <span class="ds-badge dm-purchase-auth-badge" id="dm-purchase-auth-badge" hidden>Signed in</span>
+            <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="dm-purchase-close-btn" aria-label="Close checkout" hidden>✕</button>
+          </div>
         </header>
 
-        <p class="ds-copy dm-purchase-lead" id="dm-purchase-lead">Select your seats and billing cycle, verify your identity with GitHub, and review an exact server quote before Stripe Checkout. No GitHub repository admin access is required to purchase.</p>
+        <p class="ds-copy dm-purchase-lead" id="dm-purchase-lead">Select your seats and billing cycle, verify your identity with GitHub, and confirm your exact quote right here before Stripe Checkout. No GitHub repository admin access is required to purchase.</p>
 
         <p class="dm-purchase-repo-pill" id="dm-purchase-repo-pill" hidden></p>
 
-        <div class="dm-purchase-cadence-row" role="group" aria-label="Billing cycle">
-          <button type="button" class="dm-purchase-cadence-btn is-active" id="dm-purchase-cadence-month" aria-pressed="true">Monthly</button>
-          <button type="button" class="dm-purchase-cadence-btn" id="dm-purchase-cadence-year" aria-pressed="false">Annual (Save 8%)</button>
+        <!-- Post-Login Compact Order Summary (default collapsed view so buyer never re-fills a second form) -->
+        <div class="dm-purchase-summary-card" id="dm-purchase-signed-in-summary" hidden>
+          <div class="dm-purchase-summary-head">
+            <span class="dm-purchase-summary-kicker">Order summary</span>
+            <button type="button" class="ds-link-btn dm-purchase-edit-toggle" id="dm-purchase-edit-toggle" aria-expanded="false" aria-controls="dm-purchase-editor-wrap">Edit seats</button>
+          </div>
+          <p class="dm-purchase-summary-line ds-tabular" id="dm-purchase-summary-line"></p>
+          <ul class="dm-purchase-summary-repos ds-tabular" id="dm-purchase-summary-repos" hidden></ul>
         </div>
 
-        <div class="dm-purchase-grid">
-          <div class="ds-field">
-            <label for="dm-purchase-repos">Repositories</label>
-            <input id="dm-purchase-repos" class="ds-input ds-tabular" type="number" min="1" max="100" step="1" value="1">
+        <!-- Seat & Billing Cycle Editor (visible pre-login; collapsed behind "Edit seats" post-login) -->
+        <div class="dm-purchase-editor-wrap" id="dm-purchase-editor-wrap">
+          <div class="dm-purchase-cadence-row" role="group" aria-label="Billing cycle">
+            <button type="button" class="dm-purchase-cadence-btn is-active" id="dm-purchase-cadence-month" aria-pressed="true">Monthly</button>
+            <button type="button" class="dm-purchase-cadence-btn" id="dm-purchase-cadence-year" aria-pressed="false">Annual (Save 8%)</button>
           </div>
-          <div class="ds-field">
-            <label for="dm-purchase-contributors">Contributors ($50/mo)</label>
-            <input id="dm-purchase-contributors" class="ds-input ds-tabular" type="number" min="1" max="1000" step="1" value="1">
+
+          <div class="dm-purchase-mode-row">
+            <span class="ds-hint" id="dm-purchase-mode-hint">Same seats on every repository</span>
+            <button type="button" class="ds-link-btn dm-purchase-mode-toggle" id="dm-purchase-mode-toggle">Customize per repository</button>
           </div>
-          <div class="ds-field" id="dm-purchase-observers-wrap">
-            <label for="dm-purchase-observers">Observers ($20/mo)</label>
-            <input id="dm-purchase-observers" class="ds-input ds-tabular" type="number" min="0" max="1000" step="1" value="0">
+
+          <div class="dm-purchase-grid" id="dm-purchase-uniform-grid">
+            <div class="ds-field">
+              <label for="dm-purchase-repos" id="dm-purchase-repos-label">Repositories <span class="dm-purchase-rate">1-100</span></label>
+              <input id="dm-purchase-repos" class="ds-input ds-tabular" type="number" inputmode="numeric" min="1" max="100" step="1" value="1">
+            </div>
+            <div class="ds-field">
+              <label for="dm-purchase-contributors" id="dm-purchase-contributors-label">Contributors per repository <span class="dm-purchase-rate" id="dm-purchase-contributors-rate">$50/mo per seat</span></label>
+              <input id="dm-purchase-contributors" class="ds-input ds-tabular" type="number" inputmode="numeric" min="1" max="100" step="1" value="1">
+            </div>
+            <div class="ds-field" id="dm-purchase-observers-wrap">
+              <label for="dm-purchase-observers" id="dm-purchase-observers-label">Observers per repository <span class="dm-purchase-rate" id="dm-purchase-observers-rate">$20/mo per seat</span></label>
+              <input id="dm-purchase-observers" class="ds-input ds-tabular" type="number" inputmode="numeric" min="0" max="100" step="1" value="0">
+            </div>
           </div>
+
+          <div class="dm-purchase-custom-bar" id="dm-purchase-custom-bar" hidden>
+            <span class="ds-hint" id="dm-purchase-custom-rates">Contributor: $50/mo · Observer: $20/mo per seat</span>
+            <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="dm-purchase-add-repo">+ Add repository</button>
+          </div>
+
+          <p class="dm-purchase-notice" id="dm-purchase-notice" role="status" aria-live="polite" hidden></p>
+          <p class="dm-purchase-validation" id="dm-purchase-validation" role="alert" aria-live="polite" hidden></p>
+
+          <ul class="dm-purchase-breakdown" id="dm-purchase-breakdown-list" aria-label="Per-repository seat plan" hidden></ul>
         </div>
 
-        <ul class="dm-purchase-breakdown" id="dm-purchase-breakdown-list" aria-label="Per-repository seat plan" hidden></ul>
+        <!-- Post-Login Existing-Customer Explicit Choice (never inferred when adminOrgs > 0) -->
+        <fieldset class="dm-purchase-target-choice" id="dm-purchase-target-choice" hidden>
+          <legend class="dm-purchase-choice-legend">Where should these seats apply?</legend>
+          <div class="dm-purchase-choice-options">
+            <label class="dm-purchase-choice-option" id="dm-purchase-target-new-card">
+              <input type="radio" name="dm-purchase-target" id="dm-purchase-target-new" value="new_workspace">
+              <span class="dm-purchase-choice-body">
+                <strong>Start a new Darkmatter Pro workspace</strong>
+                <span class="ds-hint">Creates a new workspace with your exact configured seats. Supports Contributors and Observers in one checkout.</span>
+              </span>
+            </label>
+            <div class="ds-field dm-purchase-workspace-field" id="dm-purchase-workspace-label-wrap" hidden>
+              <label for="dm-purchase-workspace-label">Workspace name (optional)</label>
+              <input id="dm-purchase-workspace-label" class="ds-input" type="text" maxlength="100" autocomplete="organization" placeholder="Acme Engineering">
+            </div>
+            <label class="dm-purchase-choice-option" id="dm-purchase-target-existing-card">
+              <input type="radio" name="dm-purchase-target" id="dm-purchase-target-existing" value="existing_org">
+              <span class="dm-purchase-choice-body">
+                <strong id="dm-purchase-target-existing-title">Add this capacity to an existing organization</strong>
+                <span class="ds-hint" id="dm-purchase-target-existing-sub">Adds these repository slots and Contributor seats on top of your current subscription without reducing existing seats.</span>
+              </span>
+            </label>
+            <div class="ds-field dm-purchase-existing-org-field" id="dm-purchase-existing-org-wrap" hidden>
+              <label for="dm-purchase-existing-org-select">Target organization</label>
+              <select id="dm-purchase-existing-org-select" class="ds-select"></select>
+            </div>
+          </div>
+          <p class="dm-purchase-notice" id="dm-purchase-target-note" role="status" aria-live="polite" hidden></p>
+        </fieldset>
 
-        <div class="exp-quote-box dm-purchase-estimate-box">
+        <!-- Pre-Login Instant Catalog Estimate -->
+        <div class="exp-quote-box dm-purchase-estimate-box" id="dm-purchase-estimate-box">
           <div class="exp-quote-row">
             <span>Pre-tax estimate</span>
             <strong class="exp-quote-total ds-tabular" id="dm-purchase-estimate-total">$50.00 / mo</strong>
           </div>
-          <p class="ds-hint ds-tabular" id="dm-purchase-estimate-sub" style="margin:6px 0 0">1 repository · 1 Contributor · USD before applicable tax</p>
+          <ul class="dm-purchase-line-items ds-tabular" id="dm-purchase-estimate-lines" aria-label="Seat calculation line items"></ul>
+          <p class="ds-hint ds-tabular" id="dm-purchase-estimate-sub" style="margin:6px 0 0">1 repository · 1 Contributor seat · billed monthly before tax</p>
         </div>
 
-        <ul class="dm-purchase-disclosures" aria-label="Commercial disclosures">
+        <!-- Post-Login Server-Verified Checkout Summary -->
+        <div class="exp-quote-box dm-purchase-server-quote-box" id="dm-purchase-server-quote-box" hidden>
+          <div class="dm-purchase-quote-rows">
+            <div class="dm-purchase-quote-row">
+              <span>Subtotal</span>
+              <span class="ds-tabular" id="dm-purchase-quote-subtotal">--</span>
+            </div>
+            <div class="dm-purchase-quote-row">
+              <span>Tax</span>
+              <span class="ds-tabular" id="dm-purchase-quote-tax">Calculated at Stripe Checkout</span>
+            </div>
+            <div class="dm-purchase-quote-row dm-purchase-quote-row-total">
+              <span id="dm-purchase-quote-total-label">Total</span>
+              <strong class="exp-quote-total ds-tabular" id="dm-purchase-quote-total">Calculating…</strong>
+            </div>
+          </div>
+          <p class="ds-hint ds-tabular" id="dm-purchase-quote-breakdown" style="margin:8px 0 0"></p>
+          <p class="ds-hint ds-tabular" id="dm-purchase-quote-details" style="margin:4px 0 0"></p>
+          <p class="ds-hint" id="dm-purchase-overseer-note" hidden style="margin:6px 0 0"></p>
+        </div>
+
+        <div class="ds-card-subtle dm-pending-recovery-card" id="dm-purchase-pending-order-recovery" hidden style="margin-top:12px">
+          <p class="ds-hint" id="dm-purchase-pending-order-msg" style="margin:0 0 10px">An earlier checkout session is still open for this workspace. Resume it or cancel it to start fresh with updated seats.</p>
+          <div class="admin-actions" style="margin-top:0">
+            <button type="button" class="ds-btn ds-btn-primary ds-btn-sm" id="dm-purchase-resume-pending-btn">Resume open checkout</button>
+            <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="dm-purchase-cancel-pending-btn">Update seats &amp; start fresh</button>
+          </div>
+        </div>
+
+        <ul class="dm-purchase-disclosures" id="dm-purchase-disclosures" aria-label="Commercial disclosures">
           <li>Renews automatically at the selected cycle; cancel anytime to stop future renewals.</li>
           <li>Applicable sales tax or VAT is calculated at Stripe Checkout. Zero agent or device fees.</li>
           <li>Zero GitHub repository admin privileges required to purchase; connect repositories after payment or invite an engineering admin.</li>
         </ul>
 
-        <div class="dm-purchase-cta-stack">
+        <div class="dm-purchase-cta-stack" id="dm-purchase-signed-out-actions">
           <button type="button" class="ds-btn dm-access-primary dm-purchase-primary-btn" id="dm-purchase-signin-btn">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
             <span id="dm-purchase-signin-label">Continue with GitHub to Checkout →</span>
           </button>
           <button type="button" class="ds-link-btn dm-purchase-explore-btn" id="dm-purchase-explore-btn">Explore free live estate</button>
         </div>
+
+        <div class="dm-purchase-cta-stack" id="dm-purchase-signed-in-actions" hidden>
+          <label class="checkbox-row dm-purchase-consent-row" id="dm-purchase-consent-row">
+            <input type="checkbox" id="dm-purchase-consent">
+            <span id="dm-purchase-consent-copy">I authorize recurring billing for the verified total above (applicable tax calculated at Stripe Checkout). Cancellation stops future renewals.</span>
+          </label>
+          <p class="dm-purchase-consent-error" id="dm-purchase-consent-error" role="alert" aria-live="polite" hidden></p>
+          <button type="button" class="ds-btn ds-btn-primary dm-purchase-primary-btn" id="dm-purchase-pay-btn" disabled>Pay with Stripe →</button>
+          <button type="button" class="ds-link-btn dm-purchase-explore-btn" id="dm-purchase-open-billing-settings-btn" hidden>Or manage existing billing in Settings</button>
+        </div>
+
         <p class="ds-hint" id="dm-purchase-status" role="status" aria-live="polite" style="margin:8px 0 0"></p>
       </section>
     </div>
@@ -464,28 +567,41 @@
             <input id="dm-onboard-purchase-workspace-label" class="ds-input" type="text" maxlength="100" autocomplete="organization" placeholder="Acme Engineering">
           </div>
 
-          <div class="dm-purchase-inline-grid">
-            <div class="ds-field">
-              <label for="dm-onboard-purchase-repos">Repositories</label>
-              <input id="dm-onboard-purchase-repos" class="ds-input ds-tabular" type="number" min="1" max="100" step="1" value="1">
-            </div>
-            <div class="ds-field">
-              <label for="dm-onboard-purchase-contributors">Contributors</label>
-              <input id="dm-onboard-purchase-contributors" class="ds-input ds-tabular" type="number" min="1" max="1000" step="1" value="1">
-            </div>
-            <div class="ds-field" id="dm-onboard-purchase-observers-wrap">
-              <label for="dm-onboard-purchase-observers">Observers</label>
-              <input id="dm-onboard-purchase-observers" class="ds-input ds-tabular" type="number" min="0" max="1000" step="1" value="0">
-            </div>
-          </div>
-
-          <div class="ds-field" style="margin-top:10px">
+          <div class="ds-field" style="margin-bottom:10px">
             <label for="dm-onboard-purchase-cadence">Billing cycle</label>
             <select id="dm-onboard-purchase-cadence" class="ds-select">
               <option value="month">Monthly</option>
               <option value="year">Annual (Save 8%)</option>
             </select>
           </div>
+
+          <div class="dm-purchase-mode-row">
+            <span class="ds-hint" id="dm-onboard-purchase-mode-hint">Same seats on every repository</span>
+            <button type="button" class="ds-link-btn dm-purchase-mode-toggle" id="dm-onboard-purchase-mode-toggle">Customize per repository</button>
+          </div>
+
+          <div class="dm-purchase-inline-grid" id="dm-onboard-purchase-uniform-grid">
+            <div class="ds-field">
+              <label for="dm-onboard-purchase-repos" id="dm-onboard-purchase-repos-label">Repositories <span class="dm-purchase-rate">1-100</span></label>
+              <input id="dm-onboard-purchase-repos" class="ds-input ds-tabular" type="number" inputmode="numeric" min="1" max="100" step="1" value="1">
+            </div>
+            <div class="ds-field">
+              <label for="dm-onboard-purchase-contributors" id="dm-onboard-purchase-contributors-label">Contributors per repository <span class="dm-purchase-rate" id="dm-onboard-purchase-contributors-rate">$50/mo per seat</span></label>
+              <input id="dm-onboard-purchase-contributors" class="ds-input ds-tabular" type="number" inputmode="numeric" min="1" max="100" step="1" value="1">
+            </div>
+            <div class="ds-field" id="dm-onboard-purchase-observers-wrap">
+              <label for="dm-onboard-purchase-observers" id="dm-onboard-purchase-observers-label">Observers per repository <span class="dm-purchase-rate" id="dm-onboard-purchase-observers-rate">$20/mo per seat</span></label>
+              <input id="dm-onboard-purchase-observers" class="ds-input ds-tabular" type="number" inputmode="numeric" min="0" max="100" step="1" value="0">
+            </div>
+          </div>
+
+          <div class="dm-purchase-custom-bar" id="dm-onboard-purchase-custom-bar" hidden>
+            <span class="ds-hint" id="dm-onboard-purchase-custom-rates">Contributor: $50/mo · Observer: $20/mo per seat</span>
+            <button type="button" class="ds-btn ds-btn-secondary ds-btn-sm" id="dm-onboard-purchase-add-repo">+ Add repository</button>
+          </div>
+
+          <p class="dm-purchase-notice" id="dm-onboard-purchase-notice" role="status" aria-live="polite" hidden></p>
+          <p class="dm-purchase-validation" id="dm-onboard-purchase-validation" role="alert" aria-live="polite" hidden></p>
 
           <ul class="dm-purchase-breakdown" id="dm-onboard-purchase-breakdown" aria-label="Planned repository slot breakdown" hidden></ul>
 
@@ -507,14 +623,14 @@
             </div>
           </div>
 
-          <label class="checkbox-row dm-purchase-consent-row" style="margin-top:12px">
+          <label class="checkbox-row dm-purchase-consent-row" id="dm-onboard-purchase-consent-row" style="margin-top:12px">
             <input type="checkbox" id="dm-onboard-purchase-consent">
             <span>I authorize recurring billing for the verified total above (applicable tax calculated at Stripe Checkout). Cancellation stops future renewals.</span>
           </label>
+          <p class="dm-purchase-consent-error" id="dm-onboard-purchase-consent-error" role="alert" aria-live="polite" hidden></p>
 
           <div class="admin-actions" style="margin-top:12px">
             <button type="button" class="ds-btn ds-btn-primary" id="dm-onboard-purchase-checkout-btn" disabled style="width:100%">Proceed to Stripe Checkout →</button>
-            <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" id="dm-onboard-switch-to-verify-btn" style="width:100%">Connect a repository first instead</button>
           </div>
         </section>
 

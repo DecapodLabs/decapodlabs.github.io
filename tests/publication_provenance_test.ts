@@ -15,7 +15,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   assert(manifest.version === 1, 'manifest version === 1');
   assert(manifest.product === 'decapod-cloud-web', 'manifest product === decapod-cloud-web');
   assert(manifest.contract_version === 1, 'manifest contract_version === 1');
-  assert(manifest.asset_release === '20261224-decapodlabs-public-estate-274', 'manifest asset_release');
+  assert(manifest.asset_release === '20261224-pro-purchase-first-v2', 'manifest asset_release');
   assert(typeof manifest.source_revision === 'string' && /^[a-f0-9]{40}$/.test(manifest.source_revision), 'source_revision 40-char git SHA');
   assert(manifest.source_clean === true, 'source_clean === true');
   assert(manifest.files && typeof manifest.files === 'object', 'manifest.files object present');
@@ -27,6 +27,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   const scopedRoot = `${sharedRoot}${superManifest.source_commit}/`;
 
   const expectedPaths = [
+    'shared/pricing-catalog.js',
     'cloud-flow.js',
     'shared/legacy-handoff.js',
     'shared/commercial-ui.css',
@@ -115,7 +116,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   const viewer = await Deno.readTextFile('admin/darkmatter-repository.js');
   assert(adapter.includes(`from './darkmatter-repository.js?v=${manifest.asset_release}'`), 'repository viewer release key');
   assert(viewer.includes(`from './darkmatter-git-evidence.js?v=${manifest.asset_release}'`), 'evidence reader release key');
-  assert(expectedPaths.length === 95 && Object.keys(manifest.files).length === expectedPaths.length, 'exact 95-file public bundle inventory');
+  assert(expectedPaths.length === 96 && Object.keys(manifest.files).length === expectedPaths.length, 'exact 96-file public bundle inventory');
   for (const rel of expectedPaths) {
     const expectedHash = manifest.files[rel];
     assert(typeof expectedHash === 'string' && /^[a-f0-9]{64}$/.test(expectedHash), `valid sha256 entry for ${rel}`);

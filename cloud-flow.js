@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  var ASSET_RELEASE = "20261224-decapodlabs-public-estate-274";
+  var ASSET_RELEASE = "20261224-pro-purchase-first-v2";
   var CONTRACT_VERSION = 1;
   var RUNTIME_CONFIG_CACHE_TTL_SEC = 300;
   var LEGACY_HANDOFF_QUERY_PARAMS = Object.freeze([
@@ -1634,11 +1634,16 @@
     var rawPricing = data.pricing_summary && typeof data.pricing_summary === "object" && !Array.isArray(data.pricing_summary)
       ? data.pricing_summary
       : null;
+    var catalog = typeof root !== "undefined" && root && root.DecapodPricingCatalog ? root.DecapodPricingCatalog : null;
+    var defaultContribMonth = catalog ? catalog.contributor.monthly_cents : 5000;
+    var defaultContribYear = catalog ? catalog.contributor.annual_cents : 55200;
+    var defaultObsMonth = catalog ? catalog.observer.monthly_cents : 2000;
+    var defaultObsYear = catalog ? catalog.observer.annual_cents : 22080;
     var pricingSummary = {
-      contributorMonthlyCents: rawPricing && Number.isSafeInteger(rawPricing.contributor_monthly_cents) ? rawPricing.contributor_monthly_cents : 5000,
-      contributorAnnualCents: rawPricing && Number.isSafeInteger(rawPricing.contributor_annual_cents) ? rawPricing.contributor_annual_cents : 55200,
-      overseerMonthlyCents: rawPricing && Number.isSafeInteger(rawPricing.overseer_monthly_cents) ? rawPricing.overseer_monthly_cents : 2000,
-      overseerAnnualCents: rawPricing && Number.isSafeInteger(rawPricing.overseer_annual_cents) ? rawPricing.overseer_annual_cents : 22080,
+      contributorMonthlyCents: rawPricing && Number.isSafeInteger(rawPricing.contributor_monthly_cents) ? rawPricing.contributor_monthly_cents : defaultContribMonth,
+      contributorAnnualCents: rawPricing && Number.isSafeInteger(rawPricing.contributor_annual_cents) ? rawPricing.contributor_annual_cents : defaultContribYear,
+      overseerMonthlyCents: rawPricing && Number.isSafeInteger(rawPricing.overseer_monthly_cents) ? rawPricing.overseer_monthly_cents : defaultObsMonth,
+      overseerAnnualCents: rawPricing && Number.isSafeInteger(rawPricing.overseer_annual_cents) ? rawPricing.overseer_annual_cents : defaultObsYear,
       overseerEnabled: rawPricing ? Boolean(rawPricing.overseer_enabled) : false
     };
     return {

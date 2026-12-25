@@ -1,13 +1,22 @@
 (function (root) {
   "use strict";
 
-  var ASSET_RELEASE = "20261224-decapodlabs-public-estate-274";
+  var ASSET_RELEASE = "20261224-pro-purchase-first-v2";
   var SCHEMA_VERSION = "darkmatter.public_estimate.v1";
-  var CONTRIBUTOR_MONTHLY_CENTS = 5000;
-  var CONTRIBUTOR_ANNUAL_CENTS = 55200;
-  var OBSERVER_MONTHLY_CENTS = 2000;
-  var OBSERVER_ANNUAL_CENTS = 22080;
-  var ANNUAL_DISCOUNT_RATE = 0.08;
+  function getCatalog() {
+    var cat = root && root.DecapodPricingCatalog;
+    if (!cat || !cat.contributor || !cat.observer) {
+      throw new Error("missing_embedded_pricing_catalog");
+    }
+    return cat;
+  }
+  var CATALOG = getCatalog();
+  var PRICING_VERSION = CATALOG.pricing_version;
+  var CONTRIBUTOR_MONTHLY_CENTS = CATALOG.contributor.monthly_cents;
+  var CONTRIBUTOR_ANNUAL_CENTS = CATALOG.contributor.annual_cents;
+  var OBSERVER_MONTHLY_CENTS = CATALOG.observer.monthly_cents;
+  var OBSERVER_ANNUAL_CENTS = CATALOG.observer.annual_cents;
+  var ANNUAL_DISCOUNT_RATE = CATALOG.annual_discount_rate;
   var MAX_REPOS = 100;
   var MAX_SEATS_PER_REPO = 1000;
 
@@ -96,6 +105,18 @@
     var cfg = input && typeof input === "object" ? input : {};
     var billing = normalizeCadence(cfg.billing !== undefined ? cfg.billing : cfg.cadence);
     var repos = normalizeRepos(cfg.repos);
+    var cat = getCatalog();
+    var volOpts = {};
+    if (Number.isSafeInteger(cfg.volumePoints)) volOpts.volumePoints = cfg.volumePoints;
+    else if (Number.isSafeInteger(cfg.paidRepos) || Number.isSafeInteger(cfg.distinctHumans)) {
+      volOpts.paidRepos = cfg.paidRepos || 0;
+      volOpts.distinctHumans = cfg.distinctHumans || 0;
+    }
+    var monthTier = cat.resolveContributorPricing("month", volOpts);
+    var yearTier = cat.resolveContributorPricing("year", volOpts);
+    var contribMonthUnit = monthTier ? monthTier.unit_cents : CONTRIBUTOR_MONTHLY_CENTS;
+    var contribYearUnit = yearTier ? yearTier.unit_cents : CONTRIBUTOR_ANNUAL_CENTS;
+    var volumePoints = monthTier ? monthTier.volume_points : 0;
 
     var totalContributors = 0;
     var totalObservers = 0;
@@ -105,9 +126,9 @@
 
     for (var i = 0; i < repos.length; i++) {
       var r = repos[i];
-      var repoMonthlyList = (r.contributors * CONTRIBUTOR_MONTHLY_CENTS) + (r.observers * OBSERVER_MONTHLY_CENTS);
-      var repoAnnualBilled = (r.contributors * CONTRIBUTOR_ANNUAL_CENTS) + (r.observers * OBSERVER_ANNUAL_CENTS);
-      var repoAnnualList = repoMonthlyList * 12;
+      var repoMonthlyList = (r.contributors * contribMonthUnit) + (r.observers * OBSERVER_MONTHLY_CENTS);
+      var repoAnnualBilled = (r.contributors * contribYearUnit) + (r.observers * OBSERVER_ANNUAL_CENTS);
+      var repoAnnualList = ((r.contributors * CONTRIBUTOR_MONTHLY_CENTS) + (r.observers * OBSERVER_MONTHLY_CENTS)) * 12;
       var repoAnnualSavings = repoAnnualList - repoAnnualBilled;
       var repoEffectiveMonthly = billing === "year" ? Math.round(repoAnnualBilled / 12) : repoMonthlyList;
 
@@ -129,27 +150,31 @@
       });
     }
 
-    var annualListCents = grossMonthlyListCents * 12;
+    var baseMonthlyListCents = (totalContributors * CONTRIBUTOR_MONTHLY_CENTS) + (totalObservers * OBSERVER_MONTHLY_CENTS);
+    var annualListCents = baseMonthlyListCents * 12;
     var annualSavingsCents = annualListCents - annualBilledCents;
     var effectiveMonthlyCents = billing === "year" ? Math.round(annualBilledCents / 12) : grossMonthlyListCents;
     var billedTotalCents = billing === "year" ? annualBilledCents : grossMonthlyListCents;
-    var discountAppliedCents = billing === "year" ? annualSavingsCents : 0;
+    var discountAppliedCents = billing === "year" ? annualSavingsCents : (baseMonthlyListCents - grossMonthlyListCents);
 
     return {
       schemaVersion: SCHEMA_VERSION,
+      pricingVersion: PRICING_VERSION,
       currency: "USD",
       billing: billing,
+      volumePoints: volumePoints,
       cadenceLabel: billing === "year" ? "Annual (8% savings)" : "Monthly",
       repoCount: breakdown.length,
       totalContributors: totalContributors,
       totalObservers: totalObservers,
       totalSeats: totalContributors + totalObservers,
       unitPricing: {
-        contributorMonthlyCents: CONTRIBUTOR_MONTHLY_CENTS,
-        contributorAnnualCents: CONTRIBUTOR_ANNUAL_CENTS,
+        contributorMonthlyCents: contribMonthUnit,
+        contributorAnnualCents: contribYearUnit,
         observerMonthlyCents: OBSERVER_MONTHLY_CENTS,
         observerAnnualCents: OBSERVER_ANNUAL_CENTS,
-        annualDiscountRate: ANNUAL_DISCOUNT_RATE
+        annualDiscountRate: ANNUAL_DISCOUNT_RATE,
+        volumePoints: volumePoints
       },
       grossMonthlyListCents: grossMonthlyListCents,
       annualListCents: annualListCents,
@@ -314,6 +339,7 @@
   var api = Object.freeze({
     ASSET_RELEASE: ASSET_RELEASE,
     SCHEMA_VERSION: SCHEMA_VERSION,
+    PRICING_VERSION: PRICING_VERSION,
     CONTRIBUTOR_MONTHLY_CENTS: CONTRIBUTOR_MONTHLY_CENTS,
     CONTRIBUTOR_ANNUAL_CENTS: CONTRIBUTOR_ANNUAL_CENTS,
     OBSERVER_MONTHLY_CENTS: OBSERVER_MONTHLY_CENTS,

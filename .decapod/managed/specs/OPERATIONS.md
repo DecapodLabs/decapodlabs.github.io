@@ -1,5 +1,10 @@
 # Operations
 
+## Darkmatter Pro P0 Checkout Bundle Publication (`20261224-pro-purchase-first-v2`, `bugs_01map2g9y8g4v9ns`)
+
+- **Cache-Distinct 96-File Verbatim Portal Export (`cloud-app-manifest.json`, `shared/pricing-catalog.js`):** Export the 96-file portal bundle (`asset_release: "20261224-pro-purchase-first-v2"`, `source_revision: "9f25ca7f779e811a92627dac9d9f97f8d4856b31"`, `source_clean: true`) verbatim into an isolated worktree branched from accepted `origin/main` (`8e91af1d`, PR `#349`), keeping all public marketing, procurement, and hero files untouched and retaining prior `darkmatter/morphogenesis/<rev>/` directories, and verify `96/96` SHA-256 digests and upstream source parity (`source_verified: true`).
+- **Offline, Governed & Post-Deploy Live Chrome Qualification (`scripts/check-site.ts`, `tests/`, `decapod validate`):** Run untouched `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts`, all Deno test suites (`deno test --no-remote --no-npm --allow-read=. tests/`), `decapod rpc --op specs.refresh`, canonical spec reviews/trajectory/checkpoint, and `decapod validate --format json` (`publication_ready: true`) prior to PR creation and merge, then watch GitHub Pages deployment succeed and execute real Chrome CDP Desktop (`1440x900`) and Mobile (`390x844`) verification against live `https://decapodlabs.ai/darkmatter/`.
+
 ## Default Public Decapod Labs Estate Bundle Publication (`20261224-decapodlabs-public-estate-274`, `code_01map1d4akm31ppj`)
 
 - **Cache-Distinct Verbatim Portal Export & Predecessor Check (`cloud-app-manifest.json`, `darkmatter/preview/decapodlabs-*.json`):** Export the 95-file portal release (`asset_release: "20261224-decapodlabs-public-estate-274"`, `source_revision: "aad2c35acc471d44cb6f7be683fb67514b78da7b"`, `source_clean: true`) verbatim into an isolated worktree branched from accepted `origin/main` (`a8287509999d1fbfffd310a0b1142372597b56bb`, preserving all `#340`/`#341` public site files untouched), retaining all prior `darkmatter/morphogenesis/<rev>/` directories, and verify `95/95` SHA-256 digests, upstream source parity (`source_verified: true`), and zero cache-key collisions against the predecessor manifest.
@@ -154,8 +159,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `12b3aab87f9d7ecc19d4cd13812b4163fcb26e2155642e40f0da459f3c3a4f69`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (22 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `8885df11c3b0696bb08ef01ecd894291b046d19ee68dcba75dfd138638a569fe`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (22 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
