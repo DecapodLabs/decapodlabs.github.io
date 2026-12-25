@@ -218,89 +218,6 @@
     });
   }
 
-  const swarm = document.querySelector("[data-swarm-carousel]");
-  if (swarm) {
-    const deck = swarm.querySelector(".swarm-deck");
-    const cards = Array.from(swarm.querySelectorAll("[data-swarm-slide]"));
-    const dots = Array.from(swarm.querySelectorAll("[data-swarm-go]"));
-    const counter = swarm.querySelector("[data-swarm-number]");
-    const label = swarm.querySelector("[data-swarm-label]");
-    const title = swarm.querySelector("[data-swarm-title]");
-    const body = swarm.querySelector("[data-swarm-body]");
-    const full = swarm.querySelector("[data-swarm-full]");
-    const slides = [
-      { label: "DECAPOD KERNEL", title: "Issues in motion.", body: "Parallel issue work, revalidation after upstream merges, and independent verification." },
-      { label: "DECAPOD DELIVERY", title: "Checks before merges.", body: "Review, governed publication, and merge coordination across multiple active issues." },
-      { label: "PLATFORM DELIVERY", title: "Product work ships.", body: "Billing, identity, limits, and deployment work moving in parallel with validation and review." }
-    ];
-    let current = 0;
-    let wheelAt = 0;
-    let touchStart = null;
-    let suppressClickUntil = 0;
-
-    function renderSwarm(next) {
-      current = (next + cards.length) % cards.length;
-      cards.forEach((card, i) => {
-        const position = (i - current + cards.length) % cards.length;
-        card.classList.toggle("is-active", position === 0);
-        card.classList.toggle("is-next", position === 1);
-        card.classList.toggle("is-prev", position === 2);
-        card.setAttribute("aria-hidden", String(position !== 0));
-        card.tabIndex = position === 0 ? 0 : -1;
-      });
-      dots.forEach((dot, i) => {
-        dot.classList.toggle("is-active", i === current);
-        dot.setAttribute("aria-pressed", String(i === current));
-      });
-      if (counter) counter.textContent = String(current + 1).padStart(2, "0") + " / 03";
-      if (label) label.textContent = slides[current].label;
-      if (title) title.textContent = slides[current].title;
-      if (body) body.textContent = slides[current].body;
-      if (full) full.href = cards[current].href;
-    }
-
-    swarm.classList.add("is-enhanced");
-    renderSwarm(0);
-    swarm.querySelector("[data-swarm-prev]")?.addEventListener("click", () => renderSwarm(current - 1));
-    swarm.querySelector("[data-swarm-next]")?.addEventListener("click", () => renderSwarm(current + 1));
-    dots.forEach((dot, i) => dot.addEventListener("click", () => renderSwarm(i)));
-    cards.forEach((card, i) => card.addEventListener("click", event => {
-      if (Date.now() < suppressClickUntil || current !== i) {
-        event.preventDefault();
-        if (Date.now() >= suppressClickUntil) renderSwarm(i);
-      }
-    }));
-    deck?.addEventListener("keydown", event => {
-      if (event.key === "ArrowRight") { event.preventDefault(); renderSwarm(current + 1); }
-      if (event.key === "ArrowLeft") { event.preventDefault(); renderSwarm(current - 1); }
-      if (event.key === "Home") { event.preventDefault(); renderSwarm(0); }
-      if (event.key === "End") { event.preventDefault(); renderSwarm(cards.length - 1); }
-    });
-    deck?.addEventListener("wheel", event => {
-      if (Math.abs(event.deltaY) < 8 || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
-      const next = current + (event.deltaY > 0 ? 1 : -1);
-      if (next < 0 || next >= cards.length) return;
-      event.preventDefault();
-      const now = Date.now();
-      if (now - wheelAt < 480) return;
-      wheelAt = now;
-      renderSwarm(next);
-    }, { passive: false });
-    deck?.addEventListener("touchstart", event => {
-      if (event.touches.length !== 1) return;
-      touchStart = { x: event.touches[0].clientX, y: event.touches[0].clientY };
-    }, { passive: true });
-    deck?.addEventListener("touchend", event => {
-      if (!touchStart || !event.changedTouches.length) return;
-      const dx = event.changedTouches[0].clientX - touchStart.x;
-      const dy = event.changedTouches[0].clientY - touchStart.y;
-      touchStart = null;
-      if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
-      suppressClickUntil = Date.now() + 380;
-      renderSwarm(current + (dx < 0 ? 1 : -1));
-    }, { passive: true });
-  }
-
   const clackStage = document.querySelector("[data-clack-stage]");
   if (clackStage) {
     const tabs = Array.from(clackStage.querySelectorAll("[data-clack-tab]"));
@@ -1804,7 +1721,7 @@
         { title: "Decapod Kernel", sub: "Local-first Rust metacognitive governance", tag: "PRODUCT", href: "/decapod.html" },
         { title: "Clack for macOS", sub: "Playable deep-sea multi-agent workshop", tag: "PRODUCT", href: "/clack/index.html" },
         { title: "Memoria", sub: "Git-native second brain across AI clients", tag: "PRODUCT", href: "/docs/memoria/" },
-        { title: "Amnion", sub: "Voice & terminal AI operator in Darkmatter", tag: "PRODUCT", href: "/docs/darkmatter/amnion-and-tui/" },
+        { title: "Amnion", sub: "Terminal UI for governed agent work", tag: "PRODUCT", href: "/docs/darkmatter/amnion-and-tui/" },
         { title: "All Products", sub: "Compare Darkmatter, Decapod, Clack & Memoria", tag: "PAGE", href: "/products.html" },
         { title: "For Engineering Teams", sub: "Shared custody rollout & commercial matrix", tag: "PAGE", href: "/enterprise/" },
         { title: "Documentation Hub", sub: "Guides for Memoria, Decapod & Darkmatter", tag: "DOCS", href: "/docs/" },
@@ -2074,7 +1991,7 @@
               '<a href="https://decapodlabs.ai/darkmatter/"><img src="/assets/icons/darkmatter-mark.webp" alt="" width="24" height="24"><span><strong>Darkmatter</strong><small>Spatial workspace &amp; provenance</small></span></a>' +
               '<a href="/decapod.html"><img src="/assets/icons/decapod.webp" alt="" width="24" height="24"><span><strong>Decapod</strong><small>Local-first governance kernel</small></span></a>' +
               '<a href="/#memoria"><img src="/assets/icons/memoria.webp" alt="" width="24" height="24"><span><strong>Memoria</strong><small>Git-native second brain</small></span></a>' +
-              '<a href="/docs/darkmatter/amnion-and-tui/"><img src="/assets/icons/amnion.webp" alt="" width="24" height="24"><span><strong>Amnion</strong><small>Voice &amp; terminal AI operator</small></span></a>' +
+              '<a href="/docs/darkmatter/amnion-and-tui/"><img src="/assets/icons/amnion.webp" alt="" width="24" height="24"><span><strong>Amnion</strong><small>Terminal UI for governed agent work</small></span></a>' +
               '<a href="/clack/index.html"><img src="/assets/icons/clack.webp" alt="" width="24" height="24"><span><strong>Clack</strong><small>Native macOS workshop</small></span></a>' +
             '</div>';
 

@@ -1,5 +1,11 @@
 # Security
 
+## Public Copy Hygiene, Confidentiality Scrub & Portal Integrity (`#334`, `bend_01manp2qnqcb8wr5`)
+
+- **Internal Codename & Model-Name Scrub (`index.html`, `main.js`, `tests/copy_alignment_334_test.ts`):** Retires the undated `#swarms` screenshot carousel and deletes `assets/swarm-{decapod-wog,decapod-p0s,platform-delivery}.webp`, eliminating all residual `Carbon/Hydrogen` alt-text and preventing private backend codename leaks on public landing pages.
+- **Honest Qualification Boundaries (`decapod.html`, `llms.txt`):** Aligns `repo.backend = "darkmatter"` with `isolated full-stack qualified` and `hosted rollout gated` status badges without claiming unverified live hosted production parity (`hosted verified` stays explicitly forbidden by automated tests).
+- **Untouched Signed Portal & Spec Custody:** Preserves all 83 SHA-256 verified files in `cloud-app-manifest.json`, `assets/site-darkmatter-projection.json`, `scripts/check-site.ts`, and zero-script `/specs/**` pages with exact `specs/specs.css` SHA-256 cache-busting.
+
 ## Signed `20261224-pro-purchase-first-funnel` Bundle Provenance & Purchase-First Presentation Boundary (`cicd_01man5qr4x6svfx8`)
 
 - **Immutable 83-File Verbatim Portal Provenance (`cloud-app-manifest.json`, `tests/publication_provenance_test.ts`):** All 83 portal assets under `asset_release: "20261224-pro-purchase-first-funnel"` are copied byte-for-byte from clean upstream revision `14902399e650f0a729b39447c285a4e1dabdd954` (`source_clean: true`), preserving zero inline `<script>` tags, `<meta name="referrer" content="no-referrer">`, zero U+2014 em-dashes, zero third-party analytics/trackers, and strict `https:` origin enforcement in `cloud-flow.js` `sanitizeReturnUrl` and `buildPurchaseHandoffUrl`.
@@ -276,8 +282,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `463412d660f864ce9b72e59543d505d13a6b53ba39ec796c801dfefde6bb1998`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (17 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `fbb12a08a8c75fcefabf71b85b88b58b66b643b76d053ece518716ba19739cd9`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (18 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

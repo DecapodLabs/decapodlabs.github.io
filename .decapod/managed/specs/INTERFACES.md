@@ -1,5 +1,12 @@
 # Interfaces
 
+## Public Copy & Product-Identity Alignment (`#334`, `bend_01manp2qnqcb8wr5`)
+
+- **`GET /decapod.html#evolving-context-scope` (`styles.css?v=20261225-334`, `main.js?v=20261225-334`):** Documents `repo.backend = "local"` (`local verified`) alongside canonical `repo.backend = "darkmatter"` (`decapod init --backend darkmatter`, `isolated full-stack qualified` and `hosted rollout gated`), removing stale `repo.backend = "cloud"` while preserving all `v0.183.0` walkthrough snippets and non-guarantee disclosures.
+- **Site-Wide Amnion Navigation & Component Copy (`GET /`, `GET /decapod.html`, `GET /products.html`, `GET /docs/**`, `GET /specs/**`, `GET /llms.txt`, `main.js?v=20261225-334`, `scripts/build-docs.ts`):** Standardizes every `Products` dropdown, `Cmd+K` palette entry, mobile navigation drawer entry, `#components` Amnion card, and `llms.txt` product summary on `"Terminal UI for governed agent work"` (citing `https://github.com/DecapodLabs/amnion` and distinguishing Amnion's non-model-loop terminal UI from Darkmatter's `⌘A` voice input).
+- **`GET /#swarms` & `GET /research/#evidence-ladder` (`index.html`, `research/index.html`, `llms.txt`):** Replaces the retired undated screenshot carousel (`data-swarm-carousel` and `assets/swarm-*.webp`) with `.swarm-proof-grid` linking `/decapod.html#proof` (`Decapod v0.183.0`, `pi-1758-tui-06` / `pi-1758-20261117-01`), `/gate/` (`2026-12-24`, `Decapod 0.199.0 + Omnigent 0.27.0`, `e58e5f38` / `22a4c789`), `/research/`, and `/research/benchmarks/`, keeping `#swarms` anchor compatibility intact with zero `Carbon/Hydrogen` or internal codename text.
+- **Preserved Immutable Contracts:** `assets/site-darkmatter-projection.json`, `cloud-app-manifest.json` (83/83 SHA-256 portal files), `scripts/check-site.ts`, `/specs/**` zero-script SHA-256 CSS pinning, and `index.html` screen-1 ordering (`#dmMonumentPlane` -> `.dm-hero-inner` -> single `"Decapod gives agents metacognitive autonomy."` -> `#features` -> `#components` -> `#swarms` -> `#memoria`) remain byte-intact.
+
 ## Unified Darkmatter Pro Commercial Funnel, Mobile Nav & Portal Release `20261224-pro-purchase-first-funnel` (`cicd_01man5qr4x6svfx8`)
 
 - **Canonical Web Purchase-Intent Target (`index.html`, `products.html`, `enterprise/index.html`, `contact/index.html`, `research/index.html`, `main.js?v=20261224-pro1`):** All site-owned Darkmatter Pro CTAs (homepage `#pricing` and `.closing-stage`, `products.html` `#darkmatter`, `enterprise/index.html` hero, `contact/index.html` `#bookingFallbackPanel`, `research/index.html` `.research-colophon`, `main.js` `#dlTalkCalendarDrawer`, `Cmd+K` palette, and `#dlMobileNavDrawer`) link directly to `https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=web&seats=1&billing=month` alongside relative `/pricing/` estimator links (`Estimate team cost` / `Pricing & Purchasing Estimator`).
@@ -584,8 +591,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `463412d660f864ce9b72e59543d505d13a6b53ba39ec796c801dfefde6bb1998`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (17 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `fbb12a08a8c75fcefabf71b85b88b58b66b643b76d053ece518716ba19739cd9`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (1 files), `signup/` (1 files), `status/` (1 files), `tests/` (18 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

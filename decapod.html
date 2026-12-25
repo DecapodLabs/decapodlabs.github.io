@@ -25,8 +25,8 @@
 <link rel="describedby" href="/llms.txt" type="text/plain">
 <link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/styles.css?v=20261224-dm1">
-<script src="/main.js?v=20261224-pro1" defer></script>
+<link rel="stylesheet" href="/styles.css?v=20261225-334">
+<script src="/main.js?v=20261225-334" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -161,7 +161,7 @@
           </a>
           <a href="/docs/darkmatter/amnion-and-tui/" class="nav-dropdown-item">
             <img class="nav-product-icon" src="/assets/icons/amnion.webp" alt="" width="28" height="28">
-            <span class="nav-dropdown-copy"><strong>Amnion</strong><span>Voice &amp; terminal AI operator</span></span>
+            <span class="nav-dropdown-copy"><strong>Amnion</strong><span>Terminal UI for governed agent work</span></span>
           </a>
         </div>
       </div>
@@ -895,9 +895,9 @@ decapod data knowledge show --id K_RETRY_CEILING_V1
                 <td><a href="https://github.com/DecapodLabs/dactyl/releases/tag/v0.26.0"><code>dactyl-db v0.26.0</code></a> is released with read-only atomic snapshot coherence and portable error classification. End-to-end Decapod consumer release integration (<a href="https://github.com/DecapodLabs/decapod/pull/2338">PR #2338</a>) and live hosted Darkmatter round-trips are not yet demonstrated.</td>
               </tr>
               <tr>
-                <td><strong>Shared cross-machine Darkmatter context</strong> (<code>repo.backend = "cloud"</code>)</td>
-                <td><span class="context-status-badge is-not-demonstrated">not demonstrated</span> <span class="context-status-badge is-planned">planned</span></td>
-                <td>Requires an authorized repository, supported hosted operations, and independent live hosted acceptance. Never implies automatic local-to-cloud synchronization, cross-customer discovery, or public sharing of private repository artifacts.</td>
+                <td><strong>Shared cross-machine Darkmatter context</strong> (<code>repo.backend = "darkmatter"</code>)</td>
+                <td><span class="context-status-badge is-qualified">isolated full-stack qualified</span> <span class="context-status-badge is-gated">hosted rollout gated</span></td>
+                <td>Configured via <code>decapod init --backend darkmatter</code> (<code>repo.backend = "darkmatter"</code> in <code>.decapod/config.toml</code>) for repositories explicitly enrolled in <a href="/#pricing">Darkmatter Pro</a>. Shared task custody and cross-machine backend sync are qualified in isolated full-stack harnesses, while live hosted production rollout of receipt routes and multi-tenant context parity remains operator-gated. Never implies automatic local-to-cloud synchronization, cross-customer discovery, or public sharing of private repository artifacts.</td>
               </tr>
             </tbody>
           </table>
