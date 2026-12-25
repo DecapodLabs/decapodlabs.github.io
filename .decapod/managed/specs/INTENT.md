@@ -1,5 +1,12 @@
 # Intent
 
+## Sync 7-Stage Post-Payment Activation Continuity & Purchase-First Source Routing Portal Bundle (`b921507ee`, `code_01maqa2c56bc5fq5`)
+
+Publish the refreshed 96-file `decapod-cloud-web` portal bundle (`asset_release: "20261224-pro-purchase-first-v2"`, clean upstream revision `b921507eecbc5b91365a7296cb3f0f9073d3f753`, `source_clean: true`) verbatim onto `decapodlabs.ai` atop accepted `origin/main` (`93e64b0ba58072745d783306ba0e1f3b450d3258`) while preserving 100% of non-portal files (`trust/darkmatter-pro-evaluation-brief.md`, rebuilt `/docs/**`, `index.html`, `styles.css`, `main.js`, `darkmatter-stage.js`, `scripts/check-site.ts`) byte-unchanged and keeping zero `U+2014` em-dashes:
+- **Durable 7-Stage Post-Payment Activation Continuity & No-Duplicate-Purchase Protection (`cloud-flow.js`, `admin/admin.js`, `signup/signup.js`):** Exports frozen `ACTIVATION_STAGES` (`purchase`, `settlement_verified`, `organization_provisioned`, `repository_authorized`, `seats_assigned`, `workspace_connected`, `first_shared_evidence_verified`) and `buildActivationProgression()` in `cloud-flow.js`, stamps `data-activation-stage` and `data-payment-confirmed` onto `#dm-onboard-step-ready` and `#dm-onboard-step-polling` in `admin/admin.js`, prevents duplicate purchases once payment is confirmed (`allowDuplicateCheckout: false`, hiding the back-to-checkout button and exposing `"Resume activation check"` during pending post-payment provisioning), and extends `signup/signup.js` with durable intent persistence (`intentStorage`, `actorId`, `observers`, `purchaseContract`).
+- **Purchase-First Source Routing Parity (`admin/admin.js`):** Admits `?purchase_contract=darkmatter_pro&source=cli`, `?source=agent`, and direct `?source=desktop` entrances cleanly into `#dm-purchase-panel` (`isPurchaseFirst`) while preserving legacy `?source=cli&repo=<owner>/<repo>` (without `purchase_contract`) on the non-purchase `verify` route.
+- **Provenance & Confidentiality Test Alignment (`tests/publication_provenance_test.ts`, `tests/commercial_convergence_test.ts`):** Locks `ACTIVATION_STAGES`, `buildActivationProgression`, no-duplicate-purchase guards, and `source=cli`/`desktop`/`agent` purchase-panel routing under Deno regression tests, and allowlists the exact public Apple Silicon Homebrew binary path `/opt/homebrew/bin/darkmatter` published in rebuilt `/docs/darkmatter/` pages alongside strict negative controls rejecting spoofed prefixes.
+
 ## Publish Darkmatter Pro P0 Checkout & Embedded Pricing Catalog Portal Release (`20261224-pro-purchase-first-v2`, `bugs_01map2g9y8g4v9ns`)
 
 Publish the clean 96-file `decapod-cloud-web` portal bundle (`asset_release: "20261224-pro-purchase-first-v2"`, upstream clean revision `9f25ca7f779e811a92627dac9d9f97f8d4856b31`, `source_clean: true`) verbatim onto `decapodlabs.ai` atop merged PR `#349` (`8e91af1d`) while keeping all marketing, essay, procurement, and hero files (`index.html`, `styles.css`, `darkmatter-stage.js`, `products.html`, `trust/`, `enterprise/`, `scripts/check-site.ts`) untouched and preserving zero `U+2014` em-dashes:
@@ -611,7 +618,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8885df11c3b0696bb08ef01ecd894291b046d19ee68dcba75dfd138638a569fe`
+- Repository signal fingerprint: `cd5e3a206cc68527c4f76a2eae56961e8bc5dfbbcb821f3a808ea7ff60209b1c`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (22 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

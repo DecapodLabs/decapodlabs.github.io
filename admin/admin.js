@@ -16698,6 +16698,24 @@
       }
       var followupCard = byId("dm-onboard-overseer-followup");
       if (followupCard) followupCard.hidden = true;
+      var readyStepEl = byId("dm-onboard-step-ready");
+      if (readyStepEl && typeof readyStepEl.setAttribute === "function" && flowOk && typeof flow.buildActivationProgression === "function") {
+        var readyMetaObj = readyMeta || {};
+        var hasBoundProject = Boolean(readyMetaObj.projectId);
+        var readyProg = flow.buildActivationProgression({
+          purchaseSubmitted: true,
+          paymentConfirmed: true,
+          organizationId: readyMetaObj.organizationId || onboardingState.organizationId || "org",
+          repositoryAuthorized: hasBoundProject || readOnly === true,
+          seatsAssigned: hasBoundProject || readOnly === true,
+          workspaceConnected: hasBoundProject || readOnly === true,
+          backendAuthorized: hasBoundProject && readOnly !== true,
+          readOnlyReady: readOnly === true,
+          firstSharedEvidenceVerified: readyMetaObj.firstSharedEvidenceVerified === true
+        });
+        readyStepEl.setAttribute("data-activation-stage", readyProg.currentStageId);
+        readyStepEl.setAttribute("data-payment-confirmed", "true");
+      }
       renderGuidedPostPaymentSetup(readOnly === true ? {} : (readyMeta || {}));
       setOnboardingStatus("", false);
       setOnboardingStep("ready");
@@ -17424,10 +17442,44 @@
           return;
         }
         setCheckoutReconcileState("pending");
-        if (headingEl) headingEl.textContent = "Confirmation still in progress";
-        if (msgEl) msgEl.textContent = "Payment settlement is taking longer than usual. Select Check status to verify directly with Stripe.";
-        if (retryBtn) retryBtn.hidden = false;
-        if (backBtn) backBtn.hidden = false;
+        var paidActivationPending = Boolean(
+          lastReceipt &&
+          (lastReceipt.order_state === "paid" ||
+           lastReceipt.payment_verified === true ||
+           lastReceipt.can_retry_checkout === false) &&
+          lastReceipt.backend_authorized !== true
+        );
+        var pollProg = (flowOk && typeof flow.buildActivationProgression === "function")
+          ? flow.buildActivationProgression({
+              purchaseSubmitted: true,
+              paymentConfirmed: paidActivationPending,
+              organizationId: (lastReceipt && lastReceipt.organization_id) || (expectedTarget && expectedTarget.organizationId) || onboardingState.organizationId || null,
+              repositoryAuthorized: Boolean(lastReceipt && lastReceipt.repository_authorized === true),
+              seatsAssigned: Boolean(lastReceipt && lastReceipt.seats_assigned === true),
+              backendAuthorized: false
+            })
+          : null;
+        var pollStepEl = byId("dm-onboard-step-polling");
+        if (pollStepEl && typeof pollStepEl.setAttribute === "function" && pollProg) {
+          pollStepEl.setAttribute("data-activation-stage", pollProg.currentStageId);
+          pollStepEl.setAttribute("data-payment-confirmed", paidActivationPending ? "true" : "false");
+        }
+        if (paidActivationPending) {
+          if (headingEl) headingEl.textContent = "Payment confirmed -- completing activation";
+          if (msgEl) msgEl.textContent = "Your payment is confirmed. Darkmatter is finishing organization provisioning, repository authorization, and seat assignment. Do not start a duplicate purchase.";
+          if (detailEl && pollProg) detailEl.textContent = pollProg.summary;
+          if (retryBtn) {
+            retryBtn.textContent = "Resume activation check";
+            retryBtn.hidden = false;
+          }
+          if (backBtn) backBtn.hidden = true;
+        } else {
+          if (headingEl) headingEl.textContent = "Confirmation still in progress";
+          if (msgEl) msgEl.textContent = "Payment settlement is taking longer than usual. Select Check status to verify directly with Stripe.";
+          if (detailEl && pollProg) detailEl.textContent = pollProg.summary;
+          if (retryBtn) retryBtn.hidden = false;
+          if (backBtn) backBtn.hidden = false;
+        }
         renderPollingSupportReceipt({
           stage: "pending_activation",
           serverReceipt: lastReceipt && lastReceipt.support_receipt,
@@ -18154,7 +18206,7 @@
         incomingCheckoutReturn = { checkout: checkoutParam, continuation: parsedContParam.valid ? parsedContParam.continuation : null };
       } else if (checkoutParam === "canceled") {
         incomingCheckoutReturn = { checkout: "canceled", continuation: parsedContParam.continuation };
-      } else if (intentParam === "onboard" || hasExplicitPurchaseContract || parsedRepoParam.valid || parsedSourceParam.source === "cli") {
+      } else if (intentParam === "onboard" || hasExplicitPurchaseContract || parsedRepoParam.valid || parsedSourceParam.source === "cli" || parsedSourceParam.source === "desktop" || parsedSourceParam.source === "agent") {
         var parsedObsParam = typeof flow.parseObserverParam === "function" ? flow.parseObserverParam(query) : { valid: false, observers: null };
         var parsedOverseerSeats = (parsedPurchase && parsedPurchase.observers !== null)
           ? parsedPurchase.observers
@@ -18169,9 +18221,8 @@
         var resolvedSource = (parsedPurchase && parsedPurchase.source) || (parsedSourceParam.valid ? parsedSourceParam.source : null);
         var storedPurchase = readPendingPurchaseIntentStorage();
         var isPurchaseFirst = Boolean(
-          (intentParam === "onboard" || hasExplicitPurchaseContract) &&
-          resolvedSource !== "cli" &&
-          !(resolvedRepoSlug && !hasExplicitPurchaseContract && !resolvedReposCount && resolvedSource === "cli")
+          (intentParam === "onboard" || hasExplicitPurchaseContract || resolvedSource === "desktop" || resolvedSource === "agent") &&
+          !(resolvedSource === "cli" && !hasExplicitPurchaseContract)
         );
         var urlReposCount = resolvedReposCount || (resolvedRepoSlug ? 1 : 1);
         var matchingStoredAllocs = null;

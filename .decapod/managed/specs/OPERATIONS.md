@@ -1,5 +1,10 @@
 # Operations
 
+## `b921507ee` Portal Activation Continuity & Routing Parity Sync (`code_01maqa2c56bc5fq5`)
+
+- **Clean Upstream Export & Manifest-Only Sync (`cloud-app-manifest.json`, `cloud-flow.js`, `admin/admin.js`, `signup/signup.js`):** Build the canonical 96-file portal bundle from an isolated detached checkout of clean upstream commit `b921507eecbc5b91365a7296cb3f0f9073d3f753` (`source_clean: true`), verify `96/96` files with strict no-extra-files source verification, copy strictly the manifest-listed files and `cloud-app-manifest.json` into the isolated site worktree branched from `origin/main` (`93e64b0ba58072745d783306ba0e1f3b450d3258`) so all non-portal files (`trust/darkmatter-pro-evaluation-brief.md`, rebuilt `docs/**`, `index.html`, `styles.css`, `main.js`, `darkmatter-stage.js`, `scripts/check-site.ts`) stay untouched, and re-verify all `96/96` SHA-256 digests against the upstream source tree.
+- **Offline, Governed & Post-Deploy Live Chrome CDP Qualification:** Run untouched `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts`, full `deno test --no-remote --no-npm --allow-read=.` (100% pass, 0 fail), `decapod rpc --op specs.refresh`, canonical spec reviews/trajectory/claims/checkpoints, and `decapod validate --format json` (`publication_ready: true`). After PR merge and GitHub Pages deployment, confirm `https://decapodlabs.ai/cloud-app-manifest.json` serves `source_revision: "b921507eecbc5b91365a7296cb3f0f9073d3f753"` and execute real headless Chrome CDP verification across all 6 desktop (`1440x900`) and mobile (`390x844`) checkout/routing/brief entrances with `0` console errors and `0` pre-auth Stripe requests (checking edge freshness because `asset_release` stays `20261224-pro-purchase-first-v2`).
+
 ## Darkmatter Pro P0 Checkout Bundle Publication (`20261224-pro-purchase-first-v2`, `bugs_01map2g9y8g4v9ns`)
 
 - **Cache-Distinct 96-File Verbatim Portal Export (`cloud-app-manifest.json`, `shared/pricing-catalog.js`):** Export the 96-file portal bundle (`asset_release: "20261224-pro-purchase-first-v2"`, `source_revision: "9f25ca7f779e811a92627dac9d9f97f8d4856b31"`, `source_clean: true`) verbatim into an isolated worktree branched from accepted `origin/main` (`8e91af1d`, PR `#349`), keeping all public marketing, procurement, and hero files untouched and retaining prior `darkmatter/morphogenesis/<rev>/` directories, and verify `96/96` SHA-256 digests and upstream source parity (`source_verified: true`).
@@ -159,7 +164,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8885df11c3b0696bb08ef01ecd894291b046d19ee68dcba75dfd138638a569fe`
+- Repository signal fingerprint: `cd5e3a206cc68527c4f76a2eae56961e8bc5dfbbcb821f3a808ea7ff60209b1c`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (22 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

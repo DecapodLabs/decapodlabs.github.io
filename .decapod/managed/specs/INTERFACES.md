@@ -1,5 +1,16 @@
 # Interfaces
 
+## Refreshed `b921507ee` Portal Activation Continuity & Purchase-First Entrance Surface (`code_01maqa2c56bc5fq5`)
+
+- **`GET /cloud-app-manifest.json`:** Publishes `asset_release: "20261224-pro-purchase-first-v2"`, `source_revision: "b921507eecbc5b91365a7296cb3f0f9073d3f753"`, `source_clean: true`, and exact SHA-256 digests across all 96 bundle files (`cloud-flow.js` `2506a8d2...`, `signup/signup.js` `12422035...`, `admin/admin.js` `6f98c1f4...`).
+- **`DecapodCloudFlow` Activation Progression API (`cloud-flow.js`, `admin/admin.js`, `signup/signup.js`):** Exposes `ACTIVATION_STAGES` (7 frozen stage definitions) and `buildActivationProgression(input)` returning `{ stages, completedCount, totalCount, currentStageId, currentStageLabel, paymentConfirmed, activationComplete, allowDuplicateCheckout, summary }`. `#dm-onboard-step-ready` and `#dm-onboard-step-polling` expose `data-activation-stage` and `data-payment-confirmed`, suppressing duplicate purchase navigation once payment settles.
+- **Purchase-First vs Legacy Verification Route Parity (`GET /darkmatter/`):**
+  - `GET /darkmatter/?source=desktop&contributors=3&observers=1&cadence=year&repos=2` opens `#dm-purchase-panel` (`$1,876.80 / yr`, zero pre-auth Stripe calls).
+  - `GET /darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=cli&repo=acme/service&repos=2&contributors=3&observers=1&cadence=year` opens `#dm-purchase-panel` (`$1,876.80 / yr`, zero pre-auth Stripe calls).
+  - `GET /darkmatter/?source=agent` opens `#dm-purchase-panel`.
+  - `GET /darkmatter/?source=cli&repo=acme/service` (without `purchase_contract`) preserves the legacy non-purchase `verify` onboarding route.
+- **Verification Surface:** Verified by untouched `scripts/check-site.ts`, updated `tests/publication_provenance_test.ts` (96/96 SHA-256 verification, 7-stage activation and routing symbols, and exact `/opt/homebrew/bin/darkmatter` allowlist with spoofed-prefix negative controls) and `tests/commercial_convergence_test.ts` (7-stage progression unit tests), `decapod validate --format json`, and live HTTPS + real headless Chrome CDP verification across all 6 desktop and mobile entrances.
+
 ## Published `20261224-pro-purchase-first-v2` Portal & Embedded Pricing Catalog Surface (`bugs_01map2g9y8g4v9ns`)
 
 - **`GET /cloud-app-manifest.json` & `GET /shared/pricing-catalog.js?v=20261224-pro-purchase-first-v2`:** Publishes `asset_release: "20261224-pro-purchase-first-v2"`, `source_revision: "9f25ca7f779e811a92627dac9d9f97f8d4856b31"`, `source_clean: true`, and exact SHA-256 digests across all 96 bundle files (`95` from `20261224-decapodlabs-public-estate-274` + `shared/pricing-catalog.js`). `shared/pricing-catalog.js` exposes frozen `globalThis.DecapodPricingCatalog` (`pricing_version: "2026_11_18_v6"`, `currency: "usd"`, standard Contributor `$50/mo` / `$552/yr`, Observer `$20/mo` / `$220.80/yr`, volume threshold rules, and `calculatePlanSubtotal`).
@@ -668,7 +679,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8885df11c3b0696bb08ef01ecd894291b046d19ee68dcba75dfd138638a569fe`
+- Repository signal fingerprint: `cd5e3a206cc68527c4f76a2eae56961e8bc5dfbbcb821f3a808ea7ff60209b1c`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (22 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

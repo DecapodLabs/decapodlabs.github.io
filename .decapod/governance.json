@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "8e91af1d8d0320d06a797d2f0ef6a12fe9c46b1c",
+    "accepted_commit": "93e64b0ba58072745d783306ba0e1f3b450d3258",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -52,6 +52,11 @@
       "claim:claim:fluff-reduction-15-20": {
         "falsifier": "Total visible body word count reduction falls outside 15-20% against e234083a, #345 hero minimalism or standalone essay title regresses, any forbidden portal file or scripts/check-site.ts is modified, any U+2014 em-dash is introduced, any static-source or Deno test fails, headless Chrome reports overflow or console errors, or decapod validate fails.",
         "statement": "Visible body word count across the 13 target decapodlabs.ai pages is reduced by 15-20% atop origin/main (e234083a) without removing #345 hero minimalism, technical capabilities, install commands, exact pricing, built-in+standalone positioning, security guarantees, IDs, links, or ARIA landmarks.",
+        "status": "open"
+      },
+      "claim:claim_p0_portal_v2": {
+        "falsifier": "Any SHA-256 digest mismatch, missing shared/pricing-catalog.js, broken check-site.ts check, or failing Deno test in tests/.",
+        "statement": "Verbatim 96-file decapod-cloud-web bundle (20261224-pro-purchase-first-v2, upstream 9f25ca7f779e811a92627dac9d9f97f8d4856b31) publishes embedded shared/pricing-catalog.js and unified #dm-purchase-panel checkout while passing all 96/96 SHA-256 provenance checks, check-site.ts, and 102/102 Deno tests.",
         "status": "open"
       },
       "claim:darkmatter-exploration-controls": {
@@ -156,56 +161,53 @@
     }
   },
   "change": {
-    "id": "pr_p0_portal_v2",
-    "base_commit": "8e91af1d8d0320d06a797d2f0ef6a12fe9c46b1c",
+    "id": "change_01MAQA4FBN8K79FPY0GED7B9W7",
+    "base_commit": "93e64b0ba58072745d783306ba0e1f3b450d3258",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim_p0_portal_v2": {
-      "statement": "Verbatim 96-file decapod-cloud-web bundle (20261224-pro-purchase-first-v2, upstream 9f25ca7f779e811a92627dac9d9f97f8d4856b31) publishes embedded shared/pricing-catalog.js and unified #dm-purchase-panel checkout while passing all 96/96 SHA-256 provenance checks, check-site.ts, and 102/102 Deno tests.",
-      "falsifier": "Any SHA-256 digest mismatch, missing shared/pricing-catalog.js, broken check-site.ts check, or failing Deno test in tests/.",
-      "status": "open"
+    "claim_portal_sync_1040_b921507ee": {
+      "statement": "Verbatim 96-file decapod-cloud-web portal bundle from clean upstream commit b921507eecbc5b91365a7296cb3f0f9073d3f753 (asset_release 20261224-pro-purchase-first-v2) ships 7-stage activation continuity (ACTIVATION_STAGES, buildActivationProgression, no-duplicate-purchase guard) and purchase-first routing for source=cli+purchase_contract, source=agent, and source=desktop while preserving legacy source=cli&repo verify routing and 100% of non-portal site files, passing 96/96 SHA-256 source verification, check-site.ts, and 102/102 Deno tests.",
+      "falsifier": "Any SHA-256 digest mismatch against b921507ee, any mutation of non-portal files, any failure in check-site.ts, any failing Deno test, any live Chrome JS/console error or pre-auth Stripe call across the 6 entrances, or decapod validate failure.",
+      "status": "supported",
+      "proof_refs": [
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. (102 passed, 0 failed)",
+        "verify-cloud-web-publication.mjs:96/96-source-verified-b921507ee"
+      ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_p0_site_portal_v2",
-      "summary": "Publish verbatim 96-file Darkmatter Pro P0 checkout & embedded pricing catalog bundle (ASSET_RELEASE 20261224-pro-purchase-first-v2, upstream 9f25ca7f779e811a92627dac9d9f97f8d4856b31)",
-      "input_digest": "sha256:3456eadd91632739b601e30cc7aabab37166a8b9065f0e1eed025fa774eebe2f",
+      "id": "chk_portal_1040_sync_b921507ee",
+      "summary": "Sync verbatim 96-file portal bundle from clean upstream b921507ee (7-stage activation continuity & purchase-first source routing parity), update tests and living specs, pass check-site.ts and 102/102 Deno tests",
+      "input_digest": "sha256:e6bb9ce2d900c7afe58952e6fd76debf03b8819efc515a667448b361014f25fd",
       "proof_refs": [
-        "check_site_static_source",
-        "deno_102_tests"
-      ]
-    },
-    {
-      "id": "chk_p0_site_portal_v2_final",
-      "summary": "Publish verbatim 96-file Darkmatter Pro P0 checkout & embedded pricing catalog bundle (ASSET_RELEASE 20261224-pro-purchase-first-v2, upstream 9f25ca7f779e811a92627dac9d9f97f8d4856b31)",
-      "input_digest": "sha256:8148b1a68042515f222924adc02fd260be8c85aab7b831273524fad338f8a924",
-      "proof_refs": [
-        "check_site_static_source",
-        "deno_102_tests"
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. (102/102)",
+        "verify-cloud-web-publication.mjs:96/96-source-verified-b921507ee"
       ]
     }
   ],
   "intents": {
-    "intent:run_p0_portal_v2_bound": {
+    "intent:change_01MAQA4FBN8K79FPY0GED7B9W7": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Keep marketing, hero, procurement, and scripts/check-site.ts files untouched."
+        "Current claimed task and isolated work branch"
       ],
       "constraints": [
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:run_p0_portal_v2_bound",
+      "id": "intent:change_01MAQA4FBN8K79FPY0GED7B9W7",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish the verified 96-file Darkmatter Pro P0 checkout & embedded pricing catalog bundle (20261224-pro-purchase-first-v2) verbatim onto decapodlabs.ai.",
-      "refined_intent": "Sync verbatim 96-file export from clean upstream revision 9f25ca7f779e811a92627dac9d9f97f8d4856b31, update provenance/commercial tests and living specs, and validate cleanly.",
+      "raw_intent": "Sync Propodus PR #1040 portal bundle to decapodlabs.github.io and verify live Chrome checkout parity",
+      "refined_intent": "Sync Propodus PR #1040 portal bundle to decapodlabs.github.io and verify live Chrome checkout parity",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -218,17 +220,18 @@
           "scripts/check-site.ts",
           "index.html",
           "styles.css",
+          "main.js",
           "darkmatter-stage.js",
-          "assets/site-darkmatter-projection.json"
+          "trust/darkmatter-pro-evaluation-brief.md"
         ]
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish the verified 96-file decapod-cloud-web portal bundle (asset_release 20261224-pro-purchase-first-v2, upstream clean revision 9f25ca7f779e811a92627dac9d9f97f8d4856b31) verbatim onto decapodlabs.ai with zero changes to marketing, hero, procurement, or scripts/check-site.ts files.",
+      "intent": "Publish the verified 96-file decapod-cloud-web portal bundle from clean upstream commit b921507eecbc5b91365a7296cb3f0f9073d3f753 (asset_release 20261224-pro-purchase-first-v2) verbatim onto decapodlabs.ai atop origin/main (93e64b0ba) while preserving 100% of non-portal files and verifying live Chrome checkout parity.",
       "phases": [],
       "proof_hooks": [
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests/",
+        "deno test --no-remote --no-npm --allow-read=.",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
@@ -236,51 +239,52 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for verbatim 96-file Darkmatter Pro P0 checkout bundle publication (asset_release 20261224-pro-purchase-first-v2, upstream clean revision 9f25ca7f779e811a92627dac9d9f97f8d4856b31) atop origin/main PR #349.",
-          "reviewed_code_fingerprint": "8885df11c3b0696bb08ef01ecd894291b046d19ee68dcba75dfd138638a569fe",
-          "reviewed_diff_fingerprint": "0c8d7101b47e49ff0ae8e0d26abbffcdfd94b20b9d7e80a01d85fe2cd99e5cf7",
-          "spec_material_hash": "fe487db6bfccd0172ca69d88ffa0dde133404baf2cd8ca6ed2a9c0e2abd35a0b"
+          "reason": "Updated ARCHITECTURE.md for verbatim 96-file portal sync from clean upstream commit b921507eecbc5b91365a7296cb3f0f9073d3f753 (7-stage activation continuity, no-duplicate-purchase guard, and source=cli/desktop/agent purchase-panel parity).",
+          "reviewed_code_fingerprint": "cd5e3a206cc68527c4f76a2eae56961e8bc5dfbbcb821f3a808ea7ff60209b1c",
+          "reviewed_diff_fingerprint": "d495c8bf16833416fa144a26db3066f68218d7f410f54a0a23e41a24aab4e5ae",
+          "spec_material_hash": "13553b9d94c634bcf3ad0275f6e56d774c51344086b68b22ebc545d906421c50"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for verbatim 96-file Darkmatter Pro P0 checkout bundle publication (asset_release 20261224-pro-purchase-first-v2, upstream clean revision 9f25ca7f779e811a92627dac9d9f97f8d4856b31) atop origin/main PR #349.",
-          "reviewed_code_fingerprint": "8885df11c3b0696bb08ef01ecd894291b046d19ee68dcba75dfd138638a569fe",
-          "reviewed_diff_fingerprint": "0c8d7101b47e49ff0ae8e0d26abbffcdfd94b20b9d7e80a01d85fe2cd99e5cf7",
-          "spec_material_hash": "e907812e8c55d6bbc704dd7e3fa511f81b9c0539d5ff30412fb24b6b8a4f057e"
+          "reason": "Updated INTERFACES.md for refreshed cloud-app-manifest.json (b921507ee), DecapodCloudFlow 7-stage activation API, and source=cli/desktop/agent purchase-first vs legacy verify routing parity.",
+          "reviewed_code_fingerprint": "cd5e3a206cc68527c4f76a2eae56961e8bc5dfbbcb821f3a808ea7ff60209b1c",
+          "reviewed_diff_fingerprint": "d495c8bf16833416fa144a26db3066f68218d7f410f54a0a23e41a24aab4e5ae",
+          "spec_material_hash": "a6fbb50dc48a27d5cb8fd4c526bae17abed7e85cbd0058da045bb831f76a33a0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md for verbatim 96-file Darkmatter Pro P0 checkout bundle publication (asset_release 20261224-pro-purchase-first-v2, upstream clean revision 9f25ca7f779e811a92627dac9d9f97f8d4856b31) atop origin/main PR #349.",
-          "reviewed_code_fingerprint": "8885df11c3b0696bb08ef01ecd894291b046d19ee68dcba75dfd138638a569fe",
-          "reviewed_diff_fingerprint": "0c8d7101b47e49ff0ae8e0d26abbffcdfd94b20b9d7e80a01d85fe2cd99e5cf7",
-          "spec_material_hash": "7b2581332c035f284eed09a09b1b45ae17630ca00fc4fd92f129e995ad236e35"
+          "reason": "Updated OPERATIONS.md for clean upstream detached export, manifest-only sync preserving non-portal files, offline Deno/check-site verification, and 6-entrance live Chrome CDP verification.",
+          "reviewed_code_fingerprint": "cd5e3a206cc68527c4f76a2eae56961e8bc5dfbbcb821f3a808ea7ff60209b1c",
+          "reviewed_diff_fingerprint": "d495c8bf16833416fa144a26db3066f68218d7f410f54a0a23e41a24aab4e5ae",
+          "spec_material_hash": "12fadc9bb8f057ce2af11b196fae571661946794b9610bde8cc3f2551f4a5bc3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md for verbatim 96-file Darkmatter Pro P0 checkout bundle publication (asset_release 20261224-pro-purchase-first-v2, upstream clean revision 9f25ca7f779e811a92627dac9d9f97f8d4856b31) atop origin/main PR #349.",
-          "reviewed_code_fingerprint": "8885df11c3b0696bb08ef01ecd894291b046d19ee68dcba75dfd138638a569fe",
-          "reviewed_diff_fingerprint": "0c8d7101b47e49ff0ae8e0d26abbffcdfd94b20b9d7e80a01d85fe2cd99e5cf7",
-          "spec_material_hash": "fa1c0bfe6d391f5838d78b4c4351a78edc99135c1ebe2cc178e5c990685a328e"
+          "reason": "Updated SECURITY.md for 96-file SHA-256 provenance, no-duplicate-purchase continuity boundary, pre-auth OAuth/Stripe isolation, and exact /opt/homebrew/bin/darkmatter public binary path allowlist with negative controls.",
+          "reviewed_code_fingerprint": "cd5e3a206cc68527c4f76a2eae56961e8bc5dfbbcb821f3a808ea7ff60209b1c",
+          "reviewed_diff_fingerprint": "d495c8bf16833416fa144a26db3066f68218d7f410f54a0a23e41a24aab4e5ae",
+          "spec_material_hash": "e2c6dd6c6aebd7c1e59ea9335eaed4b8fb89bdcbb03666889b71c4596bfa6ab9"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish Darkmatter Pro P0 checkout & embedded pricing catalog bundle (20261224-pro-purchase-first-v2)",
+      "title": "Sync PR #1040 portal bundle (b921507ee): 7-stage activation continuity & purchase-first routing parity",
       "todo_ids": [
-        "bugs_01map2g9y8g4v9ns"
+        "code_01maqa2c56bc5fq5"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798200193Z"
+      "updated_at": "1798226547Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Keep marketing, hero, procurement, and scripts/check-site.ts files untouched."
+        "Current claimed task and isolated work branch",
+        "Preserve 100% of non-portal files (trust/darkmatter-pro-evaluation-brief.md, rebuilt docs/**, index.html, styles.css, main.js, darkmatter-stage.js, scripts/check-site.ts) untouched."
       ],
-      "artifact_hash": "sha256:b9fe276eda0b24e5985e5ccedea9421715ac5a1f3561b3e245bda4c0a21cae95",
+      "artifact_hash": "sha256:7e4421aa1cdb22fc3890c08b237c6c9766311f24945349ebef10b579dd3c7ec5",
       "checks": [
         {
           "name": "check_site_static_source",
@@ -289,26 +293,31 @@
         {
           "name": "deno_102_tests",
           "status": "passed"
+        },
+        {
+          "name": "verify_cloud_web_publication_strict",
+          "status": "passed"
         }
       ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:run_p0_portal_v2_bound",
+            "intent_id": "intent:change_01MAQA4FBN8K79FPY0GED7B9W7",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:run_p0_portal_v2_bound",
+            "intent_id": "intent:change_01MAQA4FBN8K79FPY0GED7B9W7",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:run_p0_portal_v2_bound",
+            "detail": "trajectory:branch_01MAQA4FNM9RK35JBNH4H7TVMW",
             "event_id": "event:4",
-            "intent_id": "intent:run_p0_portal_v2_bound",
+            "intent_id": "intent:change_01MAQA4FBN8K79FPY0GED7B9W7",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -317,24 +326,40 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "run_p0_portal_v2_bound": {
+          "branch_01MAQA4FNM9RK35JBNH4H7TVMW": {
             "evidence_only": true,
-            "id": "run_p0_portal_v2_bound",
-            "intent_id": "intent:run_p0_portal_v2_bound",
+            "id": "branch_01MAQA4FNM9RK35JBNH4H7TVMW",
+            "intent_id": "intent:change_01MAQA4FBN8K79FPY0GED7B9W7",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "verification",
+                "command": "node portal/build-cloud-web.mjs <tmp-out>",
                 "custody_event_id": "event:4",
                 "observations": [
                   "cloud-app-manifest.json",
-                  "shared/pricing-catalog.js",
+                  "cloud-flow.js",
                   "admin/admin.js",
-                  "darkmatter/index.html",
+                  "signup/signup.js",
                   "tests/publication_provenance_test.ts",
                   "tests/commercial_convergence_test.ts",
-                  "scripts/check-site.ts passed (16 docs, 866 local assets, 213 fragment links) and deno test tests/ passed 102/102 (including 96/96 SHA-256 provenance digests)."
+                  "scripts/check-site.ts",
+                  "docs/darkmatter/cli-and-troubleshooting/index.html",
+                  "docs/darkmatter/views-and-navigation/index.html",
+                  "cloud-app-manifest.json",
+                  "cloud-flow.js",
+                  "admin/admin.js",
+                  "signup/signup.js",
+                  "tests/publication_provenance_test.ts",
+                  "tests/commercial_convergence_test.ts",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "96/96 portal files exported from clean detached b921507ee checkout and verified with --verify-source --strict-no-extra-files; scripts/check-site.ts passed (16 docs, 866 assets, 213 fragments, 12 JSON-LD, 74 sitemap URLs); deno test passed 102/102 (0 failed)."
                 ],
                 "proof_refs": [
+                  "verify_cloud_web_publication_strict",
                   "check_site_static_source",
                   "deno_102_tests"
                 ],
@@ -348,27 +373,51 @@
           }
         }
       },
-      "declared_commands": [],
-      "evidence": [
-        "scripts/check-site.ts passed (16 docs, 866 local assets, 213 fragment links) and deno test tests/ passed 102/102 (including 96/96 SHA-256 provenance digests)."
+      "declared_commands": [
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=.",
+        "node portal/build-cloud-web.mjs <tmp-out>",
+        "node portal/verify-cloud-web-publication.mjs --dir <tmp-out> --expected-source-revision b921507eecbc5b91365a7296cb3f0f9073d3f753 --verify-source --strict-no-extra-files"
       ],
-      "inspected_files": [],
-      "intent_id": "intent:run_p0_portal_v2_bound",
-      "modified_files": [
+      "destination": "pull request",
+      "evidence": [
+        "96/96 portal files exported from clean detached b921507ee checkout and verified with --verify-source --strict-no-extra-files; scripts/check-site.ts passed (16 docs, 866 assets, 213 fragments, 12 JSON-LD, 74 sitemap URLs); deno test passed 102/102 (0 failed)."
+      ],
+      "inspected_files": [
         "admin/admin.js",
         "cloud-app-manifest.json",
-        "darkmatter/index.html",
-        "shared/pricing-catalog.js",
+        "cloud-flow.js",
+        "docs/darkmatter/cli-and-troubleshooting/index.html",
+        "docs/darkmatter/views-and-navigation/index.html",
+        "scripts/check-site.ts",
+        "signup/signup.js",
         "tests/commercial_convergence_test.ts",
         "tests/publication_provenance_test.ts"
+      ],
+      "intent_id": "intent:change_01MAQA4FBN8K79FPY0GED7B9W7",
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "admin/admin.js",
+        "cloud-app-manifest.json",
+        "cloud-flow.js",
+        "signup/signup.js",
+        "tests/commercial_convergence_test.ts",
+        "tests/publication_provenance_test.ts"
+      ],
+      "next_transitions": [
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "run_p0_portal_v2_bound",
+      "run_id": "branch_01MAQA4FNM9RK35JBNH4H7TVMW",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01map2g9y8g4v9ns",
+      "task_id": "code_01maqa2c56bc5fq5",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

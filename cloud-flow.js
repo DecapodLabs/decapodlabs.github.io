@@ -809,6 +809,74 @@
     return { status: "invalid", contract: null, valid: false };
   }
 
+  var ACTIVATION_STAGES = Object.freeze([
+    Object.freeze({ id: "purchase", label: "Purchase" }),
+    Object.freeze({ id: "settlement_verified", label: "Settlement verified" }),
+    Object.freeze({ id: "organization_provisioned", label: "Organization provisioned" }),
+    Object.freeze({ id: "repository_authorized", label: "Repository authorized" }),
+    Object.freeze({ id: "seats_assigned", label: "Seats assigned" }),
+    Object.freeze({ id: "workspace_connected", label: "Workspace connected" }),
+    Object.freeze({ id: "first_shared_evidence_verified", label: "First shared evidence verified" })
+  ]);
+
+  function buildActivationProgression(input) {
+    var s = input && typeof input === "object" ? input : {};
+    var orderState = typeof s.orderState === "string" ? s.orderState.toLowerCase() : "";
+    var paymentConfirmed = Boolean(
+      s.paymentConfirmed === true ||
+      s.paymentVerified === true ||
+      orderState === "paid" ||
+      s.backendAuthorized === true ||
+      s.readOnlyReady === true
+    );
+    var purchaseDone = Boolean(s.purchaseSubmitted === true || paymentConfirmed);
+    var settlementDone = Boolean(paymentConfirmed);
+    var orgProvisioned = Boolean(settlementDone && (s.organizationProvisioned === true || (typeof s.organizationId === "string" && s.organizationId.length > 0)));
+    var repoAuthorized = Boolean(orgProvisioned && (s.repositoryAuthorized === true || s.backendAuthorized === true || s.readOnlyReady === true));
+    var seatsAssigned = Boolean(repoAuthorized && (s.seatsAssigned === true || s.backendAuthorized === true || s.readOnlyReady === true));
+    var workspaceConnected = Boolean(seatsAssigned && (s.workspaceConnected === true || s.backendAuthorized === true || s.readOnlyReady === true));
+    var evidenceVerified = Boolean(workspaceConnected && s.firstSharedEvidenceVerified === true);
+
+    var flags = [
+      purchaseDone,
+      settlementDone,
+      orgProvisioned,
+      repoAuthorized,
+      seatsAssigned,
+      workspaceConnected,
+      evidenceVerified
+    ];
+    var currentIdx = flags.indexOf(false);
+    var activationComplete = currentIdx === -1;
+    var stages = [];
+    for (var i = 0; i < ACTIVATION_STAGES.length; i++) {
+      var st = flags[i] ? "done" : (i === currentIdx ? "current" : "pending");
+      stages.push({
+        id: ACTIVATION_STAGES[i].id,
+        label: ACTIVATION_STAGES[i].label,
+        status: st
+      });
+    }
+    var currentStage = activationComplete
+      ? ACTIVATION_STAGES[ACTIVATION_STAGES.length - 1]
+      : ACTIVATION_STAGES[currentIdx];
+    var doneCount = flags.filter(Boolean).length;
+    var summary = activationComplete
+      ? "Stage 7/7: First shared evidence verified (activation complete)."
+      : ("Stage " + (currentIdx + 1) + "/7: " + currentStage.label + (paymentConfirmed ? " (payment confirmed; do not pay again)." : "."));
+    return {
+      stages: stages,
+      completedCount: doneCount,
+      totalCount: ACTIVATION_STAGES.length,
+      currentStageId: currentStage.id,
+      currentStageLabel: currentStage.label,
+      paymentConfirmed: paymentConfirmed,
+      activationComplete: activationComplete,
+      allowDuplicateCheckout: !paymentConfirmed,
+      summary: summary
+    };
+  }
+
   function parsePurchaseIntent(search) {
     var params = search instanceof URLSearchParams
       ? search
@@ -1962,6 +2030,8 @@
     parseSourceParam: parseSourceParam,
     parsePurchaseContractParam: parsePurchaseContractParam,
     parsePurchaseIntent: parsePurchaseIntent,
+    ACTIVATION_STAGES: ACTIVATION_STAGES,
+    buildActivationProgression: buildActivationProgression,
     parseContinuationParam: parseContinuationParam,
     parseAdminRoute: parseAdminRoute,
     isAllowedAdminPathname: isAllowedAdminPathname,
