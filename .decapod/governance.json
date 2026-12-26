@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "b86fda3b9531b79b9ca01b6f96a500356ef5e997",
+    "accepted_commit": "1192c023527d963b35062f616ea98514da230ae1",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -161,36 +161,37 @@
     }
   },
   "change": {
-    "id": "change_01MASRMYY1GWAM1N7F1HV93TEB",
-    "base_commit": "b86fda3b9531b79b9ca01b6f96a500356ef5e997",
+    "id": "change_01MAT64CBKHZ9NQQK3W74JK4SY",
+    "base_commit": "1192c023527d963b35062f616ea98514da230ae1",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim_1037_portal_bundle": {
-      "statement": "Verbatim 106-file decapod-cloud-web portal bundle (asset_release: 20261225-darkmatter-153-pricing-polish, upstream source_revision: 4dc7e3eee715058c5f986737adf8c0c056ee8490, darkmatter-shared-source: 62ede05039c97a69d5c5dd6690887d3312bf35ec) publishes Local == Webapp HUD parity, Embedded Amnion, five new workstation modules, and /pricing/ polish while preserving 100% of non-portal marketing and #356 AI-native copy untouched, verified 106/106 by verify-cloud-web-publication.mjs, scripts/check-site.ts, and 108/108 Deno tests.",
-      "falsifier": "Any SHA-256 digest mismatch, source drift against 4dc7e3eee715058c5f986737adf8c0c056ee8490, cache-key collision against previous manifest, unintended diff on any non-portal marketing page or scripts/check-site.ts, em-dash or confidentiality violation, Deno test failure, or decapod validate blocker.",
+    "claim-wave2a-sidecar-cutover-354": {
+      "statement": "DecapodLabs/decapodlabs.github.io cut over from 106,663,936-byte SQLite decapod.db to unified [repo].backend = \"local\" + [state].backend = \"sidecar\" backed by private DecapodLabs/decapodlabs.github.io.decapod (5,604,634 bytes, 36/36 tables SHA-256 verified, 153,621 ephemeral broker-read rows reclaimed) with zero active decapod.db recreation and zero site/portal regressions.",
+      "falsifier": "Any mismatch in decapod state verify --format json, public visibility on DecapodLabs/decapodlabs.github.io.decapod, newly recreated .decapod/data/decapod.db, modified site/portal asset, or failure in scripts/check-site.ts, 108 Deno tests, or decapod validate.",
       "status": "supported",
       "proof_refs": [
-        "deno-test:108/108-pass",
-        "scripts/check-site.ts:16-docs-872-assets-pass",
-        "verify-cloud-web-publication:106/106-source-verified"
+        "decapod state verify:verified_ok=true,tables=36,row_mismatches=0,sha256_mismatches=0,backup_sha256_intact=true",
+        "deno check-site:16-docs,872-assets,js-compiled=true",
+        "deno test:108-passed,0-failed",
+        "gh repo view DecapodLabs/decapodlabs.github.io.decapod:isPrivate=true,refs=38"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp_1037_portal_sync",
-      "summary": "Export verbatim 106-file PR #1037 portal bundle (20261225-darkmatter-153-pricing-polish, Darkmatter #159 62ede05039 Local == Webapp HUD parity & /pricing/ polish), align 4 portal tests, update living specs",
-      "input_digest": "sha256:94cd4a3b4818fe4b7b7688634cd2afa330efd8906cd9f27d0370d7e52837c520",
+      "id": "cp-wave2a-sidecar-cutover-354",
+      "summary": "Wave 2A lift-and-shift ETL cutover to [repo].backend = \"local\" Memoria sidecar (#354) with verified 36-table parity, private sidecar remote, material ARCHITECTURE/OPERATIONS spec updates, and v0.204.0 managed refresh",
+      "input_digest": "sha256:d636cad0d2a0ec9308959f0297438073f504ff564f6d083a6c200201e27b00b2",
       "proof_refs": [
-        "deno-test:108/108-pass",
-        "scripts/check-site.ts:pass",
-        "verify-cloud-web-publication:106/106-source-verified"
+        "decapod state verify:verified_ok=true",
+        "deno check-site:passed",
+        "deno test:108/108-passed"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MASRMYY1GWAM1N7F1HV93TEB": {
+    "intent:change_01MAT64CBKHZ9NQQK3W74JK4SY": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -200,14 +201,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MASRMYY1GWAM1N7F1HV93TEB",
+      "id": "intent:change_01MAT64CBKHZ9NQQK3W74JK4SY",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "feat(darkmatter): sync PR #1037 portal bundle (Darkmatter #159 Local == Webapp HUD parity & /pricing/ polish)",
-      "refined_intent": "feat(darkmatter): sync PR #1037 portal bundle (Darkmatter #159 Local == Webapp HUD parity & /pricing/ polish)",
+      "raw_intent": "ops(decapod): lift-and-shift ETL cutover to [repo].backend = \"local\" Memoria sidecar (#354)",
+      "refined_intent": "ops(decapod): lift-and-shift ETL cutover to [repo].backend = \"local\" Memoria sidecar (#354)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -220,94 +221,97 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "feat(darkmatter): sync PR #1037 portal bundle (Darkmatter #159 Local == Webapp HUD parity & /pricing/ polish)",
+      "intent": "Cut over DecapodLabs/decapodlabs.github.io from legacy 101.72 MiB SQLite decapod.db to unified [repo].backend = \"local\" + [state].backend = \"sidecar\" Memoria sidecar backed by private DecapodLabs/decapodlabs.github.io.decapod without altering any site or portal assets (#354)",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "decapod state verify --format json",
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --allow-read=. --allow-env tests/",
+        "decapod validate --format json"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented 106-file 20261225-darkmatter-153-pricing-polish verbatim portal sync, Darkmatter #159 62ede05039 native HUD parity, five new workstation modules, and /pricing/ polish",
+          "reason": "Recorded 4-plane Memoria sidecar topology, verified 101.72 MiB -> 5.34 MiB ETL parity receipt across 36 tables, and zero site/portal drift (#354).",
           "reviewed_code_fingerprint": "0d50ad1b0f4393c3392a6839934cee2e43a68418075b900bf423613b81902c66",
-          "reviewed_diff_fingerprint": "06cfdf4c6cc3faa6cf4481e4889c31bfa932f5d79da3002bf236fe6e491ddec9",
-          "spec_material_hash": "05d13cb811ef67efc657dff19cb48e546bec6cbf868425220e6ad956e5a1aaf8"
+          "reviewed_diff_fingerprint": "43bd9c1a2bb6e3567b03d213708bf6fd817bd98d52178915bb2096cb2ac40418",
+          "spec_material_hash": "3ddbca7952b7fa4bfe59aeb30f10163bc98a32cc522e66aa082b0e85f7d9aea8"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented 106-file cloud-app-manifest.json contract, native #popover-host-menu/#popover-estate HUD wiring, and polished /pricing/ estimator surface",
+          "reason": "No public website routes, portal bundles, DOM hooks, or scripts changed; only .decapod/config.toml [state] and v0.204.0 managed surfaces updated (#354).",
           "reviewed_code_fingerprint": "0d50ad1b0f4393c3392a6839934cee2e43a68418075b900bf423613b81902c66",
-          "reviewed_diff_fingerprint": "06cfdf4c6cc3faa6cf4481e4889c31bfa932f5d79da3002bf236fe6e491ddec9",
+          "reviewed_diff_fingerprint": "43bd9c1a2bb6e3567b03d213708bf6fd817bd98d52178915bb2096cb2ac40418",
           "spec_material_hash": "8a0d3e0faa233bb1674e1f9ea66c50219fbf9be70c5c1081ed416f6db437930b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented clean upstream 4dc7e3eee export, predecessor anti-reuse verification, 108/108 Deno suite, scripts/check-site.ts, and governed rollout",
+          "reason": "Recorded Wave 2A ETL cutover procedure, private sidecar remote provisioning with immediate refs/decapod/* push, backup rollback retention, and offline verification gates (#354).",
           "reviewed_code_fingerprint": "0d50ad1b0f4393c3392a6839934cee2e43a68418075b900bf423613b81902c66",
-          "reviewed_diff_fingerprint": "06cfdf4c6cc3faa6cf4481e4889c31bfa932f5d79da3002bf236fe6e491ddec9",
-          "spec_material_hash": "6646f2910bbed1f0f9fa72f28e1fee4717636d6243f3ef4efb6a58310e8cfab8"
+          "reviewed_diff_fingerprint": "43bd9c1a2bb6e3567b03d213708bf6fd817bd98d52178915bb2096cb2ac40418",
+          "spec_material_hash": "0f04d648a2b26d018671af9ed7763082e5e52305def4390b96763ce45f18b9bb"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented 106/106 SHA-256 provenance across all 22 morphogenesis modules, zero-OAuth native HUD transitions, Popover API fallback, and unchanged server-enforced billing authority",
+          "reason": "Existing site security posture is unchanged; private_only = true enforces private sidecar remote and Plane 4 witnesses.db stays host-local outside Git (#354).",
           "reviewed_code_fingerprint": "0d50ad1b0f4393c3392a6839934cee2e43a68418075b900bf423613b81902c66",
-          "reviewed_diff_fingerprint": "06cfdf4c6cc3faa6cf4481e4889c31bfa932f5d79da3002bf236fe6e491ddec9",
+          "reviewed_diff_fingerprint": "43bd9c1a2bb6e3567b03d213708bf6fd817bd98d52178915bb2096cb2ac40418",
           "spec_material_hash": "a1acdd5abe4472a5d2e17aa9a74c324089386f49cdd864e6b0457d5cb831e1eb"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "feat(darkmatter): sync PR #1037 portal bundle (Darkmatter #159 Local == Webapp HUD parity & /pricing/ polish)",
+      "title": "ops(decapod): lift-and-shift ETL cutover to [repo].backend = \"local\" Memoria sidecar (#354)",
       "todo_ids": [
-        "cicd_01masrjk5m26446f"
+        "bend_01mat622sc7s0qfe"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798309009Z"
+      "updated_at": "1798322988Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:e947c6ebb4ff07f7ce9eeda6cf39141c5d9e57d21dc49a216d9648f190a7f0e7",
+      "artifact_hash": "sha256:0615a58da74b5282dab16a19fe5b5e7190eb59c61075263391c3cf7c5bd0fbe8",
       "checks": [
         {
-          "name": "check-site",
+          "name": "deno-test-108",
           "status": "passed"
         },
         {
-          "name": "deno-test-full",
+          "name": "state-migrate-verify",
           "status": "passed"
         },
         {
-          "name": "verify-cloud-web-publication",
+          "name": "static-source",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verify",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MASRMYY1GWAM1N7F1HV93TEB",
+            "intent_id": "intent:change_01MAT64CBKHZ9NQQK3W74JK4SY",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MASRMYY1GWAM1N7F1HV93TEB",
+            "intent_id": "intent:change_01MAT64CBKHZ9NQQK3W74JK4SY",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MASRMZ1PBGWXMYQCG7PJJJXV",
+            "detail": "trajectory:branch_01MAT64CP74H62Q0XN57YS7TDY",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MASRMYY1GWAM1N7F1HV93TEB",
+            "intent_id": "intent:change_01MAT64CBKHZ9NQQK3W74JK4SY",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -316,42 +320,37 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MASRMZ1PBGWXMYQCG7PJJJXV": {
+          "branch_01MAT64CP74H62Q0XN57YS7TDY": {
             "evidence_only": true,
-            "id": "branch_01MASRMZ1PBGWXMYQCG7PJJJXV",
-            "intent_id": "intent:change_01MASRMYY1GWAM1N7F1HV93TEB",
+            "id": "branch_01MAT64CP74H62Q0XN57YS7TDY",
+            "intent_id": "intent:change_01MAT64CBKHZ9NQQK3W74JK4SY",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "verify",
+                "command": "decapod state migrate --dir /Users/arx/src/decapodlabs.github.io --format json",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "cloud-app-manifest.json",
-                  "darkmatter/index.html",
-                  "pricing/index.html",
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/OVERRIDE.md",
+                  ".github/workflows/site-bootstrap.yml",
                   "tests/publication_provenance_test.ts",
-                  "tests/commercial_convergence_test.ts",
-                  "tests/darkmatter_ux_274_test.ts",
-                  "tests/darkmatter_onboarding_297_298_test.ts",
-                  "cloud-app-manifest.json",
-                  "cloud-flow.js",
-                  "darkmatter/index.html",
-                  "admin/index.html",
-                  "cloud/admin/index.html",
-                  "admin/admin.js",
-                  "admin/admin.css",
-                  "pricing/index.html",
-                  "pricing.html",
-                  "pricing.css",
-                  "pricing.js",
-                  "tests/publication_provenance_test.ts",
-                  "tests/commercial_convergence_test.ts",
-                  "tests/darkmatter_ux_274_test.ts",
-                  "tests/darkmatter_onboarding_297_298_test.ts"
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/Dockerfile.decapod",
+                  "AGENTS.md",
+                  "CLAUDE.md",
+                  "CODEX.md",
+                  "GEMINI.md",
+                  "ETL receipt: 106,663,936 B (101.72 MiB, sha256 d0774d9baadd623c11e1780962467c8e0db1ad6056ea6bf84dc960d929b15b79) -> sidecar 5,604,634 B (5.34 MiB, 94.75% savings), 36/36 tables, 191,643 source rows -> 38,022 exported rows, 153,621 broker-read rows (68,325,608 est. B) reclaimed, 126 active tasks, 99 archived tasks, 38 refs/decapod/* pushed to private DecapodLabs/decapodlabs.github.io.decapod, verified_ok=true, backup_sha256_intact=true, zero decapod.db recreated, check-site ok, 108/108 Deno tests passed."
                 ],
                 "proof_refs": [
-                  "check-site",
-                  "deno-test-full",
-                  "verify-cloud-web-publication"
+                  "state-migrate-verify",
+                  "static-source",
+                  "deno-test-108"
                 ],
                 "scope": [
                   "root"
@@ -363,46 +362,47 @@
           }
         }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "decapod state migrate --dir /Users/arx/src/decapodlabs.github.io --format json",
+        "decapod state verify --dir /Users/arx/src/decapodlabs.github.io --format json",
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --allow-read=. --allow-env tests/"
+      ],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "ETL receipt: 106,663,936 B (101.72 MiB, sha256 d0774d9baadd623c11e1780962467c8e0db1ad6056ea6bf84dc960d929b15b79) -> sidecar 5,604,634 B (5.34 MiB, 94.75% savings), 36/36 tables, 191,643 source rows -> 38,022 exported rows, 153,621 broker-read rows (68,325,608 est. B) reclaimed, 126 active tasks, 99 archived tasks, 38 refs/decapod/* pushed to private DecapodLabs/decapodlabs.github.io.decapod, verified_ok=true, backup_sha256_intact=true, zero decapod.db recreated, check-site ok, 108/108 Deno tests passed."
+      ],
       "inspected_files": [
-        "cloud-app-manifest.json",
-        "darkmatter/index.html",
-        "pricing/index.html",
-        "tests/commercial_convergence_test.ts",
-        "tests/darkmatter_onboarding_297_298_test.ts",
-        "tests/darkmatter_ux_274_test.ts",
+        ".decapod/OVERRIDE.md",
+        ".decapod/config.toml",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".github/workflows/site-bootstrap.yml",
         "tests/publication_provenance_test.ts"
       ],
-      "intent_id": "intent:change_01MASRMYY1GWAM1N7F1HV93TEB",
+      "intent_id": "intent:change_01MAT64CBKHZ9NQQK3W74JK4SY",
       "modified_files": [
-        "admin/admin.css",
-        "admin/admin.js",
-        "admin/index.html",
-        "cloud-app-manifest.json",
-        "cloud-flow.js",
-        "cloud/admin/index.html",
-        "darkmatter/index.html",
-        "pricing.css",
-        "pricing.html",
-        "pricing.js",
-        "pricing/index.html",
-        "tests/commercial_convergence_test.ts",
-        "tests/darkmatter_onboarding_297_298_test.ts",
-        "tests/darkmatter_ux_274_test.ts",
-        "tests/publication_provenance_test.ts"
+        ".decapod/config.toml",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/Dockerfile.decapod",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "CODEX.md",
+        "GEMINI.md"
       ],
       "next_transitions": [
+        "Checkpoint, commit single atomic commit, run decapod validate, push and merge PR closing #354",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MASRMZ1PBGWXMYQCG7PJJJXV",
+      "run_id": "branch_01MAT64CP74H62Q0XN57YS7TDY",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01masrjk5m26446f",
+      "task_id": "bend_01mat622sc7s0qfe",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
