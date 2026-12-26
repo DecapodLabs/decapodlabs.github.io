@@ -251,7 +251,7 @@ function verifyHomepageLocalInstallMarkup(indexHtml: string) {
 function verifyLocalFreeVsPaidTeamSeparation(indexHtml: string, productsHtml: string) {
   // Homepage hero console & #architecture LOCAL AND TEAM ACCESS
   for (const required of [
-    'Run Decapod and Darkmatter <strong>free locally</strong> with multiple agents.',
+    'Use Darkmatter and agent-operated Decapod <strong>free locally</strong> with multiple agents.',
     'Paid team access lets people and their agents share the same repository record.',
     'Free local use.',
     'Unlimited local repositories and multiple agents offline with no account or signup.',
@@ -268,8 +268,7 @@ function verifyLocalFreeVsPaidTeamSeparation(indexHtml: string, productsHtml: st
   assert(dmCardIdx > 0 && decCardIdx > dmCardIdx && clackCardIdx > decCardIdx, 'products.html must order Darkmatter, Decapod, Clack');
 
   for (const required of [
-    'Both are free to run locally.',
-    'Paid access is required for hosted Decapod.',
+    'Free locally; paid access is required for hosted team custody.',
     'Decapod Local is free forever.',
     'href="https://decapodlabs.ai/darkmatter/"',
     'href="/decapod.html#proof"',
@@ -455,7 +454,7 @@ Deno.test('#205 Homepage #quickstart exposes Darkmatter Brew first plus standalo
   assert(copied.length === 2 && copied[1] === 'brew install DecapodLabs/tap/decapod', 'copy button copies currently selected Decapod install command');
 
   await memoriaBtn.dispatch('click');
-  assert(commandNode.textContent === 'brew install decapodlabs/tap/memoria && memoria --version', 'memoria switch updates standalone Memoria command');
+  assert(commandNode.textContent === 'brew install decapodlabs/tap/memoria', 'memoria switch updates standalone Memoria install command without human CLI invocation');
   assert(memoriaBtn.getAttribute('aria-pressed') === 'true' && memoriaBtn.classList.contains('is-active'), 'memoria button marked active');
 
   await binstallBtn.dispatch('click');

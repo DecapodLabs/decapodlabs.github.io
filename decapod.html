@@ -26,7 +26,7 @@
 <link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="stylesheet" href="/styles.css?v=20261225-molecular">
-<script src="/main.js?v=20261225-molecular" defer></script>
+<script src="/main.js?v=20261226-ainative" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -184,7 +184,7 @@
       <p class="hero-kicker"><span class="hero-kicker-dot" aria-hidden="true"></span>DECAPOD · REPO-NATIVE RULES &amp; COMMIT-BOUND PROOF</p>
       <h1 id="decapodHeroHeading" class="decapod-cover-title">Keep the project’s rules <span class="hero-accent">with the code.</span></h1>
       <div class="decapod-cover-split">
-        <p class="decapod-cover-lead">Decapod is the metacognition kernel for coding agents. It ships built into Darkmatter (with Memoria built in) and runs standalone with your existing coding agent. Coding agents and harnesses operate Decapod and Memoria directly; humans oversee intent, living specs, and commit-bound proof through Darkmatter, Amnion, Pincher, and GitHub PRs.</p>
+        <p class="decapod-cover-lead">Decapod is the metacognition kernel for coding agents. It ships built into Darkmatter (with Memoria built in) and runs standalone with your existing coding agent. Coding agents and harnesses operate Decapod and Memoria directly (never humans in a terminal); humans oversee intent, living specs, and commit-bound proof through Darkmatter, Amnion, Pincher, Clack, their own coding harness (Claude Code, Codex, Cursor, Antigravity, OpenCode), and GitHub PRs.</p>
         <div class="decapod-cover-actions">
           <a class="btn btn-primary" href="/#quickstart">Install locally <span aria-hidden="true">→</span></a>
           <a class="btn btn-ghost-dark" href="#proof">See a recorded repair <span aria-hidden="true">→</span></a>
@@ -244,7 +244,7 @@
         <h3>Can we ship this revision?</h3>
       <p>Yesterday, a release manager waived a browser test for one hotfix. Today, a different agent takes over, checks the decision against current release rules, sees the waiver covered only that hotfix, and runs the browser test again.</p>
       <p>The last green report names commit A, while a fix landed afterward at commit B. Before shipping, the agent runs the required checks on B and verifies the new report names B.</p>
-      <p>Run locally with your own coding agent and a compatible harness; a second agent can continue on the same repository. Teams using Darkmatter Pro share custody of connected repositories across machines, while what a host enforces depends on its integration.</p>
+      <p>Your coding agents operate Decapod locally through Darkmatter or your own harness; a second agent can continue on the same repository. Teams using Darkmatter Pro share custody of connected repositories across machines, while what a host enforces depends on its integration.</p>
 
       <div class="research-grid">
         <article class="research-card">
@@ -616,7 +616,7 @@
               <tr>
                 <td><strong>Standalone CLI &amp; RPC</strong><br><code>decapod v0.183.0</code> (<code>backend = "local"</code>)</td>
                 <td><span class="assurance-status assurance-verified">verified</span></td>
-                <td>Homebrew (<code>brew install decapodlabs/tap/decapod &amp;&amp; decapod init</code>), Cargo (<code>cargo binstall decapod</code>), and Nix; daemonless CLI/RPC, worktree custody, <code>decapod validate</code>, <code>decapod action matrix</code>, and <code>decapod observe *</code>. Tests: <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/tests/trust_egress_gate.rs"><code>trust_egress_gate.rs</code></a>, <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/tests/native_proof_execution.rs"><code>native_proof_execution.rs</code></a>, <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/security-assurance-matrix.md">assurance matrix</a>.</td>
+                <td>Installed via Homebrew (<code>brew install decapodlabs/tap/decapod</code>), Cargo (<code>cargo binstall decapod</code>), or Nix for coding-agent invocation; daemonless CLI/RPC, worktree custody, <code>decapod validate</code>, <code>decapod action matrix</code>, and <code>decapod observe *</code>. Tests: <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/tests/trust_egress_gate.rs"><code>trust_egress_gate.rs</code></a>, <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/tests/native_proof_execution.rs"><code>native_proof_execution.rs</code></a>, <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/security-assurance-matrix.md">assurance matrix</a>.</td>
                 <td>Local execution scope only; does not establish universal OS sandboxing, hosted CI acceptance, or remote forge merge authority.</td>
               </tr>
               <tr>
@@ -686,7 +686,7 @@
         </div>
 
         <h4>Exact-source reproducible readback: history vs. current applicability</h4>
-        <p>Run inside any initialized worktree with released <strong>Decapod v0.183.0</strong> to see how preserved history stays distinct from current applicability:</p>
+        <p>Agent-invoked readback commands inside an initialized worktree on released <strong>Decapod v0.183.0</strong> showing how preserved history stays distinct from current applicability:</p>
         <pre class="decapod-readback-pre"><code># 1. Inspect recorded Intent / Custody / Trajectory history (read-only)
 decapod observe timeline --format json
 # =&gt; { "schema_version": "decapod.observe.v1", "read_only": true, "authoritative": false,
@@ -1066,8 +1066,8 @@ decapod data knowledge show --id K_RETRY_CEILING_V1
 
     <aside class="decapod-next-actions" aria-label="Next steps">
       <div>
-        <h2>Run Decapod locally, or check privacy boundaries</h2>
-        <p>Free offline forever. Initialize <code>.decapod/</code> in any repo or inspect our egress contract.</p>
+        <h2>Give your agents Decapod locally, or check privacy boundaries</h2>
+        <p>Free offline forever. Install the binary so your coding agents operate <code>.decapod/</code>, or inspect our egress contract.</p>
       </div>
       <div class="decapod-next-buttons">
         <a class="btn btn-primary" href="/#quickstart">Install locally</a>

@@ -58,7 +58,7 @@ function verifyHomepageLocalVsTeamSeparation(home: string) {
 
   // Current Local-free vs Paid-team-sharing separation in hero console footer.
   assert(
-    home.includes('Run Decapod and Darkmatter <strong>free locally</strong> with multiple agents.') &&
+    home.includes('Use Darkmatter and agent-operated Decapod <strong>free locally</strong> with multiple agents.') &&
       home.includes('Paid team access lets people and their agents share the same repository record.'),
     'hero console footer preserves free-local vs paid-team separation',
   );

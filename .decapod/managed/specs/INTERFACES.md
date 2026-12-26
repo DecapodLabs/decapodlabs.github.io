@@ -1,5 +1,14 @@
 # Interfaces
 
+## Human vs. AI-Native Interface & BYOH/BYOA Public Copy Surface (`bugs_01mara40wmd7rzja`)
+
+- **Cache-Busted Client Script (`main.js?v=20261226-ainative`):** Updated across `index.html`, `products.html`, `decapod.html`, `enterprise/index.html`, `assurance/index.html`, `contact/index.html`, `research/index.html`, `films/index.html`, and `gate/index.html` while keeping `styles.css?v=20261225-molecular` and `darkmatter-stage.js?v=20261225-molecular` intact. `installMeta.memoria.command` serves pure installation (`brew install decapodlabs/tap/memoria`, omitting `&& memoria --version`), all agent-substrate `installMeta` notes explicitly instruct users to let their coding agents invoke Decapod/Memoria rather than running CLI commands manually, `#copyBtn` announces `"Copied to clipboard. Paste in your shell to install and open Darkmatter."` for Darkmatter vs. `"Copied to clipboard. Install once so your coding agents can operate it."` for agent substrates, and `CMD_ITEMS` / `#dlMobileNavDrawer` align Decapod and Memoria subtitles onto agent-operated phrasing.
+- **Audited Public HTML, Docs Hub & Agent Index Surfaces (`GET /`, `/products.html`, `/decapod.html`, `/enterprise/`, `/assurance/`, `/contact/`, `/research/`, `/films/`, `/gate/`, `/specs/`, `/docs/`, `/llms.txt`, `scripts/build-docs.ts`):**
+  - `GET /`: `#features`, `#architecture`, `#pricing`, `#quickstart`, `#components`, and `#memoria` frame **Darkmatter** (with Decapod and Memoria built in), **Amnion**, **Pincher**, **Clack**, and **your own coding harness/agent (Claude Code, Codex, Cursor, Antigravity, OpenCode)** as human interfaces while framing **Decapod** and **Memoria** as AI-native substrates operated exclusively by coding agents and harnesses (never manually in a terminal), and strip `&& memoria --version` from `.dl-memoria-copybar`.
+  - `GET /products.html`: Hero `.products-lead`, `.covalent-stack-band`, `#darkmatter` local tile, `#decapod` copybar/notes, and `#memoria-product` copybar/notes enforce BYOH/BYOA + human-workspace vs. agent-only substrate separation and strip `&& memoria --version`.
+  - `GET /assurance/`, `GET /decapod.html`, `GET /specs/`, `GET /enterprise/`, `GET /contact/`, `GET /research/`, `GET /films/`, `GET /gate/`, `GET /docs/`, & `GET /llms.txt`: Strip `&& decapod init`, `"or run decapod init manually"`, `"Run Decapod locally"`, and `"Run decapod docs ingest"` imperatives in favor of pure package installation + agent invocation (`use decapod in this repo`) and sync Docs Hub nav dropdown labels via `scripts/build-docs.ts`.
+- **Preserved Immutable Boundaries & Verification Surface:** `cloud-app-manifest.json` and all 96 portal-owned files (`20261225-pro-purchase-first-v3` across `darkmatter/`, `admin/`, `pricing*`, `404.html`, `cloud*`, `signup/`, `shared/`, `metrics/`), `scripts/check-site.ts`, `trust/index.html` (contract v1.0.2), exact Darkmatter Pro pricing, and zero `U+2014` em-dashes remain strictly preserved. Verified by untouched `scripts/check-site.ts`, full Deno test suite including new `tests/ai_native_interface_doctrine_test.ts` (with fail-closed negative controls), and `decapod validate --format json`.
+
 ## Cache-Distinct `20261225-pro-purchase-first-v3` Portal Release Surface (`99e9f6456422`, `code_01marbr2mh6wxfgs`)
 
 - **`GET /cloud-app-manifest.json`:** Publishes `asset_release: "20261225-pro-purchase-first-v3"`, `source_revision: "99e9f645642252b24705d8ca532a6987f9cb7341"`, `source_clean: true`, and exact SHA-256 digests across all 96 bundle files.
@@ -695,8 +704,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ccd3bb50245d15c01ee6a071dc8b3c2043210584e03709c70debf7c1560d3b10`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (23 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `bb8da48546e097c90c7d7e7dd4e2a99c3e2dd023060fc803adfb8e440862fbc7`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (24 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

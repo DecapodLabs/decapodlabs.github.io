@@ -150,7 +150,7 @@ Deno.test('Homepage & Products clearly present spatial engineering invitation, c
 
   // Crisp Free Local & Pro pricing cards
   for (const required of [
-    'Run everything free on your own machine across as many repositories as you want.',
+    'Use Darkmatter and let your coding agents operate Decapod and Memoria free on your own machine across unlimited repositories.',
     'Everything you need to navigate code spatially and run governed coding agents on your own machine. No account required.',
     'Shared repository state, multi-engineer agent coordination, and verifiable commit-bound proof across every machine on your team.',
     'Contributor ($50/mo or $552/yr):',
