@@ -1443,7 +1443,7 @@
     }
 
     function shouldHideLegacyTopbar() {
-      return Boolean(hasUnifiedDarkmatterStage() && isSharedSuperstructureActive());
+      return Boolean(hasUnifiedDarkmatterStage());
     }
 
     function syncLegacyTopbarVisibility() {
@@ -2506,6 +2506,151 @@
       load(1);
     }
 
+    function buildHostedEstateSwitchers() {
+      var isSignedIn = Boolean(!skewBlocked && flowOk && profile && session);
+      if (isSignedIn) return null;
+      return [
+        {
+          id: "decapodlabs",
+          label: "Decapod Labs",
+          count: 9,
+          active: activePreviewEstate === "decapodlabs",
+          detail: "9 verified public Decapod Labs repos + live Custody proofs",
+          onSelect: function () {
+            selectPreviewEstate("decapodlabs", { repoId: "" });
+          }
+        },
+        {
+          id: "public",
+          label: "Other public",
+          count: 18,
+          active: activePreviewEstate === "public",
+          detail: "18 public open-source repos across uber-go, hashicorp, and kubernetes",
+          onSelect: function () {
+            selectPreviewEstate("public", { repoId: "" });
+          }
+        }
+      ];
+    }
+
+    function buildHostedIdentity() {
+      var isSignedIn = Boolean(
+        !skewBlocked &&
+        flowOk &&
+        profile &&
+        session &&
+        currentUser &&
+        flow.validateSessionRecord(session, profile.projectOrigin, nowSec())
+      );
+      if (isSignedIn) {
+        var handle = extractGitHubHandle(currentUser);
+        var rawAvatar = (currentUser && currentUser.user_metadata && typeof currentUser.user_metadata.avatar_url === "string")
+          ? currentUser.user_metadata.avatar_url.trim()
+          : "";
+        var safeAvatar = /^https:\/\/avatars\.githubusercontent\.com\/[A-Za-z0-9._/?=&%-]+$/.test(rawAvatar) ? rawAvatar : "";
+        var tier = resolveActiveAccessTier();
+        var tierToneMap = {
+          admin: "is-pro",
+          contributor: "is-pro",
+          observer: "is-observer",
+          free: "is-ready"
+        };
+        return {
+          displayName: handle ? handle.replace(/^@/, "") : "GitHub",
+          handle: handle,
+          subtitle: activeOrg ? (orgDisplayName(activeOrg) + " · Signed in with GitHub") : "Signed in with GitHub",
+          avatarUrl: safeAvatar,
+          tierLabel: tier.label,
+          tierTone: tierToneMap[tier.key] || "is-ready",
+          signedIn: true,
+          triggerLabel: ""
+        };
+      }
+      return {
+        displayName: "Darkmatter",
+        handle: "",
+        subtitle: activePreviewEstate === "decapodlabs"
+          ? "Decapod Labs Public Estate · 9 repos"
+          : "Public Open-Source Estate · 18 repos",
+        avatarUrl: "",
+        tierLabel: "Public",
+        tierTone: "is-local",
+        signedIn: false,
+        triggerLabel: "Sign in"
+      };
+    }
+
+    function openHostFilmPopover() {
+      var filmPanel = byId("dm-preview-film-popover");
+      if (!filmPanel) return;
+      hidePopoverIfOpen(byId("dm-preview-access-popover"));
+      hidePopoverIfOpen(byId("dm-preview-investigation-popover"));
+      openPreviewPopover(filmPanel);
+    }
+
+    function openHostLocalInstallPopover() {
+      var accessPanel = byId("dm-preview-access-popover");
+      if (accessPanel) {
+        hidePopoverIfOpen(byId("dm-preview-film-popover"));
+        hidePopoverIfOpen(byId("dm-preview-investigation-popover"));
+        openPreviewPopover(accessPanel);
+      }
+      var localPop = byId("dm-local-install-popover");
+      var localTrig = byId("dm-local-install-trigger");
+      if (localPop) localPop.hidden = false;
+      if (localTrig && typeof localTrig.setAttribute === "function") {
+        localTrig.setAttribute("aria-expanded", "true");
+      }
+    }
+
+    function openHostInvestigationPopover() {
+      var investigationPanel = byId("dm-preview-investigation-popover");
+      if (!investigationPanel) return;
+      hidePopoverIfOpen(byId("dm-preview-film-popover"));
+      hidePopoverIfOpen(byId("dm-preview-access-popover"));
+      openPreviewPopover(investigationPanel);
+    }
+
+    function openHostProPurchaseFlow() {
+      hidePopoverIfOpen(byId("dm-preview-film-popover"));
+      hidePopoverIfOpen(byId("dm-preview-access-popover"));
+      hidePopoverIfOpen(byId("dm-preview-investigation-popover"));
+      var purchasePanel = byId("dm-purchase-panel");
+      if (purchasePanel) {
+        onboardingState.purchasePanelDismissed = false;
+        if (!incomingOnboardingIntent || incomingOnboardingIntent.isPurchaseFirst !== true) {
+          incomingOnboardingIntent = {
+            isPurchaseFirst: true,
+            step: "purchase",
+            repo: "",
+            repos: 1,
+            seats: 1,
+            overseerSeats: 0,
+            billing: "month",
+            source: "web_upsell",
+            purchaseContract: "darkmatter_pro",
+            allocations: null
+          };
+        }
+        syncAuthGateUi();
+        return;
+      }
+      beginAuth("github", "sign_in", false).catch(function () {});
+    }
+
+    function handleAddRepositoriesAction() {
+      var isSignedIn = Boolean(!skewBlocked && flowOk && profile && session);
+      if (!isSignedIn) {
+        beginAuth("github", "sign_in", false).catch(function () {});
+        return;
+      }
+      if (browserWorkspaceEnabled()) {
+        openBrowserRepositoryPicker();
+        return;
+      }
+      openOnboardingDrawer({ step: "verify" });
+    }
+
     function buildHostMenuActions() {
       var isSignedIn = Boolean(!skewBlocked && flowOk && profile && session);
       var actions = [];
@@ -2518,6 +2663,7 @@
                 id: "switch_org:" + orgItem.cloud_org_id,
                 label: orgDisplayName(orgItem),
                 detail: isActive ? "Active" : "Switch org",
+                active: isActive,
                 disabled: isActive,
                 onSelect: function () {
                   if (isActive) return;
@@ -2591,7 +2737,46 @@
         actions.push({
           id: "sign_in",
           label: "Continue with GitHub",
+          detail: "Connect your own repositories",
+          tone: "primary",
           onSelect: function () { beginAuth("github", "sign_in", false).catch(function () {}); }
+        });
+        actions.push({
+          id: "start_darkmatter_pro",
+          label: "Start Darkmatter Pro ($50/mo)",
+          detail: "Shared team custody per enrolled repo",
+          onSelect: openHostProPurchaseFlow
+        });
+        if (byId("dm-preview-film-popover")) {
+          actions.push({
+            id: "watch_darkmatter_film",
+            label: "Watch Darkmatter film",
+            detail: "Product overview",
+            onSelect: openHostFilmPopover
+          });
+        }
+        actions.push({
+          id: "install_local_desktop",
+          label: "Run locally (Free)",
+          detail: "brew install decapodlabs/tap/darkmatter",
+          onSelect: openHostLocalInstallPopover
+        });
+        if (byId("dm-preview-investigation-popover")) {
+          actions.push({
+            id: "inspect_recorded_investigation",
+            label: "Inspect recorded investigation",
+            detail: "Decapod Local commit-bound proof example",
+            onSelect: openHostInvestigationPopover
+          });
+        }
+        actions.push({
+          id: "compare_plans",
+          label: "Compare plans",
+          detail: "Free local vs. Darkmatter Pro pricing",
+          onSelect: function () {
+            if (typeof navigateFn === "function") navigateFn("/pricing/");
+            else if (win && win.location) win.location.href = "/pricing/";
+          }
         });
       }
       return actions;
@@ -2599,6 +2784,8 @@
 
     function syncHostMenuActions() {
       var actions = buildHostMenuActions();
+      var estateSwitchers = buildHostedEstateSwitchers();
+      var hostIdentity = buildHostedIdentity();
       var sharing = byId("admin-drawer-team-sharing");
       if (sharing) {
         var action = actions.find(function (entry) { return entry.id === "team_sharing"; });
@@ -2612,10 +2799,20 @@
         proUpsellSettings.hidden = !canOfferTeamSharing();
       }
       if (darkmatterHandle && typeof darkmatterHandle.updateAdapterData === "function") {
-        darkmatterHandle.updateAdapterData({ hostMenuActions: actions });
+        darkmatterHandle.updateAdapterData({
+          hostMenuActions: actions,
+          estateSwitchers: estateSwitchers,
+          hostIdentity: hostIdentity,
+          onAddRepositories: handleAddRepositoriesAction
+        });
       }
       if (darkmatterHandle && typeof darkmatterHandle.setOptions === "function") {
-        darkmatterHandle.setOptions({ hostMenuActions: actions });
+        darkmatterHandle.setOptions({
+          hostMenuActions: actions,
+          estateSwitchers: estateSwitchers,
+          hostIdentity: hostIdentity,
+          onAddRepositories: handleAddRepositoriesAction
+        });
       }
     }
 
@@ -3846,7 +4043,9 @@
           previewAdapterEstate = activePreviewEstate;
           previewAdapter = runtime.createPreviewAdapter({
             estate: activePreviewEstate,
-            hostMenuActions: buildHostMenuActions()
+            hostMenuActions: buildHostMenuActions(),
+            estateSwitchers: buildHostedEstateSwitchers(),
+            hostIdentity: buildHostedIdentity()
           });
         }
         var selectedCap = wantPreview ? null : resolveSelectedRepositoryCapabilities(chosenRepoId);
@@ -4043,11 +4242,15 @@
             : (sessionEpoch + ":" + (activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : nextMode));
           var modeOrContextChanged = darkmatterMountedMode !== nextMode || darkmatterContextKey !== nextContextKey;
           var hostMenuActions = buildHostMenuActions();
+          var estateSwitchers = buildHostedEstateSwitchers();
+          var hostIdentity = buildHostedIdentity();
           if (typeof darkmatterHandle.updateAdapterData === "function") {
             darkmatterHandle.updateAdapterData({
               adapter: nextAdapter,
               hostMenuActions: hostMenuActions,
-              onAddRepositories: function () { openOnboardingDrawer({ step: "verify" }); },
+              estateSwitchers: estateSwitchers,
+              hostIdentity: hostIdentity,
+              onAddRepositories: handleAddRepositoriesAction,
               mode: nextMode,
               viewerRole: selectedCap ? selectedCap.viewerRole : "none",
               enableBrowserGitHubSource: Boolean(selectedCap && selectedCap.enableBrowserGitHubSource === true),
@@ -4070,7 +4273,9 @@
               repositories: repos,
               selectedRepoId: shouldLandInConstellation ? null : chosenRepoId,
               hostMenuActions: hostMenuActions,
-              onAddRepositories: function () { openOnboardingDrawer({ step: "verify" }); }
+              estateSwitchers: estateSwitchers,
+              hostIdentity: hostIdentity,
+              onAddRepositories: handleAddRepositoriesAction
             });
           }
           if (typeof darkmatterHandle.setTheme === "function") {
@@ -4109,7 +4314,9 @@
             selectedRepoId: shouldLandInConstellation ? null : chosenRepoId,
             pollIntervalMs: darkmatterPollIntervalMs,
             hostMenuActions: buildHostMenuActions(),
-            onAddRepositories: function () { openOnboardingDrawer({ step: "verify" }); },
+            estateSwitchers: buildHostedEstateSwitchers(),
+            hostIdentity: buildHostedIdentity(),
+            onAddRepositories: handleAddRepositoriesAction,
             onThemeChange: function (nextTheme) {
               if ((nextTheme === "light" || nextTheme === "dark") && nextTheme !== currentTheme) {
                 applyTheme(nextTheme, true);
@@ -6452,25 +6659,24 @@
       }
       var gate = byId("admin-auth-gate");
       var accessPanel = byId("dm-preview-access-popover");
+      var unifiedNativeHud = Boolean(hasUnifiedDarkmatterStage() && isSharedSuperstructureActive());
       if (signedIn || showPurchasePanel) hidePopoverIfOpen(accessPanel);
       var filmDock = byId("dm-preview-film-dock");
       var filmPanel = byId("dm-preview-film-popover");
-      if (filmDock) filmDock.hidden = signedIn || showPurchasePanel;
+      if (filmDock) filmDock.hidden = true;
       if (signedIn || showPurchasePanel) hidePopoverIfOpen(filmPanel);
       var demoDock = byId("dm-preview-demo-dock");
       var demoPanel = byId("dm-preview-demo-popover");
-      if (demoDock) demoDock.hidden = signedIn || showPurchasePanel;
+      if (demoDock) demoDock.hidden = true;
       if (signedIn || showPurchasePanel) hidePopoverIfOpen(demoPanel);
       var estateDock = byId("dm-preview-estate-dock");
-      if (estateDock) estateDock.hidden = signedIn || showPurchasePanel;
+      if (estateDock) estateDock.hidden = true;
       if (!signedIn && !showPurchasePanel) updatePreviewEstateChrome();
       var orientationBar = byId("dm-preview-orientation-bar");
       var investigationPanel = byId("dm-preview-investigation-popover");
-      if (orientationBar) {
-        orientationBar.hidden = signedIn || showPurchasePanel || orientationBar.getAttribute("data-dismissed") === "true";
-      }
+      if (orientationBar) orientationBar.hidden = true;
       if (signedIn || showPurchasePanel) hidePopoverIfOpen(investigationPanel);
-      if (gate) gate.hidden = signedIn || showPurchasePanel;
+      if (gate) gate.hidden = signedIn || showPurchasePanel || (unifiedNativeHud && !isPopoverOpen(accessPanel));
       var cancelBtn = byId("admin-cancel-auth-btn");
       if (cancelBtn) cancelBtn.hidden = skewBlocked || !storeGet("flow", 8192);
       if (!signedIn) {
@@ -7082,7 +7288,6 @@
 
     function renderAccountAvatarDock() {
       var dock = byId("dm-account-dock");
-      if (!dock) return;
       var signedIn = Boolean(
         !skewBlocked &&
         flowOk &&
@@ -7091,9 +7296,12 @@
         currentUser &&
         flow.validateSessionRecord(session, profile.projectOrigin, nowSec())
       );
-      dock.hidden = !signedIn;
+      var useNativeHostMenu = Boolean(hasUnifiedDarkmatterStage() && isSharedSuperstructureActive());
+      if (dock) {
+        dock.hidden = !signedIn || useNativeHostMenu;
+      }
       if (doc && doc.body && doc.body.classList) {
-        doc.body.classList.toggle("dm-has-account-dock", signedIn);
+        doc.body.classList.toggle("dm-has-account-dock", Boolean(signedIn && !useNativeHostMenu));
       }
       if (!signedIn) {
         hidePopoverIfOpen(byId("dm-account-popover"));
@@ -18875,6 +19083,10 @@
         if (localTrig && typeof localTrig.setAttribute === "function") {
           localTrig.setAttribute("aria-expanded", "false");
         }
+        var gateEl = byId("admin-auth-gate");
+        if (gateEl && hasUnifiedDarkmatterStage() && isSharedSuperstructureActive()) {
+          gateEl.hidden = true;
+        }
       }
 
       function openAccessPanelDirectlyWithFocus() {
@@ -18994,10 +19206,18 @@
         accessReturnDemoBtn.onclick = function () {
           closePreviewPopover(accessPanel, onAccessPanelClosed);
           var demoTrig = byId("dm-preview-demo-trigger");
+          var hostMenuBtn = byId("btn-host-menu");
+          var estateBtn = byId("btn-estate");
           if (demoTrig && (!demoDock || !demoDock.hidden)) {
             focusElementSafely(demoTrig);
+          } else if (hostMenuBtn) {
+            focusElementSafely(hostMenuBtn);
+          } else if (estateBtn) {
+            focusElementSafely(estateBtn);
           } else if (investigationTrigger && (!orientationBar || !orientationBar.hidden)) {
             focusElementSafely(investigationTrigger);
+          } else if (demoTrig) {
+            focusElementSafely(demoTrig);
           }
         };
       }

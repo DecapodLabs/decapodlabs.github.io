@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "c5f3d10b3c2f1bffbb04394c308bd17bd19dfed9",
+    "accepted_commit": "b86fda3b9531b79b9ca01b6f96a500356ef5e997",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -161,40 +161,53 @@
     }
   },
   "change": {
-    "id": "pr_bugs_01mara40wmd7rzja",
-    "base_commit": "c5f3d10b3c2f1bffbb04394c308bd17bd19dfed9",
+    "id": "change_01MASRMYY1GWAM1N7F1HV93TEB",
+    "base_commit": "b86fda3b9531b79b9ca01b6f96a500356ef5e997",
     "target_base": "origin/main"
+  },
+  "claims": {
+    "claim_1037_portal_bundle": {
+      "statement": "Verbatim 106-file decapod-cloud-web portal bundle (asset_release: 20261225-darkmatter-153-pricing-polish, upstream source_revision: 4dc7e3eee715058c5f986737adf8c0c056ee8490, darkmatter-shared-source: 62ede05039c97a69d5c5dd6690887d3312bf35ec) publishes Local == Webapp HUD parity, Embedded Amnion, five new workstation modules, and /pricing/ polish while preserving 100% of non-portal marketing and #356 AI-native copy untouched, verified 106/106 by verify-cloud-web-publication.mjs, scripts/check-site.ts, and 108/108 Deno tests.",
+      "falsifier": "Any SHA-256 digest mismatch, source drift against 4dc7e3eee715058c5f986737adf8c0c056ee8490, cache-key collision against previous manifest, unintended diff on any non-portal marketing page or scripts/check-site.ts, em-dash or confidentiality violation, Deno test failure, or decapod validate blocker.",
+      "status": "supported",
+      "proof_refs": [
+        "deno-test:108/108-pass",
+        "scripts/check-site.ts:16-docs-872-assets-pass",
+        "verify-cloud-web-publication:106/106-source-verified"
+      ]
+    }
   },
   "checkpoints": [
     {
-      "id": "chk_bugs_01mara40wmd7rzja_c5f3d10b",
-      "summary": "Enforce strict Human vs AI-Native Interface and BYOH/BYOA doctrine across decapodlabs.ai atop origin/main (c5f3d10b), with INTENT/INTERFACES/OPERATIONS living specs, all 4 canonical spec reviews, reviewed_sources_digest reconciliation, and 108/108 Deno tests",
-      "input_digest": "sha256:365f324cfbe17ddc7d44f92790de57ed7d12e41ee314a6dcf5b52f84f08cba6f",
+      "id": "cp_1037_portal_sync",
+      "summary": "Export verbatim 106-file PR #1037 portal bundle (20261225-darkmatter-153-pricing-polish, Darkmatter #159 62ede05039 Local == Webapp HUD parity & /pricing/ polish), align 4 portal tests, update living specs",
+      "input_digest": "sha256:94cd4a3b4818fe4b7b7688634cd2afa330efd8906cd9f27d0370d7e52837c520",
       "proof_refs": [
-        "deno-test:108passed-0failed-23files",
-        "scripts/check-site.ts:16docs-872assets-226anchors-pass"
+        "deno-test:108/108-pass",
+        "scripts/check-site.ts:pass",
+        "verify-cloud-web-publication:106/106-source-verified"
       ]
     }
   ],
   "intents": {
-    "intent:run_bugs_01mara40wmd7rzja": {
+    "intent:change_01MASRMYY1GWAM1N7F1HV93TEB": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Preserve 96-file portal bundle (cloud-app-manifest.json), scripts/check-site.ts, trust/index.html v1.0.2, exact Darkmatter Pro pricing, and zero U+2014 em-dashes"
+        "Current claimed task and isolated work branch"
       ],
       "constraints": [
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:run_bugs_01mara40wmd7rzja",
+      "id": "intent:change_01MASRMYY1GWAM1N7F1HV93TEB",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Enforce strict Human vs AI-Native interface and BYOH/BYOA doctrine across decapodlabs.ai (Darkmatter/Amnion/Pincher/Clack/BYOH for humans; Decapod/Memoria/Dactyl exclusively agent-operated, never humans in a terminal)",
-      "refined_intent": "Audit and surgically rewrite all public HTML, JS, Docs Hub, and llms.txt copy on decapodlabs.ai, update living specs, reconcile reviewed_sources_digest, add Deno regression and negative-control suite, validate, and open a non-draft PR",
+      "raw_intent": "feat(darkmatter): sync PR #1037 portal bundle (Darkmatter #159 Local == Webapp HUD parity & /pricing/ polish)",
+      "refined_intent": "feat(darkmatter): sync PR #1037 portal bundle (Darkmatter #159 Local == Webapp HUD parity & /pricing/ polish)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -207,7 +220,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Enforce founder Human vs AI-Native Interface and BYOH/BYOA doctrine across all public decapodlabs.ai HTML, JS, Docs Hub, and llms.txt surfaces",
+      "intent": "feat(darkmatter): sync PR #1037 portal bundle (Darkmatter #159 Local == Webapp HUD parity & /pricing/ polish)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -215,82 +228,86 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reviewed ARCHITECTURE.md against current copy and positioning diff: layout, Molecular Continuity CSS tokens, 3D WebGL/canvas stage, and static site topology are unchanged; only public copy, main.js installMeta/copy strings, scripts/build-docs.ts 2-line nav labels, living specs, config digest, and Deno tests changed.",
-          "reviewed_code_fingerprint": "bb8da48546e097c90c7d7e7dd4e2a99c3e2dd023060fc803adfb8e440862fbc7",
-          "reviewed_diff_fingerprint": "e2431f418a18cfb3a66bf6dc43239ace64d147dbe3d532f99d6a8b1faa94d390",
-          "spec_material_hash": "20834ea8d7f0c76c10f904ceb2989d10eba4846b26765880b50b61f19893558f"
+          "reason": "Documented 106-file 20261225-darkmatter-153-pricing-polish verbatim portal sync, Darkmatter #159 62ede05039 native HUD parity, five new workstation modules, and /pricing/ polish",
+          "reviewed_code_fingerprint": "0d50ad1b0f4393c3392a6839934cee2e43a68418075b900bf423613b81902c66",
+          "reviewed_diff_fingerprint": "06cfdf4c6cc3faa6cf4481e4889c31bfa932f5d79da3002bf236fe6e491ddec9",
+          "spec_material_hash": "05d13cb811ef67efc657dff19cb48e546bec6cbf868425220e6ad956e5a1aaf8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md against all audited public HTML, JS, Docs Hub, scripts/build-docs.ts, and llms.txt surfaces enforcing strict Human vs AI-Native Interface and BYOH/BYOA framing and cache-busted main.js?v=20261226-ainative",
-          "reviewed_code_fingerprint": "bb8da48546e097c90c7d7e7dd4e2a99c3e2dd023060fc803adfb8e440862fbc7",
-          "reviewed_diff_fingerprint": "e2431f418a18cfb3a66bf6dc43239ace64d147dbe3d532f99d6a8b1faa94d390",
-          "spec_material_hash": "fea50b8ad56d7a24a72f92fd853467db91e0aea848975ad7af8f1a7f2eba79c0"
+          "reason": "Documented 106-file cloud-app-manifest.json contract, native #popover-host-menu/#popover-estate HUD wiring, and polished /pricing/ estimator surface",
+          "reviewed_code_fingerprint": "0d50ad1b0f4393c3392a6839934cee2e43a68418075b900bf423613b81902c66",
+          "reviewed_diff_fingerprint": "06cfdf4c6cc3faa6cf4481e4889c31bfa932f5d79da3002bf236fe6e491ddec9",
+          "spec_material_hash": "8a0d3e0faa233bb1674e1f9ea66c50219fbf9be70c5c1081ed416f6db437930b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md documenting reviewed_sources_digest reconciliation in .decapod/config.toml (sha256:3e3ebf140d3c3f2a1337b4cf4a636ca7d8b8b44c3b412477bc0273005a61f532) for the 2-line nav dropdown update in scripts/build-docs.ts and the new tests/ai_native_interface_doctrine_test.ts gate.",
-          "reviewed_code_fingerprint": "bb8da48546e097c90c7d7e7dd4e2a99c3e2dd023060fc803adfb8e440862fbc7",
-          "reviewed_diff_fingerprint": "e2431f418a18cfb3a66bf6dc43239ace64d147dbe3d532f99d6a8b1faa94d390",
-          "spec_material_hash": "22dfa124b86cdae9a3313216a156d01cb02caa87ffc478bc7ee76934a57ae961"
+          "reason": "Documented clean upstream 4dc7e3eee export, predecessor anti-reuse verification, 108/108 Deno suite, scripts/check-site.ts, and governed rollout",
+          "reviewed_code_fingerprint": "0d50ad1b0f4393c3392a6839934cee2e43a68418075b900bf423613b81902c66",
+          "reviewed_diff_fingerprint": "06cfdf4c6cc3faa6cf4481e4889c31bfa932f5d79da3002bf236fe6e491ddec9",
+          "spec_material_hash": "6646f2910bbed1f0f9fa72f28e1fee4717636d6243f3ef4efb6a58310e8cfab8"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md against current copy and positioning diff: zero changes to signed 96-file portal bundle (cloud-app-manifest.json, darkmatter/, admin/, pricing*), trust/index.html v1.0.2 contract, CSP/OAuth/Stripe boundaries, or DOM sinks; /specs/** stays zero-script and zero third-party trackers or em-dashes exist.",
-          "reviewed_code_fingerprint": "bb8da48546e097c90c7d7e7dd4e2a99c3e2dd023060fc803adfb8e440862fbc7",
-          "reviewed_diff_fingerprint": "e2431f418a18cfb3a66bf6dc43239ace64d147dbe3d532f99d6a8b1faa94d390",
-          "spec_material_hash": "87a0d7caf2c62affb1bac744303b22a09458ef59b3f2489bdb827721adc640b6"
+          "reason": "Documented 106/106 SHA-256 provenance across all 22 morphogenesis modules, zero-OAuth native HUD transitions, Popover API fallback, and unchanged server-enforced billing authority",
+          "reviewed_code_fingerprint": "0d50ad1b0f4393c3392a6839934cee2e43a68418075b900bf423613b81902c66",
+          "reviewed_diff_fingerprint": "06cfdf4c6cc3faa6cf4481e4889c31bfa932f5d79da3002bf236fe6e491ddec9",
+          "spec_material_hash": "a1acdd5abe4472a5d2e17aa9a74c324089386f49cdd864e6b0457d5cb831e1eb"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "fix(copy): enforce AI-native agent-only and BYOH/BYOA framing for Decapod and Memoria",
+      "title": "feat(darkmatter): sync PR #1037 portal bundle (Darkmatter #159 Local == Webapp HUD parity & /pricing/ polish)",
       "todo_ids": [
-        "bugs_01mara40wmd7rzja"
+        "cicd_01masrjk5m26446f"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798262590Z"
+      "updated_at": "1798309009Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Preserve 96-file portal bundle (cloud-app-manifest.json), scripts/check-site.ts, trust/index.html v1.0.2, exact Darkmatter Pro pricing, and zero U+2014 em-dashes"
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:ab558f60ee1536972be557be9c5571a198e1a4c22fcc8de9ba0de4992c238983",
+      "artifact_hash": "sha256:e947c6ebb4ff07f7ce9eeda6cf39141c5d9e57d21dc49a216d9648f190a7f0e7",
       "checks": [
         {
-          "name": "deno-test-suite",
+          "name": "check-site",
           "status": "passed"
         },
         {
-          "name": "static-source",
+          "name": "deno-test-full",
+          "status": "passed"
+        },
+        {
+          "name": "verify-cloud-web-publication",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:run_bugs_01mara40wmd7rzja",
+            "intent_id": "intent:change_01MASRMYY1GWAM1N7F1HV93TEB",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:run_bugs_01mara40wmd7rzja",
+            "intent_id": "intent:change_01MASRMYY1GWAM1N7F1HV93TEB",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:run_bugs_01mara40wmd7rzja",
+            "detail": "trajectory:branch_01MASRMZ1PBGWXMYQCG7PJJJXV",
             "event_id": "event:4",
-            "intent_id": "intent:run_bugs_01mara40wmd7rzja",
+            "intent_id": "intent:change_01MASRMYY1GWAM1N7F1HV93TEB",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -299,60 +316,42 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "run_bugs_01mara40wmd7rzja": {
+          "branch_01MASRMZ1PBGWXMYQCG7PJJJXV": {
             "evidence_only": true,
-            "id": "run_bugs_01mara40wmd7rzja",
-            "intent_id": "intent:run_bugs_01mara40wmd7rzja",
+            "id": "branch_01MASRMZ1PBGWXMYQCG7PJJJXV",
+            "intent_id": "intent:change_01MASRMYY1GWAM1N7F1HV93TEB",
             "steps": [
               {
-                "action": "verification",
-                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "index.html",
-                  "products.html",
-                  "decapod.html",
-                  "enterprise/index.html",
-                  "assurance/index.html",
-                  "contact/index.html",
-                  "research/index.html",
-                  "films/index.html",
-                  "gate/index.html",
-                  "specs/index.html",
-                  "docs/index.html",
-                  "scripts/build-docs.ts",
-                  "main.js",
-                  "llms.txt",
-                  "index.html",
-                  "products.html",
-                  "decapod.html",
-                  "enterprise/index.html",
-                  "assurance/index.html",
-                  "contact/index.html",
-                  "research/index.html",
-                  "films/index.html",
-                  "gate/index.html",
-                  "specs/index.html",
-                  "docs/index.html",
-                  "scripts/build-docs.ts",
-                  "main.js",
-                  "llms.txt",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  "tests/ai_native_interface_doctrine_test.ts",
-                  "tests/end_user_copy_and_footer_test.ts",
-                  "tests/molecular_continuity_test.ts",
-                  "tests/native_runtime_assurance_187_test.ts",
-                  "tests/product_walkthrough_205_206_207_test.ts",
-                  "scripts/check-site.ts passed atop c5f3d10b: 16 docs, 872 local assets, 226 fragment links, 12 JSON-LD blocks, 74 sitemap URLs, javascript_compiled=true",
-                  "deno test passed atop c5f3d10b: 108 passed, 0 failed across 23 test files including tests/ai_native_interface_doctrine_test.ts negative controls",
-                  "Reconciled reviewed_sources_digest to sha256:3e3ebf140d3c3f2a1337b4cf4a636ca7d8b8b44c3b412477bc0273005a61f532 for reviewed 2-line nav update in scripts/build-docs.ts"
+                  "cloud-app-manifest.json",
+                  "darkmatter/index.html",
+                  "pricing/index.html",
+                  "tests/publication_provenance_test.ts",
+                  "tests/commercial_convergence_test.ts",
+                  "tests/darkmatter_ux_274_test.ts",
+                  "tests/darkmatter_onboarding_297_298_test.ts",
+                  "cloud-app-manifest.json",
+                  "cloud-flow.js",
+                  "darkmatter/index.html",
+                  "admin/index.html",
+                  "cloud/admin/index.html",
+                  "admin/admin.js",
+                  "admin/admin.css",
+                  "pricing/index.html",
+                  "pricing.html",
+                  "pricing.css",
+                  "pricing.js",
+                  "tests/publication_provenance_test.ts",
+                  "tests/commercial_convergence_test.ts",
+                  "tests/darkmatter_ux_274_test.ts",
+                  "tests/darkmatter_onboarding_297_298_test.ts"
                 ],
                 "proof_refs": [
-                  "static-source",
-                  "deno-test-suite"
+                  "check-site",
+                  "deno-test-full",
+                  "verify-cloud-web-publication"
                 ],
                 "scope": [
                   "root"
@@ -364,65 +363,46 @@
           }
         }
       },
-      "declared_commands": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --allow-read=. --allow-env tests/"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "Reconciled reviewed_sources_digest to sha256:3e3ebf140d3c3f2a1337b4cf4a636ca7d8b8b44c3b412477bc0273005a61f532 for reviewed 2-line nav update in scripts/build-docs.ts",
-        "deno test passed atop c5f3d10b: 108 passed, 0 failed across 23 test files including tests/ai_native_interface_doctrine_test.ts negative controls",
-        "scripts/check-site.ts passed atop c5f3d10b: 16 docs, 872 local assets, 226 fragment links, 12 JSON-LD blocks, 74 sitemap URLs, javascript_compiled=true"
-      ],
+      "evidence": [],
       "inspected_files": [
-        "assurance/index.html",
-        "contact/index.html",
-        "decapod.html",
-        "docs/index.html",
-        "enterprise/index.html",
-        "films/index.html",
-        "gate/index.html",
-        "index.html",
-        "llms.txt",
-        "main.js",
-        "products.html",
-        "research/index.html",
-        "scripts/build-docs.ts",
-        "specs/index.html"
+        "cloud-app-manifest.json",
+        "darkmatter/index.html",
+        "pricing/index.html",
+        "tests/commercial_convergence_test.ts",
+        "tests/darkmatter_onboarding_297_298_test.ts",
+        "tests/darkmatter_ux_274_test.ts",
+        "tests/publication_provenance_test.ts"
       ],
-      "intent_id": "intent:run_bugs_01mara40wmd7rzja",
+      "intent_id": "intent:change_01MASRMYY1GWAM1N7F1HV93TEB",
       "modified_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        "assurance/index.html",
-        "contact/index.html",
-        "decapod.html",
-        "docs/index.html",
-        "enterprise/index.html",
-        "films/index.html",
-        "gate/index.html",
-        "index.html",
-        "llms.txt",
-        "main.js",
-        "products.html",
-        "research/index.html",
-        "scripts/build-docs.ts",
-        "specs/index.html",
-        "tests/ai_native_interface_doctrine_test.ts",
-        "tests/end_user_copy_and_footer_test.ts",
-        "tests/molecular_continuity_test.ts",
-        "tests/native_runtime_assurance_187_test.ts",
-        "tests/product_walkthrough_205_206_207_test.ts"
+        "admin/admin.css",
+        "admin/admin.js",
+        "admin/index.html",
+        "cloud-app-manifest.json",
+        "cloud-flow.js",
+        "cloud/admin/index.html",
+        "darkmatter/index.html",
+        "pricing.css",
+        "pricing.html",
+        "pricing.js",
+        "pricing/index.html",
+        "tests/commercial_convergence_test.ts",
+        "tests/darkmatter_onboarding_297_298_test.ts",
+        "tests/darkmatter_ux_274_test.ts",
+        "tests/publication_provenance_test.ts"
+      ],
+      "next_transitions": [
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "run_bugs_01mara40wmd7rzja",
+      "run_id": "branch_01MASRMZ1PBGWXMYQCG7PJJJXV",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01mara40wmd7rzja",
+      "task_id": "cicd_01masrjk5m26446f",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

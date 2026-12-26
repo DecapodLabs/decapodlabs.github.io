@@ -648,6 +648,50 @@ function buildPreviewGovernanceScene(repoId, comps) {
 
 export function createPreviewAdapter({ hostMenuActions = [] } = {}) {
   const actionsList = Array.isArray(hostMenuActions) ? hostMenuActions : [];
+  const previewGoldenKeys = new Map();
+  const previewGoldenKeyIdem = new Map();
+  let previewControlPlaneSeq = 0;
+
+  const PREVIEW_GK_SIG_ALGS = new Set(['ed25519', 'ecdsa_p256_sha256', 'ed25519+ml-dsa-65']);
+  const previewSigAlgRank = (alg) => (
+    alg === 'ed25519+ml-dsa-65' ? 3 : (alg === 'ed25519' ? 2 : (alg === 'ecdsa_p256_sha256' ? 1 : 0))
+  );
+  const previewHexDigest = (input) => {
+    let h1 = 0x811c9dc5;
+    let h2 = 0x9e3779b1;
+    const text = String(input || '');
+    for (let i = 0; i < text.length; i += 1) {
+      const ch = text.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 0x01000193) >>> 0;
+      h2 = Math.imul(h2 ^ (ch + i), 0x85ebca6b) >>> 0;
+    }
+    const base = h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+    return (base + base + base + base).slice(0, 64);
+  };
+  const getPreviewGoldenKey = (repoKey) => {
+    const rk = String(repoKey || PREVIEW_REPOS[0].id).trim() || PREVIEW_REPOS[0].id;
+    const existing = previewGoldenKeys.get(rk);
+    if (existing) {
+      return {
+        ...existing,
+        epoch_history: existing.epoch_history.map((e) => ({ ...e })),
+        last_verified_admission: existing.last_verified_admission ? { ...existing.last_verified_admission } : null,
+      };
+    }
+    return {
+      scope_id: `gk_scope_${previewHexDigest(`preview-org:${rk}`).slice(0, 16)}`,
+      repository_key: rk,
+      protection_state: 'not_configured',
+      active_epoch: 0,
+      key_id: '',
+      sig_alg: '',
+      public_key_fingerprint: '',
+      public_key_b64: '',
+      target_verified_at: '',
+      epoch_history: [],
+      last_verified_admission: null,
+    };
+  };
 
   function resolveCommitIndex(rev) {
     if (!rev || rev === 'HEAD') return PREVIEW_COMMITS.length - 1;
@@ -3803,14 +3847,18 @@ export function createPreviewAdapter({ hostMenuActions = [] } = {}) {
         },
         {
           domain_id: 'cloud_kms_pq',
-          title: 'Cloud OIDC/WIF and KMS/BYOK/PQ Crypto',
+          title: 'Cloud OIDC/WIF, Golden Keys and PQ Crypto',
           category: 'Security',
-          description: 'Cloud Workload Identity Federation, KMS/BYOK key references, and FIPS 203/204/205 PQ policy.',
+          description: 'Cloud Workload Identity Federation, repository golden-key lifecycle management, BYOK key references, and FIPS 203/204/205 PQ policy.',
           hostedOnly: false,
-          adminConfig: { zero_static_credentials: true, pq_standards: ['FIPS-203', 'FIPS-204', 'FIPS-205'], archival_horizon_years: 30, cloud_oidc_wif_policies: 'hosted_only_unavailable', kms_byok_rotation: 'hosted_only_unavailable' },
-          nonAdminConfig: { zero_static_credentials: true, pq_standards: ['FIPS-203', 'FIPS-204', 'FIPS-205'], archival_horizon_years: 30 },
+          adminConfig: { zero_static_credentials: true, air_gap_enforced: false, pq_standards: ['FIPS-203', 'FIPS-204', 'FIPS-205'], archival_horizon_years: 30, golden_key: getPreviewGoldenKey(rid), cloud_oidc_wif_policies: 'hosted_only_unavailable', kms_byok_rotation: 'hosted_only_unavailable' },
+          nonAdminConfig: { zero_static_credentials: true, air_gap_enforced: false, pq_standards: ['FIPS-203', 'FIPS-204', 'FIPS-205'], archival_horizon_years: 30, golden_key: getPreviewGoldenKey(rid) },
           adminRedacted: !isAdmin,
           actions: [
+            { action_id: 'issue_golden_key', label: 'Issue Golden Key', description: 'Issue initial repository golden-key epoch (pending_target_verification).', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: true },
+            { action_id: 'verify_golden_key_target', label: 'Verify Golden Key Target', description: 'Transition pending_target_verification to protected after observed negative-control rejection.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: true },
+            { action_id: 'rotate_golden_key', label: 'Rotate Key', description: 'Rotate active non-revoked golden key to next epoch while preserving superseded history.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: true },
+            { action_id: 'revoke_golden_key', label: 'Revoke Key', description: 'Revoke active golden key with an audit reason (blocks subsequent rotation).', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: true },
             { action_id: 'configure_cloud_wif', label: 'Configure Cloud OIDC/WIF Trust', description: 'Bind short-lived cloud workload federation.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: true },
             { action_id: 'update_pq_policy', label: 'Update PQ Crypto Policy', description: 'Configure FIPS 203/204/205 archival horizon.', allowed_roles: ['org_admin'], requires_aal2: true, contributor_allowed: false, hosted_only: false },
           ],
@@ -4080,7 +4128,7 @@ export function createPreviewAdapter({ hostMenuActions = [] } = {}) {
       };
     },
 
-    async postControlPlaneDomainAction({ repoId = '', domainId = '', action = '', role = 'org_admin', aal = 'aal1' } = {}) {
+    async postControlPlaneDomainAction({ repoId = '', domainId = '', action = '', reason = '', parameters = {}, role = 'org_admin', aal = 'aal1' } = {}) {
       const m = await this.fetchControlPlaneManifest({ repoId, role, aal });
       if (m.principal.role === 'overseer') {
         return {
@@ -4116,6 +4164,234 @@ export function createPreviewAdapter({ hostMenuActions = [] } = {}) {
           step_up_command: 'decapod auth step-up',
         };
       }
+
+      const isGoldenKeyAction = domainId === 'cloud_kms_pq' && [
+        'issue_golden_key',
+        'verify_golden_key_target',
+        'rotate_golden_key',
+        'revoke_golden_key',
+      ].includes(action);
+
+      if (isGoldenKeyAction) {
+        const params = (parameters && typeof parameters === 'object') ? parameters : {};
+        const repoKey = String(params.repository_key || '').trim();
+        const idempotencyKey = String(params.idempotency_key || '').trim();
+        const expectedEpoch = params.expected_epoch;
+        if (!repoKey || !idempotencyKey || typeof expectedEpoch !== 'number' || !Number.isInteger(expectedEpoch) || expectedEpoch < 0) {
+          return {
+            ok: false,
+            status: 400,
+            error: 'INVALID_CONTROL_PLANE_REQUEST',
+            message: 'Golden-key actions require repository_key, idempotency_key, and non-negative integer expected_epoch.',
+          };
+        }
+        const rawAlg = String(params.sig_alg || '').trim().toLowerCase();
+        const normAlg = action === 'issue_golden_key' ? (rawAlg || 'ed25519') : rawAlg;
+        if ((action === 'issue_golden_key' || (action === 'rotate_golden_key' && normAlg)) && !PREVIEW_GK_SIG_ALGS.has(normAlg)) {
+          return {
+            ok: false,
+            status: 400,
+            error: 'GOLDEN_KEY_ALGORITHM_DOWNGRADE',
+            message: `Unsupported or downgraded signature algorithm "${rawAlg}".`,
+          };
+        }
+        const revReason = String(params.reason || reason || '').trim();
+        if (action === 'revoke_golden_key' && !revReason) {
+          return {
+            ok: false,
+            status: 400,
+            error: 'INVALID_CONTROL_PLANE_REQUEST',
+            message: 'A non-empty reason is required to revoke a golden key.',
+          };
+        }
+        const payloadSig = JSON.stringify({
+          action,
+          repoKey,
+          expectedEpoch,
+          normAlg,
+          revReason,
+          rejected: params.unauthorized_candidates_rejected === true,
+          probeRef: String(params.probe_ref || ''),
+        });
+        const idemSlot = `${repoKey}::${idempotencyKey}`;
+        if (previewGoldenKeyIdem.has(idemSlot)) {
+          const prev = previewGoldenKeyIdem.get(idemSlot);
+          if (prev.payloadSig !== payloadSig) {
+            return {
+              ok: false,
+              status: 409,
+              error: 'idempotency_conflict',
+              message: 'Idempotency key was already committed with a different golden-key request payload.',
+            };
+          }
+          const latestM = await this.fetchControlPlaneManifest({ repoId: repoKey, role, aal });
+          const latestDom = latestM.domains.find((d) => d.domain_id === 'cloud_kms_pq') || dom;
+          return { ...prev.response, updated_domain: latestDom };
+        }
+
+        const cur = getPreviewGoldenKey(repoKey);
+        if (action === 'issue_golden_key') {
+          if (cur.protection_state === 'revoked') {
+            return { ok: false, status: 409, error: 'GOLDEN_KEY_REVOKED', message: 'Golden key is revoked.' };
+          }
+          if (cur.protection_state === 'suspended') {
+            return { ok: false, status: 409, error: 'GOLDEN_KEY_SUSPENDED', message: 'Golden key is suspended.' };
+          }
+          if (expectedEpoch !== 0 || cur.active_epoch !== 0 || cur.protection_state !== 'not_configured') {
+            return { ok: false, status: 409, error: 'EPOCH_CONFLICT', message: 'CAS epoch mismatch for issue_golden_key.' };
+          }
+          const fpHex = previewHexDigest(`${cur.scope_id}:1:${normAlg}:${idempotencyKey}`);
+          const keyId = `gk_${cur.scope_id.slice(9, 17)}_e1_${fpHex.slice(0, 12)}`;
+          cur.active_epoch = 1;
+          cur.protection_state = 'pending_target_verification';
+          cur.key_id = keyId;
+          cur.sig_alg = normAlg;
+          cur.public_key_fingerprint = `sha256:${fpHex}`;
+          cur.public_key_b64 = btoa(`preview-pk-${normAlg}-${fpHex.slice(0, 24)}`);
+          cur.target_verified_at = '';
+          cur.last_verified_admission = null;
+          cur.epoch_history.push({
+            epoch: 1,
+            key_id: keyId,
+            sig_alg: normAlg,
+            public_key_fingerprint: cur.public_key_fingerprint,
+            public_key_b64: cur.public_key_b64,
+            status: 'active',
+            issued_at: m.generated_at,
+            issued_by: m.principal.subject_id,
+          });
+        } else if (action === 'verify_golden_key_target') {
+          if (cur.protection_state === 'revoked') {
+            return { ok: false, status: 409, error: 'GOLDEN_KEY_REVOKED', message: 'Cannot verify target for a revoked golden key.' };
+          }
+          if (cur.active_epoch === 0 || expectedEpoch !== cur.active_epoch) {
+            return { ok: false, status: 409, error: 'EPOCH_CONFLICT', message: 'CAS epoch mismatch for verify_golden_key_target.' };
+          }
+          if (cur.protection_state !== 'pending_target_verification') {
+            return { ok: false, status: 409, error: 'TARGET_VERIFICATION_FAILED', message: 'Target verification requires pending_target_verification state.' };
+          }
+          if (params.unauthorized_candidates_rejected !== true) {
+            return { ok: false, status: 412, error: 'TARGET_VERIFICATION_FAILED', message: 'Negative-control verification did not report unauthorized candidates rejected.' };
+          }
+          cur.protection_state = 'protected';
+          cur.target_verified_at = m.generated_at;
+          cur.last_verified_admission = {
+            epoch: cur.active_epoch,
+            key_id: cur.key_id,
+            sig_alg: cur.sig_alg,
+            public_key_fingerprint: cur.public_key_fingerprint,
+            verified_at: m.generated_at,
+            verified_by: m.principal.subject_id,
+            unauthorized_candidates_rejected: true,
+            probe_ref: String(params.probe_ref || 'neg-ctrl-preview'),
+            target_ref: String(params.target_ref || 'refs/heads/main'),
+          };
+          for (const rec of cur.epoch_history) {
+            if (rec.epoch === cur.active_epoch) rec.target_verified_at = m.generated_at;
+          }
+        } else if (action === 'rotate_golden_key') {
+          if (cur.protection_state === 'revoked') {
+            return { ok: false, status: 409, error: 'GOLDEN_KEY_REVOKED', message: 'Cannot rotate a revoked golden key.' };
+          }
+          if (cur.protection_state === 'suspended') {
+            return { ok: false, status: 409, error: 'GOLDEN_KEY_SUSPENDED', message: 'Cannot rotate a suspended golden key.' };
+          }
+          if (cur.active_epoch === 0 || expectedEpoch !== cur.active_epoch) {
+            return { ok: false, status: 409, error: 'EPOCH_CONFLICT', message: 'CAS epoch mismatch for rotate_golden_key.' };
+          }
+          const nextAlg = normAlg || cur.sig_alg;
+          if (previewSigAlgRank(nextAlg) < previewSigAlgRank(cur.sig_alg)) {
+            return { ok: false, status: 400, error: 'GOLDEN_KEY_ALGORITHM_DOWNGRADE', message: 'Signature algorithm downgrade refused.' };
+          }
+          for (const rec of cur.epoch_history) {
+            if (rec.epoch === cur.active_epoch && rec.status === 'active') {
+              rec.status = 'superseded';
+              rec.superseded_at = m.generated_at;
+            }
+          }
+          const nextEpoch = cur.active_epoch + 1;
+          const fpHex = previewHexDigest(`${cur.scope_id}:${nextEpoch}:${nextAlg}:${idempotencyKey}`);
+          const keyId = `gk_${cur.scope_id.slice(9, 17)}_e${nextEpoch}_${fpHex.slice(0, 12)}`;
+          cur.active_epoch = nextEpoch;
+          cur.key_id = keyId;
+          cur.sig_alg = nextAlg;
+          cur.public_key_fingerprint = `sha256:${fpHex}`;
+          cur.public_key_b64 = btoa(`preview-pk-${nextAlg}-${fpHex.slice(0, 24)}`);
+          cur.epoch_history.push({
+            epoch: nextEpoch,
+            key_id: keyId,
+            sig_alg: nextAlg,
+            public_key_fingerprint: cur.public_key_fingerprint,
+            public_key_b64: cur.public_key_b64,
+            status: 'active',
+            issued_at: m.generated_at,
+            issued_by: m.principal.subject_id,
+          });
+        } else if (action === 'revoke_golden_key') {
+          if (cur.protection_state === 'revoked') {
+            return { ok: false, status: 409, error: 'GOLDEN_KEY_REVOKED', message: 'Golden key is already revoked.' };
+          }
+          if (cur.active_epoch === 0 || expectedEpoch !== cur.active_epoch) {
+            return { ok: false, status: 409, error: 'EPOCH_CONFLICT', message: 'CAS epoch mismatch for revoke_golden_key.' };
+          }
+          cur.protection_state = 'revoked';
+          for (const rec of cur.epoch_history) {
+            if (rec.epoch === cur.active_epoch && rec.status === 'active') {
+              rec.status = 'revoked';
+              rec.revoked_at = m.generated_at;
+              rec.revoked_by = m.principal.subject_id;
+              rec.revoke_reason = revReason;
+            }
+          }
+        }
+
+        previewGoldenKeys.set(repoKey, cur);
+        previewControlPlaneSeq += 1;
+        const seq = previewControlPlaneSeq;
+        const rcptHash = previewHexDigest(`preview-rcpt:${seq}:${action}:${repoKey}:${cur.active_epoch}`);
+        const receipt = {
+          schema_version: 'darkmatter.control_plane_receipt.v1',
+          receipt_id: `cp-rcpt-preview-${String(seq).padStart(6, '0')}`,
+          sequence: seq,
+          prev_receipt_sha256: seq === 1 ? 'genesis' : previewHexDigest(`preview-rcpt:${seq - 1}`),
+          receipt_sha256: rcptHash,
+          domain_id: 'cloud_kms_pq',
+          action_id: action,
+          actor_principal: m.principal.subject_id,
+          actor_role: m.principal.role,
+          actor_aal: m.principal.aal,
+          decision: 'allowed',
+          grants_readiness: false,
+          bypasses_decapod_validate: false,
+          zero_repo_writes: true,
+          mutates_decapod_dir: false,
+          summary: `Applied ${action} for ${repoKey} (epoch ${cur.active_epoch}, state ${cur.protection_state}).`,
+          recorded_at: m.generated_at,
+        };
+        const updatedM = await this.fetchControlPlaneManifest({ repoId: repoKey, role, aal });
+        const updatedDom = updatedM.domains.find((d) => d.domain_id === 'cloud_kms_pq') || dom;
+        const response = {
+          ok: true,
+          schema_version: 'darkmatter.control_plane_mutation.v1',
+          status: 'ok',
+          domain_id: 'cloud_kms_pq',
+          action_id: action,
+          delegation_mode: 'hosted_delegation_pending',
+          hosted_only_unavailable: true,
+          hosted_sync_status: 'hosted_only_unavailable',
+          grants_readiness: false,
+          bypasses_decapod_validate: false,
+          zero_repo_writes: true,
+          mutates_decapod_dir: false,
+          receipt,
+          updated_domain: updatedDom,
+        };
+        previewGoldenKeyIdem.set(idemSlot, { payloadSig, response });
+        return response;
+      }
+
+      previewControlPlaneSeq += 1;
+      const seq = previewControlPlaneSeq;
       return {
         ok: true,
         schema_version: 'darkmatter.control_plane_mutation.v1',
@@ -4131,8 +4407,8 @@ export function createPreviewAdapter({ hostMenuActions = [] } = {}) {
         mutates_decapod_dir: false,
         receipt: {
           schema_version: 'darkmatter.control_plane_receipt.v1',
-          receipt_id: 'cp-rcpt-preview-000001',
-          sequence: 1,
+          receipt_id: `cp-rcpt-preview-${String(seq).padStart(6, '0')}`,
+          sequence: seq,
           prev_receipt_sha256: 'genesis',
           receipt_sha256: 'a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90',
           domain_id: domainId,
@@ -4204,6 +4480,319 @@ export function createPreviewAdapter({ hostMenuActions = [] } = {}) {
 
     subscribeEvents() {
       return () => {};
+    },
+
+    async fetchReturnToWorkBriefing({
+      repoId = '',
+      sinceSeq = '',
+      sinceRevision = '',
+      baselineRef = '',
+      windowId = '',
+    } = {}) {
+      const rid = resolveRepoId(repoId);
+      const head = PREVIEW_COMMITS[PREVIEW_COMMITS.length - 1];
+      const prior = PREVIEW_COMMITS[PREVIEW_COMMITS.length - 2];
+      const parsedSeq = sinceSeq !== '' && Number.isFinite(Number(sinceSeq)) ? Number(sinceSeq) : 12;
+      return {
+        schema_version: 'darkmatter.return_to_work_briefing.v1',
+        generated_at: '2026-05-15T18:30:00Z',
+        read_only: true,
+        grants_authority: false,
+        derived_from_conversation_summary: false,
+        mandatory_morning_ritual: false,
+        small_changes_claimed_safe: false,
+        green_checks_prove_completion: false,
+        access_state: 'preview_reference',
+        repository: rid,
+        observed_head_sha: head.sha,
+        execution_state: 'idle',
+        cursor: {
+          since_seq: parsedSeq,
+          since_revision: sinceRevision || prior.sha,
+          baseline_ref: baselineRef || 'preview-baseline-4000004',
+          window_id: windowId || 'preview-window-01',
+          is_observation_cursor_only: true,
+          grants_authority: false,
+        },
+        window_state: {
+          window_id: windowId || 'preview-window-01',
+          execution_state: 'idle',
+          stop_reason: 'awaiting_scoped_authority',
+          host_restarted: false,
+          budget_exhausted: false,
+          source: 'preview_reference',
+        },
+        deduplication: {
+          raw_notifications: 2,
+          deduplicated_notifications: 1,
+          duplicates_suppressed: 1,
+          conversation_summaries_rejected: 0,
+        },
+        summary: {
+          waiting_for_authority_count: 1,
+          typed_external_prerequisite_count: 1,
+          changed_material_scope_count: 1,
+          unresolved_obligations_count: 1,
+          attempted_failed_checks_count: 0,
+          stale_proof_count: 1,
+          agent_reported_done_count: 1,
+          independently_qualified_count: 1,
+          published_count: 0,
+          active_work_count: 0,
+          missing_coverage_count: 1,
+          requires_actor_attention_count: 2,
+          has_false_completion_signals: true,
+          posture: 'action_required',
+        },
+        waiting_for_authority: [
+          {
+            id: 'dep:preview:policy',
+            state: 'waiting_for_authority',
+            title: 'Approve updated boundary scope for reference candidate',
+            summary: 'Requires reserved maintainer authority; agent cannot settle.',
+            repo_id: rid,
+            task_id: 'task_ref_gateway',
+            revision_sha: head.sha,
+            requires_actor_decision: true,
+            provenance: 'preview_reference',
+          },
+        ],
+        typed_external_prerequisites: [
+          {
+            id: 'prereq:preview:disposable-token',
+            state: 'typed_external_prerequisite',
+            title: 'Scoped disposable publication token required',
+            summary: 'Resolves only the exact disposable target prerequisite without granting blanket authority.',
+            repo_id: rid,
+            task_id: 'task_ref_gateway',
+            revision_sha: head.sha,
+            prerequisite_kind: 'external_credentials',
+            scoped_target: 'disposable:preview-pr-target',
+            requires_actor_decision: true,
+            duplicate_count: 2,
+            provenance: 'preview_reference',
+          },
+        ],
+        changed_material_scope: [
+          {
+            id: 'scope:preview:head-advanced',
+            state: 'changed_material_scope',
+            title: 'Repository HEAD advanced since pinned cursor revision',
+            summary: `Observed HEAD ${head.short_sha} differs from prior baseline ${prior.short_sha}.`,
+            repo_id: rid,
+            revision_sha: head.sha,
+            baseline_revision: prior.sha,
+            requires_actor_decision: false,
+            provenance: 'preview_reference',
+          },
+        ],
+        unresolved_obligations: [
+          {
+            id: 'OB-preview-01',
+            state: 'unresolved_obligations',
+            title: 'Gateway read-only contract obligation remains open',
+            summary: 'Requires current-HEAD verification before completion.',
+            repo_id: rid,
+            revision_sha: head.sha,
+            requires_actor_decision: false,
+            provenance: 'preview_reference',
+          },
+        ],
+        attempted_failed_checks: [],
+        stale_proof: [
+          {
+            id: 'ref-rcpt-04',
+            state: 'stale_proof',
+            title: 'Gateway verification targets prior revision 4000004',
+            summary: 'Stale proof is never promoted to verified completion.',
+            repo_id: rid,
+            task_id: 'task_ref_gateway',
+            revision_sha: prior.sha,
+            baseline_revision: head.sha,
+            requires_actor_decision: false,
+            provenance: 'preview_reference',
+          },
+        ],
+        agent_reported_done: [
+          {
+            id: 'task_ref_gateway',
+            state: 'agent_reported_done',
+            title: 'Agent reported gateway check complete without current receipt',
+            summary: 'Kept distinct from independently qualified completion.',
+            repo_id: rid,
+            task_id: 'task_ref_gateway',
+            revision_sha: head.sha,
+            requires_actor_decision: false,
+            provenance: 'preview_reference',
+          },
+        ],
+        independently_qualified: [
+          {
+            id: 'task_ref_planner',
+            state: 'independently_qualified',
+            title: 'Planner Deterministic Layout Proof',
+            summary: 'Verified against exact HEAD with canonical receipt ref-rcpt-05.',
+            repo_id: rid,
+            task_id: 'task_ref_planner',
+            revision_sha: head.sha,
+            receipt_id: 'ref-rcpt-05',
+            requires_actor_decision: false,
+            provenance: 'preview_reference',
+          },
+        ],
+        published: [],
+        active_work: [],
+        missing_coverage: [
+          {
+            code: 'preview_reference_only',
+            scope: 'preview',
+            severity: 'info',
+            summary: PREVIEW_DISCLOSURE_LABEL,
+          },
+        ],
+        resources: [
+          {
+            repo_id: rid,
+            task_id: 'task_ref_planner',
+            revision_sha: head.sha,
+            harness: 'pincher',
+            elapsed_ms: 1420,
+            input_tokens: 8400,
+            output_tokens: 1950,
+            cost_usd: null,
+            cost_class: 'unknown',
+            cost_status: 'unknown',
+            provenance: 'preview_reference',
+          },
+        ],
+      };
+    },
+
+    async fetchAutomationRules({ repoId = '' } = {}) {
+      const rid = resolveRepoId(repoId);
+      const head = PREVIEW_COMMITS[PREVIEW_COMMITS.length - 1];
+      return {
+        ok: true,
+        schema_version: 'darkmatter.amnion_automation_proxy.v1',
+        available: true,
+        status: 'preview_reference',
+        grants_authority: false,
+        local_scheduler_created: false,
+        local_task_store_created: false,
+        rules: [
+          {
+            schema_version: 'darkmatter.automation_rule.v1',
+            rule_id: 'preview-rule-optin-issues',
+            version: 1,
+            effective_revision: head.sha,
+            owner: 'preview-maintainer',
+            enabled: false,
+            lifecycle_state: 'paused',
+            source: {
+              kind: 'github_issue',
+              repo_id: rid,
+              event_type: 'issues.labeled',
+              poll_cadence_seconds: 300,
+              etag_or_cursor_supported: true,
+              no_idle_per_repo_worker: true,
+              filter: { labels: ['opt-in'], only_opt_in_label: true },
+            },
+            schedule: {
+              timezone: 'UTC',
+              cron_or_interval: 'every 5m',
+              missed_run_policy: 'coalesce_latest',
+            },
+            execution: {
+              allowed_agent_profile: 'managed_agent_oci',
+              concurrency: 1,
+              deadline_seconds: 900,
+              retry: { max_retries: 1, no_silent_reexecution: true },
+            },
+          },
+        ],
+      };
+    },
+
+    async previewAutomationRule({ rule = {}, sampleEvent = {} } = {}) {
+      const state = String(rule?.lifecycle_state || 'paused').toLowerCase();
+      const enabled = Boolean(rule?.enabled) && state === 'active';
+      return {
+        ok: true,
+        schema_version: 'darkmatter.automation_preview.v1',
+        dry_run: true,
+        dispatched: false,
+        writes_performed: 0,
+        estimated_cost_usd: 0,
+        grants_authority: false,
+        local_scheduler_created: false,
+        local_task_store_created: false,
+        rule_id: String(rule?.rule_id || 'preview-rule-optin-issues'),
+        rule_version: Number(rule?.version || 1),
+        event_id: String(sampleEvent?.event_id || 'preview-evt-1'),
+        decision: enabled ? 'would_emit_candidate_intent' : `inert_rule_${state}`,
+        would_emit_intent: enabled,
+        no_silent_reexecution: true,
+        reasons: [
+          enabled
+            ? 'Preview dry-run matched filters with zero dispatch, zero writes, and zero cost.'
+            : `Rule is ${state} in signed-out preview; no execution occurs.`,
+        ],
+      };
+    },
+
+    async controlAutomationRule({ ruleId = '', action = 'pause' } = {}) {
+      return {
+        ok: false,
+        status: 403,
+        error: 'preview_read_only',
+        message: `Automation control (${action}) for ${ruleId || 'rule'} is disabled in signed-out Preview mode.`,
+        grants_authority: false,
+        local_scheduler_created: false,
+        local_task_store_created: false,
+      };
+    },
+
+    async fetchAutomationOccurrences({ repoId = '', ruleId = '' } = {}) {
+      const rid = resolveRepoId(repoId);
+      return {
+        ok: true,
+        schema_version: 'darkmatter.automation_occurrence.v1',
+        availability: 'preview_reference',
+        grants_authority: false,
+        local_scheduler_created: false,
+        local_task_store_created: false,
+        occurrences: [
+          {
+            rule_id: ruleId || 'preview-rule-optin-issues',
+            repo_id: rid,
+            availability: 'preview_reference',
+            grants_authority: false,
+            next_due: { status: 'paused', timezone: 'UTC' },
+            last_observation: { status: 'idle', source_kind: 'github_issue' },
+            actual_run: { state: 'idle', proves_verification: false },
+            independent_verification: { status: 'unverified', independent_only: true },
+            publication_readback: { status: 'not_requested' },
+            dedup: { duplicate_events_suppressed: 0, changed_payload_events: 0, no_silent_reexecution: true },
+            missed_occurrences: [],
+            ui_closed_vs_host_shutdown: {
+              ui_closed_intervals: 0,
+              host_shutdown_intervals: 0,
+              ui_closure_triggers_catch_up: false,
+              catch_up_applies_only_after_host_resume: true,
+            },
+          },
+        ],
+      };
+    },
+
+    async resolveScopedPrerequisite() {
+      return {
+        ok: false,
+        status: 403,
+        error: 'preview_read_only',
+        message: 'Scoped prerequisite resolution is disabled in signed-out Preview mode.',
+        grants_authority: false,
+      };
     },
   };
 }

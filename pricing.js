@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  var ASSET_RELEASE = "20261225-pro-purchase-first-v3";
+  var ASSET_RELEASE = "20261225-darkmatter-153-pricing-polish";
   var SCHEMA_VERSION = "darkmatter.public_estimate.v1";
   function getCatalog() {
     var cat = root && root.DecapodPricingCatalog;
@@ -185,7 +185,7 @@
       billedTotalCents: billedTotalCents,
       repos: breakdown,
       prepaidAvailable: false,
-      disclaimer: "Planning estimate only in USD before applicable tax. Final pricing, applicable discounts, and tax are calculated and confirmed by the authenticated server-side quote at checkout."
+      disclaimer: "Estimate in USD before tax. Final total and tax confirmed by the server quote at Stripe Checkout."
     };
   }
 
@@ -386,6 +386,7 @@
     var summaryDiscountEl = document.getElementById("est-summary-discount");
     var summarySeatsEl = document.getElementById("est-summary-seats");
     var checkoutCta = document.getElementById("est-checkout-cta");
+    var githubSignInCta = document.getElementById("est-github-signin-cta");
     var copyMdBtn = document.getElementById("est-copy-md-btn");
     var copyTxtBtn = document.getElementById("est-copy-txt-btn");
     var downloadJsonBtn = document.getElementById("est-download-json-btn");
@@ -451,6 +452,8 @@
           tr.appendChild(tdIdx);
 
           var tdName = document.createElement("td");
+          tdName.className = "est-col-repo";
+          tdName.setAttribute("data-col-label", "Repository #" + String(idx + 1));
           var nameInput = document.createElement("input");
           nameInput.type = "text";
           nameInput.className = "est-input est-input-name";
@@ -465,6 +468,7 @@
           tr.appendChild(tdName);
 
           var tdContrib = document.createElement("td");
+          tdContrib.setAttribute("data-col-label", "Contributors ($50/mo)");
           var contribInput = document.createElement("input");
           contribInput.type = "number";
           contribInput.min = "1";
@@ -480,6 +484,7 @@
           tr.appendChild(tdContrib);
 
           var tdObs = document.createElement("td");
+          tdObs.setAttribute("data-col-label", "Observers ($20/mo)");
           var obsInput = document.createElement("input");
           obsInput.type = "number";
           obsInput.min = "0";
@@ -496,6 +501,7 @@
 
           var tdSubtotal = document.createElement("td");
           tdSubtotal.className = "est-col-amt";
+          tdSubtotal.setAttribute("data-col-label", "Subtotal");
           tdSubtotal.dataset.estRowSubtotal = String(idx);
           tdSubtotal.textContent = est.billing === "year"
             ? formatUsdCents(calcRow.annualBilledCents) + "/yr"
@@ -544,7 +550,7 @@
       if (summarySubEl) {
         summarySubEl.textContent = est.billing === "year"
           ? formatUsdCents(est.effectiveMonthlyCents) + "/mo effective (billed annually, before tax)"
-          : "Billed monthly in USD before applicable tax";
+          : "Billed monthly in USD before tax";
       }
       if (summaryGrossEl) {
         summaryGrossEl.textContent = formatUsdCents(est.grossMonthlyListCents) + " / mo";
@@ -574,18 +580,20 @@
           }
         }
       }
-      if (checkoutCta) {
+      if (checkoutCta || githubSignInCta) {
         var handoffOrigin = siteOrigin();
+        var isLoopbackOrigin = /^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?$/.test(handoffOrigin);
         var handoffHref = buildCheckoutHandoffUrl(est, {
           flow: flow,
-          origin: handoffOrigin,
+          origin: isLoopbackOrigin ? "https://decapodlabs.ai" : handoffOrigin,
           source: state.source || "pricing"
         });
-        if (/^http:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?$/.test(handoffOrigin)) {
+        if (isLoopbackOrigin) {
           var parsedHref = new URL(handoffHref);
           handoffHref = handoffOrigin + parsedHref.pathname + parsedHref.search;
         }
-        checkoutCta.href = handoffHref;
+        if (checkoutCta) checkoutCta.href = handoffHref;
+        if (githubSignInCta) githubSignInCta.href = handoffHref;
       }
       return est;
     }
@@ -664,31 +672,32 @@
       })(presetBtns[p]);
     }
 
-    if (checkoutCta) {
-      checkoutCta.addEventListener("click", function () {
-        try {
-          if (typeof sessionStorage !== "undefined") {
-            var est = calculateEstimate(state);
-            sessionStorage.setItem("decapod:pending-purchase-intent", JSON.stringify({
-              savedAt: Math.floor(Date.now() / 1000),
-              intent: {
-                step: "purchase",
-                repo: est.repoCount === 1 && flow && flow.parseRepoSlug(est.repos[0].name) ? flow.parseRepoSlug(est.repos[0].name).slug : "",
-                repos: est.repoCount,
-                source: state.source || "pricing",
-                purchaseContract: "darkmatter_pro",
-                seats: Math.max(1, est.totalContributors),
-                overseerSeats: Math.max(0, est.totalObservers),
-                billing: est.billing,
-                allocations: est.repos.map(function (r) {
-                  return { name: r.name, contributors: r.contributors, observers: r.observers };
-                })
-              }
-            }));
-          }
-        } catch (_) {}
-      });
+    function persistPendingPurchaseIntent() {
+      try {
+        if (typeof sessionStorage !== "undefined") {
+          var est = calculateEstimate(state);
+          sessionStorage.setItem("decapod:pending-purchase-intent", JSON.stringify({
+            savedAt: Math.floor(Date.now() / 1000),
+            intent: {
+              step: "purchase",
+              repo: est.repoCount === 1 && flow && flow.parseRepoSlug(est.repos[0].name) ? flow.parseRepoSlug(est.repos[0].name).slug : "",
+              repos: est.repoCount,
+              source: state.source || "pricing",
+              purchaseContract: "darkmatter_pro",
+              seats: Math.max(1, est.totalContributors),
+              overseerSeats: Math.max(0, est.totalObservers),
+              billing: est.billing,
+              allocations: est.repos.map(function (r) {
+                return { name: r.name, contributors: r.contributors, observers: r.observers };
+              })
+            }
+          }));
+        }
+      } catch (_) {}
     }
+
+    if (checkoutCta) checkoutCta.addEventListener("click", persistPendingPurchaseIntent);
+    if (githubSignInCta) githubSignInCta.addEventListener("click", persistPendingPurchaseIntent);
 
     if (copyMdBtn) {
       copyMdBtn.addEventListener("click", function () {

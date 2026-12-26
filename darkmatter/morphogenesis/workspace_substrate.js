@@ -226,12 +226,18 @@ function sanitizeNonEmptyStringList(values) {
 
 function normalizeVerificationResultToken(value, explicitVerified = undefined) {
   const raw = sanitizeNonEmptyString(value).toLowerCase();
-  if (raw === 'pass' || raw === 'passed' || raw === 'verified') return 'passed';
+  if (raw === 'pass' || raw === 'passed' || raw === 'verified' || raw === 'known_good') return 'passed';
   if (raw === 'fail' || raw === 'failed') return 'failed';
   if (raw === 'contradicted') return 'contradicted';
   if (raw === 'inconclusive') return 'inconclusive';
   if (raw === 'error') return 'error';
   if (raw === 'not_run') return 'not_run';
+  if (raw === 'not_executed' || raw === 'skipped') return 'not_executed';
+  if (raw === 'incomplete' || raw === 'partial' || raw === 'truncated') return 'incomplete';
+  if (raw === 'conditional') return 'conditional';
+  if (raw === 'bounded_observed') return 'bounded_observed';
+  if (raw === 'unsupported') return 'unsupported';
+  if (raw === 'missing') return 'missing';
   if (raw === 'unverified') return 'unverified';
   if (!raw) {
     if (explicitVerified === true) return 'passed';
@@ -4820,21 +4826,55 @@ export function resolveCustodyNavigationTarget({
   });
 }
 
+const SWAPPED_HUNK_HEADER_RE = /^@@ \+\d+(?:,\d+)? -\d+(?:,\d+)? @@/;
+
+function isDiffFileOrMetaLine(line) {
+  return line.startsWith('diff --git ')
+    || line.startsWith('@@ ')
+    || line.startsWith('index ')
+    || line.startsWith('--- ')
+    || line.startsWith('+++ ')
+    || line.startsWith('rename ')
+    || line.startsWith('copy ')
+    || line.startsWith('similarity ')
+    || line.startsWith('dissimilarity ')
+    || line.startsWith('old mode ')
+    || line.startsWith('new mode ')
+    || line.startsWith('deleted file ')
+    || line.startsWith('new file ')
+    || line.startsWith('Binary files ');
+}
+
 export function parseComparison(data) {
+  if (!data || typeof data !== 'object') return [];
+  if (data.old_line != null && (!Number.isSafeInteger(data.old_line) || data.old_line < 0)) {
+    throw new Error('Invalid comparison old_line continuation.');
+  }
+  if (data.new_line != null && (!Number.isSafeInteger(data.new_line) || data.new_line < 0)) {
+    throw new Error('Invalid comparison new_line continuation.');
+  }
   let old = data.old_line || 0, next = data.new_line || 0;
   let oldPath = data.old_path || '', newPath = data.new_path || '';
   let hunk = Boolean(old || next);
   let currentHunk = sanitizeNonEmptyString(data.hunk || '');
   let hunkIndex = currentHunk ? 0 : -1;
   if (!data.diff) return [];
-  return data.diff.split('\n').map(line => {
+  const rawLines = data.diff.split('\n');
+  if ((data.offset || 0) > 0 && rawLines.length > 0 && !isDiffFileOrMetaLine(rawLines[0])) {
+    if (!hunk || (!oldPath && !newPath)) {
+      throw new Error('Missing comparison continuation metadata for paged diff.');
+    }
+  }
+  return rawLines.map(line => {
     const header = line.match(HUNK_HEADER_RE);
     let style = '', gutter = '', side = '', number = 0;
     if (line.startsWith('@@@')) throw new Error('Combined comparisons are unsupported. Select one parent.');
+    if (SWAPPED_HUNK_HEADER_RE.test(line)) throw new Error('Swapped comparison hunk sides rejected.');
     if (line.startsWith('diff --git ')) {
       hunk = false;
       currentHunk = '';
       oldPath = newPath = '';
+      old = next = 0;
       style = 'diff-file';
     } else if (header) {
       old = Number(header[1]); next = Number(header[2]);
@@ -4843,13 +4883,23 @@ export function parseComparison(data) {
       hunkIndex += 1;
       style = 'diff-hunk'; gutter = '@@';
     } else if (!hunk) {
-      if (line.startsWith('--- a/')) oldPath = line.slice(6).split('\t')[0];
-      if (line.startsWith('+++ b/')) newPath = line.slice(6).split('\t')[0];
+      if (line.startsWith('--- b/') || line.startsWith('+++ a/')) {
+        throw new Error('Swapped comparison file headers rejected.');
+      }
+      if (line.startsWith('rename from ')) oldPath = line.slice(12).trim();
+      else if (line.startsWith('rename to ')) newPath = line.slice(10).trim();
+      else if (line.startsWith('--- /dev/null')) oldPath = '';
+      else if (line.startsWith('+++ /dev/null')) newPath = '';
+      else if (line.startsWith('--- a/')) oldPath = line.slice(6).split('\t')[0];
+      else if (line.startsWith('+++ b/')) newPath = line.slice(6).split('\t')[0];
     } else if (line.startsWith('+')) {
+      if (next < 1) throw new Error('Swapped or misaligned comparison addition coordinate.');
       side = 'new'; number = next++; style = 'diff-add'; gutter = '+' + number;
     } else if (line.startsWith('-')) {
+      if (old < 1) throw new Error('Swapped or misaligned comparison deletion coordinate.');
       side = 'old'; number = old++; style = 'diff-del'; gutter = '-' + number;
     } else if (line.startsWith(' ')) {
+      if (old < 1 || next < 1) throw new Error('Swapped or misaligned comparison context coordinate.');
       old++; gutter = String(next++);
     }
     return {line, style, gutter, side, number, oldPath, newPath, hunk: currentHunk, hunkIndex};
@@ -4994,12 +5044,278 @@ function executionInputs(milestones, scope, decision) {
   return {checks, checks_status:status, checks_limits:limits};
 }
 
+export const SOURCE_READ_CLASSIFICATIONS = Object.freeze([
+  'unavailable',
+  'inaccessible',
+  'not_found',
+  'invalid_input',
+  'partial',
+]);
+
+let _sourceDiagFallbackSeq = 0;
+
+function redactSourceDiagToken(raw, maxLen = 128) {
+  let s = String(raw ?? '').trim();
+  if (!s) return '';
+  s = s.replace(/Bearer\s+[A-Za-z0-9._~+/=-]+/gi, 'Bearer [REDACTED]');
+  s = s.replace(/(?:ghp|gho|ghu|ghs|ghr|github_pat)_[A-Za-z0-9_]+/g, '[REDACTED]');
+  s = s.replace(/([?&](?:token|access_token|api_key|key|secret|password)=)[^&#\s]+/gi, '$1[REDACTED]');
+  if (s.includes('..') || s.startsWith('/') || s.startsWith('\\') || /[\x00\r\n]/.test(s)) {
+    return '[redacted]';
+  }
+  return s.length > maxLen ? s.slice(0, maxLen) : s;
+}
+
+function nextClientCorrelationId() {
+  _sourceDiagFallbackSeq += 1;
+  return `dm-src-cli-${String(_sourceDiagFallbackSeq).padStart(4, '0')}`;
+}
+
+export function classifySourceReadError(errOrPayload, context = {}) {
+  const ctx = context && typeof context === 'object' ? context : {};
+  const payload = errOrPayload && typeof errOrPayload === 'object' ? errOrPayload : {};
+  const serverDiag = payload.diagnostic && typeof payload.diagnostic === 'object' ? payload.diagnostic : null;
+
+  const status = Number(payload.status ?? serverDiag?.http_status ?? 0) || 0;
+  const code = String(payload.code ?? (typeof payload.error === 'string' && /^[a-z0-9_]+$/.test(payload.error) ? payload.error : '') ?? '').toLowerCase();
+  const rawMessage = String(payload.message ?? (typeof payload.error === 'string' ? payload.error : '') ?? '').trim();
+  const pathMode = ctx.pathMode === 'hosted' ? 'hosted' : 'local';
+  const requestClass = String(serverDiag?.request_class || ctx.requestClass || 'source_file');
+  const correlationId = redactSourceDiagToken(
+    serverDiag?.correlation_id || payload.correlationId || payload.correlation_id || ctx.correlationId || nextClientCorrelationId(),
+    64,
+  );
+  const isTimeout = Boolean(
+    status === 408
+    || status === 504
+    || code === 'source_read_timeout'
+    || code === 'timeout'
+    || payload.code === 'ETIMEDOUT'
+    || (payload.name === 'TimeoutError')
+    || /\b(timed?\s*out|deadline exceeded)\b/i.test(rawMessage)
+  );
+  const isRateLimited = status === 429 || code === 'rate_limited';
+  const isInaccessible = status === 401
+    || status === 403
+    || [
+      'unauthorized',
+      'forbidden',
+      'repository_forbidden',
+      'missing_token',
+      'invalid_token',
+      'token_revoked',
+      'auth_expired',
+      'permission_denied',
+      'remote_view_unauthorized',
+      'remote_view_forbidden',
+      'sensitive_path_excluded',
+    ].includes(code);
+  const isInvalidInput = status === 400
+    || status === 409
+    || status === 422
+    || code.startsWith('invalid_')
+    || code.startsWith('unprocessable_')
+    || code === 'ambiguous_revision'
+    || code === 'path_not_a_file'
+    || code === 'path_not_a_tree';
+  const isNotFound = status === 404 && !code.includes('unavailable');
+  const isPartial = Boolean(payload.partial === true || code === 'partial_observation' || serverDiag?.classification === 'partial');
+
+  let classification = 'unavailable';
+  let retryable = false;
+  let autoRetryEligible = false;
+  let recoveryAction = 'return_to_pinned';
+  let existenceRedacted = Boolean(serverDiag?.existence_redacted);
+  let reasonCode = code || 'source_read_failed';
+  let message = '';
+
+  if (isInaccessible) {
+    classification = 'inaccessible';
+    retryable = false;
+    autoRetryEligible = false;
+    recoveryAction = 'recover_access';
+    existenceRedacted = true;
+    reasonCode = status === 401 ? 'auth_revoked' : 'access_denied';
+    message = 'Access to the selected source is not authorized or was revoked. Your pinned location is preserved; authorize explicitly to retry.';
+  } else if (isInvalidInput) {
+    classification = 'invalid_input';
+    retryable = false;
+    autoRetryEligible = false;
+    recoveryAction = 'inspect_pinned_target';
+    reasonCode = code || (status === 422 ? 'unprocessable_source_request' : 'invalid_input');
+    message = rawMessage
+      ? redactSourceDiagToken(rawMessage, 220)
+      : (status === 422
+        ? 'The requested revision or source path could not be processed (HTTP 422). Your pinned location is preserved.'
+        : 'The source request parameters are invalid. Your pinned location is preserved.');
+  } else if (isNotFound) {
+    classification = 'not_found';
+    retryable = false;
+    autoRetryEligible = false;
+    recoveryAction = 'return_to_pinned';
+    existenceRedacted = existenceRedacted || (pathMode === 'hosted' && Boolean(ctx.privateScope));
+    reasonCode = code || 'not_found';
+    message = existenceRedacted
+      ? 'The requested revision or resource could not be resolved in the authorized scope. Your pinned location is preserved.'
+      : (rawMessage
+        ? redactSourceDiagToken(rawMessage, 220)
+        : 'The requested revision or source resource was not found. Your pinned location is preserved.');
+  } else if (isPartial) {
+    classification = 'partial';
+    retryable = true;
+    autoRetryEligible = false;
+    recoveryAction = 'retry';
+    reasonCode = code || 'partial_observation';
+    message = rawMessage
+      ? redactSourceDiagToken(rawMessage, 220)
+      : 'Only partial source data was returned. Retry to complete the read.';
+  } else if (isRateLimited) {
+    classification = 'unavailable';
+    retryable = true;
+    autoRetryEligible = true;
+    recoveryAction = 'retry';
+    reasonCode = 'rate_limited';
+    message = 'Source read was rate limited (HTTP 429). Retry after the cooldown window; pinned state is preserved.';
+  } else if (isTimeout) {
+    classification = 'unavailable';
+    retryable = true;
+    autoRetryEligible = true;
+    recoveryAction = 'retry';
+    reasonCode = 'timeout';
+    message = 'Source read timed out before completing. Retry when available; pinned state is preserved.';
+  } else {
+    classification = 'unavailable';
+    const transientStatus = status === 0 || status === 502 || status === 503 || status === 504 || status >= 500;
+    retryable = transientStatus && !code.includes('unsupported');
+    autoRetryEligible = status === 0 || status === 502 || status === 503 || status === 504;
+    recoveryAction = retryable ? 'retry' : 'return_to_pinned';
+    reasonCode = code || (status >= 500 ? 'service_unavailable' : 'transport_unavailable');
+    message = rawMessage
+      ? redactSourceDiagToken(rawMessage, 220)
+      : 'Source read is currently unavailable. Retry when available; pinned state is preserved.';
+  }
+
+  const safeRepo = existenceRedacted ? '' : redactSourceDiagToken(serverDiag?.repo || ctx.repo || '', 96);
+  const safeRef = existenceRedacted ? '' : redactSourceDiagToken(serverDiag?.ref || ctx.ref || '', 64);
+  const safeResource = existenceRedacted ? '' : redactSourceDiagToken(serverDiag?.resource || ctx.resource || '', 160);
+
+  return Object.freeze({
+    classification,
+    request_class: requestClass,
+    repo: safeRepo,
+    ref: safeRef,
+    resource: safeResource,
+    http_status: status,
+    code: reasonCode,
+    correlation_id: correlationId,
+    retryable,
+    auto_retry_eligible: autoRetryEligible,
+    existence_redacted: existenceRedacted,
+    path_mode: pathMode,
+    recovery_action: recoveryAction,
+    retry_after_ms: Number(payload.retryAfterMs || 0) || 0,
+    message,
+    pinned_context: Object.freeze({
+      repo: redactSourceDiagToken(ctx.repo || '', 96),
+      ref: redactSourceDiagToken(ctx.ref || '', 64),
+      component_id: redactSourceDiagToken(ctx.componentId || '', 120),
+      resource: redactSourceDiagToken(ctx.resource || '', 160),
+      line: Number.isInteger(ctx.line) && ctx.line > 0 ? ctx.line : 1,
+      return_path: redactSourceDiagToken(ctx.returnPath || '', 160),
+    }),
+  });
+}
+
+function cancellableDelay(ms, signal) {
+  const wait = Math.max(0, Number(ms) || 0);
+  if (wait <= 0) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      const abortErr = new Error('Source read aborted.');
+      abortErr.name = 'AbortError';
+      reject(abortErr);
+      return;
+    }
+    const timer = setTimeout(() => {
+      signal?.removeEventListener?.('abort', onAbort);
+      resolve();
+    }, wait);
+    const onAbort = () => {
+      clearTimeout(timer);
+      const abortErr = new Error('Source read aborted.');
+      abortErr.name = 'AbortError';
+      reject(abortErr);
+    };
+    signal?.addEventListener?.('abort', onAbort, { once: true });
+  });
+}
+
+export async function executeBoundedSourceRead(fn, options = {}) {
+  const maxAttempts = Math.max(1, Math.min(3, Number(options.maxAttempts) || 2));
+  const baseDelayMs = Math.max(0, Math.min(2000, Number(options.baseDelayMs ?? 15)));
+  const maxDelayMs = Math.max(baseDelayMs, Math.min(5000, Number(options.maxDelayMs ?? 250)));
+  const signal = options.signal;
+  const isStillCurrent = typeof options.isStillCurrent === 'function' ? options.isStillCurrent : () => true;
+  const context = options.context && typeof options.context === 'object' ? options.context : {};
+
+  let attempts = 0;
+  let lastDiag = null;
+  while (attempts < maxAttempts) {
+    if (signal?.aborted || !isStillCurrent()) {
+      return { ok: false, data: null, attempts, superseded: true, diagnostic: null };
+    }
+    attempts += 1;
+    try {
+      const data = await fn({ attempt: attempts, signal });
+      if (signal?.aborted || !isStillCurrent()) {
+        return { ok: false, data: null, attempts, superseded: true, diagnostic: null };
+      }
+      if (data && typeof data === 'object' && data.error) {
+        const diag = classifySourceReadError(data, context);
+        lastDiag = diag;
+        if (!diag.auto_retry_eligible || attempts >= maxAttempts) {
+          return { ok: false, data, attempts, superseded: false, diagnostic: diag };
+        }
+        const delayMs = Math.min(maxDelayMs, Math.max(baseDelayMs * attempts, diag.retry_after_ms || 0));
+        await cancellableDelay(delayMs, signal);
+        continue;
+      }
+      return { ok: true, data, attempts, superseded: false, diagnostic: null };
+    } catch (err) {
+      if (signal?.aborted || err?.name === 'AbortError' || !isStillCurrent()) {
+        if (err?.name === 'TimeoutError' || /\b(timed?\s*out|deadline exceeded)\b/i.test(String(err?.message || ''))) {
+          // Treat explicit timeout errors as transient unavailability unless caller cancelled.
+          if (signal?.aborted || !isStillCurrent()) {
+            return { ok: false, data: null, attempts, superseded: true, diagnostic: null };
+          }
+        } else {
+          return { ok: false, data: null, attempts, superseded: true, diagnostic: null };
+        }
+      }
+      const diag = classifySourceReadError(err, context);
+      lastDiag = diag;
+      if (!diag.auto_retry_eligible || attempts >= maxAttempts) {
+        return { ok: false, data: null, attempts, superseded: false, diagnostic: diag };
+      }
+      const delayMs = Math.min(maxDelayMs, Math.max(baseDelayMs * attempts, diag.retry_after_ms || 0));
+      try {
+        await cancellableDelay(delayMs, signal);
+      } catch (_) {
+        return { ok: false, data: null, attempts, superseded: true, diagnostic: null };
+      }
+    }
+  }
+  return { ok: false, data: null, attempts, superseded: false, diagnostic: lastDiag };
+}
+
 export class WorkspaceStore {
   constructor(options = {}) {
     this.adapter = options.adapter && typeof options.adapter === 'object' ? options.adapter : {};
     this.estate = [];
     this.discovery = null;
     this.repoKey = String(options.initialRepo || '');
+    this._sourceScopeSeq = 0;
+    this._accountScope = String(options.accountScope || '');
     this.scaleMode = options.initialView === 'galaxy' ? 'galaxy' : 'repo';
     this.constellation = {
       organizations: [],
@@ -5055,6 +5371,24 @@ export class WorkspaceStore {
     this.registry = new SemanticRegistry();
     this._layoutCache = new Map();
     this._tarjanCache = new Map();
+    this._cacheLimits = Object.freeze({
+      epochCache: 24,
+      sourceCache: 64,
+      symbolCache: 64,
+      diffCache: 8,
+      trackedContextCache: 16,
+      layoutCache: 32,
+      tarjanCache: 32,
+    });
+    this._cacheEvictions = {
+      epochCache: 0,
+      sourceCache: 0,
+      symbolCache: 0,
+      diffCache: 0,
+      trackedContextCache: 0,
+      layoutCache: 0,
+      tarjanCache: 0,
+    };
     this.viewUpdates = new Map();
     this.viewFilters = Object.fromEntries(
       Object.entries(DEFAULT_VIEW_FILTERS).map(([k, defaults]) => [k, { ...defaults }]),
@@ -6553,7 +6887,7 @@ export class WorkspaceStore {
       edgeByKey: new Map(edges.map((edge) => [edge.key, edge])),
       order,
     };
-    this._tarjanCache.set(key, projection);
+    this._putBoundedCache(this._tarjanCache, 'tarjanCache', key, projection);
     return projection;
   }
 
@@ -6644,10 +6978,96 @@ export class WorkspaceStore {
     };
   }
 
+  _getBoundedCache(cacheMap, key) {
+    if (!cacheMap || !cacheMap.has(key)) return undefined;
+    const val = cacheMap.get(key);
+    cacheMap.delete(key);
+    cacheMap.set(key, val);
+    return val;
+  }
+
+  _putBoundedCache(cacheMap, name, key, value) {
+    if (!cacheMap) return;
+    const maxEntries = this._cacheLimits?.[name] || 32;
+    if (cacheMap.has(key)) {
+      cacheMap.delete(key);
+    } else {
+      while (cacheMap.size >= maxEntries) {
+        const oldestKey = cacheMap.keys().next().value;
+        if (oldestKey === undefined) break;
+        cacheMap.delete(oldestKey);
+        if (this._cacheEvictions && name in this._cacheEvictions) {
+          this._cacheEvictions[name] += 1;
+        }
+      }
+    }
+    cacheMap.set(key, value);
+  }
+
+  getDerivedCacheStats() {
+    return {
+      epochCache: { entries: this.epochCache.size, max: this._cacheLimits.epochCache, evictions: this._cacheEvictions.epochCache },
+      sourceCache: { entries: this.sourceCache.size, max: this._cacheLimits.sourceCache, evictions: this._cacheEvictions.sourceCache },
+      symbolCache: { entries: this.symbolCache.size, max: this._cacheLimits.symbolCache, evictions: this._cacheEvictions.symbolCache },
+      diffCache: { entries: this.diffCache.size, max: this._cacheLimits.diffCache, evictions: this._cacheEvictions.diffCache },
+      trackedContextCache: { entries: this.trackedContextCache.size, max: this._cacheLimits.trackedContextCache, evictions: this._cacheEvictions.trackedContextCache },
+      layoutCache: { entries: this._layoutCache.size, max: this._cacheLimits.layoutCache, evictions: this._cacheEvictions.layoutCache },
+      tarjanCache: { entries: this._tarjanCache.size, max: this._cacheLimits.tarjanCache, evictions: this._cacheEvictions.tarjanCache },
+      totalEntries:
+        this.epochCache.size +
+        this.sourceCache.size +
+        this.symbolCache.size +
+        this.diffCache.size +
+        this.trackedContextCache.size +
+        this._layoutCache.size +
+        this._tarjanCache.size,
+      totalEvictions: Object.values(this._cacheEvictions).reduce((acc, n) => acc + n, 0),
+    };
+  }
+
+  reclaimDerivedCaches({ preserveActive = true } = {}) {
+    const before = this.getDerivedCacheStats().totalEntries;
+    const activeEpochKeys = new Set();
+    if (preserveActive && this.repoKey) {
+      for (const pane of this.panes || []) {
+        if (pane?.epochId) activeEpochKeys.add(`${this.repoKey}:${pane.epochId}`);
+      }
+    }
+    for (const key of [...this.epochCache.keys()]) {
+      if (!activeEpochKeys.has(key)) this.epochCache.delete(key);
+    }
+    this.sourceCache.clear();
+    this.symbolCache.clear();
+    this.diffCache.clear();
+    this.trackedContextCache.clear();
+    if (!preserveActive) {
+      this._layoutCache.clear();
+      this._tarjanCache.clear();
+    } else {
+      const activePrefix = this.repoKey && this.model?.headShort ? `${this.repoKey}:${this.model.headShort}:` : '';
+      for (const key of [...this._layoutCache.keys()]) {
+        if (!activePrefix || !String(key).startsWith(activePrefix)) this._layoutCache.delete(key);
+      }
+      for (const key of [...this._tarjanCache.keys()]) {
+        if (!activePrefix || !String(key).startsWith(activePrefix)) this._tarjanCache.delete(key);
+      }
+    }
+    const after = this.getDerivedCacheStats().totalEntries;
+    return {
+      beforeEntries: before,
+      afterEntries: after,
+      reclaimedEntries: Math.max(0, before - after),
+      preserveActive: Boolean(preserveActive),
+    };
+  }
+
   getHistoricalLayout(snapshot, slice) {
     const key = JSON.stringify([this.repoKey,snapshot.headSha,slice.id,slice.componentIds]);
-    if (!this._layoutCache.has(key)) this._layoutCache.set(key,computeSliceLayout(snapshot,slice.componentIds));
-    return this._layoutCache.get(key);
+    const hit = this._getBoundedCache(this._layoutCache, key);
+    if (hit !== undefined) return hit;
+    const computed = computeSliceLayout(snapshot,slice.componentIds);
+    this._putBoundedCache(this._layoutCache, 'layoutCache', key, computed);
+    return computed;
   }
 
   getSliceLayout(sliceId) {
@@ -6655,7 +7075,8 @@ export class WorkspaceStore {
     const slice = this.getSlice(sliceId);
     if (!slice) return null;
     const cacheKey = `${this.repoKey}:${this.model.headShort}:${slice.id}`;
-    if (this._layoutCache.has(cacheKey)) return this._layoutCache.get(cacheKey);
+    const hit = this._getBoundedCache(this._layoutCache, cacheKey);
+    if (hit !== undefined) return hit;
     const cutKeys = slice.cutEdges
       .map((ce) => ce.edgeKey || makeEdgeKey(ce.from,ce.to,'import'))
       .filter(Boolean);
@@ -6663,7 +7084,7 @@ export class WorkspaceStore {
       alignToParent: true,
       cutEdgeKeys: cutKeys,
     });
-    this._layoutCache.set(cacheKey, layout);
+    this._putBoundedCache(this._layoutCache, 'layoutCache', cacheKey, layout);
     return layout;
   }
 
@@ -6672,9 +7093,10 @@ export class WorkspaceStore {
     const slice = this.getSlice(sliceId);
     if (!slice) return null;
     const cacheKey = `${this.repoKey}:${this.model.headShort}:${slice.id}`;
-    if (this._tarjanCache.has(cacheKey)) return this._tarjanCache.get(cacheKey);
+    const hit = this._getBoundedCache(this._tarjanCache, cacheKey);
+    if (hit !== undefined) return hit;
     const order = computeTarjanOrder(this.model, slice.componentIds, [...slice.edgeKeys]);
-    this._tarjanCache.set(cacheKey, order);
+    this._putBoundedCache(this._tarjanCache, 'tarjanCache', cacheKey, order);
     return order;
   }
 
@@ -7010,12 +7432,32 @@ export class WorkspaceStore {
     return this.getConstellationRepos().length >= 1 || Boolean(this.fleetConstellation?.repos?.length >= 1) || this.scaleMode === 'galaxy';
   }
 
+  abortInFlightRequests() {
+    for (const pane of this.panes) {
+      try { this._epochRequests.get(pane)?.abort(); } catch {}
+    }
+    if (this._secondaryAbortController) {
+      try { this._secondaryAbortController.abort(); } catch {}
+      this._secondaryAbortController = null;
+    }
+    if (this._estateAbortController) {
+      try { this._estateAbortController.abort(); } catch {}
+      this._estateAbortController = null;
+    }
+    this._secondaryHydrationPromise = null;
+  }
+
   setScaleMode(mode) {
     const next = mode === 'galaxy' ? 'galaxy' : 'repo';
     if (next === 'galaxy' && !this.canEnterGalaxyView()) return false;
     if (this.scaleMode === next) return true;
     this.scaleMode = next;
     if (next === 'galaxy') {
+      if (this.loading) {
+        this._loadSequence = (this._loadSequence || 0) + 1;
+        this.abortInFlightRequests();
+        this.loading = false;
+      }
       this.hoveredSubject = null;
       this.selectedRecord = null;
       this.selectedSubject = null;
@@ -7149,10 +7591,16 @@ export class WorkspaceStore {
 
   async loadEstate() {
     try {
+      if (this._estateAbortController) {
+        try { this._estateAbortController.abort(); } catch {}
+      }
+      const estateAbort = typeof AbortController === 'function' ? new AbortController() : null;
+      this._estateAbortController = estateAbort;
       const fetchRepos = this._adapterMethod('fetchRepositories');
       let repos = [];
       if (fetchRepos) {
-        const j = await fetchRepos({});
+        const j = await fetchRepos(estateAbort ? { signal: estateAbort.signal } : {});
+        if (estateAbort?.signal?.aborted) return this.estate;
         if (j && j.discovery && typeof j.discovery === 'object') {
           this.discovery = j.discovery;
         }
@@ -7194,58 +7642,31 @@ export class WorkspaceStore {
     return this.savedInvestigations;
   }
 
-  async _assembleCorpus(key, anchor = null) {
-    const call = (name, args) => {
-      const fn = this._adapterMethod(name);
-      if (!fn) return Promise.resolve(null);
-      return Promise.resolve()
-        .then(() => fn(args))
-        .catch(() => null);
-    };
-    const repoId = key;
-    const pinnedHead = anchor?.revision || '';
-    const rev = pinnedHead || 'HEAD';
-    const [
-      history,
-      mesh,
-      overlay,
-      metrics,
-      epochs,
-      health,
-      govScene,
-      liveActivity,
-      wsExplorer,
-      reentryDelta,
-      sdlcStatus,
-      sdlcObservation,
-      infraCbom,
-      secretsStatus,
-      sdlcConnectors,
-      deliveryPolicy,
-      deliveryAdapters,
-      deliveryReceipts,
-      discoveryIllum,
-    ] = await Promise.all([
-      call('fetchCodebaseHistory', { repoId, limit: 48, pinnedHead }),
-      call('fetchCodebaseMesh', { repoId, rev, pinnedHead }),
-      call('fetchCodebaseOverlay', { repoId, rev, pinnedHead }),
-      call('fetchCodebaseMetrics', { repoId, rev, pinnedHead }),
-      call('fetchEpochIndex', { repoId, pinnedHead }),
-      call('fetchHealth', {}),
-      call('fetchGovernanceScene', { repoId, pinnedHead, tree: anchor?.tree, generation: this._loadSequence }),
-      call('fetchLiveActivity', { repoId, limit: 32 }),
-      call('fetchWorkspaceExplorer', { repoId }),
-      call('fetchSupervisoryReentry', { repoId }),
-      call('fetchSDLCStatus', { repoId }),
-      call('fetchSDLCObservation', { repoId }),
-      call('fetchInfraCBOM', { repoId }),
-      call('fetchSecretsStatus', {}),
-      call('fetchSDLCConnectors', { repoId }),
-      call('fetchDeliveryPolicy', { repoId }),
-      call('fetchDeliveryAdapters', {}),
-      call('fetchDeliveryReceipts', { repoId }),
-      call('fetchDiscoveryIllumination', { repoId }),
-    ]);
+  _buildRawCorpus(key, anchor, parts) {
+    const {
+      rev,
+      history = null,
+      mesh = null,
+      overlay = null,
+      metrics = null,
+      epochs = null,
+      health = null,
+      govScene = null,
+      liveActivity = null,
+      wsExplorer = null,
+      reentryDelta = null,
+      sdlcStatus = null,
+      sdlcObservation = null,
+      infraCbom = null,
+      secretsStatus = null,
+      sdlcConnectors = null,
+      deliveryPolicy = null,
+      deliveryAdapters = null,
+      deliveryReceipts = null,
+      discoveryIllum = null,
+      epochsPending = false,
+    } = parts || {};
+
     if (!mesh || !Array.isArray(mesh.components)) {
       throw new Error(`Host adapter returned no architecture mesh for ${key}`);
     }
@@ -7255,16 +7676,16 @@ export class WorkspaceStore {
     }
     const estateEntry = this.estate.find((e) => e.repo_key === key) || null;
     const headSha = String(mesh?.revision?.sha || epochs?.head_sha || mesh?.head_sha || '');
-    const aligned = (record,sha) => record &&
+    const aligned = (record, sha) => record &&
       (!record.repository || record.repository === mesh.repository) &&
       (!record.repo_scope || record.repo_scope === mesh.repo_scope) &&
       (!record.revision?.tree_sha || record.revision.tree_sha === mesh.revision?.tree_sha) &&
       (sha ? sha === headSha : !anchor);
-    const selectedOverlay = aligned(overlay,overlay?.revision_sha || overlay?.revision?.sha)
+    const selectedOverlay = aligned(overlay, overlay?.revision_sha || overlay?.revision?.sha)
       ? overlay : { status: 'unavailable', bindings: [] };
     const epochCoverage = workspaceEpochCoverage(epochs, this._isSourceFree());
     const unavailableEpochs = !['partial', 'observed'].includes(epochCoverage.status);
-    const count = value => !unavailableEpochs && Number.isSafeInteger(value) && value >= 0 ? value : null;
+    const count = (value) => !unavailableEpochs && Number.isSafeInteger(value) && value >= 0 ? value : null;
     const ratio = epochs?.coverage_ratio;
     const epochList = !unavailableEpochs && Array.isArray(epochs?.epochs) ? epochs.epochs : [];
     const contributions = Array.isArray(epochs?.contributions) ? epochs.contributions : [];
@@ -7291,6 +7712,7 @@ export class WorkspaceStore {
       head_short: headSha ? headSha.slice(0, 8) : String(mesh?.revision?.short_sha || 'HEAD').slice(0, 8),
       extracted_at: new Date().toISOString(),
       anchor: governanceAnchor,
+      history: history || null,
       mesh,
       overlay: selectedOverlay,
       source_free: epochCoverage.source_free,
@@ -7309,7 +7731,7 @@ export class WorkspaceStore {
       delivery_adapters: deliveryAdapters || null,
       delivery_receipts: deliveryReceipts || null,
       discovery_illumination: discoveryIllum || null,
-      metrics: aligned(metrics,metrics?.revision?.sha || metrics?.revision_sha) ? metrics : {},
+      metrics: aligned(metrics, metrics?.revision?.sha || metrics?.revision_sha) ? metrics : {},
       contributions,
       history_epochs: {
         epoch_count: epochList.length,
@@ -7320,6 +7742,7 @@ export class WorkspaceStore {
         coverage: epochCoverage,
         epochs: epochList,
         retained_observations: !unavailableEpochs && Array.isArray(epochs?.retained_observations) ? epochs.retained_observations : [],
+        hydrating: Boolean(epochsPending),
       },
       file_details: epochs?.file_details && typeof epochs.file_details === 'object' ? epochs.file_details : {},
       verification_status: {
@@ -7352,9 +7775,316 @@ export class WorkspaceStore {
           ? 'Hosted history contains only the authorized published structural projections.'
           : epochList.length > 0
             ? 'Git history from the earliest anchor through HEAD is partitioned into bounded progressive epochs resolved on demand. Custody and governance time require separate evidence.'
-            : 'Full history is unavailable in this observation.',
+            : epochsPending
+              ? 'Loading bounded commit epoch index in the background.'
+              : 'Full history is unavailable in this observation.',
       },
     };
+  }
+
+  _safeAdapterCall(name, args) {
+    const fn = this._adapterMethod(name);
+    if (!fn) return Promise.resolve(null);
+    return Promise.resolve()
+      .then(() => fn(args))
+      .catch(() => null);
+  }
+
+  async _assembleCoreCorpus(key, anchor = null, { includeEpochs = false, signal = undefined } = {}) {
+    const repoId = key;
+    const pinnedHead = anchor?.revision || '';
+    const rev = pinnedHead || 'HEAD';
+    const [
+      history,
+      mesh,
+      overlay,
+      metrics,
+      health,
+      epochs,
+    ] = await Promise.all([
+      this._safeAdapterCall('fetchCodebaseHistory', { repoId, limit: 48, pinnedHead, ...(signal ? { signal } : {}) }),
+      this._safeAdapterCall('fetchCodebaseMesh', { repoId, rev, pinnedHead, ...(signal ? { signal } : {}) }),
+      this._safeAdapterCall('fetchCodebaseOverlay', { repoId, rev, pinnedHead, ...(signal ? { signal } : {}) }),
+      this._safeAdapterCall('fetchCodebaseMetrics', { repoId, rev, pinnedHead, ...(signal ? { signal } : {}) }),
+      this._safeAdapterCall('fetchHealth', signal ? { signal } : {}),
+      includeEpochs
+        ? this._safeAdapterCall('fetchEpochIndex', { repoId, pinnedHead, ...(signal ? { signal } : {}) })
+        : Promise.resolve(null),
+    ]);
+    const parts = {
+      rev,
+      history,
+      mesh,
+      overlay,
+      metrics,
+      epochs,
+      health,
+      epochsPending: !includeEpochs && Boolean(this._adapterMethod('fetchEpochIndex')),
+    };
+    return {
+      raw: this._buildRawCorpus(key, anchor, parts),
+      parts,
+    };
+  }
+
+  _applySecondaryHydration(key, anchor, load, state, patch, groupName) {
+    if (load !== this._loadSequence || !this.model || !this.model.raw) return false;
+    Object.assign(state.parts, patch);
+    if (patch.epochs !== undefined) {
+      state.parts.epochsPending = false;
+    }
+    const nextRaw = this._buildRawCorpus(key, anchor, state.parts);
+    const m = this.model;
+    m.raw = nextRaw;
+
+    if (patch.epochs !== undefined) {
+      const historyEpochs = nextRaw.history_epochs || {
+        epoch_count: 0,
+        total_governed_commits_exact: null,
+        total_indexed_commits: null,
+        coverage_ratio: null,
+        epochs: [],
+      };
+      const epochCoverage = workspaceEpochCoverage(nextRaw.history_epochs, nextRaw.source_free === true);
+      const sourceFree = epochCoverage.source_free;
+      const epochs = Array.isArray(historyEpochs.epochs) ? historyEpochs.epochs : [];
+      const contributions = Array.isArray(nextRaw.contributions) ? nextRaw.contributions : [];
+      const fileDetails = nextRaw.file_details || {};
+
+      const churnByShort = new Map();
+      for (const u of contributions) {
+        for (const rawCid of u.component_ids || []) {
+          const sid = stripCanonicalPrefix(rawCid);
+          const ex = churnByShort.get(sid) || {
+            count: 0,
+            checkpoints: 0,
+            unlinked: 0,
+            additions: 0,
+            deletions: 0,
+            lastRev: null,
+            lastClock: null,
+            contributionIds: [],
+          };
+          ex.count++;
+          if (u.checkpoint_count > 0) ex.checkpoints += u.checkpoint_count;
+          else ex.unlinked++;
+          ex.additions = sumActivity(ex.additions, u.additions);
+          ex.deletions = sumActivity(ex.deletions, u.deletions);
+          ex.lastRev = u.source_short || u.source_rev;
+          ex.lastClock = u.source_clock;
+          ex.contributionIds.push(u.id);
+          churnByShort.set(sid, ex);
+        }
+      }
+      for (const comp of m.components) {
+        const churn = churnByShort.get(comp.shortId) || null;
+        comp.churnCount = churn?.count ?? 0;
+        comp.churnCheckpoints = churn?.checkpoints ?? 0;
+        comp.churnAdditions = churn?.additions ?? null;
+        comp.churnDeletions = churn?.deletions ?? null;
+        comp.lastTouchedRev = churn?.lastRev ?? null;
+        comp.lastTouchedClock = churn?.lastClock ?? null;
+        if (Object.keys(fileDetails).length > 0) {
+          const topSymbols = [];
+          for (const fp of comp.files || []) {
+            const fd = fileDetails[fp];
+            if (fd && Array.isArray(fd.symbols)) {
+              for (const sym of fd.symbols.slice(0, 4)) {
+                if (topSymbols.length < 12) topSymbols.push({ ...sym, file: fp });
+              }
+            }
+          }
+          comp.topSymbols = topSymbols;
+        }
+      }
+
+      m.sourceFree = sourceFree;
+      m.anchor = sourceFree ? null : nextRaw.anchor || null;
+      m.contributions = contributions;
+      m.historyEpochs = { ...historyEpochs, coverage: epochCoverage };
+      m.epochs = epochs;
+      m.fileDetails = fileDetails;
+      m.coverage = nextRaw.coverage || {};
+      if (m.scalarRanges) {
+        m.scalarRanges.observed_churn = {
+          min: 0,
+          max: Math.max(1, ...m.components.map((c) => c.churnCount || 0)),
+        };
+      }
+      if (epochs.length > 0) {
+        const latestEpoch = epochs[epochs.length - 1];
+        const latestMs = Date.parse(latestEpoch?.timestamp || '');
+        const isFresh = Number.isFinite(latestMs) && (Date.now() - latestMs) <= 24 * 60 * 60 * 1000;
+        this.recordViewUpdate('spacetime', `${epochs.length} commit strata synced through ${m.headShort || 'HEAD'}`, {
+          kind: isFresh ? 'live' : 'sync',
+          beacon: isFresh,
+          silent: true,
+        });
+      }
+    }
+
+    const remoteReadOnly = Boolean(
+      nextRaw.remote_read_only ||
+      nextRaw.health?.remote_view_enabled ||
+      nextRaw.discovery_illumination?.remote_view_read_only,
+    );
+    const governanceTruth = normalizeGovernanceTruth(nextRaw, m.headSha, m.compById);
+    const sdlc = normalizeSDLCObservation(nextRaw, m.headSha, m.epochs, m.compById, governanceTruth);
+    const discovery = normalizeDiscoveryIllumination(nextRaw, m.components, governanceTruth, sdlc, remoteReadOnly);
+    m.remoteReadOnly = remoteReadOnly;
+    m.governanceTruth = governanceTruth;
+    m.sdlc = sdlc;
+    m.discovery = discovery;
+    m.tasks = governanceTruth.tasks;
+
+    this._registerBaseWorkspacePrimitives();
+
+    const taskCount = (m.tasks || []).length;
+    const contribCount = (m.contributions || []).length;
+    if (taskCount > 0 || contribCount > 0) {
+      this.recordViewUpdate('custody', `${contribCount} contributions · ${taskCount} linked task${taskCount === 1 ? '' : 's'} observed`, {
+        kind: 'sync',
+        beacon: taskCount > 0,
+        silent: true,
+      });
+    }
+
+    this._emit('repo_hydrated', { repoKey: key, headShort: m.headShort, group: groupName });
+    return true;
+  }
+
+  _startSecondaryHydration(key, anchor, load, coreState, { includeEpochs = true, signal = undefined } = {}) {
+    const repoId = key;
+    const pinnedHead = anchor?.revision || '';
+    const sig = signal ? { signal } : {};
+    const state = { parts: { ...coreState.parts } };
+
+    // Group 2A: Governance scene, epochs, live activity, explorer, reentry, Day-0 discovery.
+    const group2A = Promise.all([
+      includeEpochs
+        ? this._safeAdapterCall('fetchEpochIndex', { repoId, pinnedHead, ...sig })
+        : Promise.resolve(undefined),
+      this._safeAdapterCall('fetchGovernanceScene', { repoId, pinnedHead, tree: anchor?.tree, generation: load, ...sig }),
+      this._safeAdapterCall('fetchLiveActivity', { repoId, limit: 32, ...sig }),
+      this._safeAdapterCall('fetchWorkspaceExplorer', { repoId, ...sig }),
+      this._safeAdapterCall('fetchSupervisoryReentry', { repoId, ...sig }),
+      this._safeAdapterCall('fetchDiscoveryIllumination', { repoId, ...sig }),
+    ]).then(([epochs, govScene, liveActivity, wsExplorer, reentryDelta, discoveryIllum]) => {
+      if (load !== this._loadSequence || signal?.aborted) return;
+      const patch = {
+        govScene,
+        liveActivity,
+        wsExplorer,
+        reentryDelta,
+        discoveryIllum,
+      };
+      if (includeEpochs) patch.epochs = epochs;
+      this._applySecondaryHydration(key, anchor, load, state, patch, 'governance');
+    });
+
+    // Group 2B: SDLC status/observation, CBOM, VaultBridge secrets, connectors, delivery plane.
+    const group2B = Promise.all([
+      this._safeAdapterCall('fetchSDLCStatus', { repoId, ...sig }),
+      this._safeAdapterCall('fetchSDLCObservation', { repoId, ...sig }),
+      this._safeAdapterCall('fetchInfraCBOM', { repoId, ...sig }),
+      this._safeAdapterCall('fetchSecretsStatus', { ...sig }),
+      this._safeAdapterCall('fetchSDLCConnectors', { repoId, ...sig }),
+      this._safeAdapterCall('fetchDeliveryPolicy', { repoId, ...sig }),
+      this._safeAdapterCall('fetchDeliveryAdapters', { ...sig }),
+      this._safeAdapterCall('fetchDeliveryReceipts', { repoId, ...sig }),
+    ]).then(([
+      sdlcStatus,
+      sdlcObservation,
+      infraCbom,
+      secretsStatus,
+      sdlcConnectors,
+      deliveryPolicy,
+      deliveryAdapters,
+      deliveryReceipts,
+    ]) => {
+      if (load !== this._loadSequence || signal?.aborted) return;
+      this._applySecondaryHydration(key, anchor, load, state, {
+        sdlcStatus,
+        sdlcObservation,
+        infraCbom,
+        secretsStatus,
+        sdlcConnectors,
+        deliveryPolicy,
+        deliveryAdapters,
+        deliveryReceipts,
+      }, 'sdlc');
+    });
+
+    return Promise.all([group2A, group2B]).then(() => undefined);
+  }
+
+  async _assembleCorpus(key, anchor = null) {
+    const repoId = key;
+    const pinnedHead = anchor?.revision || '';
+    const rev = pinnedHead || 'HEAD';
+    const [
+      history,
+      mesh,
+      overlay,
+      metrics,
+      epochs,
+      health,
+      govScene,
+      liveActivity,
+      wsExplorer,
+      reentryDelta,
+      sdlcStatus,
+      sdlcObservation,
+      infraCbom,
+      secretsStatus,
+      sdlcConnectors,
+      deliveryPolicy,
+      deliveryAdapters,
+      deliveryReceipts,
+      discoveryIllum,
+    ] = await Promise.all([
+      this._safeAdapterCall('fetchCodebaseHistory', { repoId, limit: 48, pinnedHead }),
+      this._safeAdapterCall('fetchCodebaseMesh', { repoId, rev, pinnedHead }),
+      this._safeAdapterCall('fetchCodebaseOverlay', { repoId, rev, pinnedHead }),
+      this._safeAdapterCall('fetchCodebaseMetrics', { repoId, rev, pinnedHead }),
+      this._safeAdapterCall('fetchEpochIndex', { repoId, pinnedHead }),
+      this._safeAdapterCall('fetchHealth', {}),
+      this._safeAdapterCall('fetchGovernanceScene', { repoId, pinnedHead, tree: anchor?.tree, generation: this._loadSequence }),
+      this._safeAdapterCall('fetchLiveActivity', { repoId, limit: 32 }),
+      this._safeAdapterCall('fetchWorkspaceExplorer', { repoId }),
+      this._safeAdapterCall('fetchSupervisoryReentry', { repoId }),
+      this._safeAdapterCall('fetchSDLCStatus', { repoId }),
+      this._safeAdapterCall('fetchSDLCObservation', { repoId }),
+      this._safeAdapterCall('fetchInfraCBOM', { repoId }),
+      this._safeAdapterCall('fetchSecretsStatus', {}),
+      this._safeAdapterCall('fetchSDLCConnectors', { repoId }),
+      this._safeAdapterCall('fetchDeliveryPolicy', { repoId }),
+      this._safeAdapterCall('fetchDeliveryAdapters', {}),
+      this._safeAdapterCall('fetchDeliveryReceipts', { repoId }),
+      this._safeAdapterCall('fetchDiscoveryIllumination', { repoId }),
+    ]);
+    return this._buildRawCorpus(key, anchor, {
+      rev,
+      history,
+      mesh,
+      overlay,
+      metrics,
+      epochs,
+      health,
+      govScene,
+      liveActivity,
+      wsExplorer,
+      reentryDelta,
+      sdlcStatus,
+      sdlcObservation,
+      infraCbom,
+      secretsStatus,
+      sdlcConnectors,
+      deliveryPolicy,
+      deliveryAdapters,
+      deliveryReceipts,
+      discoveryIllum,
+    });
   }
 
   _registerBaseWorkspacePrimitives() {
@@ -7446,16 +8176,47 @@ export class WorkspaceStore {
       ? this.model : null;
     const load = (this._loadSequence || 0) + 1;
     for (const pane of this.panes) this._epochRequests.get(pane)?.abort();
+    if (this._secondaryAbortController) {
+      try { this._secondaryAbortController.abort(); } catch {}
+      this._secondaryAbortController = null;
+    }
+    this._secondaryHydrationPromise = null;
     this._loadSequence = load;
+    this._sourceScopeSeq = (this._sourceScopeSeq || 0) + 1;
     this.loading = true;
     this.loadingRepoKey = key;
     this.error = null;
     this._emit('repo_loading', { repoKey: key });
 
     try {
-      const model = normalizeCorpus(await this._assembleCorpus(key, anchor));
+      const hasCustomAssemble = this._assembleCorpus !== WorkspaceStore.prototype._assembleCorpus;
+      const savedHasEpoch = Boolean(
+        restoreState && [...(restoreState.panes || []), ...(restoreState.slices || [])].some((item) => Boolean(item?.epochId)),
+      );
+      const prevHasEpoch = Boolean(
+        previous && [...(this.panes || []), ...(this.slices || [])].some((item) => Boolean(item?.epochId)),
+      );
+      const needsPhase1Epochs = Boolean(anchor || savedHasEpoch || prevHasEpoch);
+      const secondaryAbort = typeof AbortController === 'function' ? new AbortController() : null;
+      this._secondaryAbortController = secondaryAbort;
+
+      let coreState = null;
+      let rawCorpus;
+      if (hasCustomAssemble) {
+        rawCorpus = await this._assembleCorpus(key, anchor);
+      } else {
+        coreState = await this._assembleCoreCorpus(key, anchor, {
+          includeEpochs: needsPhase1Epochs,
+          signal: secondaryAbort?.signal,
+        });
+        rawCorpus = coreState.raw;
+      }
+      const model = normalizeCorpus(rawCorpus);
+      const prevOrgId = previous?.raw?.governance_scene?.source?.organization_id;
+      const nextOrgId = model?.raw?.governance_scene?.source?.organization_id;
+      const orgMatches = prevOrgId === nextOrgId || (!hasCustomAssemble && nextOrgId === undefined);
       if (previous && previous === this.model && FULL_SHA.test(previous.headSha) &&
-          previous.raw.governance_scene?.source?.organization_id === model.raw.governance_scene?.source?.organization_id &&
+          orgMatches &&
           ['repoKey', 'repoId', 'repository', 'repoScope', 'headSha', 'treeSha', 'sourceFree'].every(k => previous[k] === model[k])) {
         restoreState = {
           activePaneId: this.activePaneId,
@@ -7650,6 +8411,23 @@ export class WorkspaceStore {
         });
       }
       this._emit('repo_loaded', { repoKey: key, headShort: model.headShort });
+
+      if (coreState) {
+        const hydrationPromise = this._startSecondaryHydration(key, anchor, load, coreState, {
+          includeEpochs: !needsPhase1Epochs,
+          signal: secondaryAbort?.signal,
+        });
+        this._secondaryHydrationPromise = hydrationPromise;
+        let timer = null;
+        await Promise.race([
+          hydrationPromise,
+          new Promise((resolve) => {
+            timer = setTimeout(resolve, 0);
+          }),
+        ]).finally(() => {
+          if (timer !== null) clearTimeout(timer);
+        });
+      }
 
       const selected = restoreState?.selectedSubject;
       if (selected) {
@@ -8140,7 +8918,7 @@ export class WorkspaceStore {
     if (!latest || load !== this._loadSequence || model !== this.model || repoKey !== this.repoKey ||
         pane !== this.getPane(pane.paneId) || pane.epochId !== epochId) return null;
 
-    if (detail) this.epochCache.set(cacheKey, detail);
+    if (detail) this._putBoundedCache(this.epochCache, 'epochCache', cacheKey, detail);
     this._emit(detail ? 'epoch_loaded' : 'epoch_unavailable', { paneId: pane.paneId, epochId, detail });
     return detail;
   }
@@ -8570,93 +9348,167 @@ export class WorkspaceStore {
     this._sourceRevisionFocus.delete(paneId);
   }
 
+  setAccountScope(scope = '') {
+    const next = String(scope || '').trim();
+    if (next !== this._accountScope) {
+      this._accountScope = next;
+      this._sourceScopeSeq = (this._sourceScopeSeq || 0) + 1;
+      this.sourceCache?.clear?.();
+      this.diffCache?.clear?.();
+      this.trackedContextCache?.clear?.();
+    }
+    return this._sourceScopeSeq;
+  }
+
+  bumpSourceScope() {
+    this._sourceScopeSeq = (this._sourceScopeSeq || 0) + 1;
+    return this._sourceScopeSeq;
+  }
+
+  _sourcePathMode() {
+    if (this._hasBrowserSource() || this._isSourceFree() || this.adapter?.surface === 'hosted' || this.adapter?.surface === 'remote_view') {
+      return 'hosted';
+    }
+    return 'local';
+  }
+
+  captureSourceScopeToken({ repoId = this.repoKey, rev = '', paneId = '' } = {}) {
+    return Object.freeze({
+      scopeSeq: this._sourceScopeSeq || 0,
+      loadSequence: this._loadSequence || 0,
+      accountScope: this._accountScope || '',
+      repoKey: String(repoId || ''),
+      adapter: this.adapter,
+      browserSource: this._hasBrowserSource(),
+      pinnedRevision: String(this.pinnedRevision || ''),
+      requestedRev: String(rev || ''),
+      paneId: String(paneId || ''),
+    });
+  }
+
+  isSourceScopeCurrent(token, { signal } = {}) {
+    if (!token || signal?.aborted) return false;
+    if ((this._sourceScopeSeq || 0) !== token.scopeSeq) return false;
+    if ((this._loadSequence || 0) !== token.loadSequence) return false;
+    if ((this._accountScope || '') !== token.accountScope) return false;
+    if (String(this.repoKey || '') !== token.repoKey) return false;
+    if (this.adapter !== token.adapter) return false;
+    if (this._hasBrowserSource() !== token.browserSource) return false;
+    if (token.pinnedRevision && this.pinnedRevision && this.pinnedRevision !== token.pinnedRevision) return false;
+    return true;
+  }
+
+  _formatSourceReadFailure(diag, fallbackMsg = 'Source read unavailable.') {
+    if (!diag) return { error: fallbackMsg };
+    return {
+      error: diag.message || fallbackMsg,
+      code: diag.code || '',
+      status: diag.http_status || 0,
+      retryable: Boolean(diag.retryable),
+      auth_required: diag.classification === 'inaccessible',
+      correlation_id: diag.correlation_id || '',
+      diagnostic: diag,
+    };
+  }
+
   async fetchGitRefs({ signal } = {}) {
     const repoId = this.repoKey;
-    const sequence = this._loadSequence;
+    const token = this.captureSourceScopeToken({ repoId });
     const fn = this._adapterMethod('fetchGitRefs');
     if (this.loading || !fn) return { error: 'Git ref browsing is unavailable for this workspace.' };
-    try {
-      const data = await fn({ repoId, signal });
-      if (signal?.aborted || sequence !== this._loadSequence || this.repoKey !== repoId) {
-        return { error: 'Ref list superseded.' };
-      }
-      return data || { error: 'Git refs unavailable.' };
-    } catch (err) {
-      return { error: err?.message || 'Unable to load Git refs.' };
-    }
+    const outcome = await executeBoundedSourceRead(
+      ({ signal: s }) => fn({ repoId, signal: s }),
+      {
+        signal,
+        isStillCurrent: () => this.isSourceScopeCurrent(token, { signal }),
+        context: { requestClass: 'git_refs', repo: repoId, pathMode: this._sourcePathMode() },
+      },
+    );
+    if (outcome.superseded) return { error: 'Ref list superseded.', superseded: true };
+    if (!outcome.ok) return this._formatSourceReadFailure(outcome.diagnostic, 'Unable to load Git refs.');
+    return outcome.data || { error: 'Git refs unavailable.' };
   }
 
   async fetchRepoHead({ signal } = {}) {
     const repoId = this.repoKey;
-    const sequence = this._loadSequence;
+    const token = this.captureSourceScopeToken({ repoId });
     const fn = this._adapterMethod('fetchRepoHead');
     if (this.loading || !fn) return { error: 'Live head refresh is unavailable for this workspace.' };
-    try {
-      const data = await fn({ repoId, signal });
-      if (signal?.aborted || sequence !== this._loadSequence || this.repoKey !== repoId) {
-        return { error: 'Head refresh superseded.' };
-      }
-      return data || { error: 'Live head unavailable.' };
-    } catch (err) {
-      return { error: err?.message || 'Unable to refresh repository head.' };
-    }
+    const outcome = await executeBoundedSourceRead(
+      ({ signal: s }) => fn({ repoId, signal: s }),
+      {
+        signal,
+        isStillCurrent: () => this.isSourceScopeCurrent(token, { signal }),
+        context: { requestClass: 'git_refs', repo: repoId, pathMode: this._sourcePathMode() },
+      },
+    );
+    if (outcome.superseded) return { error: 'Head refresh superseded.', superseded: true };
+    if (!outcome.ok) return this._formatSourceReadFailure(outcome.diagnostic, 'Unable to refresh repository head.');
+    return outcome.data || { error: 'Live head unavailable.' };
   }
 
   async fetchGitCommits({ ref = '', page = 1, perPage = 25, signal } = {}) {
     const repoId = this.repoKey;
-    const sequence = this._loadSequence;
+    const token = this.captureSourceScopeToken({ repoId, rev: ref });
     const fn = this._adapterMethod('fetchGitCommits');
     if (this.loading || !fn) return { error: 'Git commit history is unavailable for this workspace.' };
-    try {
-      const data = await fn({ repoId, ref, page, perPage, signal });
-      if (signal?.aborted || sequence !== this._loadSequence || this.repoKey !== repoId) {
-        return { error: 'Commit list superseded.' };
-      }
-      return data || { error: 'Commit history unavailable.' };
-    } catch (err) {
-      return { error: err?.message || 'Unable to load Git commits.' };
-    }
+    const outcome = await executeBoundedSourceRead(
+      ({ signal: s }) => fn({ repoId, ref, page, perPage, signal: s }),
+      {
+        signal,
+        isStillCurrent: () => this.isSourceScopeCurrent(token, { signal }),
+        context: { requestClass: 'git_commits', repo: repoId, ref, pathMode: this._sourcePathMode() },
+      },
+    );
+    if (outcome.superseded) return { error: 'Commit list superseded.', superseded: true };
+    if (!outcome.ok) return this._formatSourceReadFailure(outcome.diagnostic, 'Unable to load Git commits.');
+    return outcome.data || { error: 'Commit history unavailable.' };
   }
 
   async fetchGitCommit({ ref = '', signal } = {}) {
     const repoId = this.repoKey;
-    const sequence = this._loadSequence;
     const cleanRef = String(ref || '').trim();
     if (!cleanRef) return { error: 'Enter a commit SHA, branch, or tag to inspect.' };
+    const token = this.captureSourceScopeToken({ repoId, rev: cleanRef });
     const fn = this._adapterMethod('fetchGitCommit');
     if (this.loading || !fn) return { error: 'Commit lookup is unavailable for this workspace.' };
-    try {
-      const data = await fn({ repoId, ref: cleanRef, signal });
-      if (signal?.aborted || sequence !== this._loadSequence || this.repoKey !== repoId) {
-        return { error: 'Commit lookup superseded.' };
-      }
-      if (data?.error) return { error: data.error, code: data.code || '' };
-      if (!data?.sha || !FULL_SHA.test(data.sha)) {
-        return { error: 'Requested revision could not be resolved to an exact commit.' };
-      }
-      return data;
-    } catch (err) {
-      return { error: err?.message || 'Unable to resolve requested revision.' };
+    const outcome = await executeBoundedSourceRead(
+      ({ signal: s }) => fn({ repoId, ref: cleanRef, signal: s }),
+      {
+        signal,
+        isStillCurrent: () => this.isSourceScopeCurrent(token, { signal }),
+        context: { requestClass: 'git_commit', repo: repoId, ref: cleanRef, pathMode: this._sourcePathMode() },
+      },
+    );
+    if (outcome.superseded) return { error: 'Commit lookup superseded.', superseded: true };
+    if (!outcome.ok) return this._formatSourceReadFailure(outcome.diagnostic, 'Unable to resolve requested revision.');
+    const data = outcome.data;
+    if (!data?.sha || !FULL_SHA.test(data.sha)) {
+      return { error: 'Requested revision could not be resolved to an exact commit.' };
     }
+    return data;
   }
 
   async fetchGitTree({ rev = '', path = '', signal } = {}) {
     const repoId = this.repoKey;
-    const sequence = this._loadSequence;
+    const token = this.captureSourceScopeToken({ repoId, rev });
     const fn = this._adapterMethod('fetchGitTree');
     if (this.loading || !fn) return { error: 'Tree browsing is unavailable for this workspace.' };
-    try {
-      const data = await fn({ repoId, rev, path, signal });
-      if (signal?.aborted || sequence !== this._loadSequence || this.repoKey !== repoId) {
-        return { error: 'Tree listing superseded.' };
-      }
-      return data || { error: 'Tree listing unavailable.' };
-    } catch (err) {
-      return { error: err?.message || 'Unable to load repository tree.' };
-    }
+    const outcome = await executeBoundedSourceRead(
+      ({ signal: s }) => fn({ repoId, rev, path, signal: s }),
+      {
+        signal,
+        isStillCurrent: () => this.isSourceScopeCurrent(token, { signal }),
+        context: { requestClass: 'source_tree', repo: repoId, ref: rev, resource: path, pathMode: this._sourcePathMode() },
+      },
+    );
+    if (outcome.superseded) return { error: 'Tree listing superseded.', superseded: true };
+    if (!outcome.ok) return this._formatSourceReadFailure(outcome.diagnostic, 'Unable to load repository tree.');
+    return outcome.data || { error: 'Tree listing unavailable.' };
   }
 
   async resetGitAccess() {
+    this._sourceScopeSeq = (this._sourceScopeSeq || 0) + 1;
     this.sourceCache.clear();
     this.diffCache.clear();
     this.trackedContextCache.clear();
@@ -8686,7 +9538,7 @@ export class WorkspaceStore {
       };
     }
     const key = `${repoId}:${sequence}:${targetRev}:${cleanParent}`;
-    if (this.trackedContextCache.has(key)) return this.trackedContextCache.get(key);
+    if (this.trackedContextCache.has(key)) return this._getBoundedCache(this.trackedContextCache, key);
     try {
       const data = await fn({ repoId, rev: targetRev, parentSha: cleanParent, signal });
       if (signal?.aborted || sequence !== this._loadSequence || this.repoKey !== repoId) {
@@ -8698,10 +9550,7 @@ export class WorkspaceStore {
         untracked_db_excluded: data.untracked_db_excluded !== false,
         authoritative_for_authorization: false,
       });
-      if (this.trackedContextCache.size >= 16) {
-        this.trackedContextCache.delete(this.trackedContextCache.keys().next().value);
-      }
-      this.trackedContextCache.set(key, normalized);
+      this._putBoundedCache(this.trackedContextCache, 'trackedContextCache', key, normalized);
       return normalized;
     } catch (err) {
       return { error: err?.message || 'Unable to load tracked context.' };
@@ -8968,71 +9817,169 @@ export class WorkspaceStore {
     };
   }
 
-  async fetchSource(filePath, rev = '', line = 1) {
+  async fetchSource(filePath, rev = '', line = 1, options = {}) {
     if (!rev || rev === 'HEAD') rev = this.pinnedRevision || rev;
-    const key = `${this.repoKey}:${rev || 'HEAD'}:${filePath}:${line}`;
+    const repoId = this.repoKey;
+    const cleanPath = String(filePath || '');
+    const cleanRev = rev ? String(rev) : '';
+    const focusLine = Math.max(1, Number(line) || 1);
+    const signal = options?.signal;
+    const bypassCache = Boolean(options?.bypassCache);
+    const key = `${this._accountScope || ''}:${repoId}:${cleanRev || 'HEAD'}:${cleanPath}:${focusLine}`;
     if (!this.canReadSource()) return this._capabilityError('source');
-    if (!this._hasBrowserSource() && this.sourceCache.has(key)) return this.sourceCache.get(key);
-    const generation = this._loadSequence;
+    if (!bypassCache && !this._hasBrowserSource() && this.sourceCache.has(key)) {
+      return this._getBoundedCache(this.sourceCache, key);
+    }
+    const token = this.captureSourceScopeToken({ repoId, rev: cleanRev });
     const fn = this._adapterMethod('fetchFileSource');
     if (!this.canReadSource() || !fn) return this._capabilityError('source');
-    const data = await fn({
-      repoId: this.repoKey,
-      path: String(filePath || ''),
-      rev: rev ? String(rev) : '',
-      line: Math.max(1, Number(line) || 1),
-    });
-    if (generation !== this._loadSequence || !this.canReadSource()) return {error:'Source superseded.'};
-    if (data && !data.error && !this._hasBrowserSource()) this.sourceCache.set(key, data);
+    const outcome = await executeBoundedSourceRead(
+      ({ signal: s }) => fn({
+        repoId,
+        path: cleanPath,
+        rev: cleanRev,
+        line: focusLine,
+        signal: s,
+      }),
+      {
+        signal,
+        maxAttempts: options?.maxAttempts,
+        baseDelayMs: options?.baseDelayMs,
+        isStillCurrent: () => this.isSourceScopeCurrent(token, { signal }) && this.canReadSource(),
+        context: {
+          requestClass: 'source_file',
+          repo: repoId,
+          ref: cleanRev || 'HEAD',
+          resource: cleanPath,
+          componentId: options?.componentId || '',
+          line: focusLine,
+          returnPath: options?.returnPath || '',
+          pathMode: this._sourcePathMode(),
+        },
+      },
+    );
+    if (outcome.superseded) return { error: 'Source superseded.', superseded: true };
+    if (!outcome.ok) return this._formatSourceReadFailure(outcome.diagnostic, 'Source unavailable at this revision.');
+    const data = outcome.data;
+    if (data && !data.error && !this._hasBrowserSource()) {
+      this._putBoundedCache(this.sourceCache, 'sourceCache', key, data);
+    }
     return data || { error: 'Source unavailable at this revision.' };
   }
 
   async fetchDiff(sha, {parentSha, treeSha, path='', offset=0, signal, paneId} = {}) {
     const repoId = this.repoKey;
     const sequence = this._loadSequence;
+    const accountScope = this._accountScope || '';
     const pane = paneId && this.getPane(paneId);
     const epoch = pane?.epochId;
     const allowed = () => this._hasBrowserSource() || !this._isSourceFree();
     const fn = this._adapterMethod('fetchCommitDiff');
     if (this.loading || !allowed() || !fn) return this._capabilityError('diff');
-    if (!FULL_SHA.test(sha) || !Number.isSafeInteger(offset) || offset < 0 || offset % 200) {
+    if (!FULL_SHA.test(sha) || !Number.isSafeInteger(offset) || offset < 0 || offset > 4 * 1024 * 1024 || offset % 200) {
       return {error:'Select a full commit and valid comparison window.'};
+    }
+    if (parentSha !== undefined && parentSha !== '' && (!FULL_SHA.test(parentSha) || parentSha === sha)) {
+      return {error:'Select a full comparison parent or explicit root commit.'};
+    }
+    if (treeSha !== undefined && treeSha !== '' && !FULL_SHA.test(treeSha)) {
+      return {error:'Comparison tree identity must be a full 40-character hash.'};
+    }
+    if (path !== '' && !comparisonPath(path)) {
+      return {error:'Invalid comparison path.'};
     }
     const tip = this.model?.raw?.mesh?.revision;
     const adapter = this.adapter;
     const browser = this._hasBrowserSource();
+    const hostId = String(adapter?.id || this._sourcePathMode() || 'local');
     const indexed = [...(this.model?.contributions || []), ...(paneId ? this.getPaneSourceBasis(paneId)?.epoch?.contributions || [] : [])]
       .filter(c => c.source_rev === sha);
     if (tip?.sha === sha) indexed.push(tip);
-    const parents = new Set([parentSha, ...indexed.map(c => c.parent_sha)].filter(v => v != null));
-    const trees = new Set([treeSha, ...indexed.map(c => c.tree_sha)].filter(v => v != null));
-    if (parents.size > 1 || trees.size > 1) return {error:'Conflicting comparison identity. Reload history.'};
-    const [parent] = parents;
+    const indexedParents = new Set(indexed.map(c => c.parent_sha).filter(v => v != null));
+    const indexedAllParents = new Set(indexed.flatMap(c => Array.isArray(c.parents) ? c.parents : []).filter(v => FULL_SHA.test(v)));
+    let parent;
+    if (parentSha !== undefined) {
+      if (indexedAllParents.size > 0) {
+        if (parentSha === '' || !indexedAllParents.has(parentSha)) {
+          return {error:'Selected comparison parent is unavailable for this commit.'};
+        }
+      }
+      parent = parentSha;
+    } else {
+      if (indexedParents.size > 1) return {error:'Conflicting comparison identity. Reload history.'};
+      [parent] = indexedParents;
+    }
+    const trees = new Set([treeSha, ...indexed.map(c => c.tree_sha)].filter(v => v != null && v !== ''));
+    if (trees.size > 1) return {error:'Conflicting comparison identity. Reload history.'};
     const [tree] = trees;
-    const key = JSON.stringify([repoId, sequence, sha, parent, tree, path, offset, paneId, epoch]);
+    const key = JSON.stringify([hostId, accountScope, repoId, sequence, sha, parent ?? null, tree ?? null, path, offset, paneId || '', epoch || '']);
     if (this.diffCacheAdapter !== adapter || browser) this.diffCache.clear();
     this.diffCacheAdapter = adapter;
-    const data = this.diffCache.get(key) || await fn({repoId, sha, path, offset, parentSha:parent, signal});
-    if (signal?.aborted || !allowed() || adapter !== this.adapter || browser !== this._hasBrowserSource() || sequence !== this._loadSequence || this.repoKey !== repoId ||
-        (paneId && (this.getPane(paneId) !== pane || pane?.epochId !== epoch))) {
-      return {error:'Comparison superseded. Select the change again.'};
+    const token = this.captureSourceScopeToken({ repoId, rev: sha, paneId });
+    const stillCurrent = () => this.isSourceScopeCurrent(token, { signal })
+      && allowed()
+      && adapter === this.adapter
+      && browser === this._hasBrowserSource()
+      && sequence === this._loadSequence
+      && this.repoKey === repoId
+      && (this._accountScope || '') === accountScope
+      && (!paneId || (this.getPane(paneId) === pane && pane?.epochId === epoch));
+    let data = this.diffCache.get(key);
+    let fromCache = Boolean(data);
+    if (!data) {
+      const outcome = await executeBoundedSourceRead(
+        ({ signal: s }) => fn({ repoId, sha, path, offset, parentSha: parent, signal: s }),
+        {
+          signal,
+          isStillCurrent: stillCurrent,
+          context: {
+            requestClass: 'revision_compare',
+            repo: repoId,
+            ref: sha,
+            resource: path,
+            pathMode: this._sourcePathMode(),
+          },
+        },
+      );
+      if (outcome.superseded || !stillCurrent()) {
+        return { error: 'Comparison superseded. Select the change again.', superseded: true };
+      }
+      if (!outcome.ok) {
+        return this._formatSourceReadFailure(outcome.diagnostic, 'Unable to load revision comparison.');
+      }
+      data = outcome.data;
     }
-    if (data?.error) return {error:data.error};
+    if (!stillCurrent()) {
+      if (fromCache) this.diffCache.delete(key);
+      return { error: 'Comparison superseded. Select the change again.', superseded: true };
+    }
+    if (data?.error) return { error: data.error, diagnostic: data.diagnostic };
     const root = data?.comparison === 'root' && data.parent_sha === '';
     const first = (data?.comparison === 'first_parent' || data?.comparison === 'selected_parent') && FULL_SHA.test(data.parent_sha) && data.parent_sha !== sha;
-    if (data?.sha !== sha || data.repo_id !== repoId || (!root && !first) ||
+    const parentsValid = !Array.isArray(data?.parents)
+      || (root ? data.parents.length === 0 : data.parents.includes(data.parent_sha));
+    const hostValid = !data?.host || data.host === hostId;
+    if (data?.sha !== sha || data.repo_id !== repoId || !hostValid || (!root && !first) || !parentsValid ||
         (data.repository && this.model?.repository && data.repository !== this.model.repository) ||
         !FULL_SHA.test(data.tree_sha) || (tree != null && data.tree_sha !== tree) ||
         (data.next_offset != null && data.next_offset !== offset + 200) ||
-        (parent != null && data.parent_sha !== parent) || (data.offset ?? 0) !== offset ||
+        (parent === '' && !root) ||
+        (parent != null && parent !== '' && (root || data.parent_sha !== parent)) ||
+        (data.offset ?? 0) !== offset ||
         (data.path ?? '') !== path || typeof data.diff !== 'string') {
       this.diffCache.delete(key);
       return {error:'Comparison identity unavailable or mismatched. Retry the selected revision.'};
     }
+    try {
+      const hasPaginationEnvelope = 'total_lines' in data || 'old_line' in data || 'new_line' in data || 'old_path' in data || 'new_path' in data || 'truncated' in data || 'hunk' in data;
+      parseComparison(hasPaginationEnvelope ? data : { ...data, offset: 0 });
+    } catch (parseErr) {
+      this.diffCache.delete(key);
+      return {error: parseErr?.message || 'Comparison continuation or side mismatch.'};
+    }
 
     if (!this._hasBrowserSource() && data.diff.length <= 524288) {
-      if (this.diffCache.size >= 8) this.diffCache.delete(this.diffCache.keys().next().value);
-      this.diffCache.set(key, Object.freeze({...data}));
+      this._putBoundedCache(this.diffCache, 'diffCache', key, Object.freeze({...data}));
     }
     return data;
   }
@@ -9041,13 +9988,17 @@ export class WorkspaceStore {
     if (!rev || rev === 'HEAD') rev = this.pinnedRevision || rev;
     const key = `${this.repoKey}:${rev || 'HEAD'}:${filePath}`;
     if (!this.canReadSource()) return this._capabilityError('symbols');
-    if (!this._hasBrowserSource() && this.symbolCache.has(key)) return this.symbolCache.get(key);
+    if (!this._hasBrowserSource() && this.symbolCache.has(key)) {
+      return this._getBoundedCache(this.symbolCache, key);
+    }
     const generation = this._loadSequence;
     const fn = this._adapterMethod('fetchFileSymbols');
     if (!this.canReadSource() || !fn) return this._capabilityError('symbols');
     const data = await fn({ repoId: this.repoKey, path: String(filePath || ''), rev: rev ? String(rev) : '' });
     if (generation !== this._loadSequence || !this.canReadSource()) return {error:'Symbols superseded.'};
-    if (data && !data.error && !this._hasBrowserSource()) this.symbolCache.set(key, data);
+    if (data && !data.error && !this._hasBrowserSource()) {
+      this._putBoundedCache(this.symbolCache, 'symbolCache', key, data);
+    }
     return data || { error: 'Symbols unavailable at this revision.' };
   }
 
@@ -9257,6 +10208,9 @@ export const VERIFICATION_OBSERVATION_STATUSES = Object.freeze([
   'not_configured',
   'unavailable',
   'not_run',
+  'not_executed',
+  'missing',
+  'incomplete',
   'unsupported',
   'stale',
   'unknown',
@@ -9269,6 +10223,12 @@ export const VERIFICATION_RESULT_KINDS = Object.freeze([
   'error',
   'contradicted',
   'not_run',
+  'not_executed',
+  'incomplete',
+  'conditional',
+  'bounded_observed',
+  'unsupported',
+  'missing',
   'unknown',
 ]);
 
@@ -9278,7 +10238,24 @@ function normalizeObservationStatus(raw) {
   if (!norm) return 'unknown';
   if (VERIFICATION_OBSERVATION_STATUSES.includes(norm)) return norm;
   if (norm === 'skipped' || norm === 'pending' || norm === 'queued') return 'not_run';
+  if (norm === 'partial' || norm === 'truncated') return 'incomplete';
   return 'unknown';
+}
+
+function normalizeStringListField(list, fallbackSingle = '') {
+  const out = [];
+  const seen = new Set();
+  const push = (v) => {
+    const clean = sanitizeNonEmptyString(v);
+    if (!clean || seen.has(clean)) return;
+    seen.add(clean);
+    out.push(clean);
+  };
+  if (Array.isArray(list)) {
+    for (const item of list) push(item);
+  }
+  push(fallbackSingle);
+  return Object.freeze(out);
 }
 
 export function evaluateVerificationApplicability({
@@ -9293,6 +10270,14 @@ export function evaluateVerificationApplicability({
   result = '',
   freshness = '',
   stale = false,
+  assuranceClass = '',
+  coverageScope = '',
+  conditions = [],
+  assumptions = [],
+  limitations = [],
+  uncertainty = [],
+  incomplete = false,
+  revoked = false,
 } = {}) {
   const rawObsInput = observationStatus !== undefined
     ? observationStatus
@@ -9310,6 +10295,16 @@ export function evaluateVerificationApplicability({
   const subjRef = sanitizeNonEmptyString(subjectRef);
   const evRev = sanitizeNonEmptyString(evidenceRevision);
   const actRev = sanitizeNonEmptyString(activeRevision);
+  const cleanAssuranceClass = sanitizeNonEmptyString(assuranceClass).toLowerCase();
+  const cleanCoverageScope = sanitizeNonEmptyString(coverageScope);
+  const normalizedConditions = normalizeStringListField([
+    ...(Array.isArray(conditions) ? conditions : []),
+    ...(Array.isArray(assumptions) ? assumptions : []),
+  ]);
+  const normalizedLimitations = normalizeStringListField([
+    ...(Array.isArray(limitations) ? limitations : []),
+    ...(Array.isArray(uncertainty) ? uncertainty : []),
+  ]);
 
   const revisionMatch = Boolean(evRev && actRev && evRev === actRev);
   const revisionStatus = (!evRev && !actRev)
@@ -9326,11 +10321,32 @@ export function evaluateVerificationApplicability({
     || normFreshness === 'stale_behind_head'
     || normFreshness === 'historical_selection'
   );
+  const incompleteSignal = Boolean(
+    incomplete === true
+    || normObservation === 'incomplete'
+    || normalizedResult === 'incomplete'
+    || normalizedResult === 'inconclusive'
+  );
+  const boundedSignal = Boolean(
+    normalizedChannel === 'bounded_exploration'
+    || cleanAssuranceClass === 'bounded_observed'
+    || cleanAssuranceClass === 'bounded_exploration'
+    || cleanAssuranceClass === 'bounded_simulation'
+    || normalizedResult === 'bounded_observed'
+  );
+  const conditionalSignal = Boolean(
+    cleanAssuranceClass === 'conditional'
+    || normalizedResult === 'conditional'
+    || normalizedConditions.length > 0
+  );
 
   let applicable = false;
   let status = 'unknown';
 
-  if (normObservation !== 'observed') {
+  if (revoked === true) {
+    applicable = false;
+    status = 'revoked';
+  } else if (normObservation !== 'observed') {
     applicable = false;
     status = normObservation;
   } else if (normalizedResult === 'contradicted') {
@@ -9348,12 +10364,46 @@ export function evaluateVerificationApplicability({
   } else if (!channelKnown) {
     applicable = false;
     status = 'unknown_channel';
+  } else if (incompleteSignal) {
+    applicable = false;
+    status = 'incomplete';
+  } else if (normalizedResult === 'not_executed' || normalizedResult === 'not_run') {
+    applicable = false;
+    status = normalizedResult;
+  } else if (normalizedResult === 'unsupported') {
+    applicable = false;
+    status = 'unsupported';
+  } else if (normalizedResult === 'missing') {
+    applicable = false;
+    status = 'missing';
   } else {
     applicable = true;
     status = 'applicable_exact_revision';
   }
 
-  const verified = Boolean(applicable && normalizedResult === 'passed');
+  let assuranceState = 'missing';
+  if (revoked === true || normalizedResult === 'failed' || normalizedResult === 'error' || normalizedResult === 'contradicted') {
+    assuranceState = 'failed';
+  } else if (status === 'stale' || status === 'stale_revision_mismatch') {
+    assuranceState = 'stale';
+  } else if (status === 'not_executed' || status === 'not_run') {
+    assuranceState = 'not_executed';
+  } else if (status === 'unsupported' || status === 'provider_not_configured' || status === 'not_configured') {
+    assuranceState = 'unsupported';
+  } else if (status === 'incomplete') {
+    assuranceState = 'incomplete';
+  } else if (!applicable || status === 'missing' || status === 'missing_revision' || status === 'unavailable' || status === 'unknown' || status === 'unknown_channel') {
+    assuranceState = 'missing';
+  } else if (conditionalSignal) {
+    assuranceState = 'conditional';
+  } else if (boundedSignal) {
+    assuranceState = 'bounded_observed';
+  } else if (normalizedResult === 'passed') {
+    assuranceState = 'known_good';
+  }
+
+  const verified = Boolean(applicable && assuranceState === 'known_good');
+  const universalProof = verified;
 
   return Object.freeze({
     property_id: propId,
@@ -9366,6 +10416,13 @@ export function evaluateVerificationApplicability({
     result: normalizedResult,
     applicable,
     verified,
+    universal_proof: universalProof,
+    assurance_state: assuranceState,
+    assurance_class: cleanAssuranceClass || null,
+    coverage_scope: cleanCoverageScope || null,
+    conditions: normalizedConditions,
+    limitations: normalizedLimitations,
+    coverage_percent: assuranceState === 'incomplete' ? null : undefined,
     status,
     evidence_revision: evRev,
     active_revision: actRev,
@@ -9394,6 +10451,14 @@ export function projectFormalPropertyRecords(records = [], activeRevision = '') 
       result: safeRec.result ?? '',
       freshness: safeRec.freshness ?? '',
       stale: Boolean(safeRec.stale),
+      assuranceClass: safeRec.assurance_class ?? '',
+      coverageScope: safeRec.coverage_scope ?? '',
+      conditions: safeRec.conditions ?? [],
+      assumptions: safeRec.assumptions ?? [],
+      limitations: safeRec.limitations ?? [],
+      uncertainty: safeRec.uncertainty ?? [],
+      incomplete: Boolean(safeRec.incomplete),
+      revoked: Boolean(safeRec.revoked),
     });
     return {
       property_id: sanitizeNonEmptyString(safeRec.property_id),
@@ -9947,7 +11012,7 @@ export const ROLE_PERSPECTIVES = Object.freeze([
     id: 'engineer',
     label: 'Engineer',
     shortLabel: 'Eng',
-    summary: 'Morphogenesis Mesh, active worktrees/leases, Agent-PR Review Workbench, and local/CI proofs.',
+    summary: 'Spatial architecture mesh, active worktrees, PR review workbench, and local/CI proof bindings.',
     default_scale: 'repo',
     default_representation: 'mesh',
     default_sdlc_overlays: Object.freeze({ iac: false, ci: true, runtime: false, alerts: false, secrets: false }),
@@ -9960,7 +11025,7 @@ export const ROLE_PERSPECTIVES = Object.freeze([
     id: 'sre_oncall',
     label: 'SRE / On-Call',
     shortLabel: 'SRE',
-    summary: 'Runtime topology, deployment drift rings, active operational alerts, and governed delivery posture.',
+    summary: 'Runtime topology, deployment drift rings, operational alerts, and governed delivery posture.',
     default_scale: 'repo',
     default_representation: 'mesh',
     default_sdlc_overlays: Object.freeze({ iac: true, ci: false, runtime: true, alerts: true, secrets: false }),
@@ -9971,9 +11036,9 @@ export const ROLE_PERSPECTIVES = Object.freeze([
   }),
   Object.freeze({
     id: 'security',
-    label: 'Security / AppSec',
-    shortLabel: 'Sec',
-    summary: 'Metadata-only secret slots, Post-Quantum CBOM findings, IaC boundaries, and alert posture.',
+    label: 'Security / CISO',
+    shortLabel: 'CISO',
+    summary: 'Metadata-only secret slots, cryptographic posture (CBOM), IaC trust boundaries, and alert exposure.',
     default_scale: 'repo',
     default_representation: 'mesh',
     default_sdlc_overlays: Object.freeze({ iac: true, ci: false, runtime: false, alerts: true, secrets: true }),
@@ -9984,9 +11049,9 @@ export const ROLE_PERSPECTIVES = Object.freeze([
   }),
   Object.freeze({
     id: 'release_manager',
-    label: 'Release Manager',
-    shortLabel: 'Rel',
-    summary: 'Cross-repo Release-Train Convergence Matrix, contract ribbons, and BYO pipeline choreography.',
+    label: 'Product & Release',
+    shortLabel: 'Prod',
+    summary: 'Cross-repo release convergence matrix, contract boundaries, and delivery readiness across repositories.',
     default_scale: 'galaxy',
     default_representation: 'mesh',
     default_sdlc_overlays: Object.freeze({ iac: true, ci: true, runtime: false, alerts: false, secrets: false }),
@@ -9998,8 +11063,8 @@ export const ROLE_PERSPECTIVES = Object.freeze([
   Object.freeze({
     id: 'executive',
     label: 'Executive / CTO',
-    shortLabel: 'Exec',
-    summary: 'Company tech-stack constellation, verified delivery denominators, and risk blind spots with zero source clutter.',
+    shortLabel: 'CTO',
+    summary: 'Estate-wide engineering constellation, verified delivery denominators, and risk blind spots without source noise.',
     default_scale: 'galaxy',
     default_representation: 'governance',
     default_sdlc_overlays: Object.freeze({ iac: false, ci: false, runtime: false, alerts: false, secrets: false }),
@@ -10912,6 +11977,9 @@ const FORBIDDEN_BROWSER_SECRET_KEYS = new Set([
   'plaintext',
   'plaintext_secret',
   'private_key',
+  'kms_key_ref',
+  'kms_arn',
+  'signing_secret',
   'access_token',
   'refresh_token',
   'id_token',
@@ -10983,6 +12051,7 @@ const CLIENT_PLAINTEXT_SECRET_PATTERNS = Object.freeze([
   /\bsk-(?:proj-|live-|test-)?[A-Za-z0-9_-]{24,}\b/,
   /\bhvs\.[A-Za-z0-9_-]{20,}\b/,
   /\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/,
+  /\barn:aws[a-z0-9-]*:kms:[^\s"']+/i,
   /DARKMATTER_SECRET_CANARY_[A-Za-z0-9_-]+/,
 ]);
 
@@ -11068,6 +12137,27 @@ export const CONTROL_PLANE_DOMAINS = Object.freeze([
   'outbound_broker',
   'warroom_marketplace',
   'topologies_residency',
+]);
+
+export const GOLDEN_KEY_PROTECTION_STATES = Object.freeze([
+  'not_configured',
+  'pending_target_verification',
+  'protected',
+  'revoked',
+  'suspended',
+]);
+
+export const GOLDEN_KEY_SIG_ALGS = Object.freeze([
+  'ed25519',
+  'ecdsa_p256_sha256',
+  'ed25519+ml-dsa-65',
+]);
+
+export const GOLDEN_KEY_ACTIONS = Object.freeze([
+  'issue_golden_key',
+  'verify_golden_key_target',
+  'rotate_golden_key',
+  'revoke_golden_key',
 ]);
 
 export const TRAJECTORY_REPLAY_SCHEMA = 'darkmatter.trajectory_replay.v1';

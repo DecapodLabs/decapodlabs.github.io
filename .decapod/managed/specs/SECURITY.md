@@ -1,5 +1,10 @@
 # Security
 
+## `20261225-darkmatter-153-pricing-polish` 106-File Verbatim Provenance & Workstation Surface Boundary (`cicd_01masrjk5m26446f`)
+
+- **Immutable 106-File Verbatim Provenance (`cloud-app-manifest.json`, `tests/publication_provenance_test.ts`):** All 106 portal files under `asset_release: "20261225-darkmatter-153-pricing-polish"` (`source_revision: "4dc7e3eee715058c5f986737adf8c0c056ee8490"`, `source_clean: true`, `darkmatter-shared-source: "62ede05039c97a69d5c5dd6690887d3312bf35ec"`) pass predecessor-manifest anti-reuse checks and `106/106` SHA-256 verification. All 22 morphogenesis modules (including `workstation_perf.js`, `workstation_shell.js`, `workstation_commands.js`, `terminal_surface.js`, and `browser_surface.js`) and all portal HTML/JS/CSS assets enforce zero inline `<script>` tags, `<meta name="referrer" content="no-referrer">`, zero unsafe DOM sinks (`innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write`), zero `localStorage`/`serviceWorker` usage, zero `U+2014` em-dashes, and zero private implementation or commercial confidentiality leaks across published assets and living specs.
+- **Unchanged Pre-Auth OAuth, Popover Fallback & Evidence Verification Boundaries (`tests/darkmatter_onboarding_297_298_test.ts`):** Moving preview actions into native Darkmatter `#popover-host-menu` and `#popover-estate` initiates zero automatic OAuth redirects on signed-out preview or single-repo onboarding transitions, retains Popover API fallback (`data-fallback-open="true"`) without `:popover-open` selector errors, preserves fail-closed `#97` evidence JSON verification (`credentials: "omit"`, `cache: "no-store"`, rejecting wrong values and absent fields), and keeps pre-payment GitHub OAuth strictly identity-only (`scope=user:email`) with server-enforced checkout and entitlement authority.
+
 ## `20261225-pro-purchase-first-v3` Anti-Cache-Skew & Verbatim Portal Provenance Boundary (`99e9f6456422`, `code_01marbr2mh6wxfgs`)
 
 - **Cache-Distinct 96-File Verbatim Provenance (`cloud-app-manifest.json`, `tests/publication_provenance_test.ts`):** All 96 portal files under `asset_release: "20261225-pro-purchase-first-v3"` (`source_revision: "99e9f645642252b24705d8ca532a6987f9cb7341"`, `source_clean: true`) pass predecessor-manifest anti-reuse checks and `96/96` SHA-256 verification while preserving zero inline `<script>` tags, `<meta name="referrer" content="no-referrer">`, zero unsafe DOM sinks, zero `localStorage`/`serviceWorker` usage, zero `U+2014` em-dashes, and zero private implementation or backend codename leaks across published assets and living specs.
@@ -309,8 +314,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bb8da48546e097c90c7d7e7dd4e2a99c3e2dd023060fc803adfb8e440862fbc7`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (24 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `0d50ad1b0f4393c3392a6839934cee2e43a68418075b900bf423613b81902c66`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (24 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
