@@ -212,6 +212,11 @@
       "id": "marketplace-discovery-review",
       "summary": "Record reviewed scope and spec decisions for the compiled release discovery candidate",
       "input_digest": "sha256:501f05fd50b441093723ba71eb0fc45887119a40125d4895f8d5f3a982c5f93d"
+    },
+    {
+      "id": "wave0b-merge-origin-main",
+      "summary": "Reconcile origin/main Memoria sidecar cutover (c9f52b84) with marketplace prelaunch catalog (#358) via fast-forward merge, refresh specs, and update current-content spec reviews.",
+      "input_digest": "sha256:40a4341a25568bfdcf7155b0b91c4da8fc46bf78695ec279c1071152604254a9"
     }
   ],
   "intents": {
@@ -258,33 +263,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The storefront keeps its local, static catalog and same-origin rendering. Neither a new service nor executable distribution is introduced.",
+          "reason": "Preserves origin/main Wave 2A Memoria sidecar topology section verbatim; marketplace adds only static same-origin catalog and storefront assets with no new service or executable distribution.",
           "reviewed_code_fingerprint": "d32b1c6e50d7c28aaf8f0d5665fab7b1c84fda4173ef2cccd3f6454c95b20634",
-          "reviewed_diff_fingerprint": "93ebdfb72b91126ad3865823db67d12c9d648843f8ae47b3a3772762155284de",
-          "spec_material_hash": "05d13cb811ef67efc657dff19cb48e546bec6cbf868425220e6ad956e5a1aaf8"
+          "reviewed_diff_fingerprint": "4475bec082548afcce4d31afc41e7a662dd263d9ff708049bc8f384f32f3564e",
+          "spec_material_hash": "3ddbca7952b7fa4bfe59aeb30f10163bc98a32cc522e66aa082b0e85f7d9aea8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Document approved public metadata fields, task search, validation and separate distribution status with a fail-closed catalog.",
+          "reason": "Documents decapod.marketplace.public.v1 approved public metadata fields, task search, fail-closed validation, and separate distribution status.",
           "reviewed_code_fingerprint": "d32b1c6e50d7c28aaf8f0d5665fab7b1c84fda4173ef2cccd3f6454c95b20634",
-          "reviewed_diff_fingerprint": "93ebdfb72b91126ad3865823db67d12c9d648843f8ae47b3a3772762155284de",
+          "reviewed_diff_fingerprint": "4475bec082548afcce4d31afc41e7a662dd263d9ff708049bc8f384f32f3564e",
           "spec_material_hash": "984a7837e33e3d9873eafaa6c3d1e596c0d24e35b950af67c340cf90d56f05ff"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Document review of compiled targets, withdrawal updates and checker inventory. Preserve the existing proof commands.",
+          "reason": "Reconciles both Publishing Marketplace metadata and Wave 2A Memoria sidecar cutover sections while preserving reviewed proof commands and checker inventory.",
           "reviewed_code_fingerprint": "d32b1c6e50d7c28aaf8f0d5665fab7b1c84fda4173ef2cccd3f6454c95b20634",
-          "reviewed_diff_fingerprint": "93ebdfb72b91126ad3865823db67d12c9d648843f8ae47b3a3772762155284de",
-          "spec_material_hash": "1187f4811ae3cf694aabbb1d46eda7c591809aa2ebca44af7ae4c58c46c80820"
+          "reviewed_diff_fingerprint": "4475bec082548afcce4d31afc41e7a662dd263d9ff708049bc8f384f32f3564e",
+          "spec_material_hash": "cf3de470c2b6d028b9cbfabb0a41728866b26d1413ba6ff6da5bbba5962a9efe"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The catalog accepts only bounded text, known availability values and derived local detail URLs. No sign-in, install or publisher authority is delegated to Pages.",
+          "reason": "Catalog accepts only bounded text, known availability values, and derived local detail URLs; no sign-in, install, or publisher authority is delegated to Pages.",
           "reviewed_code_fingerprint": "d32b1c6e50d7c28aaf8f0d5665fab7b1c84fda4173ef2cccd3f6454c95b20634",
-          "reviewed_diff_fingerprint": "93ebdfb72b91126ad3865823db67d12c9d648843f8ae47b3a3772762155284de",
+          "reviewed_diff_fingerprint": "4475bec082548afcce4d31afc41e7a662dd263d9ff708049bc8f384f32f3564e",
           "spec_material_hash": "a1acdd5abe4472a5d2e17aa9a74c324089386f49cdd864e6b0457d5cb831e1eb"
         }
       ],
@@ -296,14 +301,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798319529Z"
+      "updated_at": "1798328817Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Public read-only catalog and publisher guide. No live submission, checkout or signing."
       ],
-      "artifact_hash": "sha256:d329657ae500a9784790ac817f0d265ea3459873063f27beb8a7f452d86eb742",
+      "artifact_hash": "sha256:ec3987e77c9b1e9b587fac237e0b60973f62edede0851ad183e64b4b330491bb",
       "checks": [
         {
           "name": "browser",
@@ -371,10 +376,17 @@
             "intent_id": "intent:change_01MAT0P03Y6RS0CFJK5K55VPDH",
             "kind": "trajectory_step_recorded",
             "sequence": 8
+          },
+          {
+            "detail": "trajectory:branch_01MAT0P04H19FRVW5J8A94V8WJ",
+            "event_id": "event:9",
+            "intent_id": "intent:change_01MAT0P03Y6RS0CFJK5K55VPDH",
+            "kind": "trajectory_step_recorded",
+            "sequence": 9
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 8,
+        "next_sequence": 9,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAT0P04H19FRVW5J8A94V8WJ": {
@@ -488,6 +500,31 @@
                 ],
                 "sequence": 8,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "git merge --no-commit --no-ff origin/main",
+                "custody_event_id": "event:9",
+                "observations": [
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "marketplace/index.html",
+                  "marketplace/catalog.mjs",
+                  "marketplace/storefront.mjs",
+                  "scripts/check-site.ts",
+                  ".decapod/config.toml",
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "Merged origin/main (c9f52b84, PR #359 Wave 2A Memoria sidecar cutover) into candidate branch agent/codex-marketplace/feat_01mat0njbeajrnjq-marketplace (afc800ec) fast-forward-safely preserving both [state] sidecar config and marketplace surfaces plus reconciled ARCHITECTURE.md and OPERATIONS.md prose. Original task feat_01mat0njbeajrnjq was absent from local sidecar store; resumed under locally claimed task cicd_01matbw19mgyqqw8 bound via decapod workspace attach."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 9,
+                "validation_findings": []
               }
             ]
           }
@@ -496,27 +533,36 @@
       "declared_commands": [
         "decapod rpc --op specs.refresh",
         "decapod validate",
-        "git diff --check"
+        "git diff --check",
+        "git merge --no-commit --no-ff origin/main"
       ],
       "destination": "pull request",
       "evidence": [
         "Chromium local asset routing. Empty catalog at 1280, 390 and 320px. Populated fixture produced the expected local link, text search narrowed results, spoofed attribution removed all links, zero console errors.",
         "Chromium local fixtures confirmed empty catalog, 1280/390/320px, task search, keyboard, target metadata, availability states, invalid JSON, unsafe URLs, duplicate and spoof rejection, MIME fallback and no JS. Only scripts/check-site.ts inventory digest changed, command contract identical.",
+        "Merged origin/main (c9f52b84, PR #359 Wave 2A Memoria sidecar cutover) into candidate branch agent/codex-marketplace/feat_01mat0njbeajrnjq-marketplace (afc800ec) fast-forward-safely preserving both [state] sidecar config and marketplace surfaces plus reconciled ARCHITECTURE.md and OPERATIONS.md prose. Original task feat_01mat0njbeajrnjq was absent from local sidecar store; resumed under locally claimed task cicd_01matbw19mgyqqw8 bound via decapod workspace attach.",
         "Only scripts/check-site.ts changed in the verified inventory. It adds catalog rejection and local route checks. Retain all accepted commands, coverage and tooling.",
         "The current v0.204.0 backend contract identifies a Memoria sidecar for clean installs. Retained historical release facts and aligned current free core guidance."
       ],
       "inspected_files": [
         ".decapod/config.toml",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/OPERATIONS.md",
         "AGENTS.md",
         "README.md",
         "cloud-flow.js",
         "docs/decapod/reference/extensions/index.html",
         "index.html",
+        "marketplace/catalog.mjs",
+        "marketplace/index.html",
+        "marketplace/storefront.mjs",
         "scripts/check-site.ts"
       ],
       "intent_id": "intent:change_01MAT0P03Y6RS0CFJK5K55VPDH",
       "modified_files": [
         ".decapod/config.toml",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/OPERATIONS.md",
