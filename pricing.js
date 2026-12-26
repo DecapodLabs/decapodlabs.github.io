@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  var ASSET_RELEASE = "20261224-pro-purchase-first-v2";
+  var ASSET_RELEASE = "20261225-pro-purchase-first-v3";
   var SCHEMA_VERSION = "darkmatter.public_estimate.v1";
   function getCatalog() {
     var cat = root && root.DecapodPricingCatalog;

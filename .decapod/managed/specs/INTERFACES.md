@@ -1,5 +1,11 @@
 # Interfaces
 
+## Cache-Distinct `20261225-pro-purchase-first-v3` Portal Release Surface (`99e9f6456422`, `code_01marbr2mh6wxfgs`)
+
+- **`GET /cloud-app-manifest.json`:** Publishes `asset_release: "20261225-pro-purchase-first-v3"`, `source_revision: "99e9f645642252b24705d8ca532a6987f9cb7341"`, `source_clean: true`, and exact SHA-256 digests across all 96 bundle files.
+- **Synchronized Portal HTML/JS Asset Tokens (`GET /darkmatter/`, `GET /pricing/`, `GET /pricing.html`, `GET /signup/`, `GET /cloud/`, `GET /admin/`, `GET /metrics/`, `GET /404.html`):** All portal documents stamp `<meta name="decapod-asset-release" content="20261225-pro-purchase-first-v3">` and reference `?v=20261225-pro-purchase-first-v3` across `/shared/pricing-catalog.js`, `/cloud-flow.js`, `/shared/commercial-ui.css`, `/pricing.js`, `/signup/signup.js`, and `/admin/admin.js`, preserving all `2026_11_18_v6` pricing constants, 7-stage `ACTIVATION_STAGES`, and Web/Pricing/CLI/Desktop/Agent purchase-first routing contracts.
+- **Verification Surface:** Verified by untouched `scripts/check-site.ts`, updated `tests/publication_provenance_test.ts` (`96/96` SHA-256 digest & provenance checks), `tests/commercial_convergence_test.ts`, full Deno test suite, `decapod validate --format json`, and post-deploy real Headless Chrome CDP verification on live `https://decapodlabs.ai` asserting `EXPECTED_RELEASE=20261225-pro-purchase-first-v3`.
+
 ## Molecular Continuity Public Estate, Unified Navigation & Covalent Stack Surface (`fend_01maqb91p3f42yk4`)
 
 - **Synchronized Shared Assets (`styles.css?v=20261225-molecular`, `main.js?v=20261225-molecular`, `darkmatter-stage.js?v=20261225-molecular`, `tecr.css?v=20261225-molecular`, `trust/trust.css?v=20261225-molecular`, `clack/clack.css?v=20261225-molecular`, `specs/specs.css?v=d5677f3db14ed3e8a7d1ba15e1ab150e22f58d9c85a0ace283b46dbb3ebe7e8a`):** Served uniformly across all 13 canonical public routes (`/`, `/products.html`, `/decapod.html`, `/enterprise/`, `/assurance/`, `/trust/`, `/research/`, `/films/`, `/contact/`, `/specs/`, `/gate/`, `/clack/`, `/status/`), sibling research/essay pages, and `/docs/**` (`scripts/build-docs.ts`), ensuring no subpage loads stale CSS.
@@ -689,7 +695,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `32a57a33e5039922e6a494920b97da6a7d147d303b7c59b746db336134026d3e`
+- Repository signal fingerprint: `ccd3bb50245d15c01ee6a071dc8b3c2043210584e03709c70debf7c1560d3b10`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (23 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
