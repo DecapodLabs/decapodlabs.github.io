@@ -1,5 +1,13 @@
 # Interfaces
 
+## Public plugin discovery
+
+The /marketplace/ page requests /marketplace/catalog.json without credentials or redirects. The decapod.marketplace.public.v1 projection contains public listing metadata only. A missing, oversized, malformed, duplicate, private or inconsistent snapshot must leave no active result links. Catalog entries have a canonical lowercase slug. The storefront constructs local detail paths from that slug and renders publisher text as text. Official attribution requires the reviewed organization ID and reserved slug to match. The publishing pipeline verifies identity before releasing this projection.
+
+The prelaunch v1 projection accepts only approved public releases. Each entry declares one searchable task, supported Decapod versions and target identifiers, permissions, data use, support and availability. Pending, available, unavailable and withdrawn describe distribution status independently of approval. A valid listing never authorizes installation. Only local detail links are rendered.
+
+This page cannot approve releases, issue a signature, establish entitlement or start a transaction. Those operations belong to separate authenticated services. The existing Pro checkout and generated commercial publication assets are outside this change. Validate all local links, catalog fixtures and listing page canonicals through scripts/check-site.ts. A static-source pass establishes neither service readiness nor hosted commerce.
+
 ## `20261225-darkmatter-153-pricing-polish` 106-File Portal Surface & Darkmatter `#159` HUD Parity (`cicd_01masrjk5m26446f`)
 
 - **`GET /cloud-app-manifest.json`:** Publishes `version: 1`, `product: "decapod-cloud-web"`, `contract_version: 1`, `asset_release: "20261225-darkmatter-153-pricing-polish"`, `source_revision: "4dc7e3eee715058c5f986737adf8c0c056ee8490"`, `source_clean: true`, and exact SHA-256 digests across all 106 bundle files (`102` text files + `4` binary font/image assets), including canonical and commit-scoped (`62ede05039c97a69d5c5dd6690887d3312bf35ec`) copies of all 23 `darkmatter/morphogenesis/` files (manifest + 17 superstructure allowlist files + `workstation_perf.js`, `workstation_shell.js`, `workstation_commands.js`, `terminal_surface.js`, `browser_surface.js`).
@@ -711,7 +719,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0d50ad1b0f4393c3392a6839934cee2e43a68418075b900bf423613b81902c66`
+- Repository signal fingerprint: `d32b1c6e50d7c28aaf8f0d5665fab7b1c84fda4173ef2cccd3f6454c95b20634`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (24 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

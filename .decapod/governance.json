@@ -161,37 +161,71 @@
     }
   },
   "change": {
-    "id": "change_01MAT64CBKHZ9NQQK3W74JK4SY",
+    "id": "change_01MAT0P03Y6RS0CFJK5K55VPDH",
     "base_commit": "1192c023527d963b35062f616ea98514da230ae1",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim-wave2a-sidecar-cutover-354": {
-      "statement": "DecapodLabs/decapodlabs.github.io cut over from 106,663,936-byte SQLite decapod.db to unified [repo].backend = \"local\" + [state].backend = \"sidecar\" backed by private DecapodLabs/decapodlabs.github.io.decapod (5,604,634 bytes, 36/36 tables SHA-256 verified, 153,621 ephemeral broker-read rows reclaimed) with zero active decapod.db recreation and zero site/portal regressions.",
-      "falsifier": "Any mismatch in decapod state verify --format json, public visibility on DecapodLabs/decapodlabs.github.io.decapod, newly recreated .decapod/data/decapod.db, modified site/portal asset, or failure in scripts/check-site.ts, 108 Deno tests, or decapod validate.",
-      "status": "supported",
-      "proof_refs": [
-        "decapod state verify:verified_ok=true,tables=36,row_mismatches=0,sha256_mismatches=0,backup_sha256_intact=true",
-        "deno check-site:16-docs,872-assets,js-compiled=true",
-        "deno test:108-passed,0-failed",
-        "gh repo view DecapodLabs/decapodlabs.github.io.decapod:isPrivate=true,refs=38"
-      ]
+    "marketplace-catalog": {
+      "statement": "The storefront provides discovery and publisher guidance while rejecting untrusted releases and exposing no checkout on an empty catalog.",
+      "falsifier": "A draft or invalid listing becomes actionable, the page presents a purchase without an eligible release, or a public route is broken.",
+      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "cp-wave2a-sidecar-cutover-354",
-      "summary": "Wave 2A lift-and-shift ETL cutover to [repo].backend = \"local\" Memoria sidecar (#354) with verified 36-table parity, private sidecar remote, material ARCHITECTURE/OPERATIONS spec updates, and v0.204.0 managed refresh",
-      "input_digest": "sha256:d636cad0d2a0ec9308959f0297438073f504ff564f6d083a6c200201e27b00b2",
-      "proof_refs": [
-        "decapod state verify:verified_ok=true",
-        "deno check-site:passed",
-        "deno test:108/108-passed"
-      ]
+      "id": "web-marketplace",
+      "summary": "Add a public prelaunch catalog and publisher guide with explicit unavailable states",
+      "input_digest": "sha256:28558ff30d59d8bdc8793330a7d935b131d5d1e1d598a6b4b1061659db74a887"
+    },
+    {
+      "id": "web-inventory",
+      "summary": "Only scripts/check-site.ts changed in the verified inventory. It adds catalog rejection and local route checks. Retain all accepted commands, coverage and tooling.",
+      "input_digest": "sha256:6ced72118a96c44b093e0a021addd3d506634632c80b4b58caae7a6f3a0fd187"
+    },
+    {
+      "id": "marketplace-sidecar",
+      "summary": "Align the current free local project storage description with the v0.204.0 backend and preserve legacy project guidance.",
+      "input_digest": "sha256:4f5681ea635042dce09cbf0251ad56c24bafb8c646237ce62bbf5f9f4b65dbe6"
+    },
+    {
+      "id": "web-reviewed-current",
+      "summary": "Bind the current Marketplace interface and static site reviews to this exact material tree.",
+      "input_digest": "sha256:e02e09aa20c4ceb2b2a5c00c1f3c48940a27a6fbe8bd59cb33c909c5004b0a71"
+    },
+    {
+      "id": "web-publishing",
+      "summary": "Document static source verification and release recovery in the Marketplace operating contract.",
+      "input_digest": "sha256:611e11542088c8be007312f0eaf581f3c633bfad957c957efa7eefb0667ee5eb"
+    },
+    {
+      "id": "web-final-review",
+      "summary": "Record current-content reviews of the Marketplace release boundary and public page.",
+      "input_digest": "sha256:5ea211b0db5a160c7f66f730094cfd5ee6ca023f5748c8e3bd2f988602554e0d"
+    },
+    {
+      "id": "marketplace-release-metadata",
+      "summary": "Validate approved task and compatibility fields and distinguish compiled release preparation from installation",
+      "input_digest": "sha256:e0e7103342bcb3d2573757cc46bd6e343a9968e145ec6a65d66c5bc49931ab3d"
+    },
+    {
+      "id": "marketplace-discovery-review",
+      "summary": "Record reviewed scope and spec decisions for the compiled release discovery candidate",
+      "input_digest": "sha256:501f05fd50b441093723ba71eb0fc45887119a40125d4895f8d5f3a982c5f93d"
+    },
+    {
+      "id": "wave0b-merge-origin-main",
+      "summary": "Reconcile origin/main Memoria sidecar cutover (c9f52b84) with marketplace prelaunch catalog (#358) via fast-forward merge, refresh specs, and update current-content spec reviews.",
+      "input_digest": "sha256:40a4341a25568bfdcf7155b0b91c4da8fc46bf78695ec279c1071152604254a9"
+    },
+    {
+      "id": "wave0b-post-merge-spec-reviews",
+      "summary": "Bind post-merge spec reviews to exact origin/main merge diff fingerprint for #358.",
+      "input_digest": "sha256:b71735fa59d75f4b2bf10ea42c29193af2e98e624d4457f05d70f28914b292c1"
     }
   ],
   "intents": {
-    "intent:change_01MAT64CBKHZ9NQQK3W74JK4SY": {
+    "intent:change_01MAT0P03Y6RS0CFJK5K55VPDH": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -201,14 +235,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAT64CBKHZ9NQQK3W74JK4SY",
+      "id": "intent:change_01MAT0P03Y6RS0CFJK5K55VPDH",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "ops(decapod): lift-and-shift ETL cutover to [repo].backend = \"local\" Memoria sidecar (#354)",
-      "refined_intent": "ops(decapod): lift-and-shift ETL cutover to [repo].backend = \"local\" Memoria sidecar (#354)",
+      "raw_intent": "Implement the Decapod Marketplace discovery and release review UI",
+      "refined_intent": "Implement the Decapod Marketplace discovery and release review UI",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -217,145 +251,284 @@
     "plan": {
       "constraints": {
         "file_touch_budget": null,
-        "forbidden_paths": []
+        "forbidden_paths": [
+          "cloud-flow.js",
+          "cloud-app-manifest.json"
+        ]
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Cut over DecapodLabs/decapodlabs.github.io from legacy 101.72 MiB SQLite decapod.db to unified [repo].backend = \"local\" + [state].backend = \"sidecar\" Memoria sidecar backed by private DecapodLabs/decapodlabs.github.io.decapod without altering any site or portal assets (#354)",
+      "intent": "Implement the Decapod Marketplace discovery and release review UI. Expose approved public listings and publisher guidance. Disclose the prelaunch state honestly. Keep marketplace identity, price decisions and commerce outside this public site change.",
       "phases": [],
       "proof_hooks": [
-        "decapod state verify --format json",
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --allow-read=. --allow-env tests/",
-        "decapod validate --format json"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Recorded 4-plane Memoria sidecar topology, verified 101.72 MiB -> 5.34 MiB ETL parity receipt across 36 tables, and zero site/portal drift (#354).",
-          "reviewed_code_fingerprint": "0d50ad1b0f4393c3392a6839934cee2e43a68418075b900bf423613b81902c66",
-          "reviewed_diff_fingerprint": "43bd9c1a2bb6e3567b03d213708bf6fd817bd98d52178915bb2096cb2ac40418",
+          "reason": "Preserves origin/main Wave 2A Memoria sidecar topology section verbatim; marketplace adds only static same-origin catalog and storefront assets with no new service or executable distribution.",
+          "reviewed_code_fingerprint": "d32b1c6e50d7c28aaf8f0d5665fab7b1c84fda4173ef2cccd3f6454c95b20634",
+          "reviewed_diff_fingerprint": "5ed40191668d0128bbd04f9724b848cc3d476d76fb1bf355da8b2e579eca78ab",
           "spec_material_hash": "3ddbca7952b7fa4bfe59aeb30f10163bc98a32cc522e66aa082b0e85f7d9aea8"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No public website routes, portal bundles, DOM hooks, or scripts changed; only .decapod/config.toml [state] and v0.204.0 managed surfaces updated (#354).",
-          "reviewed_code_fingerprint": "0d50ad1b0f4393c3392a6839934cee2e43a68418075b900bf423613b81902c66",
-          "reviewed_diff_fingerprint": "43bd9c1a2bb6e3567b03d213708bf6fd817bd98d52178915bb2096cb2ac40418",
-          "spec_material_hash": "8a0d3e0faa233bb1674e1f9ea66c50219fbf9be70c5c1081ed416f6db437930b"
+          "reason": "Documents decapod.marketplace.public.v1 approved public metadata fields, task search, fail-closed validation, and separate distribution status.",
+          "reviewed_code_fingerprint": "d32b1c6e50d7c28aaf8f0d5665fab7b1c84fda4173ef2cccd3f6454c95b20634",
+          "reviewed_diff_fingerprint": "5ed40191668d0128bbd04f9724b848cc3d476d76fb1bf355da8b2e579eca78ab",
+          "spec_material_hash": "984a7837e33e3d9873eafaa6c3d1e596c0d24e35b950af67c340cf90d56f05ff"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Recorded Wave 2A ETL cutover procedure, private sidecar remote provisioning with immediate refs/decapod/* push, backup rollback retention, and offline verification gates (#354).",
-          "reviewed_code_fingerprint": "0d50ad1b0f4393c3392a6839934cee2e43a68418075b900bf423613b81902c66",
-          "reviewed_diff_fingerprint": "43bd9c1a2bb6e3567b03d213708bf6fd817bd98d52178915bb2096cb2ac40418",
-          "spec_material_hash": "0f04d648a2b26d018671af9ed7763082e5e52305def4390b96763ce45f18b9bb"
+          "reason": "Reconciles both Publishing Marketplace metadata and Wave 2A Memoria sidecar cutover sections while preserving reviewed proof commands and checker inventory.",
+          "reviewed_code_fingerprint": "d32b1c6e50d7c28aaf8f0d5665fab7b1c84fda4173ef2cccd3f6454c95b20634",
+          "reviewed_diff_fingerprint": "5ed40191668d0128bbd04f9724b848cc3d476d76fb1bf355da8b2e579eca78ab",
+          "spec_material_hash": "cf3de470c2b6d028b9cbfabb0a41728866b26d1413ba6ff6da5bbba5962a9efe"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Existing site security posture is unchanged; private_only = true enforces private sidecar remote and Plane 4 witnesses.db stays host-local outside Git (#354).",
-          "reviewed_code_fingerprint": "0d50ad1b0f4393c3392a6839934cee2e43a68418075b900bf423613b81902c66",
-          "reviewed_diff_fingerprint": "43bd9c1a2bb6e3567b03d213708bf6fd817bd98d52178915bb2096cb2ac40418",
+          "reason": "Catalog accepts only bounded text, known availability values, and derived local detail URLs; no sign-in, install, or publisher authority is delegated to Pages.",
+          "reviewed_code_fingerprint": "d32b1c6e50d7c28aaf8f0d5665fab7b1c84fda4173ef2cccd3f6454c95b20634",
+          "reviewed_diff_fingerprint": "5ed40191668d0128bbd04f9724b848cc3d476d76fb1bf355da8b2e579eca78ab",
           "spec_material_hash": "a1acdd5abe4472a5d2e17aa9a74c324089386f49cdd864e6b0457d5cb831e1eb"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "ops(decapod): lift-and-shift ETL cutover to [repo].backend = \"local\" Memoria sidecar (#354)",
+      "title": "Implement the Decapod Marketplace discovery and release review UI",
       "todo_ids": [
-        "bend_01mat622sc7s0qfe"
+        "feat_01mat0njbeajrnjq"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798322988Z"
+      "updated_at": "1798328994Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Current claimed task and isolated work branch",
+        "Public read-only catalog and publisher guide. No live submission, checkout or signing."
       ],
-      "artifact_hash": "sha256:0615a58da74b5282dab16a19fe5b5e7190eb59c61075263391c3cf7c5bd0fbe8",
+      "artifact_hash": "sha256:ec3987e77c9b1e9b587fac237e0b60973f62edede0851ad183e64b4b330491bb",
       "checks": [
         {
-          "name": "deno-test-108",
+          "name": "browser",
           "status": "passed"
         },
         {
-          "name": "state-migrate-verify",
+          "name": "diff",
           "status": "passed"
         },
         {
-          "name": "static-source",
+          "name": "initial-validation",
+          "status": "failed"
+        },
+        {
+          "name": "offline-browser",
           "status": "passed"
         }
       ],
-      "current_phase": "verify",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAT64CBKHZ9NQQK3W74JK4SY",
+            "intent_id": "intent:change_01MAT0P03Y6RS0CFJK5K55VPDH",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAT64CBKHZ9NQQK3W74JK4SY",
+            "intent_id": "intent:change_01MAT0P03Y6RS0CFJK5K55VPDH",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAT64CP74H62Q0XN57YS7TDY",
+            "detail": "trajectory:branch_01MAT0P04H19FRVW5J8A94V8WJ",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAT64CBKHZ9NQQK3W74JK4SY",
+            "intent_id": "intent:change_01MAT0P03Y6RS0CFJK5K55VPDH",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAT0P04H19FRVW5J8A94V8WJ",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAT0P03Y6RS0CFJK5K55VPDH",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MAT0P04H19FRVW5J8A94V8WJ",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MAT0P03Y6RS0CFJK5K55VPDH",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01MAT0P04H19FRVW5J8A94V8WJ",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01MAT0P03Y6RS0CFJK5K55VPDH",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01MAT0P04H19FRVW5J8A94V8WJ",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01MAT0P03Y6RS0CFJK5K55VPDH",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
+          },
+          {
+            "detail": "trajectory:branch_01MAT0P04H19FRVW5J8A94V8WJ",
+            "event_id": "event:9",
+            "intent_id": "intent:change_01MAT0P03Y6RS0CFJK5K55VPDH",
+            "kind": "trajectory_step_recorded",
+            "sequence": 9
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 9,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAT64CP74H62Q0XN57YS7TDY": {
+          "branch_01MAT0P04H19FRVW5J8A94V8WJ": {
             "evidence_only": true,
-            "id": "branch_01MAT64CP74H62Q0XN57YS7TDY",
-            "intent_id": "intent:change_01MAT64CBKHZ9NQQK3W74JK4SY",
+            "id": "branch_01MAT0P04H19FRVW5J8A94V8WJ",
+            "intent_id": "intent:change_01MAT0P03Y6RS0CFJK5K55VPDH",
             "steps": [
               {
-                "action": "verify",
-                "command": "decapod state migrate --dir /Users/arx/src/decapodlabs.github.io --format json",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/OVERRIDE.md",
-                  ".github/workflows/site-bootstrap.yml",
-                  "tests/publication_provenance_test.ts",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/.manifest.json",
-                  ".decapod/managed/Dockerfile.decapod",
+                  "README.md",
                   "AGENTS.md",
-                  "CLAUDE.md",
-                  "CODEX.md",
-                  "GEMINI.md",
-                  "ETL receipt: 106,663,936 B (101.72 MiB, sha256 d0774d9baadd623c11e1780962467c8e0db1ad6056ea6bf84dc960d929b15b79) -> sidecar 5,604,634 B (5.34 MiB, 94.75% savings), 36/36 tables, 191,643 source rows -> 38,022 exported rows, 153,621 broker-read rows (68,325,608 est. B) reclaimed, 126 active tasks, 99 archived tasks, 38 refs/decapod/* pushed to private DecapodLabs/decapodlabs.github.io.decapod, verified_ok=true, backup_sha256_intact=true, zero decapod.db recreated, check-site ok, 108/108 Deno tests passed."
+                  "scripts/check-site.ts",
+                  "index.html",
+                  ".decapod/config.toml",
+                  "cloud-flow.js"
                 ],
-                "proof_refs": [
-                  "state-migrate-verify",
-                  "static-source",
-                  "deno-test-108"
-                ],
+                "proof_refs": [],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "git diff --check",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "marketplace/index.html",
+                  "marketplace/catalog.json",
+                  "marketplace/catalog.mjs",
+                  "marketplace/storefront.mjs",
+                  "marketplace/layers.svg",
+                  "marketplace/storefront.css",
+                  "index.html",
+                  "decapod.html",
+                  "products.html",
+                  "sitemap.xml",
+                  "llms.txt",
+                  "scripts/check-site.ts",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "Chromium local asset routing. Empty catalog at 1280, 390 and 320px. Populated fixture produced the expected local link, text search narrowed results, spoofed attribution removed all links, zero console errors."
+                ],
+                "proof_refs": [
+                  "offline-browser",
+                  "diff"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod validate",
+                "custody_event_id": "event:6",
+                "observations": [
+                  ".decapod/config.toml",
+                  "Only scripts/check-site.ts changed in the verified inventory. It adds catalog rejection and local route checks. Retain all accepted commands, coverage and tooling."
+                ],
+                "proof_refs": [
+                  "initial-validation"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:7",
+                "observations": [
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  "decapod.html",
+                  "The current v0.204.0 backend contract identifies a Memoria sidecar for clean installs. Retained historical release facts and aligned current free core guidance."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod rpc --op specs.refresh",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "AGENTS.md",
+                  "docs/decapod/reference/extensions/index.html",
+                  "marketplace/index.html",
+                  "marketplace/catalog.mjs",
+                  "marketplace/storefront.mjs",
+                  "scripts/check-site.ts",
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "Chromium local fixtures confirmed empty catalog, 1280/390/320px, task search, keyboard, target metadata, availability states, invalid JSON, unsafe URLs, duplicate and spoof rejection, MIME fallback and no JS. Only scripts/check-site.ts inventory digest changed, command contract identical."
+                ],
+                "proof_refs": [
+                  "browser"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 8,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "git merge --no-commit --no-ff origin/main",
+                "custody_event_id": "event:9",
+                "observations": [
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "marketplace/index.html",
+                  "marketplace/catalog.mjs",
+                  "marketplace/storefront.mjs",
+                  "scripts/check-site.ts",
+                  ".decapod/config.toml",
+                  ".decapod/managed/.manifest.json",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "Merged origin/main (c9f52b84, PR #359 Wave 2A Memoria sidecar cutover) into candidate branch agent/codex-marketplace/feat_01mat0njbeajrnjq-marketplace (afc800ec) fast-forward-safely preserving both [state] sidecar config and marketplace surfaces plus reconciled ARCHITECTURE.md and OPERATIONS.md prose. Original task feat_01mat0njbeajrnjq was absent from local sidecar store; resumed under locally claimed task cicd_01matbw19mgyqqw8 bound via decapod workspace attach."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 9,
                 "validation_findings": []
               }
             ]
@@ -363,46 +536,65 @@
         }
       },
       "declared_commands": [
-        "decapod state migrate --dir /Users/arx/src/decapodlabs.github.io --format json",
-        "decapod state verify --dir /Users/arx/src/decapodlabs.github.io --format json",
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --allow-read=. --allow-env tests/"
+        "decapod rpc --op specs.refresh",
+        "decapod validate",
+        "git diff --check",
+        "git merge --no-commit --no-ff origin/main"
       ],
       "destination": "pull request",
       "evidence": [
-        "ETL receipt: 106,663,936 B (101.72 MiB, sha256 d0774d9baadd623c11e1780962467c8e0db1ad6056ea6bf84dc960d929b15b79) -> sidecar 5,604,634 B (5.34 MiB, 94.75% savings), 36/36 tables, 191,643 source rows -> 38,022 exported rows, 153,621 broker-read rows (68,325,608 est. B) reclaimed, 126 active tasks, 99 archived tasks, 38 refs/decapod/* pushed to private DecapodLabs/decapodlabs.github.io.decapod, verified_ok=true, backup_sha256_intact=true, zero decapod.db recreated, check-site ok, 108/108 Deno tests passed."
+        "Chromium local asset routing. Empty catalog at 1280, 390 and 320px. Populated fixture produced the expected local link, text search narrowed results, spoofed attribution removed all links, zero console errors.",
+        "Chromium local fixtures confirmed empty catalog, 1280/390/320px, task search, keyboard, target metadata, availability states, invalid JSON, unsafe URLs, duplicate and spoof rejection, MIME fallback and no JS. Only scripts/check-site.ts inventory digest changed, command contract identical.",
+        "Merged origin/main (c9f52b84, PR #359 Wave 2A Memoria sidecar cutover) into candidate branch agent/codex-marketplace/feat_01mat0njbeajrnjq-marketplace (afc800ec) fast-forward-safely preserving both [state] sidecar config and marketplace surfaces plus reconciled ARCHITECTURE.md and OPERATIONS.md prose. Original task feat_01mat0njbeajrnjq was absent from local sidecar store; resumed under locally claimed task cicd_01matbw19mgyqqw8 bound via decapod workspace attach.",
+        "Only scripts/check-site.ts changed in the verified inventory. It adds catalog rejection and local route checks. Retain all accepted commands, coverage and tooling.",
+        "The current v0.204.0 backend contract identifies a Memoria sidecar for clean installs. Retained historical release facts and aligned current free core guidance."
       ],
       "inspected_files": [
-        ".decapod/OVERRIDE.md",
         ".decapod/config.toml",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".github/workflows/site-bootstrap.yml",
-        "tests/publication_provenance_test.ts"
-      ],
-      "intent_id": "intent:change_01MAT64CBKHZ9NQQK3W74JK4SY",
-      "modified_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/.manifest.json",
-        ".decapod/managed/Dockerfile.decapod",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/OPERATIONS.md",
         "AGENTS.md",
-        "CLAUDE.md",
-        "CODEX.md",
-        "GEMINI.md"
+        "README.md",
+        "cloud-flow.js",
+        "docs/decapod/reference/extensions/index.html",
+        "index.html",
+        "marketplace/catalog.mjs",
+        "marketplace/index.html",
+        "marketplace/storefront.mjs",
+        "scripts/check-site.ts"
+      ],
+      "intent_id": "intent:change_01MAT0P03Y6RS0CFJK5K55VPDH",
+      "modified_files": [
+        ".decapod/config.toml",
+        ".decapod/managed/.manifest.json",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SEMANTICS.md",
+        "decapod.html",
+        "index.html",
+        "llms.txt",
+        "marketplace/catalog.json",
+        "marketplace/catalog.mjs",
+        "marketplace/index.html",
+        "marketplace/layers.svg",
+        "marketplace/storefront.css",
+        "marketplace/storefront.mjs",
+        "products.html",
+        "scripts/check-site.ts",
+        "sitemap.xml"
       ],
       "next_transitions": [
-        "Checkpoint, commit single atomic commit, run decapod validate, push and merge PR closing #354",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAT64CP74H62Q0XN57YS7TDY",
+      "run_id": "branch_01MAT0P04H19FRVW5J8A94V8WJ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bend_01mat622sc7s0qfe",
+      "task_id": "feat_01mat0njbeajrnjq",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

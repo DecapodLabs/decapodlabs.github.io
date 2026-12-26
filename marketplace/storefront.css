@@ -1,0 +1,90 @@
+@font-face {
+  font-family: Geist;
+  src: url("/assets/fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+* { box-sizing: border-box }
+:root {
+  color-scheme: dark;
+  background: #0d0e11;
+  color: #f6f7f8;
+  font: 1rem/1.55 Geist, system-ui, sans-serif;
+  --line: #292e35;
+  --secondary: #b9c2cb;
+}
+body, h1, h2, h3, p { margin: 0 }
+.wrap { width: min(90%, 1120px); margin-inline: auto }
+.bar, nav, aside, .product { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap }
+.bar { justify-content: space-between }
+img { display: block }
+a { color: #8dcaff; font-weight: 550; text-decoration: none }
+a:hover { color: white; text-decoration: underline; text-underline-offset: .26em }
+:focus-visible { outline: 3px solid #95ccff; outline-offset: 5px; border-radius: 5px }
+.skip { position: absolute; left: 10px; top: -8rem; background: #151619; padding: .7rem 1rem }
+.skip:focus { top: 10px; z-index: 2 }
+header { background: #101114; border-bottom: 1px solid var(--line); padding: 1rem 0 }
+nav { gap: clamp(1rem, 3.2vw, 2.2rem); font-size: .95rem }
+nav a { color: var(--secondary) }
+nav [aria-current] { color: white }
+.install, .primary { display: inline-flex; align-items: center; gap: .75rem; padding: .64rem 1.2rem; font-size: .9rem; font-weight: 620; border-radius: 2rem }
+.install { background: #272a30; color: #f1f4f8 }
+.install:hover { background: #353940; text-decoration: none }
+h1, h2, h3 { font-weight: 620; line-height: 1.15; letter-spacing: -.04em; text-wrap: balance }
+h1 { font-size: clamp(2rem, 3.5vw, 2.85rem) }
+h2 { font-size: clamp(1.45rem, 2.3vw, 1.8rem) }
+h3 { font-size: 1.13rem; margin-top: 1.55rem; letter-spacing: -.02em }
+.heading { padding: 2.45rem 0 1.4rem; justify-content: start; gap: 1rem }
+.tag { border: 1px solid #45494f; color: #cbd1dd; font-size: .8rem; padding: .2rem .6rem; border-radius: .45rem }
+.hero {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  background: radial-gradient(ellipse at 81% 100%, #126e78, #12445280 26%, transparent 63%), linear-gradient(112deg,#10262e,#103c45 61%,#061a25);
+  box-shadow: inset 0 0 0 1px #d9fdff18;
+}
+.art { position: absolute; width: 56%; height: auto; right: -1%; z-index: -1 }
+.copy { padding: clamp(2rem, 3.5vw, 3rem) 4%; width: 54% }
+.product { font-weight: 550; gap: .65rem; font-size: .95rem }
+.hero h2 { font-size: clamp(2.5rem, 5vw, 4.25rem); letter-spacing: -.057em; margin: .7rem 0 }
+p, ol { color: var(--secondary); margin-top: .65rem; text-wrap: pretty }
+.hero p { max-width: 25rem; color: #c6e2e4; font-size: 1.06rem; letter-spacing: -.015em }
+.primary { background: #f3fafb; color: #101e22; margin-top: 1.5rem; padding: .75rem 1.35rem }
+.primary:hover { background: #d6f3f2; color: #10262e; text-decoration: none }
+.catalog { padding-block: 2.1rem }
+input { color: inherit; background: #1b1d22; border: 1px solid #353940; border-radius: .7rem; padding: .7rem 1rem; width: min(100%, 19rem); font: inherit; font-size: .95rem }
+#results, .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8% }
+#results a { display: block; margin-top: 1.3rem; border-top: 1px solid var(--line); padding-top: 1rem; overflow-wrap: anywhere }
+#results h3 { margin-top: 0 }
+#results p { font-weight: 420 }
+#results small { display: block; color: #a1dcd7; margin-top: .4rem }
+.columns, aside { border-block-start: 1px solid var(--line); padding: 2.35rem 0 }
+ol { padding-left: 1.5rem; margin-block: 1.1rem }
+li { padding-left: .35rem; margin-bottom: .7rem }
+li::marker { color: #8ac9c9; font-weight: 550 }
+aside { border-bottom: 1px solid var(--line) }
+aside p { margin: 0; flex: 1; min-width: min(16rem, 100%) }
+strong { color: #fff; font-weight: 590 }
+footer { padding: 1.75rem 0 }
+@media (max-width: 760px) {
+  header .bar { gap: .85rem }
+  header nav { width: 100%; order: 3; justify-content: space-between }
+  header .logo { width: 110px; height: auto }
+  .install { padding: .55rem .9rem; font-size: .82rem }
+  .heading { padding: 1.65rem 0 1rem; gap: .65rem }
+  .hero { display: block; border-radius: 1.2rem; background: radial-gradient(ellipse at 60% 0%, #156672, transparent 71%), #102931 }
+  .art { position: static; width: 100%; height: clamp(9rem, 48vw, 14rem); object-fit: contain }
+  .copy { width: 100%; padding: 0 6% 1.7rem }
+  .product img { width: 26px; height: 26px }
+  .hero h2 { font-size: clamp(2rem, 9.3vw, 2.65rem) }
+  .hero p { font-size: .98rem }
+  .primary { margin-top: 1rem }
+  .catalog, .columns, aside { padding-block: 1.6rem }
+  .columns, #results { grid-template-columns: minmax(0, 1fr) }
+  .columns { gap: 2rem }
+  aside { align-items: flex-start }
+}

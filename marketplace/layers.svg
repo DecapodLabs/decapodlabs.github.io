@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 350">
+  <defs>
+    <linearGradient id="glass" x2=".75" y2="1">
+      <stop stop-color="#03202d"/>
+      <stop offset=".56" stop-color="#12757a"/>
+      <stop offset="1" stop-color="#4adcce"/>
+    </linearGradient>
+    <pattern id="grid" width="44" height="22" patternUnits="userSpaceOnUse">
+      <path stroke="#75fff9" stroke-width=".6" fill="none" d="M0 11 22 0 44 11 22 22Z"/>
+    </pattern>
+    <radialGradient id="mask"><stop offset=".45" stop-color="white"/><stop offset="1"/></radialGradient>
+    <mask id="fade"><rect width="620" height="350" fill="url(#mask)"/></mask>
+    <g id="layer" transform="matrix(.83 -.365 .79 .405 0 0)" stroke="#99f3ef">
+      <rect x="-135" y="-113" width="270" height="226" rx="16" opacity=".76" stroke-width="2" fill="url(#glass)"/>
+      <path d="M-112 -60 H112" opacity=".54"/>
+      <circle cx="-97" cy="-83" r="6" fill="#a8e4e9"/>
+      <path d="M-79 -83 h69" stroke-width="4"/>
+      <path d="M-103 -20h125 M-103 -4h182 M-103 12h107 M-103 28h163 M-103 44h192 M-103 60h84 M-103 76h156" stroke-width="3" opacity=".68"/>
+      <path d="M-115 113 h230" stroke="white" opacity=".85" stroke-width="2"/>
+    </g>
+    <g id="node"><circle r="5" fill="white"/><circle r="10" fill="none" stroke="white" opacity=".56"/></g>
+  </defs>
+  <rect width="620" height="350" fill="url(#grid)" opacity=".38" mask="url(#fade)"/>
+  <path d="M111 15V276M517 39V310M319 12V343" stroke="#a6ffef" opacity=".65" stroke-dasharray="3 5"/>
+  <g transform="translate(313 111)">
+    <use href="#layer" y="126"/>
+    <use href="#layer" y="108"/>
+    <use href="#layer" y="90"/>
+    <use href="#layer" y="72"/>
+    <use href="#layer" y="54"/>
+    <use href="#layer" y="36"/>
+    <use href="#layer" y="18"/>
+    <use href="#layer"/>
+  </g>
+  <path d="M28 210 205 128 293 170 452 99 516 133 614 86" fill="none" stroke="white" stroke-width="1.6"/>
+  <use href="#node" x="205" y="128"/>
+  <use href="#node" x="293" y="170"/>
+  <use href="#node" x="452" y="99"/>
+  <use href="#node" x="516" y="133"/>
+</svg>
