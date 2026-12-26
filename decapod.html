@@ -155,6 +155,10 @@
             <img class="nav-product-icon" src="/assets/icons/decapod.webp" alt="" width="28" height="28">
             <span class="nav-dropdown-copy"><strong>Decapod</strong><span>Agent-operated governance kernel</span></span>
           </a>
+          <a href="/marketplace/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/decapod.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Marketplace</strong><span>Decapod plugins · Prelaunch</span></span>
+          </a>
           <a href="/clack/index.html" class="nav-dropdown-item">
             <img class="nav-product-icon" src="/assets/icons/clack.webp" alt="" width="28" height="28">
             <span class="nav-dropdown-copy"><strong>Clack</strong><span>Native macOS agent workspace</span></span>
@@ -669,7 +673,7 @@
         <div class="decapod-qa-grid">
           <article class="decapod-qa-card">
             <h4>01 · Physical storage</h4>
-            <p>Default local mode stores governed state in a repository-local SQLite file (<code>.decapod/data/decapod.db</code> via <code>dactyl-db</code>) with zero outbound egress. Hosted profiles persist team state in Darkmatter over authenticated APIs; local SQLite counts never prove hosted PostgreSQL catalog parity.</p>
+            <p>Since <a href="https://github.com/DecapodLabs/decapod/blob/v0.204.0/docs/agent/config-schema.md">Decapod v0.204.0</a>, new local projects keep state in a Git-native Memoria sidecar next to the project, at <code>&lt;repo&gt;.decapod</code>. Existing projects keep their legacy store until migration. Hosted projects access team state through authenticated APIs.</p>
           </article>
           <article class="decapod-qa-card">
             <h4>02 · Logical engineering-state contract</h4>
@@ -1092,6 +1096,7 @@ decapod data knowledge show --id K_RETRY_CEILING_V1
           <li><a href="/products.html">All Products</a></li>
           <li><a href="https://decapodlabs.ai/darkmatter/">Darkmatter →</a></li>
           <li><a href="/decapod.html" aria-current="page">Decapod Kernel</a></li>
+          <li><a href="/marketplace/">Marketplace</a></li>
           <li><a href="/clack/index.html">Clack for macOS</a></li>
         </ul>
       </div>

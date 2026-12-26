@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+  <title>Plugin Marketplace · Decapod Labs</title>
+  <meta name="description" content="Explore the planned Decapod plugin marketplace, learn how publishers prepare a release and read the extension SDK guide.">
+  <link rel="canonical" href="https://decapodlabs.ai/marketplace/">
+  <link rel="describedby" href="/llms.txt" type="text/plain">
+  <link rel="icon" href="/assets/favicon.png">
+  <link rel="stylesheet" href="/marketplace/storefront.css">
+  <script type="module" src="/marketplace/storefront.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to marketplace</a>
+  <header>
+    <div class="wrap bar">
+      <a href="/"><img class="logo" src="/assets/logo-b.png" width="132" height="44" alt="Decapod Labs home"></a>
+      <nav aria-label="Main">
+        <a href="/products.html">Products</a>
+        <a href="/marketplace/" aria-current="page">Marketplace</a>
+        <a href="/docs/">Docs</a>
+      </nav>
+      <a class="install" href="/docs/decapod/quickstart/">Install Decapod</a>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <div class="bar heading">
+      <h1>Marketplace</h1>
+      <span class="tag">Prelaunch</span>
+    </div>
+    <section class="hero" aria-labelledby="feature">
+      <img class="art" src="/marketplace/layers.svg" alt="" width="620" height="350">
+      <div class="copy">
+        <div class="product"><img src="/assets/icons/decapod.webp" width="32" height="32" alt="">Decapod</div>
+        <h2 id="feature">Build a plugin.</h2>
+        <p>Bring a tool your team already uses into Decapod. Start with a read-only extension that reports what it found.</p>
+        <a class="primary" href="/docs/decapod/reference/extensions/">Read the SDK guide <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+    <section class="catalog" aria-labelledby="browse">
+      <div class="bar">
+        <h2 id="browse">Plugins</h2>
+        <input hidden id="search" type="search" aria-label="Search by task, plugin or publisher" placeholder="Search by task, plugin or publisher">
+      </div>
+      <p id="status" role="status">The marketplace is in prelaunch. Submissions and purchases are closed.</p>
+      <div id="results"></div>
+    </section>
+    <div class="columns">
+      <section aria-labelledby="publishers">
+        <h2 id="publishers">Who publishes here?</h2>
+        <h3>Official Plugins</h3>
+        <p>Decapod Labs will publish its own plugins as closed source. Only Decapod Labs releases qualify for the Official label.</p>
+        <h3>Independent publishers</h3>
+        <p>Publishers can choose open or closed source. A plugin can be free or paid under either model. Payment never grants official status.</p>
+        <h3>Install a plugin</h3>
+        <p>When installation opens, check the supported platforms and Decapod versions before choosing a release. Review its permissions and data use. Unsupported platforms cannot install it.</p>
+        <p>Sign in with the GitHub account that owns the plugin. Decapod will fetch and verify a compatible signed binary. You won’t need a source checkout, SDK or compiler.</p>
+      </section>
+      <section aria-labelledby="release">
+        <h2 id="release">Prepare a release</h2>
+        <ol>
+          <li>Build a small evidence reader using the <a href="/specs/extension-sdk/">extension API</a>. Compile a standard I/O executable for each supported platform. Declare its read access, architecture and required API version.</li>
+          <li>Check the manifest with <a href="/docs/decapod/reference/extensions/#verifying-an-extension-manifest-decapod-ext-verify"><code>decapod ext verify</code></a>. Test the reader on isolated fixtures, including a denied write. Passing a local test grants no installation rights.</li>
+          <li>When submissions open, sign in with GitHub, verify publisher ownership and submit the compiled release for review.</li>
+          <li>Each build needs marketplace owner approval, a public listing and signing before distribution.</li>
+        </ol>
+        <a href="https://github.com/DecapodLabs/decapod/issues/2765">Track the versioned starter and conformance tools <span aria-hidden="true">→</span></a>
+      </section>
+    </div>
+    <aside>
+      <img src="/assets/icons/decapod.webp" alt="" width="48" height="48">
+      <p><strong>Local Decapod stays free.</strong> Work offline without an account. The kernel keeps control of validation and the evidence required to ship.</p>
+      <a href="/decapod.html">Explore Decapod <span aria-hidden="true">→</span></a>
+    </aside>
+  </main>
+  <footer class="wrap bar">
+    <a href="/"><img class="logo" src="/assets/logo-b.png" width="111" height="37" alt="Decapod Labs home"></a>
+    <nav aria-label="Footer">
+      <a href="/trust/">Trust</a>
+      <a href="/contact/">Contact</a>
+    </nav>
+  </footer>
+</body>
+</html>

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "b86fda3b9531b79b9ca01b6f96a500356ef5e997",
+    "accepted_commit": "1192c023527d963b35062f616ea98514da230ae1",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -161,36 +161,61 @@
     }
   },
   "change": {
-    "id": "change_01MASRMYY1GWAM1N7F1HV93TEB",
-    "base_commit": "b86fda3b9531b79b9ca01b6f96a500356ef5e997",
+    "id": "change_01MAT0P03Y6RS0CFJK5K55VPDH",
+    "base_commit": "1192c023527d963b35062f616ea98514da230ae1",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim_1037_portal_bundle": {
-      "statement": "Verbatim 106-file decapod-cloud-web portal bundle (asset_release: 20261225-darkmatter-153-pricing-polish, upstream source_revision: 4dc7e3eee715058c5f986737adf8c0c056ee8490, darkmatter-shared-source: 62ede05039c97a69d5c5dd6690887d3312bf35ec) publishes Local == Webapp HUD parity, Embedded Amnion, five new workstation modules, and /pricing/ polish while preserving 100% of non-portal marketing and #356 AI-native copy untouched, verified 106/106 by verify-cloud-web-publication.mjs, scripts/check-site.ts, and 108/108 Deno tests.",
-      "falsifier": "Any SHA-256 digest mismatch, source drift against 4dc7e3eee715058c5f986737adf8c0c056ee8490, cache-key collision against previous manifest, unintended diff on any non-portal marketing page or scripts/check-site.ts, em-dash or confidentiality violation, Deno test failure, or decapod validate blocker.",
-      "status": "supported",
-      "proof_refs": [
-        "deno-test:108/108-pass",
-        "scripts/check-site.ts:16-docs-872-assets-pass",
-        "verify-cloud-web-publication:106/106-source-verified"
-      ]
+    "marketplace-catalog": {
+      "statement": "The storefront provides discovery and publisher guidance while rejecting untrusted releases and exposing no checkout on an empty catalog.",
+      "falsifier": "A draft or invalid listing becomes actionable, the page presents a purchase without an eligible release, or a public route is broken.",
+      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "cp_1037_portal_sync",
-      "summary": "Export verbatim 106-file PR #1037 portal bundle (20261225-darkmatter-153-pricing-polish, Darkmatter #159 62ede05039 Local == Webapp HUD parity & /pricing/ polish), align 4 portal tests, update living specs",
-      "input_digest": "sha256:94cd4a3b4818fe4b7b7688634cd2afa330efd8906cd9f27d0370d7e52837c520",
-      "proof_refs": [
-        "deno-test:108/108-pass",
-        "scripts/check-site.ts:pass",
-        "verify-cloud-web-publication:106/106-source-verified"
-      ]
+      "id": "web-marketplace",
+      "summary": "Add a public prelaunch catalog and publisher guide with explicit unavailable states",
+      "input_digest": "sha256:28558ff30d59d8bdc8793330a7d935b131d5d1e1d598a6b4b1061659db74a887"
+    },
+    {
+      "id": "web-inventory",
+      "summary": "Only scripts/check-site.ts changed in the verified inventory. It adds catalog rejection and local route checks. Retain all accepted commands, coverage and tooling.",
+      "input_digest": "sha256:6ced72118a96c44b093e0a021addd3d506634632c80b4b58caae7a6f3a0fd187"
+    },
+    {
+      "id": "marketplace-sidecar",
+      "summary": "Align the current free local project storage description with the v0.204.0 backend and preserve legacy project guidance.",
+      "input_digest": "sha256:4f5681ea635042dce09cbf0251ad56c24bafb8c646237ce62bbf5f9f4b65dbe6"
+    },
+    {
+      "id": "web-reviewed-current",
+      "summary": "Bind the current Marketplace interface and static site reviews to this exact material tree.",
+      "input_digest": "sha256:e02e09aa20c4ceb2b2a5c00c1f3c48940a27a6fbe8bd59cb33c909c5004b0a71"
+    },
+    {
+      "id": "web-publishing",
+      "summary": "Document static source verification and release recovery in the Marketplace operating contract.",
+      "input_digest": "sha256:611e11542088c8be007312f0eaf581f3c633bfad957c957efa7eefb0667ee5eb"
+    },
+    {
+      "id": "web-final-review",
+      "summary": "Record current-content reviews of the Marketplace release boundary and public page.",
+      "input_digest": "sha256:5ea211b0db5a160c7f66f730094cfd5ee6ca023f5748c8e3bd2f988602554e0d"
+    },
+    {
+      "id": "marketplace-release-metadata",
+      "summary": "Validate approved task and compatibility fields and distinguish compiled release preparation from installation",
+      "input_digest": "sha256:e0e7103342bcb3d2573757cc46bd6e343a9968e145ec6a65d66c5bc49931ab3d"
+    },
+    {
+      "id": "marketplace-discovery-review",
+      "summary": "Record reviewed scope and spec decisions for the compiled release discovery candidate",
+      "input_digest": "sha256:501f05fd50b441093723ba71eb0fc45887119a40125d4895f8d5f3a982c5f93d"
     }
   ],
   "intents": {
-    "intent:change_01MASRMYY1GWAM1N7F1HV93TEB": {
+    "intent:change_01MAT0P03Y6RS0CFJK5K55VPDH": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -200,14 +225,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MASRMYY1GWAM1N7F1HV93TEB",
+      "id": "intent:change_01MAT0P03Y6RS0CFJK5K55VPDH",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "feat(darkmatter): sync PR #1037 portal bundle (Darkmatter #159 Local == Webapp HUD parity & /pricing/ polish)",
-      "refined_intent": "feat(darkmatter): sync PR #1037 portal bundle (Darkmatter #159 Local == Webapp HUD parity & /pricing/ polish)",
+      "raw_intent": "Implement the Decapod Marketplace discovery and release review UI",
+      "refined_intent": "Implement the Decapod Marketplace discovery and release review UI",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -216,11 +241,14 @@
     "plan": {
       "constraints": {
         "file_touch_budget": null,
-        "forbidden_paths": []
+        "forbidden_paths": [
+          "cloud-flow.js",
+          "cloud-app-manifest.json"
+        ]
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "feat(darkmatter): sync PR #1037 portal bundle (Darkmatter #159 Local == Webapp HUD parity & /pricing/ polish)",
+      "intent": "Implement the Decapod Marketplace discovery and release review UI. Expose approved public listings and publisher guidance. Disclose the prelaunch state honestly. Keep marketplace identity, price decisions and commerce outside this public site change.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -228,64 +256,69 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented 106-file 20261225-darkmatter-153-pricing-polish verbatim portal sync, Darkmatter #159 62ede05039 native HUD parity, five new workstation modules, and /pricing/ polish",
-          "reviewed_code_fingerprint": "0d50ad1b0f4393c3392a6839934cee2e43a68418075b900bf423613b81902c66",
-          "reviewed_diff_fingerprint": "06cfdf4c6cc3faa6cf4481e4889c31bfa932f5d79da3002bf236fe6e491ddec9",
+          "reason": "The storefront keeps its local, static catalog and same-origin rendering. Neither a new service nor executable distribution is introduced.",
+          "reviewed_code_fingerprint": "d32b1c6e50d7c28aaf8f0d5665fab7b1c84fda4173ef2cccd3f6454c95b20634",
+          "reviewed_diff_fingerprint": "93ebdfb72b91126ad3865823db67d12c9d648843f8ae47b3a3772762155284de",
           "spec_material_hash": "05d13cb811ef67efc657dff19cb48e546bec6cbf868425220e6ad956e5a1aaf8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented 106-file cloud-app-manifest.json contract, native #popover-host-menu/#popover-estate HUD wiring, and polished /pricing/ estimator surface",
-          "reviewed_code_fingerprint": "0d50ad1b0f4393c3392a6839934cee2e43a68418075b900bf423613b81902c66",
-          "reviewed_diff_fingerprint": "06cfdf4c6cc3faa6cf4481e4889c31bfa932f5d79da3002bf236fe6e491ddec9",
-          "spec_material_hash": "8a0d3e0faa233bb1674e1f9ea66c50219fbf9be70c5c1081ed416f6db437930b"
+          "reason": "Document approved public metadata fields, task search, validation and separate distribution status with a fail-closed catalog.",
+          "reviewed_code_fingerprint": "d32b1c6e50d7c28aaf8f0d5665fab7b1c84fda4173ef2cccd3f6454c95b20634",
+          "reviewed_diff_fingerprint": "93ebdfb72b91126ad3865823db67d12c9d648843f8ae47b3a3772762155284de",
+          "spec_material_hash": "984a7837e33e3d9873eafaa6c3d1e596c0d24e35b950af67c340cf90d56f05ff"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented clean upstream 4dc7e3eee export, predecessor anti-reuse verification, 108/108 Deno suite, scripts/check-site.ts, and governed rollout",
-          "reviewed_code_fingerprint": "0d50ad1b0f4393c3392a6839934cee2e43a68418075b900bf423613b81902c66",
-          "reviewed_diff_fingerprint": "06cfdf4c6cc3faa6cf4481e4889c31bfa932f5d79da3002bf236fe6e491ddec9",
-          "spec_material_hash": "6646f2910bbed1f0f9fa72f28e1fee4717636d6243f3ef4efb6a58310e8cfab8"
+          "reason": "Document review of compiled targets, withdrawal updates and checker inventory. Preserve the existing proof commands.",
+          "reviewed_code_fingerprint": "d32b1c6e50d7c28aaf8f0d5665fab7b1c84fda4173ef2cccd3f6454c95b20634",
+          "reviewed_diff_fingerprint": "93ebdfb72b91126ad3865823db67d12c9d648843f8ae47b3a3772762155284de",
+          "spec_material_hash": "1187f4811ae3cf694aabbb1d46eda7c591809aa2ebca44af7ae4c58c46c80820"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented 106/106 SHA-256 provenance across all 22 morphogenesis modules, zero-OAuth native HUD transitions, Popover API fallback, and unchanged server-enforced billing authority",
-          "reviewed_code_fingerprint": "0d50ad1b0f4393c3392a6839934cee2e43a68418075b900bf423613b81902c66",
-          "reviewed_diff_fingerprint": "06cfdf4c6cc3faa6cf4481e4889c31bfa932f5d79da3002bf236fe6e491ddec9",
+          "reason": "The catalog accepts only bounded text, known availability values and derived local detail URLs. No sign-in, install or publisher authority is delegated to Pages.",
+          "reviewed_code_fingerprint": "d32b1c6e50d7c28aaf8f0d5665fab7b1c84fda4173ef2cccd3f6454c95b20634",
+          "reviewed_diff_fingerprint": "93ebdfb72b91126ad3865823db67d12c9d648843f8ae47b3a3772762155284de",
           "spec_material_hash": "a1acdd5abe4472a5d2e17aa9a74c324089386f49cdd864e6b0457d5cb831e1eb"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "feat(darkmatter): sync PR #1037 portal bundle (Darkmatter #159 Local == Webapp HUD parity & /pricing/ polish)",
+      "title": "Implement the Decapod Marketplace discovery and release review UI",
       "todo_ids": [
-        "cicd_01masrjk5m26446f"
+        "feat_01mat0njbeajrnjq"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798309009Z"
+      "updated_at": "1798319529Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Current claimed task and isolated work branch",
+        "Public read-only catalog and publisher guide. No live submission, checkout or signing."
       ],
-      "artifact_hash": "sha256:e947c6ebb4ff07f7ce9eeda6cf39141c5d9e57d21dc49a216d9648f190a7f0e7",
+      "artifact_hash": "sha256:d329657ae500a9784790ac817f0d265ea3459873063f27beb8a7f452d86eb742",
       "checks": [
         {
-          "name": "check-site",
+          "name": "browser",
           "status": "passed"
         },
         {
-          "name": "deno-test-full",
+          "name": "diff",
           "status": "passed"
         },
         {
-          "name": "verify-cloud-web-publication",
+          "name": "initial-validation",
+          "status": "failed"
+        },
+        {
+          "name": "offline-browser",
           "status": "passed"
         }
       ],
@@ -294,104 +327,212 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MASRMYY1GWAM1N7F1HV93TEB",
+            "intent_id": "intent:change_01MAT0P03Y6RS0CFJK5K55VPDH",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MASRMYY1GWAM1N7F1HV93TEB",
+            "intent_id": "intent:change_01MAT0P03Y6RS0CFJK5K55VPDH",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MASRMZ1PBGWXMYQCG7PJJJXV",
+            "detail": "trajectory:branch_01MAT0P04H19FRVW5J8A94V8WJ",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MASRMYY1GWAM1N7F1HV93TEB",
+            "intent_id": "intent:change_01MAT0P03Y6RS0CFJK5K55VPDH",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAT0P04H19FRVW5J8A94V8WJ",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAT0P03Y6RS0CFJK5K55VPDH",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MAT0P04H19FRVW5J8A94V8WJ",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MAT0P03Y6RS0CFJK5K55VPDH",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01MAT0P04H19FRVW5J8A94V8WJ",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01MAT0P03Y6RS0CFJK5K55VPDH",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01MAT0P04H19FRVW5J8A94V8WJ",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01MAT0P03Y6RS0CFJK5K55VPDH",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MASRMZ1PBGWXMYQCG7PJJJXV": {
+          "branch_01MAT0P04H19FRVW5J8A94V8WJ": {
             "evidence_only": true,
-            "id": "branch_01MASRMZ1PBGWXMYQCG7PJJJXV",
-            "intent_id": "intent:change_01MASRMYY1GWAM1N7F1HV93TEB",
+            "id": "branch_01MAT0P04H19FRVW5J8A94V8WJ",
+            "intent_id": "intent:change_01MAT0P03Y6RS0CFJK5K55VPDH",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "cloud-app-manifest.json",
-                  "darkmatter/index.html",
-                  "pricing/index.html",
-                  "tests/publication_provenance_test.ts",
-                  "tests/commercial_convergence_test.ts",
-                  "tests/darkmatter_ux_274_test.ts",
-                  "tests/darkmatter_onboarding_297_298_test.ts",
-                  "cloud-app-manifest.json",
-                  "cloud-flow.js",
-                  "darkmatter/index.html",
-                  "admin/index.html",
-                  "cloud/admin/index.html",
-                  "admin/admin.js",
-                  "admin/admin.css",
-                  "pricing/index.html",
-                  "pricing.html",
-                  "pricing.css",
-                  "pricing.js",
-                  "tests/publication_provenance_test.ts",
-                  "tests/commercial_convergence_test.ts",
-                  "tests/darkmatter_ux_274_test.ts",
-                  "tests/darkmatter_onboarding_297_298_test.ts"
+                  "README.md",
+                  "AGENTS.md",
+                  "scripts/check-site.ts",
+                  "index.html",
+                  ".decapod/config.toml",
+                  "cloud-flow.js"
                 ],
-                "proof_refs": [
-                  "check-site",
-                  "deno-test-full",
-                  "verify-cloud-web-publication"
-                ],
+                "proof_refs": [],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "git diff --check",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "marketplace/index.html",
+                  "marketplace/catalog.json",
+                  "marketplace/catalog.mjs",
+                  "marketplace/storefront.mjs",
+                  "marketplace/layers.svg",
+                  "marketplace/storefront.css",
+                  "index.html",
+                  "decapod.html",
+                  "products.html",
+                  "sitemap.xml",
+                  "llms.txt",
+                  "scripts/check-site.ts",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "Chromium local asset routing. Empty catalog at 1280, 390 and 320px. Populated fixture produced the expected local link, text search narrowed results, spoofed attribution removed all links, zero console errors."
+                ],
+                "proof_refs": [
+                  "offline-browser",
+                  "diff"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod validate",
+                "custody_event_id": "event:6",
+                "observations": [
+                  ".decapod/config.toml",
+                  "Only scripts/check-site.ts changed in the verified inventory. It adds catalog rejection and local route checks. Retain all accepted commands, coverage and tooling."
+                ],
+                "proof_refs": [
+                  "initial-validation"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:7",
+                "observations": [
+                  ".decapod/managed/specs/SEMANTICS.md",
+                  "decapod.html",
+                  "The current v0.204.0 backend contract identifies a Memoria sidecar for clean installs. Retained historical release facts and aligned current free core guidance."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod rpc --op specs.refresh",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "AGENTS.md",
+                  "docs/decapod/reference/extensions/index.html",
+                  "marketplace/index.html",
+                  "marketplace/catalog.mjs",
+                  "marketplace/storefront.mjs",
+                  "scripts/check-site.ts",
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "Chromium local fixtures confirmed empty catalog, 1280/390/320px, task search, keyboard, target metadata, availability states, invalid JSON, unsafe URLs, duplicate and spoof rejection, MIME fallback and no JS. Only scripts/check-site.ts inventory digest changed, command contract identical."
+                ],
+                "proof_refs": [
+                  "browser"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 8,
                 "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        "cloud-app-manifest.json",
-        "darkmatter/index.html",
-        "pricing/index.html",
-        "tests/commercial_convergence_test.ts",
-        "tests/darkmatter_onboarding_297_298_test.ts",
-        "tests/darkmatter_ux_274_test.ts",
-        "tests/publication_provenance_test.ts"
+      "declared_commands": [
+        "decapod rpc --op specs.refresh",
+        "decapod validate",
+        "git diff --check"
       ],
-      "intent_id": "intent:change_01MASRMYY1GWAM1N7F1HV93TEB",
-      "modified_files": [
-        "admin/admin.css",
-        "admin/admin.js",
-        "admin/index.html",
-        "cloud-app-manifest.json",
+      "destination": "pull request",
+      "evidence": [
+        "Chromium local asset routing. Empty catalog at 1280, 390 and 320px. Populated fixture produced the expected local link, text search narrowed results, spoofed attribution removed all links, zero console errors.",
+        "Chromium local fixtures confirmed empty catalog, 1280/390/320px, task search, keyboard, target metadata, availability states, invalid JSON, unsafe URLs, duplicate and spoof rejection, MIME fallback and no JS. Only scripts/check-site.ts inventory digest changed, command contract identical.",
+        "Only scripts/check-site.ts changed in the verified inventory. It adds catalog rejection and local route checks. Retain all accepted commands, coverage and tooling.",
+        "The current v0.204.0 backend contract identifies a Memoria sidecar for clean installs. Retained historical release facts and aligned current free core guidance."
+      ],
+      "inspected_files": [
+        ".decapod/config.toml",
+        "AGENTS.md",
+        "README.md",
         "cloud-flow.js",
-        "cloud/admin/index.html",
-        "darkmatter/index.html",
-        "pricing.css",
-        "pricing.html",
-        "pricing.js",
-        "pricing/index.html",
-        "tests/commercial_convergence_test.ts",
-        "tests/darkmatter_onboarding_297_298_test.ts",
-        "tests/darkmatter_ux_274_test.ts",
-        "tests/publication_provenance_test.ts"
+        "docs/decapod/reference/extensions/index.html",
+        "index.html",
+        "scripts/check-site.ts"
+      ],
+      "intent_id": "intent:change_01MAT0P03Y6RS0CFJK5K55VPDH",
+      "modified_files": [
+        ".decapod/config.toml",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SEMANTICS.md",
+        "decapod.html",
+        "index.html",
+        "llms.txt",
+        "marketplace/catalog.json",
+        "marketplace/catalog.mjs",
+        "marketplace/index.html",
+        "marketplace/layers.svg",
+        "marketplace/storefront.css",
+        "marketplace/storefront.mjs",
+        "products.html",
+        "scripts/check-site.ts",
+        "sitemap.xml"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -399,10 +540,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MASRMZ1PBGWXMYQCG7PJJJXV",
+      "run_id": "branch_01MAT0P04H19FRVW5J8A94V8WJ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01masrjk5m26446f",
+      "task_id": "feat_01mat0njbeajrnjq",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

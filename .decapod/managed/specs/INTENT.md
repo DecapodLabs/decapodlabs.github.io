@@ -1,5 +1,11 @@
 # Intent
 
+## Decapod Marketplace prelaunch
+
+Developers need a stable place to learn how plugins reach users before they can submit a build. The home, product and Decapod pages lead to /marketplace/. Visitors can browse public metadata without signing in and follow the SDK guide. The initial catalog is empty. No release, account, purchase, individual entitlement or executable artifact is simulated on the public site. Buyers can compare supported platforms, permissions and data use before installation. Authors test compiled examples in isolation. Buyers receive a verified binary through Decapod without building source.
+
+Decapod Labs publishes closed-source Official Plugins. Independent publishers choose whether to disclose their source. Every version requires approval by the marketplace owner, a public listing and platform signing before it can be distributed. The local kernel remains usable without an account or a plugin.
+
 ## Publish `20261225-darkmatter-153-pricing-polish` 106-File Portal Bundle (Darkmatter `#159` Local == Webapp HUD Parity & `/pricing/` Polish, `cicd_01masrjk5m26446f`)
 
 Publish the clean 106-file `decapod-cloud-web` portal bundle (`asset_release: "20261225-darkmatter-153-pricing-polish"`, clean upstream revision `4dc7e3eee715058c5f986737adf8c0c056ee8490`, `source_clean: true`, synced with `DecapodLabs/darkmatter` `#159` commit `62ede05039c97a69d5c5dd6690887d3312bf35ec`) verbatim onto `decapodlabs.ai` atop accepted `origin/main` (`b86fda3b9531b79b9ca01b6f96a500356ef5e997`), while preserving 100% of non-portal marketing, AI-native / BYOH / BYOA copy (`#356`), docs, trust, and `scripts/check-site.ts` files byte-untouched and keeping zero `U+2014` em-dashes:
@@ -646,7 +652,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0d50ad1b0f4393c3392a6839934cee2e43a68418075b900bf423613b81902c66`
+- Repository signal fingerprint: `d32b1c6e50d7c28aaf8f0d5665fab7b1c84fda4173ef2cccd3f6454c95b20634`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (24 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

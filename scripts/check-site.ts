@@ -1,4 +1,5 @@
 // Local source qualification only: no network, account or payment authority.
+import { readCatalog } from '../marketplace/catalog.mjs';
 import { verifyLaunch } from './check-launch.ts';
 const origin = 'https://site.invalid';
 const publicOrigin = 'https://decapodlabs.ai';
@@ -37,6 +38,7 @@ async function documentIds(path: string): Promise<string[]> {
 const checkedDocs = [
   'index.html',
   'products.html',
+  'marketplace/index.html',
   'enterprise/index.html',
   'assurance/index.html',
   'contact/index.html',
@@ -85,6 +87,41 @@ for (const document of checkedDocs) {
     canonicalTitles.add(title);
     canonicalDescs.add(desc);
   }
+}
+
+// Catalog links are derived locally. Check the whole published snapshot before any listing goes live.
+for (const item of readCatalog(await Deno.readTextFile('marketplace/catalog.json'))) {
+  const url = localTarget(item.path, 'marketplace/index.html');
+  if (!url || url.pathname !== '/marketplace/plugins/' + item.id + '/') throw Error('invalid_plugin_route');
+  const page = await Deno.readTextFile(targetPath(url));
+  if (!page.includes(`<link rel="canonical" href="${publicOrigin}${item.path}">`)) throw Error('invalid_plugin_canonical');
+}
+const fixture = {
+  id: 'test-plugin', publisher: 'example', github_owner_id: 1, name: 'Test', summary: 'Offline fixture',
+  version: '1.0.0', source: 'open', status: 'approved', availability: 'pending',
+  task: 'Inspect sample evidence', decapod: '1.0.0', targets: ['linux-x86_64'],
+  permissions: 'Read a fixture', data_use: 'Local only', support: 'Publisher documentation',
+};
+const pack = (listings: unknown[]) => JSON.stringify({ schema: 'decapod.marketplace.public.v1', listings });
+if (readCatalog(pack([])).length || readCatalog(pack([fixture]))[0].official) throw Error('invalid_catalog_baseline');
+const official = { ...fixture, publisher: 'decapodlabs', github_owner_id: 260842993, source: 'closed' };
+if (!readCatalog(pack([official]))[0].official) throw Error('invalid_official_publisher');
+for (const listings of [
+  [{ ...fixture, status: 'submitted' }], [{ ...fixture, targets: [] }], [{ ...fixture, task: '' }],
+  [{ ...fixture, data_use: '<iframe>' }], [{ ...fixture, permissions: null }], [{ ...fixture, support: '' }],
+  [{ ...fixture, targets: ['../invalid'] }], [{ ...fixture, decapod: null }], [fixture, fixture], [{ ...fixture, status: 'private' }], [{ ...fixture, id: '//offsite' }],
+  [{ ...fixture, id: '../admin' }], [{ ...fixture, name: '<script>' }],
+  [{ ...fixture, url: 'https://offsite.invalid' }], [{ ...fixture, official: true }],
+  [{ ...official, github_owner_id: 1 }], [{ ...fixture, github_owner_id: 260842993 }],
+  [{ ...official, source: 'open' }], [fixture, { ...fixture, id: 'another', availability: 'unknown' }],
+]) {
+  let rejected = false;
+  try { readCatalog(pack(listings)); }
+  catch (error) {
+    if (!(error instanceof Error) || error.message !== 'invalid_public_catalog') throw error;
+    rejected = true;
+  }
+  if (!rejected) throw Error('public_catalog_accepted_invalid_listing');
 }
 
 // #201: Validate sitemap.xml and robots.txt canonical alignment offline.

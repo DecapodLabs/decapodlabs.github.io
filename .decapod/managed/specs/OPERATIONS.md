@@ -1,5 +1,13 @@
 # Operations
 
+## Publishing Marketplace metadata
+
+The public site can ship before any release has been approved. Deploy the empty marketplace/catalog.json snapshot while submission and sales are closed. For future listings, publish approved public metadata together with a canonical detail page under /marketplace/plugins/<id>/. Never copy private draft contents, binaries, access keys or owner approval records onto Pages. The catalog cannot sign a plugin or enable purchase. A deployment failure must leave that release unavailable for new installations.
+
+Before publishing a snapshot, confirm publisher attribution and approval for each exact build, match its advertised targets to the compiled release and update availability for withdrawals. Reject the entire projection on invalid records. Check the empty snapshot, malformed releases, missing targets and publisher mismatches with the reviewed site checker. Keep the starter link on the public development tracker until the isolated conformance tools ship.
+
+The current reviewed source inventory covers the added checks in scripts/check-site.ts. The static-source obligation validates the public route and rejects malformed, duplicate, unpublished and misleading entries and missing canonical detail routes. It exercises the empty and populated projections offline. It keeps the existing command, toolchain, network restrictions and release responsibilities intact. When a snapshot fails these checks, keep the previous reviewed snapshot or publish an empty catalog. A distribution recall also requires revocation by the issuing service. Hiding a listing never invalidates an issued signature.
+
 ## `20261225-darkmatter-153-pricing-polish` 106-File Portal Bundle Publication (`cicd_01masrjk5m26446f`)
 
 - **Clean Upstream Build, Anti-Reuse & Manifest Verification (`cloud-app-manifest.json`, `darkmatter/morphogenesis/62ede05039c97a69d5c5dd6690887d3312bf35ec/`):** Build the verbatim 106-file portal bundle from an isolated detached checkout of clean upstream commit `4dc7e3eee715058c5f986737adf8c0c056ee8490` (`source_clean: true`, `asset_release: "20261225-darkmatter-153-pricing-polish"`, shared `DecapodLabs/darkmatter` `#159` revision `62ede05039c97a69d5c5dd6690887d3312bf35ec`), verify `106/106` files against upstream source and `--previous-manifest` from accepted `origin/main` (`b86fda3b9531b79b9ca01b6f96a500356ef5e997`), copy strictly the manifested portal output into the isolated site worktree while retaining prior `darkmatter/morphogenesis/<rev>/` directories and leaving every non-portal site file (including `#356` AI-native copy and `scripts/check-site.ts`) byte-untouched, and re-verify `106/106` SHA-256 digests in place (`source_verified: true`).
@@ -179,7 +187,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0d50ad1b0f4393c3392a6839934cee2e43a68418075b900bf423613b81902c66`
+- Repository signal fingerprint: `d32b1c6e50d7c28aaf8f0d5665fab7b1c84fda4173ef2cccd3f6454c95b20634`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (24 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

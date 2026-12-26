@@ -1,6 +1,6 @@
 # Semantics
 
-Local is free and needs no signup. It uses the local repository SQLite database and works offline with the user's existing coding agents and Git workflow. Get started means navigation to the published quickstart, not a registration or transaction.
+Local is free and needs no signup. A new local project uses its adjacent Git-native Memoria sidecar and works offline with the user's existing coding agents and Git workflow. Get started links to the published quickstart. Marketplace identity belongs to optional acquisition and publishing flows. Installing a plugin does not select a hosted project backend.
 
 Decapod Cloud provides hosted logical Decapod storage, managed identities/permissions, and organization/repository/member administration at $50 per contributor per repository per month ($552 billed annually). Local remains free without signup.
 
@@ -68,7 +68,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0d50ad1b0f4393c3392a6839934cee2e43a68418075b900bf423613b81902c66`
+- Repository signal fingerprint: `d32b1c6e50d7c28aaf8f0d5665fab7b1c84fda4173ef2cccd3f6454c95b20634`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (24 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
