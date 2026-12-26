@@ -437,6 +437,10 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     field: initialOptions.field || '',
     stratum: initialOptions.stratum || '',
     hostMenuActions: Array.isArray(initialOptions.hostMenuActions) ? initialOptions.hostMenuActions : null,
+    estateSwitchers: Array.isArray(initialOptions.estateSwitchers) ? initialOptions.estateSwitchers : null,
+    hostIdentity: initialOptions.hostIdentity && typeof initialOptions.hostIdentity === 'object' ? initialOptions.hostIdentity : null,
+    buildInfo: initialOptions.buildInfo && typeof initialOptions.buildInfo === 'object' ? initialOptions.buildInfo : null,
+    onAddRepositories: typeof initialOptions.onAddRepositories === 'function' ? initialOptions.onAddRepositories : null,
   };
 
   const urlParams = (opts.syncUrlHash && win?.location?.search)
@@ -558,6 +562,26 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   amnionBtn.appendChild(amnionBadge);
   topRightBar.appendChild(amnionBtn);
 
+
+  function localTeamSharingButton(context) {
+    if (typeof initialOptions.onLocalTeamSharing !== 'function') return null;
+    const button = el('button', 'dm-team-sharing-trigger', 'Share with team');
+    button.type = 'button';
+    button.setAttribute('data-local-team-sharing', context);
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.addEventListener('click', () => {
+      if (!button.disabled) {
+        initialOptions.onLocalTeamSharing(button, {
+          context,
+          sourceLabel: context === 'decision' ? 'Local decision · Not shared' : 'Local checkout · Not shared',
+        });
+      }
+    });
+    return button;
+  }
+
+  const stageSharingButton = localTeamSharingButton('workspace');
+  if (stageSharingButton) stageEl.appendChild(stageSharingButton);
 
   const appMenuWrap = el('div', 'dm-app-menu-wrap');
   const appMenuBtn = el('button', 'dm-hair-btn');
@@ -1394,6 +1418,14 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   function syncWorkspaceStageVisibility() {
     const wsActive = Boolean(workspaceHandle && workspaceHost && !workspaceHost.hidden);
     stageEl.hidden = wsActive;
+    if (stageSharingButton) {
+      stageSharingButton.hidden = wsActive;
+      if (wsActive && stageSharingButton.parentNode === stageEl) {
+        stageEl.removeChild(stageSharingButton);
+      } else if (!wsActive && stageSharingButton.parentNode !== stageEl) {
+        stageEl.appendChild(stageSharingButton);
+      }
+    }
     if (wsActive) stageEl.setAttribute('aria-hidden', 'true');
     else stageEl.removeAttribute('aria-hidden');
   }
@@ -1424,6 +1456,11 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
         initialView: desiredInitialView,
         theme: (opts.theme || urlParams.get('theme')) === 'light' ? 'light' : 'dark',
         hostMenuActions: getActiveHostMenuActions(),
+        estateSwitchers: getActiveEstateSwitchers(),
+        hostIdentity: getActiveHostIdentity(),
+        buildInfo: getActiveBuildInfo(),
+        onLocalTeamSharing: typeof initialOptions.onLocalTeamSharing === 'function' ? initialOptions.onLocalTeamSharing : null,
+        onAddRepositories: typeof opts.onAddRepositories === 'function' ? opts.onAddRepositories : null,
         onSelectRepo: typeof initialOptions.onSelectRepo === 'function' ? initialOptions.onSelectRepo : null,
         onThemeChange: (nextTheme) => {
           opts.theme = nextTheme === 'light' ? 'light' : 'dark';
@@ -1735,6 +1772,33 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
       return Array.isArray(list) ? list : [];
     }
     return [];
+  }
+
+  function getActiveEstateSwitchers() {
+    if (Array.isArray(opts.estateSwitchers)) return opts.estateSwitchers;
+    if (activeAdapter && typeof activeAdapter.getEstateSwitchers === 'function') {
+      const list = activeAdapter.getEstateSwitchers();
+      return Array.isArray(list) ? list : null;
+    }
+    return null;
+  }
+
+  function getActiveHostIdentity() {
+    if (opts.hostIdentity && typeof opts.hostIdentity === 'object') return opts.hostIdentity;
+    if (activeAdapter && typeof activeAdapter.getHostIdentity === 'function') {
+      const identity = activeAdapter.getHostIdentity();
+      return identity && typeof identity === 'object' ? identity : null;
+    }
+    return null;
+  }
+
+  function getActiveBuildInfo() {
+    if (opts.buildInfo && typeof opts.buildInfo === 'object') return opts.buildInfo;
+    if (activeAdapter && typeof activeAdapter.getBuildInfo === 'function') {
+      const info = activeAdapter.getBuildInfo();
+      return info && typeof info === 'object' ? info : null;
+    }
+    return null;
   }
 
   function isFixtureMode() {
@@ -3382,13 +3446,18 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     if (idx >= samples.length - 1) idx = 0;
     syncControlsUI();
     const speed = app.codebasePlaySpeeds[app.codebasePlaySpeedIdx] || app.codebasePlaySpeeds[1];
+    let playTickInFlight = false;
     app.codebasePlayTimer = setInterval(() => {
       if (!app.codebasePlaying || unmounted) { stopPlayback(); return; }
+      if (doc?.hidden === true || playTickInFlight) return;
       idx += 1;
       if (idx >= samples.length) { stopPlayback(); return; }
       cbSlider.value = String(idx);
       updateCommitWhisper(samples[idx]);
-      loadCodebaseMeshAtRev(samples[idx].sha, app.codebaseCompare, { refitCamera: false }).catch(() => stopPlayback());
+      playTickInFlight = true;
+      loadCodebaseMeshAtRev(samples[idx].sha, app.codebaseCompare, { refitCamera: false })
+        .catch(() => stopPlayback())
+        .finally(() => { playTickInFlight = false; });
     }, speed.ms);
   }
 
@@ -3842,6 +3911,8 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
           item.textContent = dep.summary || dep.title || dep.id || 'Actionable dependency';
           card.appendChild(item);
         }
+        const decisionSharingButton = localTeamSharingButton('decision');
+        if (decisionSharingButton) card.appendChild(decisionSharingButton);
       }
       paneReentry.appendChild(card);
 
@@ -5119,11 +5190,12 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   }
 
   function scheduleResize() {
-    if (unmounted) return;
+    if (unmounted || stageEl.hidden || doc?.hidden === true) return;
     if (typeof win?.requestAnimationFrame === 'function') {
       if (resizeRafId) return;
       resizeRafId = win.requestAnimationFrame(() => {
         resizeRafId = 0;
+        if (unmounted || stageEl.hidden || doc?.hidden === true) return;
         performResize();
       });
     } else {
@@ -5239,11 +5311,12 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
   }
 
   function requestDraw() {
-    if (unmounted) return;
+    if (unmounted || stageEl.hidden || doc?.hidden === true) return;
     if (typeof win?.requestAnimationFrame === 'function') {
       if (drawRafId) return;
       drawRafId = win.requestAnimationFrame(() => {
         drawRafId = 0;
+        if (unmounted || stageEl.hidden || doc?.hidden === true) return;
         drawOverlayAndFallback();
       });
     } else {
@@ -5859,6 +5932,18 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     if (Array.isArray(patch.hostMenuActions)) {
       opts.hostMenuActions = patch.hostMenuActions;
     }
+    if ('estateSwitchers' in patch) {
+      opts.estateSwitchers = Array.isArray(patch.estateSwitchers) ? patch.estateSwitchers : null;
+    }
+    if ('hostIdentity' in patch) {
+      opts.hostIdentity = patch.hostIdentity && typeof patch.hostIdentity === 'object' ? patch.hostIdentity : null;
+    }
+    if ('buildInfo' in patch) {
+      opts.buildInfo = patch.buildInfo && typeof patch.buildInfo === 'object' ? patch.buildInfo : null;
+    }
+    if ('onAddRepositories' in patch) {
+      opts.onAddRepositories = typeof patch.onAddRepositories === 'function' ? patch.onAddRepositories : null;
+    }
     if (patch.adapter) {
       activeAdapter = patch.adapter;
       app.capabilities = normalizeCapabilities(activeAdapter);
@@ -5871,6 +5956,18 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     }
     if (workspaceHandle && typeof workspaceHandle.setHostMenuActions === 'function') {
       workspaceHandle.setHostMenuActions(getActiveHostMenuActions());
+    }
+    if (workspaceHandle && typeof workspaceHandle.setEstateSwitchers === 'function') {
+      workspaceHandle.setEstateSwitchers(getActiveEstateSwitchers());
+    }
+    if (workspaceHandle && typeof workspaceHandle.setHostIdentity === 'function') {
+      workspaceHandle.setHostIdentity(getActiveHostIdentity());
+    }
+    if (workspaceHandle && typeof workspaceHandle.setBuildInfo === 'function') {
+      workspaceHandle.setBuildInfo(getActiveBuildInfo());
+    }
+    if (workspaceHandle && 'onAddRepositories' in patch && typeof workspaceHandle.setOnAddRepositories === 'function') {
+      workspaceHandle.setOnAddRepositories(opts.onAddRepositories);
     }
     if (workspaceHandle && (patch.constellation || patch.ecosystem) && typeof workspaceHandle.updateConstellation === 'function') {
       workspaceHandle.updateConstellation(patch.constellation || patch.ecosystem);
@@ -6211,6 +6308,54 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
         workspaceHandle.setHostMenuActions(getActiveHostMenuActions());
       }
     }
+    if ('estateSwitchers' in nextOpts) {
+      opts.estateSwitchers = Array.isArray(nextOpts.estateSwitchers) ? nextOpts.estateSwitchers : null;
+      if (workspaceHandle && typeof workspaceHandle.setEstateSwitchers === 'function') {
+        workspaceHandle.setEstateSwitchers(getActiveEstateSwitchers());
+      }
+    }
+    if ('hostIdentity' in nextOpts) {
+      opts.hostIdentity = nextOpts.hostIdentity && typeof nextOpts.hostIdentity === 'object' ? nextOpts.hostIdentity : null;
+      if (workspaceHandle && typeof workspaceHandle.setHostIdentity === 'function') {
+        workspaceHandle.setHostIdentity(getActiveHostIdentity());
+      }
+    }
+    if ('buildInfo' in nextOpts) {
+      opts.buildInfo = nextOpts.buildInfo && typeof nextOpts.buildInfo === 'object' ? nextOpts.buildInfo : null;
+      if (workspaceHandle && typeof workspaceHandle.setBuildInfo === 'function') {
+        workspaceHandle.setBuildInfo(getActiveBuildInfo());
+      }
+    }
+    if ('onAddRepositories' in nextOpts) {
+      opts.onAddRepositories = typeof nextOpts.onAddRepositories === 'function' ? nextOpts.onAddRepositories : null;
+      if (workspaceHandle && typeof workspaceHandle.setOnAddRepositories === 'function') {
+        workspaceHandle.setOnAddRepositories(opts.onAddRepositories);
+      }
+    }
+  }
+
+  function setEstateSwitchers(next) {
+    if (unmounted) return;
+    opts.estateSwitchers = Array.isArray(next) ? next : null;
+    if (workspaceHandle && typeof workspaceHandle.setEstateSwitchers === 'function') {
+      workspaceHandle.setEstateSwitchers(getActiveEstateSwitchers());
+    }
+  }
+
+  function setHostIdentity(next) {
+    if (unmounted) return;
+    opts.hostIdentity = next && typeof next === 'object' ? next : null;
+    if (workspaceHandle && typeof workspaceHandle.setHostIdentity === 'function') {
+      workspaceHandle.setHostIdentity(getActiveHostIdentity());
+    }
+  }
+
+  function setBuildInfo(next) {
+    if (unmounted) return;
+    opts.buildInfo = next && typeof next === 'object' ? next : null;
+    if (workspaceHandle && typeof workspaceHandle.setBuildInfo === 'function') {
+      workspaceHandle.setBuildInfo(getActiveBuildInfo());
+    }
   }
 
   function unmount() {
@@ -6458,6 +6603,9 @@ export function mountSuperstructure({ rootEl, adapter, initialOptions = {} } = {
     setRepository: switchRepository,
     setTheme: applyTheme,
     setOptions,
+    setEstateSwitchers,
+    setHostIdentity,
+    setBuildInfo,
     clearProtectedState,
     quietRefresh,
     retryObservation,

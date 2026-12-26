@@ -15,7 +15,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   assert(manifest.version === 1, 'manifest version === 1');
   assert(manifest.product === 'decapod-cloud-web', 'manifest product === decapod-cloud-web');
   assert(manifest.contract_version === 1, 'manifest contract_version === 1');
-  assert(manifest.asset_release === '20261225-pro-purchase-first-v3', 'manifest asset_release');
+  assert(manifest.asset_release === '20261225-darkmatter-153-pricing-polish', 'manifest asset_release');
   assert(typeof manifest.source_revision === 'string' && /^[a-f0-9]{40}$/.test(manifest.source_revision), 'source_revision 40-char git SHA');
   assert(manifest.source_clean === true, 'source_clean === true');
   assert(manifest.files && typeof manifest.files === 'object', 'manifest.files object present');
@@ -99,6 +99,11 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     'darkmatter/morphogenesis/workspace_mesh3d.js',
     'darkmatter/morphogenesis/workspace_planar.js',
     'darkmatter/morphogenesis/workspace_amnion.js',
+    'darkmatter/morphogenesis/workstation_perf.js',
+    'darkmatter/morphogenesis/workstation_shell.js',
+    'darkmatter/morphogenesis/workstation_commands.js',
+    'darkmatter/morphogenesis/terminal_surface.js',
+    'darkmatter/morphogenesis/browser_surface.js',
     'darkmatter/morphogenesis/workspace_shell.js',
     'darkmatter/morphogenesis/workspace.css',
     'metrics/index.html',
@@ -116,7 +121,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   const viewer = await Deno.readTextFile('admin/darkmatter-repository.js');
   assert(adapter.includes(`from './darkmatter-repository.js?v=${manifest.asset_release}'`), 'repository viewer release key');
   assert(viewer.includes(`from './darkmatter-git-evidence.js?v=${manifest.asset_release}'`), 'evidence reader release key');
-  assert(expectedPaths.length === 96 && Object.keys(manifest.files).length === expectedPaths.length, 'exact 96-file public bundle inventory');
+  assert(expectedPaths.length === 106 && Object.keys(manifest.files).length === expectedPaths.length, 'exact 106-file public bundle inventory');
   for (const rel of expectedPaths) {
     const expectedHash = manifest.files[rel];
     assert(typeof expectedHash === 'string' && /^[a-f0-9]{64}$/.test(expectedHash), `valid sha256 entry for ${rel}`);
@@ -191,8 +196,8 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   const dmIndexHtml = await Deno.readTextFile('darkmatter/index.html');
   assert(!dmIndexHtml.includes('noindex,nofollow'), 'darkmatter/index.html must be indexable (no noindex,nofollow)');
   assert(dmIndexHtml.includes('<link rel="canonical" href="https://decapodlabs.ai/darkmatter/">'), 'darkmatter/index.html must declare canonical URL https://decapodlabs.ai/darkmatter/');
-  assert(dmIndexHtml.includes('popovertarget="dm-preview-access-popover"'), 'sign-in has a dismissible workspace control');
-  assert(dmIndexHtml.includes('popovertarget="dm-preview-film-popover"'), 'public preview has a keyboard-accessible film trigger');
+  assert(dmIndexHtml.includes('id="dm-preview-access-popover" popover'), 'sign-in has a dismissible workspace popover');
+  assert(dmIndexHtml.includes('id="dm-preview-film-popover" popover') && dmIndexHtml.includes('popovertarget="dm-preview-film-popover"'), 'public preview has a keyboard-accessible film popover with dismiss control');
   assert(!/<iframe\b/i.test(dmIndexHtml), 'opening the preview does not embed the third-party player');
   assert(dmIndexHtml.includes(`admin.js?v=${manifest.asset_release}&amp;preview=film-dock`), 'preview pins the changed portal host script');
   for (const socialMeta of [
@@ -312,10 +317,10 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   }
   assert(
     dmIndexHtml.includes('<meta name="darkmatter-public-preview" content="decapodlabs-estate">') &&
-      dmIndexHtml.includes('id="dm-preview-estate-dock"') &&
-      dmIndexHtml.includes('id="dm-preview-estate-decapodlabs"') &&
-      dmIndexHtml.includes('id="dm-preview-estate-public"'),
-    'darkmatter/index.html must default to the public Decapod Labs engineering estate with switcher to other public estates',
+      !dmIndexHtml.includes('id="dm-preview-estate-dock"') &&
+      !dmIndexHtml.includes('id="dm-preview-orientation-bar"') &&
+      !dmIndexHtml.includes('id="dm-account-dock"'),
+    'darkmatter/index.html must default to the public Decapod Labs engineering estate and omit retired loose floating docks for Local == Webapp HUD parity',
   );
   assert(!dmAdapterJs.includes('\u2014') && !/\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write|localStorage|serviceWorker)\b/.test(dmAdapterJs), 'admin/darkmatter-superstructure-adapter.js must contain zero unsafe DOM sinks, storage, or em-dashes');
 
@@ -336,9 +341,9 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   const adminCss = await Deno.readTextFile('admin/admin.css');
   assert(
     adminCss.includes('.dm-landing:has(#dm-preview-access-popover)') &&
-      adminCss.includes('.workspace-app .dm-amnion-route-pill') &&
-      adminCss.includes('has-blocking-overlay'),
-    'admin/admin.css must carry hosted mobile single-row top bar and overlay chrome hiding rules',
+      adminCss.includes('has-blocking-overlay') &&
+      !adminCss.includes('body.dm-has-account-dock .workspace-app .pill-top-right'),
+    'admin/admin.css must preserve overlay chrome hiding rules while maintaining Local == Webapp pill geometry parity',
   );
   assert(!adminCss.includes('\u2014'), 'admin/admin.css must contain zero U+2014 em-dashes');
 
@@ -349,7 +354,15 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   const dmUiCss = await Deno.readTextFile('admin/darkmatter-ui.css');
   assert(!dmUiCss.includes('\u2014'), 'admin/darkmatter-ui.css must contain zero U+2014 em-dashes');
 
-  for (const morphFile of superManifest.allowlist) {
+  const allMorphFiles = [
+    ...superManifest.allowlist,
+    'workstation_perf.js',
+    'workstation_shell.js',
+    'workstation_commands.js',
+    'terminal_surface.js',
+    'browser_surface.js',
+  ];
+  for (const morphFile of allMorphFiles) {
     const rel = `darkmatter/morphogenesis/${morphFile}`;
     const src = await Deno.readTextFile(rel);
     assert(!src.includes('\u2014'), `${rel} must contain zero U+2014 em-dashes`);

@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#070b13">
 <meta name="referrer" content="no-referrer">
 <meta name="decapod-flow-contract" content="1">
-<meta name="decapod-asset-release" content="20261225-pro-purchase-first-v3">
-<meta name="darkmatter-shared-source" content="8cf166eb6ad750fe2cc0d4c35d70832c3e647131">
+<meta name="decapod-asset-release" content="20261225-darkmatter-153-pricing-polish">
+<meta name="darkmatter-shared-source" content="62ede05039c97a69d5c5dd6690887d3312bf35ec">
 <meta name="darkmatter-public-preview" content="decapodlabs-estate">
 <meta name="description" content="Explore repository architecture, dependencies, and revision history in Darkmatter. Connect a GitHub repository for shared team decisions and commit-bound checks, or install on Apple Silicon.">
 <meta property="og:type" content="website">
@@ -27,17 +27,17 @@
 <meta name="twitter:image:alt" content="Darkmatter v5 spatial architecture graph showing source modules, dependencies, and revision timeline">
 <link rel="canonical" href="https://decapodlabs.ai/darkmatter/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261225-pro-purchase-first-v3">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/8cf166eb6ad750fe2cc0d4c35d70832c3e647131/superstructure.css?v=20261225-pro-purchase-first-v3">
-<link rel="stylesheet" href="/darkmatter/morphogenesis/8cf166eb6ad750fe2cc0d4c35d70832c3e647131/workspace.css?v=20261225-pro-purchase-first-v3">
-<link rel="stylesheet" href="/admin/admin.css?v=20261225-pro-purchase-first-v3&amp;preview=film-dock">
-<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261225-pro-purchase-first-v3">
-<script src="/shared/pricing-catalog.js?v=20261225-pro-purchase-first-v3" defer></script>
-<script src="/cloud-flow.js?v=20261225-pro-purchase-first-v3" defer></script>
-<script src="/admin/darkmatter-cloud-parity.js?v=20261225-pro-purchase-first-v3" defer></script>
-<script src="/admin/darkmatter-ui.js?v=20261225-pro-purchase-first-v3" defer></script>
-<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261225-pro-purchase-first-v3"></script>
-<script src="/admin/admin.js?v=20261225-pro-purchase-first-v3&amp;preview=film-dock" defer></script>
+<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261225-darkmatter-153-pricing-polish">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/62ede05039c97a69d5c5dd6690887d3312bf35ec/superstructure.css?v=20261225-darkmatter-153-pricing-polish">
+<link rel="stylesheet" href="/darkmatter/morphogenesis/62ede05039c97a69d5c5dd6690887d3312bf35ec/workspace.css?v=20261225-darkmatter-153-pricing-polish">
+<link rel="stylesheet" href="/admin/admin.css?v=20261225-darkmatter-153-pricing-polish&amp;preview=film-dock">
+<link rel="stylesheet" href="/admin/darkmatter-ui.css?v=20261225-darkmatter-153-pricing-polish">
+<script src="/shared/pricing-catalog.js?v=20261225-darkmatter-153-pricing-polish" defer></script>
+<script src="/cloud-flow.js?v=20261225-darkmatter-153-pricing-polish" defer></script>
+<script src="/admin/darkmatter-cloud-parity.js?v=20261225-darkmatter-153-pricing-polish" defer></script>
+<script src="/admin/darkmatter-ui.js?v=20261225-darkmatter-153-pricing-polish" defer></script>
+<script type="module" src="/admin/darkmatter-superstructure-adapter.js?v=20261225-darkmatter-153-pricing-polish"></script>
+<script src="/admin/admin.js?v=20261225-darkmatter-153-pricing-polish&amp;preview=film-dock" defer></script>
 <title>Darkmatter · Know your software.</title>
 </head>
 <body class="ds-body admin-page dm-unified-app dm-landing" data-theme="dark" data-team-offers="enabled">
@@ -120,14 +120,7 @@
       </div>
     </div>
 
-    <div class="dm-preview-film" id="dm-preview-film-dock" hidden>
-      <button type="button" class="dm-preview-film-trigger" popovertarget="dm-preview-film-popover" aria-label="Watch the Darkmatter film">
-        <span class="dm-preview-film-icon" aria-hidden="true">
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M5 2.5v11l9-5.5z"/></svg>
-        </span>
-        <span class="dm-preview-film-caption" aria-hidden="true"><span>Darkmatter film</span></span>
-      </button>
-    </div>
+    <!-- On-demand popovers triggered exclusively from the native Darkmatter workspace menu (zero loose floating stage chrome) -->
     <section class="dm-preview-film-player" id="dm-preview-film-popover" popover aria-labelledby="dm-preview-film-title">
       <header class="dm-preview-film-bar">
         <h2 id="dm-preview-film-title">Darkmatter film</h2>
@@ -137,80 +130,6 @@
       <div id="dm-preview-film-frame"></div>
     </section>
 
-    <div class="dm-preview-demo-dock" id="dm-preview-demo-dock" hidden>
-      <button type="button" class="dm-preview-demo-trigger" id="dm-preview-demo-trigger" popovertarget="dm-preview-demo-popover" aria-label="View your own repositories in Darkmatter">
-        <span class="dm-preview-demo-dot" aria-hidden="true"></span>
-        <span>View your own</span>
-        <span class="dm-preview-demo-chevron" aria-hidden="true">▾</span>
-      </button>
-    </div>
-    <section class="dm-preview-demo-panel" id="dm-preview-demo-popover" popover aria-labelledby="dm-preview-demo-title">
-      <header class="dm-preview-demo-head">
-        <div class="dm-preview-demo-title-wrap">
-          <div class="dm-preview-demo-brand">
-            <img class="dm-preview-demo-logo" src="/assets/logo-b.png" alt="Decapod Labs" width="84" height="18">
-            <span class="dm-preview-demo-eyebrow" id="dm-preview-demo-eyebrow">Decapod Labs Public Estate · 9 Repos</span>
-          </div>
-          <h2 id="dm-preview-demo-title">Explore real software &amp; live Decapod governance.</h2>
-        </div>
-        <button type="button" class="dm-preview-demo-close" popovertarget="dm-preview-demo-popover" popovertargetaction="hide" aria-label="Close gallery details">&times;</button>
-      </header>
-      <p class="dm-preview-demo-lead" id="dm-preview-demo-lead">Explore the actual public <strong>Decapod Labs</strong> engineering estate (Darkmatter, Decapod, Memoria, Pincher, Amnion, Dactyl, site, tap, and benchmarks, including live Custody proofs on <strong>decapod</strong> and <strong>dactyl</strong>) exported by <code>darkmatter/5.2.10</code>. Switch anytime to 18 public repos across <strong>uber-go</strong>, <strong>hashicorp</strong>, and <strong>kubernetes</strong>.</p>
-      <p class="dm-preview-demo-coverage" id="dm-preview-demo-coverage">Coverage: 9 verified public Decapod Labs repositories with pinned source projections. <code>DecapodLabs/chela</code> (<code>1a5542ff</code>) contains only <code>LICENSE</code> (0 source modules) and is omitted rather than fabricated.</p>
-      <div class="dm-preview-demo-loop" aria-label="Decapod and Darkmatter workflow">
-        <span>Agents act</span>
-        <span class="dm-preview-demo-arrow" aria-hidden="true">&rarr;</span>
-        <span><strong>Decapod</strong> checks</span>
-        <span class="dm-preview-demo-arrow" aria-hidden="true">&rarr;</span>
-        <span><strong>Darkmatter</strong> shows proof</span>
-      </div>
-      <ul class="dm-preview-demo-pillars">
-        <li>
-          <strong>Follow a decision</strong>
-          <span>In projects that use Decapod, inspect what your agent changed and which checks passed on that commit.</span>
-        </li>
-        <li>
-          <strong>Run locally for free</strong>
-          <span>Use Decapod and Darkmatter on your machine with multiple agents. No account required.</span>
-        </li>
-        <li>
-          <strong>Share with your team (Darkmatter Pro · $50/mo per user*repo)</strong>
-          <span>Paid access gives teammates and their agents shared governed state, cryptographic admission, and authorized visibility across connected repositories.</span>
-        </li>
-      </ul>
-      <div class="dm-preview-demo-cta-row">
-        <button type="button" class="ds-btn dm-access-primary dm-preview-demo-signin" id="dm-preview-demo-signin-btn">
-          <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
-          <span>Start Darkmatter Pro ($50/mo)</span>
-        </button>
-        <button type="button" class="ds-btn dm-access-secondary dm-preview-demo-install" id="dm-preview-demo-install-btn">Run locally (Free)</button>
-      </div>
-      <p class="dm-preview-demo-foot">Explore how Decapod governs the work behind each recorded change. <button type="button" class="dm-preview-inline-link" id="dm-preview-demo-switch-estate-btn">Explore other public estates &rarr;</button> · <button type="button" class="dm-preview-inline-link" id="dm-preview-demo-investigate-btn">Inspect a recorded investigation &rarr;</button> · <a href="/pricing/">Compare plans &rarr;</a></p>
-    </section>
-
-    <div class="dm-preview-estate-dock" id="dm-preview-estate-dock" role="region" aria-label="Public engineering estate selector" hidden>
-      <div class="dm-preview-estate-switcher" id="dm-preview-estate-switcher" role="tablist" aria-label="Select public engineering estate">
-        <button type="button" role="tab" class="dm-preview-estate-tab is-active" id="dm-preview-estate-decapodlabs" data-preview-estate="decapodlabs" aria-selected="true" tabindex="0">
-          <img class="dm-preview-estate-mark" src="/assets/icons/darkmatter-mark.webp" alt="" width="16" height="16">
-          <span class="dm-preview-estate-label">Decapod Labs</span>
-          <span class="dm-preview-estate-count">9 repos</span>
-        </button>
-        <button type="button" role="tab" class="dm-preview-estate-tab" id="dm-preview-estate-public" data-preview-estate="public" aria-selected="false" tabindex="-1">
-          <span class="dm-preview-estate-label">Explore other public estates</span>
-          <span class="dm-preview-estate-count">18 repos</span>
-        </button>
-      </div>
-    </div>
-
-    <div class="dm-preview-orientation" id="dm-preview-orientation-bar" role="region" aria-label="Workspace orientation" hidden>
-      <div class="dm-preview-orientation-pill">
-        <span class="dm-preview-orientation-badge" id="dm-preview-orientation-badge">Decapod Labs Estate</span>
-        <span class="dm-preview-orientation-copy" id="dm-preview-orientation-copy">Pinned public projections of 9 Decapod Labs repos + live Custody proofs on decapod &amp; dactyl.</span>
-        <button type="button" class="dm-preview-orientation-action" id="dm-preview-investigation-trigger" popovertarget="dm-preview-investigation-popover">Investigate a shipped change &rarr;</button>
-        <button type="button" class="dm-preview-orientation-dismiss" id="dm-preview-orientation-dismiss" aria-label="Dismiss orientation note">&times;</button>
-      </div>
-    </div>
-
     <section class="dm-preview-investigation-panel" id="dm-preview-investigation-popover" popover aria-labelledby="dm-preview-investigation-title">
       <header class="dm-preview-demo-head">
         <div class="dm-preview-demo-title-wrap">
@@ -219,7 +138,7 @@
         </div>
         <button type="button" class="dm-preview-demo-close" popovertarget="dm-preview-investigation-popover" popovertargetaction="hide" aria-label="Close investigation">&times;</button>
       </header>
-      <p class="dm-preview-investigation-notice">Example data: read-only investigation backed by the published Decapod Local evidence record (<code>decapod.two-agents-film.evidence.v1</code>). Separate from the 16 live open-source repositories in the estate overview and from any signed-in workspace. No sign-in, approval, delegation, or publication occurs here.</p>
+      <p class="dm-preview-investigation-notice">Example data: read-only investigation backed by the published Decapod Local evidence record (<code>decapod.two-agents-film.evidence.v1</code>). Separate from the live open-source repositories in the estate overview and from any signed-in workspace. No sign-in, approval, delegation, or publication occurs here.</p>
       <div class="dm-preview-investigation-meta" aria-label="Investigation scope and freshness">
         <span>Scope: Signal fixture (<code>app/health.cjs</code>)</span>
         <span>Basis: Exact commit SHAs</span>
@@ -260,7 +179,6 @@
     </section>
 
     <div class="dm-access-shelf" id="admin-auth-gate" hidden>
-      <button type="button" class="dm-preview-access-trigger" popovertarget="dm-preview-access-popover">Sign in</button>
       <section class="dm-access-panel" id="dm-preview-access-popover" popover tabindex="-1" aria-labelledby="admin-auth-heading">
         <div class="dm-access-intro">
           <h1 id="admin-auth-heading">Darkmatter</h1>
@@ -467,42 +385,6 @@
         </div>
 
         <p class="ds-hint" id="dm-purchase-status" role="status" aria-live="polite" style="margin:8px 0 0"></p>
-      </section>
-    </div>
-
-    <div class="dm-account-dock" id="dm-account-dock" hidden>
-      <button type="button" class="dm-account-avatar-btn" id="dm-account-avatar-btn" popovertarget="dm-account-popover" aria-label="Account and personal preferences">
-        <img class="dm-account-avatar-img" id="dm-account-avatar-img" alt="" width="30" height="30" hidden>
-        <span class="dm-account-avatar-fallback" id="dm-account-avatar-fallback" aria-hidden="true">U</span>
-        <span class="dm-account-tier-dot" id="dm-account-tier-dot" aria-hidden="true"></span>
-      </button>
-      <section class="dm-account-popover" id="dm-account-popover" popover aria-labelledby="dm-account-handle">
-        <header class="dm-account-pop-head">
-          <div class="dm-account-identity">
-            <span class="dm-account-pop-avatar" aria-hidden="true">
-              <img id="dm-account-pop-avatar-img" alt="" width="32" height="32" hidden>
-              <span id="dm-account-pop-avatar-fallback">U</span>
-            </span>
-            <div class="dm-account-identity-meta">
-              <strong id="dm-account-handle">Signed in</strong>
-              <span class="dm-tier-pill" id="dm-account-tier-pill" data-access-tier="free">Free</span>
-            </div>
-          </div>
-          <button type="button" class="ds-btn ds-btn-ghost ds-btn-sm" popovertarget="dm-account-popover" popovertargetaction="hide" aria-label="Close account menu">&times;</button>
-        </header>
-        <div class="dm-account-pref-group">
-          <span class="dm-account-pref-label">Appearance</span>
-          <div class="dm-pref-segment" role="group" aria-label="Appearance theme">
-            <button type="button" class="dm-pref-seg-btn" id="dm-pref-theme-light" data-theme-choice="light">Light</button>
-            <button type="button" class="dm-pref-seg-btn" id="dm-pref-theme-dark" data-theme-choice="dark">Dark</button>
-            <button type="button" class="dm-pref-seg-btn" id="dm-pref-theme-system" data-theme-choice="system">System</button>
-          </div>
-        </div>
-        <div class="dm-account-pop-actions">
-          <button type="button" class="ds-btn ds-btn-primary" id="dm-pref-open-settings" style="width:100%">Settings</button>
-          <button type="button" class="ds-btn ds-btn-secondary" id="dm-pref-open-shortcuts" style="width:100%">Keyboard shortcuts</button>
-          <button type="button" class="ds-btn ds-btn-ghost" id="dm-pref-signout" style="width:100%">Sign out</button>
-        </div>
       </section>
     </div>
 

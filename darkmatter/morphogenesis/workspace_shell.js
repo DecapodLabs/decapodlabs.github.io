@@ -48,6 +48,55 @@ import {
 } from './workspace_amnion.js';
 import { mountMesh3DView, SPATIAL_MESH_REPRESENTATIONS, getCameraPresetsForView } from './workspace_mesh3d.js';
 import { mountPlanarView } from './workspace_planar.js';
+import {
+  WORKSTATION_PERF_SCHEMA,
+  WORKSTATION_PERF_BUDGETS,
+  createWorkstationPerfMonitor,
+  createVisibilityRenderScheduler,
+} from './workstation_perf.js';
+import {
+  WORKSTATION_LAYOUT_SCHEMA,
+  WORKSTATION_SURFACE_KINDS,
+  createComposableWorkspaceController,
+} from './workstation_shell.js';
+import {
+  COMMAND_SYSTEM_SCHEMA,
+  COMMAND_MODES,
+  generateTargetHintLabels,
+  buildDisambiguatedTargetHints,
+  createModalCommandSystem,
+} from './workstation_commands.js';
+import {
+  TERMINAL_SURFACE_SCHEMA,
+  TERMINAL_EMULATOR_ENGINE,
+  createTerminalSurfaceController,
+} from './terminal_surface.js';
+import {
+  BROWSER_SURFACE_SCHEMA,
+  classifyBrowserNavigationUrl,
+  createIsolatedBrowserController,
+} from './browser_surface.js';
+
+export {
+  WORKSTATION_PERF_SCHEMA,
+  WORKSTATION_PERF_BUDGETS,
+  createWorkstationPerfMonitor,
+  createVisibilityRenderScheduler,
+  WORKSTATION_LAYOUT_SCHEMA,
+  WORKSTATION_SURFACE_KINDS,
+  createComposableWorkspaceController,
+  COMMAND_SYSTEM_SCHEMA,
+  COMMAND_MODES,
+  generateTargetHintLabels,
+  buildDisambiguatedTargetHints,
+  createModalCommandSystem,
+  TERMINAL_SURFACE_SCHEMA,
+  TERMINAL_EMULATOR_ENGINE,
+  createTerminalSurfaceController,
+  BROWSER_SURFACE_SCHEMA,
+  classifyBrowserNavigationUrl,
+  createIsolatedBrowserController,
+};
 
 const SPATIAL_REPR_SET = new Set(SPATIAL_MESH_REPRESENTATIONS);
 
@@ -130,7 +179,37 @@ export const WORKSPACE_SHELL_CONTRACT = Object.freeze({
 });
 
 const DARKMATTER_PRO_BASE_URL = ['https:', '', 'decapodlabs.ai', 'darkmatter', ''].join('/');
+const DARKMATTER_PRO_PRICING_URL = ['https:', '', 'decapodlabs.ai', 'pricing', ''].join('/');
+const DARKMATTER_PRO_PROCUREMENT_URL = ['https:', '', 'decapodlabs.ai', 'trust', '#procurement'].join('/');
 const DARKMATTER_REPO_SLUG_RE = /^[A-Za-z0-9_.-]{1,100}\/[A-Za-z0-9_.-]{1,100}$/;
+
+export const DARKMATTER_PRO_PURCHASE_CONTRACT_VERSION = 'darkmatter_pro';
+export const DARKMATTER_PRO_INTENT_STORAGE_KEY = 'darkmatter.pro.purchase_intent.v1';
+export const DARKMATTER_PRO_NO_DUPLICATE_CHARGE_NOTICE =
+  'Your Darkmatter Pro payment is already confirmed. Resuming activation will not charge you twice.';
+export const DARKMATTER_PRO_ESTIMATE_DISCLOSURE =
+  'Estimate before applicable tax · Final confirmed price and renewal terms shown before Stripe Checkout';
+export const DARKMATTER_PRO_PRICING = Object.freeze({
+  contributorMonthlyCents: 5000,
+  contributorAnnualCents: 55200,
+  observerMonthlyCents: 2000,
+  observerAnnualCents: 22080,
+  annualSavingsPct: 8,
+});
+
+export const DARKMATTER_PRO_ACTIVATION_STAGES = Object.freeze([
+  Object.freeze({ id: 'purchase', index: 0, label: 'Purchase' }),
+  Object.freeze({ id: 'settlement_verified', index: 1, label: 'Settlement verified' }),
+  Object.freeze({ id: 'organization_provisioned', index: 2, label: 'Organization provisioned' }),
+  Object.freeze({ id: 'repository_authorized', index: 3, label: 'Repository authorized' }),
+  Object.freeze({ id: 'seats_assigned', index: 4, label: 'Seats assigned' }),
+  Object.freeze({ id: 'workspace_connected', index: 5, label: 'Workspace connected' }),
+  Object.freeze({ id: 'first_shared_evidence_verified', index: 6, label: 'First shared evidence verified' }),
+]);
+
+const DARKMATTER_PRO_STAGE_INDEX = new Map(
+  DARKMATTER_PRO_ACTIVATION_STAGES.map((stage) => [stage.id, stage.index])
+);
 
 export function isAllowedDarkmatterExternalUrl(rawUrl) {
   const trimmed = String(rawUrl || '').trim();
@@ -163,73 +242,236 @@ export function isValidDarkmatterRepoSlug(raw) {
 
 export function validateDarkmatterProSeatPlan({
   repository = '',
-  contributors = 1,
+  repo = '',
+  seats,
+  contributors,
   observers = 0,
-  cadence = 'month',
+  billing,
+  cadence,
+  repos = 1,
 } = {}) {
-  const repo = String(repository || '').trim();
-  const cNum = Number(contributors);
+  const repoSlug = String(repository || repo || '').trim();
+  const cNum = Number(seats !== undefined ? seats : (contributors !== undefined ? contributors : 1));
   const oNum = Number(observers);
-  const normCadence = cadence === 'year' ? 'year' : 'month';
+  const rNum = Number(repos);
+  const rawBilling = String(billing !== undefined ? billing : (cadence !== undefined ? cadence : 'month')).toLowerCase().trim();
+  const normBilling = rawBilling === 'year' ? 'year' : 'month';
   if (!Number.isInteger(cNum) || cNum < 1) {
+    const safeSeats = Number.isFinite(cNum) ? Math.trunc(cNum) : 0;
+    const safeObs = Number.isInteger(oNum) && oNum >= 0 ? oNum : 0;
+    const safeRepos = Number.isInteger(rNum) && rNum >= 1 ? rNum : 1;
     return {
       valid: false,
-      repository: repo,
-      contributors: Number.isFinite(cNum) ? Math.trunc(cNum) : 0,
-      observers: Number.isInteger(oNum) && oNum >= 0 ? oNum : 0,
-      cadence: normCadence,
+      purchaseContract: DARKMATTER_PRO_PURCHASE_CONTRACT_VERSION,
+      source: 'desktop',
+      repository: repoSlug,
+      repos: safeRepos,
+      seats: safeSeats,
+      contributors: safeSeats,
+      observers: safeObs,
+      billing: normBilling,
+      cadence: normBilling,
       error: 'At least 1 Contributor seat is required to purchase Darkmatter Pro.',
     };
   }
   if (!Number.isInteger(oNum) || oNum < 0) {
+    const safeRepos = Number.isInteger(rNum) && rNum >= 1 ? rNum : 1;
     return {
       valid: false,
-      repository: repo,
+      purchaseContract: DARKMATTER_PRO_PURCHASE_CONTRACT_VERSION,
+      source: 'desktop',
+      repository: repoSlug,
+      repos: safeRepos,
+      seats: cNum,
       contributors: cNum,
       observers: 0,
-      cadence: normCadence,
+      billing: normBilling,
+      cadence: normBilling,
       error: 'Observer seats must be 0 or more.',
     };
   }
-  if (repo && !isValidDarkmatterRepoSlug(repo)) {
+  if (!Number.isInteger(rNum) || rNum < 1) {
     return {
       valid: false,
-      repository: repo,
+      purchaseContract: DARKMATTER_PRO_PURCHASE_CONTRACT_VERSION,
+      source: 'desktop',
+      repository: repoSlug,
+      repos: Number.isFinite(rNum) ? Math.trunc(rNum) : 0,
+      seats: cNum,
       contributors: cNum,
       observers: oNum,
-      cadence: normCadence,
+      billing: normBilling,
+      cadence: normBilling,
+      error: 'At least 1 shared repository is required to purchase Darkmatter Pro.',
+    };
+  }
+  if (repoSlug && !isValidDarkmatterRepoSlug(repoSlug)) {
+    return {
+      valid: false,
+      purchaseContract: DARKMATTER_PRO_PURCHASE_CONTRACT_VERSION,
+      source: 'desktop',
+      repository: repoSlug,
+      repos: rNum,
+      seats: cNum,
+      contributors: cNum,
+      observers: oNum,
+      billing: normBilling,
+      cadence: normBilling,
       error: 'Repository must be a valid GitHub owner/repo slug.',
     };
   }
   return {
     valid: true,
-    repository: repo,
+    purchaseContract: DARKMATTER_PRO_PURCHASE_CONTRACT_VERSION,
+    source: 'desktop',
+    repository: repoSlug,
+    repos: rNum,
+    seats: cNum,
     contributors: cNum,
     observers: oNum,
-    cadence: normCadence,
+    billing: normBilling,
+    cadence: normBilling,
     error: '',
+  };
+}
+
+function formatDarkmatterUsdFromCents(cents) {
+  const safe = Number.isFinite(cents) ? Math.max(0, Math.round(cents)) : 0;
+  const dollars = safe / 100;
+  if (safe % 100 === 0) {
+    return `$${dollars.toLocaleString('en-US')}`;
+  }
+  return `$${dollars.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+export function calculateDarkmatterProEstimate({
+  seats,
+  contributors,
+  observers = 0,
+  billing,
+  cadence,
+  repos = 1,
+} = {}) {
+  const plan = validateDarkmatterProSeatPlan({
+    seats,
+    contributors,
+    observers,
+    billing,
+    cadence,
+    repos,
+  });
+  if (!plan.valid) {
+    return {
+      valid: false,
+      error: plan.error,
+      billing: plan.billing,
+      seats: plan.seats,
+      contributors: plan.seats,
+      observers: plan.observers,
+      repos: plan.repos,
+      subtotalCents: 0,
+      monthlyTotalCents: 0,
+      annualTotalCents: 0,
+      annualSavingsCents: 0,
+      annualSavingsPct: DARKMATTER_PRO_PRICING.annualSavingsPct,
+      formattedSubtotal: '',
+      formattedSavings: '',
+      breakdownText: '',
+      savingsText: '',
+      disclosure: DARKMATTER_PRO_ESTIMATE_DISCLOSURE,
+    };
+  }
+  const monthlyPerRepoCents =
+    plan.seats * DARKMATTER_PRO_PRICING.contributorMonthlyCents +
+    plan.observers * DARKMATTER_PRO_PRICING.observerMonthlyCents;
+  const annualPerRepoCents =
+    plan.seats * DARKMATTER_PRO_PRICING.contributorAnnualCents +
+    plan.observers * DARKMATTER_PRO_PRICING.observerAnnualCents;
+  const monthlyTotalCents = monthlyPerRepoCents * plan.repos;
+  const annualTotalCents = annualPerRepoCents * plan.repos;
+  const annualSavingsCents = monthlyTotalCents * 12 - annualTotalCents;
+  const isAnnual = plan.billing === 'year';
+  const subtotalCents = isAnnual ? annualTotalCents : monthlyTotalCents;
+  const suffix = isAnnual ? '/yr' : '/mo';
+  const formattedSubtotal = `${formatDarkmatterUsdFromCents(subtotalCents)}${suffix}`;
+  const formattedSavings = `${formatDarkmatterUsdFromCents(annualSavingsCents)}/yr`;
+
+  const parts = [
+    `${plan.seats} Contributor${plan.seats === 1 ? '' : 's'} \u00d7 ${isAnnual ? '$552/yr' : '$50/mo'}`,
+  ];
+  if (plan.observers > 0) {
+    parts.push(`${plan.observers} Observer${plan.observers === 1 ? '' : 's'} \u00d7 ${isAnnual ? '$220.80/yr' : '$20/mo'}`);
+  }
+  let breakdownText = parts.join(' · ');
+  if (plan.repos > 1) {
+    breakdownText += ` \u00d7 ${plan.repos} shared repos`;
+  }
+  breakdownText += ' · $0 per agent';
+
+  const savingsText = isAnnual
+    ? `Includes ${DARKMATTER_PRO_PRICING.annualSavingsPct}% annual savings (save ${formattedSavings} vs monthly).`
+    : `Switch to annual billing to save ${DARKMATTER_PRO_PRICING.annualSavingsPct}% (${formattedSavings}).`;
+
+  return {
+    valid: true,
+    error: '',
+    billing: plan.billing,
+    seats: plan.seats,
+    contributors: plan.seats,
+    observers: plan.observers,
+    repos: plan.repos,
+    subtotalCents,
+    monthlyTotalCents,
+    annualTotalCents,
+    annualSavingsCents,
+    annualSavingsPct: DARKMATTER_PRO_PRICING.annualSavingsPct,
+    formattedSubtotal,
+    formattedSavings,
+    breakdownText,
+    savingsText,
+    disclosure: DARKMATTER_PRO_ESTIMATE_DISCLOSURE,
   };
 }
 
 export function buildDarkmatterProCheckoutUrl({
   repository = '',
-  contributors = 1,
+  repo = '',
+  seats,
+  contributors,
   observers = 0,
-  cadence = 'month',
+  billing,
+  cadence,
+  repos = 1,
   baseUrl = DARKMATTER_PRO_BASE_URL,
 } = {}) {
-  const plan = validateDarkmatterProSeatPlan({ repository, contributors, observers, cadence });
+  const plan = validateDarkmatterProSeatPlan({
+    repository,
+    repo,
+    seats,
+    contributors,
+    observers,
+    billing,
+    cadence,
+    repos,
+  });
   if (!plan.valid) return '';
   const safeBase = isAllowedDarkmatterExternalUrl(baseUrl) ? baseUrl : DARKMATTER_PRO_BASE_URL;
   const u = new URL(safeBase);
   if (u.hostname.toLowerCase() !== 'decapodlabs.ai' && !u.hostname.toLowerCase().endsWith('.decapodlabs.ai')) {
     return '';
   }
-  if (plan.repository) u.searchParams.set('repo', plan.repository);
-  u.searchParams.set('contributors', String(plan.contributors));
+  u.searchParams.set('intent', 'onboard');
+  u.searchParams.set('purchase_contract', DARKMATTER_PRO_PURCHASE_CONTRACT_VERSION);
+  u.searchParams.set('seats', String(plan.seats));
   u.searchParams.set('observers', String(plan.observers));
-  u.searchParams.set('cadence', plan.cadence);
+  u.searchParams.set('billing', plan.billing);
+  if (plan.repos > 1) {
+    u.searchParams.set('repos', String(plan.repos));
+  }
   u.searchParams.set('source', 'desktop');
+  if (plan.repository) {
+    u.searchParams.set('repo', plan.repository);
+  }
   return u.toString();
 }
 
@@ -240,13 +482,50 @@ export function shouldShowLocalProDiscovery({
   airGapEnforced = false,
   dismissed = false,
   verifiedRole = '',
+  promotionalSuppressed = false,
+  priorPurchaser = false,
 } = {}) {
   if (surface !== 'local_desktop') return false;
-  if (airGapEnforced || dismissed || verifiedEnrolled) return false;
+  if (airGapEnforced || dismissed || verifiedEnrolled || promotionalSuppressed || priorPurchaser) return false;
   const role = String(verifiedRole || '').toLowerCase().trim();
   if (role === 'observer') return false;
   const backend = String(repoBackend || 'local').toLowerCase().trim();
   return backend !== 'darkmatter' && backend !== 'cloud' && backend !== 'dactyl';
+}
+
+export function evaluateLocalTeamSharingBanner({
+  surface = 'local_desktop',
+  repoBackend = 'local',
+  verifiedEnrolled = false,
+  accessState = null,
+  dismissed = false,
+  loading = false,
+  hasHandler = false,
+} = {}) {
+  const st = accessState || createSharedAccessControllerState();
+  const backend = String(repoBackend || 'local').toLowerCase().trim();
+  const isSharedBackend = backend === 'darkmatter' || backend === 'cloud' || backend === 'dactyl';
+  const isSharedSource = st.source === 'shared' || st.source === 'darkmatter' || st.source === 'cloud' || st.source === 'hosted_web';
+  const observerBanner = evaluateObserverBanner(st);
+  const isVerifiedObserver = observerBanner.visible || (st.roleVerified && String(st.role || '').toLowerCase() === 'observer');
+
+  let suppressedReason = '';
+  if (surface !== 'local_desktop') suppressedReason = 'non_local_surface';
+  else if (!hasHandler) suppressedReason = 'no_handler';
+  else if (loading) suppressedReason = 'loading';
+  else if (isVerifiedObserver) suppressedReason = 'observer_banner_active';
+  else if (isSharedSource || isSharedBackend || verifiedEnrolled) suppressedReason = 'shared_workspace';
+  else if (dismissed) suppressedReason = 'dismissed';
+
+  const isShared = isSharedSource || isSharedBackend || Boolean(verifiedEnrolled);
+  return Object.freeze({
+    visible: suppressedReason === '',
+    workspaceSource: isShared ? 'shared' : 'local',
+    sourceLabel: isShared ? 'Shared workspace' : 'Local checkout · Not shared',
+    text: isShared ? '' : 'Tasks, decisions, history, and proofs stay on this machine.',
+    actionLabel: 'Share with team',
+    suppressedReason,
+  });
 }
 
 export function createDarkmatterProControllerState({ airGapEnforced = false } = {}) {
@@ -266,15 +545,213 @@ export function createDarkmatterProControllerState({ airGapEnforced = false } = 
     contributors: 1,
     observers: 0,
     cadence: 'month',
+    repos: 1,
     notice: '',
     error: '',
     airGapBlocked: Boolean(airGapEnforced),
     awaitingBrowserReturn: false,
+    purchaseCanceled: false,
     discoveryDismissed: false,
     accountSession: false,
     accountName: '',
     avatarUrl: '',
     accountSync: null,
+    settlementVerified: false,
+    organizationProvisioned: false,
+    repositoryAuthorized: false,
+    seatsAssigned: false,
+    workspaceConnected: false,
+    firstSharedEvidenceVerified: false,
+    activationStage: '',
+    resumeActivationUrl: '',
+    priorPurchaser: false,
+    promotionalSuppressed: false,
+  };
+}
+
+export function persistDarkmatterProPurchaseIntent(storage, state) {
+  if (!storage || typeof storage.setItem !== 'function' || !state || typeof state !== 'object') return false;
+  const plan = validateDarkmatterProSeatPlan({
+    repository: state.selectedRepo || state.detectedRepo || '',
+    seats: state.contributors,
+    observers: state.observers,
+    billing: state.cadence,
+    repos: state.repos,
+  });
+  if (!plan.valid) return false;
+  try {
+    storage.setItem(DARKMATTER_PRO_INTENT_STORAGE_KEY, JSON.stringify({
+      version: DARKMATTER_PRO_PURCHASE_CONTRACT_VERSION,
+      account: String(state.account || '').trim(),
+      selectedRepo: plan.repository,
+      contributors: plan.seats,
+      observers: plan.observers,
+      cadence: plan.billing,
+      repos: plan.repos,
+      awaitingBrowserReturn: Boolean(state.awaitingBrowserReturn),
+    }));
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+export function clearDarkmatterProPurchaseIntent(storage) {
+  if (!storage || typeof storage.removeItem !== 'function') return false;
+  try {
+    storage.removeItem(DARKMATTER_PRO_INTENT_STORAGE_KEY);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+export function restoreDarkmatterProPurchaseIntent(storage, baseState) {
+  const base = baseState ? { ...baseState } : createDarkmatterProControllerState();
+  if (!storage || typeof storage.getItem !== 'function') return base;
+  let raw = '';
+  try {
+    raw = storage.getItem(DARKMATTER_PRO_INTENT_STORAGE_KEY) || '';
+  } catch (_) {
+    return base;
+  }
+  if (!raw) return base;
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (_) {
+    clearDarkmatterProPurchaseIntent(storage);
+    return base;
+  }
+  if (
+    !parsed ||
+    typeof parsed !== 'object' ||
+    (parsed.version !== DARKMATTER_PRO_PURCHASE_CONTRACT_VERSION && parsed.version !== 'v1')
+  ) {
+    clearDarkmatterProPurchaseIntent(storage);
+    return base;
+  }
+  const storedAccount = String(parsed.account || '').trim();
+  const baseAccount = String(base.account || '').trim();
+  if (storedAccount && baseAccount && storedAccount.toLowerCase() !== baseAccount.toLowerCase()) {
+    clearDarkmatterProPurchaseIntent(storage);
+    return base;
+  }
+  const plan = validateDarkmatterProSeatPlan({
+    repository: parsed.selectedRepo || '',
+    seats: parsed.contributors,
+    observers: parsed.observers,
+    billing: parsed.cadence,
+    repos: parsed.repos,
+  });
+  if (!plan.valid) return base;
+  return {
+    ...base,
+    selectedRepo: plan.repository || base.selectedRepo,
+    contributors: plan.seats,
+    observers: plan.observers,
+    cadence: plan.billing,
+    repos: plan.repos,
+    awaitingBrowserReturn: Boolean(parsed.awaitingBrowserReturn),
+  };
+}
+
+export function evaluateDarkmatterProActivation(proState) {
+  const st = proState && typeof proState === 'object' ? proState : createDarkmatterProControllerState();
+  const explicitStageIdx = DARKMATTER_PRO_STAGE_INDEX.has(st.activationStage)
+    ? DARKMATTER_PRO_STAGE_INDEX.get(st.activationStage)
+    : -1;
+
+  const firstSharedEvidenceVerified = Boolean(
+    st.firstSharedEvidenceVerified || explicitStageIdx >= 6
+  );
+  const workspaceConnected = Boolean(
+    st.workspaceConnected || st.repoBackendIsCloud || firstSharedEvidenceVerified || explicitStageIdx >= 5
+  );
+  const seatsAssigned = Boolean(
+    st.seatsAssigned || workspaceConnected || explicitStageIdx >= 4
+  );
+  const repositoryAuthorized = Boolean(
+    st.repositoryAuthorized || st.detectedRepoEnrolled || seatsAssigned || explicitStageIdx >= 3
+  );
+  const organizationProvisioned = Boolean(
+    st.organizationProvisioned || repositoryAuthorized || explicitStageIdx >= 2
+  );
+  const settlementVerified = Boolean(
+    st.settlementVerified || organizationProvisioned || explicitStageIdx >= 1
+  );
+  const purchaseStartedOrPaid = Boolean(
+    settlementVerified || st.awaitingBrowserReturn || explicitStageIdx >= 0
+  );
+
+  const flags = [
+    purchaseStartedOrPaid,
+    settlementVerified,
+    organizationProvisioned,
+    repositoryAuthorized,
+    seatsAssigned,
+    workspaceConnected,
+    firstSharedEvidenceVerified,
+  ];
+
+  const firstIncompleteIdx = flags.findIndex((done) => !done);
+  const activationComplete = firstIncompleteIdx === -1;
+  const currentIdx = activationComplete ? DARKMATTER_PRO_ACTIVATION_STAGES.length - 1 : firstIncompleteIdx;
+  const stages = DARKMATTER_PRO_ACTIVATION_STAGES.map((stage, idx) => ({
+    ...stage,
+    status: flags[idx] ? 'complete' : (idx === currentIdx ? 'current' : 'pending'),
+  }));
+  const completedCount = flags.filter(Boolean).length;
+  const paymentVerified = settlementVerified;
+  const activationPending = paymentVerified && !activationComplete;
+  const blockDuplicatePurchase = paymentVerified;
+
+  let resumeAction = null;
+  if (activationPending) {
+    const safeResumeUrl = isAllowedDarkmatterExternalUrl(st.resumeActivationUrl)
+      ? String(st.resumeActivationUrl).trim()
+      : '';
+    if (!st.authenticated) {
+      resumeAction = {
+        kind: 'sign_in',
+        label: 'Resume Activation: Sign in with GitHub',
+        url: '',
+      };
+    } else if (repositoryAuthorized && !workspaceConnected) {
+      resumeAction = {
+        kind: 'enable_repo_backend',
+        label: 'Resume Activation: Enable Darkmatter Pro for this repo',
+        url: '',
+      };
+    } else if (safeResumeUrl) {
+      resumeAction = {
+        kind: 'open_resume_url',
+        label: 'Resume Activation on decapodlabs.ai \u2197',
+        url: safeResumeUrl,
+      };
+    } else {
+      resumeAction = {
+        kind: 'refresh_status',
+        label: 'Resume Activation: Refresh Status',
+        url: '',
+      };
+    }
+  }
+
+  const currentStage = stages[currentIdx];
+  return {
+    stages,
+    completedCount,
+    totalStages: DARKMATTER_PRO_ACTIVATION_STAGES.length,
+    currentStage,
+    currentStageId: currentStage.id,
+    currentStageLabel: currentStage.label,
+    paymentVerified,
+    activationPending,
+    activationComplete,
+    blockDuplicatePurchase,
+    noDuplicateChargeNotice: blockDuplicatePurchase ? DARKMATTER_PRO_NO_DUPLICATE_CHARGE_NOTICE : '',
+    resumeAction,
   };
 }
 
@@ -304,18 +781,18 @@ export function describeDarkmatterAccountSync(sync) {
   const n = (v, one, many) => `${v} ${v === 1 ? one : many}`;
   switch (sync.status) {
     case 'synced':
-      return `Synced ${n(sync.accountRepositoryCount, 'GitHub repository', 'GitHub repositories')} and ${n(sync.importedRepositoryCount, 'imported repository', 'imported repositories')} to your Decapod Cloud account.`;
+      return `Synced ${n(sync.accountRepositoryCount, 'GitHub repository', 'GitHub repositories')} and ${n(sync.importedRepositoryCount, 'imported repository', 'imported repositories')} to your Darkmatter Pro account.`;
     case 'syncing':
-      return 'Syncing your GitHub profile and repositories to Decapod Cloud...';
+      return 'Syncing your GitHub profile and repositories to Darkmatter Pro...';
     case 'pending_service':
     case 'failed':
       return sync.error || 'Repository sync will retry automatically.';
     default:
-      return 'Your GitHub profile and repositories will sync to Decapod Cloud.';
+      return 'Your GitHub profile and repositories will sync to Darkmatter Pro.';
   }
 }
 
-export function reconcileDarkmatterProStatus(prevState, statusPayload) {
+export function reconcileDarkmatterProStatus(prevState, statusPayload, { storage = null } = {}) {
   const prev = prevState || createDarkmatterProControllerState();
   const st = statusPayload && typeof statusPayload === 'object' ? statusPayload : {};
   const nextAuth = Boolean(st.authenticated);
@@ -333,6 +810,38 @@ export function reconcileDarkmatterProStatus(prevState, statusPayload) {
   const enrolledRepos = nextAuth && Array.isArray(st.enrolled_repos)
     ? st.enrolled_repos.map((r) => String(r || '').trim()).filter((r) => isValidDarkmatterRepoSlug(r))
     : [];
+  const detectedRepoEnrolled = Boolean(
+    nextAuth && (st.detected_repo_enrolled || (detectedRepo && enrolledRepos.some((r) => r.toLowerCase() === detectedRepo.toLowerCase())))
+  );
+  const paymentStatusRaw = String(st.payment_status || st.purchase_status || '').toLowerCase().trim();
+  const marketingElig = String(st.marketing_eligibility || '').toLowerCase().trim();
+  const explicitSettlement = st.settlement_verified === true || paymentStatusRaw === 'paid' || paymentStatusRaw === 'settled' || paymentStatusRaw === 'verified';
+  const explicitOrgProvisioned = st.organization_provisioned === true || (nextAuth && Array.isArray(st.organizations) && st.organizations.length > 0);
+  const explicitRepoAuthorized = st.repository_authorized === true || detectedRepoEnrolled;
+  const explicitSeatsAssigned = st.seats_assigned === true || (Number.isInteger(st.assigned_seats) && st.assigned_seats > 0) || (nextAuth && Array.isArray(st.members) && st.members.length > 0);
+  const explicitWorkspaceConnected = st.workspace_connected === true || repoBackendIsCloud;
+  const explicitEvidenceVerified = st.first_shared_evidence_verified === true || st.shared_evidence_verified === true;
+  const explicitPriorPurchaser = Boolean(
+    st.prior_purchaser === true ||
+    marketingElig === 'paid' ||
+    explicitSettlement ||
+    enrolledRepos.length > 0 ||
+    repoBackendIsCloud
+  );
+  const explicitPromoSuppressed = Boolean(
+    st.promotional_suppressed === true ||
+    explicitPriorPurchaser ||
+    marketingElig === 'paid' ||
+    marketingElig === 'suppressed' ||
+    marketingElig === 'ineligible'
+  );
+  const rawActivationStage = String(st.activation_stage || '').toLowerCase().trim();
+  const activationStage = DARKMATTER_PRO_STAGE_INDEX.has(rawActivationStage) ? rawActivationStage : '';
+  const resumeActivationUrl = isAllowedDarkmatterExternalUrl(st.resume_activation_url)
+    ? String(st.resume_activation_url).trim()
+    : '';
+  const checkoutCanceled = st.checkout_canceled === true || st.canceled === true;
+
   const next = {
     ...prev,
     checked: true,
@@ -343,11 +852,22 @@ export function reconcileDarkmatterProStatus(prevState, statusPayload) {
     repoBackendIsCloud,
     detectedRepo,
     enrolledRepos,
-    detectedRepoEnrolled: Boolean(nextAuth && (st.detected_repo_enrolled || (detectedRepo && enrolledRepos.some((r) => r.toLowerCase() === detectedRepo.toLowerCase())))),
+    detectedRepoEnrolled,
     accountSession: Boolean(nextAuth && st.account_session === true),
     accountName: nextAuth && typeof st.account_name === 'string' ? st.account_name.trim().slice(0, 120) : '',
     avatarUrl: nextAuth && isSameOriginAvatarPath(st.account_avatar_url) ? st.account_avatar_url : '',
     accountSync: normalizeDarkmatterAccountSync(st.account_sync),
+    settlementVerified: nextAuth ? Boolean(explicitSettlement || prev.settlementVerified) : explicitSettlement,
+    organizationProvisioned: nextAuth ? Boolean(explicitOrgProvisioned || prev.organizationProvisioned) : false,
+    repositoryAuthorized: nextAuth ? Boolean(explicitRepoAuthorized || prev.repositoryAuthorized) : false,
+    seatsAssigned: nextAuth ? Boolean(explicitSeatsAssigned || prev.seatsAssigned) : false,
+    workspaceConnected: Boolean(explicitWorkspaceConnected),
+    firstSharedEvidenceVerified: nextAuth ? Boolean(explicitEvidenceVerified || prev.firstSharedEvidenceVerified) : false,
+    priorPurchaser: nextAuth ? Boolean(explicitPriorPurchaser || prev.priorPurchaser) : explicitPriorPurchaser,
+    promotionalSuppressed: nextAuth ? Boolean(explicitPromoSuppressed || prev.promotionalSuppressed) : explicitPromoSuppressed,
+    activationStage: activationStage || (nextAuth ? prev.activationStage : ''),
+    resumeActivationUrl: resumeActivationUrl || (nextAuth ? prev.resumeActivationUrl : ''),
+    purchaseCanceled: checkoutCanceled,
     error: '',
   };
   if (signedOut || switchedAccount) {
@@ -355,10 +875,30 @@ export function reconcileDarkmatterProStatus(prevState, statusPayload) {
     next.contributors = 1;
     next.observers = 0;
     next.cadence = 'month';
+    next.repos = 1;
     next.awaitingBrowserReturn = false;
+    next.purchaseCanceled = false;
+    next.settlementVerified = switchedAccount ? explicitSettlement : false;
+    next.organizationProvisioned = switchedAccount ? explicitOrgProvisioned : false;
+    next.repositoryAuthorized = switchedAccount ? explicitRepoAuthorized : false;
+    next.seatsAssigned = switchedAccount ? explicitSeatsAssigned : false;
+    next.workspaceConnected = switchedAccount ? explicitWorkspaceConnected : false;
+    next.firstSharedEvidenceVerified = switchedAccount ? explicitEvidenceVerified : false;
+    next.priorPurchaser = switchedAccount ? explicitPriorPurchaser : false;
+    next.promotionalSuppressed = switchedAccount ? explicitPromoSuppressed : false;
+    next.activationStage = switchedAccount ? activationStage : '';
+    next.resumeActivationUrl = switchedAccount ? resumeActivationUrl : '';
     next.notice = signedOut ? 'Signed out. Pending Pro selections were cleared.' : `Switched account to ${nextAccount}. Pending selections were reset.`;
-  } else if (!next.selectedRepo && detectedRepo) {
-    next.selectedRepo = detectedRepo;
+    clearDarkmatterProPurchaseIntent(storage);
+  } else {
+    if (!next.selectedRepo && detectedRepo) {
+      next.selectedRepo = detectedRepo;
+    }
+    if (checkoutCanceled) {
+      next.awaitingBrowserReturn = false;
+      next.notice = 'Checkout was canceled. Your selected Darkmatter Pro seat plan was preserved.';
+    }
+    persistDarkmatterProPurchaseIntent(storage, next);
   }
   return next;
 }
@@ -990,8 +1530,37 @@ export function createSharedAccessCoordinator({
   };
 }
 
+const WORKSPACE_SVG_NS = ['http:', '', 'www.w3.org', '2000', 'svg'].join('/');
+
+const WORKSPACE_MIC_ICON_SHAPES = Object.freeze([
+  ['rect', { x: '6', y: '2.2', width: '4', height: '7.2', rx: '2' }],
+  ['path', { d: 'M3.8 7.8a4.2 4.2 0 0 0 8.4 0M8 12v2.2M5.8 14.2h4.4' }],
+]);
+
+function createWorkspaceIconSvg(doc, shapes, size = 15) {
+  const svg = typeof doc.createElementNS === 'function'
+    ? doc.createElementNS(WORKSPACE_SVG_NS, 'svg')
+    : doc.createElement('svg');
+  svg.setAttribute('width', String(size));
+  svg.setAttribute('height', String(size));
+  svg.setAttribute('viewBox', '0 0 16 16');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.55');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  for (const [tag, attrs] of shapes) {
+    const elNode = typeof doc.createElementNS === 'function'
+      ? doc.createElementNS(WORKSPACE_SVG_NS, tag)
+      : doc.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) elNode.setAttribute(k, String(v));
+    svg.appendChild(elNode);
+  }
+  return svg;
+}
+
 function buildWorkspaceSkeleton(doc, rootEl) {
-  const SVG_NS = ['http:', '', 'www.w3.org', '2000', 'svg'].join('/');
   const mk = (tag, attrs = {}, children = []) => {
     const node = doc.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
@@ -1003,28 +1572,7 @@ function buildWorkspaceSkeleton(doc, rootEl) {
     for (const c of children) if (c) node.appendChild(c);
     return node;
   };
-  const mkSvg = (shapes) => {
-    const svg = typeof doc.createElementNS === 'function'
-      ? doc.createElementNS(SVG_NS, 'svg')
-      : doc.createElement('svg');
-    svg.setAttribute('width', '15');
-    svg.setAttribute('height', '15');
-    svg.setAttribute('viewBox', '0 0 16 16');
-    svg.setAttribute('fill', 'none');
-    svg.setAttribute('stroke', 'currentColor');
-    svg.setAttribute('stroke-width', '1.55');
-    svg.setAttribute('stroke-linecap', 'round');
-    svg.setAttribute('stroke-linejoin', 'round');
-    svg.setAttribute('aria-hidden', 'true');
-    for (const [tag, attrs] of shapes) {
-      const elNode = typeof doc.createElementNS === 'function'
-        ? doc.createElementNS(SVG_NS, tag)
-        : doc.createElement(tag);
-      for (const [k, v] of Object.entries(attrs)) elNode.setAttribute(k, String(v));
-      svg.appendChild(elNode);
-    }
-    return svg;
-  };
+  const mkSvg = (shapes) => createWorkspaceIconSvg(doc, shapes, 15);
   const ICONS = {
     compare: [['rect', { x: '2', y: '3', width: '12', height: '10', rx: '2' }], ['line', { x1: '8', y1: '3', x2: '8', y2: '13' }]],
     addPane: [['rect', { x: '2', y: '3', width: '12', height: '10', rx: '2' }], ['line', { x1: '8', y1: '5.8', x2: '8', y2: '10.2' }], ['line', { x1: '5.8', y1: '8', x2: '10.2', y2: '8' }]],
@@ -1038,6 +1586,7 @@ function buildWorkspaceSkeleton(doc, rootEl) {
     camera: [['rect', { x: '2', y: '4.4', width: '8.6', height: '7.2', rx: '1.6' }], ['polygon', { points: '10.6,6.8 14.2,5.1 14.2,10.9 10.6,9.2' }]],
     info: [['circle', { cx: '8', cy: '4.6', r: '0.85', fill: 'currentColor', stroke: 'none' }], ['path', { d: 'M8 7.2v4.6' }]],
     user: [['circle', { cx: '8', cy: '5.5', r: '2.4' }], ['path', { d: 'M3.2 13.4c.7-2.2 2.5-3.4 4.8-3.4s4.1 1.2 4.8 3.4' }]],
+    mic: WORKSPACE_MIC_ICON_SHAPES,
   };
   const sep = () => mk('span', { className: 'pill-sep', 'aria-hidden': 'true' });
 
@@ -1080,6 +1629,13 @@ function buildWorkspaceSkeleton(doc, rootEl) {
 
   app.appendChild(mk('div', { id: 'context-banner-wrap', className: 'context-banner-wrap hidden', role: 'status', 'aria-live': 'polite' }));
   app.appendChild(mk('div', {
+    id: 'local-team-sharing-banner',
+    className: 'local-team-sharing-banner hidden',
+    role: 'region',
+    'aria-label': 'Local workspace sharing status',
+    'data-local-team-sharing-banner': 'true',
+  }));
+  app.appendChild(mk('div', {
     id: 'observer-access-banner',
     className: 'observer-access-banner hidden',
     role: 'region',
@@ -1103,7 +1659,6 @@ function buildWorkspaceSkeleton(doc, rootEl) {
       className: 'util-btn util-icon-btn view-guide-btn',
       type: 'button',
       'aria-label': 'View guide and legend',
-      'data-tip': 'View guide (I)',
       'aria-haspopup': 'dialog',
       'aria-expanded': 'false',
       'aria-controls': 'popover-view-guide',
@@ -1136,6 +1691,7 @@ function buildWorkspaceSkeleton(doc, rootEl) {
     ]),
     mk('button', { id: 'btn-amnion-mic', className: 'amnion-mic-trigger', type: 'button', 'aria-label': 'Talk to Amnion (V for voice, Cmd+V for Live Call)', title: 'Voice (V hold/latch) · Live Call (⌘V)' }, [
       mk('span', { className: 'amnion-mic-dot', 'aria-hidden': 'true' }),
+      mk('span', { className: 'amnion-mic-icon', 'aria-hidden': 'true' }, [mkSvg(ICONS.mic)]),
       mk('span', { id: 'amnion-mic-label', text: 'Speak' }),
       mk('kbd', { className: 'kbd-hint', text: 'V' }),
     ]),
@@ -1219,6 +1775,7 @@ function buildWorkspaceSkeleton(doc, rootEl) {
   app.appendChild(mk('aside', { id: 'drawer-identity-cockpit', className: 'glass-drawer drawer-right drawer-wave3b hidden', role: 'dialog', 'aria-label': 'Enterprise Identity Cockpit' }));
   app.appendChild(mk('aside', { id: 'drawer-warroom', className: 'glass-drawer drawer-right drawer-wave4a hidden', role: 'dialog', 'aria-label': 'Live Multiplayer War-Room' }));
   app.appendChild(mk('aside', { id: 'drawer-scorecards', className: 'glass-drawer drawer-right drawer-wave4a hidden', role: 'dialog', 'aria-label': 'Maturity Scorecards and Executive Briefings' }));
+  app.appendChild(mk('aside', { id: 'drawer-return-briefing', className: 'glass-drawer drawer-right hidden', role: 'dialog', 'aria-label': 'Return-to-Work Briefing', 'data-drawer': 'return-briefing' }));
   app.appendChild(mk('aside', { id: 'drawer-marketplace', className: 'glass-drawer drawer-right drawer-wave4a hidden', role: 'dialog', 'aria-label': 'Curated Extension Marketplace' }));
   app.appendChild(mk('aside', { id: 'drawer-sandbox', className: 'glass-drawer drawer-right drawer-wave4b hidden', role: 'dialog', 'aria-label': 'Pre-Merge Counterfactual Simulation Sandbox' }));
   app.appendChild(mk('aside', { id: 'drawer-diligence', className: 'glass-drawer drawer-right drawer-wave4b hidden', role: 'dialog', 'aria-label': 'M&A Technical Due Diligence, Sovereign Air-Gap and Partner Views' }));
@@ -1236,6 +1793,15 @@ function buildWorkspaceSkeleton(doc, rootEl) {
   app.appendChild(mk('div', { id: 'shortcuts-backdrop', className: 'amnion-backdrop hidden', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Keyboard Shortcuts' }, [
     mk('div', { id: 'shortcuts-card', className: 'dm-shortcuts-card' }),
   ]));
+  app.appendChild(mk('div', { id: 'dm-workstation-tabstrip', className: 'dm-ws-tabstrip hidden', role: 'tablist', 'aria-label': 'Workstation Tabs' }));
+  app.appendChild(mk('section', { id: 'dm-terminal-dock', className: 'dm-ws-terminal-dock hidden', role: 'region', 'aria-label': 'Repository Terminal', 'data-surface-kind': 'terminal' }));
+  app.appendChild(mk('section', { id: 'dm-browser-dock', className: 'dm-ws-browser-dock hidden', role: 'region', 'aria-label': 'Isolated Browser Surface', 'data-surface-kind': 'browser' }));
+  app.appendChild(mk('div', { id: 'dm-workstation-mode-pill', className: 'dm-ws-mode-pill hidden', role: 'status', 'aria-live': 'polite' }));
+  app.appendChild(mk('div', { id: 'dm-target-hints-layer', className: 'dm-ws-hints-layer hidden', role: 'dialog', 'aria-label': 'Keyboard Target Hints' }));
+  app.appendChild(mk('div', { id: 'dm-command-palette-backdrop', className: 'amnion-backdrop hidden', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Command Palette' }, [
+    mk('div', { id: 'dm-command-palette-card', className: 'dm-spotlight-card dm-ws-palette-card' }),
+  ]));
+
   app.appendChild(mk('div', { id: 'settings-backdrop', className: 'amnion-backdrop dm-settings-backdrop hidden', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Settings' }, [
     mk('div', { id: 'settings-modal', className: 'dm-settings-modal' }),
   ]));
@@ -1322,11 +1888,16 @@ export function mountWorkspace({
   initialView = '',
   theme = 'dark',
   hostMenuActions = null,
+  estateSwitchers = null,
+  hostIdentity = null,
+  buildInfo = null,
+  onLocalTeamSharing = null,
   onAddRepositories = null,
   onReorderRepositories = null,
   onRemoveRepository = null,
   onSelectRepo = null,
   onThemeChange = null,
+  proIntentStorage = null,
   exposeDiagnostics = false,
 } = {}) {
   if (!rootEl) throw new Error('mountWorkspace requires a rootEl container');
@@ -1366,6 +1937,10 @@ export function mountWorkspace({
   });
 
   appRoot.dataset.theme = store.theme;
+  const isNativeDesktopHost = Boolean(win?.webkit?.messageHandlers || typeof win?.darkmatterDesktopBuild === 'string');
+  if (isNativeDesktopHost) {
+    appRoot.dataset.nativeDesktop = 'true';
+  }
 
   const btnBrand = $id('btn-brand');
   const capabilityBanner = $id('capability-banner');
@@ -1460,8 +2035,10 @@ export function mountWorkspace({
   const btnRolePerspective = $id('btn-role-perspective');
   const rolePerspectiveLabel = $id('role-perspective-label');
   const contextBannerWrap = $id('context-banner-wrap');
+  const localTeamSharingBanner = $id('local-team-sharing-banner');
   const observerAccessBanner = $id('observer-access-banner');
   const popoverActionGuidance = $id('popover-action-guidance');
+  let localSharingBannerDismissed = false;
 
   const btnCompare = $id('btn-compare');
   const btnAddPane = $id('btn-add-pane');
@@ -1518,6 +2095,7 @@ export function mountWorkspace({
   const drawerIdentityCockpit = $id('drawer-identity-cockpit');
   const drawerWarRoom = $id('drawer-warroom');
   const drawerScorecards = $id('drawer-scorecards');
+  const drawerReturnBriefing = $id('drawer-return-briefing');
   const drawerMarketplace = $id('drawer-marketplace');
   const drawerSandbox = $id('drawer-sandbox');
   const drawerDiligence = $id('drawer-diligence');
@@ -1543,9 +2121,12 @@ export function mountWorkspace({
 
 
 
-  let proState = createDarkmatterProControllerState({
-    airGapEnforced: Boolean(adapter?.getCapabilities?.()?.airGapEnforced || adapter?.airGapEnforced),
-  });
+  let proState = restoreDarkmatterProPurchaseIntent(
+    proIntentStorage,
+    createDarkmatterProControllerState({
+      airGapEnforced: Boolean(adapter?.getCapabilities?.()?.airGapEnforced || adapter?.airGapEnforced),
+    })
+  );
 
   let actionGuidanceOpen = false;
   let actionGuidanceTriggerEl = null;
@@ -1577,6 +2158,7 @@ export function mountWorkspace({
     onStateChange() {
       syncProDiscoveryPill();
       renderObserverAccessBanner();
+      renderLocalTeamSharingBanner();
       if (actionGuidanceOpen && actionGuidanceSpec) {
         const refreshed = evaluateUnavailableActionGuidance({
           actionId: actionGuidanceSpec.actionId,
@@ -1592,9 +2174,70 @@ export function mountWorkspace({
           renderActionGuidancePopover(refreshed);
         }
       }
+      if (store.selectedRecord) renderInspector();
       syncAccountSurfaces();
     },
   });
+
+  function getLocalTeamSharingView({ ignoreDismissed = false } = {}) {
+    return evaluateLocalTeamSharingBanner({
+      surface,
+      repoBackend: proState.repoBackend,
+      verifiedEnrolled: proState.detectedRepoEnrolled,
+      accessState: sharedAccessCoordinator.getState(),
+      dismissed: ignoreDismissed ? false : localSharingBannerDismissed,
+      loading: Boolean(store.loading || (loadingVeil && !loadingVeil.classList.contains('hidden'))),
+      hasHandler: typeof onLocalTeamSharing === 'function',
+    });
+  }
+
+  function renderLocalTeamSharingBanner() {
+    const view = getLocalTeamSharingView();
+    appRoot.setAttribute('data-workspace-source', view.workspaceSource);
+    if (!localTeamSharingBanner) return;
+    localTeamSharingBanner.replaceChildren();
+    if (!view.visible) {
+      localTeamSharingBanner.classList.add('hidden');
+      localTeamSharingBanner.setAttribute('data-workspace-source', view.workspaceSource);
+      return;
+    }
+
+    localTeamSharingBanner.classList.remove('hidden');
+    localTeamSharingBanner.setAttribute('data-workspace-source', 'local');
+
+    const copyWrap = el('div', 'local-sharing-banner-copy');
+    const badge = el('span', 'local-sharing-banner-badge', view.sourceLabel);
+    badge.setAttribute('data-local-sharing-source', 'local');
+    copyWrap.appendChild(badge);
+    const msg = el('span', 'local-sharing-banner-text', view.text);
+    msg.setAttribute('data-local-sharing-text', 'true');
+    copyWrap.appendChild(msg);
+    localTeamSharingBanner.appendChild(copyWrap);
+
+    const actionWrap = el('div', 'local-sharing-banner-actions');
+    const shareBtn = el('button', 'dm-team-sharing-trigger local-sharing-banner-btn', view.actionLabel);
+    shareBtn.type = 'button';
+    shareBtn.setAttribute('data-local-team-sharing', 'workspace');
+    shareBtn.setAttribute('aria-haspopup', 'dialog');
+    shareBtn.addEventListener('click', () => {
+      if (typeof onLocalTeamSharing === 'function') {
+        onLocalTeamSharing(shareBtn, { context: 'workspace', sourceLabel: view.sourceLabel });
+      }
+    });
+    actionWrap.appendChild(shareBtn);
+
+    const dismissBtn = el('button', 'local-sharing-banner-dismiss', '\u00d7');
+    dismissBtn.type = 'button';
+    dismissBtn.setAttribute('aria-label', 'Dismiss local workspace sharing notice');
+    dismissBtn.setAttribute('data-local-sharing-dismiss', 'true');
+    dismissBtn.addEventListener('click', () => {
+      localSharingBannerDismissed = true;
+      renderLocalTeamSharingBanner();
+      btnEstate?.focus?.({ preventScroll: true });
+    });
+    actionWrap.appendChild(dismissBtn);
+    localTeamSharingBanner.appendChild(actionWrap);
+  }
 
   function renderObserverAccessBanner() {
     if (!observerAccessBanner) return;
@@ -1823,6 +2466,7 @@ export function mountWorkspace({
   }
 
   function syncProDiscoveryPill() {
+    renderLocalTeamSharingBanner();
     if (!proDiscoveryPill) return;
     const accessState = sharedAccessCoordinator.getState();
     const show = shouldShowLocalProDiscovery({
@@ -1832,6 +2476,8 @@ export function mountWorkspace({
       airGapEnforced: proState.airGapBlocked,
       dismissed: proState.discoveryDismissed,
       verifiedRole: accessState.roleVerified ? accessState.role : '',
+      promotionalSuppressed: Boolean(accessState.promotionalSuppressed || proState.promotionalSuppressed),
+      priorPurchaser: Boolean(accessState.priorPurchaser || proState.priorPurchaser || proState.settlementVerified),
     });
     proDiscoveryPill.classList.toggle('hidden', !show);
   }
@@ -1878,6 +2524,9 @@ export function mountWorkspace({
         .then(() => adapter.fetchHealth({ signal: lifecycle.signal }))
         .catch(() => null);
       if (lifecycle.signal.aborted) return false;
+      if (health && typeof health === 'object') {
+        runtimeHealthMeta = health;
+      }
       if (!health || health.status !== 'ok' || health.air_gap_enforced !== false || health.remote_view_enabled) {
         proState.airGapBlocked = true;
         proState.healthChecked = true;
@@ -1906,7 +2555,7 @@ export function mountWorkspace({
     try {
       const payload = await adapter.fetchCloudStatus({ repoId: store.repoId, signal: lifecycle.signal });
       if (lifecycle.signal.aborted) return;
-      proState = reconcileDarkmatterProStatus(proState, payload);
+      proState = reconcileDarkmatterProStatus(proState, payload, { storage: proIntentStorage });
       if (proState.authenticated) proState.awaitingBrowserReturn = false;
       if (payload && typeof payload === 'object') {
         applySharedAccessPayload({
@@ -1919,8 +2568,8 @@ export function mountWorkspace({
           isAdmin: payload.is_admin ?? payload.can_manage_seats,
           canManageSeats: payload.can_manage_seats ?? payload.is_admin,
           orgFunded: payload.org_funded,
-          priorPurchaser: payload.prior_purchaser,
-          promotionalSuppressed: payload.promotional_suppressed,
+          priorPurchaser: payload.prior_purchaser !== undefined ? payload.prior_purchaser : proState.priorPurchaser,
+          promotionalSuppressed: payload.promotional_suppressed !== undefined ? payload.promotional_suppressed : proState.promotionalSuppressed,
           requestDestination: payload.request_destination,
           requestStatus: payload.request_status,
           requestId: payload.request_id,
@@ -1992,6 +2641,7 @@ export function mountWorkspace({
       return;
     }
     if (lifecycle.signal.aborted) return;
+    clearDarkmatterProPurchaseIntent(proIntentStorage);
     proState = createDarkmatterProControllerState({ airGapEnforced: proState.airGapBlocked });
     proState.healthChecked = true;
     proState.notice = 'Signed out. Darkmatter keeps working locally.';
@@ -2053,11 +2703,11 @@ export function mountWorkspace({
           startSignInWatch();
         }
       } else if (res?.status === 'authenticated') {
-        proState.notice = 'Already signed in to Decapod Cloud.';
+        proState.notice = 'Already signed in to Darkmatter Pro.';
         await refreshProStatus();
         return;
       } else {
-        proState.error = res?.notice || 'Sign-in could not start. Run decapod cloud login or retry.';
+        proState.error = res?.notice || 'Sign-in could not start. Retry in a moment.';
       }
     } catch (err) {
       if (lifecycle.signal.aborted) return;
@@ -2069,11 +2719,19 @@ export function mountWorkspace({
 
   async function openProCheckout() {
     if (proState.airGapBlocked) return;
+    const activation = evaluateDarkmatterProActivation(proState);
+    if (activation.blockDuplicatePurchase) {
+      proState.error = '';
+      proState.notice = activation.noDuplicateChargeNotice;
+      syncAccountSurfaces();
+      return;
+    }
     const plan = validateDarkmatterProSeatPlan({
       repository: proState.selectedRepo || proState.detectedRepo,
-      contributors: proState.contributors,
+      seats: proState.contributors,
       observers: proState.observers,
-      cadence: proState.cadence,
+      billing: proState.cadence,
+      repos: proState.repos,
     });
     if (!plan.valid) {
       proState.error = plan.error;
@@ -2089,10 +2747,35 @@ export function mountWorkspace({
       return;
     }
     proState.error = '';
+    proState.purchaseCanceled = false;
     proState.awaitingBrowserReturn = true;
-    proState.notice = 'Review final confirmed price, tax, and renewal terms on decapodlabs.ai, then return here to enable Pro in this repo.';
+    proState.notice = 'Review final confirmed price, tax, and renewal terms on decapodlabs.ai, then return here to complete activation.';
+    persistDarkmatterProPurchaseIntent(proIntentStorage, proState);
     openExternalProUrl(checkoutUrl);
     syncAccountSurfaces();
+  }
+
+  async function resumeProActivation() {
+    const activation = evaluateDarkmatterProActivation(proState);
+    if (!activation.resumeAction) return;
+    switch (activation.resumeAction.kind) {
+      case 'sign_in':
+        await startProSignIn();
+        return;
+      case 'enable_repo_backend':
+        await activateProBackend();
+        return;
+      case 'open_resume_url':
+        if (activation.resumeAction.url && isAllowedDarkmatterExternalUrl(activation.resumeAction.url)) {
+          proState.awaitingBrowserReturn = true;
+          proState.notice = activation.noDuplicateChargeNotice;
+          openExternalProUrl(activation.resumeAction.url);
+          syncAccountSurfaces();
+        }
+        return;
+      default:
+        await refreshProStatus();
+    }
   }
 
   async function openProBillingPortal() {
@@ -2189,10 +2872,7 @@ export function mountWorkspace({
 
   const uiState = {
     estateOpen: false,
-    estateEditMode: false,
     estateQuery: '',
-    customRepoOrder: [],
-    hiddenRepoKeys: new Set(),
     galaxyOrgFilter: null,
     sliceOpen: false,
     isolateOpen: false,
@@ -2261,6 +2941,11 @@ export function mountWorkspace({
     controlPlaneTab: 'domains',
     controlPlaneDomain: 'delivery_policy',
     controlPlaneNotice: '',
+    controlPlaneStepUpPrompt: null,
+    goldenKeySelectedAlg: 'ed25519',
+    goldenKeyRevokeConfirmOpen: false,
+    goldenKeyRevokeReason: '',
+    goldenKeyIdemCounter: 0,
     companyMatrixOpen: false,
     permalinkNotice: '',
     lastInquisition: null,
@@ -2302,6 +2987,10 @@ export function mountWorkspace({
     shortcutsOpen: false,
     viewGuideOpen: false,
     viewGuidePinned: false,
+    returnBriefingOpen: false,
+    returnBriefingLoading: false,
+    returnBriefingData: null,
+    returnBriefingError: '',
     viewLayersOpen: false,
     cameraPresetsOpen: false,
     lensExplorerOpen: false,
@@ -2317,6 +3006,7 @@ export function mountWorkspace({
     algebraOp: 'intersect',
     algebraB: '',
   };
+  let companyConstellationGen = 0;
 
   const mountedPanes = new Map();
 
@@ -2325,6 +3015,54 @@ export function mountWorkspace({
       ? rawActions
       : (adapter && typeof adapter.getHostMenuActions === 'function' ? adapter.getHostMenuActions() : []);
     return Array.isArray(src) ? src.filter((a) => a && typeof a === 'object' && typeof a.label === 'string' && a.label.trim()) : [];
+  }
+
+  function normalizeEstateSwitchers(rawSwitchers, { fallbackToAdapter = false } = {}) {
+    const src = Array.isArray(rawSwitchers)
+      ? rawSwitchers
+      : (fallbackToAdapter && adapter && typeof adapter.getEstateSwitchers === 'function'
+          ? adapter.getEstateSwitchers()
+          : []);
+    if (!Array.isArray(src)) return [];
+    return src
+      .filter((item) => item && typeof item === 'object' && typeof item.label === 'string' && item.label.trim())
+      .map((item, idx) => ({
+        id: String(item.id || `collection_${idx}`),
+        label: item.label.trim(),
+        count: item.count !== undefined && item.count !== null && item.count !== '' ? item.count : null,
+        active: Boolean(item.active),
+        detail: typeof item.detail === 'string' ? item.detail.trim() : '',
+        onSelect: typeof item.onSelect === 'function' ? item.onSelect : null,
+      }));
+  }
+
+  function normalizeHostIdentity(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    return {
+      displayName: typeof raw.displayName === 'string' ? raw.displayName.trim() : '',
+      handle: typeof raw.handle === 'string' ? raw.handle.trim() : '',
+      subtitle: typeof raw.subtitle === 'string' ? raw.subtitle.trim() : '',
+      avatarUrl: typeof raw.avatarUrl === 'string' ? raw.avatarUrl.trim() : '',
+      tierLabel: typeof raw.tierLabel === 'string' ? raw.tierLabel.trim() : '',
+      tierTone: typeof raw.tierTone === 'string' ? raw.tierTone.trim() : '',
+      signedIn: typeof raw.signedIn === 'boolean' ? raw.signedIn : null,
+      triggerLabel: typeof raw.triggerLabel === 'string' ? raw.triggerLabel.trim() : '',
+    };
+  }
+
+  let currentOnAddRepositories = typeof onAddRepositories === 'function' ? onAddRepositories : null;
+  let currentEstateSwitchers = normalizeEstateSwitchers(estateSwitchers, { fallbackToAdapter: estateSwitchers == null });
+  let explicitHostIdentity = hostIdentity !== undefined && hostIdentity !== null
+    ? normalizeHostIdentity(hostIdentity)
+    : null;
+  let hasExplicitHostIdentity = hostIdentity !== undefined && hostIdentity !== null;
+
+  function getEffectiveHostIdentity() {
+    if (hasExplicitHostIdentity) return explicitHostIdentity;
+    if (adapter && typeof adapter.getHostIdentity === 'function') {
+      return normalizeHostIdentity(adapter.getHostIdentity());
+    }
+    return null;
   }
 
   // Speech belongs to one open palette. Discard callbacks from older turns.
@@ -2503,10 +3241,9 @@ export function mountWorkspace({
   let currentHostMenuActions = normalizeHostActions(hostMenuActions);
 
   function visibleHostMenuActions() {
-
-    if (currentHostMenuActions.some((a) => a.id !== 'sign_in')) return currentHostMenuActions;
-    if (surface !== 'local_desktop') return [];
-    return [
+    const hostActions = currentHostMenuActions;
+    if (surface !== 'local_desktop') return hostActions;
+    const defaults = [
       ...(typeof win.webkit?.messageHandlers?.chooseProjectFolder?.postMessage === 'function' ? [{
         id: 'local_scan_root', label: 'Choose project folder…', detail: 'Scan its immediate subfolders on next launch',
         onSelect: () => win.webkit.messageHandlers.chooseProjectFolder.postMessage(null),
@@ -2517,6 +3254,9 @@ export function mountWorkspace({
         onSelect: () => store.cycleLabelMode('mesh') },
       { id: 'local_shortcuts', label: 'Keyboard shortcuts', onSelect: () => openShortcuts(true) },
     ];
+    const actions = new Map(defaults.map((action) => [action.id, action]));
+    for (const action of hostActions) actions.set(action.id || Symbol(), action);
+    return [...actions.values()];
   }
 
   function detectSystemTheme() {
@@ -2559,15 +3299,26 @@ export function mountWorkspace({
   function resolveUserIdentity() {
     const caps = adapter?.getCapabilities?.() || {};
     const accessSt = sharedAccessCoordinator.getState();
-    const rawAccount = String(proState.account || accessSt.account || caps.account || caps.userHandle || caps.username || '').trim();
-    const handle = rawAccount ? (rawAccount.startsWith('@') ? rawAccount : `@${rawAccount}`) : '';
-    const displayName = proState.accountName || (rawAccount ? rawAccount.replace(/^@/, '') : 'Local User');
-    const rawAvatar = proState.avatarUrl || caps.avatarUrl || caps.userAvatarUrl || '';
+    const hostId = surface !== 'local_desktop' ? getEffectiveHostIdentity() : null;
+    const baseAccount = String(proState.account || accessSt.account || caps.account || caps.userHandle || caps.username || '').trim();
+    const rawAccount = hostId?.handle ? hostId.handle.replace(/^@/, '') : (hostId?.signedIn === false ? '' : baseAccount);
+    const handle = hostId?.handle
+      ? (hostId.handle.startsWith('@') ? hostId.handle : `@${hostId.handle}`)
+      : (rawAccount ? (rawAccount.startsWith('@') ? rawAccount : `@${rawAccount}`) : '');
+    const displayName = (hostId && (hostId.displayName || (hostId.handle ? hostId.handle.replace(/^@/, '') : '')))
+      || proState.accountName
+      || (rawAccount ? rawAccount.replace(/^@/, '') : 'Local User');
+    const rawAvatar = (hostId && hostId.avatarUrl) || proState.avatarUrl || caps.avatarUrl || caps.userAvatarUrl || '';
     const avatarUrl = isSafeAvatarUrl(rawAvatar) ? rawAvatar : '';
-    const initials = rawAccount
-      ? displayName.replace(/[^a-zA-Z0-9]/g, '').slice(0, 2).toUpperCase() || 'U'
+    const signedIn = hostId && typeof hostId.signedIn === 'boolean'
+      ? hostId.signedIn
+      : Boolean(proState.authenticated || rawAccount || currentHostMenuActions.some((a) => a.id === 'sign_out'));
+    const identitySeed = hostId
+      ? (signedIn ? (hostId.handle ? hostId.handle.replace(/^@/, '') : hostId.displayName) : '')
+      : rawAccount;
+    const initials = identitySeed
+      ? (displayName.replace(/[^a-zA-Z0-9]/g, '').slice(0, 2).toUpperCase() || 'U')
       : '';
-    const signedIn = Boolean(proState.authenticated || rawAccount || currentHostMenuActions.some((a) => a.id === 'sign_out'));
     let tierLabel = 'Local';
     let tierTone = 'is-local';
     if (accessSt.roleVerified && accessSt.role === 'observer') {
@@ -2586,7 +3337,16 @@ export function mountWorkspace({
       tierLabel = 'GitHub';
       tierTone = 'is-ready';
     }
-    return { rawAccount, handle, displayName, avatarUrl, initials, signedIn, tierLabel, tierTone };
+    if (hostId?.tierLabel) {
+      tierLabel = hostId.tierLabel;
+    }
+    if (hostId?.tierTone) {
+      const cleanTone = hostId.tierTone.replace(/[^a-zA-Z0-9_-]/g, '');
+      if (cleanTone) tierTone = cleanTone.startsWith('is-') ? cleanTone : `is-${cleanTone}`;
+    }
+    const subtitle = hostId?.subtitle || '';
+    const triggerLabel = hostId?.triggerLabel || '';
+    return { rawAccount, handle, displayName, subtitle, avatarUrl, initials, signedIn, tierLabel, tierTone, triggerLabel };
   }
 
   function createUserIconSvg(size = 15) {
@@ -2638,8 +3398,27 @@ export function mountWorkspace({
     if (!btnHostMenu || !dmUserAvatar) return;
     const identity = resolveUserIdentity();
     populateAvatarContainer(dmUserAvatar, identity, 15);
-    btnHostMenu.setAttribute('aria-label', identity.handle ? `Account and Settings (${identity.handle})` : 'Account and Settings');
-    btnHostMenu.setAttribute('data-tip', identity.handle ? `${identity.handle} · Account & Settings` : 'Account & Settings');
+    const showTriggerLabel = Boolean(!identity.signedIn && identity.triggerLabel);
+    btnHostMenu.classList.toggle('has-trigger-label', showTriggerLabel);
+    let triggerLabelEl = btnHostMenu.querySelector('.dm-host-trigger-label');
+    if (showTriggerLabel) {
+      if (!triggerLabelEl) {
+        triggerLabelEl = el('span', 'dm-host-trigger-label', identity.triggerLabel);
+        btnHostMenu.appendChild(triggerLabelEl);
+      } else {
+        triggerLabelEl.textContent = identity.triggerLabel;
+      }
+    } else if (triggerLabelEl) {
+      triggerLabelEl.remove();
+    }
+    const ariaLabel = showTriggerLabel
+      ? `${identity.triggerLabel} · Account and Settings`
+      : (identity.handle ? `Account and Settings (${identity.handle})` : 'Account and Settings');
+    const tipLabel = showTriggerLabel
+      ? `${identity.triggerLabel} · Account & Settings`
+      : (identity.handle ? `${identity.handle} · Account & Settings` : 'Account & Settings');
+    btnHostMenu.setAttribute('aria-label', ariaLabel);
+    btnHostMenu.setAttribute('data-tip', tipLabel);
     btnHostMenu.setAttribute('data-avatar-state', identity.signedIn ? 'signed_in' : 'local');
   }
 
@@ -2682,12 +3461,16 @@ export function mountWorkspace({
     if (except !== 'identityCockpit') uiState.identityCockpitOpen = false;
     if (except !== 'warRoom') uiState.warRoomOpen = false;
     if (except !== 'scorecards') uiState.scorecardsOpen = false;
+    if (except !== 'returnBriefing') uiState.returnBriefingOpen = false;
     if (except !== 'marketplace') uiState.marketplaceOpen = false;
     if (except !== 'sandbox') uiState.sandboxOpen = false;
     if (except !== 'diligence') uiState.diligenceOpen = false;
     if (except !== 'formal') uiState.formalOpen = false;
     if (except !== 'controlPlane') uiState.controlPlaneOpen = false;
-    if (except !== 'companyMatrix') uiState.companyMatrixOpen = false;
+    if (except !== 'companyMatrix') {
+      uiState.companyMatrixOpen = false;
+      companyConstellationGen += 1;
+    }
     if (except !== 'cockpitsMenu') uiState.cockpitsMenuOpen = false;
     if (except !== 'amnion') {
       stopVoice();
@@ -2725,6 +3508,7 @@ export function mountWorkspace({
     if (drawerIdentityCockpit) drawerIdentityCockpit.classList.toggle('hidden', !uiState.identityCockpitOpen);
     if (drawerWarRoom) drawerWarRoom.classList.toggle('hidden', !uiState.warRoomOpen);
     if (drawerScorecards) drawerScorecards.classList.toggle('hidden', !uiState.scorecardsOpen);
+    if (drawerReturnBriefing) drawerReturnBriefing.classList.toggle('hidden', !uiState.returnBriefingOpen);
     if (drawerMarketplace) drawerMarketplace.classList.toggle('hidden', !uiState.marketplaceOpen);
     if (drawerSandbox) drawerSandbox.classList.toggle('hidden', !uiState.sandboxOpen);
     if (drawerDiligence) drawerDiligence.classList.toggle('hidden', !uiState.diligenceOpen);
@@ -2745,6 +3529,20 @@ export function mountWorkspace({
       popoverLensExplorer.classList.toggle('hidden', !uiState.lensExplorerOpen);
 
     }
+    appRoot.dataset.treeOpen = uiState.treeOpen ? 'true' : 'false';
+    appRoot.dataset.popoverOpen = (
+      uiState.estateOpen ||
+      uiState.sliceOpen ||
+      uiState.isolateOpen ||
+      uiState.investigationsOpen ||
+      uiState.hostMenuOpen ||
+      uiState.roleMenuOpen ||
+      uiState.viewGuideOpen ||
+      uiState.viewLayersOpen ||
+      uiState.cockpitsMenuOpen ||
+      uiState.cameraPresetsOpen ||
+      uiState.lensExplorerOpen
+    ) ? 'true' : 'false';
 
     btnEstate.classList.toggle('is-open', uiState.estateOpen);
     btnEstate.setAttribute('aria-expanded', String(uiState.estateOpen));
@@ -2782,6 +3580,18 @@ export function mountWorkspace({
     if (btnCameraPresets) {
       btnCameraPresets.classList.toggle('is-open', uiState.cameraPresetsOpen);
       btnCameraPresets.setAttribute('aria-expanded', String(uiState.cameraPresetsOpen));
+    }
+
+    const hasBlockingOverlay = Boolean(
+      uiState.amnionOpen ||
+      uiState.spotlightOpen ||
+      uiState.shortcutsOpen ||
+      uiState.settingsOpen ||
+      (uiState.companyMatrixOpen && store.scaleMode === 'galaxy'),
+    );
+    appRoot.classList.toggle('has-blocking-overlay', hasBlockingOverlay);
+    if (typeof renderDay0IlluminationPanel === 'function') {
+      renderDay0IlluminationPanel();
     }
   }
 
@@ -3085,11 +3895,129 @@ export function mountWorkspace({
     syncOverlayVisibility();
   }
 
-  function appendBuild(container) {
-    const build = surface === 'local_desktop' ? win.darkmatterDesktopBuild :
-      doc.querySelector?.('meta[name="decapod-asset-release"]')?.content;
-    if (typeof build === 'string' && /^[a-zA-Z0-9._-]{1,80}$/.test(build)) {
-      container.appendChild(el('small', 'dm-build-label', 'Build ' + build));
+  function sanitizeBuildToken(value) {
+    if (typeof value !== 'string') return '';
+    const trimmed = value.trim();
+    if (!trimmed || trimmed.length > 80) return '';
+    return /^[a-zA-Z0-9._+:/-]+$/.test(trimmed) ? trimmed : '';
+  }
+
+  function normalizeBuildInfo(raw) {
+    if (!raw || typeof raw !== 'object') return null;
+    const version = sanitizeBuildToken(raw.version || raw.appVersion || '');
+    const build = sanitizeBuildToken(raw.build || raw.buildNumber || raw.assetRelease || raw.commit || raw.buildCommit || raw.build_commit || '');
+    const uiCommit = sanitizeBuildToken(raw.uiCommit || raw.ui_commit || raw.sharedUiCommit || '');
+    const buildTime = sanitizeBuildToken(raw.buildTime || raw.build_time || '');
+    const labelRaw = typeof raw.label === 'string' ? raw.label.trim().slice(0, 120) : '';
+    if (!version && !build && !uiCommit && !buildTime && !labelRaw) return null;
+    return { version, build, uiCommit, buildTime, label: labelRaw };
+  }
+
+  let currentBuildInfo = normalizeBuildInfo(buildInfo);
+  let runtimeHealthMeta = null;
+  let buildCopyTimer = null;
+
+  function loadRuntimeHealthMeta() {
+    if (typeof adapter?.fetchHealth !== 'function') return;
+    Promise.resolve()
+      .then(() => adapter.fetchHealth({ signal: lifecycle.signal }))
+      .then((health) => {
+        if (lifecycle.signal.aborted || !health || typeof health !== 'object') return;
+        runtimeHealthMeta = health;
+        if (uiState.settingsOpen) renderSettingsModal();
+        if (uiState.shortcutsOpen) renderShortcutsModal();
+      })
+      .catch(() => {});
+  }
+
+  function resolveBuildDisplay() {
+    const adapterBuild = typeof adapter?.getBuildInfo === 'function' ? normalizeBuildInfo(adapter.getBuildInfo()) : null;
+    const explicit = currentBuildInfo || adapterBuild;
+    const health = (runtimeHealthMeta && typeof runtimeHealthMeta === 'object' ? runtimeHealthMeta : null)
+      || (store.model?.raw?.health && typeof store.model.raw.health === 'object' ? store.model.raw.health : null);
+    const healthVersion = sanitizeBuildToken(health?.version || '');
+    const healthCommit = sanitizeBuildToken(health?.build_commit || health?.buildCommit || '');
+    const healthTime = sanitizeBuildToken(health?.build_time || health?.buildTime || '');
+    const desktopBuild = surface === 'local_desktop' ? sanitizeBuildToken(win?.darkmatterDesktopBuild || '') : '';
+    const metaRelease = sanitizeBuildToken(doc.querySelector?.('meta[name="decapod-asset-release"]')?.content || '');
+
+    const version = explicit ? explicit.version : healthVersion;
+    const build = explicit ? explicit.build : (healthCommit || metaRelease);
+    const uiCommit = explicit?.uiCommit || '';
+    const buildTime = explicit?.buildTime || healthTime;
+
+    if (explicit) {
+      const parts = [
+        version ? `Darkmatter ${version}` : 'Darkmatter',
+        build ? `build ${build}` : '',
+        uiCommit ? `ui ${uiCommit}` : '',
+        desktopBuild && desktopBuild !== build ? `desktop ${desktopBuild}` : '',
+      ].filter(Boolean);
+      const text = explicit.label || parts.join(' · ');
+      return { compactText: text, fullText: text, copyText: text, version, build, uiCommit, buildTime, desktopBuild };
+    }
+
+    if (healthCommit) {
+      const parts = [
+        healthVersion ? `Darkmatter ${healthVersion}` : 'Darkmatter',
+        `build ${healthCommit}`,
+        desktopBuild ? `desktop ${desktopBuild}` : '',
+      ].filter(Boolean);
+      const text = parts.join(' · ');
+      return { compactText: text, fullText: text, copyText: text, version: healthVersion, build: healthCommit, uiCommit: '', buildTime: healthTime, desktopBuild };
+    }
+
+    if (desktopBuild) {
+      const compact = `Build ${desktopBuild}`;
+      const full = healthVersion ? `Darkmatter ${healthVersion} · ${compact}` : `Darkmatter · ${compact}`;
+      return { compactText: compact, fullText: full, copyText: full, version: healthVersion, build: desktopBuild, uiCommit: '', buildTime: healthTime, desktopBuild };
+    }
+
+    if (metaRelease) {
+      const compact = `Build ${metaRelease}`;
+      const full = healthVersion ? `Darkmatter ${healthVersion} · build ${metaRelease}` : `Darkmatter · build ${metaRelease}`;
+      return { compactText: compact, fullText: full, copyText: full, version: healthVersion, build: metaRelease, uiCommit: '', buildTime: healthTime, desktopBuild: '' };
+    }
+
+    if (healthVersion) {
+      const text = `Darkmatter ${healthVersion}`;
+      return { compactText: text, fullText: text, copyText: text, version: healthVersion, build: '', uiCommit: '', buildTime: healthTime, desktopBuild: '' };
+    }
+
+    return { compactText: '', fullText: 'Darkmatter · build dev', copyText: 'Darkmatter · build dev', version: '', build: 'dev', uiCommit: '', buildTime: '', desktopBuild: '' };
+  }
+
+  function triggerBuildCopy(btn, text, idleLabel) {
+    if (!btn || !text) return;
+    copyTextWithFallback(text, { doc, win });
+    btn.textContent = 'Copied';
+    btn.classList.add('is-copied');
+    if (buildCopyTimer) clearTimeout(buildCopyTimer);
+    buildCopyTimer = setTimeout(() => {
+      buildCopyTimer = null;
+      if (!lifecycle.signal.aborted && btn.isConnected) {
+        btn.textContent = idleLabel;
+        btn.classList.remove('is-copied');
+      }
+    }, 1500);
+  }
+
+  function appendBuild(container, { copyable = false } = {}) {
+    const info = resolveBuildDisplay();
+    if (copyable) {
+      const label = info.compactText || info.fullText;
+      const btn = el('button', 'dm-build-label is-copyable', label);
+      btn.type = 'button';
+      btn.setAttribute('data-settings-action', 'copy-build');
+      btn.setAttribute('data-build-value', info.copyText);
+      btn.title = 'Click to copy build identifier';
+      btn.setAttribute('aria-label', `Copy build info: ${info.copyText}`);
+      btn.addEventListener('click', () => triggerBuildCopy(btn, info.copyText, label));
+      container.appendChild(btn);
+      return;
+    }
+    if (info.compactText) {
+      container.appendChild(el('small', 'dm-build-label', info.compactText));
     }
   }
 
@@ -4222,6 +5150,73 @@ export function mountWorkspace({
       viewportEl.appendChild(fallbackWrap);
 
       fallbackCtrl = mountPlanarView(fallbackHost, store, pane.paneId, fallbackMode);
+
+      const estateFallbackEl = el('div', 'dm-fallback-estate hidden');
+      estateFallbackEl.setAttribute('data-fallback-estate', 'true');
+      fallbackHost.appendChild(estateFallbackEl);
+
+      const syncEstateFallback = () => {
+        const showEstate = store.scaleMode === 'galaxy' || !store.model;
+        estateFallbackEl.classList.toggle('hidden', !showEstate);
+        if (!showEstate) {
+          estateFallbackEl.replaceChildren();
+          return;
+        }
+        estateFallbackEl.replaceChildren();
+        const header = el('div', 'dm-fallback-estate-head');
+        header.appendChild(el('h3', 'dm-fallback-estate-title', 'Workspaces (Accessible 2D View)'));
+        header.appendChild(el('p', 'dm-fallback-estate-sub', 'Select a repository to inspect its dependency matrix, metric field, or commit spacetime without WebGL2.'));
+        estateFallbackEl.appendChild(header);
+        const constellationRepos = typeof store.getConstellationRepos === 'function' ? store.getConstellationRepos() : [];
+        const rawRepos = constellationRepos.length > 0 ? constellationRepos : (Array.isArray(store.estate) ? store.estate : []);
+        const repos = rawRepos.filter(Boolean);
+        if (repos.length === 0) {
+          estateFallbackEl.appendChild(el('p', 'dm-fallback-estate-empty', 'No repositories discovered in this session yet.'));
+          return;
+        }
+        const grid = el('div', 'dm-fallback-estate-grid');
+        for (const r of repos.slice(0, 48)) {
+          const card = el('button', 'dm-fallback-repo-card');
+          card.type = 'button';
+          card.dataset.fallbackRepoKey = r.repo_key || '';
+          const top = el('div', 'dm-fallback-repo-top');
+          top.appendChild(el('span', 'dm-fallback-repo-name', r.repository || r.repo_key || 'Repository'));
+          top.appendChild(el('span', 'dm-fallback-repo-badge mono', 'Open 2D'));
+          card.appendChild(top);
+          const metaParts = [];
+          if (r.organization_name) metaParts.push(r.organization_name);
+          if (r.tasks_open != null) metaParts.push(`${r.tasks_open} open`);
+          if (r.tasks_done != null) metaParts.push(`${r.tasks_done} done`);
+          if (metaParts.length > 0) {
+            card.appendChild(el('div', 'dm-fallback-repo-meta mono', metaParts.join(' · ')));
+          }
+          card.addEventListener('click', () => {
+            activateRepositorySelection(r.repo_key, r).catch((err) => {
+              uiState.loadError = err?.message || 'Unable to load repository.';
+              renderLoadErrorOverlay();
+              renderTelemetryPulse();
+            });
+          });
+          grid.appendChild(card);
+        }
+        estateFallbackEl.appendChild(grid);
+      };
+      syncEstateFallback();
+      const unsubEstateFallback = typeof store.subscribe === 'function'
+        ? store.subscribe(() => { if (!destroyed) syncEstateFallback(); })
+        : null;
+      const origUpdate = fallbackCtrl?.update;
+      const origDestroy = fallbackCtrl?.destroy;
+      if (fallbackCtrl) {
+        fallbackCtrl.update = () => {
+          syncEstateFallback();
+          origUpdate?.();
+        };
+        fallbackCtrl.destroy = () => {
+          unsubEstateFallback?.();
+          origDestroy?.();
+        };
+      }
     }
 
     function onRenderStateChange(state) {
@@ -4297,6 +5292,19 @@ export function mountWorkspace({
       focusComponent: (record) => meshCtrl?.focusComponent?.(record),
       hasComponentFocus: () => Boolean(meshCtrl?.hasComponentFocus?.()),
       returnFromComponentFocus: () => meshCtrl?.returnFromComponentFocus?.(),
+      setSuspended: (next) => meshCtrl?.setSuspended?.(next),
+      getResourceState: () => {
+        if (meshCtrl?.getResourceState) return meshCtrl.getResourceState();
+        return {
+          paneId,
+          running: false,
+          suspended: Boolean(doc && doc.hidden === true),
+          explicitlySuspended: false,
+          documentHidden: Boolean(doc && doc.hidden === true),
+          frameCount: 0,
+          glContextOk: false,
+        };
+      },
       getMetrics: () => {
         if (fallbackCtrl) {
           return {
@@ -4331,6 +5339,11 @@ export function mountWorkspace({
 
   let spacetimePlayTimer = null;
   let spacetimePlayingPaneId = null;
+  let spacetimeStepFn = null;
+  let spacetimeSuspendedByVisibility = false;
+  let workspaceVisibilitySuspended = Boolean(doc && doc.hidden === true);
+  let visibilitySuspendCount = 0;
+  let visibilityResumeCount = 0;
 
   function stopSpacetimePlayback() {
     if (spacetimePlayTimer !== null) {
@@ -4338,6 +5351,30 @@ export function mountWorkspace({
       spacetimePlayTimer = null;
     }
     spacetimePlayingPaneId = null;
+    spacetimeStepFn = null;
+    spacetimeSuspendedByVisibility = false;
+  }
+
+  function suspendSpacetimePlaybackForVisibility() {
+    if (spacetimePlayTimer !== null) {
+      clearInterval(spacetimePlayTimer);
+      spacetimePlayTimer = null;
+      spacetimeSuspendedByVisibility = true;
+    }
+  }
+
+  function resumeSpacetimePlaybackAfterVisibility() {
+    if (!spacetimeSuspendedByVisibility || !spacetimePlayingPaneId || typeof spacetimeStepFn !== 'function') {
+      spacetimeSuspendedByVisibility = false;
+      return;
+    }
+    spacetimeSuspendedByVisibility = false;
+    const pNow = store.getPane(spacetimePlayingPaneId);
+    if (!pNow || pNow.representation !== 'spacetime') {
+      stopSpacetimePlayback();
+      return;
+    }
+    spacetimePlayTimer = setInterval(spacetimeStepFn, 1350);
   }
 
 
@@ -4581,10 +5618,7 @@ export function mountWorkspace({
 
 
     if (store.scaleMode === 'galaxy') {
-      const allConstellationRepos = store.getConstellationRepos();
-      const repos = uiState.hiddenRepoKeys.size > 0
-        ? allConstellationRepos.filter((r) => !uiState.hiddenRepoKeys.has(r.repo_key))
-        : allConstellationRepos;
+      const repos = store.getConstellationRepos();
       const orgs = store.constellation.organizations || [];
       const liveSet = store.constellation.livePulses || new Set();
       if (repos.length === 0 && orgs.length === 0) {
@@ -5343,6 +6377,7 @@ export function mountWorkspace({
           spacetimePlayingPaneId = pane.paneId;
           let curIdx = pane.epochId ? epochs.findIndex((e) => e.epoch_id === pane.epochId) : -1;
           const stepNext = () => {
+            if (workspaceVisibilitySuspended || (doc && doc.hidden === true)) return;
             const pNow = store.getPane(pane.paneId);
             if (!pNow || pNow.representation !== 'spacetime') {
               stopSpacetimePlayback();
@@ -5357,8 +6392,13 @@ export function mountWorkspace({
             const targetEp = epochs[curIdx];
             store.setPaneEpoch(pane.paneId, curIdx === epochs.length - 1 ? null : targetEp.epoch_id);
           };
+          spacetimeStepFn = stepNext;
           stepNext();
-          spacetimePlayTimer = setInterval(stepNext, 1350);
+          if (workspaceVisibilitySuspended || (doc && doc.hidden === true)) {
+            spacetimeSuspendedByVisibility = true;
+          } else {
+            spacetimePlayTimer = setInterval(stepNext, 1350);
+          }
           renderPaneLensBar(lensBarEl, store.getPane(pane.paneId) || pane, controller);
         });
         lensBarEl.appendChild(playBtn);
@@ -5820,6 +6860,7 @@ export function mountWorkspace({
     if (rolePerspectiveLabel) {
       const activeRole = store.getActiveRolePerspective?.();
       rolePerspectiveLabel.textContent = activeRole?.label || 'Engineer';
+      rolePerspectiveLabel.dataset.shortLabel = activeRole?.shortLabel || 'Eng';
     }
     if (btnRolePerspective) {
       btnRolePerspective.classList.toggle('hidden', !showRoleBtn);
@@ -5839,6 +6880,9 @@ export function mountWorkspace({
     const rightSep = btnInvestigations.previousElementSibling;
     if (rightSep?.classList.contains('pill-sep')) rightSep.classList.toggle('hidden', isGalaxy);
 
+
+    appRoot.dataset.scaleMode = isGalaxy ? 'galaxy' : 'repo';
+    appRoot.dataset.activeRepr = isGalaxy ? 'galaxy' : (activePane?.representation || 'mesh');
 
     reprSegment.replaceChildren();
     let activeReprBtn = null;
@@ -5861,6 +6905,9 @@ export function mountWorkspace({
       if (isActiveRepr) activeReprBtn = btn;
     }
     glidingPills.sync(reprSegment, activeReprBtn, { scopeKey: 'repr-segment', doc });
+    if (activeReprBtn && typeof activeReprBtn.scrollIntoView === 'function') {
+      activeReprBtn.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+    }
 
 
     contextBannerWrap.replaceChildren();
@@ -5930,53 +6977,70 @@ export function mountWorkspace({
     head.appendChild(el('span', 'pop-title', 'Repositories'));
     const close = el('button', 'pop-close', '×');
     close.type = 'button';
+    close.setAttribute('aria-label', 'Close repositories menu');
     close.addEventListener('click', () => {
       uiState.estateOpen = false;
       syncOverlayVisibility();
     });
-    const headActions = el('div', 'vl-head-actions');
-    const addRepoHandler = typeof onAddRepositories === 'function'
-      ? onAddRepositories
+    const addRepoHandler = typeof currentOnAddRepositories === 'function'
+      ? currentOnAddRepositories
       : (typeof hostMenuActions?.onAddRepositories === 'function' ? hostMenuActions.onAddRepositories : null);
-    if (addRepoHandler) {
-      const addBtn = el('button', 'le-filter-btn', '+ Add repo');
-      addBtn.type = 'button';
-      addBtn.dataset.workspaceAction = 'add_repositories';
-      addBtn.addEventListener('click', () => {
-        uiState.estateOpen = false;
-        uiState.estateEditMode = false;
-        syncOverlayVisibility();
-        addRepoHandler();
-      });
-      headActions.appendChild(addBtn);
-    }
-    const editBtn = el('button', `le-filter-btn${uiState.estateEditMode ? ' is-active' : ''}`, uiState.estateEditMode ? 'Done' : 'Edit');
-    editBtn.type = 'button';
-    editBtn.dataset.workspaceAction = 'toggle_estate_edit';
-    editBtn.setAttribute('aria-pressed', String(uiState.estateEditMode));
-    editBtn.addEventListener('click', () => {
-      uiState.estateEditMode = !uiState.estateEditMode;
-      renderEstatePopover();
-    });
-    headActions.appendChild(editBtn);
-    headActions.appendChild(close);
-    head.appendChild(headActions);
+    head.appendChild(close);
     popoverEstate.appendChild(head);
 
-    const rawRepos = store.getConstellationRepos().length > 0
+    if (currentEstateSwitchers.length > 0) {
+      const switchSec = el('div', 'pop-section dm-estate-switcher-section');
+      const seg = el('div', 'dm-estate-switcher-seg');
+      seg.setAttribute('role', 'tablist');
+      seg.setAttribute('aria-label', 'Workspace collections');
+      seg.style.setProperty('--dm-switcher-cols', String(Math.max(1, currentEstateSwitchers.length)));
+      const hasActive = currentEstateSwitchers.some((s) => s.active);
+      const tabButtons = [];
+      currentEstateSwitchers.forEach((item, idx) => {
+        const isSelected = Boolean(item.active);
+        const btn = el('button', `dm-estate-switcher-btn${isSelected ? ' is-active' : ''}`);
+        btn.type = 'button';
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', String(isSelected));
+        btn.setAttribute('tabindex', isSelected || (!hasActive && idx === 0) ? '0' : '-1');
+        btn.setAttribute('data-estate-switcher', item.id);
+        if (item.detail) btn.title = item.detail;
+        btn.appendChild(el('span', 'dm-estate-switcher-label', item.label));
+        if (item.count !== null) {
+          btn.appendChild(el('span', 'dm-estate-switcher-count mono', String(item.count)));
+        }
+        btn.addEventListener('click', () => {
+          if (typeof item.onSelect === 'function') {
+            item.onSelect(item);
+          }
+          if (uiState.estateOpen) {
+            renderEstatePopover();
+          }
+        });
+        btn.addEventListener('keydown', (ev) => {
+          if (!ev || tabButtons.length < 2) return;
+          let nextIdx = -1;
+          if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') nextIdx = (idx + 1) % tabButtons.length;
+          else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') nextIdx = (idx - 1 + tabButtons.length) % tabButtons.length;
+          else if (ev.key === 'Home') nextIdx = 0;
+          else if (ev.key === 'End') nextIdx = tabButtons.length - 1;
+          if (nextIdx >= 0) {
+            ev.preventDefault?.();
+            tabButtons[nextIdx]?.focus?.();
+          }
+        });
+        tabButtons.push(btn);
+        seg.appendChild(btn);
+      });
+      switchSec.appendChild(seg);
+      popoverEstate.appendChild(switchSec);
+    }
+
+    const allRepos = store.getConstellationRepos().length > 0
       ? store.getConstellationRepos()
       : (store.estate.length > 0
           ? store.estate
           : [{ repo_key: store.repoKey, repository: store.model?.repository || store.repoKey, head_short: '', posture: 'observed', available: true }]);
-    const orderIndex = new Map(uiState.customRepoOrder.map((k, idx) => [k, idx]));
-    const allRepos = rawRepos
-      .filter((r) => !uiState.hiddenRepoKeys.has(r.repo_key))
-      .slice()
-      .sort((a, b) => {
-        const ia = orderIndex.has(a.repo_key) ? orderIndex.get(a.repo_key) : Number.MAX_SAFE_INTEGER;
-        const ib = orderIndex.has(b.repo_key) ? orderIndex.get(b.repo_key) : Number.MAX_SAFE_INTEGER;
-        return ia - ib;
-      });
 
     const resolveRepoTier = (r) => {
       const explicit = String(r?.access_tier || r?.accessTier || '').trim().toLowerCase();
@@ -5988,29 +7052,6 @@ export function mountWorkspace({
       if (r?.seat_role === 'contributor' || r?.backend_authorized === true) return { label: 'Contributor', tone: 'ok', tip: 'Contributor: shared Cloud read/write and agent execution' };
       if (r?.seat_role === 'overseer' || r?.seat_role === 'observer') return { label: 'Observer', tone: 'warn', tip: 'Observer: shared Cloud read-only access' };
       return { label: 'Free', tone: '', tip: 'Free: GitHub or local repository exploration' };
-    };
-
-    const moveRepoInOrder = (repoKey, delta) => {
-      const keys = allRepos.map((item) => item.repo_key);
-      const idx = keys.indexOf(repoKey);
-      const nextIdx = idx + delta;
-      if (idx < 0 || nextIdx < 0 || nextIdx >= keys.length) return;
-      const copy = keys.slice();
-      const [moved] = copy.splice(idx, 1);
-      copy.splice(nextIdx, 0, moved);
-      uiState.customRepoOrder = copy;
-      if (typeof onReorderRepositories === 'function') onReorderRepositories(copy);
-      renderEstatePopover();
-    };
-
-    const removeRepoFromWorkspace = (r) => {
-      uiState.hiddenRepoKeys.add(r.repo_key);
-      if (typeof onRemoveRepository === 'function') onRemoveRepository(r);
-      for (const entry of mountedPanes.values()) {
-        const p = store.getPane(entry.paneEl?.dataset?.paneId);
-        if (p) renderPaneLensBar(entry.lensBarEl, p, entry.controller);
-      }
-      renderEstatePopover();
     };
 
     if (store.canEnterGalaxyView()) {
@@ -6042,8 +7083,8 @@ export function mountWorkspace({
       for (let rIdx = 0; rIdx < visible.length; rIdx++) {
         const r = visible[rIdx];
         const isCurrent = store.scaleMode !== 'galaxy' && r.repo_key === store.repoKey;
-        const item = el(uiState.estateEditMode ? 'div' : 'button', `estate-item${isCurrent ? ' active' : ''}`);
-        if (!uiState.estateEditMode) item.type = 'button';
+        const item = el('button', `estate-item${isCurrent ? ' active' : ''}`);
+        item.type = 'button';
         const top = el('div', 'item-top');
         top.appendChild(el('span', 'item-name', r.repository || r.repo_key));
         const tier = resolveRepoTier(r);
@@ -6051,31 +7092,9 @@ export function mountWorkspace({
         tierPill.title = tier.tip;
         tierPill.dataset.accessTier = tier.label.toLowerCase();
         top.appendChild(tierPill);
-        if (uiState.estateEditMode) {
-          const editBtns = el('span', 'vl-head-actions');
-          const upBtn = el('button', 'le-filter-btn', '↑');
-          upBtn.type = 'button';
-          upBtn.disabled = rIdx === 0;
-          upBtn.setAttribute('aria-label', `Move ${r.repository || r.repo_key} up`);
-          upBtn.addEventListener('click', (ev) => { ev.stopPropagation(); moveRepoInOrder(r.repo_key, -1); });
-          const downBtn = el('button', 'le-filter-btn', '↓');
-          downBtn.type = 'button';
-          downBtn.disabled = rIdx === visible.length - 1;
-          downBtn.setAttribute('aria-label', `Move ${r.repository || r.repo_key} down`);
-          downBtn.addEventListener('click', (ev) => { ev.stopPropagation(); moveRepoInOrder(r.repo_key, 1); });
-          const rmBtn = el('button', 'le-filter-btn', '×');
-          rmBtn.type = 'button';
-          rmBtn.setAttribute('aria-label', `Remove ${r.repository || r.repo_key}`);
-          rmBtn.addEventListener('click', (ev) => { ev.stopPropagation(); removeRepoFromWorkspace(r); });
-          editBtns.appendChild(upBtn);
-          editBtns.appendChild(downBtn);
-          editBtns.appendChild(rmBtn);
-          top.appendChild(editBtns);
-        } else {
-          const revLabel = estateRevisionLabel(r, store.model);
-          if (revLabel && revLabel !== 'Revision unavailable') {
-            top.appendChild(el('span', 'crumb-rev mono', revLabel));
-          }
+        const revLabel = estateRevisionLabel(r, store.model);
+        if (revLabel && revLabel !== 'Revision unavailable') {
+          top.appendChild(el('span', 'crumb-rev mono', revLabel));
         }
         item.appendChild(top);
 
@@ -6088,13 +7107,11 @@ export function mountWorkspace({
         }
         if (meta.childNodes.length > 0) item.appendChild(meta);
 
-        if (!uiState.estateEditMode) {
-          item.addEventListener('click', async () => {
-            uiState.estateOpen = false;
-            syncOverlayVisibility();
-            await activateRepositorySelection(r.repo_key, r);
-          });
-        }
+        item.addEventListener('click', async () => {
+          uiState.estateOpen = false;
+          syncOverlayVisibility();
+          await activateRepositorySelection(r.repo_key, r);
+        });
         itemsContainer.appendChild(item);
       }
       if (filtered.length > visible.length) {
@@ -6122,12 +7139,30 @@ export function mountWorkspace({
     renderItems(uiState.estateQuery || '');
     popoverEstate.appendChild(listWrap);
 
+    if (addRepoHandler) {
+      const footer = el('div', 'pop-footer');
+      const addBtn = el('button', 'estate-add-repo-btn', '+ Add repository');
+      addBtn.type = 'button';
+      addBtn.dataset.workspaceAction = 'add_repositories';
+      addBtn.addEventListener('click', () => {
+        uiState.estateOpen = false;
+        syncOverlayVisibility();
+        addRepoHandler();
+      });
+      footer.appendChild(addBtn);
+      popoverEstate.appendChild(footer);
+    }
+
+    const estateAccessState = sharedAccessCoordinator.getState();
     if (shouldShowLocalProDiscovery({
       surface,
       repoBackend: proState.repoBackend,
       verifiedEnrolled: proState.detectedRepoEnrolled,
       airGapEnforced: proState.airGapBlocked,
       dismissed: proState.discoveryDismissed,
+      verifiedRole: estateAccessState.roleVerified ? estateAccessState.role : '',
+      promotionalSuppressed: Boolean(estateAccessState.promotionalSuppressed || proState.promotionalSuppressed),
+      priorPurchaser: Boolean(estateAccessState.priorPurchaser || proState.priorPurchaser || proState.settlementVerified),
     })) {
       const card = el('div', 'pop-section dm-pro-discovery-card');
       card.setAttribute('data-pro-discovery', 'card');
@@ -6184,6 +7219,9 @@ export function mountWorkspace({
     const hostOpenSettingsAction = actions.find((a) => a.id === 'open_settings' && !a.disabled && typeof a.onSelect === 'function');
     const scanRootAction = actions.find((a) => a.id === 'local_scan_root');
     const labelsAction = actions.find((a) => a.id === 'local_labels');
+    const shortcutsAction = actions.find((a) => a.id === 'local_shortcuts');
+    const localSharingEligible = getLocalTeamSharingView({ ignoreDismissed: true }).workspaceSource === 'local'
+      && !evaluateObserverBanner(sharedAccessCoordinator.getState()).visible;
     const extraManageActions = actions.filter(
       (a) => a !== signOutAction
         && a !== hostOpenSettingsAction
@@ -6191,7 +7229,7 @@ export function mountWorkspace({
         && a !== labelsAction
         && a.id !== 'local_theme'
         && a.id !== 'local_shortcuts'
-        && a.id !== 'connect_repositories'
+        && (a.id !== 'local-team-sharing' || localSharingEligible)
         && !orgActions.includes(a)
     );
 
@@ -6208,7 +7246,8 @@ export function mountWorkspace({
     tierPill.setAttribute('data-account-tier-pill', identity.tierLabel.toLowerCase().replace(/\s+/g, '_'));
     nameRow.appendChild(tierPill);
     idCol.appendChild(nameRow);
-    idCol.appendChild(el('div', 'dm-account-pop-sub', identity.signedIn ? 'Signed in with GitHub' : 'Local workspace · No account required'));
+    const subText = identity.subtitle || (identity.signedIn ? 'Signed in with GitHub' : 'Local workspace · No account required');
+    idCol.appendChild(el('div', 'dm-account-pop-sub', subText));
     head.appendChild(idCol);
 
     const close = el('button', 'pop-close', '\u00d7');
@@ -6224,9 +7263,14 @@ export function mountWorkspace({
     popoverHostMenu.appendChild(appearanceSec);
 
     const makeActionBtn = (act, extraCls = '') => {
-      const btn = el('button', `host-menu-item${extraCls ? ' ' + extraCls : ''}${act.tone === 'danger' ? ' is-danger' : ''}`);
+      const toneCls = act.tone === 'danger'
+        ? ' is-danger'
+        : (act.tone === 'primary' ? ' is-primary' : '');
+      const activeCls = act.active && !extraCls.includes('is-active') ? ' is-active' : '';
+      const btn = el('button', `host-menu-item${extraCls ? ' ' + extraCls : ''}${toneCls}${activeCls}`);
       btn.type = 'button';
       if (act.id) btn.setAttribute('data-host-action', String(act.id));
+      if (act.active) btn.setAttribute('aria-current', 'true');
       btn.disabled = Boolean(act.disabled);
       btn.appendChild(el('span', 'host-menu-label', act.label));
       if (act.detail) {
@@ -6243,20 +7287,28 @@ export function mountWorkspace({
     const navSec = el('div', 'pop-section');
     const navList = el('div', 'host-menu-list');
 
-    const settingsBtn = el('button', 'host-menu-item is-primary');
-    settingsBtn.type = 'button';
-    settingsBtn.setAttribute('data-settings-action', 'open-workspace');
-    settingsBtn.appendChild(el('span', 'host-menu-label', 'Settings'));
-    settingsBtn.appendChild(el('span', 'host-menu-detail', 'Account, appearance, workspace, Darkmatter Pro & billing'));
-    settingsBtn.addEventListener('click', () => {
-      openHostMenu(false);
+    if (surface === 'local_desktop' || hostOpenSettingsAction) {
+      const settingsCls = surface === 'local_desktop'
+        ? 'host-menu-item is-primary'
+        : `host-menu-item${hostOpenSettingsAction.tone === 'primary' || (!hostOpenSettingsAction.tone && !extraManageActions.some((a) => a.tone === 'primary')) ? ' is-primary' : ''}`;
+      const settingsBtn = el('button', settingsCls);
+      settingsBtn.type = 'button';
+      settingsBtn.setAttribute('data-settings-action', 'open-workspace');
       if (hostOpenSettingsAction && surface !== 'local_desktop') {
-        hostOpenSettingsAction.onSelect();
-        return;
+        settingsBtn.setAttribute('data-host-action', 'open_settings');
       }
-      openSettingsModal(true, 'account');
-    });
-    navList.appendChild(settingsBtn);
+      settingsBtn.appendChild(el('span', 'host-menu-label', (hostOpenSettingsAction && surface !== 'local_desktop' ? hostOpenSettingsAction.label : '') || 'Settings'));
+      settingsBtn.appendChild(el('span', 'host-menu-detail', (hostOpenSettingsAction && surface !== 'local_desktop' ? hostOpenSettingsAction.detail : '') || 'Account, appearance, workspace, Darkmatter Pro & billing'));
+      settingsBtn.addEventListener('click', () => {
+        openHostMenu(false);
+        if (hostOpenSettingsAction && surface !== 'local_desktop') {
+          hostOpenSettingsAction.onSelect();
+          return;
+        }
+        openSettingsModal(true, 'account');
+      });
+      navList.appendChild(settingsBtn);
+    }
 
     if (scanRootAction) {
       navList.appendChild(makeActionBtn(scanRootAction));
@@ -6274,11 +7326,27 @@ export function mountWorkspace({
     kbBtn.appendChild(el('span', 'host-menu-label', 'Keyboard shortcuts (?)'));
     kbBtn.addEventListener('click', () => {
       openHostMenu(false);
-      openShortcuts(true);
+      if (typeof shortcutsAction?.onSelect === 'function') {
+        shortcutsAction.onSelect();
+      } else {
+        openShortcuts(true);
+      }
     });
     navList.appendChild(kbBtn);
     navSec.appendChild(navList);
     popoverHostMenu.appendChild(navSec);
+
+    if (orgActions.length > 0) {
+      const orgSec = el('div', 'pop-section dm-host-orgs-section');
+      orgSec.setAttribute('data-host-orgs-section', 'true');
+      orgSec.appendChild(el('div', 'pop-label', 'Organizations'));
+      const orgList = el('div', 'host-menu-list');
+      for (const act of orgActions) {
+        orgList.appendChild(makeActionBtn(act, (act.active || act.disabled) ? 'is-active' : ''));
+      }
+      orgSec.appendChild(orgList);
+      popoverHostMenu.appendChild(orgSec);
+    }
 
     if (signOutAction) {
       const acctSec = el('div', 'pop-section');
@@ -6287,7 +7355,8 @@ export function mountWorkspace({
         ...signOutAction,
         tone: signOutAction.tone || 'danger',
         onSelect: () => {
-          proState = createDarkmatterProControllerState({ airGapEnforced: proState.airGapBlocked });
+          clearDarkmatterProPurchaseIntent(proIntentStorage);
+    proState = createDarkmatterProControllerState({ airGapEnforced: proState.airGapBlocked });
           applySharedAccessPayload({
             account: '',
             organization: '',
@@ -6421,10 +7490,15 @@ export function mountWorkspace({
       if (sec.id === activeTab.id) activeSettingsTabBtn = tabBtn;
     }
     nav.appendChild(navList);
-    appendBuild(nav);
+    appendBuild(nav, { copyable: true });
     settingsModal.appendChild(nav);
     if (typeof win?.requestAnimationFrame === 'function') {
-      win.requestAnimationFrame(() => glidingPills.sync(navList, activeSettingsTabBtn, { scopeKey: 'settings-nav', doc }));
+      win.requestAnimationFrame(() => {
+        glidingPills.sync(navList, activeSettingsTabBtn, { scopeKey: 'settings-nav', doc });
+        if (activeSettingsTabBtn && typeof activeSettingsTabBtn.scrollIntoView === 'function') {
+          activeSettingsTabBtn.scrollIntoView({ inline: 'center', block: 'nearest' });
+        }
+      });
     } else {
       glidingPills.sync(navList, activeSettingsTabBtn, { scopeKey: 'settings-nav', doc, immediate: true });
     }
@@ -6514,7 +7588,8 @@ export function mountWorkspace({
         outBtn.setAttribute('data-host-action', 'sign_out');
         outBtn.addEventListener('click', () => {
           openSettingsModal(false);
-          proState = createDarkmatterProControllerState({ airGapEnforced: proState.airGapBlocked });
+          clearDarkmatterProPurchaseIntent(proIntentStorage);
+    proState = createDarkmatterProControllerState({ airGapEnforced: proState.airGapBlocked });
           applySharedAccessPayload({
             account: '',
             organization: '',
@@ -6561,6 +7636,32 @@ export function mountWorkspace({
         orgCard.appendChild(el('p', 'dm-settings-card-copy', 'No external organizations connected in this session. Personal local repositories remain available with no account.'));
       }
       body.appendChild(orgCard);
+
+      const buildInfoView = resolveBuildDisplay();
+      const buildCard = el('div', 'dm-settings-card dm-settings-build-card');
+      buildCard.setAttribute('data-settings-section', 'build');
+      const buildHead = el('div', 'dm-pro-header-row');
+      buildHead.appendChild(el('div', 'dm-settings-card-title', 'Build & Runtime'));
+      const surfaceLabel = surface === 'local_desktop'
+        ? (isNativeDesktopHost ? 'Desktop' : 'Local')
+        : (surface === 'cloud_hosted' || surface === 'hosted_cloud' ? 'Hosted Web' : 'Preview');
+      buildHead.appendChild(el('span', 'dm-pro-status-pill is-neutral', surfaceLabel));
+      buildCard.appendChild(buildHead);
+      const buildRow = el('div', 'dm-settings-build-row');
+      const buildCode = el('code', 'dm-settings-build-value mono', buildInfoView.fullText);
+      buildCode.setAttribute('data-build-readout', 'true');
+      buildRow.appendChild(buildCode);
+      const copyBuildBtn = el('button', 'host-menu-item dm-settings-copy-btn', 'Copy');
+      copyBuildBtn.type = 'button';
+      copyBuildBtn.setAttribute('data-settings-action', 'copy-build-card');
+      copyBuildBtn.setAttribute('aria-label', `Copy build info: ${buildInfoView.copyText}`);
+      copyBuildBtn.addEventListener('click', () => triggerBuildCopy(copyBuildBtn, buildInfoView.copyText, 'Copy'));
+      buildRow.appendChild(copyBuildBtn);
+      buildCard.appendChild(buildRow);
+      if (buildInfoView.buildTime) {
+        buildCard.appendChild(el('p', 'dm-settings-card-copy mono', `Built ${buildInfoView.buildTime.slice(0, 10)}`));
+      }
+      body.appendChild(buildCard);
     } else if (activeTab.id === 'appearance') {
       const themeCard = el('div', 'dm-settings-card');
       const activePref = store.themePreference || store.theme || 'dark';
@@ -6645,10 +7746,10 @@ export function mountWorkspace({
       };
       addChoice('Flight speed', [['Precise', 0.5], ['Standard', 1], ['Fast', 1.75]], flightSpeed, (value) => { flightSpeed = value; });
       addChoice('Amnion reading speed', [['0.8×', 0.8], ['1×', 1], ['1.25×', 1.25], ['1.5×', 1.5]], speechRate, (value) => { speechRate = value; });
-      const voiceRow = el('label', 'dm-settings-choice');
-      voiceRow.appendChild(el('span', 'dm-settings-choice-label', 'Voice key (V) mode'));
-      const voiceSelect = el('select', 'dm-setting-input');
+      const voiceRow = el('label', 'dm-choice', 'Voice key (V) mode');
+      const voiceSelect = el('select', 'dm-setting-select');
       voiceSelect.id = 'dm-settings-voice-mode';
+      voiceSelect.setAttribute('aria-label', 'Voice key (V) mode');
       for (const [optLabel, optVal] of [['Tap latch', 'latch'], ['Hold push-to-talk', 'hold']]) {
         const opt = doc.createElement('option');
         opt.value = optVal;
@@ -6735,10 +7836,17 @@ export function mountWorkspace({
         headRow.appendChild(el('div', 'dm-settings-card-title', 'Darkmatter Pro'));
         const targetRepo = String(proState.selectedRepo || proState.detectedRepo || '').trim();
         const targetEnrolled = isProTargetRepoEnrolled(targetRepo);
-        const pillText = proState.repoBackendIsCloud
+        const activation = evaluateDarkmatterProActivation(proState);
+        const pillText = activation.activationComplete
           ? 'Darkmatter Pro · Active'
-          : (proState.authenticated && targetEnrolled ? 'Entitled · Ready to enable' : 'Local SQLite');
-        const pillTone = proState.repoBackendIsCloud ? 'is-pro' : (proState.authenticated && targetEnrolled ? 'is-ready' : 'is-local');
+          : (activation.activationPending
+            ? `Activation pending · ${activation.currentStageLabel}`
+            : (proState.repoBackendIsCloud
+              ? 'Darkmatter Pro · Active'
+              : (proState.authenticated && targetEnrolled ? 'Entitled · Ready to enable' : 'Local SQLite')));
+        const pillTone = (activation.activationComplete || proState.repoBackendIsCloud)
+          ? 'is-pro'
+          : ((activation.activationPending || (proState.authenticated && targetEnrolled)) ? 'is-ready' : 'is-local');
         const statusPill = el('span', `dm-pro-status-pill ${pillTone}`, pillText);
         statusPill.setAttribute('data-pro-backend-pill', proState.repoBackend);
         headRow.appendChild(statusPill);
@@ -6777,6 +7885,40 @@ export function mountWorkspace({
         authBtns.appendChild(refreshBtn);
         team.appendChild(authBtns);
 
+        const stageWrap = el('div', 'dm-pro-activation-list');
+        stageWrap.setAttribute('data-pro-activation-stages', 'true');
+        stageWrap.appendChild(el('div', 'dm-pro-activation-title', `Activation progression (${activation.completedCount}/${activation.totalStages})`));
+        const stageOl = el('ol', 'dm-pro-activation-steps');
+        for (const st of activation.stages) {
+          const li = el('li', `dm-pro-activation-step is-${st.status}`);
+          li.setAttribute('data-pro-stage', st.id);
+          li.setAttribute('data-pro-stage-status', st.status);
+          const marker = st.status === 'complete' ? '\u2713' : (st.status === 'current' ? '\u25cf' : '\u25cb');
+          li.appendChild(el('span', 'dm-pro-activation-marker', marker));
+          li.appendChild(el('span', 'dm-pro-activation-label', st.label));
+          stageOl.appendChild(li);
+        }
+        stageWrap.appendChild(stageOl);
+        team.appendChild(stageWrap);
+
+        if (activation.activationPending) {
+          const pendingBox = el('div', 'dm-pro-pending-banner');
+          pendingBox.setAttribute('data-pro-pending-activation', 'true');
+          pendingBox.appendChild(el('strong', '', `Payment confirmed · Current stage: ${activation.currentStageLabel}`));
+          const noDup = el('p', 'dm-pro-no-dup-note', activation.noDuplicateChargeNotice);
+          noDup.setAttribute('data-pro-no-duplicate-charge', 'true');
+          pendingBox.appendChild(noDup);
+          if (activation.resumeAction) {
+            const resumeBtn = el('button', 'host-menu-item is-primary', activation.resumeAction.label);
+            resumeBtn.type = 'button';
+            resumeBtn.setAttribute('data-pro-action', 'resume-activation');
+            resumeBtn.disabled = proState.airGapBlocked || proState.loading || proState.activating;
+            resumeBtn.addEventListener('click', () => resumeProActivation());
+            pendingBox.appendChild(resumeBtn);
+          }
+          team.appendChild(pendingBox);
+        }
+
         if (proState.repoBackendIsCloud) {
           const activeBanner = el('div', 'dm-pro-active-banner', `Confirmed Darkmatter Pro shared repository state active${targetRepo ? ` for ${targetRepo}` : ''}.`);
           activeBanner.setAttribute('data-pro-active', 'true');
@@ -6792,19 +7934,14 @@ export function mountWorkspace({
           const planner = el('div', 'dm-pro-planner');
           planner.setAttribute('data-pro-planner', 'true');
 
-          const repoRow = el('label', 'dm-pro-field', 'GitHub repository');
+          const repoRow = el('label', 'dm-pro-field', 'GitHub repository (optional before checkout)');
           const repoInput = el('input', 'dm-setting-input');
           repoInput.type = 'text';
-          repoInput.placeholder = 'owner/repo';
+          repoInput.placeholder = 'owner/repo (optional; can connect after payment)';
           repoInput.value = targetRepo;
           repoInput.setAttribute('aria-label', 'GitHub repository');
           repoInput.setAttribute('data-pro-input', 'repository');
           repoInput.disabled = proState.airGapBlocked;
-          repoInput.addEventListener('input', () => {
-            proState.selectedRepo = repoInput.value.trim();
-            proState.error = '';
-            renderSettingsModal();
-          });
           repoRow.appendChild(repoInput);
           planner.appendChild(repoRow);
 
@@ -6819,10 +7956,6 @@ export function mountWorkspace({
           contribInput.setAttribute('aria-label', 'Contributor seats');
           contribInput.setAttribute('data-pro-input', 'contributors');
           contribInput.disabled = proState.airGapBlocked;
-          contribInput.addEventListener('input', () => {
-            proState.contributors = Number(contribInput.value);
-            renderSettingsModal();
-          });
           contribRow.appendChild(contribInput);
           seatGrid.appendChild(contribRow);
 
@@ -6835,80 +7968,225 @@ export function mountWorkspace({
           obsInput.setAttribute('aria-label', 'Observer / Operator seats');
           obsInput.setAttribute('data-pro-input', 'observers');
           obsInput.disabled = proState.airGapBlocked;
-          obsInput.addEventListener('input', () => {
-            proState.observers = Number(obsInput.value);
-            renderSettingsModal();
-          });
           obsRow.appendChild(obsInput);
           seatGrid.appendChild(obsRow);
+
+          const reposRow = el('label', 'dm-pro-field', 'Shared repositories');
+          const reposInput = el('input', 'dm-setting-input');
+          reposInput.type = 'number';
+          reposInput.min = '1';
+          reposInput.step = '1';
+          reposInput.value = String(proState.repos);
+          reposInput.setAttribute('aria-label', 'Shared repositories');
+          reposInput.setAttribute('data-pro-input', 'repos');
+          reposInput.disabled = proState.airGapBlocked;
+          reposRow.appendChild(reposInput);
+          seatGrid.appendChild(reposRow);
 
           const cadenceRow = el('label', 'dm-pro-field', 'Billing cadence');
           const cadenceSelect = el('select', 'dm-setting-select');
           cadenceSelect.setAttribute('aria-label', 'Billing cadence');
           cadenceSelect.setAttribute('data-pro-input', 'cadence');
           cadenceSelect.disabled = proState.airGapBlocked;
-          for (const [label, value] of [['Monthly', 'month'], ['Annual', 'year']]) {
+          for (const [label, value] of [['Monthly', 'month'], ['Annual (Save 8%)', 'year']]) {
             const opt = el('option', '', label);
             opt.value = value;
             opt.selected = proState.cadence === value;
             cadenceSelect.appendChild(opt);
           }
-          cadenceSelect.addEventListener('change', () => {
-            proState.cadence = cadenceSelect.value === 'year' ? 'year' : 'month';
-            renderSettingsModal();
-          });
           cadenceRow.appendChild(cadenceSelect);
           seatGrid.appendChild(cadenceRow);
 
           planner.appendChild(seatGrid);
 
-          const seatPlan = validateDarkmatterProSeatPlan({
-            repository: targetRepo,
-            contributors: proState.contributors,
-            observers: proState.observers,
-            cadence: proState.cadence,
+          const valErr = el('div', 'dm-pro-error', '');
+          valErr.setAttribute('role', 'alert');
+          valErr.setAttribute('data-pro-error', 'seat-plan');
+          valErr.hidden = true;
+          planner.appendChild(valErr);
+
+          const estimateBox = el('div', 'dm-pro-estimate-box');
+          estimateBox.setAttribute('data-pro-estimate', 'true');
+          const estimateTotalEl = el('div', 'dm-pro-estimate-total', '');
+          estimateTotalEl.setAttribute('data-pro-estimate-total', 'true');
+          const estimateBreakdownEl = el('div', 'dm-pro-estimate-breakdown', '');
+          estimateBreakdownEl.setAttribute('data-pro-estimate-breakdown', 'true');
+          const estimateSavingsEl = el('div', 'dm-pro-estimate-savings', '');
+          estimateSavingsEl.setAttribute('data-pro-estimate-savings', 'true');
+          estimateBox.appendChild(estimateTotalEl);
+          estimateBox.appendChild(estimateBreakdownEl);
+          estimateBox.appendChild(estimateSavingsEl);
+          planner.appendChild(estimateBox);
+
+          const disclosureNote = el('p', 'dm-pro-pricing-note', DARKMATTER_PRO_ESTIMATE_DISCLOSURE);
+          disclosureNote.setAttribute('data-pro-estimate-disclosure', 'true');
+          planner.appendChild(disclosureNote);
+
+          const linksRow = el('div', 'dm-pro-links-row');
+          const pricingLink = el('a', 'dm-pro-ext-link', 'Multi-repo pricing estimator \u2197');
+          pricingLink.href = DARKMATTER_PRO_PRICING_URL;
+          pricingLink.target = '_blank';
+          pricingLink.rel = 'noopener noreferrer';
+          pricingLink.setAttribute('data-pro-link', 'pricing');
+          pricingLink.addEventListener('click', (ev) => {
+            if (proState.airGapBlocked) {
+              ev.preventDefault();
+              return;
+            }
+            if (win.webkit?.messageHandlers?.openDarkmatterAccount) {
+              ev.preventDefault();
+              openExternalProUrl(DARKMATTER_PRO_PRICING_URL);
+            }
           });
-          if (!seatPlan.valid) {
-            const valErr = el('div', 'dm-pro-error', seatPlan.error);
-            valErr.setAttribute('role', 'alert');
-            valErr.setAttribute('data-pro-error', 'seat-plan');
-            planner.appendChild(valErr);
+          linksRow.appendChild(pricingLink);
+
+          const procurementLink = el('a', 'dm-pro-ext-link', 'Enterprise security & procurement \u2197');
+          procurementLink.href = DARKMATTER_PRO_PROCUREMENT_URL;
+          procurementLink.target = '_blank';
+          procurementLink.rel = 'noopener noreferrer';
+          procurementLink.setAttribute('data-pro-link', 'procurement');
+          procurementLink.addEventListener('click', (ev) => {
+            if (proState.airGapBlocked) {
+              ev.preventDefault();
+              return;
+            }
+            if (win.webkit?.messageHandlers?.openDarkmatterAccount) {
+              ev.preventDefault();
+              openExternalProUrl(DARKMATTER_PRO_PROCUREMENT_URL);
+            }
+          });
+          linksRow.appendChild(procurementLink);
+          planner.appendChild(linksRow);
+
+          const ctaBtns = el('div', 'dm-pro-btn-row');
+          let checkoutBtn = null;
+          if (!activation.blockDuplicatePurchase) {
+            checkoutBtn = el('button', 'host-menu-item is-primary', 'Buy Darkmatter Pro \u2192');
+            checkoutBtn.type = 'button';
+            checkoutBtn.setAttribute('data-pro-action', 'checkout');
+            checkoutBtn.addEventListener('click', () => openProCheckout());
+            ctaBtns.appendChild(checkoutBtn);
           }
-
-          planner.appendChild(el('p', 'dm-pro-pricing-note', 'Final confirmed price, tax, and renewal terms are reviewed and approved on the official Stripe-backed checkout at decapodlabs.ai.'));
-
-          const checkoutBtn = el('button', 'host-menu-item is-primary', 'Review Price & Purchase Pro \u2197');
-          checkoutBtn.type = 'button';
-          checkoutBtn.setAttribute('data-pro-action', 'checkout');
-          checkoutBtn.disabled = proState.airGapBlocked || !seatPlan.valid;
-          checkoutBtn.addEventListener('click', () => openProCheckout());
-          planner.appendChild(checkoutBtn);
 
           const enableBtn = el('button', 'host-menu-item', proState.activating ? 'Enabling Darkmatter Pro\u2026' : 'Enable Darkmatter Pro for this repo');
           enableBtn.type = 'button';
           enableBtn.setAttribute('data-pro-action', 'init-backend');
-          enableBtn.disabled = proState.airGapBlocked || proState.activating || !proState.authenticated || !targetEnrolled;
           enableBtn.addEventListener('click', () => activateProBackend());
-          planner.appendChild(enableBtn);
+          ctaBtns.appendChild(enableBtn);
 
-          if (proState.authenticated && targetEnrolled) {
-            const billingBtn = el('button', 'host-menu-item', 'Manage Billing & Usage \u2197');
-            billingBtn.type = 'button';
-            billingBtn.setAttribute('data-pro-action', 'billing-portal');
-            billingBtn.disabled = proState.airGapBlocked || proState.loading;
-            billingBtn.addEventListener('click', () => openProBillingPortal());
-            planner.appendChild(billingBtn);
-          }
+          const billingBtn = el('button', 'host-menu-item', 'Manage Billing & Usage \u2197');
+          billingBtn.type = 'button';
+          billingBtn.setAttribute('data-pro-action', 'billing-portal');
+          billingBtn.addEventListener('click', () => openProBillingPortal());
+          ctaBtns.appendChild(billingBtn);
+          planner.appendChild(ctaBtns);
 
+          const runtimeErrRef = { node: null };
+          const syncProPlannerLiveUI = () => {
+            const currentRepo = String(proState.selectedRepo || proState.detectedRepo || '').trim();
+            const currentEnrolled = isProTargetRepoEnrolled(currentRepo);
+            const seatPlan = validateDarkmatterProSeatPlan({
+              repository: currentRepo,
+              seats: proState.contributors,
+              observers: proState.observers,
+              billing: proState.cadence,
+              repos: proState.repos,
+            });
+            const est = calculateDarkmatterProEstimate({
+              seats: proState.contributors,
+              observers: proState.observers,
+              billing: proState.cadence,
+              repos: proState.repos,
+            });
+            valErr.hidden = seatPlan.valid;
+            valErr.textContent = seatPlan.valid ? '' : seatPlan.error;
+
+            estimateBox.hidden = !est.valid;
+            if (est.valid) {
+              estimateTotalEl.textContent = `Estimated subtotal: ${est.formattedSubtotal}`;
+              estimateBreakdownEl.textContent = est.breakdownText;
+              estimateSavingsEl.textContent = est.savingsText;
+            } else {
+              estimateTotalEl.textContent = '';
+              estimateBreakdownEl.textContent = '';
+              estimateSavingsEl.textContent = '';
+            }
+
+            if (checkoutBtn) {
+              checkoutBtn.disabled = proState.airGapBlocked || !seatPlan.valid;
+            }
+            enableBtn.disabled = proState.airGapBlocked || proState.activating || !proState.authenticated || !currentEnrolled;
+            const showBilling = Boolean(proState.authenticated && currentEnrolled);
+            billingBtn.hidden = !showBilling;
+            billingBtn.disabled = proState.airGapBlocked || proState.loading || !showBilling;
+
+            const nextPillText = activation.activationComplete
+              ? 'Darkmatter Pro · Active'
+              : (activation.activationPending
+                ? `Activation pending · ${activation.currentStageLabel}`
+                : (proState.repoBackendIsCloud
+                  ? 'Darkmatter Pro · Active'
+                  : (proState.authenticated && currentEnrolled ? 'Entitled · Ready to enable' : 'Local SQLite')));
+            const nextPillTone = (activation.activationComplete || proState.repoBackendIsCloud)
+              ? 'is-pro'
+              : ((activation.activationPending || (proState.authenticated && currentEnrolled)) ? 'is-ready' : 'is-local');
+            statusPill.textContent = nextPillText;
+            statusPill.className = `dm-pro-status-pill ${nextPillTone}`;
+            if (runtimeErrRef.node) {
+              runtimeErrRef.node.hidden = !proState.error;
+              runtimeErrRef.node.textContent = proState.error || '';
+            }
+          };
+
+          repoInput.addEventListener('input', () => {
+            proState.selectedRepo = repoInput.value.trim();
+            proState.error = '';
+            persistDarkmatterProPurchaseIntent(proIntentStorage, proState);
+            syncProPlannerLiveUI();
+          });
+          contribInput.addEventListener('input', () => {
+            proState.contributors = Number(contribInput.value);
+            persistDarkmatterProPurchaseIntent(proIntentStorage, proState);
+            syncProPlannerLiveUI();
+          });
+          obsInput.addEventListener('input', () => {
+            proState.observers = Number(obsInput.value);
+            persistDarkmatterProPurchaseIntent(proIntentStorage, proState);
+            syncProPlannerLiveUI();
+          });
+          reposInput.addEventListener('input', () => {
+            proState.repos = Number(reposInput.value);
+            persistDarkmatterProPurchaseIntent(proIntentStorage, proState);
+            syncProPlannerLiveUI();
+          });
+          cadenceSelect.addEventListener('change', () => {
+            proState.cadence = cadenceSelect.value === 'year' ? 'year' : 'month';
+            persistDarkmatterProPurchaseIntent(proIntentStorage, proState);
+            syncProPlannerLiveUI();
+          });
+
+          syncProPlannerLiveUI();
           team.appendChild(planner);
+
+          if (proState.notice) {
+            const noticeEl = el('div', 'host-menu-detail dm-pro-notice', proState.notice);
+            noticeEl.setAttribute('data-pro-notice', 'true');
+            team.appendChild(noticeEl);
+          }
+          const errEl = el('div', 'dm-pro-error', proState.error || '');
+          errEl.setAttribute('role', 'alert');
+          errEl.setAttribute('data-pro-error', 'runtime');
+          errEl.hidden = !proState.error;
+          runtimeErrRef.node = errEl;
+          team.appendChild(errEl);
         }
 
-        if (proState.notice) {
+        if (proState.repoBackendIsCloud && proState.notice) {
           const noticeEl = el('div', 'host-menu-detail dm-pro-notice', proState.notice);
           noticeEl.setAttribute('data-pro-notice', 'true');
           team.appendChild(noticeEl);
         }
-        if (proState.error) {
+        if (proState.repoBackendIsCloud && proState.error) {
           const errEl = el('div', 'dm-pro-error', proState.error);
           errEl.setAttribute('role', 'alert');
           errEl.setAttribute('data-pro-error', 'runtime');
@@ -7273,7 +8551,8 @@ export function mountWorkspace({
 
     const audit = store.registry.runConformanceAudit();
     const pill = drawerTree.querySelector('.audit-pill');
-    const showAudit = Boolean(exposeDiagnostics || !audit.passed);
+    const hasRealAuditIssues = audit.unaddressable_primitives > 0 || audit.unsupported_attributions > 0 || audit.schema_violations > 0;
+    const showAudit = Boolean(exposeDiagnostics || (audit.total_primitives > 0 && !audit.passed) || hasRealAuditIssues);
     pill.className = `audit-pill ${audit.passed ? 'pass' : 'fail'} mono${showAudit ? '' : ' hidden'}`;
     if (showAudit) {
       pill.replaceChildren(
@@ -7458,6 +8737,7 @@ export function mountWorkspace({
     const open = Boolean(rec && store.model);
     const wasOpen = stageGrid.classList.contains('inspector-open');
     stageGrid.classList.toggle('inspector-open', open);
+    appRoot.dataset.inspectorOpen = open ? 'true' : 'false';
     if (wasOpen !== open) {
       requestAnimationFrame(() => {
         for (const entry of mountedPanes.values()) entry?.controller?.resize?.();
@@ -8091,7 +9371,7 @@ export function mountWorkspace({
     const proofAvailable = !historical && (!sourceRevision || sourceRevision === model.headSha);
     const vs = model.verificationStatus || {};
     const rawChannels = proofAvailable ? [
-      ['Validation', vs.validation?.status || 'observed'],
+      ['Validation', vs.validation?.status || 'unavailable'],
       ['Formal Verification', vs.formal_anneal?.status || 'provider_not_configured'],
       ['Bounded Simulation', vs.bounded_anomaly_tear?.status || 'provider_not_configured'],
     ].filter(([, st]) => st && st !== 'provider_not_configured')
@@ -8506,6 +9786,37 @@ export function mountWorkspace({
         sDet.appendChild(card);
       }
       sec.appendChild(sDet);
+    }
+
+    const localShareCtxView = evaluateLocalTeamSharingBanner({
+      surface,
+      repoBackend: proState.repoBackend,
+      verifiedEnrolled: proState.detectedRepoEnrolled,
+      accessState: sharedAccessCoordinator.getState(),
+      dismissed: false,
+      loading: false,
+      hasHandler: typeof onLocalTeamSharing === 'function',
+    });
+    if (localShareCtxView.visible) {
+      const ctxKind = rec?.primitive_kind === 'governance_decision'
+        ? 'decision'
+        : (rec?.primitive_kind === 'governance_plan'
+          ? 'task'
+          : (gt.trajectories.length > 0 && rec?.primitive_kind !== 'governance_claim' ? 'history' : 'proof'));
+      const shareBar = el('div', 'dm-team-sharing-inline-bar');
+      shareBar.setAttribute('data-local-team-sharing-context', ctxKind);
+      const srcBadge = el('span', 'dm-team-sharing-source-badge', 'Local only · Not shared');
+      srcBadge.setAttribute('data-local-source-label', 'local');
+      shareBar.appendChild(srcBadge);
+      const shareBtn = el('button', 'dm-team-sharing-trigger dm-team-sharing-inline', 'Share with team');
+      shareBtn.type = 'button';
+      shareBtn.setAttribute('data-local-team-sharing', ctxKind);
+      shareBtn.setAttribute('aria-haspopup', 'dialog');
+      shareBtn.addEventListener('click', () => {
+        onLocalTeamSharing(shareBtn, { context: ctxKind, sourceLabel: 'Local checkout · Not shared' });
+      });
+      shareBar.appendChild(shareBtn);
+      sec.appendChild(shareBar);
     }
 
     container.appendChild(sec);
@@ -8928,9 +10239,14 @@ export function mountWorkspace({
   async function applyRolePerspectiveUI(roleId) {
     const spec = store.applyRolePerspective(roleId);
     if (!spec) return null;
+    const myGen = ++companyConstellationGen;
+    const startRepoId = store.activeRepoId || '';
     if (spec.default_scale === 'galaxy') {
       if (hasFleetConstellationBacking() && !store.fleetConstellation) {
         await store.loadFleetConstellation();
+      }
+      if (myGen !== companyConstellationGen || (store.scaleMode === 'repo' && (store.activeRepoId || '') !== startRepoId)) {
+        return spec;
       }
       store.setScaleMode('galaxy');
       uiState.companyMatrixOpen = Boolean(hasFleetConstellationBacking() && store.fleetConstellation);
@@ -9428,6 +10744,31 @@ export function mountWorkspace({
 
 
 
+  function formatConvergenceLabel(raw) {
+    const key = String(raw || '').trim();
+    switch (key) {
+      case 'aligned': return 'Aligned';
+      case 'aligned_head': return 'Aligned';
+      case 'drifted_behind': return 'Drift behind HEAD';
+      case 'stale_behind_head': return 'Stale behind HEAD';
+      case 'verified_current': return 'Verified';
+      case 'incompatible': return 'Incompatible';
+      case 'unverified': return 'Unverified';
+      case 'unobserved': return 'Unobserved';
+      case 'observe_only': return 'Observe only';
+      default: return key ? key.replace(/_/g, ' ') : 'Unobserved';
+    }
+  }
+
+  function formatCleanRepoName(raw, fallback = '') {
+    const candidate = String(raw || '').trim();
+    const fb = String(fallback || '').trim();
+    if (candidate && !/^checkout-[0-9a-f]{16,}$/i.test(candidate)) return candidate;
+    if (fb && !/^checkout-[0-9a-f]{16,}$/i.test(fb)) return fb;
+    if (/^checkout-[0-9a-f]{16,}$/i.test(candidate)) return `checkout-${candidate.slice(9, 17)}`;
+    return candidate || fb || 'repository';
+  }
+
   function renderCompanyConstellationPanel() {
     if (!companyConstellationPanel) return;
     const visible = Boolean(uiState.companyMatrixOpen && store.scaleMode === 'galaxy');
@@ -9442,12 +10783,35 @@ export function mountWorkspace({
     companyConstellationPanel.setAttribute('data-grants-readiness', 'false');
 
     const fleet = store.fleetConstellation;
-    const head = el('div', 'pop-header');
+    const repoLabelById = new Map();
+    const registerRepoLabel = (id, label) => {
+      const k = String(id || '').trim();
+      const v = String(label || '').trim();
+      if (k && v && !/^checkout-[0-9a-f]{16,}$/i.test(v)) repoLabelById.set(k, v);
+    };
+    for (const r of fleet?.release_train_matrix?.rows || []) {
+      registerRepoLabel(r.repo_id, r.name || r.repository);
+    }
+    for (const r of store.getConstellationRepos?.() || []) {
+      const lbl = r.repository || r.github_slug || r.label || r.name;
+      registerRepoLabel(r.repo_key, lbl);
+      registerRepoLabel(r.repo_id, lbl);
+      registerRepoLabel(r.id, lbl);
+    }
+    for (const r of store.estate || []) {
+      const lbl = r.repository || r.github_slug || r.label || r.name;
+      registerRepoLabel(r.repo_key, lbl);
+      registerRepoLabel(r.repo_id, lbl);
+      registerRepoLabel(r.id, lbl);
+    }
+    const resolveRepoName = (repoId) => repoLabelById.get(String(repoId || '').trim()) || formatCleanRepoName(repoId);
+
+    const head = el('div', 'pop-header company-panel-head');
     const titleWrap = el('div', 'ext-head-title');
     titleWrap.appendChild(el('span', 'pop-title', 'Company Tech-Stack & Repo-Group Constellation'));
-    titleWrap.appendChild(el('span', 'gov-pill is-warn mono', 'atomic_global_snapshot: false'));
+    titleWrap.appendChild(el('span', 'gov-pill is-muted', 'Independent repo watermarks'));
     if (fleet?.single_repo_scoped) {
-      const sc = el('span', 'gov-pill is-warn mono', 'Single-Repo Scoped');
+      const sc = el('span', 'gov-pill is-warn', 'Single-Repo Scoped');
       sc.setAttribute('data-single-repo-scoped', 'true');
       titleWrap.appendChild(sc);
     }
@@ -9471,7 +10835,6 @@ export function mountWorkspace({
       return;
     }
 
-    companyConstellationPanel.appendChild(el('div', 'sdlc-authority-note', fleet.non_atomic_disclosure || 'Each repository is independently anchored (atomic_global_snapshot=false).'));
     if (fleet.scope_disclosure) {
       companyConstellationPanel.appendChild(el('div', 'ext-remote-guard', fleet.scope_disclosure));
     }
@@ -9484,7 +10847,8 @@ export function mountWorkspace({
       const grpWrap = el('div', 'day0-chip-row');
       for (const g of fleet.groups) {
         const active = !store.activeFleetGroup || store.activeFleetGroup === g.id;
-        const gBtn = el('button', `mesh-lens-btn${active ? ' is-active' : ''}`, `${g.name} (${g.repo_ids.length}r · ${g.ceiling_state})`);
+        const repoUnit = g.repo_ids.length === 1 ? 'repo' : 'repos';
+        const gBtn = el('button', `mesh-lens-btn${active ? ' is-active' : ''}`, `${g.name} · ${g.repo_ids.length} ${repoUnit} · ${formatConvergenceLabel(g.ceiling_state)}`);
         gBtn.type = 'button';
         gBtn.dataset.constellationGroup = g.id;
         gBtn.addEventListener('click', async () => {
@@ -9500,7 +10864,11 @@ export function mountWorkspace({
     const ovRow = el('div', 'day0-chip-row');
     for (const ov of fleet.fleet_overlays || []) {
       const active = store.activeFleetOverlay === ov.overlay_id;
-      const oBtn = el('button', `mesh-lens-btn sdlc-chip${active ? ' is-active' : ''}`, `${ov.label} (${ov.observed_count} obs / ${ov.unobserved_count} unobs)`);
+      const cleanOvLabel = String(ov.label || '').replace(/\s*\(null_never_zero\)/gi, '');
+      const countText = ov.unobserved_count > 0
+        ? `${ov.observed_count} observed · ${ov.unobserved_count} unobserved`
+        : `${ov.observed_count} observed`;
+      const oBtn = el('button', `mesh-lens-btn sdlc-chip${active ? ' is-active' : ''}`, `${cleanOvLabel} (${countText})`);
       oBtn.type = 'button';
       oBtn.dataset.fleetOverlay = ov.overlay_id;
       oBtn.addEventListener('click', () => {
@@ -9519,18 +10887,21 @@ export function mountWorkspace({
       matSec.setAttribute('data-release-train-matrix', 'true');
       const matHead = el('div', 'gov-item-top');
       matHead.appendChild(el('span', 'pop-label', `Release-Train Convergence Matrix (${matrix.rows.length} repos)`));
-      matHead.appendChild(el('span', `gov-pill ${convergenceTone(matrix.overall_ceiling_state)} mono`, `Ceiling: ${matrix.overall_ceiling_state}`));
+      const overallPill = el('span', `gov-pill ${convergenceTone(matrix.overall_ceiling_state)}`, `Status: ${formatConvergenceLabel(matrix.overall_ceiling_state)}`);
+      overallPill.dataset.overallCeiling = matrix.overall_ceiling_state;
+      matHead.appendChild(overallPill);
       matSec.appendChild(matHead);
 
+      const tblWrap = el('div', 'rt-matrix-scroll');
       const tbl = el('table', 'rt-matrix-table');
       const thead = el('thead');
       const hr = el('tr');
-      hr.appendChild(el('th', '', 'Repository (Anchor)'));
-      hr.appendChild(el('th', '', 'Row Ceiling'));
+      hr.appendChild(el('th', '', 'Repository'));
+      hr.appendChild(el('th', '', 'Posture'));
       for (const col of matrix.columns || []) {
         const th = el('th', '');
         th.appendChild(el('div', '', col.label));
-        th.appendChild(el('div', 'rt-col-ceil mono', col.ceiling_state));
+        th.appendChild(el('div', 'rt-col-ceil', formatConvergenceLabel(col.ceiling_state)));
         hr.appendChild(th);
       }
       thead.appendChild(hr);
@@ -9541,7 +10912,7 @@ export function mountWorkspace({
         const tr = el('tr');
         tr.dataset.matrixRepo = row.repo_id;
         const repoTd = el('td', 'rt-repo-cell');
-        const drillBtn = el('button', 'rt-repo-btn', row.name || row.repo_id);
+        const drillBtn = el('button', 'rt-repo-btn', row.name || resolveRepoName(row.repo_id));
         drillBtn.type = 'button';
         drillBtn.addEventListener('click', () => {
           uiState.companyMatrixOpen = false;
@@ -9549,11 +10920,11 @@ export function mountWorkspace({
         });
         repoTd.appendChild(drillBtn);
         const anc = row.anchor || {};
-        repoTd.appendChild(el('div', 'gov-subline mono', `${anc.branch || 'main'} · ${String(anc.commit_sha || '').slice(0, 8)} ${anc.hash_alg || ''} ${anc.tag ? `· ${anc.tag}` : ''}`.trim()));
+        repoTd.appendChild(el('div', 'gov-subline mono', `${anc.branch || 'main'} · ${String(anc.commit_sha || '').slice(0, 8)}${anc.tag ? ` · ${anc.tag}` : ''}`.trim()));
         tr.appendChild(repoTd);
 
         const ceilTd = el('td');
-        const ceilPill = el('span', `gov-pill ${convergenceTone(row.row_ceiling_state)} mono`, row.row_ceiling_state);
+        const ceilPill = el('span', `gov-pill ${convergenceTone(row.row_ceiling_state)}`, formatConvergenceLabel(row.row_ceiling_state));
         ceilPill.dataset.rowCeiling = row.row_ceiling_state;
         ceilTd.appendChild(ceilPill);
         tr.appendChild(ceilTd);
@@ -9561,18 +10932,22 @@ export function mountWorkspace({
         for (const cell of row.cells || []) {
           const td = el('td', `rt-cell is-${cell.convergence_state}`);
           td.dataset.cellState = cell.convergence_state;
-          td.appendChild(el('div', 'rt-cell-val mono', cell.unobserved ? 'unobserved' : (cell.version_or_tag || cell.convergence_state)));
+          const valText = cell.unobserved
+            ? 'Unobserved'
+            : (cell.version_or_tag || formatConvergenceLabel(cell.convergence_state));
+          td.appendChild(el('div', 'rt-cell-val', valText));
           if (cell.provenance_file) {
             td.appendChild(el('div', 'rt-cell-prov mono', `${cell.provenance_file}:${cell.provenance_line || 1}`));
           } else if (cell.detail) {
-            td.appendChild(el('div', 'rt-cell-prov', cell.detail));
+            td.appendChild(el('div', 'rt-cell-prov', formatConvergenceLabel(cell.detail)));
           }
           tr.appendChild(td);
         }
         tbody.appendChild(tr);
       }
       tbl.appendChild(tbody);
-      matSec.appendChild(tbl);
+      tblWrap.appendChild(tbl);
+      matSec.appendChild(tblWrap);
       body.appendChild(matSec);
     }
 
@@ -9586,11 +10961,15 @@ export function mountWorkspace({
       for (const rib of fleet.ribbons) {
         const card = el('div', 'gov-item-card');
         card.dataset.ribbonState = rib.convergence_state;
+        card.dataset.fromRepoId = rib.from_repo_id || '';
+        card.dataset.toRepoId = rib.to_repo_id || '';
         const top = el('div', 'gov-item-top');
-        top.appendChild(el('span', 'gov-item-title mono', `${rib.from_repo_id} -> ${rib.to_repo_id} · ${rib.contract_name}`));
-        top.appendChild(el('span', `gov-pill ${convergenceTone(rib.convergence_state)} mono`, rib.convergence_state));
+        const fromLabel = resolveRepoName(rib.from_repo_id);
+        const toLabel = resolveRepoName(rib.to_repo_id);
+        top.appendChild(el('span', 'gov-item-title', `${fromLabel} \u2192 ${toLabel} · ${rib.contract_name}`));
+        top.appendChild(el('span', `gov-pill ${convergenceTone(rib.convergence_state)}`, formatConvergenceLabel(rib.convergence_state)));
         card.appendChild(top);
-        card.appendChild(el('div', 'gov-subline', rib.drift_summary || `${rib.kind} (${rib.provenance_source})`));
+        card.appendChild(el('div', 'gov-subline', rib.drift_summary || `${String(rib.kind || '').replace(/_/g, ' ')} (${String(rib.provenance_source || '').replace(/_/g, ' ')})`));
         if (rib.boundary_component) {
           const portalBtn = el('button', 'ghost-btn', `Inspect Boundary Portal (${rib.boundary_component})`);
           portalBtn.type = 'button';
@@ -9610,12 +10989,13 @@ export function mountWorkspace({
     const activeOvSeries = (fleet.fleet_overlays || []).find((o) => o.overlay_id === store.activeFleetOverlay) || (fleet.fleet_overlays || [])[0];
     if (activeOvSeries) {
       const ovSec = el('section', 'ext-section');
-      ovSec.appendChild(el('div', 'pop-label', `Active Overlay: ${activeOvSeries.label} (null_never_zero)`));
+      const cleanSeriesLabel = String(activeOvSeries.label || '').replace(/\s*\(null_never_zero\)/gi, '');
+      ovSec.appendChild(el('div', 'pop-label', `Active Overlay: ${cleanSeriesLabel}`));
       for (const v of activeOvSeries.values || []) {
         const row = el('div', 'gov-card-row');
-        row.appendChild(el('span', 'gov-card-key mono', v.repo_id));
+        row.appendChild(el('span', 'gov-card-key', resolveRepoName(v.repo_id)));
         const stCls = v.status === 'observed' ? 'is-ok' : (v.status === 'unobserved' ? 'is-muted' : 'is-warn');
-        row.appendChild(el('span', `gov-pill ${stCls} mono`, v.value === null || v.value === undefined ? 'null (unobserved)' : v.label));
+        row.appendChild(el('span', `gov-pill ${stCls}`, v.value === null || v.value === undefined ? 'null (unobserved)' : v.label));
         ovSec.appendChild(row);
       }
       body.appendChild(ovSec);
@@ -9627,12 +11007,20 @@ export function mountWorkspace({
       afSec.appendChild(el('div', 'pop-label', `Agent Fleet Overlay (${fleet.summary?.active_agents_total || 0} active agents)`));
       for (const a of fleet.agent_fleet_overlay) {
         const row = el('div', 'gov-card-row');
-        row.appendChild(el('span', 'gov-card-key mono', `${a.repo_id} (${String(a.anchor?.commit_sha || '').slice(0, 8)})`));
+        row.appendChild(el('span', 'gov-card-key', `${resolveRepoName(a.repo_id)} (${String(a.anchor?.commit_sha || '').slice(0, 8)})`));
         row.appendChild(el('span', 'gov-pill is-accent mono', `${a.active_agent_count} agents · ${a.active_lease_count} leases · ${a.open_tasks_count} open`));
         afSec.appendChild(row);
       }
       body.appendChild(afSec);
     }
+
+    const provenanceNote = el(
+      'div',
+      'company-provenance-foot mono',
+      `Provenance: each repository is independently anchored (atomic_global_snapshot: false · advisory read-only · unobserved values are never coerced to zero).`,
+    );
+    provenanceNote.title = fleet.non_atomic_disclosure || 'Each repository is independently anchored (atomic_global_snapshot: false).';
+    body.appendChild(provenanceNote);
 
     companyConstellationPanel.appendChild(body);
   }
@@ -9646,10 +11034,15 @@ export function mountWorkspace({
 
   async function openCompanyMatrix(open) {
     const next = Boolean(open);
+    const myGen = ++companyConstellationGen;
+    const startRepoId = store.activeRepoId || '';
     uiState.companyMatrixOpen = next;
     if (next) {
       if (!store.fleetConstellation) {
         await store.loadFleetConstellation();
+      }
+      if (myGen !== companyConstellationGen || (store.scaleMode === 'repo' && (store.activeRepoId || '') !== startRepoId)) {
+        return;
       }
       if (store.scaleMode !== 'galaxy') {
         store.setScaleMode('galaxy');
@@ -9662,8 +11055,13 @@ export function mountWorkspace({
   }
 
   async function enterCompanyConstellation(opts = {}) {
+    const myGen = ++companyConstellationGen;
+    const startRepoId = store.activeRepoId || '';
     if (hasFleetConstellationBacking()) {
       await store.loadFleetConstellation({ group: opts.group || '', repos: opts.repos || [] });
+    }
+    if (myGen !== companyConstellationGen || (store.scaleMode === 'repo' && (store.activeRepoId || '') !== startRepoId)) {
+      return store.fleetConstellation;
     }
     store.setScaleMode('galaxy');
     uiState.companyMatrixOpen = Boolean(opts.openMatrix !== false && hasFleetConstellationBacking() && store.fleetConstellation);
@@ -11439,6 +12837,9 @@ export function mountWorkspace({
       rBtn.addEventListener('click', async () => {
         if (manifest?.remote_view_read_only) return;
         uiState.controlPlaneNotice = '';
+        uiState.controlPlaneStepUpPrompt = null;
+        uiState.goldenKeyRevokeConfirmOpen = false;
+        uiState.goldenKeyRevokeReason = '';
         store.controlPlaneRole = rm.id;
         await Promise.all([
           store.loadControlPlaneManifest({ role: rm.id, aal: store.controlPlaneAAL }),
@@ -11467,6 +12868,7 @@ export function mountWorkspace({
       stepBtn.addEventListener('click', async () => {
         const nextAAL = aalVerified ? 'aal1' : 'aal2';
         store.controlPlaneAAL = nextAAL;
+        if (nextAAL === 'aal2') uiState.controlPlaneStepUpPrompt = null;
         uiState.controlPlaneNotice = nextAAL === 'aal2'
           ? 'AAL2 step-up active for session (CLI equivalent: decapod auth step-up).'
           : 'Returned to AAL1 (Org Admin mutations require AAL2 step-up).';
@@ -11535,6 +12937,9 @@ export function mountWorkspace({
         tabBtn.addEventListener('click', () => {
           uiState.controlPlaneDomain = dom.domain_id;
           uiState.controlPlaneNotice = '';
+          uiState.controlPlaneStepUpPrompt = null;
+          uiState.goldenKeyRevokeConfirmOpen = false;
+          uiState.goldenKeyRevokeReason = '';
           renderControlPlaneDrawer();
           void store.loadControlPlaneDomain(dom.domain_id, { role: activeRole, aal: activeAAL });
         });
@@ -11560,13 +12965,367 @@ export function mountWorkspace({
         }
         detailSec.appendChild(pillsRow);
 
+        const GOLDEN_KEY_ACTION_SET = new Set([
+          'issue_golden_key',
+          'verify_golden_key_target',
+          'rotate_golden_key',
+          'revoke_golden_key',
+        ]);
+
+        if (activeDom.domain_id === 'cloud_kms_pq') {
+          const gk = (activeDom.effective_config && typeof activeDom.effective_config.golden_key === 'object' && activeDom.effective_config.golden_key)
+            ? activeDom.effective_config.golden_key
+            : {
+                scope_id: '',
+                repository_key: store.repoKey || 'default',
+                protection_state: 'not_configured',
+                active_epoch: 0,
+                key_id: '',
+                sig_alg: '',
+                public_key_fingerprint: '',
+                public_key_b64: '',
+                target_verified_at: '',
+                epoch_history: [],
+                last_verified_admission: null,
+              };
+          const gkState = ['not_configured', 'pending_target_verification', 'protected', 'revoked', 'suspended'].includes(String(gk.protection_state || ''))
+            ? String(gk.protection_state)
+            : 'not_configured';
+          const gkBadgeMeta = {
+            not_configured: { label: 'Not configured', tone: 'is-muted' },
+            pending_target_verification: { label: 'Pending target verification', tone: 'is-warn' },
+            protected: { label: 'Protected', tone: 'is-ok' },
+            revoked: { label: 'Revoked', tone: 'is-danger' },
+            suspended: { label: 'Suspended', tone: 'is-warn' },
+          }[gkState];
+          const gkRepoKey = String(gk.repository_key || store.repoKey || 'default');
+          const gkEpoch = Number.isInteger(gk.active_epoch) ? gk.active_epoch : 0;
+
+          const makeGoldenKeyIdempotencyKey = (actionName, epochVal) => {
+            uiState.goldenKeyIdemCounter += 1;
+            const slug = gkRepoKey.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 32) || 'repo';
+            const randHex = Math.floor(Math.random() * 0xffffffff).toString(16).padStart(8, '0');
+            return `gk-${actionName}-${slug}-e${epochVal}-${uiState.goldenKeyIdemCounter}-${randHex}`;
+          };
+
+          const handleGoldenKeyResponse = (actionName, res) => {
+            if (res?.ok) {
+              uiState.controlPlaneStepUpPrompt = null;
+              uiState.goldenKeyRevokeConfirmOpen = false;
+              uiState.goldenKeyRevokeReason = '';
+              uiState.controlPlaneNotice = `Applied ${actionName} (receipt ${res.receipt?.receipt_id || 'recorded'}, grants_readiness=false).`;
+            } else {
+              if (res?.error === 'AAL2_STEP_UP_REQUIRED' || res?.step_up_required) {
+                uiState.controlPlaneStepUpPrompt = {
+                  action: actionName,
+                  command: res?.step_up_command || 'decapod auth step-up',
+                  message: res?.message || 'Org Admin golden-key mutations require AAL2 step-up.',
+                };
+              } else {
+                uiState.controlPlaneStepUpPrompt = null;
+              }
+              uiState.controlPlaneNotice = `${res?.error || 'REFUSED'}: ${res?.message || 'Golden-key action refused.'}`;
+            }
+            renderControlPlaneDrawer();
+          };
+
+          const gkPanel = el('div', 'gk-panel');
+          gkPanel.setAttribute('data-gk-panel', 'true');
+          gkPanel.setAttribute('data-gk-state', gkState);
+
+          const gkHead = el('div', 'cockpit-card-top');
+          gkHead.appendChild(el('span', 'cockpit-card-title', 'Repository Golden Key'));
+          const statusBadge = el('span', `gk-status-badge ${gkBadgeMeta.tone} mono`, gkBadgeMeta.label);
+          statusBadge.setAttribute('data-gk-status-badge', gkState);
+          gkHead.appendChild(statusBadge);
+          gkPanel.appendChild(gkHead);
+
+          if (gkState === 'pending_target_verification') {
+            const pendNote = el(
+              'div',
+              'gov-subline',
+              'Target negative-control verification is pending. Repository is not yet protected.',
+            );
+            pendNote.setAttribute('data-gk-pending-note', 'true');
+            gkPanel.appendChild(pendNote);
+          }
+
+          if (uiState.controlPlaneStepUpPrompt && isAdmin) {
+            const stepBanner = el('div', 'gk-aal2-banner');
+            stepBanner.setAttribute('data-gk-aal2-banner', 'true');
+            stepBanner.appendChild(el('div', 'cockpit-card-title', 'AAL2 Step-Up Required'));
+            stepBanner.appendChild(el('div', 'cockpit-card-desc', uiState.controlPlaneStepUpPrompt.message));
+            const stepRow = el('div', 'cp-input-row');
+            stepRow.appendChild(el('span', 'gov-pill mono', uiState.controlPlaneStepUpPrompt.command));
+            const inlineStepBtn = el('button', 'ext-action-btn', 'Step Up AAL2');
+            inlineStepBtn.type = 'button';
+            inlineStepBtn.setAttribute('data-gk-aal2-step-up', 'true');
+            inlineStepBtn.addEventListener('click', async () => {
+              store.controlPlaneAAL = 'aal2';
+              uiState.controlPlaneStepUpPrompt = null;
+              uiState.controlPlaneNotice = 'AAL2 step-up active for session (CLI equivalent: decapod auth step-up).';
+              await Promise.all([
+                store.loadControlPlaneManifest({ role: 'org_admin', aal: 'aal2' }),
+                store.loadControlPlaneAgentConfig({ role: 'org_admin', aal: 'aal2' }),
+              ]);
+              renderControlPlaneDrawer();
+            });
+            stepRow.appendChild(inlineStepBtn);
+            stepBanner.appendChild(stepRow);
+            gkPanel.appendChild(stepBanner);
+          }
+
+          const readback = el('div', 'gk-meta-grid');
+          readback.setAttribute('data-gk-readback', 'true');
+          const addMetaRow = (label, value, dataAttr) => {
+            const row = el('div', 'gk-meta-row');
+            row.appendChild(el('span', 'gk-meta-label', label));
+            const valEl = el('span', 'gk-meta-value mono', value);
+            if (dataAttr) valEl.setAttribute(dataAttr, String(value));
+            row.appendChild(valEl);
+            readback.appendChild(row);
+          };
+          addMetaRow('Repository', gkRepoKey, 'data-gk-repo');
+          addMetaRow('Key ID', gk.key_id || 'Not issued', 'data-gk-key-id');
+          addMetaRow('Algorithm', gk.sig_alg || 'ed25519 (default)', 'data-gk-sig-alg');
+          addMetaRow('Active Epoch', String(gkEpoch), 'data-gk-epoch');
+          const adm = gk.last_verified_admission;
+          const admText = (adm && typeof adm === 'object' && adm.verified_at)
+            ? `epoch ${adm.epoch} · ${adm.key_id || gk.key_id} · ${adm.verified_at} · unauthorized_rejected=${String(Boolean(adm.unauthorized_candidates_rejected))}`
+            : 'None observed';
+          addMetaRow('Last Verified Admission', admText, 'data-gk-last-admission');
+          gkPanel.appendChild(readback);
+
+          if (gk.public_key_fingerprint) {
+            const fpWrap = el('div', 'gk-fp-wrap');
+            fpWrap.setAttribute('data-gk-fingerprint', gk.public_key_fingerprint);
+            fpWrap.appendChild(createMachinedCopyBar({
+              doc,
+              win,
+              text: String(gk.public_key_fingerprint),
+              displayText: String(gk.public_key_fingerprint),
+              kind: 'fingerprint',
+              label: 'Public key fingerprint',
+              compact: true,
+              buttonDataset: { gkCopyFingerprint: 'true' },
+              ariaLabel: `Copy public key fingerprint ${gk.public_key_fingerprint}`,
+              onCopy: () => {
+                uiState.controlPlaneNotice = 'Copied public key fingerprint.';
+                const existingNotice = drawerControlPlane?.querySelector?.('[data-cp-notice="true"]');
+                if (existingNotice) existingNotice.textContent = uiState.controlPlaneNotice;
+              },
+            }));
+            gkPanel.appendChild(fpWrap);
+          } else {
+            const noFp = el('div', 'gov-subline mono', 'Public key fingerprint: Not issued');
+            noFp.setAttribute('data-gk-fingerprint', '');
+            gkPanel.appendChild(noFp);
+          }
+
+          const history = Array.isArray(gk.epoch_history) ? gk.epoch_history : [];
+          const histSec = el('div', 'gk-history-wrap');
+          histSec.setAttribute('data-gk-epoch-history', 'true');
+          histSec.appendChild(el('div', 'gk-meta-label', `Epoch History (${history.length})`));
+          if (history.length === 0) {
+            histSec.appendChild(el('div', 'gov-subline', 'No key epochs issued yet.'));
+          } else {
+            const histList = el('div', 'gk-history-list');
+            for (const rec of history) {
+              const item = el('div', 'gk-history-item mono');
+              item.setAttribute('data-gk-history-epoch', String(rec.epoch));
+              item.setAttribute('data-gk-history-status', String(rec.status || 'active'));
+              const fpShort = String(rec.public_key_fingerprint || '').slice(0, 20);
+              const detailParts = [
+                `Epoch ${rec.epoch}`,
+                String(rec.status || 'active'),
+                String(rec.sig_alg || ''),
+                String(rec.key_id || ''),
+                fpShort,
+              ].filter(Boolean);
+              item.appendChild(el('div', 'gk-history-main', detailParts.join(' · ')));
+              const subParts = [];
+              if (rec.issued_at) subParts.push(`issued=${rec.issued_at}`);
+              if (rec.superseded_at) subParts.push(`superseded=${rec.superseded_at}`);
+              if (rec.revoked_at) subParts.push(`revoked=${rec.revoked_at}`);
+              if (rec.revoke_reason) subParts.push(`reason=${rec.revoke_reason}`);
+              if (subParts.length > 0) {
+                item.appendChild(el('div', 'gov-subline', subParts.join(' · ')));
+              }
+              histList.appendChild(item);
+            }
+            histSec.appendChild(histList);
+          }
+          gkPanel.appendChild(histSec);
+
+          if (isAdmin) {
+            const controlsWrap = el('div', 'gk-controls-wrap');
+            controlsWrap.setAttribute('data-gk-controls', 'true');
+            const airGapBlocked = Boolean(activeDom.effective_config?.air_gap_enforced);
+
+            if (gkState === 'not_configured') {
+              mutationControlsRendered += 1;
+              const issueRow = el('div', 'gk-controls-row');
+              const algSelect = doc.createElement('select');
+              algSelect.className = 'gk-select mono';
+              algSelect.setAttribute('data-gk-alg-select', 'true');
+              algSelect.setAttribute('aria-label', 'Golden key signature algorithm');
+              for (const alg of ['ed25519', 'ecdsa_p256_sha256', 'ed25519+ml-dsa-65']) {
+                const opt = doc.createElement('option');
+                opt.value = alg;
+                opt.textContent = alg;
+                if (uiState.goldenKeySelectedAlg === alg) opt.selected = true;
+                algSelect.appendChild(opt);
+              }
+              algSelect.value = uiState.goldenKeySelectedAlg || 'ed25519';
+              algSelect.addEventListener('change', () => {
+                uiState.goldenKeySelectedAlg = String(algSelect.value || 'ed25519');
+              });
+              issueRow.appendChild(algSelect);
+
+              const issueBtn = el('button', 'ext-action-btn', 'Issue Golden Key');
+              issueBtn.type = 'button';
+              issueBtn.setAttribute('data-gk-action', 'issue_golden_key');
+              issueBtn.disabled = airGapBlocked;
+              issueBtn.addEventListener('click', async () => {
+                const sigAlg = String(algSelect.value || uiState.goldenKeySelectedAlg || 'ed25519');
+                const res = await store.submitControlPlaneAction({
+                  domainId: 'cloud_kms_pq',
+                  action: 'issue_golden_key',
+                  reason: 'Issue repository golden key',
+                  parameters: {
+                    repository_key: gkRepoKey,
+                    expected_epoch: 0,
+                    idempotency_key: makeGoldenKeyIdempotencyKey('issue', 0),
+                    sig_alg: sigAlg,
+                  },
+                  role: activeRole,
+                  aal: activeAAL,
+                });
+                handleGoldenKeyResponse('issue_golden_key', res);
+              });
+              issueRow.appendChild(issueBtn);
+              controlsWrap.appendChild(issueRow);
+            } else if (gkState === 'pending_target_verification' || gkState === 'protected') {
+              mutationControlsRendered += 2;
+              const activeRow = el('div', 'gk-controls-row');
+
+              const rotateBtn = el('button', 'ext-action-btn', 'Rotate Key');
+              rotateBtn.type = 'button';
+              rotateBtn.setAttribute('data-gk-action', 'rotate_golden_key');
+              rotateBtn.disabled = airGapBlocked;
+              rotateBtn.addEventListener('click', async () => {
+                const res = await store.submitControlPlaneAction({
+                  domainId: 'cloud_kms_pq',
+                  action: 'rotate_golden_key',
+                  reason: 'Rotate repository golden key',
+                  parameters: {
+                    repository_key: gkRepoKey,
+                    expected_epoch: gkEpoch,
+                    idempotency_key: makeGoldenKeyIdempotencyKey('rotate', gkEpoch),
+                  },
+                  role: activeRole,
+                  aal: activeAAL,
+                });
+                handleGoldenKeyResponse('rotate_golden_key', res);
+              });
+              activeRow.appendChild(rotateBtn);
+
+              const revokeBtn = el('button', 'ext-action-btn is-danger', 'Revoke Key');
+              revokeBtn.type = 'button';
+              revokeBtn.setAttribute('data-gk-action', 'revoke_golden_key');
+              revokeBtn.disabled = airGapBlocked;
+              revokeBtn.addEventListener('click', () => {
+                uiState.goldenKeyRevokeConfirmOpen = !uiState.goldenKeyRevokeConfirmOpen;
+                renderControlPlaneDrawer();
+              });
+              activeRow.appendChild(revokeBtn);
+              controlsWrap.appendChild(activeRow);
+
+              if (uiState.goldenKeyRevokeConfirmOpen) {
+                const confirmBox = el('div', 'gk-confirm-box');
+                confirmBox.setAttribute('data-gk-revoke-confirm', 'true');
+                confirmBox.appendChild(el('div', 'cockpit-card-desc', 'Confirm golden-key revocation. Revoked keys cannot be rotated.'));
+                const reasonRow = el('div', 'cp-input-row');
+                const reasonInput = doc.createElement('input');
+                reasonInput.type = 'text';
+                reasonInput.className = 'cp-text-input';
+                reasonInput.placeholder = 'Required revocation reason';
+                reasonInput.value = uiState.goldenKeyRevokeReason || '';
+                reasonInput.setAttribute('data-gk-revoke-reason', 'true');
+                reasonInput.setAttribute('aria-label', 'Golden key revocation reason');
+                reasonInput.addEventListener('input', () => {
+                  uiState.goldenKeyRevokeReason = String(reasonInput.value || '');
+                });
+                reasonRow.appendChild(reasonInput);
+
+                const confirmBtn = el('button', 'ext-action-btn is-danger', 'Confirm Revoke');
+                confirmBtn.type = 'button';
+                confirmBtn.setAttribute('data-gk-confirm-revoke', 'true');
+                confirmBtn.addEventListener('click', async () => {
+                  const trimmedReason = String(reasonInput.value || uiState.goldenKeyRevokeReason || '').trim();
+                  if (!trimmedReason) {
+                    uiState.controlPlaneNotice = 'INVALID_CONTROL_PLANE_REQUEST: A non-empty revocation reason is required.';
+                    renderControlPlaneDrawer();
+                    return;
+                  }
+                  const res = await store.submitControlPlaneAction({
+                    domainId: 'cloud_kms_pq',
+                    action: 'revoke_golden_key',
+                    reason: trimmedReason,
+                    parameters: {
+                      repository_key: gkRepoKey,
+                      expected_epoch: gkEpoch,
+                      idempotency_key: makeGoldenKeyIdempotencyKey('revoke', gkEpoch),
+                      reason: trimmedReason,
+                    },
+                    role: activeRole,
+                    aal: activeAAL,
+                  });
+                  handleGoldenKeyResponse('revoke_golden_key', res);
+                });
+                reasonRow.appendChild(confirmBtn);
+
+                const cancelBtn = el('button', 'ext-action-btn', 'Cancel');
+                cancelBtn.type = 'button';
+                cancelBtn.setAttribute('data-gk-cancel-revoke', 'true');
+                cancelBtn.addEventListener('click', () => {
+                  uiState.goldenKeyRevokeConfirmOpen = false;
+                  uiState.goldenKeyRevokeReason = '';
+                  renderControlPlaneDrawer();
+                });
+                reasonRow.appendChild(cancelBtn);
+                confirmBox.appendChild(reasonRow);
+                controlsWrap.appendChild(confirmBox);
+              }
+            } else if (gkState === 'revoked') {
+              const revNote = el('div', 'gov-subline', 'Golden key is revoked. Rotation is refused for revoked keys.');
+              revNote.setAttribute('data-gk-revoked-note', 'true');
+              controlsWrap.appendChild(revNote);
+            } else if (gkState === 'suspended') {
+              const suspNote = el('div', 'gov-subline', 'Golden key is suspended. Lifecycle mutations are blocked while suspended.');
+              suspNote.setAttribute('data-gk-suspended-note', 'true');
+              controlsWrap.appendChild(suspNote);
+            }
+
+            if (airGapBlocked) {
+              controlsWrap.appendChild(el('div', 'gov-subline mono', 'Air-gap mode active: remote golden-key mutations are blocked fail-closed.'));
+            }
+            gkPanel.appendChild(controlsWrap);
+          }
+
+          detailSec.appendChild(gkPanel);
+        }
+
         const cfgPre = el('pre', 'cp-code-preview', JSON.stringify(activeDom.effective_config || {}, null, 2));
         cfgPre.setAttribute('data-cp-effective-config', activeDom.domain_id);
         detailSec.appendChild(cfgPre);
 
 
         const admissibleActions = (!isObserver && Array.isArray(activeDom.actions))
-          ? activeDom.actions.filter((a) => (isAdmin ? true : Boolean(a.contributor_allowed)))
+          ? activeDom.actions.filter((a) => (
+              (isAdmin ? true : Boolean(a.contributor_allowed))
+              && !(activeDom.domain_id === 'cloud_kms_pq' && GOLDEN_KEY_ACTION_SET.has(a.action_id))
+            ))
           : [];
 
         if (isObserver) {
@@ -11880,11 +13639,22 @@ export function mountWorkspace({
     if (!day0Panel) return;
     const model = store.model;
     const disc = model?.discovery || null;
+    const activeRepr = store.getActivePane?.()?.representation || 'mesh';
+    const obstructedBySurface = (activeRepr !== 'mesh' && !uiState.illuminationManualOpen) || Boolean(
+      uiState.amnionOpen ||
+      uiState.companyMatrixOpen ||
+      uiState.treeOpen ||
+      uiState.extensionsOpen ||
+      uiState.roleMenuOpen,
+    );
+    const narrowViewportAutoHide = Number(win?.innerWidth || 1440) <= 900 && !uiState.illuminationManualOpen;
     const visible = Boolean(
       disc &&
       (!disc._synthesized || uiState.illuminationManualOpen) &&
       !store.illuminationDismissed &&
-      store.scaleMode !== 'galaxy',
+      store.scaleMode !== 'galaxy' &&
+      !obstructedBySurface &&
+      !narrowViewportAutoHide,
     );
     day0Panel.classList.toggle('hidden', !visible);
     if (!visible) {
@@ -11914,11 +13684,13 @@ export function mountWorkspace({
     head.appendChild(dismissBtn);
     day0Panel.appendChild(head);
 
+    const cleanRepoName = formatCleanRepoName(disc.repository, model.repository);
     const sub = el(
       'div',
       'day0-sub mono',
-      `${disc.repository || model.repository} · ${String(disc.anchor?.commit_sha || model.headShort).slice(0, 8)} · ${disc.total_committed_files || 0} files`,
+      `${cleanRepoName} · ${String(disc.anchor?.commit_sha || model.headShort).slice(0, 8)} · ${disc.total_committed_files || 0} files`,
     );
+    sub.title = String(disc.repository || model.repository || '');
     day0Panel.appendChild(sub);
 
 
@@ -12065,9 +13837,10 @@ export function mountWorkspace({
   function buildSpatialPromptContext() {
     const repoKey = currentRoutingRepoKey();
     const org = String(uiState.galaxyOrgFilter || store.activeRepo?.org || store.activeRepo?.owner || '').trim();
-    const repoName = String(
-      store.activeRepo?.full_name || store.activeRepo?.name || repoKey
+    const rawRepoName = String(
+      store.model?.repository || store.activeRepo?.full_name || store.activeRepo?.name || repoKey || '',
     ).trim();
+    const repoName = rawRepoName ? formatCleanRepoName(rawRepoName) : '';
     const pane = typeof store.getActivePane === 'function' ? store.getActivePane() : null;
     const isHistorical = Boolean(pane?.epochId);
     const revision = String(pane?.epochId || store.model?.headSha || store.activeRepo?.head_sha || '').trim();
@@ -12791,7 +14564,10 @@ export function mountWorkspace({
 
     const head = el('div', 'pop-header');
     const titleWrap = el('div', 'amnion-title-wrap');
-    titleWrap.appendChild(el('span', 'pop-title', 'Amnion'));
+    const headOrb = el('span', 'amnion-orb amnion-head-orb');
+    headOrb.setAttribute('aria-hidden', 'true');
+    titleWrap.appendChild(headOrb);
+    titleWrap.appendChild(el('span', 'pop-title amnion-head-title', 'Amnion'));
     if (uiState.activeThreadIndex > 0 && uiState.activeThreadTitle) {
       const tPill = el('button', 'dm-thread-badge', `#${uiState.activeThreadIndex} · ${uiState.activeThreadTitle} ×`);
       tPill.id = 'dm-amnion-thread-pill';
@@ -12804,26 +14580,32 @@ export function mountWorkspace({
       titleWrap.appendChild(tPill);
     } else {
       const spatial = buildSpatialPromptContext();
-      const scopeLabel = spatial.label ? `Thread 0 · ${spatial.label}` : 'Thread 0';
-      const t0 = el('span', 'dm-thread-badge', scopeLabel);
+      const friendlyScope = spatial.label === 'scope:estate'
+        ? 'All Workspaces'
+        : String(spatial.label || '').replace(/\b(org|repo|component|line):/g, '');
+      const scopeLabel = friendlyScope ? `Thread 0 · ${friendlyScope}` : 'Thread 0';
+      const t0 = el('span', 'dm-thread-badge is-default', scopeLabel);
       t0.id = 'dm-amnion-thread-pill';
-      t0.title = 'Thread 0 master orchestrator (has visibility across all threaded agent streams + current canvas selection)';
+      t0.title = `Thread 0 master orchestrator (${spatial.label || 'scope:estate'})`;
       titleWrap.appendChild(t0);
     }
     head.appendChild(titleWrap);
     const headActions = el('div', 'amnion-head-actions');
-    const routeBtn = el('button', `dm-amnion-route-pill${uiState.amnionRouting.effective_source === 'local_override' ? ' is-override' : ''}`);
+    const routeLabel = formatRouteLabel(uiState.amnionRouting.effective);
+    const isRouteOverride = uiState.amnionRouting.effective_source === 'local_override';
+    const routeBtn = el('button', `dm-amnion-route-pill${isRouteOverride ? ' is-override' : ''}`);
     routeBtn.id = 'dm-amnion-route-btn';
     routeBtn.type = 'button';
-    routeBtn.title = 'Primary orchestrator route (.decapod/config.toml default; click to override locally)';
-    routeBtn.textContent = formatRouteLabel(uiState.amnionRouting.effective);
+    routeBtn.title = `${routeLabel} · ${isRouteOverride ? 'Local route override active (click to adjust)' : 'Primary orchestrator route (.decapod/config.toml default; click to override locally)'}`;
+    routeBtn.textContent = routeLabel;
     routeBtn.addEventListener('click', () => {
       uiState.amnionRouteMenuOpen = !uiState.amnionRouteMenuOpen;
       renderAmnionHorizon(input.value);
     });
     headActions.appendChild(routeBtn);
 
-    const expandBtn = el('button', 'pop-close', uiState.amnionCompact ? '\u2922' : '\u2921');
+    const headControls = el('div', 'amnion-head-controls');
+    const expandBtn = el('button', 'pop-close amnion-head-icon-btn', uiState.amnionCompact ? '\u2922' : '\u2921');
     expandBtn.id = 'dm-amnion-expand-btn';
     expandBtn.type = 'button';
     expandBtn.title = uiState.amnionCompact ? 'Expand to full Amnion interface (⌘C)' : 'Switch to compact prompt bar (C)';
@@ -12832,9 +14614,9 @@ export function mountWorkspace({
       uiState.amnionCompact = !uiState.amnionCompact;
       renderAmnionHorizon(input.value);
     });
-    headActions.appendChild(expandBtn);
+    headControls.appendChild(expandBtn);
 
-    const minBtn = el('button', 'pop-close', '\u2013');
+    const minBtn = el('button', 'pop-close amnion-head-icon-btn', '\u2013');
     minBtn.id = 'dm-amnion-minimize-btn';
     minBtn.type = 'button';
     minBtn.title = 'Stash to tray';
@@ -12846,12 +14628,14 @@ export function mountWorkspace({
         renderStashedTray();
       }
     });
-    headActions.appendChild(minBtn);
+    headControls.appendChild(minBtn);
 
-    const close = el('button', 'pop-close', '×');
+    const close = el('button', 'pop-close amnion-head-icon-btn amnion-close-btn', '×');
     close.type = 'button';
+    close.setAttribute('aria-label', 'Close Amnion');
     close.addEventListener('click', () => openAmnion(false));
-    headActions.appendChild(close);
+    headControls.appendChild(close);
+    headActions.appendChild(headControls);
     head.appendChild(headActions);
     amnionHorizon.appendChild(head);
 
@@ -12862,8 +14646,11 @@ export function mountWorkspace({
       const chainText = [rd.primary, rd.secondary, rd.tertiary]
         .filter((s) => s && s.harness)
         .map((s) => (s.model ? `${s.harness}/${s.model}` : s.harness))
-        .join(' -> ');
-      routePanel.appendChild(el('div', 'dm-amnion-route-chain', `Repo default (.decapod/config.toml): ${chainText || 'antigravity/latest'}`));
+        .join(' \u2192 ');
+      const chainRow = el('div', 'dm-amnion-route-chain');
+      chainRow.appendChild(el('span', 'dm-amnion-route-chain-label', 'Repo default'));
+      chainRow.appendChild(el('span', 'dm-amnion-route-chain-path mono', chainText || 'antigravity/latest'));
+      routePanel.appendChild(chainRow);
 
       const controls = el('div', 'dm-amnion-route-controls');
       const harnesses = uiState.amnionRouting.available_harnesses || [];
@@ -12897,20 +14684,23 @@ export function mountWorkspace({
       populateModels(curH, uiState.amnionRouting.effective?.model || '');
       hSelect.addEventListener('change', () => populateModels(hSelect.value, ''));
 
-      const applyBtn = el('button', 'primary-btn', 'Apply');
+      const applyBtn = el('button', 'primary-btn dm-route-apply-btn', 'Apply');
       applyBtn.id = 'dm-route-apply-btn';
       applyBtn.type = 'button';
       applyBtn.addEventListener('click', () => saveAmnionRoutingOverride(hSelect.value, mSelect.value, false));
 
-      const resetBtn = el('button', 'ghost-btn', 'Repo default');
+      const resetBtn = el('button', 'ghost-btn dm-route-reset-btn', 'Repo default');
       resetBtn.id = 'dm-route-reset-btn';
       resetBtn.type = 'button';
       resetBtn.addEventListener('click', () => saveAmnionRoutingOverride('', '', true));
 
+      const routeActions = el('div', 'dm-amnion-route-actions');
+      routeActions.appendChild(applyBtn);
+      routeActions.appendChild(resetBtn);
+
       controls.appendChild(hSelect);
       controls.appendChild(mSelect);
-      controls.appendChild(applyBtn);
-      controls.appendChild(resetBtn);
+      controls.appendChild(routeActions);
       routePanel.appendChild(controls);
       if (uiState.amnionRoutingError) {
         const rErr = uiState.amnionRoutingError;
@@ -12923,27 +14713,41 @@ export function mountWorkspace({
     }
 
     const form = el('form', 'amnion-input-row');
-    form.appendChild(el('span', 'amnion-orb'));
+    const fieldLine = el('div', 'amnion-composer-field');
+    fieldLine.appendChild(el('span', 'amnion-orb'));
     const input = el('input', 'amnion-input');
     input.type = 'text';
     input.value = currentVal;
     input.placeholder = uiState.amnionCompact
-      ? 'Drop an intent or click V to speak (⤢ to expand)...'
-      : 'Drop an intent or say "with antigravity" (V to speak, ⌘V Live Call)...';
+      ? 'Drop an intent or press V to speak...'
+      : 'Ask about architecture, proof, risk, or intent...';
     input.setAttribute('aria-label', 'Ask Amnion');
-    const inlineMicBtn = el('button', 'ghost-btn dm-amnion-inline-mic', 'V');
+    fieldLine.appendChild(input);
+    form.appendChild(fieldLine);
+
+    const actionBar = el('div', 'amnion-composer-bar');
+    const leftGroup = el('div', 'amnion-composer-left');
+    const inlineMicBtn = el('button', 'ghost-btn dm-amnion-inline-mic');
     inlineMicBtn.id = 'dm-amnion-inline-mic';
     inlineMicBtn.type = 'button';
     inlineMicBtn.title = 'Speak into Amnion (V)';
     inlineMicBtn.setAttribute('aria-label', 'Speak into Amnion');
+    inlineMicBtn.appendChild(createWorkspaceIconSvg(doc, WORKSPACE_MIC_ICON_SHAPES, 13));
+    inlineMicBtn.appendChild(el('span', 'dm-amnion-mic-text', 'Voice'));
+    inlineMicBtn.appendChild(el('kbd', 'kbd-hint', 'V'));
     inlineMicBtn.addEventListener('click', () => {
       if (btnAmnionMic) btnAmnionMic.click();
     });
-    const submit = el('button', 'primary-btn', uiState.amnionBusy ? 'Running\u2026' : 'Run');
+    leftGroup.appendChild(inlineMicBtn);
+    if (!uiState.amnionCompact) {
+      leftGroup.appendChild(voiceControls(input, uiState.lastAmnionReply || store.amnionHistory[0]));
+    }
+    actionBar.appendChild(leftGroup);
+
+    const rightGroup = el('div', 'amnion-composer-right');
+    const submit = el('button', 'primary-btn amnion-run-btn', uiState.amnionBusy ? 'Running\u2026' : 'Run');
     submit.type = 'submit';
     submit.disabled = uiState.amnionBusy;
-    form.appendChild(input);
-    form.appendChild(inlineMicBtn);
     if (!uiState.amnionCompact) {
       const inqBtn = el('button', 'ghost-btn', 'Inquisition');
       inqBtn.type = 'button';
@@ -12954,7 +14758,7 @@ export function mountWorkspace({
         uiState.lastInquisition = parseInquisitionQuery(val, store);
         renderAmnionHorizon(val);
       });
-      form.appendChild(inqBtn);
+      rightGroup.appendChild(inqBtn);
     }
     if (!uiState.amnionCompact && store.canAuthorDecapodTodos?.()) {
       const todoBtn = el('button', 'ghost-btn amnion-todo-btn', uiState.amnionBusy ? 'Creating\u2026' : 'Create Todo');
@@ -12971,9 +14775,11 @@ export function mountWorkspace({
           if (nextInput) nextInput.value = '';
         }
       });
-      form.appendChild(todoBtn);
+      rightGroup.appendChild(todoBtn);
     }
-    form.appendChild(submit);
+    rightGroup.appendChild(submit);
+    actionBar.appendChild(rightGroup);
+    form.appendChild(actionBar);
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (listening) return;
@@ -12993,7 +14799,6 @@ export function mountWorkspace({
       requestAnimationFrame(() => input.focus());
       return;
     }
-    amnionHorizon.appendChild(voiceControls(input, uiState.lastAmnionReply || store.amnionHistory[0]));
 
 
     const searchSec = el('div', 'cmdk-universal-results');
@@ -13045,7 +14850,21 @@ export function mountWorkspace({
 
     const perspSec = el('div', 'cmdk-perspectives-shelf');
     perspSec.setAttribute('data-cmdk-perspectives', 'true');
-    perspSec.appendChild(el('div', 'pop-label', 'Saved Perspectives & Role Presets'));
+    const perspHead = el('div', 'amnion-persp-head');
+    perspHead.appendChild(el('div', 'pop-label', 'Saved Perspectives & Role Presets'));
+    if (canCreatePerspectivePermalink()) {
+      const copyLinkBtn = el('button', 'amnion-chip amnion-permalink-btn', 'Copy Permalink');
+      copyLinkBtn.type = 'button';
+      copyLinkBtn.dataset.cmdkAction = 'copy_permalink';
+      copyLinkBtn.addEventListener('click', async () => {
+        const link = getCurrentPerspectivePermalink();
+        if (!link) return;
+        await copyTextWithFallback(link.canonical_hash, { doc, win });
+        copyLinkBtn.textContent = 'Permalink Copied';
+      });
+      perspHead.appendChild(copyLinkBtn);
+    }
+    perspSec.appendChild(perspHead);
     const perspRow = el('div', 'amnion-suggestions');
     for (const sp of SAVED_PERSPECTIVE_PRESETS) {
       const chip = el('button', 'amnion-chip', sp.label);
@@ -13065,18 +14884,6 @@ export function mountWorkspace({
         openAmnion(false);
       });
       perspRow.appendChild(chip);
-    }
-    if (canCreatePerspectivePermalink()) {
-      const copyLinkBtn = el('button', 'amnion-chip mono', 'Copy Permalink');
-      copyLinkBtn.type = 'button';
-      copyLinkBtn.dataset.cmdkAction = 'copy_permalink';
-      copyLinkBtn.addEventListener('click', async () => {
-        const link = getCurrentPerspectivePermalink();
-        if (!link) return;
-        await copyTextWithFallback(link.canonical_hash, { doc, win });
-        copyLinkBtn.textContent = 'Permalink Copied';
-      });
-      perspRow.appendChild(copyLinkBtn);
     }
     perspSec.appendChild(perspRow);
     amnionHorizon.appendChild(perspSec);
@@ -14016,6 +15823,31 @@ export function mountWorkspace({
     const tag = (doc.activeElement?.tagName || '').toLowerCase();
     const inInput = tag === 'input' || tag === 'textarea' || tag === 'select' || doc.activeElement?.isContentEditable;
     if (e.defaultPrevented || e.isComposing) return;
+    const wsMode = workstationCommands.getState().mode;
+    const isHostEscape = e.key === 'Escape' && e.shiftKey && (e.ctrlKey || e.metaKey || e.altKey);
+    const isWorkstationModChord = (e.metaKey || e.ctrlKey) && (e.shiftKey || e.key === '\\');
+    if (
+      wsMode === COMMAND_MODES.TERMINAL ||
+      wsMode === COMMAND_MODES.BROWSER ||
+      wsMode === COMMAND_MODES.HINTS ||
+      isHostEscape ||
+      isWorkstationModChord
+    ) {
+      const wsEarly = workstationCommands.handleKeyDown(e, { activeElement: doc.activeElement });
+      if (wsEarly?.handled) {
+        if (wsEarly.action === 'host_escape_to_normal') {
+          const active = doc.activeElement;
+          if (active && (active.closest?.('#dm-terminal-dock') || active.closest?.('#dm-browser-dock'))) {
+            try { active.blur(); } catch {}
+          }
+        }
+        return;
+      }
+      if (wsMode === COMMAND_MODES.TERMINAL || wsMode === COMMAND_MODES.BROWSER) {
+        // Strict focus arbitration (#119): never steal literal keys (including Esc/backtick/j/k) from live terminal or browser
+        return;
+      }
+    }
     const key = e.key.toLowerCase();
     if (e.metaKey && !e.shiftKey && !e.altKey && !e.ctrlKey && key === 'a') {
       if (!inInput) commandAmnion(e);
@@ -14109,6 +15941,16 @@ export function mountWorkspace({
     }
 
     if (e.key === 'Escape') {
+      if (wsCommandPaletteOpen) {
+        e.preventDefault?.();
+        openCommandPalette(false);
+        return;
+      }
+      if (workstationCommands.getState().mode === COMMAND_MODES.HINTS) {
+        e.preventDefault?.();
+        closeTargetHints({ restoreFocus: true });
+        return;
+      }
       if (actionGuidanceOpen) {
         e.preventDefault?.();
         closeActionGuidancePopover({ restoreFocus: true });
@@ -14269,6 +16111,11 @@ export function mountWorkspace({
       return;
     }
 
+    const wsKeyResult = workstationCommands.handleKeyDown(e, { activeElement: doc.activeElement });
+    if (wsKeyResult?.handled) {
+      return;
+    }
+
     if (e.key === 'o' || e.key === 'O') {
       if (store.scaleMode !== 'galaxy') {
         e.preventDefault();
@@ -14313,6 +16160,7 @@ export function mountWorkspace({
     }
 
     loadingVeil.classList.toggle('hidden', !snap.loading);
+    renderLocalTeamSharingBanner();
     if (snap.loading) {
       const targetKey = String(meta?.repoKey || snap.loadingRepoKey || snap.repoKey || '').trim();
       const constellationRepos = typeof store.getConstellationRepos === 'function' ? store.getConstellationRepos() : [];
@@ -14524,7 +16372,755 @@ export function mountWorkspace({
 
 
 
+  const wsTabstripEl = appRoot.querySelector('#dm-workstation-tabstrip');
+  const wsTerminalDockEl = appRoot.querySelector('#dm-terminal-dock');
+  const wsBrowserDockEl = appRoot.querySelector('#dm-browser-dock');
+  const wsModePillEl = appRoot.querySelector('#dm-workstation-mode-pill');
+  const wsHintsLayerEl = appRoot.querySelector('#dm-target-hints-layer');
+  const wsPaletteBackdropEl = appRoot.querySelector('#dm-command-palette-backdrop');
+  const wsPaletteCardEl = appRoot.querySelector('#dm-command-palette-card');
+  let wsCommandPaletteOpen = false;
+  let wsPaletteReturnFocus = null;
+  let wsBrowserOpen = false;
+
+  const terminalSurface = createTerminalSurfaceController({
+    onOpenHyperlink: (safeUrl) => {
+      if (win && typeof win.open === 'function') {
+        win.open(safeUrl, '_blank', 'noopener,noreferrer');
+      }
+    },
+    onStateChange: () => renderWorkstationTerminalDock(),
+  });
+  const isolatedBrowser = createIsolatedBrowserController({
+    nativeBridge: win?.webkit?.messageHandlers?.isolatedBrowser || null,
+    darkmatterLoopbackPort: win?.location?.port ? Number(win.location.port) : null,
+    onOpenExternal: (url) => {
+      if (win && typeof win.open === 'function') {
+        win.open(url, '_blank', 'noopener,noreferrer');
+      }
+    },
+    onStateChange: () => renderWorkstationBrowserDock(),
+  });
+
+  const workstationPerf = createWorkstationPerfMonitor();
+  const workstationShell = createComposableWorkspaceController({
+    initialScope: {
+      localUserKey: typeof win?.darkmatterDesktopBuild === 'string' ? 'desktop-local' : '',
+      accountKey: '',
+      canonicalRepoId: initialRepo || store.repoKey || '',
+      isNativeHost: Boolean(win?.webkit?.messageHandlers || typeof win?.darkmatterDesktopBuild === 'string'),
+      isTemporaryView: Boolean(adapter?.transientRepository),
+      isHostedGuest: Boolean(adapter?.capabilities?.hosted && !adapter?.capabilities?.authenticated),
+    },
+    onSurfaceSuspend: (pane) => {
+      if (pane?.surfaceKind === 'terminal') return;
+      mountedPanes.get(pane?.paneId)?.controller?.setSuspended?.(true);
+    },
+    onSurfaceMount: (pane, opts) => {
+      if (opts?.resumed) {
+        mountedPanes.get(pane?.paneId)?.controller?.setSuspended?.(false);
+      }
+    },
+  });
+
+  function applyWorkspaceVisibilitySuspension(hidden) {
+    const nextHidden = Boolean(hidden);
+    if (workspaceVisibilitySuspended === nextHidden) return;
+    workspaceVisibilitySuspended = nextHidden;
+    if (nextHidden) {
+      visibilitySuspendCount += 1;
+      stopFlight();
+      suspendSpacetimePlaybackForVisibility();
+      for (const entry of mountedPanes.values()) {
+        entry.controller?.setSuspended?.(true);
+      }
+      if (wsBrowserOpen) {
+        isolatedBrowser.setVisible(false);
+      }
+      // Trim non-active derived caches while preserving active workspace state
+      // and NEVER terminating live user terminal sessions (#124).
+      store.reclaimDerivedCaches({ preserveActive: true });
+      return;
+    }
+    visibilityResumeCount += 1;
+    for (const entry of mountedPanes.values()) {
+      entry.controller?.setSuspended?.(false);
+      entry.controller?.update?.();
+    }
+    if (wsBrowserOpen) {
+      isolatedBrowser.setVisible(true);
+    }
+    resumeSpacetimePlaybackAfterVisibility();
+  }
+
+  listen(doc, 'visibilitychange', () => {
+    applyWorkspaceVisibilitySuspension(Boolean((doc && doc.hidden === true) || appRoot.hidden === true));
+  });
+
+  function renderWorkstationTabstrip() {
+    if (!wsTabstripEl) return;
+    const st = workstationShell.getState();
+    const showStrip = st.tabs.length > 1 || st.activeTab.panes.length > 1 || st.focusMode || st.terminalDockOpen;
+    wsTabstripEl.classList.toggle('hidden', !showStrip);
+    while (wsTabstripEl.firstChild) wsTabstripEl.removeChild(wsTabstripEl.firstChild);
+    if (!showStrip) return;
+    for (const tab of st.tabs) {
+      const btn = el('button', `dm-ws-tab-btn${tab.tabId === st.activeTabId ? ' is-active' : ''}`, tab.title);
+      btn.type = 'button';
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', tab.tabId === st.activeTabId ? 'true' : 'false');
+      btn.dataset.wsTabId = tab.tabId;
+      btn.addEventListener('click', () => workstationShell.activateTab(tab.tabId));
+      wsTabstripEl.appendChild(btn);
+    }
+    const splitBadge = el('span', 'dm-ws-layout-badge mono', st.focusMode ? 'focus' : st.activeTab.layoutMode);
+    wsTabstripEl.appendChild(splitBadge);
+  }
+
+  function renderWorkstationTerminalDock() {
+    if (!wsTerminalDockEl) return;
+    const st = workstationShell.getState();
+    const ts = terminalSurface.getState();
+    wsTerminalDockEl.classList.toggle('hidden', !st.terminalDockOpen);
+    wsTerminalDockEl.dataset.repoKey = store.repoKey || st.scope.canonicalRepoId || '';
+    if (!st.terminalDockOpen) return;
+    const rawRepoLabel = String(store.model?.repo_name || store.model?.name || store.model?.repository || store.repoKey || 'No active repository');
+    const repoLabel = rawRepoLabel.startsWith('checkout-') && rawRepoLabel.length > 24
+      ? `${rawRepoLabel.slice(0, 17)}…`
+      : rawRepoLabel;
+    const authorityText = ts.session?.authority_profile === 'managed_agent_execution'
+      ? 'Managed Agent'
+      : 'Local Human Shell · No Governed Proof';
+    if (!wsTerminalDockEl.firstChild) {
+      const hdr = el('div', 'dm-ws-terminal-header');
+      const titleEl = el('span', 'dm-ws-terminal-title mono', `Terminal · ${repoLabel}`);
+      titleEl.title = rawRepoLabel;
+      hdr.appendChild(titleEl);
+      hdr.appendChild(el('span', 'dm-ki-badge dm-ws-term-authority', authorityText));
+      const actions = el('div', 'dm-ws-terminal-actions');
+      const termBtn = el('button', 'dm-ws-terminal-close', 'Terminate');
+      termBtn.type = 'button';
+      termBtn.addEventListener('click', () => { void terminalSurface.terminateSession(); });
+      const closeBtn = el('button', 'dm-ws-terminal-close', 'Hide (Ctrl+Shift+Esc)');
+      closeBtn.type = 'button';
+      closeBtn.addEventListener('click', () => toggleTerminalSurface(false));
+      actions.appendChild(termBtn);
+      actions.appendChild(closeBtn);
+      hdr.appendChild(actions);
+      wsTerminalDockEl.appendChild(hdr);
+      const body = el('div', 'dm-ws-terminal-body');
+      body.setAttribute('data-terminal-slot', 'true');
+      wsTerminalDockEl.appendChild(body);
+    } else {
+      const title = wsTerminalDockEl.querySelector('.dm-ws-terminal-title');
+      if (title) {
+        title.textContent = `Terminal · ${repoLabel}${ts.session?.state ? ` (${ts.session.state})` : ''}`;
+        title.title = rawRepoLabel;
+      }
+      const auth = wsTerminalDockEl.querySelector('.dm-ws-term-authority');
+      if (auth) auth.textContent = authorityText;
+    }
+
+    const existingGuard = wsTerminalDockEl.querySelector('[data-terminal-paste-guard="true"]');
+    if (ts.pendingPaste) {
+      const guard = existingGuard || el('div', 'dm-ws-terminal-paste-guard');
+      guard.setAttribute('data-terminal-paste-guard', 'true');
+      guard.setAttribute('role', 'alert');
+      while (guard.firstChild) guard.removeChild(guard.firstChild);
+      const summary = el(
+        'span',
+        'dm-ws-terminal-paste-msg',
+        `Confirm paste (${ts.pendingPaste.lineCount} lines, ${ts.pendingPaste.byteLength} bytes${ts.pendingPaste.breakoutAttemptsStripped > 0 ? `, ${ts.pendingPaste.breakoutAttemptsStripped} breakout stripped` : ''}${ts.pendingPaste.controlCharsStripped > 0 ? `, ${ts.pendingPaste.controlCharsStripped} controls stripped` : ''}): ${ts.pendingPaste.sanitizedPreview}`,
+      );
+      guard.appendChild(summary);
+      const btns = el('div', 'dm-ws-terminal-actions');
+      const confirmBtn = el('button', 'dm-ws-terminal-close', 'Paste Sanitized');
+      confirmBtn.type = 'button';
+      confirmBtn.setAttribute('data-terminal-paste-action', 'confirm');
+      confirmBtn.addEventListener('click', () => { terminalSurface.confirmPendingPaste(); });
+      const cancelBtn = el('button', 'dm-ws-terminal-close', 'Cancel Paste');
+      cancelBtn.type = 'button';
+      cancelBtn.setAttribute('data-terminal-paste-action', 'cancel');
+      cancelBtn.addEventListener('click', () => { terminalSurface.cancelPendingPaste(); });
+      btns.appendChild(confirmBtn);
+      btns.appendChild(cancelBtn);
+      guard.appendChild(btns);
+      if (!existingGuard) {
+        const bodySlot = wsTerminalDockEl.querySelector('[data-terminal-slot="true"]');
+        if (bodySlot) wsTerminalDockEl.insertBefore(guard, bodySlot);
+        else wsTerminalDockEl.appendChild(guard);
+      }
+    } else if (existingGuard) {
+      existingGuard.remove();
+    }
+  }
+
+  function renderWorkstationBrowserDock() {
+    if (!wsBrowserDockEl) return;
+    const bs = isolatedBrowser.getState();
+    wsBrowserDockEl.classList.toggle('hidden', !wsBrowserOpen);
+    while (wsBrowserDockEl.firstChild) wsBrowserDockEl.removeChild(wsBrowserDockEl.firstChild);
+    if (!wsBrowserOpen) {
+      isolatedBrowser.setVisible(false);
+      return;
+    }
+    const bar = el('div', 'dm-ws-browser-bar');
+    const backBtn = el('button', 'dm-ws-terminal-close', 'Back');
+    backBtn.type = 'button';
+    backBtn.disabled = !bs.activeTab?.canGoBack;
+    backBtn.addEventListener('click', () => isolatedBrowser.goBack());
+    const fwdBtn = el('button', 'dm-ws-terminal-close', 'Fwd');
+    fwdBtn.type = 'button';
+    fwdBtn.disabled = !bs.activeTab?.canGoForward;
+    fwdBtn.addEventListener('click', () => isolatedBrowser.goForward());
+    const reloadBtn = el('button', 'dm-ws-terminal-close', 'Reload');
+    reloadBtn.type = 'button';
+    reloadBtn.addEventListener('click', () => isolatedBrowser.reload());
+    const urlInput = doc.createElement('input');
+    urlInput.type = 'url';
+    urlInput.className = 'dm-ws-browser-url';
+    urlInput.value = bs.activeTab?.url || '';
+    urlInput.placeholder = 'Enter a secure web URL or search query';
+    urlInput.setAttribute('aria-label', 'Isolated browser URL');
+    urlInput.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') {
+        ev.preventDefault();
+        isolatedBrowser.navigate(urlInput.value);
+      }
+    });
+    const extBtn = el('button', 'dm-ws-terminal-close', 'External');
+    extBtn.type = 'button';
+    extBtn.addEventListener('click', () => {
+      if (bs.activeTab?.url) isolatedBrowser.openExternal(bs.activeTab.url);
+    });
+    const closeBtn = el('button', 'dm-ws-terminal-close', 'Close');
+    closeBtn.type = 'button';
+    closeBtn.addEventListener('click', () => toggleBrowserSurface(false));
+    bar.appendChild(backBtn);
+    bar.appendChild(fwdBtn);
+    bar.appendChild(reloadBtn);
+    bar.appendChild(urlInput);
+    bar.appendChild(extBtn);
+    bar.appendChild(closeBtn);
+    wsBrowserDockEl.appendChild(bar);
+
+    const viewport = el('div', 'dm-ws-browser-viewport');
+    viewport.setAttribute('data-isolated-browser-viewport', 'true');
+    if (bs.nativeIsolated) {
+      viewport.appendChild(el('div', 'dm-ki-mono', 'Isolated native WKWebView surface active (zero Darkmatter IPC privileges).'));
+      if (typeof viewport.getBoundingClientRect === 'function') {
+        isolatedBrowser.setVisible(true);
+        isolatedBrowser.syncBounds(viewport.getBoundingClientRect());
+      }
+    } else {
+      viewport.appendChild(el('div', 'dm-ki-mono', bs.notice || 'Native isolated browser requires packaged macOS host; arbitrary cross-origin iframes are disabled for security.'));
+    }
+    wsBrowserDockEl.appendChild(viewport);
+  }
+
+  function toggleBrowserSurface(explicit = null, initialUrl = '') {
+    const next = explicit === null ? !wsBrowserOpen : Boolean(explicit);
+    wsBrowserOpen = next;
+    if (next) {
+      if (initialUrl && isolatedBrowser.getState().tabs.length === 0) {
+        isolatedBrowser.openTab(initialUrl);
+      }
+      workstationCommands.setMode(COMMAND_MODES.BROWSER, { focusTarget: doc.activeElement || null });
+    } else {
+      isolatedBrowser.setVisible(false);
+      workstationCommands.exitToNormal({ restoreFocus: true });
+    }
+    renderWorkstationBrowserDock();
+    renderWorkstationModePill();
+    return wsBrowserOpen;
+  }
+
+  function renderWorkstationModePill() {
+    if (!wsModePillEl) return;
+    const cs = workstationCommands.getState();
+    const ws = workstationShell.getState();
+    const parts = [];
+    if (cs.mode !== COMMAND_MODES.NORMAL) parts.push(cs.mode.toUpperCase());
+    if (cs.sequenceBuffer) parts.push(`chord:${cs.sequenceBuffer}`);
+    if (ws.focusMode) parts.push('FOCUS');
+    wsModePillEl.textContent = parts.join(' · ');
+    wsModePillEl.classList.toggle('hidden', parts.length === 0);
+  }
+
+  function renderTargetHintsOverlay() {
+    if (!wsHintsLayerEl) return;
+    const cs = workstationCommands.getState();
+    const show = cs.mode === COMMAND_MODES.HINTS;
+    wsHintsLayerEl.classList.toggle('hidden', !show);
+    while (wsHintsLayerEl.firstChild) wsHintsLayerEl.removeChild(wsHintsLayerEl.firstChild);
+    if (!show) return;
+    const matches = workstationCommands.getMatchingHints();
+    const card = el('div', 'dm-ws-hints-card');
+    card.appendChild(el('div', 'dm-ws-hints-header', `Target Hints (${matches.length}) · Filter: ${cs.hintFilter || '(type hint key)'} · Esc to cancel`));
+    const list = el('div', 'dm-ws-hints-list');
+    for (const item of matches.slice(0, 24)) {
+      const row = el('button', 'dm-ws-hint-row');
+      row.type = 'button';
+      row.dataset.hintCode = item.hint;
+      row.appendChild(el('kbd', 'dm-ws-hint-kbd', item.hint));
+      row.appendChild(el('span', 'dm-ws-hint-label', item.displayLabel));
+      row.addEventListener('click', () => {
+        closeTargetHints({ restoreFocus: false });
+        item.activate?.(item);
+      });
+      list.appendChild(row);
+    }
+    card.appendChild(list);
+    wsHintsLayerEl.appendChild(card);
+  }
+
+  function renderCommandPalette(query = '') {
+    if (!wsPaletteBackdropEl || !wsPaletteCardEl) return;
+    wsPaletteBackdropEl.classList.toggle('hidden', !wsCommandPaletteOpen);
+    while (wsPaletteCardEl.firstChild) wsPaletteCardEl.removeChild(wsPaletteCardEl.firstChild);
+    if (!wsCommandPaletteOpen) return;
+    const input = doc.createElement('input');
+    input.type = 'search';
+    input.id = 'dm-command-palette-input';
+    input.className = 'dm-ws-palette-input';
+    input.placeholder = 'Run a workspace command...';
+    input.value = query;
+    input.setAttribute('aria-label', 'Command palette search');
+    wsPaletteCardEl.appendChild(input);
+
+    const list = el('div', 'dm-ws-palette-list');
+    list.setAttribute('role', 'listbox');
+    const renderItems = (q) => {
+      while (list.firstChild) list.removeChild(list.firstChild);
+      const items = workstationCommands.listCommands(q);
+      for (const item of items.slice(0, 18)) {
+        const row = el('button', `dm-ws-palette-item${item.enabled ? '' : ' is-disabled'}`);
+        row.type = 'button';
+        row.setAttribute('role', 'option');
+        row.dataset.commandId = item.id;
+        row.appendChild(el('span', 'dm-ws-palette-title', item.title));
+        if (!item.enabled && item.disabledReason) {
+          row.appendChild(el('span', 'dm-ws-palette-reason', item.disabledReason));
+        }
+        if (item.chord) {
+          row.appendChild(el('kbd', 'kbd-hint', item.chord));
+        }
+        row.addEventListener('click', () => {
+          if (!item.enabled) return;
+          openCommandPalette(false);
+          workstationCommands.executeCommand(item.id);
+        });
+        list.appendChild(row);
+      }
+    };
+    renderItems(query);
+    input.addEventListener('input', () => renderItems(input.value));
+    input.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        openCommandPalette(false);
+      } else if (ev.key === 'Enter') {
+        ev.preventDefault();
+        const firstEnabled = workstationCommands.listCommands(input.value).find((c) => c.enabled);
+        if (firstEnabled) {
+          openCommandPalette(false);
+          workstationCommands.executeCommand(firstEnabled.id);
+        }
+      }
+    });
+    wsPaletteCardEl.appendChild(list);
+    if (typeof input.focus === 'function') input.focus({ preventScroll: true });
+  }
+
+  function collectVisibleHintTargets() {
+    const out = [];
+    const seen = new Set();
+    const recs = workspaceTreeRecords(store) || [];
+    for (let i = 0; i < recs.length && out.length < 240; i += 1) {
+      const r = recs[i];
+      if (!r || !r.primitive_id || seen.has(r.primitive_id)) continue;
+      seen.add(r.primitive_id);
+      out.push({
+        id: r.primitive_id,
+        name: r.title || r.primitive_id,
+        repo: store.model?.repository || store.repoKey || '',
+        module: r.metadata?.componentId || r.metadata?.path || r.representation || '',
+        kind: r.primitive_kind || 'record',
+        authorized: true,
+        visible: true,
+        x: (i % 12) * 80,
+        y: Math.floor(i / 12) * 32,
+        activate: () => store.selectRecord(r),
+      });
+    }
+    return out;
+  }
+
+  function openCommandPalette(open = true, initialQuery = '') {
+    const next = Boolean(open);
+    if (next && !wsCommandPaletteOpen) {
+      wsPaletteReturnFocus = doc.activeElement || null;
+      workstationCommands.setMode(COMMAND_MODES.PALETTE, { focusTarget: wsPaletteReturnFocus });
+    } else if (!next && wsCommandPaletteOpen) {
+      workstationCommands.exitToNormal({ restoreFocus: true });
+    }
+    wsCommandPaletteOpen = next;
+    renderCommandPalette(initialQuery);
+    renderWorkstationModePill();
+  }
+
+  function openTargetHints(targets = null) {
+    const resolved = Array.isArray(targets) ? targets : collectVisibleHintTargets();
+    workstationCommands.setMode(COMMAND_MODES.HINTS, {
+      focusTarget: doc.activeElement || null,
+      targets: resolved,
+    });
+    renderTargetHintsOverlay();
+    renderWorkstationModePill();
+    return workstationCommands.getMatchingHints();
+  }
+
+  function closeTargetHints({ restoreFocus = true } = {}) {
+    workstationCommands.exitToNormal({ restoreFocus });
+    renderTargetHintsOverlay();
+    renderWorkstationModePill();
+  }
+
+  function toggleTerminalSurface(explicit = null) {
+    const res = workstationShell.toggleTerminalDock(explicit, {
+      previousFocusId: doc.activeElement?.id || null,
+    });
+    if (res.open) {
+      workstationCommands.setMode(COMMAND_MODES.TERMINAL, { focusTarget: doc.activeElement || null });
+    } else {
+      terminalSurface.detachUI();
+      workstationCommands.exitToNormal({ restoreFocus: true });
+    }
+    renderWorkstationTerminalDock();
+    renderWorkstationTabstrip();
+    renderWorkstationModePill();
+    if (res.open && wsTerminalDockEl) {
+      const slot = wsTerminalDockEl.querySelector('[data-terminal-slot="true"]');
+      if (slot && typeof win?.WebSocket === 'function') {
+        void terminalSurface.mountInto(slot, {
+          repoId: store.repoKey || 'default',
+          theme: store.theme || 'dark',
+        });
+      }
+    }
+    return res;
+  }
+
+  const workstationCommands = createModalCommandSystem({
+    getContext: () => ({
+      scaleMode: store.scaleMode,
+      repoKey: store.repoKey,
+      hasModel: Boolean(store.model),
+      reducedMotion: Boolean(win?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches),
+      visibleTargets: collectVisibleHintTargets(),
+    }),
+    onModeChange: () => {
+      renderTargetHintsOverlay();
+      renderWorkstationModePill();
+    },
+    onFocusRestore: (target) => {
+      if (target && typeof target.focus === 'function') {
+        try { target.focus({ preventScroll: true }); } catch {}
+      }
+    },
+  });
+
+  workstationCommands.registerCommand({
+    id: 'palette.open',
+    title: 'Open Command Palette',
+    category: 'Navigation',
+    defaultChord: ':',
+    run: () => openCommandPalette(true),
+  });
+  workstationCommands.registerCommand({
+    id: 'palette.open_mod',
+    title: 'Command Palette (Modifier)',
+    category: 'Navigation',
+    defaultChord: 'Mod+Shift+p',
+    allowInTerminal: true,
+    allowInBrowser: true,
+    allowInInput: true,
+    run: () => openCommandPalette(true),
+  });
+  workstationCommands.registerCommand({
+    id: 'terminal.toggle',
+    title: 'Toggle Repository Terminal',
+    category: 'Terminal',
+    defaultChord: '`',
+    run: () => toggleTerminalSurface(),
+  });
+  workstationCommands.registerCommand({
+    id: 'browser.toggle',
+    title: 'Toggle Isolated Browser Surface',
+    category: 'Browser',
+    defaultChord: 'Mod+Shift+b',
+    allowInTerminal: true,
+    allowInBrowser: true,
+    allowInInput: true,
+    run: () => toggleBrowserSurface(),
+  });
+  workstationCommands.registerCommand({
+    id: 'workspace.hints',
+    title: 'Show Keyboard Target Hints',
+    category: 'Navigation',
+    defaultChord: 'f',
+    enabled: (ctx) => ctx.scaleMode !== 'galaxy'
+      ? { ok: true }
+      : { ok: false, reason: 'In All Workspaces galaxy view, f opens Isolate; use Shift+F or palette for target hints' },
+    run: () => openTargetHints(),
+  });
+  workstationCommands.registerCommand({
+    id: 'workspace.tab_new',
+    title: 'Open New Workspace Tab',
+    category: 'Workspace',
+    defaultChord: 'Mod+Shift+t',
+    run: () => workstationShell.openTab({ surfaceKind: 'mesh', repoKey: store.repoKey }),
+  });
+  workstationCommands.registerCommand({
+    id: 'workspace.tab_next',
+    title: 'Next Workspace Tab',
+    category: 'Workspace',
+    defaultChord: 'gt',
+    run: () => workstationShell.cycleTab(1),
+  });
+  workstationCommands.registerCommand({
+    id: 'workspace.tab_prev',
+    title: 'Previous Workspace Tab',
+    category: 'Workspace',
+    defaultChord: 'gT',
+    run: () => workstationShell.cycleTab(-1),
+  });
+  workstationCommands.registerCommand({
+    id: 'workspace.split_horizontal',
+    title: 'Split Workspace Horizontally',
+    category: 'Workspace',
+    defaultChord: 'Mod+\\',
+    run: () => workstationShell.splitActiveTab('source', 'split-horizontal'),
+  });
+  workstationCommands.registerCommand({
+    id: 'workspace.focus_mode',
+    title: 'Toggle Focus Mode',
+    category: 'Workspace',
+    defaultChord: 'z',
+    enabled: (ctx) => ctx.scaleMode !== 'galaxy'
+      ? { ok: true }
+      : { ok: false, reason: 'Focus mode applies inside a repository workspace' },
+    run: () => workstationShell.toggleFocusMode(),
+  });
+  workstationCommands.registerCommand({
+    id: 'nav.down',
+    title: 'Next Target / Row',
+    category: 'Navigation',
+    defaultChord: 'j',
+    run: () => mountedPanes.get(store.activePaneId)?.controller?.browseTarget?.(1),
+  });
+  workstationCommands.registerCommand({
+    id: 'nav.up',
+    title: 'Previous Target / Row',
+    category: 'Navigation',
+    defaultChord: 'k',
+    run: () => mountedPanes.get(store.activePaneId)?.controller?.browseTarget?.(-1),
+  });
+  workstationCommands.registerCommand({
+    id: 'nav.top',
+    title: 'Jump to Top / Reset Framing',
+    category: 'Navigation',
+    defaultChord: 'gg',
+    run: () => mountedPanes.get(store.activePaneId)?.controller?.resetCamera?.(),
+  });
+  workstationCommands.registerCommand({
+    id: 'nav.bottom',
+    title: 'Jump to Latest Evidence / End',
+    category: 'Navigation',
+    defaultChord: 'G',
+    run: () => {
+      if (store.scaleMode !== 'galaxy') store.setPaneRepresentation(store.activePaneId, 'spacetime');
+    },
+  });
+
+  function renderReturnToWorkBriefingDrawer() {
+    if (!drawerReturnBriefing) return;
+    drawerReturnBriefing.replaceChildren();
+    const head = el('div', 'vg-head');
+    const titleWrap = el('div', 'vg-title-wrap');
+    titleWrap.appendChild(el('span', 'vg-title', 'Return-to-Work Briefing'));
+    titleWrap.appendChild(el('span', 'vg-stat mono', 'read-only · grants_authority=false'));
+    head.appendChild(titleWrap);
+    const closeBtn = el('button', 'pop-close', '\u00d7');
+    closeBtn.type = 'button';
+    closeBtn.setAttribute('aria-label', 'Close return-to-work briefing');
+    closeBtn.addEventListener('click', () => openReturnToWorkBriefing(false));
+    head.appendChild(closeBtn);
+    drawerReturnBriefing.appendChild(head);
+
+    if (uiState.returnBriefingLoading) {
+      drawerReturnBriefing.appendChild(el('p', 'vg-summary', 'Loading canonical return-to-work briefing...'));
+      return;
+    }
+    if (uiState.returnBriefingError) {
+      drawerReturnBriefing.appendChild(el('p', 'vg-summary', `Briefing unavailable: ${uiState.returnBriefingError}`));
+      return;
+    }
+    const b = uiState.returnBriefingData;
+    if (!b || typeof b !== 'object') {
+      drawerReturnBriefing.appendChild(el('p', 'vg-summary', 'No canonical briefing loaded yet.'));
+      return;
+    }
+    if (b.access_state === 'revoked') {
+      drawerReturnBriefing.appendChild(el('p', 'vg-summary', 'Principal authorization revoked; briefing withheld fail-closed with zero leaked items or counts.'));
+      return;
+    }
+    const summary = b.summary || {};
+    drawerReturnBriefing.appendChild(el('p', 'vg-summary',
+      `Posture: ${summary.posture || 'unknown'} · Execution: ${b.execution_state || 'unknown'} · Attention required: ${summary.requires_actor_attention_count ?? 0}`));
+
+    const appendBucket = (label, items, attrKey) => {
+      const list = Array.isArray(items) ? items : [];
+      const sec = el('div', 'vg-section');
+      sec.setAttribute('data-briefing-section', attrKey);
+      sec.appendChild(el('div', 'vg-section-title', `${label} (${list.length})`));
+      if (list.length === 0) {
+        sec.appendChild(el('div', 'vg-hint', 'None observed.'));
+      } else {
+        for (const item of list.slice(0, 8)) {
+          const row = el('div', 'vg-update-row');
+          row.appendChild(el('span', 'vg-update-text', `${item.title || item.id || 'item'}${item.summary ? `: ${item.summary}` : ''}`));
+          sec.appendChild(row);
+        }
+      }
+      drawerReturnBriefing.appendChild(sec);
+    };
+
+    appendBucket('Governing-Surface Proposals', b.governing_surface_proposals, 'governing_surface_proposals');
+    appendBucket('Waiting for Authority', b.waiting_for_authority, 'waiting_for_authority');
+    appendBucket('Typed External Prerequisites', b.typed_external_prerequisites, 'typed_external_prerequisites');
+    appendBucket('Unresolved Obligations', b.unresolved_obligations, 'unresolved_obligations');
+    appendBucket('Independently Qualified', b.independently_qualified, 'independently_qualified');
+    appendBucket('Agent-Reported Done (Unqualified)', b.agent_reported_done, 'agent_reported_done');
+
+    const knowledgeList = Array.isArray(b.experiential_knowledge) ? b.experiential_knowledge : [];
+    const kSec = el('div', 'vg-section');
+    kSec.setAttribute('data-briefing-section', 'experiential_knowledge');
+    kSec.appendChild(el('div', 'vg-section-title',
+      `Experiential Knowledge (accepted: ${summary.experiential_knowledge_accepted_count ?? 0}, provisional: ${summary.experiential_knowledge_provisional_count ?? 0})`));
+    if (knowledgeList.length === 0) {
+      kSec.appendChild(el('div', 'vg-hint', 'No knowledge records observed.'));
+    } else {
+      for (const k of knowledgeList.slice(0, 8)) {
+        const row = el('div', 'vg-update-row');
+        const demotedTag = k.self_approval_demoted ? ' [self-approval demoted]' : '';
+        row.appendChild(el('span', 'vg-update-text', `[${k.epistemic_tier || 'provisional_advisory'}] ${k.title || k.id}${demotedTag}`));
+        kSec.appendChild(row);
+      }
+    }
+    drawerReturnBriefing.appendChild(kSec);
+  }
+
+  async function openReturnToWorkBriefing(open = true, opts = {}) {
+    const nextOpen = Boolean(open);
+    if (!nextOpen) {
+      uiState.returnBriefingOpen = false;
+      syncOverlayVisibility();
+      return null;
+    }
+    closeAllPopovers('returnBriefing');
+    uiState.returnBriefingOpen = true;
+    uiState.returnBriefingLoading = true;
+    uiState.returnBriefingError = '';
+    renderReturnToWorkBriefingDrawer();
+    syncOverlayVisibility();
+    if (typeof adapter?.fetchReturnToWorkBriefing !== 'function') {
+      uiState.returnBriefingLoading = false;
+      uiState.returnBriefingData = null;
+      uiState.returnBriefingError = 'Adapter does not expose fetchReturnToWorkBriefing.';
+      renderReturnToWorkBriefingDrawer();
+      return null;
+    }
+    try {
+      const payload = await adapter.fetchReturnToWorkBriefing({
+        repo: opts.repo ?? (store.repoKey && store.repoKey !== 'all' ? store.repoKey : ''),
+        sinceSeq: opts.sinceSeq,
+        sinceRevision: opts.sinceRevision,
+        baselineRef: opts.baselineRef,
+        windowId: opts.windowId,
+      });
+      uiState.returnBriefingData = payload || null;
+      uiState.returnBriefingError = '';
+    } catch (err) {
+      uiState.returnBriefingData = null;
+      uiState.returnBriefingError = err?.message || 'Unable to fetch return-to-work briefing.';
+    } finally {
+      uiState.returnBriefingLoading = false;
+      renderReturnToWorkBriefingDrawer();
+      syncOverlayVisibility();
+    }
+    return uiState.returnBriefingData;
+  }
+
+  workstationCommands.registerCommand({
+    id: 'workspace.return_to_work_briefing',
+    title: 'Open Return-to-Work Briefing',
+    category: 'Governance',
+    defaultChord: 'gb',
+    run: () => openReturnToWorkBriefing(!uiState.returnBriefingOpen),
+  });
+
+  workstationShell.subscribe(() => {
+    renderWorkstationTabstrip();
+    renderWorkstationTerminalDock();
+    renderWorkstationModePill();
+  });
+
+  if (wsPaletteBackdropEl) {
+    wsPaletteBackdropEl.addEventListener('click', (ev) => {
+      if (ev.target === wsPaletteBackdropEl) openCommandPalette(false);
+    });
+  }
+
+  workstationPerf.markInteractive();
+
   const api = {
+    getWorkstationShell: () => workstationShell,
+    getCommandSystem: () => workstationCommands,
+    getWorkstationPerf: () => workstationPerf,
+    getTerminalSurface: () => terminalSurface,
+    getIsolatedBrowser: () => isolatedBrowser,
+    getResourceState: () => {
+      const panes = [];
+      for (const [paneId, entry] of mountedPanes.entries()) {
+        const res = entry.controller?.getResourceState?.() || {
+          paneId,
+          running: false,
+          suspended: workspaceVisibilitySuspended,
+        };
+        panes.push(res);
+      }
+      return {
+        visibilitySuspended: workspaceVisibilitySuspended,
+        visibilitySuspendCount,
+        visibilityResumeCount,
+        spacetimePlaybackActive: spacetimePlayTimer !== null,
+        spacetimePlaybackSuspended: spacetimeSuspendedByVisibility,
+        panes,
+        derivedCaches: store.getDerivedCacheStats(),
+        terminal: terminalSurface.getState(),
+        browser: isolatedBrowser.getState(),
+        workstationShell: workstationShell.getState(),
+        perf: workstationPerf.snapshot(),
+      };
+    },
+    reclaimDerivedCaches: (opts) => store.reclaimDerivedCaches(opts),
+    openCommandPalette,
+    openReturnToWorkBriefing,
+    openTargetHints,
+    closeTargetHints,
+    toggleTerminalSurface,
+    toggleBrowserSurface,
     store,
     getCapabilityDisclosure: () => store.getCapabilityDisclosure(),
     executeAmnion: async (text) => {
@@ -14578,6 +17174,32 @@ export function mountWorkspace({
     setHostMenuActions: (nextActions) => {
       currentHostMenuActions = normalizeHostActions(nextActions);
       syncHostMenuTrigger();
+    },
+    setEstateSwitchers: (nextSwitchers) => {
+      currentEstateSwitchers = normalizeEstateSwitchers(nextSwitchers, { fallbackToAdapter: nextSwitchers === undefined });
+      if (uiState.estateOpen) renderEstatePopover();
+    },
+    setHostIdentity: (nextIdentity) => {
+      if (nextIdentity === undefined) {
+        hasExplicitHostIdentity = false;
+        explicitHostIdentity = null;
+      } else if (nextIdentity === null) {
+        hasExplicitHostIdentity = true;
+        explicitHostIdentity = null;
+      } else {
+        hasExplicitHostIdentity = true;
+        explicitHostIdentity = normalizeHostIdentity(nextIdentity);
+      }
+      syncHostMenuTrigger();
+    },
+    setOnAddRepositories: (handler) => {
+      currentOnAddRepositories = typeof handler === 'function' ? handler : null;
+      if (uiState.estateOpen) renderEstatePopover();
+    },
+    setBuildInfo: (nextBuildInfo) => {
+      currentBuildInfo = normalizeBuildInfo(nextBuildInfo);
+      if (uiState.settingsOpen) renderSettingsModal();
+      if (uiState.shortcutsOpen) renderShortcutsModal();
     },
     setTheme: (nextTheme) => store.setTheme(nextTheme),
     setThemePreference: (pref) => applyThemePreference(pref),
@@ -14658,6 +17280,7 @@ export function mountWorkspace({
   if (exposeDiagnostics && win) win.__DARKMATTER_WORKSPACE__ = api;
 
   async function boot() {
+    loadRuntimeHealthMeta();
     renderChromePills();
     syncHostMenuTrigger();
     renderTelemetryPulse();
@@ -14669,6 +17292,7 @@ export function mountWorkspace({
     if (lifecycle.signal.aborted) return;
     renderCapabilityBanner();
     renderObserverAccessBanner();
+    renderLocalTeamSharingBanner();
     await store.loadConstellation();
     if (lifecycle.signal.aborted) return;
     renderCapabilityBanner();
@@ -14704,14 +17328,20 @@ export function mountWorkspace({
     get ready() { return api.ready; },
     booted,
     setVisible(visible) {
-      appRoot.hidden = !visible;
-      if (visible) {
-        for (const entry of mountedPanes.values()) entry.controller?.update?.();
-      }
+      const show = Boolean(visible);
+      appRoot.hidden = !show;
+      applyWorkspaceVisibilitySuspension(Boolean(!show || (doc && doc.hidden === true)));
     },
     destroy() {
       stopVoice();
       stopSpacetimePlayback();
+      if (buildCopyTimer) { clearTimeout(buildCopyTimer); buildCopyTimer = null; }
+      if (viewGuideHoverTimer) { clearTimeout(viewGuideHoverTimer); viewGuideHoverTimer = null; }
+      if (viewGuideAckTimer) { clearTimeout(viewGuideAckTimer); viewGuideAckTimer = null; }
+      cancelLensHoverClose();
+      store.abortInFlightRequests?.();
+      terminalSurface.destroy();
+      isolatedBrowser.clearIsolatedData('workspace_destroy');
       glidingPills.destroy();
       affectiveSurfaces.destroy();
       if (inspectorRevealCtrl) {

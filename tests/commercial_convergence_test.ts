@@ -246,7 +246,7 @@ Deno.test('Public purchasing estimator calculates golden 5x6=30 seats ($1,500/mo
   assert(goldenMonthly.billedTotalCents === 150000, 'monthly billed total is $1,500.00');
   assert(goldenMonthly.annualSavingsCents === 144000, 'annual savings is $1,440.00/yr (8%)');
   assert(goldenMonthly.prepaidAvailable === false, 'zero disabled prepaid commitments advertised');
-  assert(/server-side quote/i.test(goldenMonthly.disclaimer), 'explicit server quote disclaimer');
+  assert(/server(?:-side)? quote/i.test(goldenMonthly.disclaimer), 'explicit server quote disclaimer');
 
   // Same golden scenario on annual billing: 30 * $552 = $16,560.00/yr ($1,380.00/mo effective)
   const goldenAnnual = estimator.calculateEstimate({

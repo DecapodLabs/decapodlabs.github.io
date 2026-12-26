@@ -8,36 +8,47 @@ const assert = (cond: unknown, msg: string) => {
   if (!cond) throw new Error('darkmatter_ux_274_failed: ' + msg);
 };
 
-Deno.test('#274: /darkmatter/ provides non-blocking orientation cue and optional #97 investigation route without reducing estate fidelity', async () => {
+Deno.test('#274: /darkmatter/ provides unified native HUD estate switcher and optional #97 investigation route without reducing estate fidelity', async () => {
   const html = await Deno.readTextFile('darkmatter/index.html');
   const css = await Deno.readTextFile('admin/admin.css');
   const js = await Deno.readTextFile('admin/admin.js');
+  const shellJs = await Deno.readTextFile('darkmatter/morphogenesis/workspace_shell.js');
   const evidenceRaw = await Deno.readTextFile('assets/decapod-two-agents-studio-v2-evidence.json');
   const evidence = JSON.parse(evidenceRaw);
 
-  // 1. Non-blocking orientation cue covering default 9-repo Decapod Labs public estate, estate switcher, and single-repo onboarding
-  assert(html.includes('id="dm-preview-orientation-bar"'), 'orientation bar present');
-  assert(html.includes('role="region" aria-label="Workspace orientation"'), 'orientation bar accessible region');
+  // 1. Unified Local == Webapp HUD parity: loose floating docks retired; estate switcher and host menu live inside native Darkmatter shell
+  for (const retiredId of [
+    'dm-account-dock',
+    'dm-preview-film-dock',
+    'dm-preview-demo-dock',
+    'dm-preview-estate-dock',
+    'dm-preview-orientation-bar',
+  ]) {
+    assert(!html.includes(`id="${retiredId}"`), `retired loose floating dock #${retiredId} must stay absent for Local == Webapp HUD parity`);
+  }
   assert(
-    html.includes('Decapod Labs Public Estate · 9 Repos') &&
-      html.includes('Decapod Labs Estate'),
-    'identifies default Decapod Labs public engineering estate truthfully',
+    html.includes('<meta name="darkmatter-public-preview" content="decapodlabs-estate">'),
+    'defaults to the Decapod Labs public engineering estate',
   );
   assert(
-    html.includes('Pinned public projections of 9 Decapod Labs repos + live Custody proofs on decapod &amp; dactyl.') &&
-      html.includes('DecapodLabs/chela') &&
-      html.includes('id="dm-preview-estate-dock"') &&
-      html.includes('id="dm-preview-estate-decapodlabs"') &&
-      html.includes('id="dm-preview-estate-public"'),
-    'exposes 9-repo Decapod Labs public estate default, honest chela omission disclosure, and switcher to 18 public OSS estates',
+    js.includes('function buildHostedEstateSwitchers()') &&
+      js.includes('Decapod Labs Public Estate · 9 repos') &&
+      js.includes('18 public open-source repos across uber-go, hashicorp, and kubernetes') &&
+      js.includes('function buildHostedIdentity()') &&
+      js.includes('inspect_recorded_investigation') &&
+      js.includes('openHostInvestigationPopover'),
+    'admin.js wires native #popover-estate (9 Decapod Labs + 18 OSS) and native #popover-host-menu investigation/film/sign-in actions',
   );
-  assert(html.includes('id="dm-preview-orientation-dismiss"'), 'orientation bar is dismissible');
-  assert(html.includes('id="dm-preview-demo-dock"') && html.includes('View your own'), 'preserves direct View your own dock');
+  assert(
+    shellJs.includes('dm-estate-switcher-btn') &&
+      shellJs.includes('dm-appearance-seg') &&
+      shellJs.includes('setHostIdentity'),
+    'synced workspace_shell.js renders native estate switcher, Light/Dark/System appearance control, and host identity menu',
+  );
   assert(html.includes('id="admin-auth-gate"') && html.includes('id="admin-auth-github"'), 'preserves existing GitHub auth gate');
 
   // 2. Optional read-only #97 concrete investigation route backed by published evidence
   assert(evidence.schema === 'decapod.two-agents-film.evidence.v1', 'published Signal evidence JSON schema intact');
-  assert(html.includes('id="dm-preview-investigation-trigger" popovertarget="dm-preview-investigation-popover"'), 'optional investigation trigger uses native popover');
   assert(html.includes('id="dm-preview-investigation-popover" popover'), 'investigation popover is opt-in (not auto-opened modal)');
   assert(html.includes('Recorded Example · Decapod Local (Signal Fixture)'), 'clearly distinguishes example fixture from live estate');
   assert(html.includes('What shipped, what remains unverified, and where do you need me?'), 'poses the concrete #97 investigation question');
@@ -47,7 +58,6 @@ Deno.test('#274: /darkmatter/ provides non-blocking orientation cue and optional
   assert(html.includes('/assets/decapod-two-agents-studio-v2-evidence.json') && html.includes('/decapod.html#proof'), 'links directly to supported proof artifacts');
   assert(html.includes('id="dm-preview-investigation-return-btn"') && html.includes('Return to estate overview'), 'offers direct return to full estate overview');
   assert(html.includes('id="dm-preview-investigation-own-btn"') && html.includes('Start with a single repository'), 'offers direct path to single-repo onboarding');
-  assert(html.includes('id="dm-preview-demo-investigate-btn"'), 'View your own popover also links to optional investigation');
 
   // 3. Full 9-repo Decapod Labs public estate + 2 governed DecapodLabs snapshots + constellation + 16 OSS repos preserved in cloud-app-manifest.json
   const manifest = JSON.parse(await Deno.readTextFile('cloud-app-manifest.json'));
@@ -71,12 +81,11 @@ Deno.test('#274: /darkmatter/ provides non-blocking orientation cue and optional
   }
 
   // 4. CSS non-blocking pointer-events and mobile reflow hygiene
-  assert(css.includes('.dm-preview-orientation') && css.includes('pointer-events: none'), 'orientation wrapper does not block canvas interaction');
   assert(css.includes('.dm-preview-investigation-panel:not(:popover-open)'), 'investigation panel stays hidden until opened');
-  assert(css.includes('@media (max-width: 640px)'), 'mobile breakpoint reflows preview docks cleanly');
+  assert(css.includes('@media (max-width: 640px)'), 'mobile breakpoint reflows preview panels cleanly');
 
   // 5. JS read-only verification and hygiene (zero unsafe sinks, zero em-dashes)
   assert(js.includes('verifyInvestigationEvidenceOnce') && js.includes('/assets/decapod-two-agents-studio-v2-evidence.json'), 'JS verifies published evidence JSON read-only');
-  assert(js.includes('dm-preview-orientation-dismiss') && js.includes('dm-preview-investigation-return-btn') && js.includes('dm-preview-investigation-own-btn'), 'JS wires dismiss, return-to-overview, and single-repo transitions');
-  assert(!html.includes('\u2014') && !css.includes('\u2014') && !js.includes('\u2014'), 'zero U+2014 em-dashes across orientation/investigation assets');
+  assert(js.includes('dm-preview-investigation-return-btn') && js.includes('dm-preview-investigation-own-btn'), 'JS wires return-to-overview and single-repo transitions');
+  assert(!html.includes('\u2014') && !css.includes('\u2014') && !js.includes('\u2014') && !shellJs.includes('\u2014'), 'zero U+2014 em-dashes across orientation/investigation assets');
 });

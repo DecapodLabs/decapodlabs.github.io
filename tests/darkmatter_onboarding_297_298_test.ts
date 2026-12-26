@@ -739,6 +739,42 @@ async function bootSignedOutPreview(options: HarnessOptions = {}) {
     scheduledTimers.delete(id);
   };
 
+  // Mount a native host menu button (#btn-host-menu) as workspace_shell.js does on boot
+  const hostMenuBtn = doc.createElement('button');
+  hostMenuBtn.setAttribute('id', 'btn-host-menu');
+  doc.body.appendChild(hostMenuBtn);
+  doc._register(hostMenuBtn);
+
+  type HostMenuAction = { id: string; label: string; detail?: string; onSelect: () => void };
+  let capturedHostMenuActions: HostMenuAction[] = [];
+  const superstructureStub = {
+    SUPERSTRUCTURE_ENGINE_CONTRACT: {
+      engine_id: 'darkmatter.superstructure.webgl2.pbr.v1',
+      renderer_family: 'cook_torrance_ggx_pbr_superstructure',
+    },
+    validateSuperstructureEngineContract() {
+      return true;
+    },
+    createPreviewAdapter(opts: { estate?: string; hostMenuActions?: HostMenuAction[] } = {}) {
+      if (Array.isArray(opts.hostMenuActions)) capturedHostMenuActions = opts.hostMenuActions;
+      return { estateId: opts.estate || 'decapodlabs', preview: true };
+    },
+    mountSuperstructure(_el: unknown, opts: { hostMenuActions?: HostMenuAction[] } = {}) {
+      if (Array.isArray(opts.hostMenuActions)) capturedHostMenuActions = opts.hostMenuActions;
+      return {
+        updateAdapterData(next: { hostMenuActions?: HostMenuAction[] } = {}) {
+          if (Array.isArray(next.hostMenuActions)) capturedHostMenuActions = next.hostMenuActions;
+        },
+        setOptions(next: { hostMenuActions?: HostMenuAction[] } = {}) {
+          if (Array.isArray(next.hostMenuActions)) capturedHostMenuActions = next.hostMenuActions;
+        },
+        setTheme() {},
+        unmount() {},
+        destroy() {},
+      };
+    },
+  };
+
   const { flow, adminApp } = loadAdminBundle();
   const controller = adminApp.createAdminController({
     flow,
@@ -748,6 +784,7 @@ async function bootSignedOutPreview(options: HarnessOptions = {}) {
     history: { replaceState() {}, pushState() {} },
     sessionStorage,
     broadcastChannel: null,
+    superstructure: superstructureStub,
     fetch: fetchSpy,
     navigateFn(url: string) {
       navigations.push(String(url));
@@ -759,6 +796,12 @@ async function bootSignedOutPreview(options: HarnessOptions = {}) {
 
   await controller.init();
   await flushMicrotasks();
+
+  function openInvestigationFromHostMenu() {
+    const action = capturedHostMenuActions.find((entry) => entry.id === 'inspect_recorded_investigation');
+    assert(action && typeof action.onSelect === 'function', 'native host menu must expose inspect_recorded_investigation action');
+    action!.onSelect();
+  }
 
   function pressEnter(el: DomNode) {
     el.focus();
@@ -796,6 +839,8 @@ async function bootSignedOutPreview(options: HarnessOptions = {}) {
     fetches,
     navigations,
     popoverSupported,
+    hostMenuBtn,
+    openInvestigationFromHostMenu,
     pressEnter,
     pressEscape,
     assertZeroOAuthCalls,
@@ -835,56 +880,44 @@ Deno.test('#297: Signed-out Start with a single repository opens #dm-preview-acc
     assert(state.authenticated === false && state.bootState === 'unauthenticated_preview', 'signed-out preview boots into unauthenticated_preview');
     env.assertZeroOAuthCalls('signed-out preview boot');
 
-    const investigationTrigger = env.doc.getElementById('dm-preview-investigation-trigger');
     const investigationPopover = env.doc.getElementById('dm-preview-investigation-popover');
     const investigationOwnBtn = env.doc.getElementById('dm-preview-investigation-own-btn');
-    const demoPopover = env.doc.getElementById('dm-preview-demo-popover');
     const accessPopover = env.doc.getElementById('dm-preview-access-popover');
 
-    assert(investigationTrigger && investigationPopover && investigationOwnBtn, 'investigation controls must exist in darkmatter/index.html');
-    assert(demoPopover && accessPopover, 'both #dm-preview-demo-popover and #dm-preview-access-popover must exist in darkmatter/index.html');
+    assert(investigationPopover && investigationOwnBtn, 'investigation controls must exist in darkmatter/index.html');
+    assert(accessPopover, '#dm-preview-access-popover must exist in darkmatter/index.html');
 
-    // Open investigation popover, then activate "Start with a single repository".
-    investigationTrigger!.click();
+    // Open investigation popover from native host menu, then activate "Start with a single repository".
+    env.openInvestigationFromHostMenu();
     await flushMicrotasks();
-    assert(isPopoverCurrentlyOpen(investigationPopover!, true), 'investigation popover opens when triggered');
+    assert(isPopoverCurrentlyOpen(investigationPopover!, true), 'investigation popover opens when triggered from native host menu');
 
     investigationOwnBtn!.click();
     await flushMicrotasks();
 
     assert(!isPopoverCurrentlyOpen(investigationPopover!, true), 'investigation popover closes on Start with a single repository');
-    assert(isPopoverCurrentlyOpen(accessPopover!, true), '#dm-preview-access-popover must open directly (not #dm-preview-demo-popover)');
-    assert(!isPopoverCurrentlyOpen(demoPopover!, true), '#dm-preview-demo-popover must NOT open when activating #dm-preview-investigation-own-btn');
+    assert(isPopoverCurrentlyOpen(accessPopover!, true), '#dm-preview-access-popover must open directly');
     env.assertZeroOAuthCalls('activating #dm-preview-investigation-own-btn');
 
-    // Explicit return-to-demo control closes access popover and returns focus to demo trigger / estate.
+    // Explicit return-to-demo control closes access popover and returns focus to native #btn-host-menu.
     const returnDemoBtn = env.doc.getElementById('dm-preview-access-return-demo-btn');
-    const demoTrigger = env.doc.getElementById('dm-preview-demo-trigger');
     assert(returnDemoBtn, 'explicit #dm-preview-access-return-demo-btn must exist in darkmatter/index.html');
     returnDemoBtn!.click();
     await flushMicrotasks();
     assert(!isPopoverCurrentlyOpen(accessPopover!, true), 'access popover closes when returning to demo');
     assert(
-      isPopoverCurrentlyOpen(demoPopover!, true) || env.doc.activeElement === demoTrigger || env.doc.activeElement === investigationTrigger,
-      'return-to-demo closes access panel and returns focus/context to demo',
+      env.doc.activeElement === env.hostMenuBtn,
+      'return-to-demo closes access panel and returns focus to native #btn-host-menu',
     );
     env.assertZeroOAuthCalls('clicking #dm-preview-access-return-demo-btn');
 
-    // Keyboard Escape closes open popover cleanly if opened.
-    if (isPopoverCurrentlyOpen(demoPopover!, true)) {
-      env.pressEscape(demoPopover!);
-      await flushMicrotasks();
-      assert(!isPopoverCurrentlyOpen(demoPopover!, true), 'Escape closes #dm-preview-demo-popover');
-    }
-
     // Keyboard Enter on #dm-preview-investigation-own-btn opens #dm-preview-access-popover directly.
-    investigationTrigger!.click();
+    env.openInvestigationFromHostMenu();
     await flushMicrotasks();
     assert(isPopoverCurrentlyOpen(investigationPopover!, true), 'investigation popover reopens');
     env.pressEnter(investigationOwnBtn!);
     await flushMicrotasks();
     assert(isPopoverCurrentlyOpen(accessPopover!, true), 'keyboard Enter on #dm-preview-investigation-own-btn opens #dm-preview-access-popover');
-    assert(!isPopoverCurrentlyOpen(demoPopover!, true), 'keyboard Enter must not detour to #dm-preview-demo-popover');
     env.assertZeroOAuthCalls('keyboard Enter on #dm-preview-investigation-own-btn');
 
     // Keyboard Escape closes #dm-preview-access-popover cleanly.
@@ -907,13 +940,11 @@ Deno.test('#297: Missing Popover API fallback uses data-fallback-open="true" cle
   });
 
   try {
-    const investigationTrigger = env.doc.getElementById('dm-preview-investigation-trigger');
     const investigationPopover = env.doc.getElementById('dm-preview-investigation-popover');
     const investigationOwnBtn = env.doc.getElementById('dm-preview-investigation-own-btn');
-    const demoPopover = env.doc.getElementById('dm-preview-demo-popover');
     const accessPopover = env.doc.getElementById('dm-preview-access-popover');
 
-    assert(investigationTrigger && investigationPopover && investigationOwnBtn && demoPopover && accessPopover, 'preview popovers must exist');
+    assert(investigationPopover && investigationOwnBtn && accessPopover, 'preview popovers must exist');
     assert(typeof accessPopover!.showPopover === 'undefined', 'Popover API intentionally absent in fallback test');
 
     // Confirm selector probe really throws SyntaxError if called unguarded.
@@ -929,43 +960,31 @@ Deno.test('#297: Missing Popover API fallback uses data-fallback-open="true" cle
     env.pressEscape(env.doc.body);
     await flushMicrotasks();
 
-    // Opening investigation via fallback must not throw SyntaxError and sets data-fallback-open="true".
-    investigationTrigger!.click();
+    // Opening investigation via fallback host menu action must not throw SyntaxError and sets data-fallback-open="true".
+    env.openInvestigationFromHostMenu();
     await flushMicrotasks();
-    assert(isPopoverCurrentlyOpen(investigationPopover!, false), 'fallback trigger opens #dm-preview-investigation-popover with data-fallback-open="true"');
+    assert(isPopoverCurrentlyOpen(investigationPopover!, false), 'fallback host menu action opens #dm-preview-investigation-popover with data-fallback-open="true"');
 
     // Activating "Start with a single repository" opens #dm-preview-access-popover directly via fallback.
     investigationOwnBtn!.click();
     await flushMicrotasks();
     assert(!isPopoverCurrentlyOpen(investigationPopover!, false), 'fallback closes #dm-preview-investigation-popover');
     assert(isPopoverCurrentlyOpen(accessPopover!, false), 'fallback opens #dm-preview-access-popover with data-fallback-open="true"');
-    assert(!isPopoverCurrentlyOpen(demoPopover!, false), 'fallback must not open #dm-preview-demo-popover');
     env.assertZeroOAuthCalls('fallback #dm-preview-investigation-own-btn');
 
-    // Explicit return-to-demo works in fallback mode and demo trigger opens fallback cleanly.
+    // Explicit return-to-demo works in fallback mode and restores focus cleanly.
     const returnDemoBtn = env.doc.getElementById('dm-preview-access-return-demo-btn');
-    const demoTrigger = env.doc.getElementById('dm-preview-demo-trigger');
-    assert(returnDemoBtn && demoTrigger, 'explicit #dm-preview-access-return-demo-btn and #dm-preview-demo-trigger must exist for fallback path');
+    assert(returnDemoBtn, 'explicit #dm-preview-access-return-demo-btn must exist for fallback path');
     returnDemoBtn!.click();
     await flushMicrotasks();
     assert(!isPopoverCurrentlyOpen(accessPopover!, false), 'fallback closes access popover on return to demo');
     assert(
-      isPopoverCurrentlyOpen(demoPopover!, false) || env.doc.activeElement === demoTrigger || env.doc.activeElement === investigationTrigger,
-      'fallback return-to-demo closes access panel and restores demo focus',
+      env.doc.activeElement === env.hostMenuBtn,
+      'fallback return-to-demo closes access panel and restores focus to #btn-host-menu',
     );
-    if (!isPopoverCurrentlyOpen(demoPopover!, false)) {
-      demoTrigger!.click();
-      await flushMicrotasks();
-    }
-    assert(isPopoverCurrentlyOpen(demoPopover!, false), 'fallback opens #dm-preview-demo-popover with data-fallback-open="true"');
-
-    // Escape closes fallback-open demo popover without throwing SyntaxError.
-    env.pressEscape(demoPopover!);
-    await flushMicrotasks();
-    assert(!isPopoverCurrentlyOpen(demoPopover!, false), 'Escape closes fallback-open #dm-preview-demo-popover');
 
     // Reopen access popover via fallback Enter and verify Escape closes it cleanly.
-    investigationTrigger!.click();
+    env.openInvestigationFromHostMenu();
     await flushMicrotasks();
     env.pressEnter(investigationOwnBtn!);
     await flushMicrotasks();
@@ -990,9 +1009,8 @@ Deno.test('#298: verifyInvestigationEvidenceOnce accepts live evidence JSON and 
         }),
     });
     try {
-      const trigger = env.doc.getElementById('dm-preview-investigation-trigger')!;
       const statusEl = env.doc.getElementById('dm-preview-investigation-status')!;
-      trigger.click();
+      env.openInvestigationFromHostMenu();
       await flushMicrotasks();
 
       const evFetches = env.fetches.filter((f) => f.url === '/assets/decapod-two-agents-studio-v2-evidence.json');
@@ -1021,11 +1039,10 @@ Deno.test('#298: verifyInvestigationEvidenceOnce accepts live evidence JSON and 
       },
     });
     try {
-      const trigger = env.doc.getElementById('dm-preview-investigation-trigger')!;
       const popover = env.doc.getElementById('dm-preview-investigation-popover')!;
       const statusEl = env.doc.getElementById('dm-preview-investigation-status')!;
 
-      trigger.click();
+      env.openInvestigationFromHostMenu();
       await flushMicrotasks();
       assert(attempt === 1, 'first open attempted evidence fetch once');
       assert(!isStatusClaimingVerified(statusEl.textContent), `offline failure must not claim Verified, got: "${statusEl.textContent}"`);
@@ -1036,7 +1053,7 @@ Deno.test('#298: verifyInvestigationEvidenceOnce accepts live evidence JSON and 
 
       popover.hidePopover?.();
       await flushMicrotasks();
-      trigger.click();
+      env.openInvestigationFromHostMenu();
       await flushMicrotasks();
       assert(attempt === 2, 'reopening investigation after offline error must retry evidence verification');
       assert(isStatusClaimingVerified(statusEl.textContent), `reopen after recovery must report Verified, got: "${statusEl.textContent}"`);
@@ -1107,9 +1124,8 @@ Deno.test('#298: verifyInvestigationEvidenceOnce and validateInvestigationEviden
         }),
     });
     try {
-      const trigger = env.doc.getElementById('dm-preview-investigation-trigger')!;
       const statusEl = env.doc.getElementById('dm-preview-investigation-status')!;
-      trigger.click();
+      env.openInvestigationFromHostMenu();
       await flushMicrotasks();
 
       assert(
@@ -1139,9 +1155,8 @@ Deno.test('#298: verifyInvestigationEvidenceOnce and validateInvestigationEviden
         }),
     });
     try {
-      const trigger = env.doc.getElementById('dm-preview-investigation-trigger')!;
       const statusEl = env.doc.getElementById('dm-preview-investigation-status')!;
-      trigger.click();
+      env.openInvestigationFromHostMenu();
       await flushMicrotasks();
 
       assert(

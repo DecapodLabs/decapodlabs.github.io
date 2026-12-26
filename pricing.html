@@ -7,24 +7,24 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="decapod-flow-contract" content="1">
-<meta name="decapod-asset-release" content="20261225-pro-purchase-first-v3">
-<meta name="description" content="Estimate Darkmatter Pro team pricing across repositories, Contributor and Observer seats, and monthly or annual billing with zero account or repository authorization required.">
+<meta name="decapod-asset-release" content="20261225-darkmatter-153-pricing-polish">
+<meta name="description" content="Memoria, Decapod, and Darkmatter are free locally. Estimate Darkmatter Pro team pricing ($50/mo or $552/yr Contributor, $20/mo or $220.80/yr Observer) with no sign-in required.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Decapod Labs">
-<meta property="og:title" content="Darkmatter Pro Pricing &amp; Purchasing Estimator · Decapod Labs">
-<meta property="og:description" content="Public Darkmatter Pro purchasing estimator for uneven multi-repository seat allocations, monthly and annual billing, portable approval briefs, and direct checkout handoff.">
+<meta property="og:title" content="Darkmatter Pricing · Decapod Labs">
+<meta property="og:description" content="Free locally with Memoria, Decapod, and Darkmatter. Estimate Darkmatter Pro seats across shared repositories and hand off to Stripe Checkout.">
 <meta property="og:url" content="https://decapodlabs.ai/pricing/">
 <meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://decapodlabs.ai/pricing/">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261225-pro-purchase-first-v3">
-<link rel="stylesheet" href="/pricing.css?v=20261225-pro-purchase-first-v3">
-<script src="/shared/pricing-catalog.js?v=20261225-pro-purchase-first-v3" defer></script>
-<script src="/cloud-flow.js?v=20261225-pro-purchase-first-v3" defer></script>
-<script src="/pricing.js?v=20261225-pro-purchase-first-v3" defer></script>
-<title>Darkmatter Pro Pricing &amp; Purchasing Estimator · Decapod Labs</title>
+<link rel="stylesheet" href="/shared/commercial-ui.css?v=20261225-darkmatter-153-pricing-polish">
+<link rel="stylesheet" href="/pricing.css?v=20261225-darkmatter-153-pricing-polish">
+<script src="/shared/pricing-catalog.js?v=20261225-darkmatter-153-pricing-polish" defer></script>
+<script src="/cloud-flow.js?v=20261225-darkmatter-153-pricing-polish" defer></script>
+<script src="/pricing.js?v=20261225-darkmatter-153-pricing-polish" defer></script>
+<title>Darkmatter Pricing · Decapod Labs</title>
 </head>
 <body class="pricing-estimator-page" data-theme="dark">
 <a class="skip" href="#main">Skip to content</a>
@@ -63,35 +63,48 @@
   <section class="est-hero" aria-labelledby="estimatorHeading">
     <div class="wrap">
       <div class="est-hero-inner">
-        <p class="est-eyebrow"><img src="/assets/icons/darkmatter-mark.webp" alt="" width="20" height="20" style="vertical-align:middle;margin-right:8px;border-radius:4px">DARKMATTER BY DECAPOD LABS · PUBLIC PURCHASING ESTIMATOR</p>
-        <h1 id="estimatorHeading">Model your Darkmatter Pro team budget before signing in.</h1>
-        <p class="est-hero-lead">Darkmatter Local is free forever with unlimited local repositories. Use this public estimator with zero account or repository authorization to model uneven per-repository seat allocations, compare monthly vs. annual billing, export an internal approval brief, and hand off directly to checkout.</p>
+        <p class="est-eyebrow">
+          <img class="est-eyebrow-mark" src="/assets/icons/darkmatter-mark.webp" alt="" width="20" height="20">
+          <span>Darkmatter · Pricing</span>
+        </p>
+        <h1 id="estimatorHeading">Free locally. Per-repo pricing for teams.</h1>
+        <p class="est-hero-lead">Unlimited local repositories and agents cost $0. Pay only for Darkmatter Pro on shared team repositories.</p>
       </div>
-      <div class="est-catalog-strip" aria-label="Published Darkmatter Pro rates">
+
+      <div class="est-catalog-strip" aria-label="Published Darkmatter pricing">
         <div class="est-catalog-pill">
-          <strong>Darkmatter Local · $0</strong>
-          <span>Free &amp; open source locally with unlimited repos and agents, zero upload.</span>
+          <div class="est-pill-top">
+            <strong>Local Stack</strong>
+            <span class="est-pill-price">$0</span>
+          </div>
+          <span>Memoria (built into Decapod + standalone) and Decapod (built into Darkmatter + standalone). Free &amp; open source locally, no account needed.</span>
+        </div>
+        <div class="est-catalog-pill is-featured">
+          <div class="est-pill-top">
+            <strong>Contributor</strong>
+            <span class="est-pill-price">$50/mo · $552/yr</span>
+          </div>
+          <span>Per person, per shared repo (8% annual savings). Full team &amp; agent write access. Min. 1 per repo.</span>
         </div>
         <div class="est-catalog-pill">
-          <strong>Contributor · $50/mo or $552/yr</strong>
-          <span>Per person, per explicitly enrolled repo (8% annual savings). Minimum 1 per enrolled repo.</span>
-        </div>
-        <div class="est-catalog-pill">
-          <strong>Observer · $20/mo or $220.80/yr</strong>
-          <span>Read-only organizational visibility per enrolled repo (8% annual savings).</span>
+          <div class="est-pill-top">
+            <strong>Observer</strong>
+            <span class="est-pill-price">$20/mo · $220.80/yr</span>
+          </div>
+          <span>Read-only shared access per repo (8% annual savings). No agent or device fees.</span>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="est-section" id="dm-estimator-app" aria-label="Interactive purchasing estimator">
+  <section class="est-section" id="dm-estimator-app" aria-label="Interactive seat estimator">
     <div class="wrap">
       <p class="est-notice" id="est-incoming-notice" role="status" hidden></p>
 
       <div class="est-layout">
         <div class="est-panel">
           <div class="est-panel-head">
-            <h2>Repository &amp; seat allocations</h2>
+            <h2>Estimate team seats</h2>
             <div class="est-cadence-toggle" role="group" aria-label="Billing cadence">
               <button type="button" class="est-cadence-btn is-active" id="est-cadence-month" aria-pressed="true">Monthly</button>
               <button type="button" class="est-cadence-btn" id="est-cadence-year" aria-pressed="false">Annual (Save 8%)</button>
@@ -99,14 +112,14 @@
           </div>
 
           <div class="est-presets" role="group" aria-label="Quick scenarios">
-            <button type="button" class="est-preset-btn" data-est-preset="golden_team">Team: 5 repos × 6 Contributors (30 seats)</button>
-            <button type="button" class="est-preset-btn" data-est-preset="single_repo">Single repo: 3 Contributors + 1 Observer</button>
-            <button type="button" class="est-preset-btn" data-est-preset="uneven_fleet">Uneven fleet: 3 repos, mixed roles, annual</button>
+            <button type="button" class="est-preset-btn" data-est-preset="golden_team">5 repos × 6 Contributors</button>
+            <button type="button" class="est-preset-btn" data-est-preset="single_repo">1 repo: 3 Contributors + 1 Observer</button>
+            <button type="button" class="est-preset-btn" data-est-preset="uneven_fleet">3 repos, mixed roles, annual</button>
           </div>
 
           <div class="est-controls-bar">
             <div class="est-field">
-              <label for="est-repo-count">Repositories (1-100)</label>
+              <label for="est-repo-count">Repos (1-100)</label>
               <input id="est-repo-count" class="est-input" type="number" min="1" max="100" value="5">
             </div>
             <div class="est-field">
@@ -117,9 +130,8 @@
               <label for="est-uniform-observers">Observers / repo</label>
               <input id="est-uniform-observers" class="est-input" type="number" min="0" max="1000" value="0">
             </div>
-            <div class="est-field">
-              <label>&nbsp;</label>
-              <button type="button" class="est-btn-secondary" id="est-apply-uniform-btn">Apply to all repos</button>
+            <div class="est-field est-field-action">
+              <button type="button" class="est-btn-secondary" id="est-apply-uniform-btn">Apply to all</button>
             </div>
           </div>
 
@@ -129,8 +141,8 @@
                 <tr>
                   <th scope="col">#</th>
                   <th scope="col">Repository</th>
-                  <th scope="col">Contributors ($50/mo)</th>
-                  <th scope="col">Observers ($20/mo)</th>
+                  <th scope="col">Contrib. ($50)</th>
+                  <th scope="col">Obs. ($20)</th>
                   <th scope="col">Subtotal</th>
                   <th scope="col" class="est-col-act">Action</th>
                 </tr>
@@ -149,49 +161,60 @@
           </div>
 
           <div class="est-table-foot">
-            <button type="button" class="est-btn-secondary" id="est-add-repo-btn">+ Add repository row</button>
-            <p class="est-rule-note">Each explicitly enrolled shared repository requires at least 1 Contributor seat. Opening local repos remains free.</p>
+            <button type="button" class="est-btn-secondary" id="est-add-repo-btn">+ Add repository</button>
+            <p class="est-rule-note">Min. 1 Contributor per shared repo. Local repos stay free.</p>
           </div>
         </div>
 
         <aside class="est-panel est-summary-card" aria-labelledby="estimateSummaryHeading">
-          <p class="est-eyebrow">PLANNING SUMMARY (USD)</p>
+          <div class="est-auth-bar">
+            <div class="est-auth-meta">
+              <span class="est-auth-step">Step 1 · Account</span>
+              <span class="est-auth-hint">Identity only · zero repo admin access needed</span>
+            </div>
+            <a class="est-github-btn" id="est-github-signin-cta" href="https://decapodlabs.ai/darkmatter/?intent=onboard&amp;purchase_contract=darkmatter_pro&amp;repos=5&amp;seats=30&amp;observers=0&amp;billing=month&amp;source=pricing">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+              <span>Sign in with GitHub</span>
+            </a>
+          </div>
+
+          <p class="est-eyebrow est-summary-eyebrow">Estimated total (USD)</p>
           <h2 id="estimateSummaryHeading" class="sr-only">Estimated total</h2>
           <p class="est-summary-total" id="est-summary-total" aria-live="polite">$1,500.00 / mo</p>
-          <p class="est-summary-sub" id="est-summary-sub">Billed monthly in USD before applicable tax</p>
+          <p class="est-summary-sub" id="est-summary-sub">Billed monthly in USD before tax</p>
 
           <ul class="est-summary-list">
             <li><span>Configuration</span><strong id="est-summary-seats">5 repos · 30 Contributors</strong></li>
-            <li><span>Gross monthly list</span><strong id="est-summary-gross">$1,500.00 / mo</strong></li>
-            <li><span>Applicable discount</span><strong id="est-summary-discount">$0.00 (save $1,440.00/yr on annual)</strong></li>
+            <li><span>Monthly list</span><strong id="est-summary-gross">$1,500.00 / mo</strong></li>
+            <li><span>Annual savings</span><strong id="est-summary-discount">$0.00 (save $1,440.00/yr on annual)</strong></li>
           </ul>
 
           <div class="est-cta-stack">
-            <a class="est-btn-primary" id="est-checkout-cta" href="https://decapodlabs.ai/darkmatter/?intent=onboard&amp;purchase_contract=darkmatter_pro&amp;repos=5&amp;seats=30&amp;observers=0&amp;billing=month&amp;source=pricing">Get Darkmatter Pro with this estimate <span aria-hidden="true">→</span></a>
-            <a class="est-btn-secondary" href="/contact/">Talk to us about enterprise review <span aria-hidden="true">→</span></a>
+            <a class="est-btn-primary" id="est-checkout-cta" href="https://decapodlabs.ai/darkmatter/?intent=onboard&amp;purchase_contract=darkmatter_pro&amp;repos=5&amp;seats=30&amp;observers=0&amp;billing=month&amp;source=pricing">Buy Darkmatter Pro <span aria-hidden="true">→</span></a>
+            <a class="est-btn-secondary" href="/contact/">Talk to us <span aria-hidden="true">→</span></a>
           </div>
 
-          <div class="est-export-grid" role="group" aria-label="Export estimate for internal approval">
+          <div class="est-export-grid" role="group" aria-label="Share or save estimate">
             <button type="button" class="est-btn-secondary" id="est-copy-md-btn">Copy Markdown</button>
             <button type="button" class="est-btn-secondary" id="est-copy-txt-btn">Copy plain text</button>
             <button type="button" class="est-btn-secondary" id="est-download-json-btn">Download JSON</button>
-            <button type="button" class="est-btn-secondary" id="est-print-btn">Print / PDF brief</button>
+            <button type="button" class="est-btn-secondary" id="est-print-btn">Print / PDF</button>
           </div>
           <p class="est-export-status" id="est-export-status" role="status" aria-live="polite"></p>
 
-          <p class="est-disclaimer"><strong>Server quote is authoritative:</strong> Planning estimates are shown in USD before applicable tax. Final pricing, applicable discounts, and tax are calculated and confirmed by the authenticated server-side quote during checkout. Paid overages remain off by default ($0 automatic overage spend).</p>
+          <p class="est-disclaimer">USD before tax. Final total and tax confirmed at Stripe Checkout. Paid overages stay off by default.</p>
         </aside>
       </div>
 
       <div class="est-procurement-band" aria-labelledby="procurementLinkHeading">
         <div>
-          <h2 id="procurementLinkHeading">Evaluating Darkmatter Pro for procurement or security review?</h2>
-          <p>Review contracting entity details, purchasing terms, cancellation and renewal rules, payment methods, subprocessors, permission boundaries (procurement needs zero GitHub repo admin privileges), and data handling in one place.</p>
+          <h2 id="procurementLinkHeading">Terms, security, and setup</h2>
+          <p>Billing terms, data handling, and permission boundaries (no GitHub repo admin required to buy).</p>
         </div>
         <div class="est-procurement-links">
-          <a class="est-btn-secondary" href="/trust/index.html#procurement">Enterprise Procurement &amp; Trust Brief →</a>
-          <a class="est-btn-secondary" href="/status/">System Status →</a>
-          <a class="est-btn-secondary" href="/contact/#guided-setup">Free Guided Setup →</a>
+          <a class="est-btn-secondary" href="/trust/index.html#procurement">Trust &amp; Procurement →</a>
+          <a class="est-btn-secondary" href="/status/">Status →</a>
+          <a class="est-btn-secondary" href="/contact/#guided-setup">Guided Setup →</a>
         </div>
       </div>
     </div>
@@ -204,7 +227,7 @@
       <span class="footer-copy">© 2026 Decapod Labs</span>
       <span class="footer-meta-note">
         <a href="/trust/index.html">Trust &amp; Privacy</a> ·
-        <a href="/trust/index.html#procurement">Enterprise Procurement</a> ·
+        <a href="/trust/index.html#procurement">Procurement</a> ·
         <a href="/contact/">Contact</a> ·
         <a href="/darkmatter/index.html">Darkmatter</a>
       </span>

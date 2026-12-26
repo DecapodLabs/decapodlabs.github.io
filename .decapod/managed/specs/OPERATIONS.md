@@ -1,5 +1,10 @@
 # Operations
 
+## `20261225-darkmatter-153-pricing-polish` 106-File Portal Bundle Publication (`cicd_01masrjk5m26446f`)
+
+- **Clean Upstream Build, Anti-Reuse & Manifest Verification (`cloud-app-manifest.json`, `darkmatter/morphogenesis/62ede05039c97a69d5c5dd6690887d3312bf35ec/`):** Build the verbatim 106-file portal bundle from an isolated detached checkout of clean upstream commit `4dc7e3eee715058c5f986737adf8c0c056ee8490` (`source_clean: true`, `asset_release: "20261225-darkmatter-153-pricing-polish"`, shared `DecapodLabs/darkmatter` `#159` revision `62ede05039c97a69d5c5dd6690887d3312bf35ec`), verify `106/106` files against upstream source and `--previous-manifest` from accepted `origin/main` (`b86fda3b9531b79b9ca01b6f96a500356ef5e997`), copy strictly the manifested portal output into the isolated site worktree while retaining prior `darkmatter/morphogenesis/<rev>/` directories and leaving every non-portal site file (including `#356` AI-native copy and `scripts/check-site.ts`) byte-untouched, and re-verify `106/106` SHA-256 digests in place (`source_verified: true`).
+- **Offline Static, Full Deno Suite & Governed Publication Gate (`scripts/check-site.ts`, `tests/`, `decapod validate`):** Run untouched `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` (`16` documents, `872` local assets, `226` fragment links, `12` JSON-LD blocks, `74` sitemap URLs, `javascript_compiled: true`), run the complete 23-file Deno test suite (`deno test --no-remote --allow-read=. --allow-env tests/`, `108/108` passing across provenance, `#274`/`#297`/`#298`, commercial convergence, and `#356` AI-native doctrine suites), refresh managed specs via `decapod rpc --op specs.refresh`, record plan/claims/spec reviews/trajectory/checkpoint evidence, pass `decapod validate --format json` (`publication_ready: true`), open the PR, confirm CI green, and merge onto `main`.
+
 ## Human vs. AI-Native Interface Copy Verification & Proof-Profile Reconciliation (`bugs_01mara40wmd7rzja`)
 
 - **Reviewed Proof Contract Reconciliation (`.decapod/config.toml`, `scripts/build-docs.ts`):** Reconcile `[proof.required_profile].reviewed_sources_digest` to `sha256:3e3ebf140d3c3f2a1337b4cf4a636ca7d8b8b44c3b412477bc0273005a61f532` after reviewing all 14 discovered sources (only `scripts/build-docs.ts` changed by 2 lines aligning the Docs Hub `Memoria` and `Decapod` dropdown labels onto agent-operated phrasing; `reviewed_commands_digest` `sha256:c6dc43f5067975e16d24c1bcc4f72fc97a7db1890b7bd0eec5f032aa99e9ac55`, `scripts/check-site.ts`, and all CI-only workflow declarations remain untouched).
@@ -174,8 +179,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bb8da48546e097c90c7d7e7dd4e2a99c3e2dd023060fc803adfb8e440862fbc7`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (24 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `0d50ad1b0f4393c3392a6839934cee2e43a68418075b900bf423613b81902c66`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (24 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

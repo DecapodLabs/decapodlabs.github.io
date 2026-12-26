@@ -76,44 +76,44 @@ export function getCameraPresetsForView(viewKey) {
 
 const THEMES = Object.freeze({
   dark: Object.freeze({
-    bgCenter: [0.051, 0.078, 0.133],
-    bgEdge: [0.024, 0.035, 0.067],
-    bgZenith: [0.068, 0.114, 0.204],
-    fogColor: [0.032, 0.049, 0.088],
-    datumRing: [0.46, 0.62, 0.84],
-    datumAlpha: 0.13,
-    ghostWire: [0.58, 0.67, 0.80],
-    baselineSlate: [0.34, 0.41, 0.51],
-    sccColor: [0.95, 0.36, 0.31],
-    sdpColor: [0.93, 0.67, 0.26],
-    govBrass: [0.85, 0.69, 0.38],
-    hypoViolet: [0.84, 0.36, 0.96],
-    hypoAura: [0.68, 0.42, 0.96],
-    bornJade: [0.24, 0.87, 0.62],
-    transformedCyan: [0.32, 0.82, 0.92],
-    genesisGold: [0.86, 0.74, 0.46],
-    bundleBase: [0.48, 0.72, 0.94],
-    edgeBase: [0.54, 0.76, 0.96],
-    edgeSpec: [0.76, 0.65, 0.44],
-    socketRing: [0.52, 0.76, 0.96],
-    highlightGlow: [0.94, 0.98, 1.0],
+    bgCenter: [0.036, 0.041, 0.056],
+    bgEdge: [0.020, 0.022, 0.030],
+    bgZenith: [0.049, 0.056, 0.078],
+    fogColor: [0.026, 0.029, 0.040],
+    datumRing: [0.50, 0.62, 0.76],
+    datumAlpha: 0.12,
+    ghostWire: [0.60, 0.65, 0.74],
+    baselineSlate: [0.36, 0.40, 0.48],
+    sccColor: [0.92, 0.36, 0.28],
+    sdpColor: [0.92, 0.71, 0.35],
+    govBrass: [0.85, 0.72, 0.44],
+    hypoViolet: [0.78, 0.56, 0.96],
+    hypoAura: [0.66, 0.46, 0.94],
+    bornJade: [0.29, 0.87, 0.55],
+    transformedCyan: [0.43, 0.76, 0.91],
+    genesisGold: [0.88, 0.77, 0.52],
+    bundleBase: [0.49, 0.74, 0.91],
+    edgeBase: [0.54, 0.77, 0.93],
+    edgeSpec: [0.78, 0.68, 0.49],
+    socketRing: [0.52, 0.76, 0.92],
+    highlightGlow: [0.96, 0.95, 0.92],
 
-    hudPillBg: 'rgba(11, 17, 29, 0.78)',
-    hudPillBgHover: 'rgba(16, 26, 44, 0.92)',
-    hudPillBorder: 'rgba(130, 172, 224, 0.28)',
-    hudPillBorderActive: 'rgba(142, 212, 255, 0.72)',
-    hudTextPrimary: '#eaf2ff',
-    hudTextSecondary: '#94adc9',
-    hudTextMuted: '#68809e',
-    hudStem: 'rgba(148, 186, 232, 0.34)',
-    hudCalloutBg: 'rgba(9, 15, 27, 0.92)',
-    hudCalloutBorder: 'rgba(130, 184, 240, 0.46)',
-    hudScc: '#f5655b',
-    hudSdp: '#edb049',
-    hudGov: '#d9b262',
-    hudHypo: '#df68ff',
-    hudJade: '#3ee09f',
-    hudCyan: '#58d4ed',
+    hudPillBg: 'rgba(13, 15, 21, 0.84)',
+    hudPillBgHover: 'rgba(21, 24, 33, 0.94)',
+    hudPillBorder: 'rgba(244, 241, 234, 0.13)',
+    hudPillBorderActive: 'rgba(110, 193, 232, 0.60)',
+    hudTextPrimary: '#f4f1ea',
+    hudTextSecondary: '#a6abb9',
+    hudTextMuted: '#7f8496',
+    hudStem: 'rgba(244, 241, 234, 0.22)',
+    hudCalloutBg: 'rgba(11, 13, 19, 0.93)',
+    hudCalloutBorder: 'rgba(244, 241, 234, 0.18)',
+    hudScc: '#f47284',
+    hudSdp: '#eab559',
+    hudGov: '#d9b974',
+    hudHypo: '#c49bf7',
+    hudJade: '#4ade80',
+    hudCyan: '#6ec1e8',
 
     posture: {
       verified_current: [0.22, 0.84, 0.61],
@@ -155,22 +155,22 @@ const THEMES = Object.freeze({
     edgeSpec: [0.58, 0.46, 0.24],
     socketRing: [0.26, 0.48, 0.72],
     highlightGlow: [0.10, 0.22, 0.38],
-    hudPillBg: 'rgba(250, 248, 242, 0.86)',
-    hudPillBgHover: 'rgba(255, 254, 250, 0.96)',
-    hudPillBorder: 'rgba(62, 82, 110, 0.24)',
-    hudPillBorderActive: 'rgba(30, 88, 152, 0.68)',
-    hudTextPrimary: '#182230',
-    hudTextSecondary: '#4c5b6e',
-    hudTextMuted: '#738296',
-    hudStem: 'rgba(66, 86, 114, 0.34)',
-    hudCalloutBg: 'rgba(253, 251, 246, 0.95)',
-    hudCalloutBorder: 'rgba(42, 76, 116, 0.34)',
-    hudScc: '#c82b24',
-    hudSdp: '#b86a12',
-    hudGov: '#997024',
-    hudHypo: '#9b24c4',
-    hudJade: '#138a5e',
-    hudCyan: '#147794',
+    hudPillBg: 'rgba(253, 252, 249, 0.90)',
+    hudPillBgHover: 'rgba(255, 254, 252, 0.98)',
+    hudPillBorder: 'rgba(18, 20, 26, 0.14)',
+    hudPillBorderActive: 'rgba(21, 100, 133, 0.54)',
+    hudTextPrimary: '#12151c',
+    hudTextSecondary: '#454c5c',
+    hudTextMuted: '#555d6e',
+    hudStem: 'rgba(18, 20, 26, 0.24)',
+    hudCalloutBg: 'rgba(254, 253, 251, 0.96)',
+    hudCalloutBorder: 'rgba(21, 100, 133, 0.30)',
+    hudScc: '#b42336',
+    hudSdp: '#8f4f06',
+    hudGov: '#8a641d',
+    hudHypo: '#6d28d9',
+    hudJade: '#146c43',
+    hudCyan: '#156485',
     posture: {
       verified_current: [0.08, 0.56, 0.39],
       proven_stale: [0.74, 0.46, 0.10],
@@ -2976,7 +2976,87 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   let fpsSmoothed = 60;
   let lastRafTs = 0;
   let startTs = performance.now();
+  let lastActivityMs = startTs;
   let rafId = 0;
+  let resizeRafId = 0;
+  let pendingResizeOnResume = false;
+  let explicitlySuspended = false;
+  let renderedFrameCount = 0;
+
+  function isRenderBlocked() {
+    return destroyed || explicitlySuspended || (typeof document !== 'undefined' && document.hidden === true);
+  }
+
+  function isSceneSettled(timeSec) {
+    if (dragMode !== null || inspectionDrag !== null) return false;
+    const keys = options.flightInput?.(paneId);
+    if (keys && keys.size > 0) return false;
+    if (Math.abs(cam.tYaw - cam.yaw) > 1e-4 || Math.abs(cam.tPitch - cam.pitch) > 1e-4 || Math.abs(cam.tDist - cam.dist) > 1e-3) {
+      return false;
+    }
+    for (let i = 0; i < 3; i += 1) {
+      if (Math.abs(cam.tTarget[i] - cam.target[i]) > 1e-3) return false;
+    }
+    if ((timeSec - morphStartSec) < (morphDurationSec + 0.08)) return false;
+    for (const sl of shellSlices) {
+      if (Math.abs((sl.targetVeil || 0) - (sl.veil || 0)) > 0.01) return false;
+    }
+    return (performance.now() - lastActivityMs) >= 650;
+  }
+
+  function cancelPendingFrame() {
+    if (rafId && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+      window.cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    if (resizeRafId && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+      window.cancelAnimationFrame(resizeRafId);
+      resizeRafId = 0;
+    }
+  }
+
+  function wakeRender() {
+    if (destroyed) return;
+    lastActivityMs = performance.now();
+    if (isRenderBlocked()) return;
+    if (!rafId && glContextOk && typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+      lastRafTs = 0;
+      rafId = window.requestAnimationFrame(renderFrame);
+    }
+  }
+
+  function setSuspended(next) {
+    const flag = Boolean(next);
+    if (explicitlySuspended === flag) return;
+    explicitlySuspended = flag;
+    if (flag) {
+      cancelPendingFrame();
+    } else if (!destroyed) {
+      if (pendingResizeOnResume && !isRenderBlocked()) {
+        pendingResizeOnResume = false;
+        resize();
+      }
+      wakeRender();
+    }
+  }
+
+  function onVisibilityChange() {
+    if (destroyed) return;
+    if (typeof document !== 'undefined' && document.hidden) {
+      cancelPendingFrame();
+      return;
+    }
+    if (!explicitlySuspended) {
+      if (pendingResizeOnResume) {
+        pendingResizeOnResume = false;
+        resize();
+      }
+      wakeRender();
+    }
+  }
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+    document.addEventListener('visibilitychange', onVisibilityChange);
+  }
 
 
   let sceneCtx = {
@@ -3077,6 +3157,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     cam.tDist = pose.dist;
     cam.tTarget = [...pose.target];
     notifyCameraPreset(chosen.id);
+    wakeRender();
     if (immediate || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
       cam.yaw = pose.yaw;
       cam.tYaw = pose.yaw;
@@ -7352,6 +7433,10 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const fontMono = '500 9.5px "JetBrains Mono", "SF Mono", ui-monospace, monospace';
     const maxConstellationLabels = isGalaxyCompact ? 34 : 22;
 
+    const clusterScreenCenter = projectPoint(galaxyLayout.bounds?.center || [0, 0, 0], cam.viewProj, cssW, cssH);
+    const centerSx = clusterScreenCenter.visible ? clusterScreenCenter.x : cssW * 0.5;
+    const centerSy = clusterScreenCenter.visible ? clusterScreenCenter.y : cssH * 0.5;
+
     for (const item of candidates) {
       if (visibleLabelsCount >= maxConstellationLabels) break;
       hudCtx.font = fontTitle;
@@ -7367,13 +7452,44 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       const boxW = Math.min(272, Math.max(topRowW, subW + dotSpace + 4) + padX * 2);
       const boxH = item.subtitle ? 35 : 23;
 
-      const offsets = [[0, -22], [0, -38], [32, -22], [-32, -22], [0, 14]];
+      const dxCenter = item.sx - centerSx;
+      const dyCenter = item.sy - centerSy;
+      const radialLen = Math.hypot(dxCenter, dyCenter);
+      const rx = radialLen > 8 ? dxCenter / radialLen : 0;
+      const ry = radialLen > 8 ? dyCenter / radialLen : -1;
+      const radX = Math.round(rx * (boxW * 0.32 + 22));
+      const radY = Math.round(ry * 26) - (item.kind === 'galaxy' ? 24 : 18);
+      const offsets = item.kind === 'galaxy'
+        ? [
+            [0, -28],
+            [0, -46],
+            [radX, Math.min(-24, radY)],
+            [-radX, Math.min(-24, radY)],
+            [44, -28],
+            [-44, -28],
+            [0, 26],
+            [56, 18],
+            [-56, 18],
+          ]
+        : [
+            [radX, radY],
+            [radX * 1.45, radY - 12],
+            [0, -30],
+            [0, 28],
+            [Math.round(boxW * 0.45 + 16), -12],
+            [-Math.round(boxW * 0.45 + 16), -12],
+            [Math.round(boxW * 0.42 + 14), 24],
+            [-Math.round(boxW * 0.42 + 14), 24],
+            [0, -50],
+            [0, 48],
+          ];
       let chosen = null;
+      const bottomSafe = cssW <= 680 ? 124 : 112;
       for (const [ox, oy] of offsets) {
         const bx = clamp(item.sx - boxW * 0.5 + ox, 10, cssW - boxW - 10);
-        const by = clamp(item.sy - boxH + oy, 64, cssH - boxH - 16);
+        const by = clamp(item.sy - boxH * 0.5 + oy, 64, Math.max(68, cssH - boxH - bottomSafe));
         const cand = { x: bx, y: by, w: boxW, h: boxH };
-        if (!placedBoxes.some((ex) => boxesOverlap(cand, ex, 6))) {
+        if (!placedBoxes.some((ex) => boxesOverlap(cand, ex, 9))) {
           chosen = cand;
           break;
         }
@@ -7656,6 +7772,20 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     const firstLabelIdx = placedBoxes.length;
 
 
+    let anchorPosBySidCache = null;
+    const getAnchorPosBySid = () => {
+      if (anchorPosBySidCache) return anchorPosBySidCache;
+      const map = new Map();
+      for (const a of macroComponentAnchors) {
+        if (a.kind === 'component' && a.title && a.worldPos) map.set(a.title, a.worldPos);
+      }
+      for (const a of labelAnchors) {
+        if (a.kind === 'component' && a.title && a.worldPos) map.set(a.title, a.worldPos);
+      }
+      anchorPosBySidCache = map;
+      return map;
+    };
+
     const hoverArcsAllowed =
       (activeReprKey === 'mesh' && activeVf.showEdges !== false) ||
       (activeReprKey === 'field' && activeVf.showEdges !== false) ||
@@ -7672,13 +7802,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
         ? (hRec.metadata?.shortId || hRec.metadata?.componentId)
         : null;
       const hComp = hSid ? sceneCtx.model.compById.get(hSid) : null;
-      const anchorPosBySid = new Map();
-      for (const a of macroComponentAnchors) {
-        if (a.kind === 'component' && a.title && a.worldPos) anchorPosBySid.set(a.title, a.worldPos);
-      }
-      for (const a of labelAnchors) {
-        if (a.kind === 'component' && a.title && a.worldPos) anchorPosBySid.set(a.title, a.worldPos);
-      }
+      const anchorPosBySid = getAnchorPosBySid();
       const originWorld = hSid ? anchorPosBySid.get(hSid) : null;
       if (hComp && originWorld) {
         const origin2d = projectPoint(originWorld, cam.viewProj, cssW, cssH);
@@ -7746,9 +7870,10 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       else selectionPulse.stop();
     }
     const kp = selectionPulse.getState();
-    if (kp.active && selSid && sceneCtx.model && anchorPosBySid.has(selSid)) {
+    const selAnchorPosBySid = (kp.active && selSid && sceneCtx.model) ? getAnchorPosBySid() : null;
+    if (selAnchorPosBySid && selAnchorPosBySid.has(selSid)) {
       const sComp = sceneCtx.model.compById.get(selSid);
-      const sWorld = anchorPosBySid.get(selSid);
+      const sWorld = selAnchorPosBySid.get(selSid);
       const s2d = sWorld ? projectPoint(sWorld, cam.viewProj, cssW, cssH) : null;
       if (sComp && s2d && s2d.visible) {
         const vermilion = currentTheme === 'light' ? '#c23620' : '#f05b37';
@@ -7764,7 +7889,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
           hudCtx.stroke();
         }
         const drawPulseArc = (otherSid, isIncoming) => {
-          const otherW = anchorPosBySid.get(otherSid);
+          const otherW = selAnchorPosBySid.get(otherSid);
           if (!otherW) return;
           const other2d = projectPoint(otherW, cam.viewProj, cssW, cssH);
           if (!other2d || !other2d.visible) return;
@@ -8330,10 +8455,13 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       cam.tDist = clamp(cam.tDist * Math.exp(step * zoom * 1.35), galaxy ? 2 : 1.5, Math.max(far, cam.tDist));
     }
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) snapCamera();
+    wakeRender();
   }
 
   function renderFrame(ts) {
-    if (destroyed) return;
+    rafId = 0;
+    if (isRenderBlocked()) return;
+    renderedFrameCount += 1;
     const dtRaw = lastRafTs > 0 ? (ts - lastRafTs) * 0.001 : 0.016;
     const dt = clamp(dtRaw, 0.001, 0.05);
     lastRafTs = ts;
@@ -8348,7 +8476,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     renderHud(timeSec);
     paintTarget();
 
-    rafId = window.requestAnimationFrame(renderFrame);
+    if (!isSceneSettled(timeSec)) {
+      rafId = window.requestAnimationFrame(renderFrame);
+    }
   }
 
 
@@ -8424,6 +8554,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   }
 
   function onPointerDown(ev) {
+    wakeRender();
     clearTarget();
     if (destroyed || inspectionDrag) return;
     store.setActivePane(paneId);
@@ -8503,6 +8634,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
 
   function onPointerMove(ev) {
     if (destroyed || (inspectionDrag && inspectionDrag.pointerId !== ev.pointerId)) return;
+    wakeRender();
     const rect = glCanvas.getBoundingClientRect();
     const x = ev.clientX - rect.left;
     const y = ev.clientY - rect.top;
@@ -8837,6 +8969,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   function onWheel(ev) {
     if (destroyed) return;
     ev.preventDefault();
+    wakeRender();
     if (currentMode !== 'galaxy_constellation' && ev.altKey && !ev.ctrlKey && !ev.metaKey) {
       const record = store.selectedRecord;
       const componentId = record?.metadata?.componentId;
@@ -8924,7 +9057,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     if (glContextOk) {
       resize();
       rebuildScene();
-      if (!rafId && !destroyed) {
+      if (!rafId && !isRenderBlocked()) {
         rafId = window.requestAnimationFrame(renderFrame);
       }
       if (onRenderStateChange) {
@@ -8967,6 +9100,11 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
 
   function resize() {
     if (destroyed) return;
+    if (isRenderBlocked()) {
+      pendingResizeOnResume = true;
+      return;
+    }
+    wakeRender();
     const rect = containerEl.getBoundingClientRect();
     cssW = Math.max(1, Math.round(rect.width || containerEl.clientWidth || 640));
     cssH = Math.max(1, Math.round(rect.height || containerEl.clientHeight || 420));
@@ -8997,14 +9135,32 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     }
   }
 
+  function scheduleResize() {
+    if (destroyed) return;
+    if (isRenderBlocked()) {
+      pendingResizeOnResume = true;
+      return;
+    }
+    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+      if (resizeRafId) return;
+      resizeRafId = window.requestAnimationFrame(() => {
+        resizeRafId = 0;
+        resize();
+      });
+    } else {
+      resize();
+    }
+  }
+
   let resizeObserver = null;
   if (typeof ResizeObserver !== 'undefined') {
-    resizeObserver = new ResizeObserver(() => resize());
+    resizeObserver = new ResizeObserver(() => scheduleResize());
     resizeObserver.observe(containerEl);
   }
 
   function updateHover() {
     if (destroyed || !sceneCtx.model || !sceneCtx.slice) return;
+    wakeRender();
     const hi = computeHighlightState(store.getState(), sceneCtx.model, sceneCtx.slice);
     for (const sl of shellSlices) {
       sl.targetVeil = hi.hoveredCommIds.has(sl.commId)
@@ -9057,6 +9213,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
 
   function update() {
     if (destroyed) return;
+    wakeRender();
     const sig = rebuildSceneSignature();
     if (sig === lastRebuildEpochToken && gpuBuffers) return;
     lastRebuildEpochToken = sig;
@@ -9079,6 +9236,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     }
     if (
       t === 'repo_loaded' ||
+      t === 'repo_hydrated' ||
       t === 'scale_mode_changed' ||
       t === 'constellation_updated' ||
       t === 'constellation_filter_changed' ||
@@ -9099,6 +9257,7 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
       t === 'sdlc_refreshed'
     ) {
       if ((t === 'constellation_updated' || t === 'constellation_filter_changed') && store.scaleMode !== 'galaxy') return;
+      if (t === 'repo_hydrated' && store.scaleMode !== 'repo') return;
       if (t === 'view_filters_changed') {
         const activeViewKey = store.scaleMode === 'galaxy' ? 'galaxy' : (store.getPane(paneId)?.representation || 'mesh');
         if (meta?.viewKey && meta.viewKey !== activeViewKey) return;
@@ -9115,7 +9274,9 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     updateCameraMatrices(0.016);
     renderWebGL(0);
     renderHud();
-    rafId = window.requestAnimationFrame(renderFrame);
+    if (!isRenderBlocked()) {
+      rafId = window.requestAnimationFrame(renderFrame);
+    }
   }
 
 
@@ -9255,7 +9416,10 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
   function destroy() {
     if (destroyed) return;
     destroyed = true;
-    if (rafId) window.cancelAnimationFrame(rafId);
+    cancelPendingFrame();
+    if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+    }
     unsubscribe();
     if (resizeObserver) resizeObserver.disconnect();
 
@@ -9305,10 +9469,25 @@ export function mountMesh3DView(containerEl, store, paneId, options = {}) {
     if (hudCanvas.parentNode === containerEl) containerEl.removeChild(hudCanvas);
   }
 
+  function getResourceState() {
+    const docHidden = Boolean(typeof document !== 'undefined' && document.hidden === true);
+    return {
+      paneId,
+      running: rafId !== 0,
+      suspended: Boolean(explicitlySuspended || docHidden),
+      explicitlySuspended,
+      documentHidden: docHidden,
+      frameCount: renderedFrameCount,
+      glContextOk: Boolean(glContextOk && gl && !gl.isContextLost()),
+    };
+  }
+
   return {
     update,
     updateHover,
     resize,
+    setSuspended,
+    getResourceState,
     snapCamera,
     resetCamera,
     setCameraAngles,

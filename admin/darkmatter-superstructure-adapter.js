@@ -9,12 +9,12 @@
  * projection epochs and explicit source-unavailable disclosures for source, diff, and symbols.
  */
 
-import { createBrowserGitHubWorkspace, openGitHubRepository } from './darkmatter-repository.js?v=20261225-pro-purchase-first-v3';
+import { createBrowserGitHubWorkspace, openGitHubRepository } from './darkmatter-repository.js?v=20261225-darkmatter-153-pricing-polish';
 import {
   compareTrackedContext,
   corroborateTrackedWithDatabase,
   resolveTrackedAssociations,
-} from './darkmatter-git-evidence.js?v=20261225-pro-purchase-first-v3';
+} from './darkmatter-git-evidence.js?v=20261225-darkmatter-153-pricing-polish';
 
 export const SUPERSTRUCTURE_HOST_CONTRACT = 'darkmatter.superstructure.host.v1';
 export const EXPECTED_SUPERSTRUCTURE_VERSION = '5.0.0';
@@ -8190,7 +8190,7 @@ function buildPublicPreviewEpochIndex(entry, corpus, disclosure) {
   };
 }
 
-function createPublicEstatePreview({ estate = DEFAULT_PUBLIC_PREVIEW_ESTATE, hostMenuActions = [] } = {}, versionSuffix) {
+function createPublicEstatePreview({ estate = DEFAULT_PUBLIC_PREVIEW_ESTATE, hostMenuActions = [], estateSwitchers = null, hostIdentity = null } = {}, versionSuffix) {
   const estateId = normalizePublicPreviewEstateId(estate, DEFAULT_PUBLIC_PREVIEW_ESTATE);
   const estateConfig = PUBLIC_PREVIEW_ESTATES[estateId] || PUBLIC_PREVIEW_ESTATES.decapodlabs;
   const catalog = estateConfig.catalog;
@@ -8363,6 +8363,8 @@ function createPublicEstatePreview({ estate = DEFAULT_PUBLIC_PREVIEW_ESTATE, hos
       unavailableRepositories: estateConfig.unavailableRepositories.map((item) => ({ ...item })),
     }),
     getHostMenuActions: () => Array.isArray(hostMenuActions) ? [...hostMenuActions] : [],
+    getEstateSwitchers: () => Array.isArray(estateSwitchers) ? [...estateSwitchers] : null,
+    getHostIdentity: () => (hostIdentity && typeof hostIdentity === 'object' ? { ...hostIdentity } : null),
     fetchHealth: async () => ({
       status: 'ok',
       version: EXPECTED_SUPERSTRUCTURE_VERSION,

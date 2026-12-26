@@ -2970,17 +2970,17 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
   contain: layout;
 }
 
-.dm-landing:not(:has(#dm-preview-access-popover)):has(.dm-access-shelf:not([hidden])) .workspace-app .capability-banner {
-  bottom: 4.25rem;
-}
-
-.dm-access-shelf {
+.dm-access-shelf,
+#dm-preview-access-popover {
   --dm-access-surface: #0d1526;
   --dm-access-ink: #f1f5fb;
   --dm-access-muted: #9fb0c9;
   --dm-access-border: #304059;
   --dm-access-accent: #38bdf8;
   --dm-access-on-accent: #06141a;
+}
+
+.dm-access-shelf {
   position: fixed;
   z-index: 35;
   inset: auto 0 0;
@@ -2995,7 +2995,9 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
 }
 
 .dm-landing:has(.workspace-app[data-theme="light"]) .dm-access-shelf,
-.dm-landing[data-theme="light"]:not(:has(.workspace-app)) .dm-access-shelf {
+.dm-landing[data-theme="light"]:not(:has(.workspace-app)) .dm-access-shelf,
+.dm-landing:has(.workspace-app[data-theme="light"]) #dm-preview-access-popover,
+.dm-landing[data-theme="light"]:not(:has(.workspace-app)) #dm-preview-access-popover {
   --dm-access-surface: #fcfbf7;
   --dm-access-ink: #121a28;
   --dm-access-muted: #425066;
@@ -3006,6 +3008,7 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
 
 .dm-access-shelf[hidden],
 .dm-access-shelf [hidden],
+#dm-preview-access-popover [hidden],
 .dm-access-note:empty,
 .dm-access-install:has([hidden]) {
   display: none;
@@ -3046,12 +3049,14 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
   gap: 0.25rem 0.7rem;
 }
 
-.dm-access-shelf :is(button, a) {
+.dm-access-shelf :is(button, a),
+#dm-preview-access-popover :is(button, a) {
   min-height: 44px;
   border-radius: 6px;
 }
 
-.dm-access-shelf :is(button, a):focus-visible {
+.dm-access-shelf :is(button, a):focus-visible,
+#dm-preview-access-popover :is(button, a):focus-visible {
   outline: 2px solid var(--dm-access-accent);
   outline-offset: 2px;
 }
@@ -3159,36 +3164,6 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
 
   .dm-access-links {
     grid-column: 1 / -1;
-  }
-
-  .dm-landing .workspace-app .pill-top-left {
-    inset-inline: 0.75rem;
-    max-width: none;
-    width: fit-content;
-    max-inline-size: calc(100% - 1.5rem);
-  }
-
-  .dm-landing .workspace-app .pill-top-right {
-    inset: 3.5rem auto auto 0.75rem;
-  }
-
-  .dm-landing .workspace-app .crumb-btn,
-  .dm-landing .workspace-app .crumb-primary {
-    min-width: 0;
-  }
-
-  .dm-landing .workspace-app .crumb-primary {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .dm-landing .workspace-app .crumb-rev {
-    display: none;
-  }
-
-  .dm-landing .workspace-app .pill-bottom-center {
-    max-inline-size: calc(100% - 1.5rem);
-    overflow-x: auto;
   }
 }
 
@@ -3400,7 +3375,7 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
 .dm-preview-demo-dock {
   position: fixed;
   z-index: 35;
-  inset: calc(var(--dm-preview-dock-edge, 0.75rem) + 0.18rem) calc(var(--dm-preview-dock-edge, 0.75rem) + 10.6rem) auto auto;
+  inset: 0.875rem calc(var(--dm-preview-dock-edge, 0.75rem) + 10.6rem) auto auto;
   transform: none;
   pointer-events: auto;
 }
@@ -3409,8 +3384,8 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
   display: inline-flex;
   align-items: center;
   gap: 0.42rem;
-  min-height: 1.7rem;
-  padding: 0.22rem 0.72rem;
+  min-height: 2.375rem;
+  padding: 0.28rem 0.82rem;
   border: 1px solid color-mix(in srgb, var(--dm-preview-accent) 30%, var(--dm-preview-border));
   border-radius: 999px;
   background: color-mix(in srgb, var(--dm-preview-surface) 88%, transparent);
@@ -3418,7 +3393,7 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
   backdrop-filter: blur(16px) saturate(140%);
   -webkit-backdrop-filter: blur(16px) saturate(140%);
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.10);
-  font: 500 0.71rem/1.1 var(--ds-font-sans);
+  font: 500 0.74rem/1.1 var(--ds-font-sans);
   letter-spacing: 0.012em;
   white-space: nowrap;
   cursor: pointer;
@@ -4072,107 +4047,9 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
 
 @media (max-width: 640px) {
   .dm-landing:has(#dm-preview-access-popover) {
-    --dm-preview-film-top: max(3.65rem, calc(env(safe-area-inset-top) + 3.25rem));
-    --dm-preview-dock-top: max(3.65rem, calc(env(safe-area-inset-top) + 3.25rem));
-    --dm-preview-dock-edge: 0.625rem;
-  }
-
-  .dm-preview-film {
-    inset: var(--dm-preview-film-top) auto auto var(--dm-preview-dock-edge);
-    transform: none;
-  }
-
-  .dm-landing:has(#dm-preview-access-popover) .dm-access-shelf {
-    inset: var(--dm-preview-film-top) auto auto calc(var(--dm-preview-dock-edge) + 2.45rem);
-  }
-
-  .dm-preview-film-trigger {
-    inline-size: 2rem;
-    block-size: 2rem;
-    min-height: 2rem;
-  }
-
-  .dm-preview-film-icon {
-    inline-size: 1.45rem;
-    block-size: 1.45rem;
-  }
-
-  .dm-access-shelf .dm-preview-access-trigger {
-    min-height: 2rem;
-    padding-inline: 0.72rem;
-    font-size: 0.74rem;
-  }
-
-  .dm-preview-demo-dock {
-    inset: var(--dm-preview-film-top) var(--dm-preview-dock-edge) auto auto;
-  }
-
-  .dm-preview-demo-trigger {
-    min-height: 2rem;
-    padding: 0.2rem 0.68rem;
-    font-size: 0.72rem;
-  }
-
-  .dm-preview-demo-panel {
-    inset-block-start: calc(var(--dm-preview-film-top) + 2.45rem);
-    max-block-size: calc(100dvh - var(--dm-preview-film-top) - 3.6rem);
-  }
-
-  .dm-preview-estate-dock {
-    inset-block-start: calc(var(--dm-preview-film-top) + 2.4rem);
-    inset-inline: 0.5rem;
-  }
-
-  .dm-preview-estate-switcher {
-    gap: 0.16rem;
-    padding: 0.18rem;
-  }
-
-  .dm-preview-estate-tab {
-    gap: 0.3rem;
-    padding: 0.24rem 0.54rem;
-    font-size: 0.69rem;
-  }
-
-  .dm-preview-estate-count {
-    display: none;
-  }
-
-  /* Reclaim mobile viewport height: View your own drawer holds the full public estate guide + Pro CTA */
-  .dm-preview-orientation {
-    display: none;
-  }
-
-  /* Precision mobile ergonomics on hosted stage: keep topbar untruncated, pill-top-right clear of Row 2 preview bar, camera dock clear of Company Matrix, and Amnion route pill single-line */
-  .dm-landing:has(#dm-preview-access-popover) .workspace-app .pill-top-left {
-    max-inline-size: calc(100% - 4.75rem);
-  }
-
-  .dm-landing:has(#dm-preview-access-popover) .workspace-app .pill-top-right {
-    inset: 0.625rem 0.625rem auto auto;
-  }
-
-  .workspace-app #btn-isolate {
-    display: none !important;
-  }
-
-  .workspace-app .view-guide-dock {
-    right: 10px !important;
-    bottom: 112px !important;
-  }
-
-  .workspace-app .camera-preset-slots {
-    display: none !important;
-  }
-
-  .workspace-app .amnion-horizon .pop-header {
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .workspace-app .dm-amnion-route-pill {
-    white-space: nowrap !important;
-    flex-shrink: 0;
+    --dm-preview-film-top: max(0.75rem, env(safe-area-inset-top));
+    --dm-preview-dock-top: max(4rem, calc(env(safe-area-inset-top) + 3.5rem));
+    --dm-preview-dock-edge: 0.75rem;
   }
 }
 
@@ -4228,7 +4105,8 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
   min-height: 2.65rem;
 }
 
-.dm-access-shelf .dm-access-primary:disabled {
+.dm-access-shelf .dm-access-primary:disabled,
+#dm-preview-access-popover .dm-access-primary:disabled {
   opacity: 0.85;
   background: color-mix(in srgb, var(--dm-access-surface) 88%, var(--dm-access-ink));
   border: 1px solid var(--dm-access-border);
@@ -4310,45 +4188,10 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
   pointer-events: none;
 }
 
-@media (max-width: 84rem) {
-  .dm-landing:has(#dm-preview-access-popover) {
-    --dm-preview-film-top: max(4.15rem, calc(env(safe-area-inset-top) + 3.45rem));
-  }
-
-  .dm-landing:has(#dm-preview-access-popover) .dm-floating-banner {
-    top: calc(var(--dm-preview-film-top) + 3.2rem);
-  }
-}
-
-@media (max-width: 48rem) and (min-width: 641px) {
-  .dm-landing:has(#dm-preview-access-popover) {
-    --dm-preview-film-top: max(4.4rem, calc(env(safe-area-inset-top) + 3.7rem));
-    --dm-preview-dock-top: max(4.4rem, calc(env(safe-area-inset-top) + 3.7rem));
-    --dm-preview-dock-edge: 0.75rem;
-  }
-}
-
-/* Keep WebGL2-unavailable fallback banner clear of floating HUD pills and preview controls. */
-.dm-stage-host .stage-grid.panes-1 .dm-render-fallback {
-  padding-top: 3.75rem;
-}
-
-.dm-stage-host .stage-grid.panes-1 .dm-render-fallback-stage .planar-root {
-  padding-top: 0;
-}
-
-.dm-landing:has(#dm-preview-access-popover) .stage-grid.panes-1 .dm-render-fallback {
-  padding-top: calc(var(--dm-preview-dock-top, 4.25rem) + 3.25rem);
-}
-
-@media (max-width: 48rem) {
-  .dm-stage-host .stage-grid.panes-1 .dm-render-fallback {
-    padding-top: 6.75rem;
-  }
-
-  .dm-landing:has(#dm-preview-access-popover) .stage-grid.panes-1 .dm-render-fallback {
-    padding-top: calc(var(--dm-preview-dock-top, 6.25rem) + 3.25rem);
-  }
+/* Hide Day-0 card cleanly whenever Architecture Outline tree drawer is open to prevent stacked left cards. */
+.workspace-app[data-tree-open="true"] #day0-illumination-panel {
+  opacity: 0;
+  pointer-events: none;
 }
 
 @keyframes dmDrawerSlideIn {
@@ -4838,20 +4681,7 @@ body.dm-unified-app[data-theme="light"] .dm-settings-drawer-panel {
   display: none;
 }
 
-/* Ensure signed-out top-left workspace pill keeps generous air before the centered Play + Sign-in dock */
-@media (min-width: 84.01rem) {
-  .dm-landing:has(#dm-preview-access-popover) .workspace-app .pill-top-left {
-    max-width: calc(50% - 86px);
-  }
-
-  .dm-landing:has(#dm-preview-access-popover) .workspace-app #btn-estate .crumb-primary {
-    max-width: clamp(92px, 11vw, 152px);
-  }
-
-  .dm-landing:has(#dm-preview-access-popover) .workspace-app #btn-slice .crumb-primary {
-    max-width: clamp(72px, 8vw, 114px);
-  }
-}
+/* Unified HUD parity: synced workspace.css owns .pill-top-left, .pill-top-right, and .pill-bottom-center sizing identically to local Darkmatter. */
 
 /* Hide pre-signin Play, Demo, Banner & Sign-in floating pills while Darkmatter fullscreen modals (Amnion / Shortcuts / Spotlight) are open */
 body:has(#amnion-backdrop:not(.hidden)) .dm-preview-film,
@@ -4984,27 +4814,10 @@ body:has(#spotlight-backdrop:not(.hidden)) .dm-access-shelf {
 }
 
 
-/* Sleek Top-Right GitHub Account Avatar & Personal Preferences Popover */
+/* Unified HUD parity: native Darkmatter #btn-host-menu inside .pill-top-right owns Account, Theme & Settings identically to local Darkmatter. */
 body.dm-unified-app #admin-open-settings-btn,
 body.dm-unified-app #admin-theme-toggle-btn {
   display: none;
-}
-
-/* Zero-overlap top-right bar docking: offset Darkmatter .pill-top-right left of .dm-account-dock and hide duplicate host avatar */
-body.dm-has-account-dock .workspace-app .pill-top-right,
-body.dm-unified-app:has(.dm-account-dock:not([hidden])) .workspace-app .pill-top-right {
-  right: 60px;
-}
-body.dm-has-account-dock .workspace-app .pill-top-right #btn-host-menu,
-body.dm-unified-app:has(.dm-account-dock:not([hidden])) .workspace-app .pill-top-right #btn-host-menu {
-  display: none !important;
-}
-body.dm-has-account-dock .workspace-app .view-guide-popover,
-body.dm-has-account-dock .workspace-app #popover-view-guide,
-body.dm-unified-app:has(.dm-account-dock:not([hidden])) .workspace-app .view-guide-popover,
-body.dm-unified-app:has(.dm-account-dock:not([hidden])) .workspace-app #popover-view-guide {
-  right: 60px;
-  top: 58px;
 }
 
 .dm-account-dock {
@@ -5341,18 +5154,6 @@ body.dm-unified-app[data-theme="light"] .dm-account-pop-actions {
     top: 10px;
     right: 10px;
   }
-  body.dm-has-account-dock .workspace-app .pill-top-right,
-  body.dm-unified-app:has(.dm-account-dock:not([hidden])) .workspace-app .pill-top-right {
-    right: 52px;
-    top: 10px;
-  }
-  body.dm-has-account-dock .workspace-app .view-guide-popover,
-  body.dm-has-account-dock .workspace-app #popover-view-guide,
-  body.dm-unified-app:has(.dm-account-dock:not([hidden])) .workspace-app .view-guide-popover,
-  body.dm-unified-app:has(.dm-account-dock:not([hidden])) .workspace-app #popover-view-guide {
-    right: 10px;
-    top: 52px;
-  }
 }
 
 /* Live GitHub Repository Picker inside Add Repositories */
@@ -5504,13 +5305,161 @@ body.dm-unified-app[data-theme="light"] .dm-account-pop-actions {
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 10px;
+  margin-bottom: 14px;
 }
 
-.dm-purchase-lead {
+.dm-purchase-auth-bar {
   margin: 0 0 14px;
-  font-size: 13.5px;
-  line-height: 1.52;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--ds-border-strong);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.dm-purchase-auth-bar.is-verified {
+  border-color: rgba(16, 185, 129, 0.36);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+body.dm-unified-app[data-theme="light"] .dm-purchase-auth-bar {
+  background: rgba(20, 27, 41, 0.03);
+}
+
+body.dm-unified-app[data-theme="light"] .dm-purchase-auth-bar.is-verified {
+  border-color: rgba(15, 118, 110, 0.34);
+  background: rgba(15, 118, 110, 0.08);
+}
+
+.dm-purchase-auth-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.dm-purchase-auth-state[hidden] {
+  display: none;
+}
+
+.dm-purchase-auth-meta {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.dm-purchase-auth-step {
+  font-family: var(--ds-font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7ab8ff;
+}
+
+body.dm-unified-app[data-theme="light"] .dm-purchase-auth-step {
+  color: #1d4ed8;
+}
+
+.dm-purchase-auth-hint {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--ds-fg-muted);
+}
+
+.dm-purchase-github-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: #161c28;
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.dm-purchase-github-btn:hover {
+  border-color: rgba(96, 165, 250, 0.65);
+  background: #1d2536;
+}
+
+body.dm-unified-app[data-theme="light"] .dm-purchase-github-btn {
+  border-color: rgba(20, 27, 41, 0.24);
+  background: #111827;
+  color: #ffffff;
+}
+
+body.dm-unified-app[data-theme="light"] .dm-purchase-github-btn:hover {
+  background: #1f2937;
+}
+
+.dm-purchase-auth-verified-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ds-fg);
+  min-width: 0;
+}
+
+.dm-purchase-auth-check {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.2);
+  color: #34d399;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+body.dm-unified-app[data-theme="light"] .dm-purchase-auth-check {
+  background: rgba(15, 118, 110, 0.16);
+  color: #0f766e;
+}
+
+.dm-purchase-auth-switch {
+  font-size: 12.5px;
+  min-height: 32px;
+  padding: 0 6px;
+}
+
+.dm-purchase-disclosures-inline {
+  margin: 12px 0 14px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ds-fg-muted);
+}
+
+.dm-purchase-buy-btn {
+  border: 1px solid #3b82f6;
+  background: #2563eb;
+  color: #ffffff;
+  border-radius: 9px;
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.34);
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+.dm-purchase-buy-btn:hover:not(:disabled) {
+  background: #1d4ed8;
+  border-color: #60a5fa;
+  transform: translateY(-1px);
+}
+
+.dm-purchase-buy-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 .dm-purchase-repo-pill {
@@ -6028,5 +5977,9 @@ body.dm-unified-app[data-theme="light"] .dm-purchase-validation {
   }
   .dm-purchase-card {
     padding: 16px;
+  }
+  .dm-purchase-github-btn {
+    width: 100%;
+    min-height: 44px;
   }
 }
