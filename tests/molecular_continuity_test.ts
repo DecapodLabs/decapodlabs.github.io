@@ -171,10 +171,10 @@ Deno.test('Material DNA palette discipline, Covalent Stack human-vs-agent bounda
     'products.html must present the covalent bond between direct human surfaces (Darkmatter, Amnion, Pincher, Clack) and agent-operated substrate (Decapod, Dactyl, Memoria)',
   );
 
-  // /decapod.html human-vs-agent boundary
+  // /decapod.html human-vs-agent & BYOH/BYOA boundary
   assert(
-    decapodHtml.includes('Coding agents and harnesses operate Decapod and Memoria directly; humans oversee intent, living specs, and commit-bound proof through Darkmatter, Amnion, Pincher, and GitHub PRs.'),
-    'decapod.html must explicitly articulate the human vs agent interface boundary',
+    decapodHtml.includes('Coding agents and harnesses operate Decapod and Memoria directly (never humans in a terminal); humans oversee intent, living specs, and commit-bound proof through Darkmatter, Amnion, Pincher, Clack, their own coding harness (Claude Code, Codex, Cursor, Antigravity, OpenCode), and GitHub PRs.'),
+    'decapod.html must explicitly articulate the human vs agent & BYOH/BYOA interface boundary',
   );
 
   // /assurance/ stale version removed & editorial H1 scale present

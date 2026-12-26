@@ -26,7 +26,7 @@
 <link rel="alternate" type="text/plain" href="https://decapodlabs.ai/llms.txt" title="Decapod Labs LLM &amp; Agent Index">
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="stylesheet" href="/styles.css?v=20261225-molecular">
-<script src="/main.js?v=20261225-molecular" defer></script>
+<script src="/main.js?v=20261226-ainative" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -114,7 +114,7 @@
       <div class="arch-compare-matrix">
         <article class="arch-mode-cell">
           <span class="arch-badge arch-badge-current">Supported today · Standalone CLI &amp; RPC</span>
-          <h3>Standalone CLI &amp; RPC executable</h3>
+          <h3>Agent-invoked CLI &amp; RPC executable</h3>
           <div class="arch-topology" aria-label="Current flow: coding agent calls standalone decapod binary via CLI, RPC, MCP, or A2A against repository-owned .decapod state and Git">
             <span class="arch-node">Your agent</span>
             <span class="arch-arrow" aria-hidden="true">→</span>
@@ -122,11 +122,11 @@
             <span class="arch-arrow" aria-hidden="true">→</span>
             <span class="arch-node arch-node-repo">.decapod/ + Git</span>
           </div>
-          <p>Daemonless executable (<code>brew install decapodlabs/tap/decapod &amp;&amp; decapod init</code>, plus Cargo and Nix) invoked via CLI, RPC, MCP, or A2A. Returns structured results and exits cleanly while state stays in <code>.decapod/</code>.</p>
-          <div class="dl-copybar" data-dl-copybar data-dl-spotlight data-dl-command="brew install decapodlabs/tap/decapod && decapod init" style="margin-top: 16px;">
+          <p>Daemonless AI-native executable installed on your machine (<code>brew install decapodlabs/tap/decapod</code>, plus Cargo and Nix) and invoked exclusively by coding agents and harnesses via CLI, RPC, MCP, or A2A. Returns structured results and exits cleanly while state stays in <code>.decapod/</code>.</p>
+          <div class="dl-copybar" data-dl-copybar data-dl-spotlight data-dl-command="brew install decapodlabs/tap/decapod" style="margin-top: 16px;">
             <div class="dl-copybar-head">
               <div class="dl-copybar-tabs" role="group" aria-label="Install method">
-                <button type="button" class="dl-copybar-tab is-active" aria-pressed="true" data-dl-copy-tab data-dl-cmd="brew install decapodlabs/tap/decapod && decapod init">Decapod CLI</button>
+                <button type="button" class="dl-copybar-tab is-active" aria-pressed="true" data-dl-copy-tab data-dl-cmd="brew install decapodlabs/tap/decapod">Decapod (for agents)</button>
                 <button type="button" class="dl-copybar-tab" aria-pressed="false" data-dl-copy-tab data-dl-cmd="brew install decapodlabs/tap/darkmatter && darkmatter">Darkmatter</button>
               </div>
               <span class="dl-copybar-tag">HOMEBREW</span>
@@ -134,7 +134,7 @@
             <div class="dl-copybar-shell">
               <span class="dl-copybar-prompt" aria-hidden="true">$</span>
               <div class="dl-copybar-scroll">
-                <code class="dl-copybar-code" data-dl-copy-code>brew install decapodlabs/tap/decapod &amp;&amp; decapod init</code>
+                <code class="dl-copybar-code" data-dl-copy-code>brew install decapodlabs/tap/decapod</code>
               </div>
               <button type="button" class="dl-copybar-btn" data-dl-copy-btn aria-label="Copy install command">
                 <svg class="cb-ico cb-ico-copy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6"/><path d="M3.5 10.5H3a1.5 1.5 0 0 1-1.5-1.5V3A1.5 1.5 0 0 1 3 1.5h6A1.5 1.5 0 0 1 10.5 3v.5"/></svg>
@@ -172,7 +172,7 @@
         <h2>Solo or team</h2>
         <ul>
           <li><strong>Parallel work.</strong> Agents claim tasks, isolate edits in Git worktrees, and record handoffs.</li>
-          <li><strong>Free local use.</strong> Run <code>brew install decapodlabs/tap/decapod &amp;&amp; decapod init</code> or <code>brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter</code>. Multiple local agents, no account.</li>
+          <li><strong>Free local use.</strong> Open Darkmatter via <code>brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter</code>, or keep your own harness, install <code>brew install decapodlabs/tap/decapod</code>, and tell your coding agent <code>use decapod in this repo</code>. Multiple local agents, no account.</li>
           <li><strong>Paid team sharing.</strong> Enroll a repo in <a href="https://decapodlabs.ai/darkmatter/">Darkmatter</a> (<a href="/#pricing">Darkmatter Pro</a>) so teammates share decisions, custody, and proof across machines.</li>
         </ul>
       </article>
@@ -194,7 +194,7 @@
           <p class="eyebrow">CLOSED-LOOP METACOGNITION · 14 CAPABILITIES</p>
           <h2 id="assuranceCapabilitiesHeading">Kernel capability inventory</h2>
         </div>
-        <p>Fourteen repo-native CLI and RPC capabilities for orientation, reflection, coordination, and proof.</p>
+        <p>Fourteen agent-invoked CLI and RPC capabilities for orientation, reflection, coordination, and proof.</p>
       </div>
 
       <div class="capability-matrix-top">

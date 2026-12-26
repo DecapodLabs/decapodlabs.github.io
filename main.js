@@ -57,31 +57,31 @@
   const installMeta = Object.freeze({
     brew: {
       command: "brew install decapodlabs/tap/darkmatter && darkmatter",
-      note: "macOS 14+ Apple Silicon bundle (Darkmatter with Decapod, Memoria, Amnion, and Pincher built in). Offline read-only mode: darkmatter --repo . --read-only.",
+      note: "macOS 14+ Apple Silicon workspace (Darkmatter with Decapod, Memoria, Amnion, and Pincher built in). Offline read-only mode: darkmatter --repo . --read-only.",
       href: "https://github.com/DecapodLabs/homebrew-tap",
       label: "Homebrew tap ↗"
     },
     homebrew: {
       command: "brew install DecapodLabs/tap/decapod",
-      note: "Standalone Decapod CLI with Memoria built in (macOS & Linux). Then open your coding agent in any repo and paste: use decapod in this repo",
+      note: "Installs AI-native Decapod (with Memoria built in) for your coding agents on macOS & Linux. You never run decapod manually; tell your agent: use decapod in this repo",
       href: "https://github.com/DecapodLabs/homebrew-tap",
       label: "Homebrew tap ↗"
     },
     memoria: {
-      command: "brew install decapodlabs/tap/memoria && memoria --version",
-      note: "Built into Decapod and also available standalone (macOS & Linux). Agent-operated Git knowledge graph with zero external databases.",
+      command: "brew install decapodlabs/tap/memoria",
+      note: "Installs AI-native Memoria on macOS & Linux for your coding agents and AI clients (also built into Decapod). Operated entirely by agents; zero external databases.",
       href: "https://decapodlabs.ai/docs/memoria/installation/",
       label: "Memoria install docs →"
     },
     binstall: {
       command: "cargo binstall decapod",
-      note: "Secondary prebuilt Rust binary via cargo-binstall. Then paste 'use decapod in this repo' in your coding agent.",
+      note: "Prebuilt Rust binary for your coding agents via cargo-binstall. You never run decapod manually; tell your agent: use decapod in this repo",
       href: "https://crates.io/crates/decapod",
       label: "Crates.io ↗"
     },
     cargo: {
       command: "cargo install decapod --locked",
-      note: "Secondary source build from crates.io with locked dependencies. Then paste 'use decapod in this repo' in your coding agent.",
+      note: "Source build from crates.io for your coding agents with locked dependencies. You never run decapod manually; tell your agent: use decapod in this repo",
       href: "https://crates.io/crates/decapod",
       label: "Crates.io ↗"
     },
@@ -90,7 +90,7 @@
         "nix run nixpkgs#cachix -- use decapod &&",
         "nix profile install github:DecapodLabs/decapod"
       ].join("\n"),
-      note: "Secondary Nix flake install via Cachix. Then paste 'use decapod in this repo' in your coding agent.",
+      note: "Nix flake install via Cachix for your coding agents. You never run decapod manually; tell your agent: use decapod in this repo",
       href: "https://app.cachix.org/organization/decapodlabs/cache/decapod#pull",
       label: "Decapod Cachix ↗"
     }
@@ -154,7 +154,11 @@
       copy.textContent = "Copied ✓";
       copy.classList?.add?.("is-copied");
       copy.closest?.(".install-shell")?.classList?.add?.("is-copied");
-      if (copyStatus) copyStatus.textContent = "Copied to clipboard. Run this inside your repository.";
+      if (copyStatus) {
+        copyStatus.textContent = selectedInstall === "brew"
+          ? "Copied to clipboard. Paste in your shell to install and open Darkmatter."
+          : "Copied to clipboard. Install once so your coding agents can operate it.";
+      }
     } catch {
       if (commandNode) {
         const selection = window.getSelection();
@@ -1718,9 +1722,9 @@
         { title: "Book 30-min call", sub: "Drop down live scheduling drawer right here", tag: "ACTION", action: "talk" },
         { title: "GATE: Cross-Host Governance Proof", sub: "Founder research essay · Omnigent + Decapod + Memoria", tag: "ESSAY", href: "/gate/" },
         { title: "Darkmatter", sub: "Spatial workspace & change provenance", tag: "PRODUCT", href: "https://decapodlabs.ai/darkmatter/" },
-        { title: "Decapod Kernel", sub: "Local-first Rust metacognitive governance", tag: "PRODUCT", href: "/decapod.html" },
+        { title: "Decapod Kernel", sub: "AI-native governance kernel operated by coding agents", tag: "PRODUCT", href: "/decapod.html" },
         { title: "Clack for macOS", sub: "Playable deep-sea multi-agent workshop", tag: "PRODUCT", href: "/clack/index.html" },
-        { title: "Memoria", sub: "Git-native second brain across AI clients", tag: "PRODUCT", href: "/docs/memoria/" },
+        { title: "Memoria", sub: "AI-native Git second brain operated by your agents", tag: "PRODUCT", href: "/docs/memoria/" },
         { title: "Amnion", sub: "Terminal UI for governed agent work", tag: "PRODUCT", href: "/docs/darkmatter/amnion-and-tui/" },
         { title: "All Products", sub: "Compare Darkmatter, Decapod, Clack & Memoria", tag: "PAGE", href: "/products.html" },
         { title: "For Engineering Teams", sub: "Shared custody rollout & commercial matrix", tag: "PAGE", href: "/enterprise/" },
@@ -1989,8 +1993,8 @@
             '<span class="dl-mobile-nav-eyebrow">COMPONENTS</span>' +
             '<div class="dl-mobile-nav-products">' +
               '<a href="https://decapodlabs.ai/darkmatter/"><img src="/assets/icons/darkmatter-mark.webp" alt="" width="24" height="24"><span><strong>Darkmatter</strong><small>Spatial workspace &amp; provenance</small></span></a>' +
-              '<a href="/decapod.html"><img src="/assets/icons/decapod.webp" alt="" width="24" height="24"><span><strong>Decapod</strong><small>Local-first governance kernel</small></span></a>' +
-              '<a href="/#memoria"><img src="/assets/icons/memoria.webp" alt="" width="24" height="24"><span><strong>Memoria</strong><small>Git-native second brain</small></span></a>' +
+              '<a href="/decapod.html"><img src="/assets/icons/decapod.webp" alt="" width="24" height="24"><span><strong>Decapod</strong><small>Agent-operated governance kernel</small></span></a>' +
+              '<a href="/#memoria"><img src="/assets/icons/memoria.webp" alt="" width="24" height="24"><span><strong>Memoria</strong><small>Agent-operated Git second brain</small></span></a>' +
               '<a href="/docs/darkmatter/amnion-and-tui/"><img src="/assets/icons/amnion.webp" alt="" width="24" height="24"><span><strong>Amnion</strong><small>Terminal UI for governed agent work</small></span></a>' +
               '<a href="/clack/index.html"><img src="/assets/icons/clack.webp" alt="" width="24" height="24"><span><strong>Clack</strong><small>Native macOS workshop</small></span></a>' +
             '</div>';

@@ -1,5 +1,10 @@
 # Operations
 
+## Human vs. AI-Native Interface Copy Verification & Proof-Profile Reconciliation (`bugs_01mara40wmd7rzja`)
+
+- **Reviewed Proof Contract Reconciliation (`.decapod/config.toml`, `scripts/build-docs.ts`):** Reconcile `[proof.required_profile].reviewed_sources_digest` to `sha256:3e3ebf140d3c3f2a1337b4cf4a636ca7d8b8b44c3b412477bc0273005a61f532` after reviewing all 14 discovered sources (only `scripts/build-docs.ts` changed by 2 lines aligning the Docs Hub `Memoria` and `Decapod` dropdown labels onto agent-operated phrasing; `reviewed_commands_digest` `sha256:c6dc43f5067975e16d24c1bcc4f72fc97a7db1890b7bd0eec5f032aa99e9ac55`, `scripts/check-site.ts`, and all CI-only workflow declarations remain untouched).
+- **Offline Static, Doctrine Regression & Governed Publication Gate (`scripts/check-site.ts`, `tests/ai_native_interface_doctrine_test.ts`, `decapod validate`):** Run untouched `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` (`16` documents, `872` local assets, `226` fragment links, `12` JSON-LD blocks, `74` sitemap URLs, `javascript_compiled: true`), run the full 23-file Deno regression suite (`deno test --no-remote --allow-read=. --allow-env tests/`, `108/108` passing including fail-closed negative controls in `tests/ai_native_interface_doctrine_test.ts` forbidding human-runs-CLI imperatives, `&& decapod init`, `&& memoria --version`, and `U+2014` em-dashes), refresh managed specs via `decapod rpc --op specs.refresh`, record canonical spec reviews and trajectory/checkpoint evidence, and pass `decapod validate --format json` (`publication_ready: true`) prior to PR creation.
+
 ## `20261225-pro-purchase-first-v3` Cache-Distinct Portal Rollout (`99e9f6456422`, `code_01marbr2mh6wxfgs`)
 
 - **Clean Upstream Export & Predecessor Anti-Reuse Verification (`cloud-app-manifest.json`, `tests/publication_provenance_test.ts`):** Build the 96-file portal bundle from an isolated detached checkout of clean upstream commit `99e9f645642252b24705d8ca532a6987f9cb7341` (`source_clean: true`), verify `96/96` files with `--verify-source --strict-no-extra-files` and `--previous-manifest` against `origin/main` (`16a63acd8063acd892e9150dbc95bd0c311bf145`), copy strictly the bundle files into the isolated site worktree, and re-verify all `96/96` SHA-256 digests in place.
@@ -169,8 +174,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ccd3bb50245d15c01ee6a071dc8b3c2043210584e03709c70debf7c1560d3b10`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (23 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `bb8da48546e097c90c7d7e7dd4e2a99c3e2dd023060fc803adfb8e440862fbc7`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (24 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

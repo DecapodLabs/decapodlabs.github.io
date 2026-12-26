@@ -468,7 +468,7 @@ function siteHeader(): string {
         <div class="nav-dropdown-menu" role="group" aria-label="Products">
           <a href="/docs/memoria/" class="nav-dropdown-item">
             <img class="nav-product-icon" src="/assets/icons/memoria.webp" alt="" width="28" height="28">
-            <span class="nav-dropdown-copy"><strong>Memoria</strong><span>Your second brain, stored in Git</span></span>
+            <span class="nav-dropdown-copy"><strong>Memoria</strong><span>Agent-operated Git second brain</span></span>
           </a>
           <a href="https://decapodlabs.ai/darkmatter/" class="nav-dropdown-item">
             <img class="nav-product-icon" src="/assets/icons/darkmatter-mark.webp" alt="" width="28" height="28">
@@ -476,7 +476,7 @@ function siteHeader(): string {
           </a>
           <a href="/decapod.html" class="nav-dropdown-item">
             <img class="nav-product-icon" src="/assets/icons/decapod.webp" alt="" width="28" height="28">
-            <span class="nav-dropdown-copy"><strong>Decapod</strong><span>Local-first governance kernel</span></span>
+            <span class="nav-dropdown-copy"><strong>Decapod</strong><span>Agent-operated governance kernel</span></span>
           </a>
           <a href="/clack/index.html" class="nav-dropdown-item">
             <img class="nav-product-icon" src="/assets/icons/clack.webp" alt="" width="28" height="28">
