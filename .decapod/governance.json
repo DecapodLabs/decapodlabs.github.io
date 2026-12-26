@@ -217,6 +217,11 @@
       "id": "wave0b-merge-origin-main",
       "summary": "Reconcile origin/main Memoria sidecar cutover (c9f52b84) with marketplace prelaunch catalog (#358) via fast-forward merge, refresh specs, and update current-content spec reviews.",
       "input_digest": "sha256:40a4341a25568bfdcf7155b0b91c4da8fc46bf78695ec279c1071152604254a9"
+    },
+    {
+      "id": "wave0b-post-merge-spec-reviews",
+      "summary": "Bind post-merge spec reviews to exact origin/main merge diff fingerprint for #358.",
+      "input_digest": "sha256:b71735fa59d75f4b2bf10ea42c29193af2e98e624d4457f05d70f28914b292c1"
     }
   ],
   "intents": {
@@ -265,7 +270,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Preserves origin/main Wave 2A Memoria sidecar topology section verbatim; marketplace adds only static same-origin catalog and storefront assets with no new service or executable distribution.",
           "reviewed_code_fingerprint": "d32b1c6e50d7c28aaf8f0d5665fab7b1c84fda4173ef2cccd3f6454c95b20634",
-          "reviewed_diff_fingerprint": "4475bec082548afcce4d31afc41e7a662dd263d9ff708049bc8f384f32f3564e",
+          "reviewed_diff_fingerprint": "5ed40191668d0128bbd04f9724b848cc3d476d76fb1bf355da8b2e579eca78ab",
           "spec_material_hash": "3ddbca7952b7fa4bfe59aeb30f10163bc98a32cc522e66aa082b0e85f7d9aea8"
         },
         {
@@ -273,7 +278,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documents decapod.marketplace.public.v1 approved public metadata fields, task search, fail-closed validation, and separate distribution status.",
           "reviewed_code_fingerprint": "d32b1c6e50d7c28aaf8f0d5665fab7b1c84fda4173ef2cccd3f6454c95b20634",
-          "reviewed_diff_fingerprint": "4475bec082548afcce4d31afc41e7a662dd263d9ff708049bc8f384f32f3564e",
+          "reviewed_diff_fingerprint": "5ed40191668d0128bbd04f9724b848cc3d476d76fb1bf355da8b2e579eca78ab",
           "spec_material_hash": "984a7837e33e3d9873eafaa6c3d1e596c0d24e35b950af67c340cf90d56f05ff"
         },
         {
@@ -281,7 +286,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Reconciles both Publishing Marketplace metadata and Wave 2A Memoria sidecar cutover sections while preserving reviewed proof commands and checker inventory.",
           "reviewed_code_fingerprint": "d32b1c6e50d7c28aaf8f0d5665fab7b1c84fda4173ef2cccd3f6454c95b20634",
-          "reviewed_diff_fingerprint": "4475bec082548afcce4d31afc41e7a662dd263d9ff708049bc8f384f32f3564e",
+          "reviewed_diff_fingerprint": "5ed40191668d0128bbd04f9724b848cc3d476d76fb1bf355da8b2e579eca78ab",
           "spec_material_hash": "cf3de470c2b6d028b9cbfabb0a41728866b26d1413ba6ff6da5bbba5962a9efe"
         },
         {
@@ -289,7 +294,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Catalog accepts only bounded text, known availability values, and derived local detail URLs; no sign-in, install, or publisher authority is delegated to Pages.",
           "reviewed_code_fingerprint": "d32b1c6e50d7c28aaf8f0d5665fab7b1c84fda4173ef2cccd3f6454c95b20634",
-          "reviewed_diff_fingerprint": "4475bec082548afcce4d31afc41e7a662dd263d9ff708049bc8f384f32f3564e",
+          "reviewed_diff_fingerprint": "5ed40191668d0128bbd04f9724b848cc3d476d76fb1bf355da8b2e579eca78ab",
           "spec_material_hash": "a1acdd5abe4472a5d2e17aa9a74c324089386f49cdd864e6b0457d5cb831e1eb"
         }
       ],
@@ -301,7 +306,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798328817Z"
+      "updated_at": "1798328994Z"
     },
     "trajectory": {
       "active_boundaries": [
