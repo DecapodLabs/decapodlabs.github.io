@@ -1,5 +1,11 @@
 # Intent
 
+## Publish Cache-Distinct `20261225-pro-purchase-first-v3` Darkmatter Pro Portal Bundle (`99e9f6456422`, `code_01marbr2mh6wxfgs`)
+
+Publish the clean 96-file `decapod-cloud-web` portal bundle (`asset_release: "20261225-pro-purchase-first-v3"`, clean upstream revision `99e9f645642252b24705d8ca532a6987f9cb7341`, `source_clean: true`) verbatim onto `decapodlabs.ai` atop accepted `origin/main` (`16a63acd8063acd892e9150dbc95bd0c311bf145`), eliminating `asset_release` reuse across `20261224-pro-purchase-first-v2` while preserving 100% of Molecular Continuity site files (`index.html`, `styles.css`, `main.js`, `darkmatter-stage.js`, `/docs/**`, `/trust/`, `scripts/check-site.ts`) byte-untouched and maintaining zero `U+2014` em-dashes:
+- **Cache-Key Rotation for Full PR #1040 Activation & Routing Continuity (`cloud-app-manifest.json`, `cloud-flow.js`, `darkmatter/index.html`, `pricing/index.html`, `pricing.html`, `pricing.js`, `signup/index.html`, `cloud/index.html`, `admin/*`, `metrics/index.html`, `404.html`):** Advances every `<meta name="decapod-asset-release">` tag and `?v=` script/stylesheet query token across the 96-file portal bundle from `20261224-pro-purchase-first-v2` to `20261225-pro-purchase-first-v3` so browsers and edge caches fetch the complete 7-stage post-payment activation continuity (`ACTIVATION_STAGES`), CLI/desktop/agent purchase-first routing, canonical multiplicative/custom seat allocation, and `2026_11_18_v6` pricing catalog atomically with zero mixed-version skew.
+- **Provenance Test Alignment (`tests/publication_provenance_test.ts`):** Advances the pinned `manifest.asset_release` assertion from `20261224-pro-purchase-first-v2` to `20261225-pro-purchase-first-v3`, verifying all `96/96` SHA-256 file digests, confidentiality invariants, and zero em-dashes.
+
 ## Molecular Continuity Aesthetic Overhaul, Unified Unibody Navigation & Human/Agent Interface Boundary (`fend_01maqb91p3f42yk4`)
 
 Elevate `decapodlabs.ai` and all 13 public routes (`/`, `/products.html`, `/decapod.html`, `/enterprise/`, `/assurance/`, `/trust/`, `/research/`, `/films/`, `/contact/`, `/specs/`, `/gate/`, `/clack/`, `/status/`, plus sibling research/essay pages and `/docs/**` stylesheet synchronization) into one continuous, museum-grade **Molecular Continuity** design system atop accepted `origin/main` (`ebee042448f0660c386a4257c153488af9b8a780`) while preserving `cloud-app-manifest.json`, `darkmatter/`, `admin/`, `pricing.html`, `pricing/index.html`, and `scripts/check-site.ts` byte-untouched, preserving exact Darkmatter Pro pricing (`$50/mo` or `$552/yr` Contributor, `$20/mo` or `$220.80/yr` Observer, `$0` unlimited local), and maintaining zero `U+2014` em-dashes:
@@ -626,7 +632,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `32a57a33e5039922e6a494920b97da6a7d147d303b7c59b746db336134026d3e`
+- Repository signal fingerprint: `ccd3bb50245d15c01ee6a071dc8b3c2043210584e03709c70debf7c1560d3b10`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (23 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

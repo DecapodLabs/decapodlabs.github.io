@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "ebee042448f0660c386a4257c153488af9b8a780",
+    "accepted_commit": "16a63acd8063acd892e9150dbc95bd0c311bf145",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -161,83 +161,19 @@
     }
   },
   "change": {
-    "id": "change_01MAQBE57SAYJBP36VEK1RJ97N",
-    "base_commit": "ebee042448f0660c386a4257c153488af9b8a780",
+    "id": "change_01MARBW9TZ6KA3C0GGG7W6ZC3T",
+    "base_commit": "16a63acd8063acd892e9150dbc95bd0c311bf145",
     "target_base": "origin/main"
-  },
-  "claims": {
-    "claim_homepage_and_subpage_aesthetic": {
-      "statement": "Homepage removes .dm-hud-attribution and stale v5.2.10, resolves constellation label occlusion and backdrop banding, clears video play-button poster overlap, wraps mobile Homebrew copybar cleanly, and aligns all subpages onto Covalent Ember + Neutrino unibody grammar with 0px overflow.",
-      "falsifier": "Headless Chrome geometry/screenshot check reports >0px overflow, clipped copybar, console errors, or WCAG AA regression in Deno test suite.",
-      "status": "supported",
-      "proof_refs": [
-        "headless-chrome-26-of-26-zero-failures",
-        "tests/craftsman_ui_ux_test.ts",
-        "tests/molecular_continuity_test.ts"
-      ]
-    },
-    "claim_immutable_boundaries": {
-      "statement": "Forbidden portal and validator files remain byte-untouched, commercial pricing is unchanged, and zero U+2014 em-dashes exist across the estate.",
-      "falsifier": "git diff touches cloud-app-manifest.json, darkmatter/, admin/, pricing.html, pricing/index.html, or scripts/check-site.ts, or scripts/check-site.ts / publication_provenance_test.ts fails.",
-      "status": "supported",
-      "proof_refs": [
-        "scripts/check-site.ts",
-        "tests/publication_provenance_test.ts"
-      ]
-    },
-    "claim_unified_unibody_nav": {
-      "statement": "All 13 public routes render identical 7-item unibody navigation, synchronized styles.css?v=20261225-molecular, and working >=44px mobile drawers including zero-JS /specs/.",
-      "falsifier": "Headless Chrome audit across all 13 routes at 1440x900 and 390x844 or tests/molecular_continuity_test.ts fails on nav parity, cache-buster, or mobile tap targets.",
-      "status": "supported",
-      "proof_refs": [
-        "headless-chrome-26-of-26-zero-failures",
-        "tests/molecular_continuity_test.ts"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "cp_molecular_continuity",
-      "summary": "Molecular Continuity aesthetic overhaul across decapodlabs.ai and all 13 public routes, unified unibody navigation, collision-free constellation labels, diffused backdrop, unobstructed video play control, zero-clip mobile copybar, Covalent Stack clarity, tests, and living specs.",
-      "input_digest": "sha256:8f644e78188964d2dc54816f0ddcb5094fd53e2b4daf0bf595defb2c01cec5c9",
-      "proof_refs": [
-        "headless-chrome-26-of-26-zero-failures",
-        "scripts/check-site.ts",
-        "tests/molecular_continuity_test.ts"
-      ]
-    },
-    {
-      "id": "cp_molecular_continuity_reconciled",
-      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml for scripts/build-docs.ts ?v=20261225-molecular stylesheet sync.",
-      "input_digest": "sha256:f86a2795bd0b76e98f02528ec06733d93d9c7493e5b14662668c3f1e87e75dcb",
-      "proof_refs": [
-        "scripts/check-site.ts",
-        "tests/molecular_continuity_test.ts"
-      ]
-    },
-    {
-      "id": "cp_molecular_continuity_final",
-      "summary": "Final checkpoint binding complete Molecular Continuity implementation, reconciled .decapod/config.toml reviewed_sources_digest, living specs, and SECURITY/OPERATIONS/ARCHITECTURE/INTERFACES spec reviews.",
-      "input_digest": "sha256:d6b4929b046383c8c38c32ef1603f58ffd272b162369f27bd983fde2b3447ad0",
-      "proof_refs": [
-        "headless-chrome-26-of-26-zero-failures",
-        "scripts/check-site.ts",
-        "tests/molecular_continuity_test.ts"
-      ]
-    },
-    {
-      "id": "cp_molecular_continuity_release",
-      "summary": "Molecular Continuity aesthetic overhaul across decapodlabs.ai and all 13 public routes, unified unibody navigation, collision-free constellation labels, diffused backdrop, unobstructed video play control, zero-clip mobile copybar, Covalent Stack human/agent boundary, reconciled .decapod/config.toml reviewed_sources_digest, living specs, and tests.",
-      "input_digest": "sha256:d6b4929b046383c8c38c32ef1603f58ffd272b162369f27bd983fde2b3447ad0",
-      "proof_refs": [
-        "headless-chrome-26-of-26-zero-failures",
-        "scripts/check-site.ts",
-        "tests/molecular_continuity_test.ts"
-      ]
+      "id": "cp-site-portal-v3",
+      "summary": "Sync verified 96-file v20261225-pro-purchase-first-v3 portal bundle (99e9f6456422) with provenance tests, refreshed specs, and canonical reviews",
+      "input_digest": "sha256:585a0d511bfcb952041cbdcd5b186fbe757400363388d33bbdfc9aaa3d3d5ff5"
     }
   ],
   "intents": {
-    "intent:change_01MAQBE57SAYJBP36VEK1RJ97N": {
+    "intent:change_01MARBW9TZ6KA3C0GGG7W6ZC3T": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -247,14 +183,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAQBE57SAYJBP36VEK1RJ97N",
+      "id": "intent:change_01MARBW9TZ6KA3C0GGG7W6ZC3T",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Molecular continuity aesthetic elevation across decapodlabs.ai and all public subpages",
-      "refined_intent": "Molecular continuity aesthetic elevation across decapodlabs.ai and all public subpages",
+      "raw_intent": "Publish Darkmatter Pro portal bundle v20261225-pro-purchase-first-v3 (DecapodLabs/propodus PR #1043 @ 99e9f6456422)",
+      "refined_intent": "Publish Darkmatter Pro portal bundle v20261225-pro-purchase-first-v3 (DecapodLabs/propodus PR #1043 @ 99e9f6456422)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -263,117 +199,98 @@
     "plan": {
       "constraints": {
         "file_touch_budget": null,
-        "forbidden_paths": [
-          "cloud-app-manifest.json",
-          "darkmatter/",
-          "admin/",
-          "pricing.html",
-          "pricing/index.html",
-          "scripts/check-site.ts"
-        ]
+        "forbidden_paths": []
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Elevate decapodlabs.ai and all 13 public subpages into one cohesive Molecular Continuity aesthetic with unified unibody navigation, collision-free constellation labels, diffused backdrop, zero-clip mobile copybar, calm unibody button grammar, human-vs-agent covalent stack clarity, and 0px overflow at 1440x900 and 390x844.",
+      "intent": "Publish verbatim 96-file decapod-cloud-web portal release 20261225-pro-purchase-first-v3 (source_revision 99e9f645642252b24705d8ca532a6987f9cb7341) onto decapodlabs.ai with provenance tests and zero private leaks",
       "phases": [],
       "proof_hooks": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --allow-read",
-        "headless-chrome-1440x900-390x844-13-routes",
-        "decapod validate --format json"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled .decapod/config.toml reviewed_sources_digest for scripts/build-docs.ts stylesheet query sync (?v=20261225-molecular); architecture spec reflects complete Molecular Continuity changes.",
-          "reviewed_code_fingerprint": "32a57a33e5039922e6a494920b97da6a7d147d303b7c59b746db336134026d3e",
-          "reviewed_diff_fingerprint": "a0e907dc69c72c63afc9efb8ddca4db515dc8ac6a14c3e7c3a74e6a9eb51b814",
-          "spec_material_hash": "f0bf2b75962e9ded8cf88144dab12ccc31f1683f6b5f998e4b51e01d156b7684"
+          "reason": "Documented atomic 96-file 20261225-pro-purchase-first-v3 verbatim portal sync atop 16a63acd",
+          "reviewed_code_fingerprint": "ccd3bb50245d15c01ee6a071dc8b3c2043210584e03709c70debf7c1560d3b10",
+          "reviewed_diff_fingerprint": "867e8c8bbc867d922bd33006576720bc38abc4114589334f884150fab88cfead",
+          "spec_material_hash": "20834ea8d7f0c76c10f904ceb2989d10eba4846b26765880b50b61f19893558f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled .decapod/config.toml reviewed_sources_digest for scripts/build-docs.ts stylesheet query sync (?v=20261225-molecular); interfaces spec reflects complete Molecular Continuity changes.",
-          "reviewed_code_fingerprint": "32a57a33e5039922e6a494920b97da6a7d147d303b7c59b746db336134026d3e",
-          "reviewed_diff_fingerprint": "a0e907dc69c72c63afc9efb8ddca4db515dc8ac6a14c3e7c3a74e6a9eb51b814",
-          "spec_material_hash": "c458ac58c99cdbaa79cfb481044b09d43aa61883ee22d0963e6a0f15afbce494"
+          "reason": "Documented synchronized 20261225-pro-purchase-first-v3 portal release tokens and cloud-app-manifest.json contract",
+          "reviewed_code_fingerprint": "ccd3bb50245d15c01ee6a071dc8b3c2043210584e03709c70debf7c1560d3b10",
+          "reviewed_diff_fingerprint": "867e8c8bbc867d922bd33006576720bc38abc4114589334f884150fab88cfead",
+          "spec_material_hash": "4d58583fa59be7c5090d173a13831a577af5c71e4c589532a9fabe7b6b7bd68a"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed OPERATIONS.md against current Molecular Continuity diff: static GitHub Pages deployment, scripts/check-site.ts contract, and CI workflows are unchanged; reviewed_sources_digest in .decapod/config.toml was reconciled for scripts/build-docs.ts ?v=20261225-molecular sync.",
-          "reviewed_code_fingerprint": "32a57a33e5039922e6a494920b97da6a7d147d303b7c59b746db336134026d3e",
-          "reviewed_diff_fingerprint": "a0e907dc69c72c63afc9efb8ddca4db515dc8ac6a14c3e7c3a74e6a9eb51b814",
-          "spec_material_hash": "12fadc9bb8f057ce2af11b196fae571661946794b9610bde8cc3f2551f4a5bc3"
+          "reason": "Documented clean upstream export, predecessor anti-reuse check, offline tests, and post-deploy Chrome CDP verification",
+          "reviewed_code_fingerprint": "ccd3bb50245d15c01ee6a071dc8b3c2043210584e03709c70debf7c1560d3b10",
+          "reviewed_diff_fingerprint": "867e8c8bbc867d922bd33006576720bc38abc4114589334f884150fab88cfead",
+          "spec_material_hash": "4887309c9920d60042a94a8f6fc2664a493130fa97995bae9bbf591cdbd933b1"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md against current Molecular Continuity diff: zero changes to signed portal bundle (cloud-app-manifest.json, darkmatter/, admin/, pricing*), auth/OAuth/Stripe/CSP boundaries, or unsafe DOM sinks; /specs/** remains strictly zero-script with re-pinned specs/specs.css SHA-256 and pure-CSS <details> mobile menu; zero third-party requests or trackers added.",
-          "reviewed_code_fingerprint": "32a57a33e5039922e6a494920b97da6a7d147d303b7c59b746db336134026d3e",
-          "reviewed_diff_fingerprint": "a0e907dc69c72c63afc9efb8ddca4db515dc8ac6a14c3e7c3a74e6a9eb51b814",
-          "spec_material_hash": "e2c6dd6c6aebd7c1e59ea9335eaed4b8fb89bdcbb03666889b71c4596bfa6ab9"
+          "reason": "Documented anti-cache-skew provenance, zero-em-dash/confidentiality checks, and unchanged identity-only OAuth boundary",
+          "reviewed_code_fingerprint": "ccd3bb50245d15c01ee6a071dc8b3c2043210584e03709c70debf7c1560d3b10",
+          "reviewed_diff_fingerprint": "867e8c8bbc867d922bd33006576720bc38abc4114589334f884150fab88cfead",
+          "spec_material_hash": "87a0d7caf2c62affb1bac744303b22a09458ef59b3f2489bdb827721adc640b6"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Molecular Continuity aesthetic elevation across decapodlabs.ai and all public subpages",
+      "title": "Publish cache-distinct 20261225-pro-purchase-first-v3 portal bundle (99e9f6456422)",
       "todo_ids": [
-        "fend_01maqb91p3f42yk4"
+        "code_01marbr2mh6wxfgs"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798229873Z"
+      "updated_at": "1798261766Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch",
-        "Zero mutations to cloud-app-manifest.json, darkmatter/, admin/, pricing.html, pricing/index.html, scripts/check-site.ts; zero U+2014 em-dashes; WCAG AA >= 4.5:1; 0px overflow across 1440x900 and 390x844."
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:a993716830a316415e1ddc95f8b949867caad69160cee69677d30c4829e354f1",
+      "artifact_hash": "sha256:76957263d561dba3045fe0e97351a68c8218edf575965a4f105968fd7ed6c9b6",
       "checks": [
         {
           "name": "check-site",
           "status": "passed"
         },
         {
-          "name": "chrome-visual-geometry-26-checks",
+          "name": "deno-test-full",
           "status": "passed"
         },
         {
-          "name": "deno-test-105",
-          "status": "passed"
-        },
-        {
-          "name": "forbidden-files-clean",
-          "status": "passed"
-        },
-        {
-          "name": "zero-em-dashes",
+          "name": "verify-cloud-web-publication",
           "status": "passed"
         }
       ],
-      "current_phase": "verify",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAQBE57SAYJBP36VEK1RJ97N",
+            "intent_id": "intent:change_01MARBW9TZ6KA3C0GGG7W6ZC3T",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAQBE57SAYJBP36VEK1RJ97N",
+            "intent_id": "intent:change_01MARBW9TZ6KA3C0GGG7W6ZC3T",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAQBE5F8218T6G6D66TABT2W",
+            "detail": "trajectory:branch_01MARBWA5AYVG19KJC43QPK93K",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAQBE57SAYJBP36VEK1RJ97N",
+            "intent_id": "intent:change_01MARBW9TZ6KA3C0GGG7W6ZC3T",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -382,67 +299,31 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAQBE5F8218T6G6D66TABT2W": {
+          "branch_01MARBWA5AYVG19KJC43QPK93K": {
             "evidence_only": true,
-            "id": "branch_01MAQBE5F8218T6G6D66TABT2W",
-            "intent_id": "intent:change_01MAQBE57SAYJBP36VEK1RJ97N",
+            "id": "branch_01MARBWA5AYVG19KJC43QPK93K",
+            "intent_id": "intent:change_01MARBW9TZ6KA3C0GGG7W6ZC3T",
             "steps": [
               {
-                "action": "verify",
-                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "index.html",
-                  "styles.css",
-                  "darkmatter-stage.js",
-                  "main.js",
-                  "products.html",
-                  "decapod.html",
-                  "enterprise/index.html",
-                  "assurance/index.html",
-                  "research/index.html",
-                  "films/index.html",
-                  "contact/index.html",
-                  "specs/index.html",
-                  "trust/index.html",
-                  "status/index.html",
-                  "gate/index.html",
-                  "clack/index.html",
-                  "styles.css",
-                  "darkmatter-stage.js",
-                  "main.js",
-                  "tecr.css",
-                  "specs/specs.css",
-                  "trust/trust.css",
-                  "clack/clack.css",
-                  "index.html",
-                  "products.html",
-                  "decapod.html",
-                  "enterprise/index.html",
-                  "assurance/index.html",
-                  "research/index.html",
-                  "films/index.html",
-                  "contact/index.html",
-                  "specs/index.html",
-                  "trust/index.html",
-                  "status/index.html",
-                  "gate/index.html",
-                  "clack/index.html",
-                  "scripts/build-docs.ts",
-                  "tests/molecular_continuity_test.ts",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "scripts/check-site.ts passed: 16 docs, 872 local assets, 226 fragment links, 12 JSON-LD blocks, 74 sitemap URLs.",
-                  "deno test --allow-read passed: 105 passed, 0 failed across 22 test suites including tests/molecular_continuity_test.ts.",
-                  "Headless Chrome verified 26/26 renders across all 13 public routes at 1440x900 and 390x844 with 0px horizontal overflow, 0 clipped elements, 0 small (<44px) mobile tap targets, 0 console/page errors, and visually inspected screenshots."
+                  "cloud-app-manifest.json",
+                  "tests/publication_provenance_test.ts",
+                  "cloud-app-manifest.json",
+                  "cloud-flow.js",
+                  "darkmatter/index.html",
+                  "pricing/index.html",
+                  "pricing.html",
+                  "pricing.js",
+                  "signup/index.html",
+                  "cloud/index.html",
+                  "tests/publication_provenance_test.ts"
                 ],
                 "proof_refs": [
                   "check-site",
-                  "deno-test-105",
-                  "chrome-visual-geometry-26-checks",
-                  "forbidden-files-clean",
-                  "zero-em-dashes"
+                  "deno-test-full",
+                  "verify-cloud-web-publication"
                 ],
                 "scope": [
                   "root"
@@ -454,74 +335,35 @@
           }
         }
       },
-      "declared_commands": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --allow-read",
-        "headless-chrome audit across 13 public routes x 2 viewports (1440x900 and 390x844)"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "Headless Chrome verified 26/26 renders across all 13 public routes at 1440x900 and 390x844 with 0px horizontal overflow, 0 clipped elements, 0 small (<44px) mobile tap targets, 0 console/page errors, and visually inspected screenshots.",
-        "deno test --allow-read passed: 105 passed, 0 failed across 22 test suites including tests/molecular_continuity_test.ts.",
-        "scripts/check-site.ts passed: 16 docs, 872 local assets, 226 fragment links, 12 JSON-LD blocks, 74 sitemap URLs."
-      ],
+      "evidence": [],
       "inspected_files": [
-        "assurance/index.html",
-        "clack/index.html",
-        "contact/index.html",
-        "darkmatter-stage.js",
-        "decapod.html",
-        "enterprise/index.html",
-        "films/index.html",
-        "gate/index.html",
-        "index.html",
-        "main.js",
-        "products.html",
-        "research/index.html",
-        "specs/index.html",
-        "status/index.html",
-        "styles.css",
-        "trust/index.html"
+        "cloud-app-manifest.json",
+        "tests/publication_provenance_test.ts"
       ],
-      "intent_id": "intent:change_01MAQBE57SAYJBP36VEK1RJ97N",
+      "intent_id": "intent:change_01MARBW9TZ6KA3C0GGG7W6ZC3T",
       "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        "assurance/index.html",
-        "clack/clack.css",
-        "clack/index.html",
-        "contact/index.html",
-        "darkmatter-stage.js",
-        "decapod.html",
-        "enterprise/index.html",
-        "films/index.html",
-        "gate/index.html",
-        "index.html",
-        "main.js",
-        "products.html",
-        "research/index.html",
-        "scripts/build-docs.ts",
-        "specs/index.html",
-        "specs/specs.css",
-        "status/index.html",
-        "styles.css",
-        "tecr.css",
-        "tests/molecular_continuity_test.ts",
-        "trust/index.html",
-        "trust/trust.css"
+        "cloud-app-manifest.json",
+        "cloud-flow.js",
+        "cloud/index.html",
+        "darkmatter/index.html",
+        "pricing.html",
+        "pricing.js",
+        "pricing/index.html",
+        "signup/index.html",
+        "tests/publication_provenance_test.ts"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "decapodlabs.ai public marketing, product, research, assurance, trust, films, contact, specs, gate, clack, status pages, shared CSS/JS, docs stylesheet sync, and living specs.",
         "root"
       ],
-      "run_id": "branch_01MAQBE5F8218T6G6D66TABT2W",
+      "run_id": "branch_01MARBWA5AYVG19KJC43QPK93K",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "fend_01maqb91p3f42yk4",
+      "task_id": "code_01marbr2mh6wxfgs",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

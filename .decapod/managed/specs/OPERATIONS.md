@@ -1,5 +1,10 @@
 # Operations
 
+## `20261225-pro-purchase-first-v3` Cache-Distinct Portal Rollout (`99e9f6456422`, `code_01marbr2mh6wxfgs`)
+
+- **Clean Upstream Export & Predecessor Anti-Reuse Verification (`cloud-app-manifest.json`, `tests/publication_provenance_test.ts`):** Build the 96-file portal bundle from an isolated detached checkout of clean upstream commit `99e9f645642252b24705d8ca532a6987f9cb7341` (`source_clean: true`), verify `96/96` files with `--verify-source --strict-no-extra-files` and `--previous-manifest` against `origin/main` (`16a63acd8063acd892e9150dbc95bd0c311bf145`), copy strictly the bundle files into the isolated site worktree, and re-verify all `96/96` SHA-256 digests in place.
+- **Offline, Governed & Post-Deploy Live Chrome CDP Qualification:** Run untouched `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts`, full `deno test --no-remote --no-npm --allow-read=. tests/`, `decapod rpc --op specs.refresh`, canonical spec reviews, plan approval, governance checkpoint, and `decapod validate --format json` (`publication_ready: true`). After PR merge and GitHub Pages deployment, confirm `https://decapodlabs.ai/cloud-app-manifest.json` serves `asset_release: "20261225-pro-purchase-first-v3"` and `source_revision: "99e9f645642252b24705d8ca532a6987f9cb7341"`, and run real Headless Chrome CDP verification (`EXPECTED_RELEASE=20261225-pro-purchase-first-v3`) across Web, `/pricing/`, CLI, Desktop, organic `/darkmatter/`, and Mobile (`390x844`) with `0` console/HTTP errors and `0px` horizontal overflow.
+
 ## `b921507ee` Portal Activation Continuity & Routing Parity Sync (`code_01maqa2c56bc5fq5`)
 
 - **Clean Upstream Export & Manifest-Only Sync (`cloud-app-manifest.json`, `cloud-flow.js`, `admin/admin.js`, `signup/signup.js`):** Build the canonical 96-file portal bundle from an isolated detached checkout of clean upstream commit `b921507eecbc5b91365a7296cb3f0f9073d3f753` (`source_clean: true`), verify `96/96` files with strict no-extra-files source verification, copy strictly the manifest-listed files and `cloud-app-manifest.json` into the isolated site worktree branched from `origin/main` (`93e64b0ba58072745d783306ba0e1f3b450d3258`) so all non-portal files (`trust/darkmatter-pro-evaluation-brief.md`, rebuilt `docs/**`, `index.html`, `styles.css`, `main.js`, `darkmatter-stage.js`, `scripts/check-site.ts`) stay untouched, and re-verify all `96/96` SHA-256 digests against the upstream source tree.
@@ -164,7 +169,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `32a57a33e5039922e6a494920b97da6a7d147d303b7c59b746db336134026d3e`
+- Repository signal fingerprint: `ccd3bb50245d15c01ee6a071dc8b3c2043210584e03709c70debf7c1560d3b10`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (315 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (23 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
