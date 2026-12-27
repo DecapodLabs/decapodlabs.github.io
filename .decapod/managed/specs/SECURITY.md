@@ -1,5 +1,9 @@
 # Security
 
+## Founder-Vocabulary Public Copy Hygiene & Portal Custody (`code_01mawry42q5k73vj`)
+
+- **Selective-Disclosure & Zero-Em-Dash Compliance:** All updated headlines, leads, and living-spec sections contain strictly public product terminology and verifiable proof references with zero private repository markers, zero internal issue numbers, zero fabricated certifications or SLAs, zero third-party analytics, and zero `U+2014` em-dashes, while leaving all 106 SHA-256-pinned portal files in `cloud-app-manifest.json`, `trust/index.html` (contract v1.0.2), and `scripts/check-site.ts` byte-untouched.
+
 ## Public Editorial Hygiene & Untouched Signed-Portal Boundary (`fend_01mawr0dt8vvvgc9`)
 
 - **Selective-Disclosure & Confidentiality Compliance (`index.html`, `products.html`, `enterprise/index.html`, `decapod.html`, `research/index.html`, `llms.txt`, `.decapod/managed/specs/*.md`):** All elevated editorial copy and living-spec updates contain strictly public product facts and reproducible proof links with zero private repository references, zero internal tracker identifiers, zero fabricated certifications or SLAs, zero third-party analytics, and zero `U+2014` em-dashes.

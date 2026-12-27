@@ -1,5 +1,10 @@
 # Operations
 
+## Founder-Vocabulary Editorial Elevation Verification & Publication (`code_01mawry42q5k73vj`)
+
+- **Offline Static & Full Regression Suite (`scripts/check-site.ts`, `tests/`):** Verify untouched `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` and `deno test --no-remote --no-npm --allow-read=. tests/` (`109/109` passing across all 23 suites with zero test modifications).
+- **Governed Validation & Fast-Forward Merge:** Refresh living specs via `decapod rpc --op specs.refresh`, approve plan, record all four canonical spec reviews (`ARCHITECTURE.md`, `INTERFACES.md`, `OPERATIONS.md`, `SECURITY.md`), record trajectory and checkpoint, commit on the container-registered worktree branch, pass host `decapod validate --format json` (`publication_ready: true`), push fast-forward, open and merge the PR into `main`, and verify the triggered GitHub Pages deployment run.
+
 ## Editorial Elevation Verification & Governed Publication (`fend_01mawr0dt8vvvgc9`)
 
 - **Offline Static & Full Regression Qualification (`scripts/check-site.ts`, `tests/`):** Verify untouched `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` (`17` checked documents, `14` Marketplace-first nav documents, `941` local assets, `237` fragment links, `12` JSON-LD blocks, `75` sitemap URLs) and full `deno test --no-remote --no-npm --allow-read=. tests/` (`109/109` passing across all 23 suites with zero test modifications).

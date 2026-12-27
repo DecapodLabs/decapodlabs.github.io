@@ -180,6 +180,11 @@
       "id": "feat_01maws6kz8bx4cns-v2",
       "summary": "Record SECURITY.md and OPERATIONS.md spec reviews",
       "input_digest": "sha256:ba0de44c896d1260d32abd79d8829ccd022d5caabe2ea8550a335aab72f01fd7"
+    },
+    {
+      "id": "feat_01maws6kz8bx4cns-v3",
+      "summary": "Merge origin/main (PR #364), refresh specs, and bind exact post-merge tree",
+      "input_digest": "sha256:95dd555b7878b3144fa525fa63bd63ea064d26cddc2eb56019fbefe3538901f8"
     }
   ],
   "intents": {
@@ -223,34 +228,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for the 7 Official Decapod Plugins static feature grid, progressive client filtering, and consolidated regression tests.",
+          "reason": "Verified ARCHITECTURE.md after merging origin/main (PR #364) with Official Decapod Plugins storefront architecture.",
           "reviewed_code_fingerprint": "a38cf1f60ea6d02752ebe055d050f2fcbd933a7ff93fe006f9e325b054570bec",
-          "reviewed_diff_fingerprint": "8c118d388ccd00e35f996d749ad4165f8803714f345a866ec9ac6f2037820dfd",
-          "spec_material_hash": "33345bfb081bc65c29c4e42dc463be21cd8c377af1779b1a7df89dc891fdd2a9"
+          "reviewed_diff_fingerprint": "a691146de20660438b0ed5064ee2c2204ee0e405191bc9fd6dc8f937fec79df4",
+          "spec_material_hash": "6212c22f2ab6e543b8765eb12a542022e735a60bda9d57dfcd03347baf0edc98"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for GET /marketplace/ enumerating all 7 official plugin IDs, Free GitHub vs Darkmatter Pro badges, Official All-Access, and preserved inbound anchors.",
+          "reason": "Verified INTERFACES.md after merging origin/main (PR #364) with Official Decapod Plugins GET /marketplace/ contract.",
           "reviewed_code_fingerprint": "a38cf1f60ea6d02752ebe055d050f2fcbd933a7ff93fe006f9e325b054570bec",
-          "reviewed_diff_fingerprint": "8c118d388ccd00e35f996d749ad4165f8803714f345a866ec9ac6f2037820dfd",
-          "spec_material_hash": "15f6b7c1dbf27fdba66059b3a4924f3358f9e9ef97ace9c804c6a9bd33455ac1"
+          "reviewed_diff_fingerprint": "a691146de20660438b0ed5064ee2c2204ee0e405191bc9fd6dc8f937fec79df4",
+          "spec_material_hash": "93a5017d198258c4a7a96fbcfd17ed170b3407a71b031764b4d402ba45c0de59"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified OPERATIONS.md: static site publication workflow, Deno checks, and 106-file portal manifest parity remain unchanged.",
+          "reason": "Verified OPERATIONS.md after merging origin/main (PR #364): static site checks and 106-file portal manifest parity hold.",
           "reviewed_code_fingerprint": "a38cf1f60ea6d02752ebe055d050f2fcbd933a7ff93fe006f9e325b054570bec",
-          "reviewed_diff_fingerprint": "8c118d388ccd00e35f996d749ad4165f8803714f345a866ec9ac6f2037820dfd",
-          "spec_material_hash": "487b05c33cc6042167be593f50f2c7f7943ba2ec6a39c25dac717a0e3dce8fa0"
+          "reviewed_diff_fingerprint": "a691146de20660438b0ed5064ee2c2204ee0e405191bc9fd6dc8f937fec79df4",
+          "spec_material_hash": "45a4eccdc30f1f6288285931edf2561499ffd762e89149e5caa7cf0e57447ce4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md: marketplace/index.html preserves strict default-src 'none' CSP, storefront.mjs uses safe DOM text APIs only with zero unsafe sinks, and public/private selective-disclosure boundaries hold.",
+          "reason": "Verified SECURITY.md after merging origin/main (PR #364): strict default-src 'none' CSP, safe DOM text APIs, and selective-disclosure boundaries hold.",
           "reviewed_code_fingerprint": "a38cf1f60ea6d02752ebe055d050f2fcbd933a7ff93fe006f9e325b054570bec",
-          "reviewed_diff_fingerprint": "8c118d388ccd00e35f996d749ad4165f8803714f345a866ec9ac6f2037820dfd",
-          "spec_material_hash": "38739afbd0d6ef6ca48ed839355e7ea37124226011d57554aaeb83265451b06e"
+          "reviewed_diff_fingerprint": "a691146de20660438b0ed5064ee2c2204ee0e405191bc9fd6dc8f937fec79df4",
+          "spec_material_hash": "969b8e61412c089b4e631babcb2232a0ba64693a0ad46ccb31e5d6d8d9415811"
         }
       ],
       "state": "APPROVED",
@@ -261,7 +266,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798409932Z"
+      "updated_at": "1798410038Z"
     },
     "trajectory": {
       "active_boundaries": [

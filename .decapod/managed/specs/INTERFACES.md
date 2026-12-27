@@ -9,6 +9,12 @@
   - Discloses GitHub sign-in requirement for all plugin subscriptions, Darkmatter Pro benefits (shared Memoria, hosted Pro features, and `20% off` monthly plugin subscriptions), automatic signed binary resolution via `decapod ext`, and honest static-page status without mock checkouts.
   - Keeps `marketplace/catalog.json` as an empty reviewed-snapshot placeholder (`decapod.marketplace.public.v1`) validated fail-closed by `marketplace/catalog.mjs`, verified by `scripts/check-site.ts` and `tests/molecular_continuity_test.ts`.
 
+## Founder-Vocabulary Public Editorial Surface (`code_01mawry42q5k73vj`)
+
+- **Core Public Pages (`GET /`, `GET /products.html`, `GET /enterprise/`, `GET /decapod.html`, `GET /research/`, `GET /llms.txt`):**
+  - `GET /`: Leads `#heroHeading` with `"Turn intent into software with fleet coherence."`, `#capabilitiesHeading` with `"Spatial intent. Agent metacognition. Fleet coherence."`, `#filmHeading` with `"Metacognition that compounds as fast as you build."`, and `#twoAgentsHeading` with `"Fleet coherence in motion."` while keeping `"Decapod gives agents metacognitive autonomy."` (once in `#features`), `"Decapod and Memoria built in. Free locally."`, and `"Know your software."` intact.
+  - `GET /products.html`, `GET /enterprise/`, `GET /decapod.html`, `GET /research/`, & `GET /llms.txt`: Foreground `spatial intent`, `metacognition`, `fleet coherence`, `custody`, and `proof` in hero headlines, section intros, and agent-index summary while preserving every purchase-intent CTA URL, BYOH/BYOA boundary, evidence ladder tier, and reproducible proof link.
+
 ## Elevated Public Editorial Copy Surface (`fend_01mawr0dt8vvvgc9`)
 
 - **Updated Public HTML & Agent-Index Routes (`GET /`, `GET /products.html`, `GET /enterprise/`, `GET /decapod.html`, `GET /research/`, `GET /llms.txt`):**
