@@ -180,6 +180,11 @@
       "id": "cp-marketplace-wave2-02",
       "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml for additive scripts/check-site.ts Marketplace header nav assertions.",
       "input_digest": "sha256:5e40b5aa92885bf3c8b9aa8dbb918f120f502ff3b317a2702d556e9b9df6d63f"
+    },
+    {
+      "id": "cp-marketplace-wave2-03",
+      "summary": "Bind canonical spec reviews for ARCHITECTURE.md, INTERFACES.md, OPERATIONS.md, and SECURITY.md to current candidate diff.",
+      "input_digest": "sha256:f42660495202e461474e24ba100378a6ebcd8430b96bf017d1908fe0dd809b7d"
     }
   ],
   "intents": {
@@ -219,6 +224,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Added Site Wave 2 Marketplace-first header navigation, Official Decapod Plugins storefront architecture, and check-site.ts/molecular_continuity_test.ts regression coverage while preserving all 106 cloud-app-manifest.json portal files untouched.",
+          "reviewed_code_fingerprint": "7f1364fc69cd473921d6dba7300c7c0bfa6799b08368e2c485b3f0da493f6fd9",
+          "reviewed_diff_fingerprint": "d54befd5c4c89f625b36301043bcccfcfe22a8231e1014ec27b19797a66a2b9c",
+          "spec_material_hash": "4d41c1448f3dfd23c563053249c5b93036a502fea4308db320c5c1ed85e7592d"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented Marketplace #1 header nav contract across 27 site-owned pages, progressive #categoryFilters in storefront.mjs, #marketplace entry landmarks on index/products/decapod, Coming Soon third-party publishing section, and check-site.ts verification.",
+          "reviewed_code_fingerprint": "7f1364fc69cd473921d6dba7300c7c0bfa6799b08368e2c485b3f0da493f6fd9",
+          "reviewed_diff_fingerprint": "d54befd5c4c89f625b36301043bcccfcfe22a8231e1014ec27b19797a66a2b9c",
+          "spec_material_hash": "601d3f818701b5f7f8fcb670b37ec748dc33b9e1f1c1d355e4ef42613092b66d"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Prelaunch Marketplace deployment boundary is unchanged: marketplace/catalog.json remains empty, static Pages never signs or sells releases, and reviewed_sources_digest reconciles additive scripts/check-site.ts assertions without weakening checks.",
+          "reviewed_code_fingerprint": "7f1364fc69cd473921d6dba7300c7c0bfa6799b08368e2c485b3f0da493f6fd9",
+          "reviewed_diff_fingerprint": "d54befd5c4c89f625b36301043bcccfcfe22a8231e1014ec27b19797a66a2b9c",
+          "spec_material_hash": "cf3de470c2b6d028b9cbfabb0a41728866b26d1413ba6ff6da5bbba5962a9efe"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Security boundaries remain strict: marketplace/index.html retains default-src none CSP, storefront.mjs uses text DOM APIs with zero unsafe sinks, cloud-app-manifest.json 106-file digests are unchanged, and no credentials or private references are exposed.",
+          "reviewed_code_fingerprint": "7f1364fc69cd473921d6dba7300c7c0bfa6799b08368e2c485b3f0da493f6fd9",
+          "reviewed_diff_fingerprint": "d54befd5c4c89f625b36301043bcccfcfe22a8231e1014ec27b19797a66a2b9c",
+          "spec_material_hash": "a1acdd5abe4472a5d2e17aa9a74c324089386f49cdd864e6b0457d5cb831e1eb"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Elevate Marketplace to first header navigation link and spotlight Official Decapod Plugins across decapodlabs.ai",
@@ -227,7 +266,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798340704Z"
+      "updated_at": "1798341605Z"
     },
     "trajectory": {
       "active_boundaries": [
