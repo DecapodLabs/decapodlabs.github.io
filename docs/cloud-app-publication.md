@@ -3,9 +3,9 @@
 This public repository serves strictly static marketing pages, public documentation, and compiled browser presentation bundles for Darkmatter under `https://decapodlabs.ai`:
 
 - `shared/commercial-ui.css`, `shared/legacy-handoff.js`, and `assets/fonts/*` (self-hosted SIL OFL 1.1 Geist Sans and Geist Mono plus parameter-preserving legacy route handoff)
-- `darkmatter/index.html` (the canonical indexable Darkmatter v5.0.0 unified web application mounting `#dm-stage-host`, `#admin-auth-gate`, inline onboarding drawer, and role-aware Settings slide-over drawer)
-- `darkmatter/morphogenesis/*` (`darkmatter-superstructure-manifest.json`, `topology_layout.js`, `spatial_query.js`, `reasoning_algebra.js`, `morphogenesis.js`, `webgl2_engine.js`, `superstructure_controller.js`, `preview_adapter.js`, and `superstructure.css` delivering the single-source WebGL2 Cook-Torrance GGX PBR Superstructure runtime)
-- `cloud-flow.js`, `admin/darkmatter-superstructure-adapter.js`, `admin/*`, `metrics/*`, `404.html` (browser presentation bundles synced verbatim from clean upstream release builds)
+- `darkmatter/index.html` (the canonical indexable Darkmatter web application mounting the spatial workspace, authentication gate, onboarding flow, and role-aware settings drawer)
+- `darkmatter/morphogenesis/*` (compiled, manifest-pinned spatial workspace presentation assets verified by SHA-256 digest against the release manifest)
+- `cloud-flow.js`, `admin/*`, `metrics/*`, `404.html` (browser presentation bundles synced verbatim from clean upstream release builds)
 - `pricing/index.html`, `pricing.html`, `pricing.js`, `pricing.css` (canonical indexable public purchasing estimator at `https://decapodlabs.ai/pricing/` with `noindex,nofollow` alias at `pricing.html`, modeling multi-repository Contributor and Observer seats, portable approval briefs, and direct handoff to `/darkmatter/` purchase checkout)
 - `cloud/index.html`, `signup/index.html`, `cloud/admin/index.html`, `admin/index.html` (compatibility entrypoints carrying `rel="canonical"` to `https://decapodlabs.ai/darkmatter/` and parameter-preserving handoff via `shared/legacy-handoff.js` while preserving `/trust/index.html` links)
 

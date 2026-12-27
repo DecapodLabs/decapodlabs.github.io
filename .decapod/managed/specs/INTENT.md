@@ -1,5 +1,12 @@
 # Intent
 
+## Selective-Disclosure Tightening & Permanent Website Publication Controls (`docs_01maw3s0mc4sqfnn`)
+
+Tighten public website documentation, technical assurance pages, agent index (`llms.txt`), and CI publication gates across `decapodlabs.ai` so public surfaces communicate shipped product capabilities, verifiable proof, and honest boundaries without exposing internal tracker IDs, backend implementation recipes, or private service repository names, while preserving all non-negotiable public invariants and 100% SHA-256 parity with `cloud-app-manifest.json`:
+- **Public Surface Boundary Cleanup (`scripts/check-site.ts`, `README.md`, `docs/website-egress-inventory.md`, `docs/cloud-app-publication.md`, `docs/decisions/0003-local-cloud-offerings.md`, `docs/design-system/positioning-and-design-contract.md`, `docs/design-system/first-use-research-script.md`):** Replace internal backend repository names, private tracker references, and low-level shader/module inventories with neutral public terminology ("hosted Darkmatter service", "hosted web portal source", and high-level SHA-256 manifest verification summaries).
+- **Buyer-Readable Assurance, Proof, Trust & Agent Index Surfaces (`assurance/index.html`, `decapod.html`, `trust/index.html`, `llms.txt`, `docs/decapod/reference/*`):** Rewrite internal engineering issue dumps, internal Rust symbol/pin inventories, provisional 36-table storage counts, low-level edge worker HMAC/byte-cap recipes, and privileged database connection recipes into concise, outcome-first user-facing contracts, host/credential boundaries, and reproducible proof pointers, while preserving homepage hero minimalism (`"Decapod gives agents metacognitive autonomy."`), `"Know your software."`, ratified pricing (`$50/mo` / `$552/yr` Contributor, `$20/mo` / `$220.80/yr` Observer/Operator, `$0` Local, 8% annual), Trust & Privacy contract v1.0.2, zero covert analytics, zero `U+2014` em-dashes, and untouched `cloud-app-manifest.json` portal bundles (portal bundle comments are sanitized upstream on re-export).
+- **Permanent Automated Publication Controls (`tests/publication_provenance_test.ts`, `tests/native_runtime_assurance_187_test.ts`, `.github/workflows/docs-publish.yml`):** Add fail-closed selective-disclosure boundary checks to `tests/publication_provenance_test.ts` (scanning non-manifest HTML comments for internal tracker/wave references and scanning `.html`, `.js`, `.css`, `.md`, `llms.txt`, and `scripts/*.ts` for private service markers, private doctrine filenames, and `DO NOT PUBLISH` markers, paired with synthetic restricted negative controls and legitimate public technical positive controls) and wire `tests/publication_provenance_test.ts` directly into `.github/workflows/docs-publish.yml`.
+
 ## Decapod Marketplace prelaunch & header prominence (`cicd_01matnxawdta6c0s`)
 
 Promote the Decapod Marketplace to the #1 first primary navigation button across site-owned public pages on `decapodlabs.ai` and spotlight **Official Decapod Plugins** while keeping prelaunch status completely honest and preserving all protected `cloud-app-manifest.json` portal bundles (`darkmatter/`, `admin/`, `cloud/`, `pricing.html`, `pricing/index.html`, `pricing.js`, `shared/pricing-catalog.js`, `signup/`, `metrics/`, `404.html`) and the empty prelaunch `marketplace/catalog.json` snapshot untouched:
@@ -655,7 +662,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7f1364fc69cd473921d6dba7300c7c0bfa6799b08368e2c485b3f0da493f6fd9`
+- Repository signal fingerprint: `d8931d77e6cd24addff953ed7f35d4ba46e7f8fbfbc99b4d3328a3da1bc5c70e`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (24 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

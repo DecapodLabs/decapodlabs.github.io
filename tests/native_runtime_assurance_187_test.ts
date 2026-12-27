@@ -82,23 +82,15 @@ function verifyHomepageLocalVsTeamSeparation(home: string) {
 function verifyAssuranceRuntimeDisclosures(assurance: string, home: string) {
   assert(home.includes('href="/assurance/"'), 'index.html links to /assurance/ for release scope and qualification details');
   assert(!home.includes('partial native qualification'), 'index.html moves detailed native qualification caveats to /assurance/');
-  assert(!home.includes('openai/codex/issues/65305'), 'index.html moves Codex RFC #65305 to /assurance/');
+  assert(!home.includes('openai/codex/issues/65305'), 'index.html moves external RFC details out of homepage');
   assert(!assurance.includes('Supported today · v0.196.1'), 'assurance/index.html must not carry stale hardcoded v0.196.1 badge');
   for (const required of [
     'Supported today · Standalone CLI &amp; RPC',
     'Released API · qualification partial',
-    'LibraryRpcRequest',
-    'execute_library_rpc',
-    'evaluate_prompt_library',
-    'Pincher v0.3.1',
-    'decapod = "=0.180.4"',
-    'DecapodLabs/decapod/issues/2235',
-    'DecapodLabs/decapod/issues/2214',
+    'in-process library interface for host binaries',
+    'Pincher',
     'Native linkage alone is not proof of authority',
     'no upstream third-party agent vendor ships native embedding',
-    'DecapodLabs/decapod/discussions/1556',
-    'DecapodLabs/decapod/discussions/2205',
-    'openai/codex/issues/65305',
     '/decapod.html#native-runtime-matrix',
   ]) {
     assert(assurance.includes(required), `assurance/index.html missing native runtime disclosure: ${required}`);
@@ -153,30 +145,14 @@ function verifyDecapodNativeRuntimeMatrix(product: string) {
 
   for (const required of [
     'decapod v0.183.0',
-    'trust_egress_gate.rs',
-    'native_proof_execution.rs',
-    'security_guarantee_assurance_1964.rs',
-    'LibraryRpcRequest',
-    'execute_library_rpc',
-    'evaluate_prompt_library',
-    'discover_project_library',
-    'DecapodLabs/decapod/issues/2232',
-    'DecapodLabs/decapod/issues/2236',
-    'DecapodLabs/decapod/pull/2234',
-    'DecapodLabs/decapod/issues/2214',
-    'DecapodLabs/decapod/issues/2235',
-    'DecapodLabs/decapod/issues/2121',
-    'DecapodLabs/decapod/issues/2145',
-    'DecapodLabs/decapod/issues/875',
-    'DecapodLabs/decapod/issues/880',
-    'DecapodLabs/decapod/issues/2277',
-    'DecapodLabs/decapod/issues/2239',
+    'security-assurance-matrix.md',
+    'in-process Rust library interface',
     'DecapodLabs/pincher/releases/tag/v0.3.1',
-    'DecapodLabs/pincher/issues/12',
-    'DecapodLabs/pincher/issues/14',
     'DecapodLabs/accountable-agentic-execution/issues/20',
-    'DecapodLabs/accountable-agentic-execution/issues/22',
-    'VALIDATE_WORKER_UNSUPPORTED_PROFILE',
+    'decapod action matrix --format json',
+    'logical_contract_v1.json',
+    'read_only: true',
+    'authoritative: false',
     'Transport microbenchmarks measure transport overhead only',
     'Scoped retrieval byte reduction is not model token savings',
     'Hypothesis/protocol only until observed matched runs exist',
@@ -214,8 +190,6 @@ function verifyDecapodStorageAndReadback(product: string) {
     '04 · Supported Intent · Custody · Trajectory · Proof readback',
     '.decapod/data/decapod.db',
     'docs/datastore-v2/logical_contract_v1.json',
-    'The 36-table historical inventory is provisional and release-pinned',
-    'local_runtime_catalog_verified_remote_postgres_catalog_pending',
     'no new graph database, event store, or fifth invariant',
     'read_only: true',
     'authoritative: false',
@@ -253,9 +227,7 @@ function verifyCrossSurfaceAssuranceConsistency(trust: string, proof: string, ll
   for (const required of [
     'decapod v0.183.0',
     'Pincher (`v0.3.1`',
-    'Decapod #2235',
     'logical_contract_v1.json',
-    '36-table inventory is provisional',
     'read_only: true',
     'authoritative: false',
     'accountable-agentic-execution#20',
@@ -369,9 +341,9 @@ Deno.test('#187 Negative controls fail cleanly when required destinations, discl
   assertThrows(
     () =>
       verifyDecapodNativeRuntimeMatrix(
-        product.replace(
-          'DecapodLabs/decapod/issues/2235',
-          'DecapodLabs/decapod/issues/2235 DecapodLabs/internal-private-backend/issues/1',
+        product.replaceAll(
+          'DecapodLabs/pincher/releases/tag/v0.3.1',
+          'DecapodLabs/pincher/releases/tag/v0.3.1 DecapodLabs/internal-private-backend/issues/1',
         ),
       ),
     'allowlisted public DecapodLabs repositories',

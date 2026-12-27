@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "1119abe742e3a1c1e9a664e2a80c65e4783838a6",
+    "accepted_commit": "f37255420c8784049cd72bd38e3f7365fd4271f4",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -166,46 +166,56 @@
     }
   },
   "change": {
-    "id": "change_01MATPDKX2BBG1613SWTKW8WRK",
-    "base_commit": "1119abe742e3a1c1e9a664e2a80c65e4783838a6",
+    "id": "change_01MAW42VZ53C5CCW1MN6P36NQN",
+    "base_commit": "f37255420c8784049cd72bd38e3f7365fd4271f4",
     "target_base": "origin/main"
   },
   "checkpoints": [
     {
-      "id": "cp-marketplace-wave2-01",
-      "summary": "Promote Marketplace to first primary header nav link across site-owned public routes, spotlight Official Decapod Plugins with Coming Soon third-party publishing across homepage/products/decapod/marketplace, add check-site.ts and molecular_continuity_test.ts regression assertions, and update living specs.",
-      "input_digest": "sha256:7dfa031a05e26c856a491196f8ff777118bc3afc5254faa2484072088b964641"
+      "id": "chk_selective_disclosure_1",
+      "summary": "Tightened public website documentation, assurance/trust/llms surfaces, and reference docs for selective disclosure; added selective-disclosure regression checks with negative/positive controls to tests/publication_provenance_test.ts; wired provenance tests into .github/workflows/docs-publish.yml; updated living specs.",
+      "input_digest": "sha256:8b5ebd027696da0de909a072693456713c74f11449aed19d09351daf6523c23c"
     },
     {
-      "id": "cp-marketplace-wave2-02",
-      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml for additive scripts/check-site.ts Marketplace header nav assertions.",
-      "input_digest": "sha256:5e40b5aa92885bf3c8b9aa8dbb918f120f502ff3b317a2702d556e9b9df6d63f"
+      "id": "chk_selective_disclosure_2",
+      "summary": "Sanitized living spec paths and refreshed specs manifest prior to decapod validate.",
+      "input_digest": "sha256:be42d2af6092e5214f890b5f53ffe53b216e94a40f8f865be191d9a5c13b15d4"
     },
     {
-      "id": "cp-marketplace-wave2-03",
-      "summary": "Bind canonical spec reviews for ARCHITECTURE.md, INTERFACES.md, OPERATIONS.md, and SECURITY.md to current candidate diff.",
-      "input_digest": "sha256:f42660495202e461474e24ba100378a6ebcd8430b96bf017d1908fe0dd809b7d"
+      "id": "chk_selective_disclosure_3",
+      "summary": "Approved plan and reconciled proof.required_profile.reviewed_sources_digest for updated .github/workflows/docs-publish.yml.",
+      "input_digest": "sha256:f56927cd23d7ccbfcef968a3e1437dd36fddd407bc7dfad4995d1c4c07227f10"
+    },
+    {
+      "id": "chk_selective_disclosure_4",
+      "summary": "Bound checkpoint to exact material tree, refreshed specs manifest, and reviewed living specs for container validation.",
+      "input_digest": "sha256:d4b52e1eeb897c97afbbdd29d7ca8d642bf5ca63d69c3e719513be2995a597c0"
+    },
+    {
+      "id": "chk_selective_disclosure_5",
+      "summary": "Materially updated OPERATIONS.md and SECURITY.md, refreshed specs manifest, recorded updated spec reviews, and checkpointed exact candidate.",
+      "input_digest": "sha256:98b6288c08332a28d232c301417bcd9f2317930d8b3fec332b6f03e099b63fac"
     }
   ],
   "intents": {
-    "intent:change_01MATPDKX2BBG1613SWTKW8WRK": {
+    "intent:change_01MAW42VZ53C5CCW1MN6P36NQN": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "frontend"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MATPDKX2BBG1613SWTKW8WRK",
+      "id": "intent:change_01MAW42VZ53C5CCW1MN6P36NQN",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Elevate Marketplace to first header navigation link and spotlight Official Decapod Plugins across decapodlabs.ai\n\nMake Marketplace the #1 first link in primary header nav across public pages, elevate Official Decapod Plugins on homepage, products, decapod, and /marketplace/ storefront with Coming Soon section for third-party publishing, and add check-site.ts regression assertions.",
-      "refined_intent": "Elevate Marketplace to first header navigation link and spotlight Official Decapod Plugins across decapodlabs.ai\n\nMake Marketplace the #1 first link in primary header nav across public pages, elevate Official Decapod Plugins on homepage, products, decapod, and /marketplace/ storefront with Coming Soon section for third-party publishing, and add check-site.ts regression assertions.",
+      "raw_intent": "Tighten public website documentation and enforce selective-disclosure publication checks",
+      "refined_intent": "Tighten public website documentation and enforce selective-disclosure publication checks",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -218,7 +228,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Elevate Marketplace to first header navigation link and spotlight Official Decapod Plugins across decapodlabs.ai\n\nMake Marketplace the #1 first link in primary header nav across public pages, elevate Official Decapod Plugins on homepage, products, decapod, and /marketplace/ storefront with Coming Soon section for third-party publishing, and add check-site.ts regression assertions.",
+      "intent": "Tighten public website documentation and enforce selective-disclosure publication checks",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -228,54 +238,54 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Added Site Wave 2 Marketplace-first header navigation, Official Decapod Plugins storefront architecture, and check-site.ts/molecular_continuity_test.ts regression coverage while preserving all 106 cloud-app-manifest.json portal files untouched.",
-          "reviewed_code_fingerprint": "7f1364fc69cd473921d6dba7300c7c0bfa6799b08368e2c485b3f0da493f6fd9",
-          "reviewed_diff_fingerprint": "d54befd5c4c89f625b36301043bcccfcfe22a8231e1014ec27b19797a66a2b9c",
-          "spec_material_hash": "4d41c1448f3dfd23c563053249c5b93036a502fea4308db320c5c1ed85e7592d"
+          "reason": "Updated ARCHITECTURE.md for selective-disclosure scanner and docs-publish.yml provenance gate.",
+          "reviewed_code_fingerprint": "d8931d77e6cd24addff953ed7f35d4ba46e7f8fbfbc99b4d3328a3da1bc5c70e",
+          "reviewed_diff_fingerprint": "d70fe4792dae5aaed144884ba830d71b8d94ff5b9f9229f1d95d4dc420d545b0",
+          "spec_material_hash": "c0f93a9de64ed394ae3ec79ecf413734e7b323f7d00bfab9857e99f2cf73428d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented Marketplace #1 header nav contract across 27 site-owned pages, progressive #categoryFilters in storefront.mjs, #marketplace entry landmarks on index/products/decapod, Coming Soon third-party publishing section, and check-site.ts verification.",
-          "reviewed_code_fingerprint": "7f1364fc69cd473921d6dba7300c7c0bfa6799b08368e2c485b3f0da493f6fd9",
-          "reviewed_diff_fingerprint": "d54befd5c4c89f625b36301043bcccfcfe22a8231e1014ec27b19797a66a2b9c",
-          "spec_material_hash": "601d3f818701b5f7f8fcb670b37ec748dc33b9e1f1c1d355e4ef42613092b66d"
+          "reason": "Updated INTERFACES.md for buyer-facing assurance/trust/llms/reference-docs contracts and CI selective-disclosure gate.",
+          "reviewed_code_fingerprint": "d8931d77e6cd24addff953ed7f35d4ba46e7f8fbfbc99b4d3328a3da1bc5c70e",
+          "reviewed_diff_fingerprint": "d70fe4792dae5aaed144884ba830d71b8d94ff5b9f9229f1d95d4dc420d545b0",
+          "spec_material_hash": "44b3b5a66d6ebc2dc7982e83e0bd1f2dcea3baa902b68ae41a84ebccdfb19a35"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Prelaunch Marketplace deployment boundary is unchanged: marketplace/catalog.json remains empty, static Pages never signs or sells releases, and reviewed_sources_digest reconciles additive scripts/check-site.ts assertions without weakening checks.",
-          "reviewed_code_fingerprint": "7f1364fc69cd473921d6dba7300c7c0bfa6799b08368e2c485b3f0da493f6fd9",
-          "reviewed_diff_fingerprint": "d54befd5c4c89f625b36301043bcccfcfe22a8231e1014ec27b19797a66a2b9c",
-          "spec_material_hash": "cf3de470c2b6d028b9cbfabb0a41728866b26d1413ba6ff6da5bbba5962a9efe"
+          "reason": "Materially updated OPERATIONS.md for docs-publish.yml provenance gate and reviewed_sources_digest reconciliation.",
+          "reviewed_code_fingerprint": "d8931d77e6cd24addff953ed7f35d4ba46e7f8fbfbc99b4d3328a3da1bc5c70e",
+          "reviewed_diff_fingerprint": "d70fe4792dae5aaed144884ba830d71b8d94ff5b9f9229f1d95d4dc420d545b0",
+          "spec_material_hash": "b751a8a1b27aec6d528014f2170b5d45e20cf8c87a5858edb1660faf7fc96f1a"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Security boundaries remain strict: marketplace/index.html retains default-src none CSP, storefront.mjs uses text DOM APIs with zero unsafe sinks, cloud-app-manifest.json 106-file digests are unchanged, and no credentials or private references are exposed.",
-          "reviewed_code_fingerprint": "7f1364fc69cd473921d6dba7300c7c0bfa6799b08368e2c485b3f0da493f6fd9",
-          "reviewed_diff_fingerprint": "d54befd5c4c89f625b36301043bcccfcfe22a8231e1014ec27b19797a66a2b9c",
-          "spec_material_hash": "a1acdd5abe4472a5d2e17aa9a74c324089386f49cdd864e6b0457d5cb831e1eb"
+          "reason": "Materially updated SECURITY.md for fail-closed selective-disclosure gate and sanitized public security/reference surfaces.",
+          "reviewed_code_fingerprint": "d8931d77e6cd24addff953ed7f35d4ba46e7f8fbfbc99b4d3328a3da1bc5c70e",
+          "reviewed_diff_fingerprint": "d70fe4792dae5aaed144884ba830d71b8d94ff5b9f9229f1d95d4dc420d545b0",
+          "spec_material_hash": "bd3af37ace2618a7593341d7767cfe8de4cf9e06bac6c70420fde8712166ea7f"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Elevate Marketplace to first header navigation link and spotlight Official Decapod Plugins across decapodlabs.ai",
+      "title": "Tighten public website documentation and enforce selective-disclosure publication checks",
       "todo_ids": [
-        "cicd_01matnxawdta6c0s"
+        "docs_01maw3s0mc4sqfnn"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798341605Z"
+      "updated_at": "1798390218Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:2add43025456f598d4355c203770c8a9ca559bbed244ea98380e12f3a9095019",
+      "artifact_hash": "sha256:e6ef30c85f0bdf4e235d69c457a3d52e51cd1edf47ae9824bcae2f6a73d377dd",
       "checks": [
         {
-          "name": "deno-site-tests",
+          "name": "deno-test-suite",
           "status": "passed"
         },
         {
@@ -283,25 +293,25 @@
           "status": "passed"
         }
       ],
-      "current_phase": "validation",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MATPDKX2BBG1613SWTKW8WRK",
+            "intent_id": "intent:change_01MAW42VZ53C5CCW1MN6P36NQN",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MATPDKX2BBG1613SWTKW8WRK",
+            "intent_id": "intent:change_01MAW42VZ53C5CCW1MN6P36NQN",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MATPDM7E2X7639K6HW96K2AS",
+            "detail": "trajectory:branch_01MAW42W865V6MASH56HAX2DFG",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MATPDKX2BBG1613SWTKW8WRK",
+            "intent_id": "intent:change_01MAW42VZ53C5CCW1MN6P36NQN",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -310,44 +320,32 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MATPDM7E2X7639K6HW96K2AS": {
+          "branch_01MAW42W865V6MASH56HAX2DFG": {
             "evidence_only": true,
-            "id": "branch_01MATPDM7E2X7639K6HW96K2AS",
-            "intent_id": "intent:change_01MATPDKX2BBG1613SWTKW8WRK",
+            "id": "branch_01MAW42W865V6MASH56HAX2DFG",
+            "intent_id": "intent:change_01MAW42VZ53C5CCW1MN6P36NQN",
             "steps": [
               {
-                "action": "validation",
-                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "index.html",
-                  "products.html",
-                  "decapod.html",
-                  "marketplace/index.html",
                   "scripts/check-site.ts",
-                  "cloud-app-manifest.json",
-                  "index.html",
-                  "products.html",
+                  "README.md",
+                  "docs/website-egress-inventory.md",
+                  "docs/cloud-app-publication.md",
+                  "assurance/index.html",
                   "decapod.html",
-                  "marketplace/index.html",
-                  "marketplace/storefront.css",
-                  "marketplace/storefront.mjs",
-                  "styles.css",
-                  "main.js",
+                  "trust/index.html",
                   "llms.txt",
-                  "scripts/check-site.ts",
-                  "tests/molecular_continuity_test.ts",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "check-site.ts verified 14 primary public routes start with /marketplace/, storefront Official Decapod Plugins + Coming Soon invariants, and 0 unsafe DOM sinks; 22 applicable Deno test suites (64+41 tests) passed 100% including 106/106 cloud-app-manifest.json SHA-256 parity and zero em-dashes."
+                  "tests/publication_provenance_test.ts",
+                  ".github/workflows/docs-publish.yml"
                 ],
                 "proof_refs": [
                   "static-source",
-                  "deno-site-tests"
+                  "deno-test-suite"
                 ],
                 "scope": [
-                  "frontend"
+                  "root"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -356,49 +354,33 @@
           }
         }
       },
-      "declared_commands": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. tests/molecular_continuity_test.ts tests/publication_provenance_test.ts ..."
-      ],
+      "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "check-site.ts verified 14 primary public routes start with /marketplace/, storefront Official Decapod Plugins + Coming Soon invariants, and 0 unsafe DOM sinks; 22 applicable Deno test suites (64+41 tests) passed 100% including 106/106 cloud-app-manifest.json SHA-256 parity and zero em-dashes."
-      ],
+      "evidence": [],
       "inspected_files": [
-        "cloud-app-manifest.json",
+        ".github/workflows/docs-publish.yml",
+        "README.md",
+        "assurance/index.html",
         "decapod.html",
-        "index.html",
-        "marketplace/index.html",
-        "products.html",
-        "scripts/check-site.ts"
-      ],
-      "intent_id": "intent:change_01MATPDKX2BBG1613SWTKW8WRK",
-      "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        "decapod.html",
-        "index.html",
+        "docs/cloud-app-publication.md",
+        "docs/website-egress-inventory.md",
         "llms.txt",
-        "main.js",
-        "marketplace/index.html",
-        "marketplace/storefront.css",
-        "marketplace/storefront.mjs",
-        "products.html",
         "scripts/check-site.ts",
-        "styles.css",
-        "tests/molecular_continuity_test.ts"
+        "tests/publication_provenance_test.ts",
+        "trust/index.html"
       ],
+      "intent_id": "intent:change_01MAW42VZ53C5CCW1MN6P36NQN",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "frontend"
+        "root"
       ],
-      "run_id": "branch_01MATPDM7E2X7639K6HW96K2AS",
+      "run_id": "branch_01MAW42W865V6MASH56HAX2DFG",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01matnxawdta6c0s",
+      "task_id": "docs_01maw3s0mc4sqfnn",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

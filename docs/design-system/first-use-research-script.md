@@ -18,7 +18,7 @@
    5. *What kinds of work can I apply it to?*
    6. *Where do I explore the architecture, research, or capabilities, and how do I start?*
 3. **Evidence Separation:**
-   - **Observed Implementation & Browser Behavior:** Measured facts observed directly in source checks (`scripts/check-site.ts`, `deno test`, `cargo test`, `propodus-cloud-smoke`) and headless/interactive Chrome inspections (`320×800`, `390×844`, `1024×768`, `1440×900`, plus `1.25×` enlarged text).
+   - **Observed Implementation & Browser Behavior:** Measured facts observed directly in source checks (`scripts/check-site.ts`, `deno test`, `cargo test`, hosted cloud smoke checks) and headless/interactive Chrome inspections (`320×800`, `390×844`, `1024×768`, `1440×900`, plus `1.25×` enlarged text).
    - **Expert Review Findings:** Walkthrough notes recorded by engineers/reviewers inside the team. Always labeled explicitly as **Expert Review**.
    - **External Participant Observations:** Strictly reserved for external developers with no prior Decapod build context. Until run, audience claims remain **Untested Hypotheses**.
 4. **Neutral Facilitation Rules:**
@@ -105,7 +105,7 @@
 ## 5. Connected Cross-Repo Review Log (Expert Review)
 
 ### Entry 1 — Pre-Recovery & Pre-Docs-Deploy Baseline (`2026-11-27`)
-- **Method:** Internal Expert Walkthrough + `check-site.ts` + `deno test tests/` + Track 3 live Cloud qualification (`propodus-cloud-smoke`, Chrome CDP).
+- **Method:** Internal Expert Walkthrough + `check-site.ts` + `deno test tests/` + Track 3 live Cloud qualification (hosted cloud smoke checks, Chrome CDP).
 - **Observed Live PASS (`20261127-uplift` Commercial & Trust Foundations):**
   - `/pricing` (`1 × 1 = $50/mo`, `$552/yr`, 4 pillars, continuous `?repo=&billing=&seats=` -> `/signup/` -> GitHub PKCE `302`), `/admin/` (fail-closed usage states), `/trust/` (`1.0.0` privacy contract), self-hosted `Geist`/`Geist Mono`, warm palette, `320px`/`1.25×` responsive baseline, and `decapod v0.169.4` + `dactyl-db v0.21.0` Cloud auth gating (`backend = "cloud"` fails closed at `onboarding_pending` with zero leaked `.db` files) all passed source and live checks.
 - **Confirmed Gaps Triggering Track 4 Recovery:**

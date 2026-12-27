@@ -161,7 +161,7 @@
           <p>Origin-validated storage transport with explicit backend selection.</p>
           <ul>
             <li><strong>Local SQLite:</strong> Zero network egress outside loopback tests.</li>
-            <li><strong>Optional remote (<code>neon</code> / <code>supabase</code>):</strong> HTTPS-only, strict origin checks, cross-origin redirects disabled.</li>
+            <li><strong>Optional remote transport:</strong> HTTPS-only, strict origin checks, cross-origin redirects disabled.</li>
           </ul>
         </article>
         <article class="trust-card" id="scope-clack">
@@ -258,7 +258,7 @@
             <span class="trust-card-tag">OBSERVED AT EDGE</span>
             <h3>Transient request metadata</h3>
             <ul>
-              <li>TLS-terminated HTTP method, host, route path, and query string (capped at 8,192 bytes).</li>
+              <li>TLS-terminated HTTP method, host, route path, and bounded query string.</li>
               <li>Client authorization and signature headers forwarded for upstream validation.</li>
               <li>Edge response status and Cloudflare Ray timing metadata.</li>
             </ul>
@@ -267,9 +267,9 @@
             <span class="trust-card-tag">STRIPPED &amp; ATTESTED</span>
             <h3>Header normalization</h3>
             <ul>
-              <li>Strips caller-supplied proxy spoofing headers (<code>X-Forwarded-Host</code>, <code>Forwarded</code>).</li>
-              <li>Signs bounded HMAC-SHA256 route attestation headers for DPoP URI verification.</li>
-              <li>Forwards raw webhook payloads untouched and enforces <code>redirect: manual</code>.</li>
+              <li>Strips caller-supplied proxy spoofing headers before forwarding.</li>
+              <li>Attaches signed route attestation metadata for sender-constrained token verification.</li>
+              <li>Forwards raw webhook payloads untouched and disables automatic cross-origin redirects.</li>
             </ul>
           </article>
           <article class="trust-card">

@@ -1,5 +1,10 @@
 # Security
 
+## Selective-Disclosure Boundary Enforcement & Public Surface Sanitization (`docs_01maw3s0mc4sqfnn`)
+
+- **Fail-Closed Selective-Disclosure Gate (`tests/publication_provenance_test.ts`, `.github/workflows/docs-publish.yml`):** Scans all non-manifest public `.html`, `.js`, `.css`, `.md`, `llms.txt`, and `scripts/*.ts` files for internal HTML comment tracker/wave references (`(#\d+)`, `Wave \d+`), dynamically constructed private service/repository markers, private doctrine filenames, and `DO NOT PUBLISH` markers, verified against 5 synthetic restricted negative controls and 5 legitimate public technical positive controls (CLI usage, SHA-256 digests, public `DecapodLabs/decapod` links, CSS hex colors, and HTML fragment anchors). Wired directly into `.github/workflows/docs-publish.yml` so generated docs rebuilds cannot re-introduce restricted internals.
+- **Sanitized Public Security & Reference Surfaces (`trust/index.html`, `assurance/index.html`, `decapod.html`, `docs/decapod/reference/*`, `llms.txt`):** Preserves Behavioral Privacy & Trust Contract `1.0.2`, zero covert analytics, all 9 trust invariants, and `106/106` `cloud-app-manifest.json` SHA-256 parity while trimming internal edge worker HMAC/byte-cap recipes, privileged database connection details, internal Rust symbol/issue dumps, and provisional 36-table counts to buyer-readable security guarantees and reproducible proof pointers.
+
 ## `20261225-darkmatter-153-pricing-polish` 106-File Verbatim Provenance & Workstation Surface Boundary (`cicd_01masrjk5m26446f`)
 
 - **Immutable 106-File Verbatim Provenance (`cloud-app-manifest.json`, `tests/publication_provenance_test.ts`):** All 106 portal files under `asset_release: "20261225-darkmatter-153-pricing-polish"` (`source_revision: "4dc7e3eee715058c5f986737adf8c0c056ee8490"`, `source_clean: true`, `darkmatter-shared-source: "62ede05039c97a69d5c5dd6690887d3312bf35ec"`) pass predecessor-manifest anti-reuse checks and `106/106` SHA-256 verification. All 22 morphogenesis modules (including `workstation_perf.js`, `workstation_shell.js`, `workstation_commands.js`, `terminal_surface.js`, and `browser_surface.js`) and all portal HTML/JS/CSS assets enforce zero inline `<script>` tags, `<meta name="referrer" content="no-referrer">`, zero unsafe DOM sinks (`innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write`), zero `localStorage`/`serviceWorker` usage, zero `U+2014` em-dashes, and zero private implementation or commercial confidentiality leaks across published assets and living specs.
@@ -314,7 +319,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7f1364fc69cd473921d6dba7300c7c0bfa6799b08368e2c485b3f0da493f6fd9`
+- Repository signal fingerprint: `d8931d77e6cd24addff953ed7f35d4ba46e7f8fbfbc99b4d3328a3da1bc5c70e`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (24 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

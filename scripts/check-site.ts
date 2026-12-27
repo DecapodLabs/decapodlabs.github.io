@@ -124,7 +124,7 @@ for (const listings of [
   if (!rejected) throw Error('public_catalog_accepted_invalid_listing');
 }
 
-// #201: Validate sitemap.xml and robots.txt canonical alignment offline.
+// Validate sitemap.xml and robots.txt canonical alignment offline.
 const sitemap = await Deno.readTextFile('sitemap.xml');
 const sitemapUrls = [...sitemap.matchAll(/<url><loc>([^<]+)<\/loc><lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod><\/url>/g)];
 if (sitemapUrls.length < 10) throw Error('invalid_sitemap_inventory');
@@ -142,7 +142,7 @@ if (!robots.includes('Sitemap: https://decapodlabs.ai/sitemap.xml') || !robots.i
   throw Error('invalid_robots_policy');
 }
 
-// Authorized public pricing specification transition (#265 / propodus#930):
+// Authorized public pricing specification transition:
 // Keep retired #cloud widget, public-pricing.json, stale $100/$1,104 figures, and #explore-change forbidden,
 // while positively verifying authoritative Darkmatter Pro catalog pricing, hero single-sentence contract,
 // and /assurance/ + /contact/ routes.
