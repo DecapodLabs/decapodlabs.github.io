@@ -607,53 +607,53 @@
 
       <div class="decapod-subblock" id="native-runtime-matrix">
         <h3 id="nativeRuntimeMatrixHeading">Native runtime, reference-host &amp; operation qualification matrix</h3>
-        <p>Public claims advance only with released, independently read-back evidence. The matrix below separates supported standalone CLI/RPC, the released embedded Rust API, reference-host observations, enforced operation profiles, and blocked or unsupported modes as of 2026-12-10:</p>
+        <p>Public claims advance only with released, independently read-back evidence. The matrix below separates supported standalone CLI/RPC, the released embedded Rust API, reference-host observations, enforced operation profiles, and blocked or unsupported modes:</p>
         <div class="table-scroll">
           <table>
             <thead>
               <tr>
-                <th scope="col">Surface &amp; Exact Version</th>
+                <th scope="col">Surface &amp; Release Scope</th>
                 <th scope="col">Status</th>
                 <th scope="col">Qualified Scope &amp; Reproducible Evidence</th>
-                <th scope="col">Explicit Limit &amp; Open Tracker</th>
+                <th scope="col">Explicit Limit</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><strong>Standalone CLI &amp; RPC</strong><br><code>decapod v0.183.0</code> (<code>backend = "local"</code>)</td>
                 <td><span class="assurance-status assurance-verified">verified</span></td>
-                <td>Installed via Homebrew (<code>brew install decapodlabs/tap/decapod</code>), Cargo (<code>cargo binstall decapod</code>), or Nix for coding-agent invocation; daemonless CLI/RPC, worktree custody, <code>decapod validate</code>, <code>decapod action matrix</code>, and <code>decapod observe *</code>. Tests: <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/tests/trust_egress_gate.rs"><code>trust_egress_gate.rs</code></a>, <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/tests/native_proof_execution.rs"><code>native_proof_execution.rs</code></a>, <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/security-assurance-matrix.md">assurance matrix</a>.</td>
+                <td>Installed via Homebrew (<code>brew install decapodlabs/tap/decapod</code>), Cargo (<code>cargo binstall decapod</code>), or Nix for coding-agent invocation; daemonless CLI/RPC, worktree custody, <code>decapod validate</code>, <code>decapod action matrix</code>, and <code>decapod observe *</code>. Reproducible verification in the <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/security-assurance-matrix.md">security assurance matrix</a> and public release tests.</td>
                 <td>Local execution scope only; does not establish universal OS sandboxing, hosted CI acceptance, or remote forge merge authority.</td>
               </tr>
               <tr>
                 <td><strong>Released embedded Rust API</strong><br><code>decapod</code> crate <code>v0.183.0</code></td>
                 <td><span class="assurance-status assurance-partial">partial</span></td>
-                <td>Exposes <code>LibraryRpcRequest</code>, <code>execute_library_rpc</code>, <code>evaluate_prompt_library</code>, and <code>discover_project_library</code>. Credential redaction (<a href="https://github.com/DecapodLabs/decapod/issues/2232">#2232</a>), worker actor isolation (<a href="https://github.com/DecapodLabs/decapod/issues/2236">#2236</a>), and legacy bootstrap recovery (<a href="https://github.com/DecapodLabs/decapod/pull/2234">#2234</a>) are released.</td>
-                <td>In-process embedding qualification (<a href="https://github.com/DecapodLabs/decapod/issues/2214">#2214</a>) and combined release acceptance (<a href="https://github.com/DecapodLabs/decapod/issues/2235">#2235</a>) remain open. Embedded callers refuse self-exec as <code>__project-check-worker</code> (<code>VALIDATE_WORKER_UNSUPPORTED_PROFILE</code>). Native linkage alone is not proof of authority or mandatory interception.</td>
+                <td>Exposes an in-process Rust library interface for host binaries with credential redaction, worker actor isolation, and bootstrap recovery in released builds.</td>
+                <td>End-to-end embedded qualification and combined release acceptance remain open. Embedded callers refuse unsupported self-exec worker profiles. Native linkage alone is not proof of authority or mandatory interception.</td>
               </tr>
               <tr>
-                <td><strong>Reference-host observations</strong><br><a href="https://github.com/DecapodLabs/pincher/releases/tag/v0.3.1">Pincher v0.3.1</a> (<code>4f12c096</code>, pinned <code>decapod = "=0.180.4"</code>)</td>
+                <td><strong>Reference-host observations</strong><br><a href="https://github.com/DecapodLabs/pincher/releases/tag/v0.3.1">Pincher v0.3.1</a></td>
                 <td><span class="assurance-status assurance-partial">partial</span></td>
-                <td>macOS arm64 binary <code>sha256:fd8200958c7468a913679a1c7fa0d876a9e9d62d0ef98370bd0f5853c99d3c06</code>. <a href="https://github.com/DecapodLabs/pincher/issues/12">Pincher #12</a> and <a href="https://github.com/DecapodLabs/pincher/issues/14">#14</a> closed; v0.3.1 adds process RPC parity (#18) and typed decision recovery (#19).</td>
-                <td>Combined downstream acceptance (<a href="https://github.com/DecapodLabs/decapod/issues/2235">#2235</a>), portable client interop (<a href="https://github.com/DecapodLabs/decapod/issues/2121">#2121</a>), pre-bundling (<a href="https://github.com/DecapodLabs/decapod/issues/875">#875</a>), and cross-host activation (<a href="https://github.com/DecapodLabs/decapod/issues/880">#880</a>) remain open. No upstream third-party vendor integration claimed.</td>
+                <td>Open-source reference host exercising process RPC parity and typed decision recovery with verifiable release checksums.</td>
+                <td>Combined downstream acceptance, portable cross-host activation, and pre-bundling remain open. No upstream third-party vendor integration is claimed.</td>
               </tr>
               <tr>
                 <td><strong>Independently enforced operation profiles</strong><br><code>decapod v0.183.0</code> (<code>oci_confined</code>, <code>host_mediated</code>)</td>
                 <td><span class="assurance-status assurance-partial">partial</span></td>
-                <td>Kernel-witnessed <code>workspace_write</code> and confined <code>process_exec</code> via <code>action.admit</code>, <code>action.execute_confined</code>, and <code>action.reconcile</code> (<a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/tests/security_guarantee_assurance_1964.rs"><code>security_guarantee_assurance_1964.rs</code></a>, <code>decapod action matrix --format json</code>). <code>cooperative</code> remains voluntary; <code>simulated_profile</code> fails closed.</td>
-                <td>End-to-end independently authorized execution (<a href="https://github.com/DecapodLabs/decapod/issues/2145">#2145</a>) remains open. Remote forge enforcement requires external branch rulesets (<code>unsupported</code> locally).</td>
+                <td>Kernel-witnessed workspace writes and confined execution verified via <code>decapod action matrix --format json</code> and release assurance tests. <code>cooperative</code> remains voluntary; <code>simulated_profile</code> fails closed.</td>
+                <td>End-to-end independently authorized execution remains in progress. Remote forge enforcement requires external branch rulesets (<code>unsupported</code> locally).</td>
               </tr>
               <tr>
-                <td><strong>Logical engineering-state &amp; read-only observation</strong><br><code>decapod v0.183.0</code> / contract <code>0.182.2</code></td>
+                <td><strong>Logical engineering-state &amp; read-only observation</strong><br><code>decapod v0.183.0</code></td>
                 <td><span class="assurance-status assurance-partial">partial</span></td>
-                <td>Local SQLite catalog verified against release-pinned <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/datastore-v2/logical_contract_v1.json"><code>logical_contract_v1.json</code></a> (<code>1d24fd26</code>, <code>sha256:a4dbe467...</code>) via <code>tests/datastore_contract.rs</code> and <code>tests/single_datastore.rs</code>. Projections emit <code>read_only: true</code>, <code>authoritative: false</code>.</td>
-                <td>36-table inventory is provisional and release-pinned; remote PostgreSQL hosted catalog proof remains pending (<a href="https://github.com/DecapodLabs/decapod/issues/2277">#2277</a>, <a href="https://github.com/DecapodLabs/decapod/issues/2239">#2239</a>).</td>
+                <td>Release-bound <a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/datastore-v2/logical_contract_v1.json"><code>logical_contract_v1.json</code></a> defines local engineering-state semantics and read-only <code>decapod observe *</code> projections (<code>read_only: true</code>, <code>authoritative: false</code>).</td>
+                <td>Local catalog verification is release-pinned; remote hosted read-side parity remains pending independent qualification.</td>
               </tr>
               <tr>
-                <td><strong>Study F: native vs. model-mediated efficacy</strong><br><a href="https://github.com/DecapodLabs/accountable-agentic-execution/issues/20">Study F #20</a> / <a href="https://github.com/DecapodLabs/accountable-agentic-execution/issues/22">Protocol CI #22</a></td>
+                <td><strong>Study F: native vs. model-mediated efficacy</strong><br><a href="https://github.com/DecapodLabs/accountable-agentic-execution/issues/20">Study F Protocol</a></td>
                 <td><span class="assurance-status assurance-blocked">blocked</span></td>
-                <td>Protocol CI and comparison harness landed (<a href="https://github.com/DecapodLabs/accountable-agentic-execution/issues/22">#22</a>); study design and falsifier are public in <a href="https://github.com/DecapodLabs/accountable-agentic-execution/issues/20">#20</a>.</td>
-                <td>Matched model runs remain blocked on combined native qualification (<a href="https://github.com/DecapodLabs/decapod/issues/2235">#2235</a>). Hypothesis/protocol only until observed matched runs exist.</td>
+                <td>Public study design, comparison harness, and falsifier are published in <a href="https://github.com/DecapodLabs/accountable-agentic-execution"><code>DecapodLabs/accountable-agentic-execution</code></a>.</td>
+                <td>Matched model runs remain blocked on combined native qualification. Hypothesis/protocol only until observed matched runs exist.</td>
               </tr>
               <tr>
                 <td><strong>Unmediated host tools &amp; universal interception</strong><br><code>direct_unmediated_host_tool</code> / third-party hosts</td>
@@ -671,15 +671,15 @@
 
       <div class="decapod-subblock" id="storage-and-readback">
         <h3 id="storageReadbackHeading">Physical storage, logical engineering state &amp; authoritative readback</h3>
-        <p>Coordinating <a href="https://github.com/DecapodLabs/decapod/issues/2277">Decapod #2277</a> and <a href="https://github.com/DecapodLabs/decapod/issues/2239">#2239</a>, Decapod separates physical storage, logical contract, and kernel judgments so readers never mistake tables or views for governance authority. The four primitives (<strong>Intent · Custody · Trajectory · Proof</strong>) stay unchanged.</p>
+        <p>Decapod separates physical storage, logical contract, and kernel judgments so readers never mistake storage tables or read-only views for governance authority. The four primitives (<strong>Intent · Custody · Trajectory · Proof</strong>) stay unchanged.</p>
         <div class="decapod-qa-grid">
           <article class="decapod-qa-card">
             <h4>01 · Physical storage</h4>
-            <p>Since <a href="https://github.com/DecapodLabs/decapod/blob/v0.204.0/docs/agent/config-schema.md">Decapod v0.204.0</a>, new local projects keep state in a Git-native Memoria sidecar next to the project, at <code>&lt;repo&gt;.decapod</code>. Existing projects keep their legacy store until migration. Hosted projects access team state through authenticated APIs.</p>
+            <p>Since <a href="https://github.com/DecapodLabs/decapod/blob/v0.204.0/docs/agent/config-schema.md">Decapod v0.204.0</a>, new local projects keep state in a Git-native Memoria sidecar next to the project, at <code>&lt;repo&gt;.decapod</code>. Existing projects keep their local store (<code>.decapod/data/decapod.db</code>) until migration. Hosted projects access team state through authenticated APIs.</p>
           </article>
           <article class="decapod-qa-card">
             <h4>02 · Logical engineering-state contract</h4>
-            <p><a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/datastore-v2/logical_contract_v1.json"><code>docs/datastore-v2/logical_contract_v1.json</code></a> (<code>0.182.2</code>, pinned <code>1d24fd26</code>) defines entity/relationship semantics and authority classes. <strong>The 36-table historical inventory is provisional and release-pinned</strong> (<code>local_runtime_catalog_verified_remote_postgres_catalog_pending</code>) and introduces no new graph database, event store, or fifth invariant.</p>
+            <p><a href="https://github.com/DecapodLabs/decapod/blob/v0.183.0/docs/datastore-v2/logical_contract_v1.json"><code>docs/datastore-v2/logical_contract_v1.json</code></a> defines entity and relationship semantics and authority classes for local runtime state, introducing no new graph database, event store, or fifth invariant while keeping hosted catalog parity explicitly scoped.</p>
           </article>
           <article class="decapod-qa-card">
             <h4>03 · Authoritative kernel judgments</h4>

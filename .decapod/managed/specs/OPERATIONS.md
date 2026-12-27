@@ -1,5 +1,10 @@
 # Operations
 
+## Selective-Disclosure CI Publication Gate & Proof Reconciliation (`docs_01maw3s0mc4sqfnn`)
+
+- **CI Workflow Enforcement (`.github/workflows/docs-publish.yml`, `.decapod/config.toml`):** Extends the `Verify site and documentation contracts` step in `.github/workflows/docs-publish.yml` to run `tests/publication_provenance_test.ts` alongside `scripts/check-site.ts`, `tests/docs_portal_test.ts`, and `tests/trust_privacy_contract_test.ts` before committing and pushing generated documentation rebuilds to `main`. Reconciles `[proof.required_profile].reviewed_sources_digest` in `.decapod/config.toml` to `sha256:cc77599f5a0e848c699751381bb7edd3d7ebb478492441e462f4fbf0c50140cf` while keeping `reviewed_commands_digest` and `ci_only = true` workflow coverage monotonic.
+- **Offline & Containerized Qualification (`scripts/check-site.ts`, `tests/`, `decapod validate`):** Runs `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts`, full `deno test --no-remote --no-npm --allow-read=. tests/` (`109/109` passing across 23 test files including selective-disclosure negative and positive controls), `decapod rpc --op specs.refresh`, canonical spec reviews, governance checkpoint, and containerized `decapod validate --format json`. Preserves all 106 manifest-pinned portal files in `cloud-app-manifest.json` untouched pending upstream portal re-export.
+
 ## Publishing Marketplace metadata
 
 The public site can ship before any release has been approved. Deploy the empty marketplace/catalog.json snapshot while submission and sales are closed. For future listings, publish approved public metadata together with a canonical detail page under /marketplace/plugins/<id>/. Never copy private draft contents, binaries, access keys or owner approval records onto Pages. The catalog cannot sign a plugin or enable purchase. A deployment failure must leave that release unavailable for new installations.
@@ -193,7 +198,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7f1364fc69cd473921d6dba7300c7c0bfa6799b08368e2c485b3f0da493f6fd9`
+- Repository signal fingerprint: `d8931d77e6cd24addff953ed7f35d4ba46e7f8fbfbc99b4d3328a3da1bc5c70e`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (24 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

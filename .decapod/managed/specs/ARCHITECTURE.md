@@ -1,5 +1,11 @@
 # Architecture
 
+## Selective-Disclosure Surface Boundary & CI Publication Gate (`docs_01maw3s0mc4sqfnn`)
+
+- **Strict Separation Between Site-Owned Surfaces and Manifest-Pinned Portal Bundles:** Sanitizes all non-manifest site-owned documentation, HTML pages, scripts, and `llms.txt` (`scripts/check-site.ts`, `README.md`, `docs/website-egress-inventory.md`, `docs/cloud-app-publication.md`, `assurance/index.html`, `decapod.html`, `trust/index.html`, `llms.txt`, `docs/decapod/reference/*`, and design/decision records) while leaving all 106 SHA-256-pinned portal artifacts in `cloud-app-manifest.json` (`darkmatter/index.html`, `admin/index.html`, `cloud/admin/index.html`, etc.) byte-untouched so publication provenance checks remain 100% green until upstream portal re-export.
+- **Deterministic Selective-Disclosure Scanner (`tests/publication_provenance_test.ts`):** Introduces `buildSelectiveDisclosureDetectors()` and `scanSelectiveDisclosureSurface()` using dynamically assembled patterns so the public test file never embeds restricted literal identifiers. Audits all non-manifest `.html`, `.js`, `.css`, `.md`, `llms.txt`, and `scripts/*.ts` files for internal HTML comment tracker/wave annotations (`(#\d+)`, `Wave \d+`), private service/repository markers (while preserving legacy generated docs route URLs), private doctrine filenames, and `DO NOT PUBLISH` banners, validated against 5 synthetic negative controls and 5 legitimate public technical positive controls (CLI usage, SHA-256 digests, public `DecapodLabs/decapod` links, CSS hex colors, and HTML fragment anchors).
+- **CI Workflow Enforcement (`.github/workflows/docs-publish.yml`):** Extends the `Verify site and documentation contracts` step in `.github/workflows/docs-publish.yml` to run `tests/publication_provenance_test.ts` alongside `scripts/check-site.ts`, `tests/docs_portal_test.ts`, and `tests/trust_privacy_contract_test.ts` before committing and pushing generated documentation rebuilds.
+
 ## Site Wave 2: Marketplace-First Navigation & Official Plugin Storefront (`cicd_01matnxawdta6c0s`)
 
 - **Estate-Wide Marketplace-First Header Chrome (`styles.css`, `main.js`, 27 site-owned HTML pages):** Inserts `<a class="nav-marketplace" href="/marketplace/">Marketplace</a>` as the first link inside `<header><nav>` across all 13 Molecular Continuity public routes, `marketplace/index.html` (`aria-current="page"`), 6 founder essays, 3 sub-specs (plus pure-CSS `.dl-noscript-drawer`), and 4 research subpages, while leaving all 106 SHA-256-pinned portal files in `cloud-app-manifest.json` (`pricing.html`, `pricing/index.html`, `darkmatter/`, `admin/`, `cloud/`, `signup/`, `metrics/`, `404.html`, `pricing.js`, `shared/pricing-catalog.js`) byte-untouched. Styles `.nav-marketplace` with Molecular Continuity Neutrino Silver-Blue obsidian pill tokens (`rgba(124, 198, 232, 0.14)` fill, `rgba(124, 198, 232, 0.34)` hairline border, `#e6f6ff` ink), tightens `.nav-links` spacing cleanly at `<= 1240px` and `<= 1080px`, and promotes Marketplace to position #1 in `main.js` `#dlMobileNavDrawer` and `CMD_ITEMS`.
@@ -611,7 +617,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7f1364fc69cd473921d6dba7300c7c0bfa6799b08368e2c485b3f0da493f6fd9`
+- Repository signal fingerprint: `d8931d77e6cd24addff953ed7f35d4ba46e7f8fbfbc99b4d3328a3da1bc5c70e`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (24 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

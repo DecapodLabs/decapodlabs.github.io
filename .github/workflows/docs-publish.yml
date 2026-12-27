@@ -81,7 +81,7 @@ jobs:
       - name: Verify site and documentation contracts
         run: |
           deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts
-          deno test --no-remote --no-npm --allow-read=. tests/docs_portal_test.ts tests/trust_privacy_contract_test.ts
+          deno test --no-remote --no-npm --allow-read=. tests/docs_portal_test.ts tests/trust_privacy_contract_test.ts tests/publication_provenance_test.ts
 
       - name: Commit updated generated docs
         run: |

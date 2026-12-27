@@ -661,3 +661,106 @@ Deno.test('Decapod page explains cross-task evolving context with verified CLI/R
   assert(/@media\s*\(max-width:\s*820px\)[\s\S]*\.context-flow-diagram\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/.test(css), 'evolving context flow stacks cleanly on mobile');
   assert(llms.includes('https://decapodlabs.ai/decapod.html#evolving-context'), 'llms.txt indexes #evolving-context');
 });
+
+function buildSelectiveDisclosureDetectors() {
+  const privateServiceToken = ['pro', 'podus'].join('');
+  const privateRepoRx = new RegExp(`\\b(?:DecapodLabs\\/)?${privateServiceToken}\\b`, 'i');
+  const privateDoctrineRx = /\b(?:SELECTIVE_DISCLOSURE_POLICY|INTERNAL_OPERATIONS_MANUAL|PRIVATE_COMMERCIAL_MODEL|INTERNAL_PLAYBOOK)\.md\b/i;
+  const doNotPublishRx = /\bDO\s+NOT\s+PUBLISH\b/i;
+  const htmlCommentTrackerRx = /<!--[\s\S]*?(?:\(#\d+\)|\bWave\s+\d+\b)[\s\S]*?-->/i;
+  return { privateRepoRx, privateDoctrineRx, doNotPublishRx, htmlCommentTrackerRx };
+}
+
+function scanSelectiveDisclosureSurface(rel: string, text: string, isHtml: boolean): string[] {
+  const { privateRepoRx, privateDoctrineRx, doNotPublishRx, htmlCommentTrackerRx } = buildSelectiveDisclosureDetectors();
+  const findings: string[] = [];
+  // Strip legacy generated docs route path /docs/decapod/reference/<slug>/ and GitHub edit URL while still scanning page prose.
+  const legacySlug = ['pro', 'podus'].join('');
+  const sanitizedForProse = text
+    .replace(new RegExp(`/docs/decapod/reference/${legacySlug}/`, 'g'), '')
+    .replace(new RegExp(`reference/${legacySlug}\\.md`, 'g'), '');
+  if (privateRepoRx.test(sanitizedForProse)) {
+    findings.push(`${rel}:private_repo_or_service_marker`);
+  }
+  if (privateDoctrineRx.test(text)) {
+    findings.push(`${rel}:private_doctrine_filename`);
+  }
+  if (doNotPublishRx.test(text)) {
+    findings.push(`${rel}:do_not_publish_marker`);
+  }
+  if (isHtml && htmlCommentTrackerRx.test(text)) {
+    findings.push(`${rel}:internal_tracker_html_comment`);
+  }
+  return findings;
+}
+
+Deno.test('Selective-disclosure boundary controls guard public site surfaces with negative and positive controls', async () => {
+  // Synthetic restricted negative controls (must fail closed).
+  const syntheticPrivateSlug = ['DecapodLabs/', 'pro', 'podus'].join('');
+  assert(
+    scanSelectiveDisclosureSurface('synthetic.html', '<!-- Internal rollout (#4242) -->', true).includes('synthetic.html:internal_tracker_html_comment'),
+    'negative control: reject internal tracker ID in HTML comment',
+  );
+  assert(
+    scanSelectiveDisclosureSurface('synthetic.html', '<!-- Wave 7 release prep -->', true).includes('synthetic.html:internal_tracker_html_comment'),
+    'negative control: reject Wave N marker in HTML comment',
+  );
+  assert(
+    scanSelectiveDisclosureSurface('synthetic.md', `Built from ${syntheticPrivateSlug}`, false).includes('synthetic.md:private_repo_or_service_marker'),
+    'negative control: reject private repo slug',
+  );
+  assert(
+    scanSelectiveDisclosureSurface('synthetic.md', 'See INTERNAL_OPERATIONS_MANUAL.md for details', false).includes('synthetic.md:private_doctrine_filename'),
+    'negative control: reject private doctrine filename',
+  );
+  assert(
+    scanSelectiveDisclosureSurface('synthetic.txt', 'DRAFT - DO NOT PUBLISH', false).includes('synthetic.txt:do_not_publish_marker'),
+    'negative control: reject DO NOT PUBLISH marker',
+  );
+
+  // Legitimate public technical positive controls (must pass cleanly).
+  const legitimatePublicSamples: [string, string, boolean][] = [
+    ['positive-cli.md', 'brew install decapodlabs/tap/decapod && decapod docs ingest', false],
+    ['positive-digest.html', '<code>sha256:a4dbe4678866d38259cf6878369d7f13888ad65f44c83103324f891f8919b26a</code>', true],
+    ['positive-repo.html', '<a href="https://github.com/DecapodLabs/decapod">DecapodLabs/decapod</a>', true],
+    ['positive-css.css', '.accent { color: #2563eb; background: #07080a; }', false],
+    ['positive-anchor.html', '<a href="#quickstart">Install locally</a>', true],
+  ];
+  for (const [label, sample, isHtml] of legitimatePublicSamples) {
+    const res = scanSelectiveDisclosureSurface(label, sample, isHtml);
+    assert(res.length === 0, `positive control falsely flagged (${label}): ${res.join(', ')}`);
+  }
+
+  // Scan all non-manifest public HTML, JS, CSS, MD, llms.txt, and scripts/*.ts files.
+  // Manifest-pinned portal exports in cloud-app-manifest.json are verified by SHA-256 parity above
+  // and sanitized upstream on portal bundle re-export.
+  const manifest = JSON.parse(await Deno.readTextFile('cloud-app-manifest.json'));
+  const manifestFiles = new Set<string>(Object.keys(manifest.files));
+  const targets: string[] = [];
+
+  async function walk(dir: string) {
+    for await (const entry of Deno.readDir(dir)) {
+      if (entry.name === '.git' || entry.name === '.decapod' || entry.name === 'node_modules' || entry.name === 'evidence' || entry.name === 'tests') {
+        continue;
+      }
+      const rel = dir === '.' ? entry.name : `${dir}/${entry.name}`;
+      if (entry.isDirectory) {
+        await walk(rel);
+      } else if (entry.isFile) {
+        if (manifestFiles.has(rel)) continue;
+        if (/\.(?:html|js|css|md)$/.test(entry.name) || rel === 'llms.txt' || (rel.startsWith('scripts/') && entry.name.endsWith('.ts'))) {
+          targets.push(rel);
+        }
+      }
+    }
+  }
+  await walk('.');
+  assert(targets.length >= 25, `expected >= 25 public files to scan, found ${targets.length}`);
+
+  const violations: string[] = [];
+  for (const rel of targets.sort()) {
+    const text = await Deno.readTextFile(rel);
+    violations.push(...scanSelectiveDisclosureSurface(rel, text, rel.endsWith('.html')));
+  }
+  assert(violations.length === 0, `selective-disclosure boundary violation(s): ${violations.join(', ')}`);
+});

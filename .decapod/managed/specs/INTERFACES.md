@@ -1,5 +1,14 @@
 # Interfaces
 
+## Selective-Disclosure Public Documentation & CI Provenance Gate (`docs_01maw3s0mc4sqfnn`)
+
+- **Buyer-Facing Assurance, Proof, Trust & Agent Index Contracts (`GET /assurance/`, `GET /decapod.html`, `GET /trust/`, `GET /llms.txt`, `GET /docs/decapod/reference/*`):**
+  - `GET /assurance/` and `GET /decapod.html#native-runtime-matrix` / `#storage-and-readback` present release scopes, supported execution profiles (`oci_confined`, `host_mediated`, `cooperative`), host/credential boundaries, and reproducible `decapod observe *` / `decapod action matrix` verification commands without internal issue tracker dumps, internal Rust symbol catalogs, or provisional 36-table counts, while keeping `#thesis`, `#proof`, `#security-assurance`, and `#evolving-context` intact.
+  - `GET /trust/` preserves Behavioral Privacy & Trust Contract `1.0.2` (`effective-date: 2026-12-03`), zero third-party analytics, declared subprocessors, procurement terms, role boundaries, and all nine permanent invariants while expressing edge relay normalization and remote Dactyl transport at the security-guarantee level rather than internal implementation recipes.
+  - `GET /llms.txt` provides an outcome-first, adoption-friendly index of shipped products (Darkmatter, Decapod, Memoria, Amnion `v0.4.1`, Pincher, Clack), Homebrew install commands, pricing, open specifications, trust/privacy, and reproducible proof without unreleased roadmap teasers or internal issue dumps.
+  - `GET /docs/decapod/reference/*` (Supabase validation, Darkmatter boundary, and `config.toml` reference pages) document the HTTPS client boundary and disposable test contract without privileged database connection strings, internal migration/adapter symbols, or internal tracker links.
+- **Automated Publication Boundary Contract (`tests/publication_provenance_test.ts`, `.github/workflows/docs-publish.yml`):** Enforces selective-disclosure scanning across all non-manifest public HTML, JS, CSS, Markdown, `llms.txt`, and `scripts/*.ts` files with both synthetic negative controls and legitimate public technical positive controls, executed locally via `deno test --no-remote --no-npm --allow-read=. tests/` and gated in CI by `.github/workflows/docs-publish.yml`.
+
 ## Public plugin discovery & Marketplace-first navigation (`cicd_01matnxawdta6c0s`)
 
 - **Primary Header Navigation Contract (27 site-owned routes + `scripts/check-site.ts`):** Every updated site-owned public route places `<a class="nav-marketplace" href="/marketplace/">Marketplace</a>` (or with `aria-current="page"` on `marketplace/index.html`) as the first link inside primary `<header><nav>`, verified across all 14 primary public routes by `extractFirstPrimaryNavLink` in `scripts/check-site.ts` and across all 13 Molecular Continuity routes by `tests/molecular_continuity_test.ts`. `main.js` mirrors Marketplace first in `#dlMobileNavDrawer` and `CMD_ITEMS`, and `/specs/` pages place `/marketplace/` first in `.dl-noscript-drawer`. All 106 portal bundle artifacts pinned in `cloud-app-manifest.json` (`pricing.html`, `pricing/index.html`, `darkmatter/`, `admin/`, `cloud/`, `signup/`, `metrics/`, `404.html`, `pricing.js`, `shared/pricing-catalog.js`) remain unmodified to preserve signed bundle provenance.
@@ -723,7 +732,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7f1364fc69cd473921d6dba7300c7c0bfa6799b08368e2c485b3f0da493f6fd9`
+- Repository signal fingerprint: `d8931d77e6cd24addff953ed7f35d4ba46e7f8fbfbc99b4d3328a3da1bc5c70e`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (24 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

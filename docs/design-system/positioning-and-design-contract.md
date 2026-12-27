@@ -1,7 +1,7 @@
 # Decapod Labs Positioning Brief, Journeys & Shared Visual Design Contract
 
 - **Master Scope:** [DecapodLabs/decapodlabs.github.io#103](https://github.com/DecapodLabs/decapodlabs.github.io/issues/103) (Owner Editorial Correction — November 27, 2026)
-- **Connected Owners:** `DecapodLabs/decapodlabs.github.io` (Marketing, Capabilities, Showcases, Research, Evaluation/Proof, Trust, Rework, Clack), `DecapodLabs/decapod` (`/decapod/` docs + CLI/RPC kernel), `DecapodLabs/propodus` (`cloud-app-manifest.json` commercial UI for `/pricing`, `/signup/`, `/admin/`, `/shared/`).
+- **Connected Owners:** `DecapodLabs/decapodlabs.github.io` (Marketing, Capabilities, Showcases, Research, Evaluation/Proof, Trust, Rework, Clack), `DecapodLabs/decapod` (`/decapod/` docs + CLI/RPC kernel), and the hosted web portal source (`cloud-app-manifest.json` commercial UI for `/pricing`, `/signup/`, `/admin/`, `/shared/`).
 - **Supersession Note:** This document replaces the November 27 PR `#107` proof-first homepage ordering. Per `#103`/`#104`/`#106`, the primary homepage teaches newcomers what Decapod Labs builds and how the metacognitive governance kernel works with existing coding agents; evaluation records (`proof.html`, `#proofs`) serve as supporting technical reference in context rather than displacing product education.
 
 ---
@@ -14,7 +14,7 @@
 - **Practical Benefit:**
   1. **Keep your agents, keep project truth:** Agents invoke Decapod CLI/RPC around task claims, isolated Git worktrees, context capsules, living specifications, and validation gates—and Decapod exits cleanly with zero lingering daemon.
   2. **Built-in institutional & domain doctrine:** The global **Constitution** embeds curated engineering golden paths, research, architecture, and software-business knowledge directly in the kernel so agents query grounded standards instead of guessing.
-  3. **Cross-agent, cross-discipline coherence:** Whether coordinating coding agents inside native macOS desktop workspaces (**Clack**) or parallel swarms delivering startup infrastructure (`Decapod`, `Propodus`), state, ownership, and recovery survive across tools and sessions.
+  3. **Cross-agent, cross-discipline coherence:** Whether coordinating coding agents inside native macOS desktop workspaces (**Clack**) or parallel swarms delivering startup infrastructure (`Decapod`, hosted Darkmatter service), state, ownership, and recovery survive across tools and sessions.
   4. **Local free forever, Cloud optional for teams:** Zero-signup MIT/Apache local governance stays `$0`; optional team Cloud (`$50/mo` or `$552/yr` per `repository × contributor`, `$0` per agent or device) adds shared cloud custody, seat management, and hardware-bound device identity.
 - **Ordinary progression:** A maintainer gives an existing agent an outcome. The agent resolves relevant decisions and boundaries, owns a workstream, implements and checks it, then delivers under standing policy. The architecture shows an illustrative keyboard-navigation request and a test failure that the agent diagnoses, repairs, and verifies. An out-of-authority action or unresolved product decision returns to someone authorized to resolve it.
 - **Supporting Evidence & Limits:** Historical observed execution ([`/proof.html`](/proof.html) — `Pi 0.73.1 + Decapod 0.148.8`, PR #7) and public pre-results research ([*Accountable Agentic Execution*](https://github.com/DecapodLabs/accountable-agentic-execution)) demonstrate and formalize the workflow in public. Validation binds to exact candidate commits and configured checks—the admission receipt records configured verification for the exact candidate. Standing delegation and forge policy determine whether an agent can publish or merge.
@@ -25,7 +25,7 @@
 
 - **Reading & Navigation Craft:** Inspired by crisp documentation-grade information architecture (high-contrast reading measure, clear section hierarchy, keyboard-navigable search, and persistent landmarks) expressed in Decapod Labs' warm cream, espresso ink, coral (`#f05b37`), and Clack mascot identity.
 - **Fact vs. Hypothesis Separation:**
-  - **Observed Facts:** All site builds, link integrity (`scripts/check-site.ts`), provenance/trust tests (`deno test tests/`), `mdbook` SEO/alignment checks, Propodus unit/Edge suites, and live headless Chrome audits are directly measured.
+  - **Observed Facts:** All site builds, link integrity (`scripts/check-site.ts`), provenance/trust tests (`deno test tests/`), `mdbook` SEO/alignment checks, hosted service unit/Edge suites, and live headless Chrome audits are directly measured.
   - **Expert Review & Untested Hypotheses:** Internal walkthroughs are labeled explicitly as **Expert Review** in [`first-use-research-script.md`](./first-use-research-script.md); newcomer comprehension timings and external conversion behavior remain **Untested Hypotheses** until observed with external developers.
 
 ---
@@ -97,4 +97,4 @@
 
 1. **Static Site (`DecapodLabs/decapodlabs.github.io`):** Owns `index.html`, `styles.css`, `main.js`, `proof.html`, `trust/index.html`, `tecr.html`, `offerings.html`, `clack/index.html`, `robots.txt`, `sitemap.xml`, `llms.txt`, and `docs/design-system/`.
 2. **Documentation (`DecapodLabs/decapod`, `docs/book/`):** Deployed independently to `https://decapodlabs.ai/decapod/`. All links from the 4 root HTML documents validated by `scripts/check-site.ts` MUST use canonical `https://decapodlabs.ai/decapod/...` URLs rather than root-relative `/decapod/...` paths.
-3. **Commercial Bundle (`DecapodLabs/propodus`, `portal/app/`):** Consumed here only via signed `cloud-app-manifest.json` artifacts (`pricing*`, `signup/`, `admin/`, `shared/`, `cloud-flow.js`, `404.html`). Never hand-edit commercial bundle artifacts directly inside `decapodlabs.github.io`.
+3. **Commercial Bundle (hosted web portal source):** Consumed here only via signed `cloud-app-manifest.json` artifacts (`pricing*`, `signup/`, `admin/`, `shared/`, `cloud-flow.js`, `404.html`). Never hand-edit commercial bundle artifacts directly inside `decapodlabs.github.io`.
