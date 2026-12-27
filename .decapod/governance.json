@@ -190,6 +190,11 @@
       "id": "feat_01maws6kz8bx4cns-v4",
       "summary": "Re-record post-merge spec reviews bound to exact committed diff",
       "input_digest": "sha256:bf54ba1c6e45426e04dfe7442c41c1e73ed41170b66de0e6f463b3d01b905a75"
+    },
+    {
+      "id": "feat_01maws6kz8bx4cns-v5",
+      "summary": "Preserve #release anchor for accepted-base verifier compatibility and reconcile reviewed_sources_digest",
+      "input_digest": "sha256:f01aae4da5aefd881fb3a8bcf99798872fcf306fe71101d18fc86c6ffbb9c264"
     }
   ],
   "intents": {
@@ -233,33 +238,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified ARCHITECTURE.md against committed post-merge diff for the 7 Official Decapod Plugins storefront.",
-          "reviewed_code_fingerprint": "a38cf1f60ea6d02752ebe055d050f2fcbd933a7ff93fe006f9e325b054570bec",
-          "reviewed_diff_fingerprint": "5b4989468cbdb31f14e7d030367cee8fd8001b769bc9fd30622237f1f6cea2d9",
+          "reason": "Verified ARCHITECTURE.md with preserved #release anchor on understated SDK links inside #publishers-coming-soon.",
+          "reviewed_code_fingerprint": "6ae58d80d354a7b8245c86af6acd45a485f2f42471e1d79f3daf58ff920cf3ed",
+          "reviewed_diff_fingerprint": "485e62fe73bf40c5b348f5e52d8c1ba872ccade2c4d278f509dc5946dc77577b",
           "spec_material_hash": "6212c22f2ab6e543b8765eb12a542022e735a60bda9d57dfcd03347baf0edc98"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified INTERFACES.md against committed post-merge diff for GET /marketplace/ 7 Official Decapod Plugins contract.",
-          "reviewed_code_fingerprint": "a38cf1f60ea6d02752ebe055d050f2fcbd933a7ff93fe006f9e325b054570bec",
-          "reviewed_diff_fingerprint": "5b4989468cbdb31f14e7d030367cee8fd8001b769bc9fd30622237f1f6cea2d9",
+          "reason": "Verified INTERFACES.md with preserved #release anchor alongside all 7 Official Decapod Plugins and Free GitHub vs Darkmatter Pro badges.",
+          "reviewed_code_fingerprint": "6ae58d80d354a7b8245c86af6acd45a485f2f42471e1d79f3daf58ff920cf3ed",
+          "reviewed_diff_fingerprint": "485e62fe73bf40c5b348f5e52d8c1ba872ccade2c4d278f509dc5946dc77577b",
           "spec_material_hash": "93a5017d198258c4a7a96fbcfd17ed170b3407a71b031764b4d402ba45c0de59"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-verified OPERATIONS.md against committed post-merge diff: static site checks and 106-file portal manifest parity hold.",
-          "reviewed_code_fingerprint": "a38cf1f60ea6d02752ebe055d050f2fcbd933a7ff93fe006f9e325b054570bec",
-          "reviewed_diff_fingerprint": "5b4989468cbdb31f14e7d030367cee8fd8001b769bc9fd30622237f1f6cea2d9",
+          "reason": "Verified OPERATIONS.md: dual-root accepted-base verifier and 112 Deno tests pass.",
+          "reviewed_code_fingerprint": "6ae58d80d354a7b8245c86af6acd45a485f2f42471e1d79f3daf58ff920cf3ed",
+          "reviewed_diff_fingerprint": "485e62fe73bf40c5b348f5e52d8c1ba872ccade2c4d278f509dc5946dc77577b",
           "spec_material_hash": "45a4eccdc30f1f6288285931edf2561499ffd762e89149e5caa7cf0e57447ce4"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified SECURITY.md against committed post-merge diff: strict default-src 'none' CSP, safe DOM text APIs, and selective-disclosure boundaries hold.",
-          "reviewed_code_fingerprint": "a38cf1f60ea6d02752ebe055d050f2fcbd933a7ff93fe006f9e325b054570bec",
-          "reviewed_diff_fingerprint": "5b4989468cbdb31f14e7d030367cee8fd8001b769bc9fd30622237f1f6cea2d9",
+          "reason": "Verified SECURITY.md: strict CSP, safe DOM APIs, and selective-disclosure boundaries hold.",
+          "reviewed_code_fingerprint": "6ae58d80d354a7b8245c86af6acd45a485f2f42471e1d79f3daf58ff920cf3ed",
+          "reviewed_diff_fingerprint": "485e62fe73bf40c5b348f5e52d8c1ba872ccade2c4d278f509dc5946dc77577b",
           "spec_material_hash": "969b8e61412c089b4e631babcb2232a0ba64693a0ad46ccb31e5d6d8d9415811"
         }
       ],
@@ -271,7 +276,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798410126Z"
+      "updated_at": "1798410302Z"
     },
     "trajectory": {
       "active_boundaries": [

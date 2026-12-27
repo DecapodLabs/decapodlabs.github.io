@@ -242,6 +242,7 @@ for (const req of [
   'id="publishers-coming-soon"',
   'id="buyer-flow"',
   'id="guarantees"',
+  'id="release"',
   'grants_readiness: false',
   'decapod.plugin.rpc.v1',
   'capabilities',
