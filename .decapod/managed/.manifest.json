@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1.0",
   "template_version": "scaffold-v5",
-  "generated_at": "1798340671Z",
+  "generated_at": "1798340984Z",
   "repo_signal_fingerprint": "7f1364fc69cd473921d6dba7300c7c0bfa6799b08368e2c485b3f0da493f6fd9",
   "declared_capabilities": [
     "authentication",
@@ -12,7 +12,7 @@
     "public-api"
   ],
   "capability_definition_version": "1.0.0",
-  "config_input_hash": "7d894c6b42992ee30c6c8fcf57d9e60231563fd6f5e3edc8681c1ec15b0eba9c",
+  "config_input_hash": "8b388afda83d4b3c4753795bbfd2650a2e749fedcf5a54fe07d431abb0d0123e",
   "spec_input_hash": "d5b90ed529fbb58e0b50123dbef551c46f8f8653e910352f51d3576ed547ffca",
   "decapod_release": "0.204.1",
   "entrypoints": [

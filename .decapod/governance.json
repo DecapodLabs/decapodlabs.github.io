@@ -175,6 +175,11 @@
       "id": "cp-marketplace-wave2-01",
       "summary": "Promote Marketplace to first primary header nav link across site-owned public routes, spotlight Official Decapod Plugins with Coming Soon third-party publishing across homepage/products/decapod/marketplace, add check-site.ts and molecular_continuity_test.ts regression assertions, and update living specs.",
       "input_digest": "sha256:7dfa031a05e26c856a491196f8ff777118bc3afc5254faa2484072088b964641"
+    },
+    {
+      "id": "cp-marketplace-wave2-02",
+      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml for additive scripts/check-site.ts Marketplace header nav assertions.",
+      "input_digest": "sha256:5e40b5aa92885bf3c8b9aa8dbb918f120f502ff3b317a2702d556e9b9df6d63f"
     }
   ],
   "intents": {
