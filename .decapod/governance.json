@@ -166,19 +166,39 @@
     }
   },
   "change": {
-    "id": "change_01MAWRZ7970QZ32ANV0G7GHGB2",
+    "id": "change_01MAWS7FBFAWVMJWB2EBKVCC5Q",
     "base_commit": "b443e4db184b671972fcbef4efd90f1409f587f9",
     "target_base": "origin/main"
   },
   "checkpoints": [
     {
-      "id": "chk_founder_vocab_01",
-      "summary": "Elevate decapodlabs.ai copy with founder vocabulary (metacognition, fleet coherence, intent) and grounded optimism; verified 109/109 Deno tests and check-site.ts",
-      "input_digest": "sha256:9902c539264dba65b317f4dd8ac97358c6abc6d75523d4ecc49159e0fb2bb6c1"
+      "id": "feat_01maws6kz8bx4cns-v1",
+      "summary": "Refocus /marketplace/ onto the 7 Official Decapod Plugins with Free GitHub vs Darkmatter Pro badges, Official All-Access, and understated Coming soon third-party note",
+      "input_digest": "sha256:d78d4960f2d5c138e43413e5178e4d87518158d083e779e3ddf839a35d513c71"
+    },
+    {
+      "id": "feat_01maws6kz8bx4cns-v2",
+      "summary": "Record SECURITY.md and OPERATIONS.md spec reviews",
+      "input_digest": "sha256:ba0de44c896d1260d32abd79d8829ccd022d5caabe2ea8550a335aab72f01fd7"
+    },
+    {
+      "id": "feat_01maws6kz8bx4cns-v3",
+      "summary": "Merge origin/main (PR #364), refresh specs, and bind exact post-merge tree",
+      "input_digest": "sha256:95dd555b7878b3144fa525fa63bd63ea064d26cddc2eb56019fbefe3538901f8"
+    },
+    {
+      "id": "feat_01maws6kz8bx4cns-v4",
+      "summary": "Re-record post-merge spec reviews bound to exact committed diff",
+      "input_digest": "sha256:bf54ba1c6e45426e04dfe7442c41c1e73ed41170b66de0e6f463b3d01b905a75"
+    },
+    {
+      "id": "feat_01maws6kz8bx4cns-v5",
+      "summary": "Preserve #release anchor for accepted-base verifier compatibility and reconcile reviewed_sources_digest",
+      "input_digest": "sha256:f01aae4da5aefd881fb3a8bcf99798872fcf306fe71101d18fc86c6ffbb9c264"
     }
   ],
   "intents": {
-    "intent:change_01MAWRZ7970QZ32ANV0G7GHGB2": {
+    "intent:change_01MAWS7FBFAWVMJWB2EBKVCC5Q": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -188,14 +208,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAWRZ7970QZ32ANV0G7GHGB2",
+      "id": "intent:change_01MAWS7FBFAWVMJWB2EBKVCC5Q",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Elevate decapodlabs.ai copy with founder vocabulary (metacognition, fleet coherence, intent) and grounded optimism",
-      "refined_intent": "Elevate decapodlabs.ai copy with founder vocabulary (metacognition, fleet coherence, intent) and grounded optimism",
+      "raw_intent": "Site Wave 3: Refocus /marketplace/ onto the 7 Official Decapod Plugins and their concrete features (rebased on PR #363)",
+      "refined_intent": "Site Wave 3: Refocus /marketplace/ onto the 7 Official Decapod Plugins and their concrete features (rebased on PR #363)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -208,7 +228,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Elevate decapodlabs.ai copy with founder vocabulary (metacognition, fleet coherence, intent) and grounded optimism",
+      "intent": "Site Wave 3: Refocus /marketplace/ onto the 7 Official Decapod Plugins and their concrete features (rebased on PR #363)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -218,154 +238,89 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented founder-vocabulary copy refinement without structural drift",
-          "reviewed_code_fingerprint": "d8931d77e6cd24addff953ed7f35d4ba46e7f8fbfbc99b4d3328a3da1bc5c70e",
-          "reviewed_diff_fingerprint": "37a8c559a7cdf5ce0526f70f81745b8c8e032fa762e4ff1ce5ad72290425a6de",
-          "spec_material_hash": "89674e4f7833a2930583e226bed76b195407722a5adbaec5c3a6db514f1ef527"
+          "reason": "Verified ARCHITECTURE.md with preserved #release anchor on understated SDK links inside #publishers-coming-soon.",
+          "reviewed_code_fingerprint": "6ae58d80d354a7b8245c86af6acd45a485f2f42471e1d79f3daf58ff920cf3ed",
+          "reviewed_diff_fingerprint": "485e62fe73bf40c5b348f5e52d8c1ba872ccade2c4d278f509dc5946dc77577b",
+          "spec_material_hash": "6212c22f2ab6e543b8765eb12a542022e735a60bda9d57dfcd03347baf0edc98"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented metacognition, fleet coherence, and spatial intent headlines across core public routes",
-          "reviewed_code_fingerprint": "d8931d77e6cd24addff953ed7f35d4ba46e7f8fbfbc99b4d3328a3da1bc5c70e",
-          "reviewed_diff_fingerprint": "37a8c559a7cdf5ce0526f70f81745b8c8e032fa762e4ff1ce5ad72290425a6de",
-          "spec_material_hash": "42937397e91a8430d13d51e274d96e41497c6ec4d449323bff24abe2db5aef35"
+          "reason": "Verified INTERFACES.md with preserved #release anchor alongside all 7 Official Decapod Plugins and Free GitHub vs Darkmatter Pro badges.",
+          "reviewed_code_fingerprint": "6ae58d80d354a7b8245c86af6acd45a485f2f42471e1d79f3daf58ff920cf3ed",
+          "reviewed_diff_fingerprint": "485e62fe73bf40c5b348f5e52d8c1ba872ccade2c4d278f509dc5946dc77577b",
+          "spec_material_hash": "93a5017d198258c4a7a96fbcfd17ed170b3407a71b031764b4d402ba45c0de59"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented offline check-site, 109/109 Deno tests, and governed publication path",
-          "reviewed_code_fingerprint": "d8931d77e6cd24addff953ed7f35d4ba46e7f8fbfbc99b4d3328a3da1bc5c70e",
-          "reviewed_diff_fingerprint": "37a8c559a7cdf5ce0526f70f81745b8c8e032fa762e4ff1ce5ad72290425a6de",
+          "reason": "Verified OPERATIONS.md: dual-root accepted-base verifier and 112 Deno tests pass.",
+          "reviewed_code_fingerprint": "6ae58d80d354a7b8245c86af6acd45a485f2f42471e1d79f3daf58ff920cf3ed",
+          "reviewed_diff_fingerprint": "485e62fe73bf40c5b348f5e52d8c1ba872ccade2c4d278f509dc5946dc77577b",
           "spec_material_hash": "45a4eccdc30f1f6288285931edf2561499ffd762e89149e5caa7cf0e57447ce4"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Confirmed selective-disclosure compliance, zero em-dashes, and untouched 106-file signed portal bundle",
-          "reviewed_code_fingerprint": "d8931d77e6cd24addff953ed7f35d4ba46e7f8fbfbc99b4d3328a3da1bc5c70e",
-          "reviewed_diff_fingerprint": "37a8c559a7cdf5ce0526f70f81745b8c8e032fa762e4ff1ce5ad72290425a6de",
+          "reason": "Verified SECURITY.md: strict CSP, safe DOM APIs, and selective-disclosure boundaries hold.",
+          "reviewed_code_fingerprint": "6ae58d80d354a7b8245c86af6acd45a485f2f42471e1d79f3daf58ff920cf3ed",
+          "reviewed_diff_fingerprint": "485e62fe73bf40c5b348f5e52d8c1ba872ccade2c4d278f509dc5946dc77577b",
           "spec_material_hash": "969b8e61412c089b4e631babcb2232a0ba64693a0ad46ccb31e5d6d8d9415811"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Elevate decapodlabs.ai copy with founder vocabulary (metacognition, fleet coherence, intent) and grounded optimism",
+      "title": "Site Wave 3: Refocus /marketplace/ onto the 7 Official Decapod Plugins and their concrete features (rebased on PR #363)",
       "todo_ids": [
-        "code_01mawry42q5k73vj"
+        "feat_01maws6kz8bx4cns"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798409662Z"
+      "updated_at": "1798410302Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:703db41c0ab34423b7c8f8429cdfd6926cae4bcaad351363c37a5e43f4682296",
-      "checks": [
-        {
-          "name": "deno-test-suite-109-of-109",
-          "status": "passed"
-        },
-        {
-          "name": "static-source",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:7b9f9030aa21e1ef5d1bb95e0d1d4b570ed1c75e933feab5211d4317a8bdc329",
+      "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAWRZ7970QZ32ANV0G7GHGB2",
+            "intent_id": "intent:change_01MAWS7FBFAWVMJWB2EBKVCC5Q",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAWRZ7970QZ32ANV0G7GHGB2",
+            "intent_id": "intent:change_01MAWS7FBFAWVMJWB2EBKVCC5Q",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01MAWRZ7DYQJF580PBMNHK2PBZ",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01MAWRZ7970QZ32ANV0G7GHGB2",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01MAWRZ7DYQJF580PBMNHK2PBZ": {
-            "evidence_only": true,
-            "id": "branch_01MAWRZ7DYQJF580PBMNHK2PBZ",
-            "intent_id": "intent:change_01MAWRZ7970QZ32ANV0G7GHGB2",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "index.html",
-                  "products.html",
-                  "enterprise/index.html",
-                  "decapod.html",
-                  "research/index.html",
-                  "llms.txt",
-                  "index.html",
-                  "products.html",
-                  "enterprise/index.html",
-                  "decapod.html",
-                  "research/index.html",
-                  "llms.txt"
-                ],
-                "proof_refs": [
-                  "static-source",
-                  "deno-test-suite-109-of-109"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [
-        "decapod.html",
-        "enterprise/index.html",
-        "index.html",
-        "llms.txt",
-        "products.html",
-        "research/index.html"
-      ],
-      "intent_id": "intent:change_01MAWRZ7970QZ32ANV0G7GHGB2",
-      "modified_files": [
-        "decapod.html",
-        "enterprise/index.html",
-        "index.html",
-        "llms.txt",
-        "products.html",
-        "research/index.html"
-      ],
+      "inspected_files": [],
+      "intent_id": "intent:change_01MAWS7FBFAWVMJWB2EBKVCC5Q",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAWRZ7DYQJF580PBMNHK2PBZ",
+      "run_id": "branch_01MAWS7FK10M79M6DBNXW73B5F",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01mawry42q5k73vj",
+      "task_id": "feat_01maws6kz8bx4cns",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

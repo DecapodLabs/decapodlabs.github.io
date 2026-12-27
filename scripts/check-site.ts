@@ -226,6 +226,18 @@ for (const doc of marketplaceNavDocs) {
 const marketplaceHtml = await Deno.readTextFile('marketplace/index.html');
 for (const req of [
   'Official Decapod Plugins',
+  'official.handoff',
+  'official.constitution',
+  'official.memory-pack',
+  'official.arch-review',
+  'official.fleet-ops',
+  'official.audit-vault',
+  'official.shattered-box',
+  'Works with Free GitHub Account',
+  'Requires Darkmatter Pro',
+  'Official All-Access',
+  '20% off',
+  'decapod ext',
   'Coming soon',
   'id="publishers-coming-soon"',
   'id="buyer-flow"',
@@ -242,6 +254,9 @@ for (const req of [
   if (!marketplaceHtml.includes(req)) {
     throw Error(`missing_marketplace_storefront_contract:${req}`);
   }
+}
+if (/\u2014|\$10\/mo|\$19\b|\$49\b|\$149\b/i.test(marketplaceHtml)) {
+  throw Error('forbidden_marketplace_copy_in_storefront');
 }
 for (const doc of ['index.html', 'products.html', 'decapod.html']) {
   const html = await Deno.readTextFile(doc);
