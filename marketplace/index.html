@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
   <title>Plugin Marketplace · Official Decapod Plugins · Decapod Labs</title>
-  <meta name="description" content="The curated App Store for Decapod: verified, precompiled Official Decapod Plugins that extend the free slim Decapod kernel without a compiler or vendor lock-in.">
+  <meta name="description" content="Explore all 7 Official Decapod Plugins: Handoff &amp; Continuity, Constitution Pack, Memory Pack, Arch Review, Fleet Ops, Audit Vault, and Shattered Box. Verified, precompiled binaries resolved via decapod ext.">
   <link rel="canonical" href="https://decapodlabs.ai/marketplace/">
   <link rel="describedby" href="/llms.txt" type="text/plain">
   <link rel="icon" href="/assets/favicon.png">
@@ -33,19 +33,19 @@
       <div class="copy">
         <div class="hero-badges">
           <span class="product"><img src="/assets/icons/decapod.webp" width="24" height="24" alt="">Official Decapod Plugins</span>
-          <span class="tag">Prelaunch</span>
+          <span class="tag">7 Official Modules</span>
         </div>
-        <h1 id="marketplaceHeroTitle">The curated App Store for Decapod.</h1>
-        <p>Verified, precompiled plugins that snap into the free Decapod kernel without a compiler or vendor lock-in. Launching first with Official Decapod Plugins built and signed by Decapod Labs.</p>
+        <h1 id="marketplaceHeroTitle">Official plugins for the Decapod kernel.</h1>
+        <p>Seven verified, precompiled plugins built and signed by Decapod Labs so the local kernel stays slim and stable. Subscribing to any plugin requires signing in with a <strong>GitHub account</strong>, and <strong>Darkmatter Pro</strong> members get shared Memoria, hosted Pro features, and <strong>20% off</strong> monthly plugin subscriptions.</p>
         <div class="hero-actions">
-          <a class="primary" href="#browse">Explore capabilities <span aria-hidden="true">→</span></a>
-          <a class="secondary" href="#publishers-coming-soon">Third-party publishing <span class="pill-soon">Coming soon</span></a>
+          <a class="primary" href="#browse">Explore 7 Official Plugins <span aria-hidden="true">→</span></a>
+          <a class="secondary" href="#all-access">Official All-Access <span aria-hidden="true">→</span></a>
         </div>
         <ul class="hero-signals" aria-label="Storefront guarantees">
+          <li>4 standalone local plugins</li>
+          <li>3 Darkmatter Pro plugins</li>
+          <li>Platform-signed via decapod ext</li>
           <li>Free local kernel forever</li>
-          <li>Platform-signed binaries</li>
-          <li>Zero compiler install</li>
-          <li>Default-deny egress</li>
         </ul>
       </div>
     </section>
@@ -53,46 +53,172 @@
     <section class="catalog" id="catalog" aria-labelledby="browse">
       <div class="catalog-head">
         <div>
-          <span class="eyebrow">OFFICIAL CATALOG · PRELAUNCH</span>
-          <h2 id="browse">Official Decapod Plugins</h2>
+          <span class="eyebrow">OFFICIAL DECAPOD PLUGINS · 7 MODULES</span>
+          <h2 id="browse">What each Official Plugin provides</h2>
+          <p class="catalog-lead">Subscribing to any plugin requires signing in with a <strong>GitHub account</strong> (even on a free local Decapod account). Darkmatter Pro members get <strong>shared Memoria</strong>, hosted Darkmatter Pro features, and <strong>20% off</strong> monthly plugin subscriptions.</p>
         </div>
-        <input hidden id="search" type="search" aria-label="Search plugins by capability, name, or publisher" placeholder="Search capabilities or plugins">
+        <input id="search" type="search" aria-label="Filter Official Decapod Plugins by name, ID, or capability" placeholder="Filter by plugin name, ID, or feature">
       </div>
-      <div class="filter-pills" id="categoryFilters" role="group" aria-label="Filter capabilities by category">
-        <button type="button" class="filter-pill is-active" data-category="all" aria-pressed="true">All capabilities</button>
-        <button type="button" class="filter-pill" data-category="architecture" aria-pressed="false">Code &amp; Architecture</button>
-        <button type="button" class="filter-pill" data-category="security" aria-pressed="false">Security &amp; Confinement</button>
-        <button type="button" class="filter-pill" data-category="infrastructure" aria-pressed="false">Infrastructure &amp; CI</button>
-        <button type="button" class="filter-pill" data-category="knowledge" aria-pressed="false">Knowledge &amp; Recall</button>
+
+      <div class="filter-pills" id="categoryFilters" role="group" aria-label="Filter Official Decapod Plugins">
+        <button type="button" class="filter-pill is-active" data-category="all" aria-pressed="true">All plugins (7)</button>
+        <button type="button" class="filter-pill" data-category="free-github" aria-pressed="false">Works with Free GitHub Account (4)</button>
+        <button type="button" class="filter-pill" data-category="darkmatter-pro" aria-pressed="false">Requires Darkmatter Pro (3)</button>
+        <button type="button" class="filter-pill" data-category="architecture" aria-pressed="false">Continuity &amp; Architecture</button>
+        <button type="button" class="filter-pill" data-category="security" aria-pressed="false">Security &amp; Audit</button>
+        <button type="button" class="filter-pill" data-category="fleet-memory" aria-pressed="false">Memory &amp; Fleet</button>
       </div>
-      <div class="status-banner">
-        <p id="status" role="status">Official Decapod Plugins are in prelaunch. Submissions and purchases are closed.</p>
-        <p class="status-note">No placeholder listings or mock checkouts. Reviewed releases appear here only after owner approval, public listing, and exact binary signing.</p>
+
+      <p id="status" class="filter-status" role="status">Showing all 7 Official Decapod Plugins. Subscriptions require GitHub sign-in; direct self-serve checkout opens when release billing goes live.</p>
+
+      <div class="plugin-grid" id="officialPlugins">
+        <article class="plugin-card" data-plugin-id="official.handoff" data-categories="free-github architecture" data-search="official.handoff handoff continuity cross-session task handoff crash recovery structured context packs deterministic agent-to-agent resume free github account standalone local kernel">
+          <div class="plugin-top">
+            <code class="plugin-id">official.handoff</code>
+            <span class="req-badge req-free">Works with Free GitHub Account</span>
+          </div>
+          <h3>Handoff &amp; Continuity</h3>
+          <p class="plugin-summary">Cross-session task handoff, crash recovery, structured context packs, and deterministic agent-to-agent resume.</p>
+          <ul class="plugin-features">
+            <li>Structured context packs that carry intent, decisions, and active custody across sessions</li>
+            <li>Crash recovery with deterministic state restoration on the standalone local kernel</li>
+            <li>Agent-to-agent resume without re-deriving workspace history</li>
+          </ul>
+          <p class="plugin-meta"><span>Standalone local kernel</span> · <span>GitHub sign-in to subscribe</span></p>
+        </article>
+
+        <article class="plugin-card" data-plugin-id="official.constitution" data-categories="free-github architecture" data-search="official.constitution constitution pack 241-node institutional doctrine corpus architecture security delivery playbooks domain rule packs free github account standalone local kernel">
+          <div class="plugin-top">
+            <code class="plugin-id">official.constitution</code>
+            <span class="req-badge req-free">Works with Free GitHub Account</span>
+          </div>
+          <h3>Constitution Pack</h3>
+          <p class="plugin-summary">Full 241-node institutional doctrine corpus, architecture/security/delivery playbooks, and domain rule packs.</p>
+          <ul class="plugin-features">
+            <li>Full 241-node institutional doctrine corpus resolved locally via <code>decapod ext</code></li>
+            <li>Architecture, security, and delivery playbooks for pre-inference guidance</li>
+            <li>Composable domain rule packs kept decoupled from the slim local kernel</li>
+          </ul>
+          <p class="plugin-meta"><span>Standalone local kernel</span> · <span>GitHub sign-in to subscribe</span></p>
+        </article>
+
+        <article class="plugin-card" data-plugin-id="official.memory-pack" data-categories="darkmatter-pro fleet-memory" data-search="official.memory-pack memory pack extended memoria recall multi-repo semantic indexing structured long-horizon knowledge retrieval requires darkmatter pro shared memoria">
+          <div class="plugin-top">
+            <code class="plugin-id">official.memory-pack</code>
+            <span class="req-badge req-pro">Requires Darkmatter Pro</span>
+          </div>
+          <h3>Memory Pack</h3>
+          <p class="plugin-summary">Extended Memoria recall, multi-repo semantic indexing, and structured long-horizon knowledge retrieval.</p>
+          <ul class="plugin-features">
+            <li>Extended Memoria recall spanning branches, workspaces, and multi-session runs</li>
+            <li>Multi-repo semantic indexing backed by Darkmatter Pro shared Memoria</li>
+            <li>Structured long-horizon knowledge retrieval with provenance anchors</li>
+          </ul>
+          <p class="plugin-meta"><span>Depends on shared Memoria</span> · <span>20% off with Darkmatter Pro</span></p>
+        </article>
+
+        <article class="plugin-card" data-plugin-id="official.arch-review" data-categories="free-github architecture" data-search="official.arch-review arch review automated architecture security boundary audits dependency interface drift checks reviewable remediation plans free github account standalone local kernel">
+          <div class="plugin-top">
+            <code class="plugin-id">official.arch-review</code>
+            <span class="req-badge req-free">Works with Free GitHub Account</span>
+          </div>
+          <h3>Arch Review</h3>
+          <p class="plugin-summary">Automated architecture &amp; security boundary audits, dependency/interface drift checks, and reviewable remediation plans.</p>
+          <ul class="plugin-features">
+            <li>Automated architecture and security boundary audits against repository specs</li>
+            <li>Dependency and interface drift checks across modules and entrypoints</li>
+            <li>Reviewable remediation plans emitted as read-only advisory observations</li>
+          </ul>
+          <p class="plugin-meta"><span>Standalone local kernel</span> · <span>GitHub sign-in to subscribe</span></p>
+        </article>
+
+        <article class="plugin-card" data-plugin-id="official.fleet-ops" data-categories="darkmatter-pro fleet-memory" data-search="official.fleet-ops fleet ops multi-agent swarm orchestration distributed lease coordination health replay telemetry failure-injection recovery requires darkmatter pro shared memoria">
+          <div class="plugin-top">
+            <code class="plugin-id">official.fleet-ops</code>
+            <span class="req-badge req-pro">Requires Darkmatter Pro</span>
+          </div>
+          <h3>Fleet Ops</h3>
+          <p class="plugin-summary">Multi-agent swarm orchestration, distributed lease coordination, health/replay telemetry, and failure-injection recovery.</p>
+          <ul class="plugin-features">
+            <li>Multi-agent swarm orchestration with distributed lease coordination</li>
+            <li>Health and replay telemetry across coordinated Darkmatter Pro repositories</li>
+            <li>Failure-injection recovery workflows for resilient parallel execution</li>
+          </ul>
+          <p class="plugin-meta"><span>Depends on Darkmatter Pro</span> · <span>20% off with Darkmatter Pro</span></p>
+        </article>
+
+        <article class="plugin-card" data-plugin-id="official.audit-vault" data-categories="darkmatter-pro security" data-search="official.audit-vault audit vault tamper-evident compliance proof bundles cryptographic export ledgers deterministic audit trails requires darkmatter pro shared memoria">
+          <div class="plugin-top">
+            <code class="plugin-id">official.audit-vault</code>
+            <span class="req-badge req-pro">Requires Darkmatter Pro</span>
+          </div>
+          <h3>Audit Vault</h3>
+          <p class="plugin-summary">Tamper-evident compliance proof bundles, cryptographic export ledgers, and deterministic audit trails.</p>
+          <ul class="plugin-features">
+            <li>Tamper-evident compliance proof bundles bound to exact commit revisions</li>
+            <li>Cryptographic export ledgers verifiable offline across team handoffs</li>
+            <li>Deterministic audit trails aggregated through Darkmatter Pro</li>
+          </ul>
+          <p class="plugin-meta"><span>Depends on Darkmatter Pro</span> · <span>20% off with Darkmatter Pro</span></p>
+        </article>
+
+        <article class="plugin-card" data-plugin-id="official.shattered-box" data-categories="free-github security" data-search="official.shattered-box shattered box high-assurance adversarial confinement strict egress filesystem isolation policy verification free github account standalone local kernel">
+          <div class="plugin-top">
+            <code class="plugin-id">official.shattered-box</code>
+            <span class="req-badge req-free">Works with Free GitHub Account</span>
+          </div>
+          <h3>Shattered Box</h3>
+          <p class="plugin-summary">High-assurance adversarial confinement, strict egress/filesystem isolation, and policy verification.</p>
+          <ul class="plugin-features">
+            <li>High-assurance adversarial confinement for untrusted agent workloads</li>
+            <li>Strict default-deny egress and filesystem isolation enforcement</li>
+            <li>Deterministic policy verification before local kernel admission</li>
+          </ul>
+          <p class="plugin-meta"><span>Standalone local kernel</span> · <span>GitHub sign-in to subscribe</span></p>
+        </article>
       </div>
-      <div id="results"></div>
+
+      <div class="all-access-card" id="all-access" aria-labelledby="allAccessHeading">
+        <div class="all-access-copy">
+          <span class="eyebrow">DARKMATTER PRO · FULL OFFICIAL SUITE</span>
+          <h3 id="allAccessHeading">Official All-Access</h3>
+          <p>Reference the full suite of 7 Official Decapod Plugins through your <strong>Darkmatter Pro</strong> account. <code>decapod ext</code> resolves and verifies platform-signed binaries automatically so your repositories stay on the slim, stable core kernel without bundling optional capabilities into core.</p>
+          <ul class="all-access-points">
+            <li><strong>GitHub account required:</strong> Every plugin subscription authenticates through GitHub, whether on a free local Decapod account or Darkmatter Pro.</li>
+            <li><strong>Darkmatter Pro benefits:</strong> Includes shared Memoria, hosted Darkmatter Pro features, and <strong>20% off</strong> monthly plugin subscriptions.</li>
+            <li><strong>Honest checkout status:</strong> No mock checkouts on this static page. Verified release snapshots appear in <code>catalog.json</code> once distribution opens.</li>
+          </ul>
+        </div>
+        <div class="all-access-actions">
+          <a class="primary" href="/pricing/">View Darkmatter Pro <span aria-hidden="true">→</span></a>
+          <a class="secondary" href="/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+
+      <div id="results" aria-live="polite"></div>
     </section>
 
     <section class="section-band" id="buyer-flow" aria-labelledby="buyerFlowHeading">
       <div class="section-head">
-        <span class="eyebrow">BUYER FLOW · ZERO COMPILER</span>
-        <h2 id="buyerFlowHeading">Compiled binaries, verified on arrival.</h2>
-        <p>When installation opens, buyers never need a source checkout, toolchain, or extension SDK. Decapod resolves the exact signed binary for your machine.</p>
+        <span class="eyebrow">HOW PLUGINS RESOLVE · ZERO COMPILER</span>
+        <h2 id="buyerFlowHeading">Signed binaries resolved by <code>decapod ext</code>.</h2>
+        <p>No source checkout, local build toolchain, or extension SDK is required to use Official Decapod Plugins. Decapod fetches and verifies the exact binary for your machine.</p>
       </div>
       <ol class="flow-grid">
         <li class="flow-card">
           <span class="step-label">Step 1</span>
           <h3>Sign in with GitHub</h3>
-          <p>Authenticate with the GitHub account that owns your plugin. Review supported OS/architecture targets, declared permissions, and data-use disclosures before choosing a release. Unsupported platforms cannot install it.</p>
+          <p>Authenticate with the GitHub account that holds your plugin subscription or Darkmatter Pro membership. Inspect supported OS/architecture targets, read permissions, and data-use disclosures before enabling a plugin.</p>
         </li>
         <li class="flow-card">
           <span class="step-label">Step 2</span>
-          <h3>Fetch &amp; verify exact signed binary</h3>
-          <p>Decapod fetches the precompiled, platform-signed binary matching your OS and architecture and verifies its exact cryptographic digest before execution. Zero compiler or local build step required.</p>
+          <h3>Verify exact signed binary</h3>
+          <p><code>decapod ext</code> resolves the precompiled, platform-signed binary matching your OS and architecture and verifies its exact SHA-256 digest before execution. Zero compiler install required.</p>
         </li>
         <li class="flow-card">
           <span class="step-label">Step 3</span>
-          <h3>Restore anywhere &amp; keep offline receipts</h3>
-          <p>Restore your plugins on another device or remove them anytime without vendor lock-in. Local execution receipts stay independently verifiable offline even after removal.</p>
+          <h3>Keep offline receipts</h3>
+          <p>Restore your plugins on another device or disable them anytime without vendor lock-in. Local execution receipts remain independently verifiable offline even after removal.</p>
         </li>
       </ol>
     </section>
@@ -101,7 +227,7 @@
       <div class="section-head">
         <span class="eyebrow">TRUST &amp; CONFINEMENT GUARANTEES</span>
         <h2 id="guaranteesHeading">Plugins observe. The kernel decides.</h2>
-        <p>Every plugin distributed through the Decapod Marketplace obeys the same fail-closed isolation and verification boundaries enforced by the local Decapod kernel.</p>
+        <p>Every Official Decapod Plugin obeys the same fail-closed isolation and verification boundaries enforced by the local Decapod kernel.</p>
       </div>
       <div class="guarantees-grid">
         <article class="guarantee-card">
@@ -114,11 +240,11 @@
         </article>
         <article class="guarantee-card">
           <h3>Owner-reviewed exact binary digests</h3>
-          <p>Each compiled release artifact undergoes owner review and exact SHA-256 digest pinning before distribution to buyers.</p>
+          <p>Each compiled release artifact undergoes owner review and exact SHA-256 digest pinning before distribution.</p>
         </article>
         <article class="guarantee-card">
           <h3>Public listing before platform signing</h3>
-          <p>Every approved release must publish its targets, read permissions, and data-use declarations in a public listing before platform signing.</p>
+          <p>Every approved release publishes its targets, read permissions, and data-use declarations in a public listing before platform signing.</p>
         </article>
         <article class="guarantee-card">
           <h3>Strict <code>decapod.plugin.rpc.v1</code> boundary</h3>
@@ -131,47 +257,16 @@
       </div>
     </section>
 
-    <section class="section-band coming-soon-band" id="publishers-coming-soon" aria-labelledby="comingSoonHeading">
-      <div class="coming-soon-card">
-        <div class="coming-soon-head">
-          <div>
-            <span class="eyebrow">INDEPENDENT PUBLISHERS</span>
-            <h2 id="comingSoonHeading">Bring your own plugins to market</h2>
-          </div>
-          <span class="badge-coming-soon">Coming soon</span>
-        </div>
-        <p class="coming-soon-lead">Decapod Marketplace launches first with verified <strong>Official Decapod Plugins</strong> built and signed by Decapod Labs (closed source; only Decapod Labs releases qualify for the Official label). Third-party plugin submissions are coming once our end-to-end publisher safety and settlement infrastructure is complete.</p>
-        <ul class="roadmap-grid" aria-label="Prerequisites for third-party publishing">
-          <li><strong>Automated security scanning</strong><span>Static analysis and compiled binary scanning on every submitted build.</span></li>
-          <li><strong>Isolated review pipelines</strong><span>Hermetic conformance checks and owner-reviewed exact artifact digests.</span></li>
-          <li><strong>Verified distribution</strong><span>Signed multi-platform OS/arch binary hosting with public permission listings.</span></li>
-          <li><strong>Publisher billing &amp; payouts</strong><span>Verified publisher identity, licensing, and automated payout settlement.</span></li>
-        </ul>
-        <p class="coming-soon-foot">Both open-source and closed-source compiled plugins will be supported when third-party publishing opens (payment never grants Official status). Curious developers can read the open <code>decapod.plugin.rpc.v1</code> extension SDK documentation today.</p>
-        <div class="coming-soon-actions">
-          <a class="primary" href="/docs/decapod/reference/extensions/">Read the Extension SDK guide <span aria-hidden="true">→</span></a>
-          <a class="secondary" href="/specs/extension-sdk/">Inspect Extension SDK spec <span aria-hidden="true">→</span></a>
-        </div>
+    <aside class="third-party-note" id="publishers-coming-soon" aria-labelledby="comingSoonHeading">
+      <div class="third-party-note-main">
+        <span class="pill-soon">Coming soon</span>
+        <p id="comingSoonHeading"><strong>Third-party plugin publishing:</strong> Independent developer submissions are coming later. Developers can inspect the open <code>decapod.plugin.rpc.v1</code> contract and test locally with <code>decapod ext verify</code> today.</p>
       </div>
-    </section>
-
-    <section class="section-band release-section" id="release" aria-labelledby="releaseHeading">
-      <div class="columns">
-        <div>
-          <span class="eyebrow">DEVELOPER PREVIEW · EXTENSION SDK</span>
-          <h2 id="releaseHeading">Prepare a release</h2>
-          <p>You can design and locally test read-only extensions against the open <code>decapod.plugin.rpc.v1</code> contract ahead of third-party marketplace submissions.</p>
-          <p>Both open-source and closed-source compiled binaries target the same manifest, confinement, and conformance harness.</p>
-          <p class="sdk-link-row"><a href="https://github.com/DecapodLabs/decapod/issues/2765">Track the versioned starter and conformance tools <span aria-hidden="true">→</span></a></p>
-        </div>
-        <ol class="release-steps">
-          <li><strong>Implement the 4-method read-only contract.</strong> Build a scrubbed stdio JSON-RPC executable (or <code>wasm32-wasip2</code> component) implementing <code>decapod.plugin.rpc.v1</code>: <code>capabilities</code>, <code>observe_graph</code>, <code>observe_delta</code>, and <code>health</code>. Compile binaries for each supported OS/architecture target (open-source or closed-source).</li>
-          <li><strong>Declare exact capabilities and egress.</strong> Write a <code>decapod.extension-manifest.v1</code> manifest (<a href="/specs/extension-sdk/">Extension SDK spec</a>) pinning target binary digests, read scope, explicit HTTPS host allowlists (or offline default-deny), and <code>grants_readiness: false</code>.</li>
-          <li><strong>Verify locally with <code>decapod ext verify</code>.</strong> Validate the manifest and artifact against <a href="/docs/decapod/reference/extensions/#verifying-an-extension-manifest-decapod-ext-verify"><code>decapod ext verify</code></a> using isolated fixtures, including denied-write and default-deny egress negative controls. Passing local verification proves contract conformance and never grants installation rights.</li>
-          <li><strong>Submit when third-party publishing opens.</strong> Once independent submissions open, sign in with GitHub, verify publisher ownership, and submit compiled releases for automated security scanning, owner approval, public listing, and platform signing.</li>
-        </ol>
+      <div class="third-party-note-links">
+        <a href="/docs/decapod/reference/extensions/">Extension SDK guide <span aria-hidden="true">→</span></a>
+        <a href="/specs/extension-sdk/">Extension SDK spec <span aria-hidden="true">→</span></a>
       </div>
-    </section>
+    </aside>
 
     <aside class="kernel-callout">
       <img src="/assets/icons/decapod.webp" alt="" width="48" height="48">

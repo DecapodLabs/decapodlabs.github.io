@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "aed2ee85e5a35bd07420a0d1ff8bc792bc5aac39",
+    "accepted_commit": "b443e4db184b671972fcbef4efd90f1409f587f9",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -166,19 +166,19 @@
     }
   },
   "change": {
-    "id": "change_01MAWR6XGGAJEDD6FDW1TDE7CX",
-    "base_commit": "aed2ee85e5a35bd07420a0d1ff8bc792bc5aac39",
+    "id": "change_01MAWS7FBFAWVMJWB2EBKVCC5Q",
+    "base_commit": "b443e4db184b671972fcbef4efd90f1409f587f9",
     "target_base": "origin/main"
   },
   "checkpoints": [
     {
-      "id": "chk_optimism_01",
-      "summary": "Elevate decapodlabs.ai copy with grounded, builder-first optimism across index, products, enterprise, decapod, research, and llms.txt; verified 109/109 Deno tests and check-site.ts",
-      "input_digest": "sha256:fbee16908d1be7a3f64cd355e9e0b0c6fcfcb84b5e891008c7100d017b6c2df6"
+      "id": "feat_01maws6kz8bx4cns-v1",
+      "summary": "Refocus /marketplace/ onto the 7 Official Decapod Plugins with Free GitHub vs Darkmatter Pro badges, Official All-Access, and understated Coming soon third-party note",
+      "input_digest": "sha256:d78d4960f2d5c138e43413e5178e4d87518158d083e779e3ddf839a35d513c71"
     }
   ],
   "intents": {
-    "intent:change_01MAWR6XGGAJEDD6FDW1TDE7CX": {
+    "intent:change_01MAWS7FBFAWVMJWB2EBKVCC5Q": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -188,14 +188,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAWR6XGGAJEDD6FDW1TDE7CX",
+      "id": "intent:change_01MAWS7FBFAWVMJWB2EBKVCC5Q",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Elevate decapodlabs.ai copy with grounded, builder-first optimism",
-      "refined_intent": "Elevate decapodlabs.ai copy with grounded, builder-first optimism",
+      "raw_intent": "Site Wave 3: Refocus /marketplace/ onto the 7 Official Decapod Plugins and their concrete features (rebased on PR #363)",
+      "refined_intent": "Site Wave 3: Refocus /marketplace/ onto the 7 Official Decapod Plugins and their concrete features (rebased on PR #363)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -208,7 +208,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Elevate decapodlabs.ai copy with grounded, builder-first optimism",
+      "intent": "Site Wave 3: Refocus /marketplace/ onto the 7 Official Decapod Plugins and their concrete features (rebased on PR #363)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -218,154 +218,73 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented zero-structural-drift copy refinement and full 23-suite Deno regression verification",
-          "reviewed_code_fingerprint": "d8931d77e6cd24addff953ed7f35d4ba46e7f8fbfbc99b4d3328a3da1bc5c70e",
-          "reviewed_diff_fingerprint": "edc0797cbe4570f3b8dd5e159ebf044b9846e045a735a8fb1e52e131fc26cfe1",
-          "spec_material_hash": "9e0ca8bd2d1162807b3b829707dbcbb6289e51af8801243f26c208ebff211601"
+          "reason": "Updated ARCHITECTURE.md for the 7 Official Decapod Plugins static feature grid, progressive client filtering, and consolidated regression tests.",
+          "reviewed_code_fingerprint": "a38cf1f60ea6d02752ebe055d050f2fcbd933a7ff93fe006f9e325b054570bec",
+          "reviewed_diff_fingerprint": "8c118d388ccd00e35f996d749ad4165f8803714f345a866ec9ac6f2037820dfd",
+          "spec_material_hash": "33345bfb081bc65c29c4e42dc463be21cd8c377af1779b1a7df89dc891fdd2a9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented updated public copy surfaces across index, products, enterprise, decapod, research, and llms.txt",
-          "reviewed_code_fingerprint": "d8931d77e6cd24addff953ed7f35d4ba46e7f8fbfbc99b4d3328a3da1bc5c70e",
-          "reviewed_diff_fingerprint": "edc0797cbe4570f3b8dd5e159ebf044b9846e045a735a8fb1e52e131fc26cfe1",
-          "spec_material_hash": "813e448818aa1dfa535392dc5da5cb02bb2ee3cd127448ae2260570a69978e9f"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented offline static check, 109/109 Deno test verification, and governed publication path",
-          "reviewed_code_fingerprint": "d8931d77e6cd24addff953ed7f35d4ba46e7f8fbfbc99b4d3328a3da1bc5c70e",
-          "reviewed_diff_fingerprint": "edc0797cbe4570f3b8dd5e159ebf044b9846e045a735a8fb1e52e131fc26cfe1",
-          "spec_material_hash": "487b05c33cc6042167be593f50f2c7f7943ba2ec6a39c25dac717a0e3dce8fa0"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Confirmed selective-disclosure compliance, zero em-dashes, and untouched 106-file signed portal bundle",
-          "reviewed_code_fingerprint": "d8931d77e6cd24addff953ed7f35d4ba46e7f8fbfbc99b4d3328a3da1bc5c70e",
-          "reviewed_diff_fingerprint": "edc0797cbe4570f3b8dd5e159ebf044b9846e045a735a8fb1e52e131fc26cfe1",
-          "spec_material_hash": "38739afbd0d6ef6ca48ed839355e7ea37124226011d57554aaeb83265451b06e"
+          "reason": "Updated INTERFACES.md for GET /marketplace/ enumerating all 7 official plugin IDs, Free GitHub vs Darkmatter Pro badges, Official All-Access, and preserved inbound anchors.",
+          "reviewed_code_fingerprint": "a38cf1f60ea6d02752ebe055d050f2fcbd933a7ff93fe006f9e325b054570bec",
+          "reviewed_diff_fingerprint": "8c118d388ccd00e35f996d749ad4165f8803714f345a866ec9ac6f2037820dfd",
+          "spec_material_hash": "15f6b7c1dbf27fdba66059b3a4924f3358f9e9ef97ace9c804c6a9bd33455ac1"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Elevate decapodlabs.ai copy with grounded, builder-first optimism",
+      "title": "Site Wave 3: Refocus /marketplace/ onto the 7 Official Decapod Plugins and their concrete features (rebased on PR #363)",
       "todo_ids": [
-        "fend_01mawr0dt8vvvgc9"
+        "feat_01maws6kz8bx4cns"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798409035Z"
+      "updated_at": "1798409838Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:24cfde98e797d658d55fdb4761293840c16262987f3d3db1cdce54c5813e069f",
-      "checks": [
-        {
-          "name": "deno-test-suite-109-of-109",
-          "status": "passed"
-        },
-        {
-          "name": "static-source",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:7b9f9030aa21e1ef5d1bb95e0d1d4b570ed1c75e933feab5211d4317a8bdc329",
+      "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAWR6XGGAJEDD6FDW1TDE7CX",
+            "intent_id": "intent:change_01MAWS7FBFAWVMJWB2EBKVCC5Q",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAWR6XGGAJEDD6FDW1TDE7CX",
+            "intent_id": "intent:change_01MAWS7FBFAWVMJWB2EBKVCC5Q",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01MAWR6XNF515Z90ZKX2A97NZH",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01MAWR6XGGAJEDD6FDW1TDE7CX",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01MAWR6XNF515Z90ZKX2A97NZH": {
-            "evidence_only": true,
-            "id": "branch_01MAWR6XNF515Z90ZKX2A97NZH",
-            "intent_id": "intent:change_01MAWR6XGGAJEDD6FDW1TDE7CX",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "custody_event_id": "event:4",
-                "observations": [
-                  "index.html",
-                  "products.html",
-                  "enterprise/index.html",
-                  "decapod.html",
-                  "research/index.html",
-                  "llms.txt",
-                  "index.html",
-                  "products.html",
-                  "enterprise/index.html",
-                  "decapod.html",
-                  "research/index.html",
-                  "llms.txt"
-                ],
-                "proof_refs": [
-                  "static-source",
-                  "deno-test-suite-109-of-109"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [
-        "decapod.html",
-        "enterprise/index.html",
-        "index.html",
-        "llms.txt",
-        "products.html",
-        "research/index.html"
-      ],
-      "intent_id": "intent:change_01MAWR6XGGAJEDD6FDW1TDE7CX",
-      "modified_files": [
-        "decapod.html",
-        "enterprise/index.html",
-        "index.html",
-        "llms.txt",
-        "products.html",
-        "research/index.html"
-      ],
+      "inspected_files": [],
+      "intent_id": "intent:change_01MAWS7FBFAWVMJWB2EBKVCC5Q",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAWR6XNF515Z90ZKX2A97NZH",
+      "run_id": "branch_01MAWS7FK10M79M6DBNXW73B5F",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "fend_01mawr0dt8vvvgc9",
+      "task_id": "feat_01maws6kz8bx4cns",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

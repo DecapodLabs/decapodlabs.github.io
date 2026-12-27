@@ -200,3 +200,93 @@ Deno.test('Material DNA palette discipline, Covalent Stack human-vs-agent bounda
   // /films/ unified button grammar
   assert(!filmsHtml.includes('class="btn btn-dm-blue"'), 'films/index.html must replace neon-cyan btn-dm-blue with unified primary/secondary button grammar');
 });
+
+function extractPluginCard(html: string, pluginId: string): string {
+  const marker = `data-plugin-id="${pluginId}"`;
+  const start = html.indexOf(marker);
+  assert(start !== -1, `missing plugin card for ${pluginId}`);
+  const end = html.indexOf('</article>', start);
+  assert(end !== -1, `unclosed plugin card for ${pluginId}`);
+  return html.slice(start, end);
+}
+
+function verifyMarketplaceHygiene(html: string, js: string) {
+  assert(!html.includes('\u2014'), 'marketplace/index.html must contain zero U+2014 em-dashes');
+  assert(!js.includes('\u2014'), 'marketplace/storefront.mjs must contain zero U+2014 em-dashes');
+  assert(!/\$10\/mo|\$19\b|\$49\b|\$149\b/i.test(html), 'marketplace/index.html must not expose internal plugin pricing tiers');
+  assert(!/revenue split|checkout-now|mock checkout button/i.test(html), 'marketplace/index.html must not expose internal split rationale or mock checkout controls');
+  assert(!/\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write)\b/.test(js), 'marketplace/storefront.mjs must not use unsafe DOM sinks');
+}
+
+Deno.test('Marketplace lists all 7 Official Decapod Plugins with exact Free GitHub vs Darkmatter Pro requirement badges', async () => {
+  const html = await Deno.readTextFile('marketplace/index.html');
+
+  const freeGithubPlugins = [
+    ['official.handoff', 'Handoff &amp; Continuity'],
+    ['official.constitution', 'Constitution Pack'],
+    ['official.arch-review', 'Arch Review'],
+    ['official.shattered-box', 'Shattered Box'],
+  ] as const;
+
+  const darkmatterProPlugins = [
+    ['official.memory-pack', 'Memory Pack'],
+    ['official.fleet-ops', 'Fleet Ops'],
+    ['official.audit-vault', 'Audit Vault'],
+  ] as const;
+
+  for (const [id, title] of freeGithubPlugins) {
+    const card = extractPluginCard(html, id);
+    assert(card.includes(title), `${id} card missing title ${title}`);
+    assert(card.includes('Works with Free GitHub Account'), `${id} must display Works with Free GitHub Account badge`);
+    assert(!card.includes('Requires Darkmatter Pro'), `${id} must not display Requires Darkmatter Pro badge`);
+  }
+
+  for (const [id, title] of darkmatterProPlugins) {
+    const card = extractPluginCard(html, id);
+    assert(card.includes(title), `${id} card missing title ${title}`);
+    assert(card.includes('Requires Darkmatter Pro'), `${id} must display Requires Darkmatter Pro badge`);
+    assert(!card.includes('Works with Free GitHub Account'), `${id} must not display Works with Free GitHub Account badge`);
+  }
+
+  assert(html.includes('Official All-Access'), 'marketplace/index.html must include Official All-Access');
+  assert(html.includes('20% off'), 'marketplace/index.html must mention 20% off monthly plugin subscriptions for Darkmatter Pro');
+  assert(html.includes('shared Memoria'), 'marketplace/index.html must mention shared Memoria for Darkmatter Pro');
+  assert(html.includes('GitHub account'), 'marketplace/index.html must state GitHub account sign-in requirement');
+  assert(html.includes('decapod ext'), 'marketplace/index.html must mention decapod ext binary resolution');
+});
+
+Deno.test('Marketplace demotes third-party publishing to an understated Coming soon note and keeps Marketplace #1 in header nav', async () => {
+  const html = await Deno.readTextFile('marketplace/index.html');
+  const heroSection = html.slice(html.indexOf('<section class="hero"'), html.indexOf('</section>'));
+  assert(!heroSection.includes('publishers-coming-soon'), 'hero must not promote third-party publishing as a primary/secondary CTA');
+  assert(!heroSection.includes('Prelaunch'), 'hero must not advertise Prelaunch status');
+  assert(!html.includes('class="roadmap-grid"'), 'large third-party roadmap grid must be removed');
+  assert(html.includes('id="publishers-coming-soon"') && html.includes('Coming soon'), 'concise understated #publishers-coming-soon note must remain');
+
+  const navMatch = html.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/);
+  assert(navMatch && navMatch[1].trim().startsWith('<a class="nav-marketplace" href="/marketplace/" aria-current="page">Marketplace</a>'), 'Marketplace must be #1 first link in header nav');
+});
+
+Deno.test('Marketplace enforces public/private hygiene with fail-closed negative controls', async () => {
+  const [html, js] = await Promise.all([
+    Deno.readTextFile('marketplace/index.html'),
+    Deno.readTextFile('marketplace/storefront.mjs'),
+  ]);
+  verifyMarketplaceHygiene(html, js);
+
+  let rejectedTier = false;
+  try {
+    verifyMarketplaceHygiene('<p>Starter plan $19 per month</p>', 'console.log("ok")');
+  } catch {
+    rejectedTier = true;
+  }
+  assert(rejectedTier, 'negative control must reject internal pricing tier leaks');
+
+  let rejectedSink = false;
+  try {
+    verifyMarketplaceHygiene('<p>Clean</p>', 'el.innerHTML = x;');
+  } catch {
+    rejectedSink = true;
+  }
+  assert(rejectedSink, 'negative control must reject unsafe DOM sinks');
+});
