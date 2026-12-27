@@ -1,5 +1,10 @@
 # Operations
 
+## Scrubbed Portal Bundle Verification & Governed Publication (`docs_01mawtab0ktx03dr`)
+
+- **Portal Export & Offline Verification:** Build and verify the 106-file portal bundle (`106/106` SHA-256 digests, `source_clean: true`), run `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts`, and run full `deno test --no-remote --no-npm --allow-read=. tests/` with zero portal exemption in `tests/publication_provenance_test.ts`.
+- **Governed Validation & Fast-Forward Publication:** Refresh living specs via `decapod rpc --op specs.refresh`, approve plan, record all four canonical spec reviews, record trajectory and checkpoint, commit on the container-registered worktree branch, pass host `decapod validate --format json` (`publication_ready: true`), push fast-forward, open and merge the PR into `main`, and verify the triggered GitHub Pages deployment run.
+
 ## Founder-Vocabulary Editorial Elevation Verification & Publication (`code_01mawry42q5k73vj`)
 
 - **Offline Static & Full Regression Suite (`scripts/check-site.ts`, `tests/`):** Verify untouched `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` and `deno test --no-remote --no-npm --allow-read=. tests/` (`109/109` passing across all 23 suites with zero test modifications).
@@ -208,7 +213,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6ae58d80d354a7b8245c86af6acd45a485f2f42471e1d79f3daf58ff920cf3ed`
+- Repository signal fingerprint: `cdf0d24d47af6e8d33715f73072fe6f6f10af6513fbbb3eff3b2ad832657cd21`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (24 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

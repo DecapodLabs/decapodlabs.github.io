@@ -120,7 +120,7 @@
     return out;
   }
 
-  // Canonical customer-facing seat role glossary (#972).
+  // Canonical customer-facing seat role glossary.
   // Persisted API/wire identifiers remain "contributor" and "overseer" for 100% backend compatibility.
   var SEAT_ROLE_GLOSSARY = Object.freeze({
     contributor: Object.freeze({
@@ -164,7 +164,7 @@
     return entry.label;
   }
 
-  // Pre-quote purchase matrix resolver aligned 1:1 with backend billing policy (#974).
+  // Pre-quote purchase matrix resolver aligned 1:1 with backend billing policy.
   function resolveSupportedPurchaseMatrix(options) {
     var opts = options && typeof options === "object" ? options : {};
     var billingState = opts.billingState && typeof opts.billingState === "object" ? opts.billingState : null;
@@ -439,7 +439,7 @@
     };
   }
 
-  // Cancellation, post-expiry retention, undo, and resubscription view helper (#978).
+  // Cancellation, post-expiry retention, undo, and resubscription view helper.
   function deriveBillingLifecycleView(state, nowMsInput) {
     var nowMs = typeof nowMsInput === "number" && Number.isFinite(nowMsInput) ? nowMsInput : Date.now();
     var s = state && typeof state === "object" ? state : null;
@@ -562,7 +562,7 @@
     };
   }
 
-  // Strictly redacted support diagnostic receipt builder (#979).
+  // Strictly redacted support diagnostic receipt builder.
   // Allowlist-only fields: never emits URLs, query params, emails, tokens, handles, repo slugs, code, or Stripe/payment IDs.
   var SUPPORT_REF_RX = /^dm_ref_[a-f0-9]{16}$/;
   var ASSET_RELEASE_SAFE_RX = /^[0-9]{8}-[A-Za-z0-9._-]{1,64}$/;
@@ -637,7 +637,7 @@
     };
   }
 
-  // Full field-by-field verification for the published Signal fixture evidence JSON (#298).
+  // Full field-by-field verification for the published Signal fixture evidence JSON.
   function validateInvestigationEvidenceRecord(data) {
     var mismatches = [];
     var missing = [];
@@ -1985,7 +1985,7 @@
     }
 
     function syncGitView() {
-      // Superseded GitHub modal retired now that Darkmatter #17/#18 unified
+      // Superseded GitHub modal retired now that Darkmatter unified
       // #estate-rev, Source Git controls, and tracked .decapod context into
       // workspace_shell.js / workspace_planar.js backed by cloudAdapter.
       disposeGitView();
@@ -4947,7 +4947,7 @@
               combined.cleanup();
             }
           },
-          // Zero unrouted repo-reentry network calls (#614).
+          // Zero unrouted repo-reentry network calls.
           fetchReentry: async function () {
             return {
               schema_version: "decapod.observe-supervisory.v1",
@@ -5166,7 +5166,7 @@
         doc.body.classList.toggle("is-darkmatter-active", unified ? true : isDarkmatter);
       }
       updateDarkmatterSeatHelperBar();
-      // NEVER unmount or needlessly resync the persistent WebGL2 Superstructure canvas when toggling Settings drawer (#614)!
+      // NEVER unmount or needlessly resync the persistent WebGL2 Superstructure canvas when toggling Settings drawer!
       if (isDarkmatter) {
         var expectedMode = (!session || lifecycle.bootState === "unauthenticated_preview") ? "preview" : "cloud";
         var expectedKey = sessionEpoch + ":" + (activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : expectedMode);
@@ -18003,7 +18003,7 @@
       if (qaSignupLink) qaSignupLink.href = addUrl;
       syncUnboundPaidSeatsBanner();
 
-      // DEFER ALL 9 ADMIN PANEL RPCS when unified Darkmatter stage is active and Settings drawer is closed (#614)!
+      // DEFER ALL 9 ADMIN PANEL RPCS when unified Darkmatter stage is active and Settings drawer is closed!
       if (unifiedStage && !settingsDrawerOpen) {
         lifecycle.deferredAdminRpcCount += 9;
         publishLifecycleTelemetry();
@@ -18821,7 +18821,7 @@
           }, reqOpts);
           if (mySessionEpoch !== sessionEpoch) return;
         }
-        // ZERO full-page reload on PKCE completion (#614): continue directly in-place and ensure canonical /darkmatter/ URL!
+        // ZERO full-page reload on PKCE completion: continue directly in-place and ensure canonical /darkmatter/ URL!
         if (winHistory && typeof winHistory.replaceState === "function") {
           var postAuthCanonical = typeof flow.buildCanonicalDarkmatterPath === "function"
             ? flow.buildCanonicalDarkmatterPath(requestedOrgLocator)
@@ -21693,7 +21693,7 @@
         }
       } catch (_) {}
       bindEvents();
-      // ZERO-FLASH BOOT (#614): Keep auth-gate and settings drawers hidden until async session resolution completes!
+      // ZERO-FLASH BOOT: Keep auth-gate and settings drawers hidden until async session resolution completes!
       var bootGate = byId("admin-auth-gate");
       if (bootGate) bootGate.hidden = true;
       var bootSettingsDrawer = byId("admin-settings-drawer");

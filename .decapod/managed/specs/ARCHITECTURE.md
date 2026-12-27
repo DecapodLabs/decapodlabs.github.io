@@ -1,5 +1,10 @@
 # Architecture
 
+## Scrubbed 106-File Portal Export & Unified Provenance Scanner (`docs_01mawtab0ktx03dr`)
+
+- **Manifest-Exact Portal Sync (`cloud-app-manifest.json`, `darkmatter/index.html`, `admin/*`, `cloud/admin/index.html`, `signup/signup.js`):** Replaces only the scrubbed portal artifacts and updates their SHA-256 digests in `cloud-app-manifest.json` (`106/106` verified, `source_clean: true`), leaving all marketing, marketplace, docs, and trust pages untouched.
+- **Unified Selective-Disclosure Scanner (`tests/publication_provenance_test.ts`):** Removes the manifest-file skip branch so one deterministic scanner covers both site-owned pages and exported portal bundles.
+
 ## Official Decapod Plugins Feature-First Storefront (`feat_01mawr8a24snkm15`)
 
 - **Zero-JS Static Plugin Feature Grid + Progressive Client Filtering (`marketplace/index.html`, `marketplace/storefront.css`, `marketplace/storefront.mjs`):** Renders all 7 Official Decapod Plugins (`official.handoff`, `official.constitution`, `official.memory-pack`, `official.arch-review`, `official.fleet-ops`, `official.audit-vault`, `official.shattered-box`) as semantic `<article class="plugin-card" data-plugin-id="...">` cards directly in `marketplace/index.html` with explicit `.req-free` (`Works with Free GitHub Account`) and `.req-pro` (`Requires Darkmatter Pro`) requirement badges and concrete capability lists, followed by the `#all-access` **Official All-Access** summary card. `marketplace/storefront.mjs` wires `#categoryFilters` (`all`, `free-github`, `darkmatter-pro`, `architecture`, `security`, `fleet-memory`) and `#search` to toggle `card.hidden` and update `#status` via safe DOM text APIs only (zero `innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write`) while preserving fail-closed `/marketplace/catalog.json` snapshot validation under strict `default-src 'none'` CSP.
@@ -632,7 +637,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6ae58d80d354a7b8245c86af6acd45a485f2f42471e1d79f3daf58ff920cf3ed`
+- Repository signal fingerprint: `cdf0d24d47af6e8d33715f73072fe6f6f10af6513fbbb3eff3b2ad832657cd21`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (24 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

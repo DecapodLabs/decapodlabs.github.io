@@ -1,9 +1,9 @@
 /*
- * Darkmatter Cloud Source-Free Superstructure Adapter (#483 / #614).
+ * Darkmatter Cloud Source-Free Superstructure Adapter.
  *
  * Binds the real shared WebGL2 Cook-Torrance GGX PBR Superstructure controller
  * (darkmatter.superstructure.host.v1 / darkmatter.superstructure.webgl2.pbr.v1)
- * to Propodus source-free Cloud endpoints (/repo-snapshot, /repo-structural-projection)
+ * to source-free Darkmatter Cloud endpoints (/repo-snapshot, /repo-structural-projection)
  * and DarkmatterCloudParity without ever touching raw source or local execution.
  * v5.0.0: also hosts the shared Spatial Workspace (workspace_*.js) with published
  * projection epochs and explicit source-unavailable disclosures for source, diff, and symbols.
@@ -397,7 +397,7 @@ function isRevocationError(err) {
 }
 
 /**
- * Strict engine conformance check (#151 / reopened #483).
+ * Strict engine conformance check.
  * Rejects any relabeled legacy v4.3 Mineral Manifold or non-PBR engine.
  */
 export function validateSuperstructureEngineContract(contract, diagnostics = null) {
@@ -1244,7 +1244,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
     ? options.resolveOrganizationId
     : null;
   const viewerRoleOpt = String(options.viewerRole || '').trim().toLowerCase();
-  // Overseers default to enableBrowserGitHubSource = false unless explicitly forced (#690).
+  // Overseers default to enableBrowserGitHubSource = false unless explicitly forced.
   const browserSourceEnabled = viewerRoleOpt === 'overseer'
     ? (options.enableBrowserGitHubSource === true && options.forceOverseerBrowserSource === true)
     : options.enableBrowserGitHubSource === true;
@@ -2372,7 +2372,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
       mfTree && String(p.candidate_tree || '').toLowerCase() === mfTree
     );
 
-    // Bidirectional resolution (#714): backward from commit/diff resolves task_ids strictly via
+    // Bidirectional resolution: backward from commit/diff resolves task_ids strictly via
     // scoped candidate proofs (NEVER via commit message/title hints).
     const candidateTaskIds = Array.from(new Set(
       candidateScopedProofs.map((p) => String(p.task_id || '').trim()).filter(Boolean)
@@ -2538,7 +2538,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
     });
   }
 
-  // Zero unrouted repo-reentry network requests in Darkmatter on the web (#614).
+  // Zero unrouted repo-reentry network requests in Darkmatter on the web.
   async function fetchReentry() {
     return {
       schema_version: 'decapod.observe-supervisory.v1',
@@ -3586,7 +3586,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
     const mf = await fetchManifold(repoId, { rev: target, signal });
     const slug = resolveGitHubSlug(repoId, mf);
     if (FULL_GIT_SHA.test(explicitTree) || !mf || mf.commit_sha !== target) {
-      // Allow browsing any commit (with or without a published manifold) and selecting any merge parent (#303).
+      // Allow browsing any commit (with or without a published manifold) and selecting any merge parent.
       const opened = getLiveGitRepo(repoId);
       if (opened.ok && epoch === requestEpoch && !signal?.aborted) {
         try {
@@ -3930,7 +3930,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
       }),
     );
 
-    // Track first-parent chain separately from full DAG merge second-parent decoys (#713).
+    // Track first-parent chain separately from full DAG merge second-parent decoys.
     const firstParentSet = new Set();
     let fpCursor = String(rawCommits[0]?.sha || '').trim().toLowerCase();
     const rawBySha = new Map();
@@ -4015,7 +4015,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
         component_ids: componentIds,
         checkpoint_count: checkpointCount,
         pr_number: prNum,
-        // #714: Never promote commit message text into authoritative task_ids; preserve strictly as task_hint.
+        // Never promote commit message text into authoritative task_ids; preserve strictly as task_hint.
         task_ids: [],
         task_hint: taskMatch ? taskMatch[0] : null,
         task_id: null,
@@ -4059,7 +4059,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
       const firstDate = first.source_clock ? first.source_clock.slice(0, 10) : '';
       const lastDate = last.source_clock ? last.source_clock.slice(0, 10) : '';
       const idx = epochs.length;
-      // #713: Bind epoch identity to full endpoint SHAs so branch movement never silently shifts a bucket.
+      // Bind epoch identity to full endpoint SHAs so branch movement never silently shifts a bucket.
       epochs.push({
         epoch_id: `epoch_gh_${first.source_rev.slice(0, 12)}_${last.source_rev.slice(0, 12)}`,
         index: idx,
@@ -4513,7 +4513,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
         };
       }
 
-      // #713: Check if an independently published structural projection exists for ghEpoch.to_sha.
+      // Check if an independently published structural projection exists for ghEpoch.to_sha.
       // Activity alone MUST NEVER fabricate component membership, sizes, or scale ratios!
       const chain = headMf?.published_epoch_chain;
       const allPublished = [...(chain?.revisions || []), ...(chain?.retained_observations || [])];
@@ -5873,7 +5873,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
     }
   }
 
-  // --- Wave 21 (#698 War-Room, #699 Maturity Scorecards & Briefings, #700 Curated Marketplace) ---
+  // --- War-Room, Maturity Scorecards & Briefings, and Curated Marketplace ---
   async function fetchWarRoomSessions(opts = {}) {
     if (frozen) throw makeAbortError();
     const ctx = getAuthContext() || {};
@@ -7788,7 +7788,7 @@ const PUBLIC_PREVIEW_BY_REPO = new Map(PUBLIC_PREVIEW_CATALOG.map((item) => [ite
 export const PUBLIC_PREVIEW_DECAPODLABS_MARKER = 'decapodlabs-estate';
 export const DEFAULT_PUBLIC_PREVIEW_ESTATE = 'decapodlabs';
 
-// Explicit public-only Decapod Labs engineering estate allowlist (#274 / #315).
+// Explicit public-only Decapod Labs engineering estate allowlist.
 // Every entry is verified PUBLIC on GitHub and exported verbatim via darkmatter v5.2.10 -export-projection.
 // Private repositories are strictly excluded from this allowlist and all public payloads.
 export const DECAPODLABS_PREVIEW_CATALOG = Object.freeze([
@@ -8591,7 +8591,7 @@ let cachedRuntimePromise = null;
 
 /**
  * Loads the real shared WebGL2 Cook-Torrance GGX PBR Superstructure bundle
- * from /darkmatter/morphogenesis/, verifies strict #151/#483
+ * from /darkmatter/morphogenesis/, verifies strict
  * engine conformance, and attaches globalThis.DarkmatterSuperstructure.
  */
 export async function loadSharedSuperstructureBundle(options = {}) {
