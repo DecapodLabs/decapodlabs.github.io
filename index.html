@@ -182,6 +182,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
   <div class="wrap nav-content">
     <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
     <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
+      <a class="nav-marketplace" href="/marketplace/">Marketplace</a>
       <a href="/#features">Features</a>
       <a href="/#architecture">Architecture</a>
       <div class="nav-dropdown">
@@ -201,7 +202,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
           </a>
           <a href="/marketplace/" class="nav-dropdown-item">
             <img class="nav-product-icon" src="/assets/icons/decapod.webp" alt="" width="28" height="28">
-            <span class="nav-dropdown-copy"><strong>Marketplace</strong><span>Decapod plugins · Prelaunch</span></span>
+            <span class="nav-dropdown-copy"><strong>Marketplace</strong><span>Official Decapod Plugins · Prelaunch</span></span>
           </a>
           <a href="/clack/index.html" class="nav-dropdown-item">
             <img class="nav-product-icon" src="/assets/icons/clack.webp" alt="" width="28" height="28">
@@ -781,6 +782,53 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
   </div>
 </section>
 
+<section class="marketplace-showcase-section" id="marketplace" aria-labelledby="marketplaceShowcaseHeading">
+  <div class="wrap">
+    <div class="marketplace-showcase-shell">
+      <div class="marketplace-showcase-head">
+        <div>
+          <span class="marketplace-status-pill">DECAPOD MARKETPLACE · PRELAUNCH</span>
+          <h2 id="marketplaceShowcaseHeading">Official plugins for the<br><span>slim Decapod kernel.</span></h2>
+          <p class="marketplace-showcase-lead">The local Decapod kernel stays lightweight, open source, and free forever. Extend your coding agents with verified, precompiled <strong>Official Decapod Plugins</strong> delivered as platform-signed binaries for your OS and architecture, with zero compiler or SDK required.</p>
+        </div>
+      </div>
+
+      <div class="marketplace-showcase-pillars">
+        <article class="marketplace-pillar-card">
+          <div class="marketplace-pillar-top">
+            <span class="marketplace-pillar-tag">FIRST-PARTY LAUNCH FOCUS</span>
+          </div>
+          <h3>Official Decapod Plugins</h3>
+          <p>Verified, precompiled first-party capabilities built and signed by Decapod Labs. Sign in with GitHub when installation opens; Decapod fetches and verifies the exact binary for your OS and architecture.</p>
+        </article>
+
+        <article class="marketplace-pillar-card">
+          <div class="marketplace-pillar-top">
+            <span class="marketplace-pillar-tag">STRICT CONFINEMENT</span>
+          </div>
+          <h3>Zero proof bypass &amp; offline receipts</h3>
+          <p>Every plugin runs read-only under <code>grants_readiness: false</code>, default-deny egress, and scrubbed <code>decapod.plugin.rpc.v1</code>. Local execution receipts remain independently verifiable offline even after removal.</p>
+        </article>
+
+        <article class="marketplace-pillar-card">
+          <div class="marketplace-pillar-top">
+            <span class="marketplace-pillar-tag">INDEPENDENT PUBLISHERS</span>
+            <span class="marketplace-coming-soon-badge">Coming soon</span>
+          </div>
+          <h3>Bring your own plugins to market</h3>
+          <p>Third-party plugin submissions are coming once automated code and binary security scanning, isolated review pipelines, verified distribution, and publisher payouts are complete. Inspect the open SDK docs today.</p>
+        </article>
+      </div>
+
+      <div class="marketplace-showcase-actions">
+        <a class="btn btn-primary" href="/marketplace/">Explore Marketplace <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost-dark" href="/marketplace/#publishers-coming-soon">Third-party publishing (Coming soon) <span aria-hidden="true">→</span></a>
+        <a class="text-link" href="/docs/decapod/reference/extensions/">Read Extension SDK guide <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="swarm-section" id="swarms" aria-labelledby="swarmHeading">
   <div class="wrap">
     <div class="swarm-heading">
@@ -885,6 +933,7 @@ else if (window.location.hash === "#thesis") window.location.replace("/decapod.h
         <a class="btn btn-ghost-dark" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>
       </div>
       <div class="closing-sublinks" aria-label="Additional documentation and product links">
+        <a href="/marketplace/">Marketplace <span aria-hidden="true">→</span></a>
         <a href="/products.html">All Products <span aria-hidden="true">→</span></a>
         <a href="/decapod.html">Decapod &amp; Proof <span aria-hidden="true">→</span></a>
         <a href="/specs/">Open Specs <span aria-hidden="true">→</span></a>

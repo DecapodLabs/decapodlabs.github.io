@@ -138,6 +138,7 @@
   <div class="wrap nav-content">
     <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
     <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
+      <a class="nav-marketplace" href="/marketplace/">Marketplace</a>
       <a href="/#features">Features</a>
       <a href="/#architecture">Architecture</a>
       <div class="nav-dropdown">
@@ -157,7 +158,7 @@
           </a>
           <a href="/marketplace/" class="nav-dropdown-item">
             <img class="nav-product-icon" src="/assets/icons/decapod.webp" alt="" width="28" height="28">
-            <span class="nav-dropdown-copy"><strong>Marketplace</strong><span>Decapod plugins · Prelaunch</span></span>
+            <span class="nav-dropdown-copy"><strong>Marketplace</strong><span>Official Decapod Plugins · Prelaunch</span></span>
           </a>
           <a href="/clack/index.html" class="nav-dropdown-item">
             <img class="nav-product-icon" src="/assets/icons/clack.webp" alt="" width="28" height="28">
@@ -227,6 +228,7 @@
       <a class="decapod-jump-pill" href="#thesis">Thesis</a>
       <a class="decapod-jump-pill" href="#proof">Proof &amp; Evaluation</a>
       <a class="decapod-jump-pill" href="#evolving-context">Evolving Context</a>
+      <a class="decapod-jump-pill" href="#marketplace">Marketplace</a>
       <a class="decapod-jump-pill" href="#research">Research &amp; Essays</a>
       <span class="decapod-jump-spacer" aria-hidden="true"></span>
       <a class="decapod-jump-pill is-accent" href="/#quickstart">Install Locally →</a>
@@ -1064,6 +1066,38 @@ decapod data knowledge show --id K_RETRY_CEILING_V1
             <p class="writing-summary">Decapod releases, protocol updates, and Clack builds on GitHub.</p>
             <a class="writing-cta" href="https://github.com/DecapodLabs/decapod/releases" target="_blank" rel="noopener noreferrer" aria-label="View Decapod releases">View releases <span aria-hidden="true">↗</span></a>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="decapod-section" id="marketplace" aria-labelledby="decapodMarketplaceHeading">
+      <div class="section-head">
+        <div>
+          <p class="kicker">OFFICIAL DECAPOD PLUGINS · PRELAUNCH</p>
+          <h2 id="decapodMarketplaceHeading">Extend the slim kernel.<br><span>Keep proof authority intact.</span></h2>
+        </div>
+        <p>The local Decapod kernel stays free, lightweight, and offline-capable forever. Verified, precompiled <strong>Official Decapod Plugins</strong> snap in without a compiler while keeping sole validation authority inside the kernel. <a class="text-link" href="/marketplace/">Open Marketplace →</a></p>
+      </div>
+
+      <div class="decapod-marketplace-panel">
+        <span class="marketplace-status-pill">CONFINED EXTENSIONS · ZERO COMPILER BUYER FLOW</span>
+        <div class="decapod-marketplace-grid">
+          <div class="decapod-marketplace-box">
+            <h3>Official Decapod Plugins</h3>
+            <p>First-party capabilities compiled for supported OS/arch targets and platform-signed after owner digest review. Buyers sign in with GitHub once installation opens, fetch exact signed binaries without a toolchain, and retain local receipts independently verifiable offline even after removal.</p>
+          </div>
+          <div class="decapod-marketplace-box">
+            <div class="marketplace-pillar-top">
+              <h3>Bring your own plugins to market</h3>
+              <span class="marketplace-coming-soon-badge">Coming soon</span>
+            </div>
+            <p>Independent third-party submissions open once automated code and binary security scanning, isolated review pipelines, verified distribution, and publisher payouts are ready. Developers can inspect the open <code>decapod.plugin.rpc.v1</code> 4-method read-only boundary (<code>capabilities</code>, <code>observe_graph</code>, <code>observe_delta</code>, <code>health</code>) and <code>grants_readiness: false</code> guarantees today.</p>
+          </div>
+        </div>
+        <div class="decapod-marketplace-actions">
+          <a class="btn btn-primary" href="/marketplace/">Explore Decapod Marketplace <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost-dark" href="/marketplace/#publishers-coming-soon">Third-party publishing (Coming soon) <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost-dark" href="/specs/extension-sdk/">Extension SDK Spec <span aria-hidden="true">→</span></a>
         </div>
       </div>
     </section>
