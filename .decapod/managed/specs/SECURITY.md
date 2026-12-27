@@ -1,5 +1,10 @@
 # Security
 
+## Public Editorial Hygiene & Untouched Signed-Portal Boundary (`fend_01mawr0dt8vvvgc9`)
+
+- **Selective-Disclosure & Confidentiality Compliance (`index.html`, `products.html`, `enterprise/index.html`, `decapod.html`, `research/index.html`, `llms.txt`, `.decapod/managed/specs/*.md`):** All elevated editorial copy and living-spec updates contain strictly public product facts and reproducible proof links with zero private repository references, zero internal tracker identifiers, zero fabricated certifications or SLAs, zero third-party analytics, and zero `U+2014` em-dashes.
+- **Immutable Portal & Verification Custody:** Leaves all 106 SHA-256-pinned portal files in `cloud-app-manifest.json`, `trust/index.html` (contract v1.0.2), `scripts/check-site.ts`, and `.decapod/config.toml` byte-untouched, verified by `tests/publication_provenance_test.ts` and `tests/trust_privacy_contract_test.ts`.
+
 ## Selective-Disclosure Boundary Enforcement & Public Surface Sanitization (`docs_01maw3s0mc4sqfnn`)
 
 - **Fail-Closed Selective-Disclosure Gate (`tests/publication_provenance_test.ts`, `.github/workflows/docs-publish.yml`):** Scans all non-manifest public `.html`, `.js`, `.css`, `.md`, `llms.txt`, and `scripts/*.ts` files for internal HTML comment tracker/wave references (`(#\d+)`, `Wave \d+`), dynamically constructed private service/repository markers, private doctrine filenames, and `DO NOT PUBLISH` markers, verified against 5 synthetic restricted negative controls and 5 legitimate public technical positive controls (CLI usage, SHA-256 digests, public `DecapodLabs/decapod` links, CSS hex colors, and HTML fragment anchors). Wired directly into `.github/workflows/docs-publish.yml` so generated docs rebuilds cannot re-introduce restricted internals.

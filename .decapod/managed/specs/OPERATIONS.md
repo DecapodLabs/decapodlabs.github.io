@@ -1,5 +1,10 @@
 # Operations
 
+## Editorial Elevation Verification & Governed Publication (`fend_01mawr0dt8vvvgc9`)
+
+- **Offline Static & Full Regression Qualification (`scripts/check-site.ts`, `tests/`):** Verify untouched `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` (`17` checked documents, `14` Marketplace-first nav documents, `941` local assets, `237` fragment links, `12` JSON-LD blocks, `75` sitemap URLs) and full `deno test --no-remote --no-npm --allow-read=. tests/` (`109/109` passing across all 23 suites with zero test modifications).
+- **Governed Validation & Fast-Forward Publication:** Refresh living specs via `decapod rpc --op specs.refresh`, approve the governed plan, record all four canonical spec reviews (`INTENT.md`, `ARCHITECTURE.md`, `INTERFACES.md`, `OPERATIONS.md`), record trajectory and governance checkpoint, commit on the isolated container-registered workspace branch, pass `decapod validate --format json` (`publication_ready: true`), push fast-forward to `origin`, open and merge the PR into `main`, and confirm live GitHub Pages deployment to `decapodlabs.ai`.
+
 ## Selective-Disclosure CI Publication Gate & Proof Reconciliation (`docs_01maw3s0mc4sqfnn`)
 
 - **CI Workflow Enforcement (`.github/workflows/docs-publish.yml`, `.decapod/config.toml`):** Extends the `Verify site and documentation contracts` step in `.github/workflows/docs-publish.yml` to run `tests/publication_provenance_test.ts` alongside `scripts/check-site.ts`, `tests/docs_portal_test.ts`, and `tests/trust_privacy_contract_test.ts` before committing and pushing generated documentation rebuilds to `main`. Reconciles `[proof.required_profile].reviewed_sources_digest` in `.decapod/config.toml` to `sha256:cc77599f5a0e848c699751381bb7edd3d7ebb478492441e462f4fbf0c50140cf` while keeping `reviewed_commands_digest` and `ci_only = true` workflow coverage monotonic.

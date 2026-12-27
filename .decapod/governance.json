@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "f37255420c8784049cd72bd38e3f7365fd4271f4",
+    "accepted_commit": "aed2ee85e5a35bd07420a0d1ff8bc792bc5aac39",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -166,39 +166,19 @@
     }
   },
   "change": {
-    "id": "change_01MAW42VZ53C5CCW1MN6P36NQN",
-    "base_commit": "f37255420c8784049cd72bd38e3f7365fd4271f4",
+    "id": "change_01MAWR6XGGAJEDD6FDW1TDE7CX",
+    "base_commit": "aed2ee85e5a35bd07420a0d1ff8bc792bc5aac39",
     "target_base": "origin/main"
   },
   "checkpoints": [
     {
-      "id": "chk_selective_disclosure_1",
-      "summary": "Tightened public website documentation, assurance/trust/llms surfaces, and reference docs for selective disclosure; added selective-disclosure regression checks with negative/positive controls to tests/publication_provenance_test.ts; wired provenance tests into .github/workflows/docs-publish.yml; updated living specs.",
-      "input_digest": "sha256:8b5ebd027696da0de909a072693456713c74f11449aed19d09351daf6523c23c"
-    },
-    {
-      "id": "chk_selective_disclosure_2",
-      "summary": "Sanitized living spec paths and refreshed specs manifest prior to decapod validate.",
-      "input_digest": "sha256:be42d2af6092e5214f890b5f53ffe53b216e94a40f8f865be191d9a5c13b15d4"
-    },
-    {
-      "id": "chk_selective_disclosure_3",
-      "summary": "Approved plan and reconciled proof.required_profile.reviewed_sources_digest for updated .github/workflows/docs-publish.yml.",
-      "input_digest": "sha256:f56927cd23d7ccbfcef968a3e1437dd36fddd407bc7dfad4995d1c4c07227f10"
-    },
-    {
-      "id": "chk_selective_disclosure_4",
-      "summary": "Bound checkpoint to exact material tree, refreshed specs manifest, and reviewed living specs for container validation.",
-      "input_digest": "sha256:d4b52e1eeb897c97afbbdd29d7ca8d642bf5ca63d69c3e719513be2995a597c0"
-    },
-    {
-      "id": "chk_selective_disclosure_5",
-      "summary": "Materially updated OPERATIONS.md and SECURITY.md, refreshed specs manifest, recorded updated spec reviews, and checkpointed exact candidate.",
-      "input_digest": "sha256:98b6288c08332a28d232c301417bcd9f2317930d8b3fec332b6f03e099b63fac"
+      "id": "chk_optimism_01",
+      "summary": "Elevate decapodlabs.ai copy with grounded, builder-first optimism across index, products, enterprise, decapod, research, and llms.txt; verified 109/109 Deno tests and check-site.ts",
+      "input_digest": "sha256:fbee16908d1be7a3f64cd355e9e0b0c6fcfcb84b5e891008c7100d017b6c2df6"
     }
   ],
   "intents": {
-    "intent:change_01MAW42VZ53C5CCW1MN6P36NQN": {
+    "intent:change_01MAWR6XGGAJEDD6FDW1TDE7CX": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -208,14 +188,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAW42VZ53C5CCW1MN6P36NQN",
+      "id": "intent:change_01MAWR6XGGAJEDD6FDW1TDE7CX",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Tighten public website documentation and enforce selective-disclosure publication checks",
-      "refined_intent": "Tighten public website documentation and enforce selective-disclosure publication checks",
+      "raw_intent": "Elevate decapodlabs.ai copy with grounded, builder-first optimism",
+      "refined_intent": "Elevate decapodlabs.ai copy with grounded, builder-first optimism",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -228,7 +208,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Tighten public website documentation and enforce selective-disclosure publication checks",
+      "intent": "Elevate decapodlabs.ai copy with grounded, builder-first optimism",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -238,54 +218,54 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for selective-disclosure scanner and docs-publish.yml provenance gate.",
+          "reason": "Documented zero-structural-drift copy refinement and full 23-suite Deno regression verification",
           "reviewed_code_fingerprint": "d8931d77e6cd24addff953ed7f35d4ba46e7f8fbfbc99b4d3328a3da1bc5c70e",
-          "reviewed_diff_fingerprint": "d70fe4792dae5aaed144884ba830d71b8d94ff5b9f9229f1d95d4dc420d545b0",
-          "spec_material_hash": "c0f93a9de64ed394ae3ec79ecf413734e7b323f7d00bfab9857e99f2cf73428d"
+          "reviewed_diff_fingerprint": "edc0797cbe4570f3b8dd5e159ebf044b9846e045a735a8fb1e52e131fc26cfe1",
+          "spec_material_hash": "9e0ca8bd2d1162807b3b829707dbcbb6289e51af8801243f26c208ebff211601"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for buyer-facing assurance/trust/llms/reference-docs contracts and CI selective-disclosure gate.",
+          "reason": "Documented updated public copy surfaces across index, products, enterprise, decapod, research, and llms.txt",
           "reviewed_code_fingerprint": "d8931d77e6cd24addff953ed7f35d4ba46e7f8fbfbc99b4d3328a3da1bc5c70e",
-          "reviewed_diff_fingerprint": "d70fe4792dae5aaed144884ba830d71b8d94ff5b9f9229f1d95d4dc420d545b0",
-          "spec_material_hash": "44b3b5a66d6ebc2dc7982e83e0bd1f2dcea3baa902b68ae41a84ebccdfb19a35"
+          "reviewed_diff_fingerprint": "edc0797cbe4570f3b8dd5e159ebf044b9846e045a735a8fb1e52e131fc26cfe1",
+          "spec_material_hash": "813e448818aa1dfa535392dc5da5cb02bb2ee3cd127448ae2260570a69978e9f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Materially updated OPERATIONS.md for docs-publish.yml provenance gate and reviewed_sources_digest reconciliation.",
+          "reason": "Documented offline static check, 109/109 Deno test verification, and governed publication path",
           "reviewed_code_fingerprint": "d8931d77e6cd24addff953ed7f35d4ba46e7f8fbfbc99b4d3328a3da1bc5c70e",
-          "reviewed_diff_fingerprint": "d70fe4792dae5aaed144884ba830d71b8d94ff5b9f9229f1d95d4dc420d545b0",
-          "spec_material_hash": "b751a8a1b27aec6d528014f2170b5d45e20cf8c87a5858edb1660faf7fc96f1a"
+          "reviewed_diff_fingerprint": "edc0797cbe4570f3b8dd5e159ebf044b9846e045a735a8fb1e52e131fc26cfe1",
+          "spec_material_hash": "487b05c33cc6042167be593f50f2c7f7943ba2ec6a39c25dac717a0e3dce8fa0"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Materially updated SECURITY.md for fail-closed selective-disclosure gate and sanitized public security/reference surfaces.",
+          "reason": "Confirmed selective-disclosure compliance, zero em-dashes, and untouched 106-file signed portal bundle",
           "reviewed_code_fingerprint": "d8931d77e6cd24addff953ed7f35d4ba46e7f8fbfbc99b4d3328a3da1bc5c70e",
-          "reviewed_diff_fingerprint": "d70fe4792dae5aaed144884ba830d71b8d94ff5b9f9229f1d95d4dc420d545b0",
-          "spec_material_hash": "bd3af37ace2618a7593341d7767cfe8de4cf9e06bac6c70420fde8712166ea7f"
+          "reviewed_diff_fingerprint": "edc0797cbe4570f3b8dd5e159ebf044b9846e045a735a8fb1e52e131fc26cfe1",
+          "spec_material_hash": "38739afbd0d6ef6ca48ed839355e7ea37124226011d57554aaeb83265451b06e"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Tighten public website documentation and enforce selective-disclosure publication checks",
+      "title": "Elevate decapodlabs.ai copy with grounded, builder-first optimism",
       "todo_ids": [
-        "docs_01maw3s0mc4sqfnn"
+        "fend_01mawr0dt8vvvgc9"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798390218Z"
+      "updated_at": "1798409035Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:e6ef30c85f0bdf4e235d69c457a3d52e51cd1edf47ae9824bcae2f6a73d377dd",
+      "artifact_hash": "sha256:24cfde98e797d658d55fdb4761293840c16262987f3d3db1cdce54c5813e069f",
       "checks": [
         {
-          "name": "deno-test-suite",
+          "name": "deno-test-suite-109-of-109",
           "status": "passed"
         },
         {
@@ -298,20 +278,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAW42VZ53C5CCW1MN6P36NQN",
+            "intent_id": "intent:change_01MAWR6XGGAJEDD6FDW1TDE7CX",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAW42VZ53C5CCW1MN6P36NQN",
+            "intent_id": "intent:change_01MAWR6XGGAJEDD6FDW1TDE7CX",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAW42W865V6MASH56HAX2DFG",
+            "detail": "trajectory:branch_01MAWR6XNF515Z90ZKX2A97NZH",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAW42VZ53C5CCW1MN6P36NQN",
+            "intent_id": "intent:change_01MAWR6XGGAJEDD6FDW1TDE7CX",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -320,29 +300,31 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAW42W865V6MASH56HAX2DFG": {
+          "branch_01MAWR6XNF515Z90ZKX2A97NZH": {
             "evidence_only": true,
-            "id": "branch_01MAW42W865V6MASH56HAX2DFG",
-            "intent_id": "intent:change_01MAW42VZ53C5CCW1MN6P36NQN",
+            "id": "branch_01MAWR6XNF515Z90ZKX2A97NZH",
+            "intent_id": "intent:change_01MAWR6XGGAJEDD6FDW1TDE7CX",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "scripts/check-site.ts",
-                  "README.md",
-                  "docs/website-egress-inventory.md",
-                  "docs/cloud-app-publication.md",
-                  "assurance/index.html",
+                  "index.html",
+                  "products.html",
+                  "enterprise/index.html",
                   "decapod.html",
-                  "trust/index.html",
+                  "research/index.html",
                   "llms.txt",
-                  "tests/publication_provenance_test.ts",
-                  ".github/workflows/docs-publish.yml"
+                  "index.html",
+                  "products.html",
+                  "enterprise/index.html",
+                  "decapod.html",
+                  "research/index.html",
+                  "llms.txt"
                 ],
                 "proof_refs": [
                   "static-source",
-                  "deno-test-suite"
+                  "deno-test-suite-109-of-109"
                 ],
                 "scope": [
                   "root"
@@ -358,29 +340,32 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [
-        ".github/workflows/docs-publish.yml",
-        "README.md",
-        "assurance/index.html",
         "decapod.html",
-        "docs/cloud-app-publication.md",
-        "docs/website-egress-inventory.md",
+        "enterprise/index.html",
+        "index.html",
         "llms.txt",
-        "scripts/check-site.ts",
-        "tests/publication_provenance_test.ts",
-        "trust/index.html"
+        "products.html",
+        "research/index.html"
       ],
-      "intent_id": "intent:change_01MAW42VZ53C5CCW1MN6P36NQN",
-      "modified_files": [],
+      "intent_id": "intent:change_01MAWR6XGGAJEDD6FDW1TDE7CX",
+      "modified_files": [
+        "decapod.html",
+        "enterprise/index.html",
+        "index.html",
+        "llms.txt",
+        "products.html",
+        "research/index.html"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAW42W865V6MASH56HAX2DFG",
+      "run_id": "branch_01MAWR6XNF515Z90ZKX2A97NZH",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01maw3s0mc4sqfnn",
+      "task_id": "fend_01mawr0dt8vvvgc9",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

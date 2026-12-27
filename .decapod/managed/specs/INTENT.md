@@ -1,5 +1,11 @@
 # Intent
 
+## Grounded, Builder-First Editorial Elevation (`fend_01mawr0dt8vvvgc9`)
+
+Elevate the editorial voice across the primary public pages of `decapodlabs.ai` (`index.html`, `products.html`, `enterprise/index.html`, `decapod.html`, `research/index.html`, and `llms.txt`) toward calm, lucid, builder-first optimism grounded in shipped capabilities and reproducible proof:
+- **Empowerment Over Defensiveness (`index.html`, `products.html`, `enterprise/index.html`, `decapod.html`, `research/index.html`, `llms.txt`):** Frame spatial architecture, living specifications, metacognitive governance, custody, and commit-bound proof as durable engineering infrastructure that compounds what builders and coding agents accomplish together, enabling small teams to build at organizational scale while turning reliability into a catalyst for speed.
+- **Strict Preservation of All Verified Public Invariants:** Keep the single verbatim homepage metacognitive statement (`"Decapod gives agents metacognitive autonomy."`), `"Know your software."` metadata and closing heading, razor-concise hero lead (`"Decapod and Memoria built in. Free locally."`), ratified catalog pricing (`$50/mo` or `$552/yr` Contributor, `$20/mo` or `$220.80/yr` Observer / Operator, `$0` Darkmatter Local, 8% annual savings), Marketplace-first primary navigation, human-vs-AI-native BYOH/BYOA doctrine, Trust & Privacy contract v1.0.2, zero covert analytics, zero `U+2014` em-dashes, selective-disclosure boundaries, and all 106 SHA-256-pinned portal files in `cloud-app-manifest.json` byte-untouched.
+
 ## Selective-Disclosure Tightening & Permanent Website Publication Controls (`docs_01maw3s0mc4sqfnn`)
 
 Tighten public website documentation, technical assurance pages, agent index (`llms.txt`), and CI publication gates across `decapodlabs.ai` so public surfaces communicate shipped product capabilities, verifiable proof, and honest boundaries without exposing internal tracker IDs, backend implementation recipes, or private service repository names, while preserving all non-negotiable public invariants and 100% SHA-256 parity with `cloud-app-manifest.json`:
