@@ -180,9 +180,83 @@ if (tfEv.source?.before !== 'f5adaa9a2abd527ca399fedaeb2ff49d56305be1' || tfEv.s
   throw Error('invalid_twelve_frames_evidence_source');
 }
 
+// Marketplace-first header navigation & Official Decapod Plugins storefront regression checks.
+function extractFirstPrimaryNavLink(html: string): { href: string; label: string; attrs: string } | null {
+  const header = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/i)?.[0];
+  if (!header) return null;
+  const nav = header.match(/<nav\b[^>]*>[\s\S]*?<\/nav>/i)?.[0];
+  if (!nav) return null;
+  const firstAnchor = nav.match(/<a\b([^>]*)>([\s\S]*?)<\/a>/i);
+  if (!firstAnchor) return null;
+  const attrs = firstAnchor[1];
+  const href = attrs.match(/\bhref="([^"]+)"/i)?.[1] ?? '';
+  const label = firstAnchor[2].replace(/<[^>]+>/g, '').trim();
+  return { href, label, attrs };
+}
+// Negative control: a primary nav that does not start with /marketplace/ must fail the first-link check.
+const badNavSample = extractFirstPrimaryNavLink('<header><nav><a href="/products.html">Products</a><a href="/marketplace/">Marketplace</a></nav></header>');
+if (!badNavSample || badNavSample.href === '/marketplace/') throw Error('marketplace_nav_negative_control_failed');
+
+const marketplaceNavDocs = [
+  'index.html',
+  'products.html',
+  'decapod.html',
+  'marketplace/index.html',
+  'enterprise/index.html',
+  'assurance/index.html',
+  'trust/index.html',
+  'research/index.html',
+  'films/index.html',
+  'contact/index.html',
+  'specs/index.html',
+  'gate/index.html',
+  'clack/index.html',
+  'status/index.html',
+];
+for (const doc of marketplaceNavDocs) {
+  const html = await Deno.readTextFile(doc);
+  const firstLink = extractFirstPrimaryNavLink(html);
+  if (!firstLink || firstLink.href !== '/marketplace/' || firstLink.label !== 'Marketplace') {
+    throw Error(`marketplace_not_first_nav_link:${doc}`);
+  }
+  if (doc === 'marketplace/index.html' && !/\baria-current="page"/i.test(firstLink.attrs)) {
+    throw Error('marketplace_nav_missing_aria_current');
+  }
+}
+const marketplaceHtml = await Deno.readTextFile('marketplace/index.html');
+for (const req of [
+  'Official Decapod Plugins',
+  'Coming soon',
+  'id="publishers-coming-soon"',
+  'id="buyer-flow"',
+  'id="guarantees"',
+  'id="release"',
+  'grants_readiness: false',
+  'decapod.plugin.rpc.v1',
+  'capabilities',
+  'observe_graph',
+  'observe_delta',
+  'health',
+  'decapod ext verify',
+]) {
+  if (!marketplaceHtml.includes(req)) {
+    throw Error(`missing_marketplace_storefront_contract:${req}`);
+  }
+}
+for (const doc of ['index.html', 'products.html', 'decapod.html']) {
+  const html = await Deno.readTextFile(doc);
+  if (!html.includes('id="marketplace"') || !html.includes('href="/marketplace/"') || !html.includes('href="/marketplace/#publishers-coming-soon"')) {
+    throw Error(`missing_marketplace_prominence_section:${doc}`);
+  }
+}
+const storefrontJs = await Deno.readTextFile('marketplace/storefront.mjs');
+if (/\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write)\b/.test(storefrontJs)) {
+  throw Error('unsafe_dom_sink_in_marketplace_storefront');
+}
+
 // Compile the actual script without executing browser effects or requiring a
 // synthetic DOM. This catches JavaScript syntax failures without a new bundler.
 for (const script of ['main.js', 'pricing.js']) new Function(await Deno.readTextFile(script));
 if (!localAssets || !anchors) throw Error('unexpected_document_shape');
 await verifyLaunch();
-console.log(JSON.stringify({scope:'static_source',documents:checkedDocs.length,local_assets:localAssets,fragment_links:anchors,json_ld_blocks:jsonLdBlocks,sitemap_urls:sitemapUrls.length,javascript_compiled:true,fragment_resolution_controls:4,hosted_purchase_verified:false}));
+console.log(JSON.stringify({scope:'static_source',documents:checkedDocs.length,marketplace_first_nav_docs:marketplaceNavDocs.length,local_assets:localAssets,fragment_links:anchors,json_ld_blocks:jsonLdBlocks,sitemap_urls:sitemapUrls.length,javascript_compiled:true,fragment_resolution_controls:4,hosted_purchase_verified:false}));

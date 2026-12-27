@@ -94,6 +94,7 @@
   <div class="wrap nav-content">
     <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
     <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
+      <a class="nav-marketplace" href="/marketplace/">Marketplace</a>
       <a href="/#features">Features</a>
       <a href="/#architecture">Architecture</a>
       <div class="nav-dropdown">
@@ -113,7 +114,7 @@
           </a>
           <a href="/marketplace/" class="nav-dropdown-item">
             <img class="nav-product-icon" src="/assets/icons/decapod.webp" alt="" width="28" height="28">
-            <span class="nav-dropdown-copy"><strong>Marketplace</strong><span>Decapod plugins · Prelaunch</span></span>
+            <span class="nav-dropdown-copy"><strong>Marketplace</strong><span>Official Decapod Plugins · Prelaunch</span></span>
           </a>
           <a href="/clack/index.html" class="nav-dropdown-item">
             <img class="nav-product-icon" src="/assets/icons/clack.webp" alt="" width="28" height="28">
@@ -154,6 +155,7 @@
         <nav class="products-dock" aria-label="Jump to product">
           <a class="products-dock-pill is-blue" href="#darkmatter"><span class="products-dock-dot" aria-hidden="true"></span>Darkmatter</a>
           <a class="products-dock-pill is-orange" href="#decapod"><span class="products-dock-dot" aria-hidden="true"></span>Decapod</a>
+          <a class="products-dock-pill is-market" href="#marketplace"><span class="products-dock-dot" aria-hidden="true"></span>Marketplace</a>
           <a class="products-dock-pill is-teal" href="#clack"><span class="products-dock-dot" aria-hidden="true"></span>Clack</a>
           <a class="products-dock-pill is-indigo" href="#memoria-product"><span class="products-dock-dot" aria-hidden="true"></span>Memoria</a>
           <a class="products-dock-pill is-cyan" href="#amnion"><span class="products-dock-dot" aria-hidden="true"></span>Amnion</a>
@@ -350,6 +352,7 @@
             </div>
 
             <div class="product-hub-sublinks" aria-label="Decapod sections">
+              <a href="/marketplace/">Official Plugin Marketplace →</a>
               <a href="/decapod.html#thesis">Thesis →</a>
               <a href="/decapod.html#proof">Proof &amp; Evaluation →</a>
               <a href="/research/">Research &amp; Essays →</a>
@@ -373,6 +376,59 @@
                   </svg>
                 </div>
                 <span class="product-visual-chip"><span class="product-visual-chip-dot" aria-hidden="true"></span>INTENT · CUSTODY · TRAJECTORY · PROOF</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- DECAPOD MARKETPLACE -->
+      <article class="product-hub-card is-marketplace" id="marketplace" data-dl-spotlight data-dl-reveal aria-labelledby="productMarketplaceHeading">
+        <div class="product-stage-grid">
+          <div class="product-stage-copy">
+            <div class="product-hub-top">
+              <picture class="product-hub-icon-frame is-decapod">
+                <source type="image/webp" srcset="/assets/icons/decapod.webp">
+                <img class="product-hub-icon" src="/assets/icons/decapod.png" alt="Decapod Marketplace icon" width="58" height="58" decoding="sync">
+              </picture>
+              <div>
+                <span class="product-hub-badge">OFFICIAL DECAPOD PLUGINS · PRELAUNCH</span>
+                <h2 id="productMarketplaceHeading">Decapod Marketplace</h2>
+              </div>
+            </div>
+
+            <p class="product-stage-tagline">The curated App Store for Decapod. Extend the free, slim Decapod kernel with verified, precompiled <strong>Official Decapod Plugins</strong> delivered as platform-signed binaries with zero compiler required.</p>
+
+            <div class="product-pill-row" aria-label="Marketplace confinement guarantees">
+              <span class="product-pill">Official First-Party Plugins</span>
+              <span class="product-pill">Zero Compiler Install</span>
+              <span class="product-pill">Default-Deny Egress</span>
+              <span class="product-pill">grants_readiness: false</span>
+            </div>
+
+            <ul class="product-stage-notes">
+              <li><strong>Prelaunch catalog:</strong> Official Decapod Plugins launch first; submissions and purchases are currently closed. Local receipts stay independently verifiable offline even after removal.</li>
+              <li><strong>Bring your own plugins to market (Coming soon):</strong> Third-party submissions open after automated code and binary security scanning, isolated review pipelines, verified distribution, and publisher payouts are complete.</li>
+            </ul>
+
+            <div class="product-hub-actions">
+              <a class="btn btn-primary" href="/marketplace/">Explore Marketplace <span aria-hidden="true">→</span></a>
+              <a class="btn btn-ghost-dark" href="/marketplace/#publishers-coming-soon">Third-party publishing (Coming soon) <span aria-hidden="true">→</span></a>
+            </div>
+
+            <div class="product-hub-sublinks" aria-label="Marketplace resources">
+              <a href="/docs/decapod/reference/extensions/">Extension SDK guide →</a>
+              <a href="/specs/extension-sdk/">Extension SDK spec →</a>
+              <a href="/marketplace/#buyer-flow">Zero-compiler buyer flow →</a>
+              <a href="/marketplace/#guarantees">Confinement guarantees →</a>
+            </div>
+          </div>
+
+          <div class="product-stage-visual">
+            <div class="product-visual-frame" data-dl-tilt>
+              <div class="product-visual-screen is-emblem-stage">
+                <img src="/marketplace/layers.svg" width="620" height="350" alt="Decapod Marketplace layered verification diagram showing isolated read-only plugins attached to the slim Decapod kernel" loading="eager" decoding="sync">
+                <span class="product-visual-chip"><span class="product-visual-chip-dot" aria-hidden="true"></span>OFFICIAL PLUGINS · STRICT CONFINEMENT</span>
               </div>
             </div>
           </div>

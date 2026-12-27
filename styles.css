@@ -295,6 +295,39 @@ pre code {
   color: #ffffff;
 }
 
+.nav-links > a.nav-marketplace {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-weight: 600;
+  color: #0b4f6c;
+  background: rgba(11, 102, 136, 0.09);
+  border: 1px solid rgba(11, 102, 136, 0.28);
+  transition: background 0.16s var(--ease-molecular), border-color 0.16s var(--ease-molecular), color 0.16s var(--ease-molecular);
+}
+
+.nav-links > a.nav-marketplace:hover,
+.nav-links > a.nav-marketplace[aria-current="page"] {
+  background: rgba(11, 102, 136, 0.16);
+  border-color: rgba(11, 102, 136, 0.48);
+  color: #07384d;
+}
+
+.nav.nav-obsidian .nav-links > a.nav-marketplace {
+  color: #e6f6ff;
+  background: rgba(124, 198, 232, 0.14);
+  border: 1px solid rgba(124, 198, 232, 0.34);
+}
+
+.nav.nav-obsidian .nav-links > a.nav-marketplace:hover,
+.nav.nav-obsidian .nav-links > a.nav-marketplace[aria-current="page"] {
+  color: #ffffff;
+  background: rgba(124, 198, 232, 0.24);
+  border-color: rgba(124, 198, 232, 0.58);
+}
+
 .nav-links > a.nav-pricing {
   color: var(--ink);
   font-weight: 560;
@@ -2484,6 +2517,10 @@ pre code {
   border-color: rgba(249, 115, 22, 0.58);
 }
 
+.products-dock-pill.is-market:hover {
+  border-color: rgba(124, 198, 232, 0.62);
+}
+
 .products-dock-num {
   font-family: var(--font-mono);
   font-size: 10.5px;
@@ -2531,6 +2568,11 @@ pre code {
 .products-dock-pill.is-pincher .products-dock-dot {
   background: #f97316;
   box-shadow: 0 0 10px rgba(249, 115, 22, 0.78);
+}
+
+.products-dock-pill.is-market .products-dock-dot {
+  background: #7cc6e8;
+  box-shadow: 0 0 10px rgba(124, 198, 232, 0.78);
 }
 
 .products-body-wrap {
@@ -2594,11 +2636,17 @@ pre code {
 
 .product-hub-card.is-darkmatter,
 .product-hub-card.is-decapod,
+.product-hub-card.is-marketplace,
 .product-hub-card.is-clack,
 .product-hub-card.is-memoria,
 .product-hub-card.is-amnion,
 .product-hub-card.is-pincher {
   background: linear-gradient(165deg, rgba(17, 20, 28, 0.96) 0%, rgba(11, 13, 18, 0.99) 56%, rgba(6, 7, 10, 1) 100%);
+}
+
+.product-hub-card.is-marketplace {
+  --stage-accent: #7cc6e8;
+  --stage-glow: rgba(124, 198, 232, 0.13);
 }
 
 .product-hub-card.is-darkmatter {
@@ -10237,6 +10285,240 @@ html.dl-mobile-nav-open {
     padding: 5px 8px;
     font-size: 10px;
     min-height: 30px;
+  }
+}
+
+@media (max-width: 1240px) {
+  .nav-content {
+    gap: 12px;
+  }
+
+  .nav-links {
+    gap: 14px;
+  }
+}
+
+@media (max-width: 1080px) {
+  .nav-links {
+    gap: 10px;
+  }
+
+  .nav-links > a,
+  .nav-dropdown-trigger {
+    font-size: 12.6px;
+  }
+
+  .nav-links > a.nav-marketplace {
+    padding: 3px 9px;
+  }
+
+  .nav-right-actions .nav-talk {
+    display: none;
+  }
+}
+
+.dl-mobile-nav-links a.dl-mobile-nav-featured {
+  color: #e6f6ff;
+  background: rgba(124, 198, 232, 0.14);
+  border: 1px solid rgba(124, 198, 232, 0.34);
+  font-weight: 620;
+}
+
+/* Homepage Decapod Marketplace showcase */
+.marketplace-showcase-section {
+  position: relative;
+  z-index: 2;
+  padding: clamp(56px, 7vw, 96px) 0;
+  background: #07090e;
+  border-top: 1px solid var(--obsidian-border);
+  border-bottom: 1px solid var(--obsidian-border);
+  color: var(--obsidian-ink);
+}
+
+.marketplace-showcase-shell {
+  padding: clamp(24px, 3.6vw, 44px);
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse 68% 82% at 92% 10%, rgba(18, 110, 120, 0.24), transparent 60%),
+    linear-gradient(160deg, rgba(16, 22, 32, 0.96) 0%, rgba(10, 13, 19, 0.98) 65%, rgba(7, 9, 14, 1) 100%);
+  border: 1px solid rgba(124, 198, 232, 0.24);
+  box-shadow: var(--obsidian-bevel), 0 28px 72px rgba(0, 0, 0, 0.45);
+}
+
+.marketplace-showcase-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.marketplace-showcase-head h2 {
+  margin: 10px 0 0;
+  font-size: clamp(1.75rem, 3.2vw, 2.55rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  color: #ffffff;
+}
+
+.marketplace-showcase-head h2 span {
+  color: #7cc6e8;
+}
+
+.marketplace-showcase-lead {
+  max-width: 44rem;
+  margin: 14px 0 0;
+  color: var(--obsidian-secondary);
+  font-size: 1rem;
+  line-height: 1.62;
+}
+
+.marketplace-status-pill,
+.marketplace-coming-soon-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: rgba(124, 198, 232, 0.14);
+  border: 1px solid rgba(124, 198, 232, 0.36);
+  color: #cbeeff;
+}
+
+.marketplace-showcase-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 26px;
+}
+
+.marketplace-pillar-card {
+  padding: 20px;
+  border-radius: 14px;
+  background: rgba(7, 9, 14, 0.68);
+  border: 1px solid var(--obsidian-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.marketplace-pillar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.marketplace-pillar-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #93c5fd;
+}
+
+.marketplace-pillar-card h3 {
+  margin: 2px 0 0;
+  font-size: 1.05rem;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+}
+
+.marketplace-pillar-card p {
+  margin: 0;
+  color: var(--obsidian-secondary);
+  font-size: 0.92rem;
+  line-height: 1.56;
+}
+
+.marketplace-showcase-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+.marketplace-showcase-actions .text-link {
+  color: #9cdaf0;
+}
+
+/* Decapod page Marketplace section */
+.decapod-marketplace-panel {
+  margin-top: 24px;
+  padding: clamp(22px, 3vw, 32px);
+  border-radius: 18px;
+  background: #0b0e16;
+  color: #f4f6f9;
+  border: 1px solid rgba(124, 198, 232, 0.28);
+}
+
+.decapod-marketplace-panel h3 {
+  color: #ffffff;
+  margin: 8px 0 0;
+  font-size: 1.15rem;
+}
+
+.decapod-marketplace-panel p {
+  color: #c2ccd8;
+  font-size: 0.94rem;
+  line-height: 1.58;
+}
+
+.decapod-marketplace-panel code {
+  background: rgba(124, 198, 232, 0.14);
+  color: #d8effa;
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+
+.decapod-marketplace-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.decapod-marketplace-box {
+  padding: 18px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.decapod-marketplace-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+@media (max-width: 900px) {
+  .marketplace-showcase-pillars,
+  .decapod-marketplace-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .marketplace-showcase-actions,
+  .decapod-marketplace-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .marketplace-showcase-actions .btn,
+  .decapod-marketplace-actions .btn {
+    width: 100%;
+    justify-content: center;
   }
 }
 

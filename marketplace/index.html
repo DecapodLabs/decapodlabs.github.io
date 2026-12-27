@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
-  <title>Plugin Marketplace · Decapod Labs</title>
-  <meta name="description" content="Explore the planned Decapod plugin marketplace, learn how publishers prepare a release and read the extension SDK guide.">
+  <title>Plugin Marketplace · Official Decapod Plugins · Decapod Labs</title>
+  <meta name="description" content="The curated App Store for Decapod: verified, precompiled Official Decapod Plugins that extend the free slim Decapod kernel without a compiler or vendor lock-in.">
   <link rel="canonical" href="https://decapodlabs.ai/marketplace/">
   <link rel="describedby" href="/llms.txt" type="text/plain">
   <link rel="icon" href="/assets/favicon.png">
@@ -16,69 +16,179 @@
   <a class="skip" href="#main">Skip to marketplace</a>
   <header>
     <div class="wrap bar">
-      <a href="/"><img class="logo" src="/assets/logo-b.png" width="132" height="44" alt="Decapod Labs home"></a>
+      <a class="brand" href="/"><img class="logo" src="/assets/logo-b.png" width="132" height="44" alt="Decapod Labs home"></a>
       <nav aria-label="Main">
+        <a class="nav-marketplace" href="/marketplace/" aria-current="page">Marketplace</a>
         <a href="/products.html">Products</a>
-        <a href="/marketplace/" aria-current="page">Marketplace</a>
+        <a href="/decapod.html">Decapod</a>
         <a href="/docs/">Docs</a>
       </nav>
       <a class="install" href="/docs/decapod/quickstart/">Install Decapod</a>
     </div>
   </header>
+
   <main id="main" class="wrap">
-    <div class="bar heading">
-      <h1>Marketplace</h1>
-      <span class="tag">Prelaunch</span>
-    </div>
-    <section class="hero" aria-labelledby="feature">
+    <section class="hero" aria-labelledby="marketplaceHeroTitle">
       <img class="art" src="/marketplace/layers.svg" alt="" width="620" height="350">
       <div class="copy">
-        <div class="product"><img src="/assets/icons/decapod.webp" width="32" height="32" alt="">Decapod</div>
-        <h2 id="feature">Build a plugin.</h2>
-        <p>Bring a tool your team already uses into Decapod. Start with a read-only extension that reports what it found.</p>
-        <a class="primary" href="/docs/decapod/reference/extensions/">Read the SDK guide <span aria-hidden="true">→</span></a>
+        <div class="hero-badges">
+          <span class="product"><img src="/assets/icons/decapod.webp" width="24" height="24" alt="">Official Decapod Plugins</span>
+          <span class="tag">Prelaunch</span>
+        </div>
+        <h1 id="marketplaceHeroTitle">The curated App Store for Decapod.</h1>
+        <p>Verified, precompiled plugins that snap into the free Decapod kernel without a compiler or vendor lock-in. Launching first with Official Decapod Plugins built and signed by Decapod Labs.</p>
+        <div class="hero-actions">
+          <a class="primary" href="#browse">Explore capabilities <span aria-hidden="true">→</span></a>
+          <a class="secondary" href="#publishers-coming-soon">Third-party publishing <span class="pill-soon">Coming soon</span></a>
+        </div>
+        <ul class="hero-signals" aria-label="Storefront guarantees">
+          <li>Free local kernel forever</li>
+          <li>Platform-signed binaries</li>
+          <li>Zero compiler install</li>
+          <li>Default-deny egress</li>
+        </ul>
       </div>
     </section>
-    <section class="catalog" aria-labelledby="browse">
-      <div class="bar">
-        <h2 id="browse">Plugins</h2>
-        <input hidden id="search" type="search" aria-label="Search by task, plugin or publisher" placeholder="Search by task, plugin or publisher">
+
+    <section class="catalog" id="catalog" aria-labelledby="browse">
+      <div class="catalog-head">
+        <div>
+          <span class="eyebrow">OFFICIAL CATALOG · PRELAUNCH</span>
+          <h2 id="browse">Official Decapod Plugins</h2>
+        </div>
+        <input hidden id="search" type="search" aria-label="Search plugins by capability, name, or publisher" placeholder="Search capabilities or plugins">
       </div>
-      <p id="status" role="status">The marketplace is in prelaunch. Submissions and purchases are closed.</p>
+      <div class="filter-pills" id="categoryFilters" role="group" aria-label="Filter capabilities by category">
+        <button type="button" class="filter-pill is-active" data-category="all" aria-pressed="true">All capabilities</button>
+        <button type="button" class="filter-pill" data-category="architecture" aria-pressed="false">Code &amp; Architecture</button>
+        <button type="button" class="filter-pill" data-category="security" aria-pressed="false">Security &amp; Confinement</button>
+        <button type="button" class="filter-pill" data-category="infrastructure" aria-pressed="false">Infrastructure &amp; CI</button>
+        <button type="button" class="filter-pill" data-category="knowledge" aria-pressed="false">Knowledge &amp; Recall</button>
+      </div>
+      <div class="status-banner">
+        <p id="status" role="status">Official Decapod Plugins are in prelaunch. Submissions and purchases are closed.</p>
+        <p class="status-note">No placeholder listings or mock checkouts. Reviewed releases appear here only after owner approval, public listing, and exact binary signing.</p>
+      </div>
       <div id="results"></div>
     </section>
-    <div class="columns">
-      <section aria-labelledby="publishers">
-        <h2 id="publishers">Who publishes here?</h2>
-        <h3>Official Plugins</h3>
-        <p>Decapod Labs will publish its own plugins as closed source. Only Decapod Labs releases qualify for the Official label.</p>
-        <h3>Independent publishers</h3>
-        <p>Publishers can choose open or closed source. A plugin can be free or paid under either model. Payment never grants official status.</p>
-        <h3>Install a plugin</h3>
-        <p>When installation opens, check the supported platforms and Decapod versions before choosing a release. Review its permissions and data use. Unsupported platforms cannot install it.</p>
-        <p>Sign in with the GitHub account that owns the plugin. Decapod will fetch and verify a compatible signed binary. You won’t need a source checkout, SDK or compiler.</p>
-      </section>
-      <section aria-labelledby="release">
-        <h2 id="release">Prepare a release</h2>
-        <ol>
-          <li>Build a small evidence reader using the <a href="/specs/extension-sdk/">extension API</a>. Compile a standard I/O executable for each supported platform. Declare its read access, architecture and required API version.</li>
-          <li>Check the manifest with <a href="/docs/decapod/reference/extensions/#verifying-an-extension-manifest-decapod-ext-verify"><code>decapod ext verify</code></a>. Test the reader on isolated fixtures, including a denied write. Passing a local test grants no installation rights.</li>
-          <li>When submissions open, sign in with GitHub, verify publisher ownership and submit the compiled release for review.</li>
-          <li>Each build needs marketplace owner approval, a public listing and signing before distribution.</li>
+
+    <section class="section-band" id="buyer-flow" aria-labelledby="buyerFlowHeading">
+      <div class="section-head">
+        <span class="eyebrow">BUYER FLOW · ZERO COMPILER</span>
+        <h2 id="buyerFlowHeading">Compiled binaries, verified on arrival.</h2>
+        <p>When installation opens, buyers never need a source checkout, toolchain, or extension SDK. Decapod resolves the exact signed binary for your machine.</p>
+      </div>
+      <ol class="flow-grid">
+        <li class="flow-card">
+          <span class="step-label">Step 1</span>
+          <h3>Sign in with GitHub</h3>
+          <p>Authenticate with the GitHub account that owns your plugin. Review supported OS/architecture targets, declared permissions, and data-use disclosures before choosing a release. Unsupported platforms cannot install it.</p>
+        </li>
+        <li class="flow-card">
+          <span class="step-label">Step 2</span>
+          <h3>Fetch &amp; verify exact signed binary</h3>
+          <p>Decapod fetches the precompiled, platform-signed binary matching your OS and architecture and verifies its exact cryptographic digest before execution. Zero compiler or local build step required.</p>
+        </li>
+        <li class="flow-card">
+          <span class="step-label">Step 3</span>
+          <h3>Restore anywhere &amp; keep offline receipts</h3>
+          <p>Restore your plugins on another device or remove them anytime without vendor lock-in. Local execution receipts stay independently verifiable offline even after removal.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="section-band" id="guarantees" aria-labelledby="guaranteesHeading">
+      <div class="section-head">
+        <span class="eyebrow">TRUST &amp; CONFINEMENT GUARANTEES</span>
+        <h2 id="guaranteesHeading">Plugins observe. The kernel decides.</h2>
+        <p>Every plugin distributed through the Decapod Marketplace obeys the same fail-closed isolation and verification boundaries enforced by the local Decapod kernel.</p>
+      </div>
+      <div class="guarantees-grid">
+        <article class="guarantee-card">
+          <h3><code>grants_readiness: false</code></h3>
+          <p>Plugins emit strictly advisory observations. No plugin output can satisfy, override, or bypass <code>decapod validate</code> proof gates.</p>
+        </article>
+        <article class="guarantee-card">
+          <h3>Default-deny egress</h3>
+          <p>Outbound network access is denied by default. Only explicitly allowlisted HTTPS hosts are permitted; IP literals, SSRF/IMDS targets, and unallowlisted redirects fail closed.</p>
+        </article>
+        <article class="guarantee-card">
+          <h3>Owner-reviewed exact binary digests</h3>
+          <p>Each compiled release artifact undergoes owner review and exact SHA-256 digest pinning before distribution to buyers.</p>
+        </article>
+        <article class="guarantee-card">
+          <h3>Public listing before platform signing</h3>
+          <p>Every approved release must publish its targets, read permissions, and data-use declarations in a public listing before platform signing.</p>
+        </article>
+        <article class="guarantee-card">
+          <h3>Strict <code>decapod.plugin.rpc.v1</code> boundary</h3>
+          <p>Scrubbed stdio JSON-RPC (or <code>wasm32-wasip2</code>) enforces the 4-method read-only contract (<code>capabilities</code>, <code>observe_graph</code>, <code>observe_delta</code>, <code>health</code>) with zero ambient host secrets.</p>
+        </article>
+        <article class="guarantee-card">
+          <h3>Local kernel stays free forever</h3>
+          <p>Work offline without an account. The slim Decapod kernel retains sole authority over validation, worktrees, and commit-bound shipping proof.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-band coming-soon-band" id="publishers-coming-soon" aria-labelledby="comingSoonHeading">
+      <div class="coming-soon-card">
+        <div class="coming-soon-head">
+          <div>
+            <span class="eyebrow">INDEPENDENT PUBLISHERS</span>
+            <h2 id="comingSoonHeading">Bring your own plugins to market</h2>
+          </div>
+          <span class="badge-coming-soon">Coming soon</span>
+        </div>
+        <p class="coming-soon-lead">Decapod Marketplace launches first with verified <strong>Official Decapod Plugins</strong> built and signed by Decapod Labs (closed source; only Decapod Labs releases qualify for the Official label). Third-party plugin submissions are coming once our end-to-end publisher safety and settlement infrastructure is complete.</p>
+        <ul class="roadmap-grid" aria-label="Prerequisites for third-party publishing">
+          <li><strong>Automated security scanning</strong><span>Static analysis and compiled binary scanning on every submitted build.</span></li>
+          <li><strong>Isolated review pipelines</strong><span>Hermetic conformance checks and owner-reviewed exact artifact digests.</span></li>
+          <li><strong>Verified distribution</strong><span>Signed multi-platform OS/arch binary hosting with public permission listings.</span></li>
+          <li><strong>Publisher billing &amp; payouts</strong><span>Verified publisher identity, licensing, and automated payout settlement.</span></li>
+        </ul>
+        <p class="coming-soon-foot">Both open-source and closed-source compiled plugins will be supported when third-party publishing opens (payment never grants Official status). Curious developers can read the open <code>decapod.plugin.rpc.v1</code> extension SDK documentation today.</p>
+        <div class="coming-soon-actions">
+          <a class="primary" href="/docs/decapod/reference/extensions/">Read the Extension SDK guide <span aria-hidden="true">→</span></a>
+          <a class="secondary" href="/specs/extension-sdk/">Inspect Extension SDK spec <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-band release-section" id="release" aria-labelledby="releaseHeading">
+      <div class="columns">
+        <div>
+          <span class="eyebrow">DEVELOPER PREVIEW · EXTENSION SDK</span>
+          <h2 id="releaseHeading">Prepare a release</h2>
+          <p>You can design and locally test read-only extensions against the open <code>decapod.plugin.rpc.v1</code> contract ahead of third-party marketplace submissions.</p>
+          <p>Both open-source and closed-source compiled binaries target the same manifest, confinement, and conformance harness.</p>
+          <p class="sdk-link-row"><a href="https://github.com/DecapodLabs/decapod/issues/2765">Track the versioned starter and conformance tools <span aria-hidden="true">→</span></a></p>
+        </div>
+        <ol class="release-steps">
+          <li><strong>Implement the 4-method read-only contract.</strong> Build a scrubbed stdio JSON-RPC executable (or <code>wasm32-wasip2</code> component) implementing <code>decapod.plugin.rpc.v1</code>: <code>capabilities</code>, <code>observe_graph</code>, <code>observe_delta</code>, and <code>health</code>. Compile binaries for each supported OS/architecture target (open-source or closed-source).</li>
+          <li><strong>Declare exact capabilities and egress.</strong> Write a <code>decapod.extension-manifest.v1</code> manifest (<a href="/specs/extension-sdk/">Extension SDK spec</a>) pinning target binary digests, read scope, explicit HTTPS host allowlists (or offline default-deny), and <code>grants_readiness: false</code>.</li>
+          <li><strong>Verify locally with <code>decapod ext verify</code>.</strong> Validate the manifest and artifact against <a href="/docs/decapod/reference/extensions/#verifying-an-extension-manifest-decapod-ext-verify"><code>decapod ext verify</code></a> using isolated fixtures, including denied-write and default-deny egress negative controls. Passing local verification proves contract conformance and never grants installation rights.</li>
+          <li><strong>Submit when third-party publishing opens.</strong> Once independent submissions open, sign in with GitHub, verify publisher ownership, and submit compiled releases for automated security scanning, owner approval, public listing, and platform signing.</li>
         </ol>
-        <a href="https://github.com/DecapodLabs/decapod/issues/2765">Track the versioned starter and conformance tools <span aria-hidden="true">→</span></a>
-      </section>
-    </div>
-    <aside>
+      </div>
+    </section>
+
+    <aside class="kernel-callout">
       <img src="/assets/icons/decapod.webp" alt="" width="48" height="48">
-      <p><strong>Local Decapod stays free.</strong> Work offline without an account. The kernel keeps control of validation and the evidence required to ship.</p>
-      <a href="/decapod.html">Explore Decapod <span aria-hidden="true">→</span></a>
+      <p><strong>Local Decapod stays free forever.</strong> Work offline without an account. The slim kernel keeps sole control of validation, worktrees, and the commit-bound evidence required to ship.</p>
+      <div class="callout-links">
+        <a href="/decapod.html">Explore Decapod <span aria-hidden="true">→</span></a>
+        <a href="/trust/index.html">Trust &amp; Privacy <span aria-hidden="true">→</span></a>
+      </div>
     </aside>
   </main>
+
   <footer class="wrap bar">
-    <a href="/"><img class="logo" src="/assets/logo-b.png" width="111" height="37" alt="Decapod Labs home"></a>
+    <a class="brand" href="/"><img class="logo" src="/assets/logo-b.png" width="111" height="37" alt="Decapod Labs home"></a>
     <nav aria-label="Footer">
-      <a href="/trust/">Trust</a>
+      <a href="/products.html">Products</a>
+      <a href="/specs/extension-sdk/">Extension SDK</a>
+      <a href="/trust/index.html">Trust &amp; Privacy</a>
       <a href="/contact/">Contact</a>
     </nav>
   </footer>

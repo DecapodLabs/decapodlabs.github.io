@@ -1,12 +1,16 @@
 # Interfaces
 
-## Public plugin discovery
+## Public plugin discovery & Marketplace-first navigation (`cicd_01matnxawdta6c0s`)
+
+- **Primary Header Navigation Contract (27 site-owned routes + `scripts/check-site.ts`):** Every updated site-owned public route places `<a class="nav-marketplace" href="/marketplace/">Marketplace</a>` (or with `aria-current="page"` on `marketplace/index.html`) as the first link inside primary `<header><nav>`, verified across all 14 primary public routes by `extractFirstPrimaryNavLink` in `scripts/check-site.ts` and across all 13 Molecular Continuity routes by `tests/molecular_continuity_test.ts`. `main.js` mirrors Marketplace first in `#dlMobileNavDrawer` and `CMD_ITEMS`, and `/specs/` pages place `/marketplace/` first in `.dl-noscript-drawer`. All 106 portal bundle artifacts pinned in `cloud-app-manifest.json` (`pricing.html`, `pricing/index.html`, `darkmatter/`, `admin/`, `cloud/`, `signup/`, `metrics/`, `404.html`, `pricing.js`, `shared/pricing-catalog.js`) remain unmodified to preserve signed bundle provenance.
+- **Public Storefront Sections & Progressive Category Filters (`GET /marketplace/`, `marketplace/storefront.css`, `marketplace/storefront.mjs`):** `marketplace/index.html` exposes stable fragment anchors `#catalog`, `#browse`, `#buyer-flow`, `#guarantees`, `#publishers-coming-soon`, and `#release`, spotlighting Official Decapod Plugins first and marking independent third-party publishing explicitly as `Coming soon`. `#categoryFilters` provides progressive-enhancement category buttons (`all`, `architecture`, `security`, `infrastructure`, `knowledge`); when JavaScript executes, `marketplace/storefront.mjs` filters reviewed `catalog.json` entries (or renders honest category-specific prelaunch status while `listings` is empty) using DOM text APIs only with zero unsafe HTML sinks under the page's strict `default-src 'none'` CSP.
+- **Cross-Page Entry Anchors (`GET /#marketplace`, `GET /products.html#marketplace`, `GET /decapod.html#marketplace`):** Homepage, Products, and Decapod pages each expose an `#marketplace` showcase landmark linking directly to `/marketplace/`, `/marketplace/#publishers-coming-soon`, and the extension SDK documentation (`/docs/decapod/reference/extensions/`, `/specs/extension-sdk/`).
 
 The /marketplace/ page requests /marketplace/catalog.json without credentials or redirects. The decapod.marketplace.public.v1 projection contains public listing metadata only. A missing, oversized, malformed, duplicate, private or inconsistent snapshot must leave no active result links. Catalog entries have a canonical lowercase slug. The storefront constructs local detail paths from that slug and renders publisher text as text. Official attribution requires the reviewed organization ID and reserved slug to match. The publishing pipeline verifies identity before releasing this projection.
 
 The prelaunch v1 projection accepts only approved public releases. Each entry declares one searchable task, supported Decapod versions and target identifiers, permissions, data use, support and availability. Pending, available, unavailable and withdrawn describe distribution status independently of approval. A valid listing never authorizes installation. Only local detail links are rendered.
 
-This page cannot approve releases, issue a signature, establish entitlement or start a transaction. Those operations belong to separate authenticated services. The existing Pro checkout and generated commercial publication assets are outside this change. Validate all local links, catalog fixtures and listing page canonicals through scripts/check-site.ts. A static-source pass establishes neither service readiness nor hosted commerce.
+This page cannot approve releases, issue a signature, establish entitlement or start a transaction. Those operations belong to separate authenticated services. The existing Pro checkout and generated commercial publication assets are outside this change. Validate all local links, primary header Marketplace ordering, catalog fixtures and listing page canonicals through scripts/check-site.ts. A static-source pass establishes neither service readiness nor hosted commerce.
 
 ## `20261225-darkmatter-153-pricing-polish` 106-File Portal Surface & Darkmatter `#159` HUD Parity (`cicd_01masrjk5m26446f`)
 
@@ -719,7 +723,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d32b1c6e50d7c28aaf8f0d5665fab7b1c84fda4173ef2cccd3f6454c95b20634`
+- Repository signal fingerprint: `7f1364fc69cd473921d6dba7300c7c0bfa6799b08368e2c485b3f0da493f6fd9`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (24 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

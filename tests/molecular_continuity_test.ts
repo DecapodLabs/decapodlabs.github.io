@@ -53,6 +53,7 @@ Deno.test('Unified unibody navigation bar and uniform styles.css cache-buster ho
     assert(header.length > 0, `${page} missing <header>`);
 
     // Exact primary navigation link order across every public route
+    const idxMarketplace = header.indexOf('class="nav-marketplace" href="/marketplace/">Marketplace</a>');
     const idxFeatures = header.indexOf('href="/#features">Features</a>');
     const idxArch = header.indexOf('href="/#architecture">Architecture</a>');
     const idxProducts = header.indexOf('href="/products.html" class="nav-dropdown-trigger"');
@@ -61,14 +62,15 @@ Deno.test('Unified unibody navigation bar and uniform styles.css cache-buster ho
     const idxDocs = header.indexOf('href="https://decapodlabs.ai/docs/">Docs</a>');
     const idxPricing = header.indexOf('class="nav-pricing" href="/#pricing">Pricing</a>');
     assert(
-      idxFeatures > 0 &&
+      idxMarketplace > 0 &&
+        idxFeatures > idxMarketplace &&
         idxArch > idxFeatures &&
         idxProducts > idxArch &&
         idxTeams > idxProducts &&
         idxResearch > idxTeams &&
         idxDocs > idxResearch &&
         idxPricing > idxDocs,
-      `${page} header must enforce exact unified link order: Features -> Architecture -> Products -> For teams -> Research -> Docs -> Pricing`,
+      `${page} header must enforce exact unified link order: Marketplace -> Features -> Architecture -> Products -> For teams -> Research -> Docs -> Pricing`,
     );
 
     // Cohesive right-side action cluster: GitHub icon + Talk to us + Open Darkmatter
