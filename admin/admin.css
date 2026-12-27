@@ -2565,7 +2565,7 @@
   }
 }
 
-/* Pending Governance Decisions (#559) */
+/* Pending Governance Decisions */
 .admin-gov-panel {
   margin: 56px 16px 16px;
   padding: 16px 18px;
@@ -2779,7 +2779,7 @@
   color: var(--ds-fg-muted);
 }
 
-/* Unified Darkmatter Full-Viewport Stage & Non-Destructive Overlay Drawers (#613/#614) */
+/* Unified Darkmatter Full-Viewport Stage & Non-Destructive Overlay Drawers */
 body.dm-unified-app {
   background: var(--ds-bg, #070b13);
   color: var(--ds-fg, #e8eff9);

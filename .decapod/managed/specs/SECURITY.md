@@ -1,5 +1,10 @@
 # Security
 
+## Full-Estate Selective-Disclosure Coverage Including Exported Web Portal (`docs_01mawtab0ktx03dr`)
+
+- **Zero-Exemption Public Surface Gate (`tests/publication_provenance_test.ts`, `cloud-app-manifest.json`):** Extends the deterministic selective-disclosure scanner in `tests/publication_provenance_test.ts` to cover all 106 manifest-pinned portal files alongside site-owned pages, blocking internal tracker HTML comments, private service/repository markers, private doctrine filenames, and `DO NOT PUBLISH` banners across every published route on `decapodlabs.ai`.
+- **Verified Clean Portal Bundle Provenance (`darkmatter/index.html`, `admin/index.html`, `cloud/admin/index.html`, `admin/*.{js,css}`, `signup/signup.js`):** Re-exports the 106-file portal bundle from clean source (`source_clean: true`, `106/106` SHA-256 digests verified) with zero internal tracker comments, zero inline `<script>` tags, `<meta name="referrer" content="no-referrer">`, zero unsafe DOM sinks, and zero `U+2014` em-dashes.
+
 ## Founder-Vocabulary Public Copy Hygiene & Portal Custody (`code_01mawry42q5k73vj`)
 
 - **Selective-Disclosure & Zero-Em-Dash Compliance:** All updated headlines, leads, and living-spec sections contain strictly public product terminology and verifiable proof references with zero private repository markers, zero internal issue numbers, zero fabricated certifications or SLAs, zero third-party analytics, and zero `U+2014` em-dashes, while leaving all 106 SHA-256-pinned portal files in `cloud-app-manifest.json`, `trust/index.html` (contract v1.0.2), and `scripts/check-site.ts` byte-untouched.
@@ -328,7 +333,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6ae58d80d354a7b8245c86af6acd45a485f2f42471e1d79f3daf58ff920cf3ed`
+- Repository signal fingerprint: `cdf0d24d47af6e8d33715f73072fe6f6f10af6513fbbb3eff3b2ad832657cd21`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (24 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

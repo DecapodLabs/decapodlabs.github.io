@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "b443e4db184b671972fcbef4efd90f1409f587f9",
+    "accepted_commit": "4ffc23be343ad8b945adb9b3a8e6ea17315c1bf6",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -166,39 +166,19 @@
     }
   },
   "change": {
-    "id": "change_01MAWS7FBFAWVMJWB2EBKVCC5Q",
-    "base_commit": "b443e4db184b671972fcbef4efd90f1409f587f9",
+    "id": "change_01MAWTBFWTVWQG91YERF19668J",
+    "base_commit": "4ffc23be343ad8b945adb9b3a8e6ea17315c1bf6",
     "target_base": "origin/main"
   },
   "checkpoints": [
     {
-      "id": "feat_01maws6kz8bx4cns-v1",
-      "summary": "Refocus /marketplace/ onto the 7 Official Decapod Plugins with Free GitHub vs Darkmatter Pro badges, Official All-Access, and understated Coming soon third-party note",
-      "input_digest": "sha256:d78d4960f2d5c138e43413e5178e4d87518158d083e779e3ddf839a35d513c71"
-    },
-    {
-      "id": "feat_01maws6kz8bx4cns-v2",
-      "summary": "Record SECURITY.md and OPERATIONS.md spec reviews",
-      "input_digest": "sha256:ba0de44c896d1260d32abd79d8829ccd022d5caabe2ea8550a335aab72f01fd7"
-    },
-    {
-      "id": "feat_01maws6kz8bx4cns-v3",
-      "summary": "Merge origin/main (PR #364), refresh specs, and bind exact post-merge tree",
-      "input_digest": "sha256:95dd555b7878b3144fa525fa63bd63ea064d26cddc2eb56019fbefe3538901f8"
-    },
-    {
-      "id": "feat_01maws6kz8bx4cns-v4",
-      "summary": "Re-record post-merge spec reviews bound to exact committed diff",
-      "input_digest": "sha256:bf54ba1c6e45426e04dfe7442c41c1e73ed41170b66de0e6f463b3d01b905a75"
-    },
-    {
-      "id": "feat_01maws6kz8bx4cns-v5",
-      "summary": "Preserve #release anchor for accepted-base verifier compatibility and reconcile reviewed_sources_digest",
-      "input_digest": "sha256:f01aae4da5aefd881fb3a8bcf99798872fcf306fe71101d18fc86c6ffbb9c264"
+      "id": "chk_portal_scrub_01",
+      "summary": "Refresh 106-file web portal bundle with scrubbed internal comments and remove HTML portal exemption from selective-disclosure provenance gate",
+      "input_digest": "sha256:2fe22a1682e511ab5c6ee636cdc4f990fa00c39b451efa448939027c76c3a2c8"
     }
   ],
   "intents": {
-    "intent:change_01MAWS7FBFAWVMJWB2EBKVCC5Q": {
+    "intent:change_01MAWTBFWTVWQG91YERF19668J": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -208,14 +188,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAWS7FBFAWVMJWB2EBKVCC5Q",
+      "id": "intent:change_01MAWTBFWTVWQG91YERF19668J",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Site Wave 3: Refocus /marketplace/ onto the 7 Official Decapod Plugins and their concrete features (rebased on PR #363)",
-      "refined_intent": "Site Wave 3: Refocus /marketplace/ onto the 7 Official Decapod Plugins and their concrete features (rebased on PR #363)",
+      "raw_intent": "Refresh published web portal bundle with scrubbed internal comments and tighten provenance gate",
+      "refined_intent": "Refresh published web portal bundle with scrubbed internal comments and tighten provenance gate",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -228,7 +208,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Site Wave 3: Refocus /marketplace/ onto the 7 Official Decapod Plugins and their concrete features (rebased on PR #363)",
+      "intent": "Refresh published web portal bundle with scrubbed internal comments and tighten provenance gate",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -238,89 +218,167 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md with preserved #release anchor on understated SDK links inside #publishers-coming-soon.",
-          "reviewed_code_fingerprint": "6ae58d80d354a7b8245c86af6acd45a485f2f42471e1d79f3daf58ff920cf3ed",
-          "reviewed_diff_fingerprint": "485e62fe73bf40c5b348f5e52d8c1ba872ccade2c4d278f509dc5946dc77577b",
-          "spec_material_hash": "6212c22f2ab6e543b8765eb12a542022e735a60bda9d57dfcd03347baf0edc98"
+          "reason": "Documented scrubbed 106-file portal sync and unified HTML provenance scanner",
+          "reviewed_code_fingerprint": "cdf0d24d47af6e8d33715f73072fe6f6f10af6513fbbb3eff3b2ad832657cd21",
+          "reviewed_diff_fingerprint": "4bbeded53a3a9925a4af1d68d82aae1b7dd56cf0a6997e1c267bb2f343286bba",
+          "spec_material_hash": "d47c0dd0c8ddd957cea04aac8fc0cf7e84f9d1a4d88347cc7ae0643334e470b7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md with preserved #release anchor alongside all 7 Official Decapod Plugins and Free GitHub vs Darkmatter Pro badges.",
-          "reviewed_code_fingerprint": "6ae58d80d354a7b8245c86af6acd45a485f2f42471e1d79f3daf58ff920cf3ed",
-          "reviewed_diff_fingerprint": "485e62fe73bf40c5b348f5e52d8c1ba872ccade2c4d278f509dc5946dc77577b",
-          "spec_material_hash": "93a5017d198258c4a7a96fbcfd17ed170b3407a71b031764b4d402ba45c0de59"
+          "reason": "Documented refreshed portal HTML/JS/CSS and manifest surface with zero internal tracker comments",
+          "reviewed_code_fingerprint": "cdf0d24d47af6e8d33715f73072fe6f6f10af6513fbbb3eff3b2ad832657cd21",
+          "reviewed_diff_fingerprint": "4bbeded53a3a9925a4af1d68d82aae1b7dd56cf0a6997e1c267bb2f343286bba",
+          "spec_material_hash": "102670f84f75c6ccee3fae2fa8360fe54f7da08886f676b4b0464e49abcc6330"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified OPERATIONS.md: dual-root accepted-base verifier and 112 Deno tests pass.",
-          "reviewed_code_fingerprint": "6ae58d80d354a7b8245c86af6acd45a485f2f42471e1d79f3daf58ff920cf3ed",
-          "reviewed_diff_fingerprint": "485e62fe73bf40c5b348f5e52d8c1ba872ccade2c4d278f509dc5946dc77577b",
-          "spec_material_hash": "45a4eccdc30f1f6288285931edf2561499ffd762e89149e5caa7cf0e57447ce4"
+          "reason": "Documented portal export verification, full Deno suite, and governed publication path",
+          "reviewed_code_fingerprint": "cdf0d24d47af6e8d33715f73072fe6f6f10af6513fbbb3eff3b2ad832657cd21",
+          "reviewed_diff_fingerprint": "4bbeded53a3a9925a4af1d68d82aae1b7dd56cf0a6997e1c267bb2f343286bba",
+          "spec_material_hash": "e08b87f8b4b6c622b8e467fe03ce2242d21871fb117eb1146a68b96f2a21101b"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md: strict CSP, safe DOM APIs, and selective-disclosure boundaries hold.",
-          "reviewed_code_fingerprint": "6ae58d80d354a7b8245c86af6acd45a485f2f42471e1d79f3daf58ff920cf3ed",
-          "reviewed_diff_fingerprint": "485e62fe73bf40c5b348f5e52d8c1ba872ccade2c4d278f509dc5946dc77577b",
-          "spec_material_hash": "969b8e61412c089b4e631babcb2232a0ba64693a0ad46ccb31e5d6d8d9415811"
+          "reason": "Extended selective-disclosure HTML gate to cover all portal HTML exports with zero exemptions",
+          "reviewed_code_fingerprint": "cdf0d24d47af6e8d33715f73072fe6f6f10af6513fbbb3eff3b2ad832657cd21",
+          "reviewed_diff_fingerprint": "4bbeded53a3a9925a4af1d68d82aae1b7dd56cf0a6997e1c267bb2f343286bba",
+          "spec_material_hash": "384e3827a71d1b8ae666db6ed3b9cb6b425ae4e8268babd4d509c554750ec24a"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Site Wave 3: Refocus /marketplace/ onto the 7 Official Decapod Plugins and their concrete features (rebased on PR #363)",
+      "title": "Refresh published web portal bundle with scrubbed internal comments and tighten provenance gate",
       "todo_ids": [
-        "feat_01maws6kz8bx4cns"
+        "docs_01mawtab0ktx03dr"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798410302Z"
+      "updated_at": "1798411148Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:7b9f9030aa21e1ef5d1bb95e0d1d4b570ed1c75e933feab5211d4317a8bdc329",
-      "checks": [],
+      "artifact_hash": "sha256:aac3e4944303a4b1f1442246d36c8d7bf4eb4ecd8d7ba84a1f1ef76d7d6cc996",
+      "checks": [
+        {
+          "name": "deno-test-suite-112-of-112",
+          "status": "passed"
+        },
+        {
+          "name": "portal-verify-106-of-106",
+          "status": "passed"
+        },
+        {
+          "name": "static-source",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAWS7FBFAWVMJWB2EBKVCC5Q",
+            "intent_id": "intent:change_01MAWTBFWTVWQG91YERF19668J",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAWS7FBFAWVMJWB2EBKVCC5Q",
+            "intent_id": "intent:change_01MAWTBFWTVWQG91YERF19668J",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01MAWTBG02XEQN7EPNX6BZ6FPQ",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01MAWTBFWTVWQG91YERF19668J",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01MAWTBG02XEQN7EPNX6BZ6FPQ": {
+            "evidence_only": true,
+            "id": "branch_01MAWTBG02XEQN7EPNX6BZ6FPQ",
+            "intent_id": "intent:change_01MAWTBFWTVWQG91YERF19668J",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "cloud-app-manifest.json",
+                  "darkmatter/index.html",
+                  "admin/index.html",
+                  "cloud/admin/index.html",
+                  "tests/publication_provenance_test.ts",
+                  "cloud-app-manifest.json",
+                  "darkmatter/index.html",
+                  "admin/index.html",
+                  "cloud/admin/index.html",
+                  "admin/admin.css",
+                  "admin/admin.js",
+                  "admin/darkmatter-cloud-parity.js",
+                  "admin/darkmatter-superstructure-adapter.js",
+                  "admin/darkmatter-ui.js",
+                  "signup/signup.js",
+                  "tests/publication_provenance_test.ts"
+                ],
+                "proof_refs": [
+                  "static-source",
+                  "deno-test-suite-112-of-112",
+                  "portal-verify-106-of-106"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01MAWS7FBFAWVMJWB2EBKVCC5Q",
-      "modified_files": [],
+      "inspected_files": [
+        "admin/index.html",
+        "cloud-app-manifest.json",
+        "cloud/admin/index.html",
+        "darkmatter/index.html",
+        "tests/publication_provenance_test.ts"
+      ],
+      "intent_id": "intent:change_01MAWTBFWTVWQG91YERF19668J",
+      "modified_files": [
+        "admin/admin.css",
+        "admin/admin.js",
+        "admin/darkmatter-cloud-parity.js",
+        "admin/darkmatter-superstructure-adapter.js",
+        "admin/darkmatter-ui.js",
+        "admin/index.html",
+        "cloud-app-manifest.json",
+        "cloud/admin/index.html",
+        "darkmatter/index.html",
+        "signup/signup.js",
+        "tests/publication_provenance_test.ts"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAWS7FK10M79M6DBNXW73B5F",
+      "run_id": "branch_01MAWTBG02XEQN7EPNX6BZ6FPQ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01maws6kz8bx4cns",
+      "task_id": "docs_01mawtab0ktx03dr",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

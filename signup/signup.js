@@ -2329,7 +2329,7 @@
         return orgProjects.some(function (p) { return String(p.project_id || "").toLowerCase() === String(pid).toLowerCase(); });
       };
 
-      // 1. Existing paid capacities MUST be preserved unconditionally (#260)
+      // 1. Existing paid capacities MUST be preserved unconditionally
       for (var e = 0; e < existingOrgCapacities.length; e++) {
         var ec = existingOrgCapacities[e];
         var eSlug = resolveDisplayProjectSlug(ec.project_id, null);

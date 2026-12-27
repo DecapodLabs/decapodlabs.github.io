@@ -731,9 +731,8 @@ Deno.test('Selective-disclosure boundary controls guard public site surfaces wit
     assert(res.length === 0, `positive control falsely flagged (${label}): ${res.join(', ')}`);
   }
 
-  // Scan all non-manifest public HTML, JS, CSS, MD, llms.txt, and scripts/*.ts files.
-  // Manifest-pinned portal exports in cloud-app-manifest.json are verified by SHA-256 parity above
-  // and sanitized upstream on portal bundle re-export.
+  // Scan all public HTML (including all manifest-pinned portal HTML files with zero exemption),
+  // plus all non-manifest JS, CSS, MD, llms.txt, and scripts/*.ts files.
   const manifest = JSON.parse(await Deno.readTextFile('cloud-app-manifest.json'));
   const manifestFiles = new Set<string>(Object.keys(manifest.files));
   const targets: string[] = [];
@@ -747,8 +746,9 @@ Deno.test('Selective-disclosure boundary controls guard public site surfaces wit
       if (entry.isDirectory) {
         await walk(rel);
       } else if (entry.isFile) {
-        if (manifestFiles.has(rel)) continue;
-        if (/\.(?:html|js|css|md)$/.test(entry.name) || rel === 'llms.txt' || (rel.startsWith('scripts/') && entry.name.endsWith('.ts'))) {
+        const isHtml = entry.name.endsWith('.html');
+        if (!isHtml && manifestFiles.has(rel)) continue;
+        if (isHtml || /\.(?:js|css|md)$/.test(entry.name) || rel === 'llms.txt' || (rel.startsWith('scripts/') && entry.name.endsWith('.ts'))) {
           targets.push(rel);
         }
       }

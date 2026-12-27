@@ -1146,7 +1146,7 @@
 
   const FULL_GIT_SHA = /^[0-9a-f]{40}([0-9a-f]{24})?$/;
 
-  // Canonical proof applicability check (#712): NEVER accepts prefix agreement,
+  // Canonical proof applicability check: NEVER accepts prefix agreement,
   // NEVER promotes an unpinned or abbreviated target to verified_current,
   // NEVER equates approval, revoked/superseded/failed/withheld receipts, or claimed
   // completion with verified completion.
@@ -2564,7 +2564,7 @@
     const slices = rawRevs.map(function (r, idx) {
       const sha = String(r.sha || r.commit_sha || '').toLowerCase();
       const treeSha = String(r.tree_sha || (FULL_GIT_SHA.test(sha) && sha === headSha.toLowerCase() ? (manifold.tree_sha || '') : '')).toLowerCase();
-      // Strict canonical proof applicability (#712): ONLY bind proofs whose exact full 40-char candidate_commit matches this slice's commit SHA!
+      // Strict canonical proof applicability: ONLY bind proofs whose exact full 40-char candidate_commit matches this slice's commit SHA!
       const matchingProofs = proofs.filter(function (p) {
         if (!p || typeof p !== 'object') return false;
         const cand = String((p.candidate_commit || p.candidate_sha) || '').trim().toLowerCase();
@@ -2690,7 +2690,7 @@
     const relations = snapshot && Array.isArray(snapshot.relations) ? snapshot.relations : [];
     const knowledge = snapshot && Array.isArray(snapshot.knowledge) ? snapshot.knowledge : [];
 
-    // Preserve distinct subject namespaces (#712): decision::T must never collide with task::T.
+    // Preserve distinct subject namespaces: decision::T must never collide with task::T.
     const task = (!explicitKind || explicitKind === 'task')
       ? (tasks.find(function (t) { return t && (String(t.id || '') === rawId || ('task::' + t.id) === subjectId); }) || null)
       : null;
@@ -2711,7 +2711,7 @@
       : (kn ? ((explicitKind === 'knowledge_node' ? 'knowledge_node' : String(kn.kind || 'knowledge')) + '::' + kn.id) : subjectId);
     const subjectLabel = task ? String(task.title || task.id) : (kn ? String(kn.title || kn.id) : rawId);
 
-    // #712: Index authorized attestations ONCE by canonical typed identifiers and detect conflicts.
+    // Index authorized attestations ONCE by canonical typed identifiers and detect conflicts.
     const proofsByAttestationId = new Map();
     const proofsByCaptureEventId = new Map();
     const indexProofKey = function (map, key, proof) {
@@ -2949,7 +2949,7 @@
         };
       });
 
-    // #725: Strictly separate authoritative blocking dependencies (tasks.depends_on)
+    // Strictly separate authoritative blocking dependencies (tasks.depends_on)
     // from structural containment (tasks.parent_task_id / parent_of) and advisory / untyped links.
     const taskById = new Map();
     for (const t of tasks) {
@@ -3118,7 +3118,7 @@
     structuralLinks.sort(sortLinks);
     advisoryLinks.sort(sortLinks);
 
-    // #712: Scope hints suggest navigation only. Never promote a task scope match to component proof coverage.
+    // Scope hints suggest navigation only. Never promote a task scope match to component proof coverage.
     const codeIntersections = [];
     const components = normalizeComponents(manifold);
     if (task) {

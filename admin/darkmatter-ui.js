@@ -1,5 +1,5 @@
 /*
- * Darkmatter v5.0.0 Spatial Workspace Cloud Facade (#483).
+ * Darkmatter v5.0.0 Spatial Workspace Cloud Facade.
  *
  * Completely retires the legacy v4.3 Mineral Manifold renderer.
  * Delegates rendering exclusively to the shared WebGL2 Cook-Torrance GGX PBR
