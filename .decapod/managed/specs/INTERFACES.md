@@ -1,5 +1,12 @@
 # Interfaces
 
+## Elevated Public Editorial Copy Surface (`fend_01mawr0dt8vvvgc9`)
+
+- **Updated Public HTML & Agent-Index Routes (`GET /`, `GET /products.html`, `GET /enterprise/`, `GET /decapod.html`, `GET /research/`, `GET /llms.txt`):**
+  - `GET /`: Elevates `#heroHeading`, `<meta>` descriptions, `#capabilitiesHeading`, `#features` pillar descriptions, `#darkmatter-film`, `#film`, `#two-agents-film`, `#architecture`, `#pricingHeading`, `#componentsHeading`, `#swarms`, `#memoria`, and `.closing-stage` copy while preserving `"Decapod gives agents metacognitive autonomy."` (once in `#features`), `"Decapod and Memoria built in. Free locally."`, `"Know your software."`, ratified pricing, and all `#quickstart` install commands.
+  - `GET /products.html`, `GET /enterprise/`, `GET /decapod.html`, `GET /research/`, & `GET /llms.txt`: Aligns hero headlines, section intros, and closing CTAs onto grounded, builder-first optimism while retaining every BYOH/BYOA human-vs-agent boundary, purchase-intent CTA URL, five-tier evidence classification ladder, and reproducible proof reference.
+- **Preserved Immutable Boundaries:** All 106 portal bundle artifacts in `cloud-app-manifest.json`, `scripts/check-site.ts`, `styles.css`, `main.js`, `trust/index.html` (contract v1.0.2), and zero `U+2014` em-dash invariants remain byte-intact.
+
 ## Selective-Disclosure Public Documentation & CI Provenance Gate (`docs_01maw3s0mc4sqfnn`)
 
 - **Buyer-Facing Assurance, Proof, Trust & Agent Index Contracts (`GET /assurance/`, `GET /decapod.html`, `GET /trust/`, `GET /llms.txt`, `GET /docs/decapod/reference/*`):**

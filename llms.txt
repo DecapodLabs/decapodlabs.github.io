@@ -1,6 +1,6 @@
 # Decapod Labs
 
-> **Darkmatter by Decapod Labs: Know your software.** Decapod Labs unifies three shipped capabilities into one engineering platform: Darkmatter's spatial engineering plane, fleet coherence through Decapod's metacognitive governance kernel, and persistent Git-backed agent knowledge through Memoria.
+> **Darkmatter by Decapod Labs: Know your software.** Decapod Labs builds durable engineering infrastructure that lets builders and coding agents accomplish more together: Darkmatter's spatial engineering plane, fleet coherence through Decapod's metacognitive governance kernel, and compounding Git-backed agent knowledge through Memoria.
 
 Install Darkmatter free locally (`brew install decapodlabs/tap/darkmatter && darkmatter`, macOS 14+ Apple Silicon binary; source build on Intel Mac and Linux) or explore live repositories in the browser at [https://decapodlabs.ai/darkmatter/](https://decapodlabs.ai/darkmatter/). The DecapodLabs.ai homepage opens inside an interactive 3D structural projection exported by Darkmatter ([JSON bundle](https://decapodlabs.ai/assets/site-darkmatter-projection.json)).
 

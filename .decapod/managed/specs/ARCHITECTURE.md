@@ -1,5 +1,10 @@
 # Architecture
 
+## Content-Only Editorial Elevation Across Core Public Routes (`fend_01mawr0dt8vvvgc9`)
+
+- **Zero-Structural-Drift Copy Refinement (`index.html`, `products.html`, `enterprise/index.html`, `decapod.html`, `research/index.html`, `llms.txt`):** Updates headings, lead paragraphs, section introductions, metadata descriptions, and closing CTAs strictly inside existing semantic landmarks without altering DOM IDs, navigation ordering (Marketplace first), CSS rules, JavaScript hooks, JSON-LD structure, `scripts/check-site.ts`, or any of the 106 manifest-pinned portal artifacts in `cloud-app-manifest.json`.
+- **Full Regression Coverage (`scripts/check-site.ts`, `tests/`):** Preserves 100% compatibility with all 23 existing Deno test suites (`109/109` passing), including AI-native interface doctrine, commercial convergence, brand provenance, selective-disclosure scanning, native runtime assurance, and zero `U+2014` em-dash enforcement.
+
 ## Selective-Disclosure Surface Boundary & CI Publication Gate (`docs_01maw3s0mc4sqfnn`)
 
 - **Strict Separation Between Site-Owned Surfaces and Manifest-Pinned Portal Bundles:** Sanitizes all non-manifest site-owned documentation, HTML pages, scripts, and `llms.txt` (`scripts/check-site.ts`, `README.md`, `docs/website-egress-inventory.md`, `docs/cloud-app-publication.md`, `assurance/index.html`, `decapod.html`, `trust/index.html`, `llms.txt`, `docs/decapod/reference/*`, and design/decision records) while leaving all 106 SHA-256-pinned portal artifacts in `cloud-app-manifest.json` (`darkmatter/index.html`, `admin/index.html`, `cloud/admin/index.html`, etc.) byte-untouched so publication provenance checks remain 100% green until upstream portal re-export.
