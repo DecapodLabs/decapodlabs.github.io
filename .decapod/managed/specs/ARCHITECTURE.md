@@ -1,5 +1,9 @@
 # Architecture
 
+## Founder-Vocabulary Copy Elevation Without Structural Drift (`code_01mawry42q5k73vj`)
+
+- **Content-Only Surface Refinement (`index.html`, `products.html`, `enterprise/index.html`, `decapod.html`, `research/index.html`, `llms.txt`):** Updates headlines, subheadings, leads, metadata descriptions, and closing CTAs strictly inside existing semantic containers to foreground `metacognition`, `fleet coherence`, `intent`, `spatial intent`, `custody`, and `proof` without changing DOM IDs, CSS, JavaScript, `scripts/check-site.ts`, or any of the 106 manifest-pinned portal files in `cloud-app-manifest.json`.
+
 ## Content-Only Editorial Elevation Across Core Public Routes (`fend_01mawr0dt8vvvgc9`)
 
 - **Zero-Structural-Drift Copy Refinement (`index.html`, `products.html`, `enterprise/index.html`, `decapod.html`, `research/index.html`, `llms.txt`):** Updates headings, lead paragraphs, section introductions, metadata descriptions, and closing CTAs strictly inside existing semantic landmarks without altering DOM IDs, navigation ordering (Marketplace first), CSS rules, JavaScript hooks, JSON-LD structure, `scripts/check-site.ts`, or any of the 106 manifest-pinned portal artifacts in `cloud-app-manifest.json`.

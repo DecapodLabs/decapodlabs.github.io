@@ -1,5 +1,11 @@
 # Intent
 
+## Founder Vocabulary & Grounded Optimism Editorial Elevation (`code_01mawry42q5k73vj`)
+
+Build on the grounded, builder-first editorial elevation (`fend_01mawr0dt8vvvgc9`) by foregrounding the founder's category-defining vocabulary (`metacognition`, `fleet coherence`, `intent`, `spatial intent`, `custody`, and `proof`) prominently in headlines, subheadings, and leads across `index.html`, `products.html`, `enterprise/index.html`, `decapod.html`, `research/index.html`, and `llms.txt`:
+- **Own the Category Vocabulary with Clarity:** Pair `metacognition`, `fleet coherence`, and `intent` with lucid, progress-oriented prose so builders immediately grasp what those primitives unlock together across Darkmatter, Decapod, and Memoria.
+- **Zero Drift on Protected Invariants:** Preserve the single verbatim `"Decapod gives agents metacognitive autonomy."` statement in `index.html#features`, `"Know your software."`, `"Decapod and Memoria built in. Free locally."`, ratified pricing, Marketplace-first navigation, BYOH/BYOA human-vs-agent boundaries, Trust & Privacy contract v1.0.2, zero covert analytics, zero `U+2014` em-dashes, selective-disclosure boundaries, and all 106 `cloud-app-manifest.json` files byte-untouched.
+
 ## Grounded, Builder-First Editorial Elevation (`fend_01mawr0dt8vvvgc9`)
 
 Elevate the editorial voice across the primary public pages of `decapodlabs.ai` (`index.html`, `products.html`, `enterprise/index.html`, `decapod.html`, `research/index.html`, and `llms.txt`) toward calm, lucid, builder-first optimism grounded in shipped capabilities and reproducible proof:
