@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "aed2ee85e5a35bd07420a0d1ff8bc792bc5aac39",
+    "accepted_commit": "b443e4db184b671972fcbef4efd90f1409f587f9",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -166,19 +166,19 @@
     }
   },
   "change": {
-    "id": "change_01MAWR6XGGAJEDD6FDW1TDE7CX",
-    "base_commit": "aed2ee85e5a35bd07420a0d1ff8bc792bc5aac39",
+    "id": "change_01MAWRZ7970QZ32ANV0G7GHGB2",
+    "base_commit": "b443e4db184b671972fcbef4efd90f1409f587f9",
     "target_base": "origin/main"
   },
   "checkpoints": [
     {
-      "id": "chk_optimism_01",
-      "summary": "Elevate decapodlabs.ai copy with grounded, builder-first optimism across index, products, enterprise, decapod, research, and llms.txt; verified 109/109 Deno tests and check-site.ts",
-      "input_digest": "sha256:fbee16908d1be7a3f64cd355e9e0b0c6fcfcb84b5e891008c7100d017b6c2df6"
+      "id": "chk_founder_vocab_01",
+      "summary": "Elevate decapodlabs.ai copy with founder vocabulary (metacognition, fleet coherence, intent) and grounded optimism; verified 109/109 Deno tests and check-site.ts",
+      "input_digest": "sha256:9902c539264dba65b317f4dd8ac97358c6abc6d75523d4ecc49159e0fb2bb6c1"
     }
   ],
   "intents": {
-    "intent:change_01MAWR6XGGAJEDD6FDW1TDE7CX": {
+    "intent:change_01MAWRZ7970QZ32ANV0G7GHGB2": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -188,14 +188,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAWR6XGGAJEDD6FDW1TDE7CX",
+      "id": "intent:change_01MAWRZ7970QZ32ANV0G7GHGB2",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Elevate decapodlabs.ai copy with grounded, builder-first optimism",
-      "refined_intent": "Elevate decapodlabs.ai copy with grounded, builder-first optimism",
+      "raw_intent": "Elevate decapodlabs.ai copy with founder vocabulary (metacognition, fleet coherence, intent) and grounded optimism",
+      "refined_intent": "Elevate decapodlabs.ai copy with founder vocabulary (metacognition, fleet coherence, intent) and grounded optimism",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -208,7 +208,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Elevate decapodlabs.ai copy with grounded, builder-first optimism",
+      "intent": "Elevate decapodlabs.ai copy with founder vocabulary (metacognition, fleet coherence, intent) and grounded optimism",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -218,51 +218,51 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented zero-structural-drift copy refinement and full 23-suite Deno regression verification",
+          "reason": "Documented founder-vocabulary copy refinement without structural drift",
           "reviewed_code_fingerprint": "d8931d77e6cd24addff953ed7f35d4ba46e7f8fbfbc99b4d3328a3da1bc5c70e",
-          "reviewed_diff_fingerprint": "edc0797cbe4570f3b8dd5e159ebf044b9846e045a735a8fb1e52e131fc26cfe1",
-          "spec_material_hash": "9e0ca8bd2d1162807b3b829707dbcbb6289e51af8801243f26c208ebff211601"
+          "reviewed_diff_fingerprint": "37a8c559a7cdf5ce0526f70f81745b8c8e032fa762e4ff1ce5ad72290425a6de",
+          "spec_material_hash": "89674e4f7833a2930583e226bed76b195407722a5adbaec5c3a6db514f1ef527"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented updated public copy surfaces across index, products, enterprise, decapod, research, and llms.txt",
+          "reason": "Documented metacognition, fleet coherence, and spatial intent headlines across core public routes",
           "reviewed_code_fingerprint": "d8931d77e6cd24addff953ed7f35d4ba46e7f8fbfbc99b4d3328a3da1bc5c70e",
-          "reviewed_diff_fingerprint": "edc0797cbe4570f3b8dd5e159ebf044b9846e045a735a8fb1e52e131fc26cfe1",
-          "spec_material_hash": "813e448818aa1dfa535392dc5da5cb02bb2ee3cd127448ae2260570a69978e9f"
+          "reviewed_diff_fingerprint": "37a8c559a7cdf5ce0526f70f81745b8c8e032fa762e4ff1ce5ad72290425a6de",
+          "spec_material_hash": "42937397e91a8430d13d51e274d96e41497c6ec4d449323bff24abe2db5aef35"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented offline static check, 109/109 Deno test verification, and governed publication path",
+          "reason": "Documented offline check-site, 109/109 Deno tests, and governed publication path",
           "reviewed_code_fingerprint": "d8931d77e6cd24addff953ed7f35d4ba46e7f8fbfbc99b4d3328a3da1bc5c70e",
-          "reviewed_diff_fingerprint": "edc0797cbe4570f3b8dd5e159ebf044b9846e045a735a8fb1e52e131fc26cfe1",
-          "spec_material_hash": "487b05c33cc6042167be593f50f2c7f7943ba2ec6a39c25dac717a0e3dce8fa0"
+          "reviewed_diff_fingerprint": "37a8c559a7cdf5ce0526f70f81745b8c8e032fa762e4ff1ce5ad72290425a6de",
+          "spec_material_hash": "45a4eccdc30f1f6288285931edf2561499ffd762e89149e5caa7cf0e57447ce4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Confirmed selective-disclosure compliance, zero em-dashes, and untouched 106-file signed portal bundle",
           "reviewed_code_fingerprint": "d8931d77e6cd24addff953ed7f35d4ba46e7f8fbfbc99b4d3328a3da1bc5c70e",
-          "reviewed_diff_fingerprint": "edc0797cbe4570f3b8dd5e159ebf044b9846e045a735a8fb1e52e131fc26cfe1",
-          "spec_material_hash": "38739afbd0d6ef6ca48ed839355e7ea37124226011d57554aaeb83265451b06e"
+          "reviewed_diff_fingerprint": "37a8c559a7cdf5ce0526f70f81745b8c8e032fa762e4ff1ce5ad72290425a6de",
+          "spec_material_hash": "969b8e61412c089b4e631babcb2232a0ba64693a0ad46ccb31e5d6d8d9415811"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Elevate decapodlabs.ai copy with grounded, builder-first optimism",
+      "title": "Elevate decapodlabs.ai copy with founder vocabulary (metacognition, fleet coherence, intent) and grounded optimism",
       "todo_ids": [
-        "fend_01mawr0dt8vvvgc9"
+        "code_01mawry42q5k73vj"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798409035Z"
+      "updated_at": "1798409662Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:24cfde98e797d658d55fdb4761293840c16262987f3d3db1cdce54c5813e069f",
+      "artifact_hash": "sha256:703db41c0ab34423b7c8f8429cdfd6926cae4bcaad351363c37a5e43f4682296",
       "checks": [
         {
           "name": "deno-test-suite-109-of-109",
@@ -278,20 +278,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAWR6XGGAJEDD6FDW1TDE7CX",
+            "intent_id": "intent:change_01MAWRZ7970QZ32ANV0G7GHGB2",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAWR6XGGAJEDD6FDW1TDE7CX",
+            "intent_id": "intent:change_01MAWRZ7970QZ32ANV0G7GHGB2",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAWR6XNF515Z90ZKX2A97NZH",
+            "detail": "trajectory:branch_01MAWRZ7DYQJF580PBMNHK2PBZ",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAWR6XGGAJEDD6FDW1TDE7CX",
+            "intent_id": "intent:change_01MAWRZ7970QZ32ANV0G7GHGB2",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -300,10 +300,10 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAWR6XNF515Z90ZKX2A97NZH": {
+          "branch_01MAWRZ7DYQJF580PBMNHK2PBZ": {
             "evidence_only": true,
-            "id": "branch_01MAWR6XNF515Z90ZKX2A97NZH",
-            "intent_id": "intent:change_01MAWR6XGGAJEDD6FDW1TDE7CX",
+            "id": "branch_01MAWRZ7DYQJF580PBMNHK2PBZ",
+            "intent_id": "intent:change_01MAWRZ7970QZ32ANV0G7GHGB2",
             "steps": [
               {
                 "action": "trajectory.record",
@@ -347,7 +347,7 @@
         "products.html",
         "research/index.html"
       ],
-      "intent_id": "intent:change_01MAWR6XGGAJEDD6FDW1TDE7CX",
+      "intent_id": "intent:change_01MAWRZ7970QZ32ANV0G7GHGB2",
       "modified_files": [
         "decapod.html",
         "enterprise/index.html",
@@ -362,10 +362,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAWR6XNF515Z90ZKX2A97NZH",
+      "run_id": "branch_01MAWRZ7DYQJF580PBMNHK2PBZ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "fend_01mawr0dt8vvvgc9",
+      "task_id": "code_01mawry42q5k73vj",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
