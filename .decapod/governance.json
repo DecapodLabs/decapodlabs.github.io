@@ -175,6 +175,11 @@
       "id": "feat_01maws6kz8bx4cns-v1",
       "summary": "Refocus /marketplace/ onto the 7 Official Decapod Plugins with Free GitHub vs Darkmatter Pro badges, Official All-Access, and understated Coming soon third-party note",
       "input_digest": "sha256:d78d4960f2d5c138e43413e5178e4d87518158d083e779e3ddf839a35d513c71"
+    },
+    {
+      "id": "feat_01maws6kz8bx4cns-v2",
+      "summary": "Record SECURITY.md and OPERATIONS.md spec reviews",
+      "input_digest": "sha256:ba0de44c896d1260d32abd79d8829ccd022d5caabe2ea8550a335aab72f01fd7"
     }
   ],
   "intents": {
@@ -230,6 +235,22 @@
           "reviewed_code_fingerprint": "a38cf1f60ea6d02752ebe055d050f2fcbd933a7ff93fe006f9e325b054570bec",
           "reviewed_diff_fingerprint": "8c118d388ccd00e35f996d749ad4165f8803714f345a866ec9ac6f2037820dfd",
           "spec_material_hash": "15f6b7c1dbf27fdba66059b3a4924f3358f9e9ef97ace9c804c6a9bd33455ac1"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Verified OPERATIONS.md: static site publication workflow, Deno checks, and 106-file portal manifest parity remain unchanged.",
+          "reviewed_code_fingerprint": "a38cf1f60ea6d02752ebe055d050f2fcbd933a7ff93fe006f9e325b054570bec",
+          "reviewed_diff_fingerprint": "8c118d388ccd00e35f996d749ad4165f8803714f345a866ec9ac6f2037820dfd",
+          "spec_material_hash": "487b05c33cc6042167be593f50f2c7f7943ba2ec6a39c25dac717a0e3dce8fa0"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Verified SECURITY.md: marketplace/index.html preserves strict default-src 'none' CSP, storefront.mjs uses safe DOM text APIs only with zero unsafe sinks, and public/private selective-disclosure boundaries hold.",
+          "reviewed_code_fingerprint": "a38cf1f60ea6d02752ebe055d050f2fcbd933a7ff93fe006f9e325b054570bec",
+          "reviewed_diff_fingerprint": "8c118d388ccd00e35f996d749ad4165f8803714f345a866ec9ac6f2037820dfd",
+          "spec_material_hash": "38739afbd0d6ef6ca48ed839355e7ea37124226011d57554aaeb83265451b06e"
         }
       ],
       "state": "APPROVED",
@@ -240,7 +261,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798409838Z"
+      "updated_at": "1798409932Z"
     },
     "trajectory": {
       "active_boundaries": [
