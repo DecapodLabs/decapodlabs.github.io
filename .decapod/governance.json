@@ -196,6 +196,14 @@
       "proof_refs": [
         "tests/publication_provenance_test.ts"
       ]
+    },
+    {
+      "id": "public-source-editor-3",
+      "summary": "Record offline editorial and discovery checks and keep the refreshed source attestations.",
+      "input_digest": "sha256:5f19f30975b0808fbe13d6e93356a05571fa991de562933b8e729c02631c58e5",
+      "proof_refs": [
+        "tests/docs_portal_test.ts"
+      ]
     }
   ],
   "intents": {
@@ -284,10 +292,18 @@
         "Current claimed task and isolated work branch",
         "Preserve immutable portal exports and the accepted publication workflows"
       ],
-      "artifact_hash": "sha256:90a9f8450df2fc0e4bffb75fca08845cfbdf28fdc48f1aea2984ddb2c22ae034",
+      "artifact_hash": "sha256:21c64f01bc7fa3c64205d599e020f71f2ca8ddb3291f66ce3ac12e75cba09af5",
       "checks": [
         {
           "name": "candidate-inventory",
+          "status": "passed"
+        },
+        {
+          "name": "container-proof",
+          "status": "unavailable"
+        },
+        {
+          "name": "editor-parity",
           "status": "passed"
         },
         {
@@ -295,8 +311,12 @@
           "status": "passed"
         },
         {
+          "name": "homepage-tests",
+          "status": "passed"
+        },
+        {
           "name": "publication-tests",
-          "status": "failed"
+          "status": "passed"
         },
         {
           "name": "validation",
@@ -338,10 +358,17 @@
             "intent_id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
             "kind": "trajectory_step_recorded",
             "sequence": 6
+          },
+          {
+            "detail": "trajectory:branch_01MAXFE7BMP39GWBSYS9D38V4R",
+            "event_id": "event:7",
+            "intent_id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
+            "kind": "trajectory_step_recorded",
+            "sequence": 7
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 7,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAXFE7BMP39GWBSYS9D38V4R": {
@@ -414,6 +441,26 @@
                 ],
                 "sequence": 6,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "deno test --no-remote --no-npm --allow-read=. tests/docs_portal_test.ts tests/trust_privacy_contract_test.ts tests/publication_provenance_test.ts",
+                "custody_event_id": "event:7",
+                "observations": [
+                  "Nineteen portal workflow tests and twenty-nine homepage checks passed. Offline comparison of all 58 editor controls found fifty exact public files and eight pages without controls. The native gate requested an isolated workspace with updated managed fingerprints."
+                ],
+                "proof_refs": [
+                  "publication-tests",
+                  "homepage-tests",
+                  "editor-parity",
+                  "container-proof"
+                ],
+                "scope": [
+                  "Product documentation, homepage discovery links and public machine-readable guidance",
+                  "root"
+                ],
+                "sequence": 7,
+                "validation_findings": []
               }
             ]
           }
@@ -421,10 +468,12 @@
       },
       "declared_commands": [
         "decapod validate",
+        "deno test --no-remote --no-npm --allow-read=. tests/docs_portal_test.ts tests/trust_privacy_contract_test.ts tests/publication_provenance_test.ts",
         "git diff --check"
       ],
       "destination": "pull request",
       "evidence": [
+        "Nineteen portal workflow tests and twenty-nine homepage checks passed. Offline comparison of all 58 editor controls found fifty exact public files and eight pages without controls. The native gate requested an isolated workspace with updated managed fingerprints.",
         "Repository visibility and public default branches verified. Only approved matching sources can render editors. The publication tests also cover exported pages and the search index.",
         "Reviewed all fourteen discovered inputs against the accepted tree. Only scripts/build-docs.ts changed. Recomputed both inventories and preserved the full command contract, workflow coverage and native verifier.",
         "The initial candidate reported a stale proof inventory. The publication tests detected previous source references in a test fixture, historical specifications, pinned assets and the two discovery surfaces. Public downloads verified separately."
