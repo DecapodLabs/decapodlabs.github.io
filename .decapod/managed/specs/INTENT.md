@@ -1,5 +1,11 @@
 # Intent
 
+## Calm, Category-Defining Public Perception Tuning (`secu_01mawz6jwk42rvt1`)
+
+Refine `index.html`, `assurance/index.html`, `trust/index.html`, and `gate/index.html` so visiting CTOs, founders, and senior engineers experience calm, unmistakable infrastructure authority paired with the founder's category vocabulary (`metacognition`, `fleet coherence`, `intent`, `spatial intent`, `custody`, and `proof`):
+- **Clean Heading Hierarchy & Cohesive Homepage Rhythm (`index.html`):** Demote the hidden `#dmInspectorId` placeholder inside `#dmInspector` from a top-level `<h2>` (`.decapod/managed/specs`) to `<h3 id="dmInspectorId">Selected module</h3>` so `#capabilitiesHeading` (`Spatial intent. Agent metacognition. Fleet coherence.`) stands as the true first `<h2>`, and polish boundary/proof section headings without altering IDs, selectors, or invariants.
+- **Confident Infrastructure Authority on Assurance, Trust & Research Framing (`assurance/index.html`, `trust/index.html`, `gate/index.html`):** Frame host boundaries, Trust & Privacy contract `1.0.2`, zero covert collection, and cross-host evidence as deliberate architectural guarantees that empower teams to move faster with verifiable confidence, while keeping every factual limitation, pricing term, Marketplace-first nav, selective-disclosure rule, and all 106 `cloud-app-manifest.json` files byte-untouched.
+
 ## Scrubbed Web Portal Bundle Refresh & Full-Estate Provenance Gate (`docs_01mawtab0ktx03dr`)
 
 Refresh the published 106-file web portal bundle (`cloud-app-manifest.json`, `darkmatter/index.html`, `admin/index.html`, `cloud/admin/index.html`, `admin/*.{js,css}`, and `signup/signup.js`) from clean upstream source with internal HTML/JS/CSS tracker comments removed, and close the selective-disclosure provenance gate across the entire public repository:

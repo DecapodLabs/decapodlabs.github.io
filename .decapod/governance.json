@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "4ffc23be343ad8b945adb9b3a8e6ea17315c1bf6",
+    "accepted_commit": "e440a2c2b3b190a7353106c04f4bdd591f21e061",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -166,19 +166,24 @@
     }
   },
   "change": {
-    "id": "change_01MAWTBFWTVWQG91YERF19668J",
-    "base_commit": "4ffc23be343ad8b945adb9b3a8e6ea17315c1bf6",
+    "id": "change_01MAWZ7M624PNSEWPR2EADS6TN",
+    "base_commit": "e440a2c2b3b190a7353106c04f4bdd591f21e061",
     "target_base": "origin/main"
   },
   "checkpoints": [
     {
-      "id": "chk_portal_scrub_01",
-      "summary": "Refresh 106-file web portal bundle with scrubbed internal comments and remove HTML portal exemption from selective-disclosure provenance gate",
-      "input_digest": "sha256:2fe22a1682e511ab5c6ee636cdc4f990fa00c39b451efa448939027c76c3a2c8"
+      "id": "chk_perception_01",
+      "summary": "Tune decapodlabs.ai perception for calm, category-defining authority across index, assurance, trust, and gate; verified 112/112 Deno tests and check-site.ts",
+      "input_digest": "sha256:93720b261114f57cc9929f311ac1cf29480858947184f1c7bbc2cad391c081c3"
+    },
+    {
+      "id": "chk_perception_02",
+      "summary": "Sharpen homepage section headlines for Stripe/Linear-grade clarity and zero filler; verified 112/112 Deno tests and check-site.ts",
+      "input_digest": "sha256:6c5fb4a720898d384e771ca42c46a927a96c9f2a2e3a18b1a73ea100c1b9bbd5"
     }
   ],
   "intents": {
-    "intent:change_01MAWTBFWTVWQG91YERF19668J": {
+    "intent:change_01MAWZ7M624PNSEWPR2EADS6TN": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -188,14 +193,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAWTBFWTVWQG91YERF19668J",
+      "id": "intent:change_01MAWZ7M624PNSEWPR2EADS6TN",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Refresh published web portal bundle with scrubbed internal comments and tighten provenance gate",
-      "refined_intent": "Refresh published web portal bundle with scrubbed internal comments and tighten provenance gate",
+      "raw_intent": "Tune decapodlabs.ai perception for calm, category-defining authority",
+      "refined_intent": "Tune decapodlabs.ai perception for calm, category-defining authority",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -208,7 +213,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Refresh published web portal bundle with scrubbed internal comments and tighten provenance gate",
+      "intent": "Tune decapodlabs.ai perception for calm, category-defining authority",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -218,58 +223,54 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented scrubbed 106-file portal sync and unified HTML provenance scanner",
+          "reason": "Verified clean heading hierarchy and sharpened section headlines across index.html",
           "reviewed_code_fingerprint": "cdf0d24d47af6e8d33715f73072fe6f6f10af6513fbbb3eff3b2ad832657cd21",
-          "reviewed_diff_fingerprint": "4bbeded53a3a9925a4af1d68d82aae1b7dd56cf0a6997e1c267bb2f343286bba",
-          "spec_material_hash": "d47c0dd0c8ddd957cea04aac8fc0cf7e84f9d1a4d88347cc7ae0643334e470b7"
+          "reviewed_diff_fingerprint": "16886fb6eb954a05edaaf58a01eacd602086145fc68e1323f072322740fa2966",
+          "spec_material_hash": "dccd81c654ebb64ba8d4ef15b596db1450ad2efd48f33b612484eaa0106ac641"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented refreshed portal HTML/JS/CSS and manifest surface with zero internal tracker comments",
+          "reason": "Verified refined index, assurance, trust, and gate surfaces with crisp category-defining headlines",
           "reviewed_code_fingerprint": "cdf0d24d47af6e8d33715f73072fe6f6f10af6513fbbb3eff3b2ad832657cd21",
-          "reviewed_diff_fingerprint": "4bbeded53a3a9925a4af1d68d82aae1b7dd56cf0a6997e1c267bb2f343286bba",
-          "spec_material_hash": "102670f84f75c6ccee3fae2fa8360fe54f7da08886f676b4b0464e49abcc6330"
+          "reviewed_diff_fingerprint": "16886fb6eb954a05edaaf58a01eacd602086145fc68e1323f072322740fa2966",
+          "spec_material_hash": "f3e9df780af75dbed79cb5656d4b6c38ac4ab97e03ee9261fef47949971888a4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented portal export verification, full Deno suite, and governed publication path",
+          "reason": "Verified check-site and 112/112 Deno tests after final homepage headline polish",
           "reviewed_code_fingerprint": "cdf0d24d47af6e8d33715f73072fe6f6f10af6513fbbb3eff3b2ad832657cd21",
-          "reviewed_diff_fingerprint": "4bbeded53a3a9925a4af1d68d82aae1b7dd56cf0a6997e1c267bb2f343286bba",
-          "spec_material_hash": "e08b87f8b4b6c622b8e467fe03ce2242d21871fb117eb1146a68b96f2a21101b"
+          "reviewed_diff_fingerprint": "16886fb6eb954a05edaaf58a01eacd602086145fc68e1323f072322740fa2966",
+          "spec_material_hash": "02f95f9934492825476936d985bb96baed6e1d7f46480f8078abc577d378ba9e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Extended selective-disclosure HTML gate to cover all portal HTML exports with zero exemptions",
+          "reason": "Confirmed Trust Contract 1.0.2, zero em-dashes, selective disclosure, and untouched 106-file portal bundle",
           "reviewed_code_fingerprint": "cdf0d24d47af6e8d33715f73072fe6f6f10af6513fbbb3eff3b2ad832657cd21",
-          "reviewed_diff_fingerprint": "4bbeded53a3a9925a4af1d68d82aae1b7dd56cf0a6997e1c267bb2f343286bba",
-          "spec_material_hash": "384e3827a71d1b8ae666db6ed3b9cb6b425ae4e8268babd4d509c554750ec24a"
+          "reviewed_diff_fingerprint": "16886fb6eb954a05edaaf58a01eacd602086145fc68e1323f072322740fa2966",
+          "spec_material_hash": "7a033f168d3e20786f2c28667a501343b06772e07893fdc512c20783fbb5ff84"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Refresh published web portal bundle with scrubbed internal comments and tighten provenance gate",
+      "title": "Tune decapodlabs.ai perception for calm, category-defining authority",
       "todo_ids": [
-        "docs_01mawtab0ktx03dr"
+        "secu_01mawz6jwk42rvt1"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798411148Z"
+      "updated_at": "1798416268Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:aac3e4944303a4b1f1442246d36c8d7bf4eb4ecd8d7ba84a1f1ef76d7d6cc996",
+      "artifact_hash": "sha256:7516c3e4a4d66ff8f83381149690ad3988a6f0f89f67760f687e998b6db5a45f",
       "checks": [
         {
           "name": "deno-test-suite-112-of-112",
-          "status": "passed"
-        },
-        {
-          "name": "portal-verify-106-of-106",
           "status": "passed"
         },
         {
@@ -282,20 +283,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAWTBFWTVWQG91YERF19668J",
+            "intent_id": "intent:change_01MAWZ7M624PNSEWPR2EADS6TN",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAWTBFWTVWQG91YERF19668J",
+            "intent_id": "intent:change_01MAWZ7M624PNSEWPR2EADS6TN",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAWTBG02XEQN7EPNX6BZ6FPQ",
+            "detail": "trajectory:branch_01MAWZ7M9J92B36ABMGPQHPN9S",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAWTBFWTVWQG91YERF19668J",
+            "intent_id": "intent:change_01MAWZ7M624PNSEWPR2EADS6TN",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -304,36 +305,27 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAWTBG02XEQN7EPNX6BZ6FPQ": {
+          "branch_01MAWZ7M9J92B36ABMGPQHPN9S": {
             "evidence_only": true,
-            "id": "branch_01MAWTBG02XEQN7EPNX6BZ6FPQ",
-            "intent_id": "intent:change_01MAWTBFWTVWQG91YERF19668J",
+            "id": "branch_01MAWZ7M9J92B36ABMGPQHPN9S",
+            "intent_id": "intent:change_01MAWZ7M624PNSEWPR2EADS6TN",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "cloud-app-manifest.json",
-                  "darkmatter/index.html",
-                  "admin/index.html",
-                  "cloud/admin/index.html",
-                  "tests/publication_provenance_test.ts",
-                  "cloud-app-manifest.json",
-                  "darkmatter/index.html",
-                  "admin/index.html",
-                  "cloud/admin/index.html",
-                  "admin/admin.css",
-                  "admin/admin.js",
-                  "admin/darkmatter-cloud-parity.js",
-                  "admin/darkmatter-superstructure-adapter.js",
-                  "admin/darkmatter-ui.js",
-                  "signup/signup.js",
-                  "tests/publication_provenance_test.ts"
+                  "index.html",
+                  "assurance/index.html",
+                  "trust/index.html",
+                  "gate/index.html",
+                  "index.html",
+                  "assurance/index.html",
+                  "trust/index.html",
+                  "gate/index.html"
                 ],
                 "proof_refs": [
                   "static-source",
-                  "deno-test-suite-112-of-112",
-                  "portal-verify-106-of-106"
+                  "deno-test-suite-112-of-112"
                 ],
                 "scope": [
                   "root"
@@ -349,25 +341,17 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [
-        "admin/index.html",
-        "cloud-app-manifest.json",
-        "cloud/admin/index.html",
-        "darkmatter/index.html",
-        "tests/publication_provenance_test.ts"
+        "assurance/index.html",
+        "gate/index.html",
+        "index.html",
+        "trust/index.html"
       ],
-      "intent_id": "intent:change_01MAWTBFWTVWQG91YERF19668J",
+      "intent_id": "intent:change_01MAWZ7M624PNSEWPR2EADS6TN",
       "modified_files": [
-        "admin/admin.css",
-        "admin/admin.js",
-        "admin/darkmatter-cloud-parity.js",
-        "admin/darkmatter-superstructure-adapter.js",
-        "admin/darkmatter-ui.js",
-        "admin/index.html",
-        "cloud-app-manifest.json",
-        "cloud/admin/index.html",
-        "darkmatter/index.html",
-        "signup/signup.js",
-        "tests/publication_provenance_test.ts"
+        "assurance/index.html",
+        "gate/index.html",
+        "index.html",
+        "trust/index.html"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -375,10 +359,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAWTBG02XEQN7EPNX6BZ6FPQ",
+      "run_id": "branch_01MAWZ7M9J92B36ABMGPQHPN9S",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01mawtab0ktx03dr",
+      "task_id": "secu_01mawz6jwk42rvt1",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

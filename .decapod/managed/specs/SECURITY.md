@@ -1,5 +1,9 @@
 # Security
 
+## Preserved Trust Contract, Selective Disclosure & Portal Custody (`secu_01mawz6jwk42rvt1`)
+
+- **Unchanged Security & Privacy Guarantees (`trust/index.html`, `assurance/index.html`, `gate/index.html`, `index.html`):** Preserves Behavioral Privacy & Trust Contract `1.0.2`, zero third-party analytics, all nine trust invariants, host execution and enforcement boundaries, zero `U+2014` em-dashes, full-estate HTML selective-disclosure compliance, and all 106 SHA-256-pinned portal files in `cloud-app-manifest.json` byte-untouched.
+
 ## Full-Estate Selective-Disclosure Coverage Including Exported Web Portal (`docs_01mawtab0ktx03dr`)
 
 - **Zero-Exemption Public Surface Gate (`tests/publication_provenance_test.ts`, `cloud-app-manifest.json`):** Extends the deterministic selective-disclosure scanner in `tests/publication_provenance_test.ts` to cover all 106 manifest-pinned portal files alongside site-owned pages, blocking internal tracker HTML comments, private service/repository markers, private doctrine filenames, and `DO NOT PUBLISH` banners across every published route on `decapodlabs.ai`.

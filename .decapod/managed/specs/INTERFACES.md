@@ -1,5 +1,10 @@
 # Interfaces
 
+## Perception-Tuned Homepage, Assurance, Trust & GATE Surfaces (`secu_01mawz6jwk42rvt1`)
+
+- **`GET /` (`index.html`):** Replaces `<h2 id="dmInspectorId" class="dm-inspector-title">.decapod/managed/specs</h2>` inside the hidden `#dmInspector` panel with `<h3 id="dmInspectorId" class="dm-inspector-title">Selected module</h3>` (preserving `id="dmInspectorId"` and `.dm-inspector-title` for dynamic JS inspection while keeping the document outline clean) and sharpens boundary/proof card headings.
+- **`GET /assurance/`, `GET /trust/`, & `GET /gate/`:** Aligns page headings, leads, and closing exploration callouts onto calm, Stripe/Linear-grade infrastructure authority while preserving Trust & Privacy Contract `1.0.2`, every factual qualification boundary, every test-verified disclosure, zero `U+2014` em-dashes, and all 106 manifest-pinned portal files byte-untouched.
+
 ## Scrubbed Portal HTML/JS/CSS & Manifest Surface (`docs_01mawtab0ktx03dr`)
 
 - **`GET /cloud-app-manifest.json`, `GET /darkmatter/`, `GET /admin/`, `GET /cloud/admin/`, `GET /signup/`:** Serve the refreshed 106-file portal bundle (`source_clean: true`, `106/106` SHA-256 verified) with internal HTML/JS/CSS tracker comments removed and zero behavioral or layout regressions.
