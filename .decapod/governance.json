@@ -204,6 +204,14 @@
       "proof_refs": [
         "tests/docs_portal_test.ts"
       ]
+    },
+    {
+      "id": "public-source-editor-4",
+      "summary": "Bind all four specification reviews to the final documentation and discovery surfaces.",
+      "input_digest": "sha256:b84d9404e6bce8f0eaaae22d4d2d962789445293072ba07f37ee7b21be131d40",
+      "proof_refs": [
+        "tests/docs_portal_test.ts"
+      ]
     }
   ],
   "intents": {
@@ -247,15 +255,15 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Document the public editor contract, import boundaries and offline publication checks for issue #369.",
-          "reviewed_code_fingerprint": "f3344ade2850b8bd475d29ba0e09f94339b8f54356119edcf790d592706977bd",
-          "reviewed_diff_fingerprint": "b044880b4a3b3f5012a50606ed169874066ecec1fb0c1398af2ed72f0b63798a",
+          "reason": "The site registry binds the approved source and document root. The generator omits the complete editor block on mismatch.",
+          "reviewed_code_fingerprint": "7eec4dc7a89f459acb9e2346ff56a0283961dd6bafff612e91ce9bc89ff01a2d",
+          "reviewed_diff_fingerprint": "4959a96ee0e9be7259c673843fffbf94c81ff9870f7f5ca6f0ebbfd607198fc3",
           "spec_material_hash": "3c2220183cc69d97cfb479cb81e199a2843319d06336f83856838517ddf19bd9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Document the public release destination on the homepage and in the machine-readable site index.",
+          "reason": "The registry exposes an optional public source. The homepage and machine-readable site guidance link readers to published downloads.",
           "reviewed_code_fingerprint": "7eec4dc7a89f459acb9e2346ff56a0283961dd6bafff612e91ce9bc89ff01a2d",
           "reviewed_diff_fingerprint": "4959a96ee0e9be7259c673843fffbf94c81ff9870f7f5ca6f0ebbfd607198fc3",
           "spec_material_hash": "ced34cdef53e7d42a645549e7576d8bececd8f7f62cfad61a05db7b1a98345ed"
@@ -263,17 +271,17 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Document the public editor contract, import boundaries and offline publication checks for issue #369.",
-          "reviewed_code_fingerprint": "f3344ade2850b8bd475d29ba0e09f94339b8f54356119edcf790d592706977bd",
-          "reviewed_diff_fingerprint": "b044880b4a3b3f5012a50606ed169874066ecec1fb0c1398af2ed72f0b63798a",
+          "reason": "The source inventory changed only for the reviewed documentation builder. Keep the accepted native static checks, workflows and offline portal tests intact.",
+          "reviewed_code_fingerprint": "7eec4dc7a89f459acb9e2346ff56a0283961dd6bafff612e91ce9bc89ff01a2d",
+          "reviewed_diff_fingerprint": "4959a96ee0e9be7259c673843fffbf94c81ff9870f7f5ca6f0ebbfd607198fc3",
           "spec_material_hash": "4112e2292794b58c0c2619cf665b909f408b88047f2319ee2702670fe5fbdec2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Document the public editor contract, import boundaries and offline publication checks for issue #369.",
-          "reviewed_code_fingerprint": "f3344ade2850b8bd475d29ba0e09f94339b8f54356119edcf790d592706977bd",
-          "reviewed_diff_fingerprint": "b044880b4a3b3f5012a50606ed169874066ecec1fb0c1398af2ed72f0b63798a",
+          "reason": "Published documentation and reader-facing discovery surfaces must omit unreviewed sources. Existing pinned projection artifacts remain separately governed.",
+          "reviewed_code_fingerprint": "7eec4dc7a89f459acb9e2346ff56a0283961dd6bafff612e91ce9bc89ff01a2d",
+          "reviewed_diff_fingerprint": "4959a96ee0e9be7259c673843fffbf94c81ff9870f7f5ca6f0ebbfd607198fc3",
           "spec_material_hash": "870b3b7ae6392ac07f635f9be7b079719b50961f2871c007d9d7b4f1a358d8d9"
         }
       ],
@@ -285,14 +293,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798433922Z"
+      "updated_at": "1798434254Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Preserve immutable portal exports and the accepted publication workflows"
       ],
-      "artifact_hash": "sha256:21c64f01bc7fa3c64205d599e020f71f2ca8ddb3291f66ce3ac12e75cba09af5",
+      "artifact_hash": "sha256:6e4dd52d447e420dae35a031c10bdca8dde76cf6da9a405699ea24983ffd659d",
       "checks": [
         {
           "name": "candidate-inventory",
@@ -307,6 +315,10 @@
           "status": "passed"
         },
         {
+          "name": "full-deno-suite",
+          "status": "passed"
+        },
+        {
           "name": "git-diff",
           "status": "passed"
         },
@@ -316,6 +328,10 @@
         },
         {
           "name": "publication-tests",
+          "status": "passed"
+        },
+        {
+          "name": "spec-reviews",
           "status": "passed"
         },
         {
@@ -365,10 +381,17 @@
             "intent_id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01MAXFE7BMP39GWBSYS9D38V4R",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAXFE7BMP39GWBSYS9D38V4R": {
@@ -461,6 +484,24 @@
                 ],
                 "sequence": 7,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "deno test --no-remote --no-npm --allow-read=. tests/",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "All 114 tests passed across 23 offline suites. All four canonical specification reviews now cover the same final code and diff."
+                ],
+                "proof_refs": [
+                  "full-deno-suite",
+                  "spec-reviews"
+                ],
+                "scope": [
+                  "Product documentation, homepage discovery links and public machine-readable guidance",
+                  "root"
+                ],
+                "sequence": 8,
+                "validation_findings": []
               }
             ]
           }
@@ -468,11 +509,13 @@
       },
       "declared_commands": [
         "decapod validate",
+        "deno test --no-remote --no-npm --allow-read=. tests/",
         "deno test --no-remote --no-npm --allow-read=. tests/docs_portal_test.ts tests/trust_privacy_contract_test.ts tests/publication_provenance_test.ts",
         "git diff --check"
       ],
       "destination": "pull request",
       "evidence": [
+        "All 114 tests passed across 23 offline suites. All four canonical specification reviews now cover the same final code and diff.",
         "Nineteen portal workflow tests and twenty-nine homepage checks passed. Offline comparison of all 58 editor controls found fifty exact public files and eight pages without controls. The native gate requested an isolated workspace with updated managed fingerprints.",
         "Repository visibility and public default branches verified. Only approved matching sources can render editors. The publication tests also cover exported pages and the search index.",
         "Reviewed all fourteen discovered inputs against the accepted tree. Only scripts/build-docs.ts changed. Recomputed both inventories and preserved the full command contract, workflow coverage and native verifier.",
