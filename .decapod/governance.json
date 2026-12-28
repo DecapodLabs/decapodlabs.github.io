@@ -175,6 +175,11 @@
       "id": "chk_perception_01",
       "summary": "Tune decapodlabs.ai perception for calm, category-defining authority across index, assurance, trust, and gate; verified 112/112 Deno tests and check-site.ts",
       "input_digest": "sha256:93720b261114f57cc9929f311ac1cf29480858947184f1c7bbc2cad391c081c3"
+    },
+    {
+      "id": "chk_perception_02",
+      "summary": "Sharpen homepage section headlines for Stripe/Linear-grade clarity and zero filler; verified 112/112 Deno tests and check-site.ts",
+      "input_digest": "sha256:6c5fb4a720898d384e771ca42c46a927a96c9f2a2e3a18b1a73ea100c1b9bbd5"
     }
   ],
   "intents": {
@@ -218,25 +223,25 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented clean heading hierarchy and perception tuning without structural drift",
+          "reason": "Verified clean heading hierarchy and sharpened section headlines across index.html",
           "reviewed_code_fingerprint": "cdf0d24d47af6e8d33715f73072fe6f6f10af6513fbbb3eff3b2ad832657cd21",
-          "reviewed_diff_fingerprint": "545d04edead57c4f44602f033904d05339ad24f465623648a1ffd97908ebe74a",
+          "reviewed_diff_fingerprint": "16886fb6eb954a05edaaf58a01eacd602086145fc68e1323f072322740fa2966",
           "spec_material_hash": "dccd81c654ebb64ba8d4ef15b596db1450ad2efd48f33b612484eaa0106ac641"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented refined index, assurance, trust, and gate surfaces with clean outline hierarchy",
+          "reason": "Verified refined index, assurance, trust, and gate surfaces with crisp category-defining headlines",
           "reviewed_code_fingerprint": "cdf0d24d47af6e8d33715f73072fe6f6f10af6513fbbb3eff3b2ad832657cd21",
-          "reviewed_diff_fingerprint": "545d04edead57c4f44602f033904d05339ad24f465623648a1ffd97908ebe74a",
+          "reviewed_diff_fingerprint": "16886fb6eb954a05edaaf58a01eacd602086145fc68e1323f072322740fa2966",
           "spec_material_hash": "f3e9df780af75dbed79cb5656d4b6c38ac4ab97e03ee9261fef47949971888a4"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented check-site, 112/112 Deno test verification, and governed publication path",
+          "reason": "Verified check-site and 112/112 Deno tests after final homepage headline polish",
           "reviewed_code_fingerprint": "cdf0d24d47af6e8d33715f73072fe6f6f10af6513fbbb3eff3b2ad832657cd21",
-          "reviewed_diff_fingerprint": "545d04edead57c4f44602f033904d05339ad24f465623648a1ffd97908ebe74a",
+          "reviewed_diff_fingerprint": "16886fb6eb954a05edaaf58a01eacd602086145fc68e1323f072322740fa2966",
           "spec_material_hash": "02f95f9934492825476936d985bb96baed6e1d7f46480f8078abc577d378ba9e"
         },
         {
@@ -244,7 +249,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Confirmed Trust Contract 1.0.2, zero em-dashes, selective disclosure, and untouched 106-file portal bundle",
           "reviewed_code_fingerprint": "cdf0d24d47af6e8d33715f73072fe6f6f10af6513fbbb3eff3b2ad832657cd21",
-          "reviewed_diff_fingerprint": "545d04edead57c4f44602f033904d05339ad24f465623648a1ffd97908ebe74a",
+          "reviewed_diff_fingerprint": "16886fb6eb954a05edaaf58a01eacd602086145fc68e1323f072322740fa2966",
           "spec_material_hash": "7a033f168d3e20786f2c28667a501343b06772e07893fdc512c20783fbb5ff84"
         }
       ],
@@ -256,7 +261,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798416209Z"
+      "updated_at": "1798416268Z"
     },
     "trajectory": {
       "active_boundaries": [
