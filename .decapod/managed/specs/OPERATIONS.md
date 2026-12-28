@@ -98,7 +98,9 @@ The current reviewed source inventory covers the added checks in scripts/check-s
 ## Unified Documentation Build & Publication (`.github/workflows/docs-publish.yml`, `#288`)
 
 - Reconcile `.decapod/config.toml` `reviewed_sources_digest` and `reviewed_commands_digest` for `scripts/build-docs.ts` and `.github/workflows/docs-publish.yml` (`source_coverage` entry `ci_only = true`).
-- `.github/workflows/docs-publish.yml` checks out `DecapodLabs/decapod` (`master`) and `DecapodLabs/memoria` (`main`) with non-cone sparse checkout (`sparse-checkout-cone-mode: false`) covering both `docs` and `Cargo.toml`, alongside `DecapodLabs/darkmatter` (`docs`). This guarantees `scripts/build-docs.ts` can read `[package]` or `[workspace.package]` semver versions from `Cargo.toml` on every scheduled run, `workflow_dispatch`, or `repository_dispatch` (`docs-updated`) release cut without requiring manual edits to `docs/docs.json`.
+Before adding `public_source` to `docs/sources.json`, confirm that a signed-out reader can open the repository and the documentation files at the configured branch. Remove the entry if visibility changes. Run the offline documentation tests in `.github/workflows/docs-publish.yml` against regenerated pages and search entries before publication.
+
+- `.github/workflows/docs-publish.yml` checks out `DecapodLabs/decapod` (`master`) and `DecapodLabs/memoria` (`main`) with non-cone sparse checkout (`sparse-checkout-cone-mode: false`) covering both `docs` and `Cargo.toml`, alongside other product guides. This guarantees `scripts/build-docs.ts` can read `[package]` or `[workspace.package]` semver versions from `Cargo.toml` on every scheduled run, `workflow_dispatch`, or `repository_dispatch` (`docs-updated`) release cut without requiring manual edits to `docs/docs.json`.
 - Run `deno run --no-remote --no-npm --allow-read --allow-write scripts/build-docs.ts --source memoria=../memoria --source decapod=../decapod --source darkmatter=../darkmatter-client` to refresh the guide, release badges, chapter index, and shared search. Sources omitted from a partial build retain their published search entries. The scheduled publisher supplies all three repositories. If the kernel has no `docs/docs.json`, the fallback chapter list must cover every link in `docs/book/src/SUMMARY.md`. Add newly published chapters to `scripts/decapod-book.json` and `sitemap.xml` before regenerating.
 - Verify `scripts/check-site.ts`, `tests/docs_portal_test.ts`, and `tests/trust_privacy_contract_test.ts` (read-only `--allow-read=.`), pass `decapod validate`, merge to `main`, trigger `docs-publish.yml`, and verify live HTTP readback on `https://decapodlabs.ai/docs/`, `https://decapodlabs.ai/docs/decapod/`, and `https://decapodlabs.ai/docs/memoria/`.
 
@@ -223,7 +225,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cdf0d24d47af6e8d33715f73072fe6f6f10af6513fbbb3eff3b2ad832657cd21`
+- Repository signal fingerprint: `7eec4dc7a89f459acb9e2346ff56a0283961dd6bafff612e91ce9bc89ff01a2d`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (24 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

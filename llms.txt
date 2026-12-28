@@ -2,7 +2,7 @@
 
 > **Darkmatter by Decapod Labs: Know your software.** Decapod Labs builds durable engineering infrastructure for spatial intent, agent metacognition, and fleet coherence: Darkmatter's spatial engineering plane, Decapod's metacognitive governance kernel (intent, custody, trajectory, and commit-bound proof), and compounding Git-backed agent knowledge through Memoria.
 
-Install Darkmatter free locally (`brew install decapodlabs/tap/darkmatter && darkmatter`, macOS 14+ Apple Silicon binary; source build on Intel Mac and Linux) or explore live repositories in the browser at [https://decapodlabs.ai/darkmatter/](https://decapodlabs.ai/darkmatter/). The DecapodLabs.ai homepage opens inside an interactive 3D structural projection exported by Darkmatter ([JSON bundle](https://decapodlabs.ai/assets/site-darkmatter-projection.json)).
+Install Darkmatter free locally (`brew install decapodlabs/tap/darkmatter && darkmatter`, macOS 14+ on Apple silicon) or explore live repositories in the browser at [https://decapodlabs.ai/darkmatter/](https://decapodlabs.ai/darkmatter/). The DecapodLabs.ai homepage opens inside an interactive 3D structural projection exported by Darkmatter ([JSON bundle](https://decapodlabs.ai/assets/site-darkmatter-projection.json)).
 
 Darkmatter Local is free forever, unlimited, and local-first (`--read-only`, `--air-gap`, `tui`) with zero account, zero checkout, and zero automatic upload. **Darkmatter Pro** ($50/mo or $552/yr Contributor; $20/mo or $220.80/yr Observer / Operator, per person per repository; 8% annual savings) adds authorized shared hosted repository custody and commit-bound proof across teams. Every component (Darkmatter, Decapod, Memoria, Amnion, Pincher, Clack) remains independently installable and documented.
 
@@ -15,7 +15,7 @@ This index covers public product information, research, and documentation. Authe
 ## Start here
 
 - [Decapod Labs (Darkmatter by Decapod Labs)](https://decapodlabs.ai/): Interactive Darkmatter structural entrance (`/#darkmatter-entry`), unified three-capability platform (`/#features`), Darkmatter & Decapod films (`/#darkmatter-film`), local-first install console (`/#quickstart`), individual components map (`/#components`), engineering depth (`/#architecture`), and standalone Memoria (`/#memoria`).
-- [Live Homepage Structural Projection JSON](https://decapodlabs.ai/assets/site-darkmatter-projection.json): Verbatim `darkmatter.structural_projection.bundle.v1` payload exported for `DecapodLabs/decapodlabs.github.io` and `DecapodLabs/darkmatter`.
+- [Homepage projection](https://decapodlabs.ai/assets/site-darkmatter-projection.json) contains the structural data for the interactive overview.
 - [Decapod Marketplace](https://decapodlabs.ai/marketplace/): Curated App Store for Decapod in prelaunch, launching first with verified, precompiled Official Decapod Plugins for the free slim Decapod kernel (zero compiler required, platform-signed, default-deny egress, `grants_readiness: false`, offline-verifiable local receipts). Third-party plugin publishing ("Bring your own plugins to market") is Coming Soon; read the [extension SDK guide](https://decapodlabs.ai/docs/decapod/reference/extensions/). Submissions and purchases are closed.
 - [Products & Components](https://decapodlabs.ai/products.html): Hub for Darkmatter (spatial engineering plane and unified flagship), Decapod (open-source local-first governance kernel), Memoria (Git-native personal knowledge graph), Amnion (terminal UI for governed agent work), Pincher (governed multi-model agent runtime), and Clack (native macOS multi-agent workspace).
 - [For Engineering Teams](https://decapodlabs.ai/enterprise/): Team adoption architecture, Darkmatter Local (Free) vs. Darkmatter Pro vs. bounded guided setup comparison, and direct engineering onboarding.
@@ -87,4 +87,4 @@ Public, vendor-neutral open specifications for `DecapodLabs/decapod` and `Decapo
 - [The Burden of Proof (TBOP)](https://decapodlabs.ai/tbop.html): Founder essay on making coding agents own the burden of verification, test their own claims against intent, and repair failed work across model changes.
 - [The End of Continuous Rework](https://decapodlabs.ai/tecr.html): The founder's statement on intent and verifiable engineering outcomes.
 - [Decapod source](https://github.com/DecapodLabs/decapod): Public source code, releases, and issues.
-- [Darkmatter source](https://github.com/DecapodLabs/darkmatter): Public source code, releases, and issues.
+- [Darkmatter releases](https://github.com/DecapodLabs/darkmatter-releases/releases) include the macOS download, release manifest and checksums.

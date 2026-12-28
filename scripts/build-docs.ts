@@ -15,8 +15,7 @@
 
 interface SourceProduct {
   id: string;
-  repo: string;
-  branch: string;
+  public_source?: { repo: string; branch: string; docs_root: string };
   manifest: string;
   fallback_manifest?: string;
   badge?: string;
@@ -691,6 +690,29 @@ export async function resolveProductBadge(
   return manifestBadge;
 }
 
+function renderEditor(source: SourceProduct, manifest: ProductManifest, page: ManifestPage, overview: boolean): string {
+  // Public editing is opt-in on the site. A product manifest cannot grant it.
+  const target = source.public_source;
+  if (
+    !target || typeof target.repo !== "string" || !/^[\w-]+\/[\w-][\w.-]*$/.test(target.repo) ||
+    !target.branch || !target.docs_root || !page.file ||
+    source.id !== manifest.product || source.route !== manifest.route_base ||
+    manifest.repo !== `https://github.com/${target.repo}` ||
+    manifest.default_branch !== target.branch || manifest.docs_root !== target.docs_root
+  ) return "";
+
+  const owner = overview ? "DecapodLabs/decapodlabs.github.io" : target.repo;
+  const path = overview ? "main/scripts/decapod-overview.md" : `${target.branch}/${target.docs_root}/${page.file}`;
+  const parts = path.split("/");
+  if (parts.some((part) => !part || part === "." || part === ".." || part.includes("\\"))) return "";
+  const url = `https://github.com/${owner}/edit/${parts.map(encodeURIComponent).join("/")}`;
+  return `
+    <div class="docs-article-meta">
+      <span>Owned by <code>${escapeHtml(owner)}</code></span>
+      <a class="docs-edit-link" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
+    </div>`;
+}
+
 export async function buildProduct(
   source: SourceProduct,
   repoDir: string,
@@ -817,10 +839,6 @@ export async function buildProduct(
 
     const prev = idx > 0 ? flatPages[idx - 1] : null;
     const next = idx + 1 < flatPages.length ? flatPages[idx + 1] : null;
-    const owner = overview ? "DecapodLabs/decapodlabs.github.io" : source.repo;
-    const editUrl = overview
-      ? `https://github.com/${owner}/edit/main/scripts/decapod-overview.md`
-      : `${manifest.repo}/edit/${manifest.default_branch}/${manifest.docs_root}/${page.file}`;
 
     const sidebarHtml = `<aside id="docs-sidebar" class="docs-sidebar" aria-label="${escapeHtml(manifest.title)} navigation">
   <div class="docs-sidebar-head">
@@ -871,11 +889,7 @@ ${manifest.sections.map((sec) => `
     </nav>
     <div class="docs-prose">
       ${contentHtml}
-    </div>${sponsorHtml ? `\n    ${sponsorHtml}` : ""}
-    <div class="docs-article-meta">
-      <span>Owned by <code>${escapeHtml(owner)}</code></span>
-      <a class="docs-edit-link" href="${escapeHtml(editUrl)}" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
-    </div>
+    </div>${sponsorHtml ? `\n    ${sponsorHtml}` : ""}${renderEditor(source, manifest, page, overview)}
     ${pagerHtml}
   </article>
   ${tocHtml}
