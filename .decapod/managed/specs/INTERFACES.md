@@ -1,5 +1,11 @@
 # Interfaces
 
+## Sanitized Darkmatter Docs, Projection & Polished Public Routes (`docs_01max1d332ysjdch`)
+
+- **`GET /docs/darkmatter/architecture/` & `GET /docs/search-index.json`:** Expose clean six-boundary architecture documentation (`#1-cli-loopback-server` through `#6-local-vs-hosted-permission-boundary`) and synchronized offline search metadata with zero internal Go package paths and zero `U+2014` em-dashes.
+- **`GET /assets/site-darkmatter-projection.json`:** Serves schema-valid `site` (`53` components) and `darkmatter` (`34` components, `105` edges) projections with internal-only package nodes removed.
+- **`GET /docs/`, `GET /films/`, `GET /contact/`, & `GET /marketplace/`:** Align hero and section leads onto calm, category-defining `spatial intent`, `agent metacognition`, and `fleet coherence` framing while preserving all required links, embeds, booking hooks, plugin badges, and untouched 106-file portal bundle provenance.
+
 ## Perception-Tuned Homepage, Assurance, Trust & GATE Surfaces (`secu_01mawz6jwk42rvt1`)
 
 - **`GET /` (`index.html`):** Replaces `<h2 id="dmInspectorId" class="dm-inspector-title">.decapod/managed/specs</h2>` inside the hidden `#dmInspector` panel with `<h3 id="dmInspectorId" class="dm-inspector-title">Selected module</h3>` (preserving `id="dmInspectorId"` and `.dm-inspector-title` for dynamic JS inspection while keeping the document outline clean) and sharpens boundary/proof card headings.

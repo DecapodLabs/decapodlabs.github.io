@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "e440a2c2b3b190a7353106c04f4bdd591f21e061",
+    "accepted_commit": "75e408acfdb91cdcfc153f77e979573b68469040",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -166,24 +166,19 @@
     }
   },
   "change": {
-    "id": "change_01MAWZ7M624PNSEWPR2EADS6TN",
-    "base_commit": "e440a2c2b3b190a7353106c04f4bdd591f21e061",
+    "id": "change_01MAX1MVATFSXEQ1CTYDVFAWKW",
+    "base_commit": "75e408acfdb91cdcfc153f77e979573b68469040",
     "target_base": "origin/main"
   },
   "checkpoints": [
     {
-      "id": "chk_perception_01",
-      "summary": "Tune decapodlabs.ai perception for calm, category-defining authority across index, assurance, trust, and gate; verified 112/112 Deno tests and check-site.ts",
-      "input_digest": "sha256:93720b261114f57cc9929f311ac1cf29480858947184f1c7bbc2cad391c081c3"
-    },
-    {
-      "id": "chk_perception_02",
-      "summary": "Sharpen homepage section headlines for Stripe/Linear-grade clarity and zero filler; verified 112/112 Deno tests and check-site.ts",
-      "input_digest": "sha256:6c5fb4a720898d384e771ca42c46a927a96c9f2a2e3a18b1a73ea100c1b9bbd5"
+      "id": "chk_craft_01",
+      "summary": "Remove internal package layouts from public Darkmatter docs and projection JSON; polish docs, films, contact, and marketplace leads; verified 112/112 Deno tests and check-site.ts",
+      "input_digest": "sha256:d3a8bc413005669bbb7d2f627e96423167b33ab3b8fa0159344fc7de0f170963"
     }
   ],
   "intents": {
-    "intent:change_01MAWZ7M624PNSEWPR2EADS6TN": {
+    "intent:change_01MAX1MVATFSXEQ1CTYDVFAWKW": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -193,14 +188,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAWZ7M624PNSEWPR2EADS6TN",
+      "id": "intent:change_01MAX1MVATFSXEQ1CTYDVFAWKW",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Tune decapodlabs.ai perception for calm, category-defining authority",
-      "refined_intent": "Tune decapodlabs.ai perception for calm, category-defining authority",
+      "raw_intent": "Remove internal package layouts from public docs/projections and polish remaining site pages",
+      "refined_intent": "Remove internal package layouts from public docs/projections and polish remaining site pages",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -213,7 +208,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Tune decapodlabs.ai perception for calm, category-defining authority",
+      "intent": "Remove internal package layouts from public docs/projections and polish remaining site pages",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -223,51 +218,51 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified clean heading hierarchy and sharpened section headlines across index.html",
+          "reason": "Documented sanitized Darkmatter docs, filtered projection, and zero-drift copy alignment",
           "reviewed_code_fingerprint": "cdf0d24d47af6e8d33715f73072fe6f6f10af6513fbbb3eff3b2ad832657cd21",
-          "reviewed_diff_fingerprint": "16886fb6eb954a05edaaf58a01eacd602086145fc68e1323f072322740fa2966",
-          "spec_material_hash": "dccd81c654ebb64ba8d4ef15b596db1450ad2efd48f33b612484eaa0106ac641"
+          "reviewed_diff_fingerprint": "1e22967ee1f32b17152c06ffee9b08ac317e487c57e74ec0c5452479c0122ebc",
+          "spec_material_hash": "676885f3eb5d5c479d74387fe94830080f46c7bd714d6b4bfc1a05597fbcfb91"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified refined index, assurance, trust, and gate surfaces with crisp category-defining headlines",
+          "reason": "Documented clean Darkmatter architecture anchors, projection JSON, and polished docs/films/contact/marketplace leads",
           "reviewed_code_fingerprint": "cdf0d24d47af6e8d33715f73072fe6f6f10af6513fbbb3eff3b2ad832657cd21",
-          "reviewed_diff_fingerprint": "16886fb6eb954a05edaaf58a01eacd602086145fc68e1323f072322740fa2966",
-          "spec_material_hash": "f3e9df780af75dbed79cb5656d4b6c38ac4ab97e03ee9261fef47949971888a4"
+          "reviewed_diff_fingerprint": "1e22967ee1f32b17152c06ffee9b08ac317e487c57e74ec0c5452479c0122ebc",
+          "spec_material_hash": "f450ff1194a055197b537809de0745a15ea181f0cc6751d23e25de15936261a3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified check-site and 112/112 Deno tests after final homepage headline polish",
+          "reason": "Verified check-site, 112/112 Deno tests, and governed publication path",
           "reviewed_code_fingerprint": "cdf0d24d47af6e8d33715f73072fe6f6f10af6513fbbb3eff3b2ad832657cd21",
-          "reviewed_diff_fingerprint": "16886fb6eb954a05edaaf58a01eacd602086145fc68e1323f072322740fa2966",
-          "spec_material_hash": "02f95f9934492825476936d985bb96baed6e1d7f46480f8078abc577d378ba9e"
+          "reviewed_diff_fingerprint": "1e22967ee1f32b17152c06ffee9b08ac317e487c57e74ec0c5452479c0122ebc",
+          "spec_material_hash": "391b2365c3c601b98336c732fc3333b6aede418f87f002d8c371b1349b0519f2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Confirmed Trust Contract 1.0.2, zero em-dashes, selective disclosure, and untouched 106-file portal bundle",
+          "reason": "Removed internal Go package layout paths from public docs/projections while preserving Trust Contract 1.0.2 and 106-file portal bundle",
           "reviewed_code_fingerprint": "cdf0d24d47af6e8d33715f73072fe6f6f10af6513fbbb3eff3b2ad832657cd21",
-          "reviewed_diff_fingerprint": "16886fb6eb954a05edaaf58a01eacd602086145fc68e1323f072322740fa2966",
-          "spec_material_hash": "7a033f168d3e20786f2c28667a501343b06772e07893fdc512c20783fbb5ff84"
+          "reviewed_diff_fingerprint": "1e22967ee1f32b17152c06ffee9b08ac317e487c57e74ec0c5452479c0122ebc",
+          "spec_material_hash": "439811590fa97a809a3040c42caa7d20628966bb18ed7fba19c538d8d4ebece0"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Tune decapodlabs.ai perception for calm, category-defining authority",
+      "title": "Remove internal package layouts from public docs/projections and polish remaining site pages",
       "todo_ids": [
-        "secu_01mawz6jwk42rvt1"
+        "docs_01max1d332ysjdch"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798416268Z"
+      "updated_at": "1798418960Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:7516c3e4a4d66ff8f83381149690ad3988a6f0f89f67760f687e998b6db5a45f",
+      "artifact_hash": "sha256:9f7beb09c9928c63ab8c557f8a490e53c98c11adcfe0b6257753d9db13283189",
       "checks": [
         {
           "name": "deno-test-suite-112-of-112",
@@ -283,20 +278,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAWZ7M624PNSEWPR2EADS6TN",
+            "intent_id": "intent:change_01MAX1MVATFSXEQ1CTYDVFAWKW",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAWZ7M624PNSEWPR2EADS6TN",
+            "intent_id": "intent:change_01MAX1MVATFSXEQ1CTYDVFAWKW",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAWZ7M9J92B36ABMGPQHPN9S",
+            "detail": "trajectory:branch_01MAX1MVN27N8GV3FXESRJ7A3Y",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAWZ7M624PNSEWPR2EADS6TN",
+            "intent_id": "intent:change_01MAX1MVATFSXEQ1CTYDVFAWKW",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -305,23 +300,29 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAWZ7M9J92B36ABMGPQHPN9S": {
+          "branch_01MAX1MVN27N8GV3FXESRJ7A3Y": {
             "evidence_only": true,
-            "id": "branch_01MAWZ7M9J92B36ABMGPQHPN9S",
-            "intent_id": "intent:change_01MAWZ7M624PNSEWPR2EADS6TN",
+            "id": "branch_01MAX1MVN27N8GV3FXESRJ7A3Y",
+            "intent_id": "intent:change_01MAX1MVATFSXEQ1CTYDVFAWKW",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "index.html",
-                  "assurance/index.html",
-                  "trust/index.html",
-                  "gate/index.html",
-                  "index.html",
-                  "assurance/index.html",
-                  "trust/index.html",
-                  "gate/index.html"
+                  "docs/darkmatter/architecture/index.html",
+                  "docs/search-index.json",
+                  "assets/site-darkmatter-projection.json",
+                  "docs/index.html",
+                  "films/index.html",
+                  "contact/index.html",
+                  "marketplace/index.html",
+                  "docs/darkmatter/architecture/index.html",
+                  "docs/search-index.json",
+                  "assets/site-darkmatter-projection.json",
+                  "docs/index.html",
+                  "films/index.html",
+                  "contact/index.html",
+                  "marketplace/index.html"
                 ],
                 "proof_refs": [
                   "static-source",
@@ -341,17 +342,23 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [
-        "assurance/index.html",
-        "gate/index.html",
-        "index.html",
-        "trust/index.html"
+        "assets/site-darkmatter-projection.json",
+        "contact/index.html",
+        "docs/darkmatter/architecture/index.html",
+        "docs/index.html",
+        "docs/search-index.json",
+        "films/index.html",
+        "marketplace/index.html"
       ],
-      "intent_id": "intent:change_01MAWZ7M624PNSEWPR2EADS6TN",
+      "intent_id": "intent:change_01MAX1MVATFSXEQ1CTYDVFAWKW",
       "modified_files": [
-        "assurance/index.html",
-        "gate/index.html",
-        "index.html",
-        "trust/index.html"
+        "assets/site-darkmatter-projection.json",
+        "contact/index.html",
+        "docs/darkmatter/architecture/index.html",
+        "docs/index.html",
+        "docs/search-index.json",
+        "films/index.html",
+        "marketplace/index.html"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -359,10 +366,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAWZ7M9J92B36ABMGPQHPN9S",
+      "run_id": "branch_01MAX1MVN27N8GV3FXESRJ7A3Y",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "secu_01mawz6jwk42rvt1",
+      "task_id": "docs_01max1d332ysjdch",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

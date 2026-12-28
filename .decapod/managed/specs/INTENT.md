@@ -1,5 +1,11 @@
 # Intent
 
+## Selective-Disclosure Package Cleanup & Remaining Site Polish (`docs_01max1d332ysjdch`)
+
+Remove internal Go package paths from public Darkmatter documentation and homepage structural projections while elevating the remaining public landing pages (`docs/index.html`, `films/index.html`, `contact/index.html`, and `marketplace/index.html`) to match the calm, category-defining authority of `decapodlabs.ai`:
+- **Public-Boundary Documentation & Projection Hygiene (`docs/darkmatter/architecture/index.html`, `docs/search-index.json`, `assets/site-darkmatter-projection.json`):** Replace internal Go package paths in Darkmatter architecture docs and search index with clean user-facing architectural boundaries (`CLI & Loopback Server`, `Embedded Browser Workspace`, `Structural Analysis & Git History`, `Read-Only Custody & Snapshot Projections`, `Bundled Runtime & Terminal Bridge`, `Local vs. Hosted Permission Boundary`), and prune non-public internal package nodes from `assets/site-darkmatter-projection.json` while keeping `datasets.site` (`53` components) and `datasets.darkmatter` (`34` components) schema-valid.
+- **Unified Voice Across Remaining Public Pages (`docs/index.html`, `films/index.html`, `contact/index.html`, `marketplace/index.html`):** Align hero and section leads onto `spatial intent`, `agent metacognition`, and `fleet coherence` while keeping every test invariant, Marketplace-first navigation, Trust & Privacy Contract `1.0.2`, zero `U+2014` em-dashes, and all 106 `cloud-app-manifest.json` files byte-untouched.
+
 ## Calm, Category-Defining Public Perception Tuning (`secu_01mawz6jwk42rvt1`)
 
 Refine `index.html`, `assurance/index.html`, `trust/index.html`, and `gate/index.html` so visiting CTOs, founders, and senior engineers experience calm, unmistakable infrastructure authority paired with the founder's category vocabulary (`metacognition`, `fleet coherence`, `intent`, `spatial intent`, `custody`, and `proof`):

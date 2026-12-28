@@ -1,5 +1,9 @@
 # Security
 
+## Reduced Public Implementation-Layout Exposure (`docs_01max1d332ysjdch`)
+
+- **Selective-Disclosure Hygiene (`docs/darkmatter/architecture/index.html`, `docs/search-index.json`, `assets/site-darkmatter-projection.json`):** Removes internal Go package layout paths from Darkmatter architecture documentation, offline search index entries, and homepage structural projections while keeping Trust & Privacy Contract `1.0.2`, zero covert analytics, zero `U+2014` em-dashes, full-estate HTML provenance checks, and all 106 SHA-256-pinned portal files in `cloud-app-manifest.json` byte-untouched.
+
 ## Preserved Trust Contract, Selective Disclosure & Portal Custody (`secu_01mawz6jwk42rvt1`)
 
 - **Unchanged Security & Privacy Guarantees (`trust/index.html`, `assurance/index.html`, `gate/index.html`, `index.html`):** Preserves Behavioral Privacy & Trust Contract `1.0.2`, zero third-party analytics, all nine trust invariants, host execution and enforcement boundaries, zero `U+2014` em-dashes, full-estate HTML selective-disclosure compliance, and all 106 SHA-256-pinned portal files in `cloud-app-manifest.json` byte-untouched.

@@ -1,5 +1,10 @@
 # Operations
 
+## Docs/Projection Sanitization & Site Polish Verification (`docs_01max1d332ysjdch`)
+
+- **Offline Static & Full 112-Test Regression Gate:** Verify untouched `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` and `deno test --no-remote --no-npm --allow-read=. tests/` (`112/112` passing across all 23 suites, including `tests/docs_portal_test.ts`, `tests/site_uplift_311_318_test.ts`, and `tests/publication_provenance_test.ts`).
+- **Governed Validation & Fast-Forward Publication:** Refresh living specs via `decapod rpc --op specs.refresh`, approve plan, record all four canonical spec reviews, record trajectory and checkpoint, commit on the container-registered worktree branch, pass host `decapod validate --format json` (`publication_ready: true`), push fast-forward, open and merge the PR into `main`, and verify the triggered GitHub Pages deployment run.
+
 ## Perception Tuning Verification & Governed Publication (`secu_01mawz6jwk42rvt1`)
 
 - **Offline Static & Full 112-Test Regression Verification:** Verify untouched `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` and `deno test --no-remote --no-npm --allow-read=. tests/` (`112/112` passing across all 23 suites with zero test modifications).

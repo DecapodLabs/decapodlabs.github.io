@@ -1,5 +1,11 @@
 # Architecture
 
+## Public-Boundary Docs, Projection Sanitization & Remaining Surface Polish (`docs_01max1d332ysjdch`)
+
+- **Architectural Boundary Abstraction (`docs/darkmatter/architecture/index.html`, `docs/search-index.json`):** Presents Darkmatter's six architectural subsystems strictly by user-facing responsibility and permission boundary without exposing internal Go package layouts in headings, TOCs, diagrams, body prose, or offline search entries.
+- **Sanitized Structural Projection (`assets/site-darkmatter-projection.json`):** Retains both `site` (`53` components) and `darkmatter` (`34` components, `105` edges) datasets with reconciled `component_count` and `edge_count` satisfying `validateProjectionBundle` while excluding internal-only package nodes.
+- **Zero-Structural-Drift Copy Alignment (`docs/index.html`, `films/index.html`, `contact/index.html`, `marketplace/index.html`):** Refines hero and section leads inside existing semantic landmarks without altering scripts, styles, `scripts/check-site.ts`, or any of the 106 manifest-pinned portal files in `cloud-app-manifest.json`.
+
 ## Semantic Outline & Perception Refinement Without Structural Drift (`secu_01mawz6jwk42rvt1`)
 
 - **Clean Document Hierarchy & Tone Alignment (`index.html`, `assurance/index.html`, `trust/index.html`, `gate/index.html`):** Improves semantic heading hierarchy on `index.html` (`#dmInspectorId` moved from `h2` to `h3`) and aligns assurance, trust, and research framing copy without changing CSS, JS, DOM IDs, `scripts/check-site.ts`, or any of the 106 manifest-pinned portal files in `cloud-app-manifest.json`.
