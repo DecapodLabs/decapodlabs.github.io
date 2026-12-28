@@ -501,7 +501,7 @@ function containsRendererSourceLocator(text: string, pinnedProjection = false): 
     .replace(/(?<![\w./-])decapodlabs\/tap\/darkmatter(?=$|[\s'"\x60/.?#<])/gi, '')
     .replace(/(?<![\w./-])Formula\/darkmatter\.rb(?=$|[\s'"\x60/.?#<])/g, '')
     .replace(/(?<![\w./-])\/opt\/homebrew\/bin\/darkmatter(?=$|[\s'"\x60/.?#<])/g, '');
-  return /\b[\w.-]+\\?\/darkmatter(?=$|[\s'"\x60/.?#<])/i.test(withoutAllowedPublicRefs);
+  return /\b[\w.-]+\\?\/darkmatter(?=$|[\s'"\x60/.?#<)])/i.test(withoutAllowedPublicRefs);
 }
 
 Deno.test('The Cloud renderer name is portable and source locators remain private', async () => {
@@ -531,16 +531,22 @@ Deno.test('The Cloud renderer name is portable and source locators remain privat
 
   const manifest = JSON.parse(await Deno.readTextFile('cloud-app-manifest.json'));
   const sources = Object.keys(manifest.files).filter((name) => /\.(?:html|js|css|txt)$/.test(name));
+  sources.push('tests/publication_provenance_test.ts');
   for (const source of sources) {
-    // The recorded portal projection exception is confined to the pinned bundle.
+    // The pinned preview and its test fixture record historical source labels.
     assert(!containsRendererSourceLocator(await Deno.readTextFile(source), true), `${source} contains a source locator`);
   }
 
+  for (const source of ['index.html', 'llms.txt']) {
+    const text = await Deno.readTextFile(source);
+    assert(text.includes('https://github.com/DecapodLabs/darkmatter-releases/releases'), 'retain public downloads');
+    assert(!containsRendererSourceLocator(text), `${source} contains a source locator`);
+  }
   const index = JSON.parse(await Deno.readTextFile('docs/search-index.json'));
   const guides = index.filter((entry: { product: string }) => entry.product === 'darkmatter');
   assert(guides.length > 0, 'expected published guides');
   const paths = guides.map(({ url }: { url: string }) => `.${url}index.html`);
-  for (const source of ['tests/publication_provenance_test.ts', 'docs/sources.json', 'docs/search-index.json', ...paths]) {
+  for (const source of ['docs/sources.json', 'docs/search-index.json', ...paths]) {
     assert(!containsRendererSourceLocator(await Deno.readTextFile(source)), `${source} contains a source locator`);
   }
 });
@@ -579,13 +585,15 @@ Deno.test('Commercial confidentiality gate across all published website assets a
   await walk('.');
   assert(targets.length >= 20, `expected >= 20 website/spec files to audit, found ${targets.length}`);
 
+  const pinned = JSON.parse(await Deno.readTextFile('cloud-app-manifest.json')).files;
   const violations: string[] = [];
   for (const rel of targets.sort()) {
     const text = await Deno.readTextFile(rel);
     for (const [label, rx] of confidentialPatterns) {
       if (rx.test(text)) violations.push(`${rel}:${label}`);
     }
-    if (containsRendererSourceLocator(text)) {
+    const recordsProjection = Object.hasOwn(pinned, rel) || rel.startsWith('.decapod/managed/specs/');
+    if (containsRendererSourceLocator(text, recordsProjection)) {
       violations.push(`${rel}:renderer_source_locator`);
     }
     if (rel === 'cloud/index.html' || rel === 'pricing.html' || rel === 'pricing/index.html') {

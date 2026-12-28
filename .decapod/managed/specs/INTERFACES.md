@@ -326,7 +326,7 @@ The public link /decapod.html#thesisHeading takes a reader from the homepage to 
 
 ## Unified Product Documentation Portal (`GET /docs/`, `/docs/memoria/`, `/docs/decapod/`, `/docs/darkmatter/`, `#288`)
 
-The hub at `/docs/` links to `/docs/memoria/`, `/docs/decapod/` and `/docs/darkmatter/`. Their published pages appear in `/docs/search-index.json`. Existing links under `/decapod/` continue to work.
+The hub at `/docs/` links to `/docs/memoria/`, `/docs/decapod/` and `/docs/darkmatter/`. Their published pages appear in `/docs/search-index.json`. The homepage and `llms.txt` direct readers to public Darkmatter releases for downloads and checksums. Existing links under `/decapod/` continue to work.
 - **Reproducible build pipeline (`scripts/build-docs.ts`, `docs/sources.json`, `.github/workflows/docs-publish.yml`):** Zero-dependency Deno 2.9.8 static generator consuming repository-owned `docs/docs.json` manifests, `Cargo.toml` release versions (`[package]` or `[workspace.package]` via `extractCargoVersion` / `resolveProductBadge`), and Markdown sources from each product repo (`--source <product>=<path>`), rendering accessible Obsidian/Gallery Paper HTML with self-hosted Geist/Geist Mono fonts, product switcher, scoped offline search (`/docs/search-index.json`, `docs/docs.js`), copyable code blocks, conversational dialogue callouts, deep-link heading anchors, mobile menu drawer, and GitHub editors for approved sources. `docs-publish.yml` sparse-checks out both `docs` and `Cargo.toml` for Rust repositories (`DecapodLabs/decapod`, `DecapodLabs/memoria`) with `sparse-checkout-cone-mode: false` so every release cut updates rendered badges automatically without manual manifest edits.
 
 `docs/sources.json` accepts an optional `public_source` object containing `repo` (GitHub owner and repository), `branch` and `docs_root`. Its absence or a mismatch suppresses the whole source footer. Top-level import fields, fallback links and publication status never enable editing. `tests/docs_portal_test.ts` checks the rendered guides and the site-owned overview.
@@ -773,7 +773,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f3344ade2850b8bd475d29ba0e09f94339b8f54356119edcf790d592706977bd`
+- Repository signal fingerprint: `c409a57a26c6d6f9b51fba0168e6084b53060e2cf036392f247fe8e955cf7f4b`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (24 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
