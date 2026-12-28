@@ -1,5 +1,14 @@
 # Interfaces
 
+## Paid Official Plugin Marketplace & Checkout Handoff Contract (`cicd_01maz8ran3vfmv09`)
+
+- **`GET /marketplace/` (`marketplace/index.html`, `marketplace/storefront.css`, `marketplace/storefront.mjs`):**
+  - Enforces the unified Molecular Continuity site header navigation order (`Marketplace` with `aria-current="page"` -> `Features` -> `Architecture` -> `Products` -> `For teams` -> `Research` -> `Docs` -> `Pricing`, plus GitHub icon, `Talk to us`, `Open Darkmatter`, and mobile drawer `#mobileNavDrawer`) under strict `default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'` CSP with zero inline styles/scripts and zero external CDNs.
+  - Exposes interactive pricing controls (`#pricingControls`: `data-scope="individual|team"`, `#proDiscountToggle` for automatic `-20%` Darkmatter Pro member discount, and `#search` with `/` shortcut) that synchronize every Spotlight card, gallery card, savings badge (`#allAccessSavingsBadge`), and checkout drawer receipt live.
+  - Enumerates all 8 paid Official skills (`official.constitution` $19/$49, `official.memory-pack` $19/$49, `official.arch-review` $29/$79, `official.fleet-ops` $29/$99, `official.qa-suite` $29/$79, `official.formal-verify` $39/$119, `official.audit-vault` $49 Team / $199 Org, `official.shattered-box` $199 Org) plus `official.all-access` ($49/$129), each purchasable standalone with a GitHub account (zero Darkmatter Pro paywall) and zero glorified freebie kernel capabilities.
+  - Opens `#pluginDrawer` (3 tabs: `#panelCheckout`, `#panelProvenance`, `#panelOverview`) with itemized pricing, live Stripe Checkout handoff link `https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=marketplace_plugin&plugin_id=<id>&scope=<individual|team>&billing=month&pro_discount=<0|1>&source=marketplace`, target architecture selector (`darwin-arm64`, `linux-x86_64`, `linux-aarch64`), copyable `decapod marketplace sync && decapod ext verify <id>` command, and OpenSea-style cryptographic provenance ledger (`grants_readiness: false`, `decapod.plugin.rpc.v1`, `capabilities`, `observe_graph`, `observe_delta`, `health`).
+  - Preserves `#publishers-coming-soon` (upgraded to the `85%` Publisher / `15%` Platform Creator Economy editorial banner), `#release`, `#buyer-flow`, `#guarantees`, `#all-access`, `#results`, untouched `marketplace/catalog.mjs` + `marketplace/catalog.json` (`decapod.marketplace.public.v1`), and all 106 SHA-256-pinned portal files in `cloud-app-manifest.json`.
+
 ## Sanitized Darkmatter Docs, Projection & Polished Public Routes (`docs_01max1d332ysjdch`)
 
 - **`GET /docs/darkmatter/architecture/` & `GET /docs/search-index.json`:** Expose clean six-boundary architecture documentation (`#1-cli-loopback-server` through `#6-local-vs-hosted-permission-boundary`) and synchronized offline search metadata with zero internal Go package paths and zero `U+2014` em-dashes.
@@ -773,7 +782,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7eec4dc7a89f459acb9e2346ff56a0283961dd6bafff612e91ce9bc89ff01a2d`
+- Repository signal fingerprint: `9b03a658722a2cee8ea65369fb78c5b071945b9046b0cb0da14e2674a0e7ca3f`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (24 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "7036086eb8eb2ed4f222b1efa44d8f68bbd474b4",
+    "accepted_commit": "6af1f9ffe0c18488b397cc2890e78e4dae1ca163",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -107,6 +107,14 @@
         "statement": "The canonical preview publishes only the reviewed MIT-licensed corpus from the pinned upstream commit and retains a separate authenticated host.",
         "status": "open"
       },
+      "claim:public-editor-provenance": {
+        "falsifier": "A manifest can create an unapproved edit link, a hidden repository label appears in a published page, or a verified public page loses its genuine editor.",
+        "proof_refs": [
+          "tests/docs_portal_test.ts"
+        ],
+        "statement": "A generated editor control and ownership label identify only an explicitly public source matching the site registry, branch and page. Unreviewed sources omit both.",
+        "status": "open"
+      },
       "claim:v5-site-canonical-bundle": {
         "falsifier": "Any shared asset digest differs, the protected route changes behavior, or the generated bundle cannot be rebuilt from its claimed source.",
         "statement": "The generated site presents the v5 source-free workspace using the exact 17 Darkmatter shared asset bytes and preserves the existing public entry and auth handlers.",
@@ -166,56 +174,34 @@
     }
   },
   "change": {
-    "id": "change_01MAXFE73H8KNN7S1444ZB05PW",
-    "base_commit": "7036086eb8eb2ed4f222b1efa44d8f68bbd474b4",
+    "id": "change_01MAZ9BSRDW128MYMNDQ78AF4D",
+    "base_commit": "6af1f9ffe0c18488b397cc2890e78e4dae1ca163",
     "target_base": "origin/main"
   },
   "claims": {
-    "public-editor-provenance": {
-      "statement": "A generated editor control and ownership label identify only an explicitly public source matching the site registry, branch and page. Unreviewed sources omit both.",
-      "falsifier": "A manifest can create an unapproved edit link, a hidden repository label appears in a published page, or a verified public page loses its genuine editor.",
-      "status": "open",
+    "claim:marketplace-paid-storefront-overhaul": {
+      "statement": "decapodlabs.ai/marketplace/ presents all 8 paid Official Decapod skills plus Official All-Access Pass with live Individual/Repo Team and Darkmatter Pro -20% pricing, standalone GitHub Stripe Checkout handoff (purchase_contract=marketplace_plugin), 3-tab glassmorphic Checkout/Provenance/Overview drawer, bespoke createElementNS SVG medallions, 85/15 creator economy banner, unified Molecular Continuity header nav, strict CSP, zero Darkmatter Pro paywall, zero glorified freebies, zero em-dashes, and 100% pass across scripts/check-site.ts and 114/114 Deno tests.",
+      "falsifier": "Any failure in deno check marketplace/storefront.mjs, scripts/check-site.ts, tests/ (114 tests), any Darkmatter Pro paywall or official.handoff freebie listing, any inline script/style or unsafe DOM sink, any U+2014 em-dash, or any diff to cloud-app-manifest.json portal files.",
+      "status": "supported",
       "proof_refs": [
-        "tests/docs_portal_test.ts"
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --allow-read tests/ (114 passed, 0 failed)"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "public-source-editor-1",
-      "summary": "Limit contributor controls to reviewed public source paths, update exported pages and guard offline publication.",
-      "input_digest": "sha256:9021651624a0dd639fceed6ba3c3c3716d8086f14726f0f153a942d511867f18",
+      "id": "chk:marketplace-paid-storefront",
+      "summary": "Overhaul decapodlabs.ai/marketplace/ into paid Official Decapod Plugins storefront with real pricing, standalone GitHub checkout, Darkmatter Pro 20% discount toggle, 3-tab glassmorphic Checkout/Provenance drawer, bespoke createElementNS SVG medallions, 85/15 creator banner, and unified header nav.",
+      "input_digest": "sha256:463456476590838ad39fe4cad9861264e86cd9fe63057e02f87a60f08091ac40",
       "proof_refs": [
-        "tests/docs_portal_test.ts"
-      ]
-    },
-    {
-      "id": "public-source-editor-2",
-      "summary": "Use published release downloads in discovery surfaces and reconcile the reviewed documentation builder inventory without changing required checks.",
-      "input_digest": "sha256:d5424f410e921969aca74460b5750b589c3254a58de3ec0159feac1d0c0a5cfd",
-      "proof_refs": [
-        "tests/publication_provenance_test.ts"
-      ]
-    },
-    {
-      "id": "public-source-editor-3",
-      "summary": "Record offline editorial and discovery checks and keep the refreshed source attestations.",
-      "input_digest": "sha256:5f19f30975b0808fbe13d6e93356a05571fa991de562933b8e729c02631c58e5",
-      "proof_refs": [
-        "tests/docs_portal_test.ts"
-      ]
-    },
-    {
-      "id": "public-source-editor-4",
-      "summary": "Bind all four specification reviews to the final documentation and discovery surfaces.",
-      "input_digest": "sha256:b84d9404e6bce8f0eaaae22d4d2d962789445293072ba07f37ee7b21be131d40",
-      "proof_refs": [
-        "tests/docs_portal_test.ts"
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --allow-read tests/ (114 passed, 0 failed)"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MAXFE73H8KNN7S1444ZB05PW": {
+    "intent:change_01MAZ9BSRDW128MYMNDQ78AF4D": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -225,14 +211,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
+      "id": "intent:change_01MAZ9BSRDW128MYMNDQ78AF4D",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Only offer edit links for verified public documentation sources\n\nPrevent private or unreviewed source locations from appearing in generated documentation. Preserve authentic public edit links and add offline regression coverage.",
-      "refined_intent": "Only offer edit links for verified public documentation sources\n\nPrevent private or unreviewed source locations from appearing in generated documentation. Preserve authentic public edit links and add offline regression coverage.",
+      "raw_intent": "Overhaul decapodlabs.ai/marketplace/ into an App Store x OpenSea paid plugin storefront with real pricing, checkout handoff, and creator 85/15 rail",
+      "refined_intent": "Overhaul decapodlabs.ai/marketplace/ into an App Store x OpenSea paid plugin storefront with real pricing, checkout handoff, and creator 85/15 rail",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -245,7 +231,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Only offer edit links for verified public documentation sources\n\nPrevent private or unreviewed source locations from appearing in generated documentation. Preserve authentic public edit links and add offline regression coverage.",
+      "intent": "Overhaul decapodlabs.ai/marketplace/ into an App Store x OpenSea paid plugin storefront with real pricing, checkout handoff, and creator 85/15 rail",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -255,252 +241,130 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The site registry binds the approved source and document root. The generator omits the complete editor block on mismatch.",
-          "reviewed_code_fingerprint": "7eec4dc7a89f459acb9e2346ff56a0283961dd6bafff612e91ce9bc89ff01a2d",
-          "reviewed_diff_fingerprint": "4959a96ee0e9be7259c673843fffbf94c81ff9870f7f5ca6f0ebbfd607198fc3",
-          "spec_material_hash": "3c2220183cc69d97cfb479cb81e199a2843319d06336f83856838517ddf19bd9"
+          "reason": "Documented paid Official Plugin storefront architecture, Spotlight Stage, 3x3 paid gallery, createElementNS SVG medallions, glassmorphic 3-tab checkout/provenance drawer, 85/15 creator banner, and regression contract transition.",
+          "reviewed_code_fingerprint": "9b03a658722a2cee8ea65369fb78c5b071945b9046b0cb0da14e2674a0e7ca3f",
+          "reviewed_diff_fingerprint": "5958fe5faa5da97f686327e8c327d5f05e3a348202a61b2658250b7db50eb39a",
+          "spec_material_hash": "5a7aa3bf09a15f251738a7be0f9350226f7924676650a72c180f948518c739bf"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The registry exposes an optional public source. The homepage and machine-readable site guidance link readers to published downloads.",
-          "reviewed_code_fingerprint": "7eec4dc7a89f459acb9e2346ff56a0283961dd6bafff612e91ce9bc89ff01a2d",
-          "reviewed_diff_fingerprint": "4959a96ee0e9be7259c673843fffbf94c81ff9870f7f5ca6f0ebbfd607198fc3",
-          "spec_material_hash": "ced34cdef53e7d42a645549e7576d8bececd8f7f62cfad61a05db7b1a98345ed"
+          "reason": "Documented updated /marketplace/ unified header contract, interactive Individual/Repo Team and Darkmatter Pro -20% pricing controls, 8 paid Official skills plus All-Access pricing, Stripe Checkout handoff URL contract, and preserved cross-page anchors.",
+          "reviewed_code_fingerprint": "9b03a658722a2cee8ea65369fb78c5b071945b9046b0cb0da14e2674a0e7ca3f",
+          "reviewed_diff_fingerprint": "5958fe5faa5da97f686327e8c327d5f05e3a348202a61b2658250b7db50eb39a",
+          "spec_material_hash": "dab494ce8966210191c468cdfa4fea34cbbcd10682900e1386486d6c6f4e8c53"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The source inventory changed only for the reviewed documentation builder. Keep the accepted native static checks, workflows and offline portal tests intact.",
-          "reviewed_code_fingerprint": "7eec4dc7a89f459acb9e2346ff56a0283961dd6bafff612e91ce9bc89ff01a2d",
-          "reviewed_diff_fingerprint": "4959a96ee0e9be7259c673843fffbf94c81ff9870f7f5ca6f0ebbfd607198fc3",
+          "reason": "Static marketplace storefront overhaul does not alter GitHub Pages deployment, CI workflows, or operational runbooks.",
+          "reviewed_code_fingerprint": "9b03a658722a2cee8ea65369fb78c5b071945b9046b0cb0da14e2674a0e7ca3f",
+          "reviewed_diff_fingerprint": "5958fe5faa5da97f686327e8c327d5f05e3a348202a61b2658250b7db50eb39a",
           "spec_material_hash": "4112e2292794b58c0c2619cf665b909f408b88047f2319ee2702670fe5fbdec2"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Published documentation and reader-facing discovery surfaces must omit unreviewed sources. Existing pinned projection artifacts remain separately governed.",
-          "reviewed_code_fingerprint": "7eec4dc7a89f459acb9e2346ff56a0283961dd6bafff612e91ce9bc89ff01a2d",
-          "reviewed_diff_fingerprint": "4959a96ee0e9be7259c673843fffbf94c81ff9870f7f5ca6f0ebbfd607198fc3",
+          "reason": "Storefront preserves strict default-src 'none' CSP, zero inline scripts/styles, zero unsafe DOM sinks, untouched catalog.mjs validation, and all 106 SHA-256-pinned portal files in cloud-app-manifest.json.",
+          "reviewed_code_fingerprint": "9b03a658722a2cee8ea65369fb78c5b071945b9046b0cb0da14e2674a0e7ca3f",
+          "reviewed_diff_fingerprint": "5958fe5faa5da97f686327e8c327d5f05e3a348202a61b2658250b7db50eb39a",
           "spec_material_hash": "870b3b7ae6392ac07f635f9be7b079719b50961f2871c007d9d7b4f1a358d8d9"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Only offer edit links for verified public documentation sources",
+      "title": "Overhaul decapodlabs.ai/marketplace/ into an App Store x OpenSea paid plugin storefront with real pricing, checkout handoff, and creator 85/15 rail",
       "todo_ids": [
-        "docs_01maxfcyagyn3czj"
+        "cicd_01maz8ran3vfmv09"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798434254Z"
+      "updated_at": "1798494652Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch",
-        "Preserve immutable portal exports and the accepted publication workflows"
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:6e4dd52d447e420dae35a031c10bdca8dde76cf6da9a405699ea24983ffd659d",
+      "artifact_hash": "sha256:c5f00b0412c48267167e8462ee122599dabf822bb9f23b103eb36a9ef841c69d",
       "checks": [
         {
-          "name": "candidate-inventory",
+          "name": "deno-check-storefront",
           "status": "passed"
         },
         {
-          "name": "container-proof",
-          "status": "unavailable"
-        },
-        {
-          "name": "editor-parity",
+          "name": "deno-test-suite-114",
           "status": "passed"
         },
         {
-          "name": "full-deno-suite",
+          "name": "static-source-check-site",
           "status": "passed"
-        },
-        {
-          "name": "git-diff",
-          "status": "passed"
-        },
-        {
-          "name": "homepage-tests",
-          "status": "passed"
-        },
-        {
-          "name": "publication-tests",
-          "status": "passed"
-        },
-        {
-          "name": "spec-reviews",
-          "status": "passed"
-        },
-        {
-          "name": "validation",
-          "status": "failed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verify",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
+            "intent_id": "intent:change_01MAZ9BSRDW128MYMNDQ78AF4D",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
+            "intent_id": "intent:change_01MAZ9BSRDW128MYMNDQ78AF4D",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAXFE7BMP39GWBSYS9D38V4R",
+            "detail": "trajectory:branch_01MAZ9BT1JZCJ48E84Y7CH3AP0",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
+            "intent_id": "intent:change_01MAZ9BSRDW128MYMNDQ78AF4D",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MAXFE7BMP39GWBSYS9D38V4R",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01MAXFE7BMP39GWBSYS9D38V4R",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
-          },
-          {
-            "detail": "trajectory:branch_01MAXFE7BMP39GWBSYS9D38V4R",
-            "event_id": "event:7",
-            "intent_id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
-            "kind": "trajectory_step_recorded",
-            "sequence": 7
-          },
-          {
-            "detail": "trajectory:branch_01MAXFE7BMP39GWBSYS9D38V4R",
-            "event_id": "event:8",
-            "intent_id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
-            "kind": "trajectory_step_recorded",
-            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 8,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAXFE7BMP39GWBSYS9D38V4R": {
+          "branch_01MAZ9BT1JZCJ48E84Y7CH3AP0": {
             "evidence_only": true,
-            "id": "branch_01MAXFE7BMP39GWBSYS9D38V4R",
-            "intent_id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
+            "id": "branch_01MAZ9BT1JZCJ48E84Y7CH3AP0",
+            "intent_id": "intent:change_01MAZ9BSRDW128MYMNDQ78AF4D",
             "steps": [
               {
-                "action": "trajectory.record",
-                "command": "git diff --check",
+                "action": "verify",
+                "command": "deno check marketplace/storefront.mjs",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".github/workflows/docs-publish.yml",
-                  "docs/search-index.json",
-                  "scripts/decapod-book.json",
-                  "scripts/build-docs.ts",
-                  "docs/sources.json",
-                  "tests/docs_portal_test.ts",
-                  "tests/publication_provenance_test.ts",
-                  "docs/darkmatter/index.html",
-                  "Repository visibility and public default branches verified. Only approved matching sources can render editors. The publication tests also cover exported pages and the search index."
+                  "marketplace/index.html",
+                  "marketplace/storefront.css",
+                  "marketplace/storefront.mjs",
+                  "marketplace/catalog.json",
+                  "marketplace/catalog.mjs",
+                  "scripts/check-site.ts",
+                  "tests/molecular_continuity_test.ts",
+                  "pricing/index.html",
+                  "marketplace/index.html",
+                  "marketplace/storefront.css",
+                  "marketplace/storefront.mjs",
+                  "scripts/check-site.ts",
+                  "tests/molecular_continuity_test.ts",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "check-site.ts passed: 17 documents, 14 marketplace_first_nav_docs, 959 local_assets, 241 fragment_links",
+                  "deno test --allow-read tests/ passed: 114 passed, 0 failed"
                 ],
                 "proof_refs": [
-                  "git-diff"
+                  "deno-check-storefront",
+                  "static-source-check-site",
+                  "deno-test-suite-114"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "decapod validate",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "index.html",
-                  "llms.txt",
-                  "The initial candidate reported a stale proof inventory. The publication tests detected previous source references in a test fixture, historical specifications, pinned assets and the two discovery surfaces. Public downloads verified separately."
-                ],
-                "proof_refs": [
-                  "validation",
-                  "publication-tests"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git diff --check",
-                "custody_event_id": "event:6",
-                "observations": [
-                  ".github/workflows/site-bootstrap.yml",
-                  "scripts/check-site.ts",
-                  ".decapod/config.toml",
-                  "index.html",
-                  "llms.txt",
-                  "tests/publication_provenance_test.ts",
-                  "Reviewed all fourteen discovered inputs against the accepted tree. Only scripts/build-docs.ts changed. Recomputed both inventories and preserved the full command contract, workflow coverage and native verifier."
-                ],
-                "proof_refs": [
-                  "candidate-inventory"
-                ],
-                "scope": [
-                  "Product documentation, homepage discovery links and public machine-readable guidance",
-                  "root"
-                ],
-                "sequence": 6,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "deno test --no-remote --no-npm --allow-read=. tests/docs_portal_test.ts tests/trust_privacy_contract_test.ts tests/publication_provenance_test.ts",
-                "custody_event_id": "event:7",
-                "observations": [
-                  "Nineteen portal workflow tests and twenty-nine homepage checks passed. Offline comparison of all 58 editor controls found fifty exact public files and eight pages without controls. The native gate requested an isolated workspace with updated managed fingerprints."
-                ],
-                "proof_refs": [
-                  "publication-tests",
-                  "homepage-tests",
-                  "editor-parity",
-                  "container-proof"
-                ],
-                "scope": [
-                  "Product documentation, homepage discovery links and public machine-readable guidance",
-                  "root"
-                ],
-                "sequence": 7,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "deno test --no-remote --no-npm --allow-read=. tests/",
-                "custody_event_id": "event:8",
-                "observations": [
-                  "All 114 tests passed across 23 offline suites. All four canonical specification reviews now cover the same final code and diff."
-                ],
-                "proof_refs": [
-                  "full-deno-suite",
-                  "spec-reviews"
-                ],
-                "scope": [
-                  "Product documentation, homepage discovery links and public machine-readable guidance",
-                  "root"
-                ],
-                "sequence": 8,
                 "validation_findings": []
               }
             ]
@@ -508,50 +372,46 @@
         }
       },
       "declared_commands": [
-        "decapod validate",
-        "deno test --no-remote --no-npm --allow-read=. tests/",
-        "deno test --no-remote --no-npm --allow-read=. tests/docs_portal_test.ts tests/trust_privacy_contract_test.ts tests/publication_provenance_test.ts",
-        "git diff --check"
+        "deno check marketplace/storefront.mjs",
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --allow-read tests/"
       ],
       "destination": "pull request",
       "evidence": [
-        "All 114 tests passed across 23 offline suites. All four canonical specification reviews now cover the same final code and diff.",
-        "Nineteen portal workflow tests and twenty-nine homepage checks passed. Offline comparison of all 58 editor controls found fifty exact public files and eight pages without controls. The native gate requested an isolated workspace with updated managed fingerprints.",
-        "Repository visibility and public default branches verified. Only approved matching sources can render editors. The publication tests also cover exported pages and the search index.",
-        "Reviewed all fourteen discovered inputs against the accepted tree. Only scripts/build-docs.ts changed. Recomputed both inventories and preserved the full command contract, workflow coverage and native verifier.",
-        "The initial candidate reported a stale proof inventory. The publication tests detected previous source references in a test fixture, historical specifications, pinned assets and the two discovery surfaces. Public downloads verified separately."
+        "check-site.ts passed: 17 documents, 14 marketplace_first_nav_docs, 959 local_assets, 241 fragment_links",
+        "deno test --allow-read tests/ passed: 114 passed, 0 failed"
       ],
       "inspected_files": [
-        ".github/workflows/docs-publish.yml",
-        ".github/workflows/site-bootstrap.yml",
-        "docs/search-index.json",
-        "index.html",
-        "llms.txt",
+        "marketplace/catalog.json",
+        "marketplace/catalog.mjs",
+        "marketplace/index.html",
+        "marketplace/storefront.css",
+        "marketplace/storefront.mjs",
+        "pricing/index.html",
         "scripts/check-site.ts",
-        "scripts/decapod-book.json"
+        "tests/molecular_continuity_test.ts"
       ],
-      "intent_id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
+      "intent_id": "intent:change_01MAZ9BSRDW128MYMNDQ78AF4D",
       "modified_files": [
-        ".decapod/config.toml",
-        "docs/darkmatter/index.html",
-        "docs/sources.json",
-        "index.html",
-        "llms.txt",
-        "scripts/build-docs.ts",
-        "tests/docs_portal_test.ts",
-        "tests/publication_provenance_test.ts"
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        "marketplace/index.html",
+        "marketplace/storefront.css",
+        "marketplace/storefront.mjs",
+        "scripts/check-site.ts",
+        "tests/molecular_continuity_test.ts"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "Product documentation, homepage discovery links and public machine-readable guidance",
         "root"
       ],
-      "run_id": "branch_01MAXFE7BMP39GWBSYS9D38V4R",
+      "run_id": "branch_01MAZ9BT1JZCJ48E84Y7CH3AP0",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01maxfcyagyn3czj",
+      "task_id": "cicd_01maz8ran3vfmv09",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

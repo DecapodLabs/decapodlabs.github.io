@@ -1,5 +1,13 @@
 # Intent
 
+## Paid Official Plugin Marketplace Overhaul (`cicd_01maz8ran3vfmv09`)
+
+Overhaul `https://decapodlabs.ai/marketplace/` (`marketplace/index.html`, `marketplace/storefront.css`, `marketplace/storefront.mjs`) into an Apple App Store "Today" x OpenSea provenance paid plugin storefront driven by direct founder feedback:
+- **Paid Elite Plugins Only with Zero Glorified Freebies:** Remove built-in free kernel capabilities (`official.handoff`) from the paid marketplace catalog so only paid Official Decapod skills appear as storefront products. State in one crisp architectural footer strip that free built-in open-source kernel capabilities (`worktrees`, `todo`, `validate`, local `Memoria`, `replay`, `handoff`) remain built into the core kernel forever and are never sold as marketplace add-ons.
+- **Standalone GitHub Purchase with Zero Darkmatter Pro Paywall:** Eliminate the retired "Requires Darkmatter Pro" gate on plugins such as `official.memory-pack`. Every developer with a GitHub account can buy any Official plugin standalone, while Darkmatter Pro members automatically receive **20% off** every subscription.
+- **Unmistakable Real Pricing, Live Toggles, and Working Stripe Checkout Handoff:** Publish real monthly pricing across all 8 paid Official skills (`official.constitution` $19/$49, `official.memory-pack` $19/$49, `official.arch-review` $29/$79, `official.fleet-ops` $29/$99, `official.qa-suite` $29/$79, `official.formal-verify` $39/$119, `official.audit-vault` $49 Team / $199 Org, `official.shattered-box` $199 Org) plus the **Official All-Access Pass** (`official.all-access` $49/$129 with live savings vs a-la-carte), paired with an Apple App Store "Today" Spotlight Stage, Curated Collections Rail, `/` keyboard search, interactive `Individual` / `Repo Team` scope toggle, interactive `Darkmatter Pro Member (-20%)` perk toggle, an 85% Publisher / 15% Platform Creator Economy editorial banner, and a 3-tab glassmorphic Purchase & Provenance Slide-Over Drawer linking directly into `/darkmatter/?intent=onboard&purchase_contract=marketplace_plugin&plugin_id=<id>&scope=<individual|team>&billing=month&pro_discount=<0|1>&source=marketplace` alongside target-architecture selection (`darwin-arm64`, `linux-x86_64`, `linux-aarch64`) and copyable `decapod marketplace sync && decapod ext verify <id>` resolution commands.
+- **Strict Security, Unified Header Continuity & Portal Isolation:** Enforce the exact unified site header navigation order (`Marketplace` first with `aria-current="page"` -> `Features` -> `Architecture` -> `Products` -> `For teams` -> `Research` -> `Docs` -> `Pricing` + GitHub + `Talk to us` + `Open Darkmatter`), strict `default-src 'none'` CSP with zero inline scripts or inline styles, zero `innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write` sinks (bespoke geometric SVG medallions constructed via `createElementNS`), zero `U+2014` em-dashes, untouched `marketplace/catalog.mjs` and `marketplace/catalog.json`, and all 106 SHA-256-pinned portal files in `cloud-app-manifest.json` byte-untouched.
+
 ## Selective-Disclosure Package Cleanup & Remaining Site Polish (`docs_01max1d332ysjdch`)
 
 Remove internal Go package paths from public Darkmatter documentation and homepage structural projections while elevating the remaining public landing pages (`docs/index.html`, `films/index.html`, `contact/index.html`, and `marketplace/index.html`) to match the calm, category-defining authority of `decapodlabs.ai`:
@@ -701,7 +709,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7eec4dc7a89f459acb9e2346ff56a0283961dd6bafff612e91ce9bc89ff01a2d`
+- Repository signal fingerprint: `9b03a658722a2cee8ea65369fb78c5b071945b9046b0cb0da14e2674a0e7ca3f`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (24 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

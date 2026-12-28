@@ -226,18 +226,29 @@ for (const doc of marketplaceNavDocs) {
 const marketplaceHtml = await Deno.readTextFile('marketplace/index.html');
 for (const req of [
   'Official Decapod Plugins',
-  'official.handoff',
   'official.constitution',
   'official.memory-pack',
   'official.arch-review',
   'official.fleet-ops',
+  'official.qa-suite',
+  'official.formal-verify',
   'official.audit-vault',
   'official.shattered-box',
-  'Works with Free GitHub Account',
-  'Requires Darkmatter Pro',
+  'official.all-access',
   'Official All-Access',
+  'Buy any plugin standalone with a GitHub account.',
   '20% off',
-  'decapod ext',
+  '$19/mo',
+  '$29/mo',
+  '$39/mo',
+  '$49/mo',
+  '$129/mo',
+  '$199/mo',
+  'purchase_contract=marketplace_plugin',
+  'decapod marketplace sync',
+  'decapod ext verify',
+  '85%',
+  '15%',
   'Coming soon',
   'id="publishers-coming-soon"',
   'id="buyer-flow"',
@@ -249,14 +260,16 @@ for (const req of [
   'observe_graph',
   'observe_delta',
   'health',
-  'decapod ext verify',
 ]) {
   if (!marketplaceHtml.includes(req)) {
     throw Error(`missing_marketplace_storefront_contract:${req}`);
   }
 }
-if (/\u2014|\$10\/mo|\$19\b|\$49\b|\$149\b/i.test(marketplaceHtml)) {
+if (/\u2014|Requires Darkmatter Pro|data-plugin-id="official\.handoff"|Works with Free GitHub Account/i.test(marketplaceHtml)) {
   throw Error('forbidden_marketplace_copy_in_storefront');
+}
+if (!marketplaceHtml.includes("default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'")) {
+  throw Error('missing_marketplace_strict_csp');
 }
 for (const doc of ['index.html', 'products.html', 'decapod.html']) {
   const html = await Deno.readTextFile(doc);

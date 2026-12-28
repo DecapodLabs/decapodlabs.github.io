@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
-  <title>Plugin Marketplace · Official Decapod Plugins · Decapod Labs</title>
-  <meta name="description" content="Explore all 7 Official Decapod Plugins: Handoff &amp; Continuity, Constitution Pack, Memory Pack, Arch Review, Fleet Ops, Audit Vault, and Shattered Box. Verified, precompiled binaries resolved via decapod ext.">
+  <title>Plugin Marketplace · Paid Official Decapod Plugins · Decapod Labs</title>
+  <meta name="description" content="Buy standalone Official Decapod Plugins with a GitHub account: Official Constitution ($19/mo), Memory Pack ($19/mo), Arch Review, Fleet Ops, QA Suite, Formal Verify, Audit Vault, Shattered Box, and Official All-Access Pass ($49/mo). Darkmatter Pro members get 20% off every subscription automatically.">
   <link rel="canonical" href="https://decapodlabs.ai/marketplace/">
   <link rel="describedby" href="/llms.txt" type="text/plain">
   <link rel="icon" href="/assets/favicon.png">
@@ -14,278 +14,796 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to marketplace</a>
-  <header>
-    <div class="wrap bar">
-      <a class="brand" href="/"><img class="logo" src="/assets/logo-b.png" width="132" height="44" alt="Decapod Labs home"></a>
-      <nav aria-label="Main">
+
+  <header class="nav nav-obsidian">
+    <div class="wrap nav-content">
+      <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+      <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
         <a class="nav-marketplace" href="/marketplace/" aria-current="page">Marketplace</a>
-        <a href="/products.html">Products</a>
-        <a href="/decapod.html">Decapod</a>
-        <a href="/docs/">Docs</a>
+        <a href="/#features">Features</a>
+        <a href="/#architecture">Architecture</a>
+        <div class="nav-dropdown">
+          <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+          <div class="nav-dropdown-menu" role="group" aria-label="Products">
+            <a href="/#memoria" class="nav-dropdown-item">
+              <img class="nav-product-icon" src="/assets/icons/memoria.webp" alt="" width="28" height="28">
+              <span class="nav-dropdown-copy"><strong>Memoria</strong><span>Agent-operated Git second brain</span></span>
+            </a>
+            <a href="https://decapodlabs.ai/darkmatter/" class="nav-dropdown-item">
+              <img class="nav-product-icon" src="/assets/icons/darkmatter-mark.webp" alt="" width="28" height="28">
+              <span class="nav-dropdown-copy"><strong>Darkmatter</strong><span>Spatial workspace &amp; change provenance</span></span>
+            </a>
+            <a href="/decapod.html" class="nav-dropdown-item">
+              <img class="nav-product-icon" src="/assets/icons/decapod.webp" alt="" width="28" height="28">
+              <span class="nav-dropdown-copy"><strong>Decapod</strong><span>Agent-operated governance kernel</span></span>
+            </a>
+            <a href="/marketplace/" class="nav-dropdown-item">
+              <img class="nav-product-icon" src="/assets/icons/decapod.webp" alt="" width="28" height="28">
+              <span class="nav-dropdown-copy"><strong>Marketplace</strong><span>Paid Official Decapod Plugins</span></span>
+            </a>
+            <a href="/clack/index.html" class="nav-dropdown-item">
+              <img class="nav-product-icon" src="/assets/icons/clack.webp" alt="" width="28" height="28">
+              <span class="nav-dropdown-copy"><strong>Clack</strong><span>Native macOS agent workspace</span></span>
+            </a>
+            <a href="/docs/darkmatter/amnion-and-tui/" class="nav-dropdown-item">
+              <img class="nav-product-icon" src="/assets/icons/amnion.webp" alt="" width="28" height="28">
+              <span class="nav-dropdown-copy"><strong>Amnion</strong><span>Terminal UI for governed agent work</span></span>
+            </a>
+          </div>
+        </div>
+        <a href="/enterprise/">For teams</a>
+        <a href="/research/">Research</a>
+        <a href="https://decapodlabs.ai/docs/">Docs</a>
+        <a class="nav-pricing" href="/#pricing">Pricing</a>
       </nav>
-      <a class="install" href="/docs/decapod/quickstart/">Install Decapod</a>
+      <div class="nav-right-actions">
+        <a class="nav-icon-link" href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer" aria-label="Decapod Labs on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+        <a class="nav-talk" href="/contact/">Talk to us</a>
+        <a class="nav-cta" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>
+        <button type="button" class="nav-mobile-toggle" id="mobileNavToggle" aria-expanded="false" aria-controls="mobileNavDrawer" aria-label="Toggle navigation menu">
+          <span class="nav-mobile-bars" aria-hidden="true"></span>
+        </button>
+      </div>
     </div>
+    <nav class="nav-mobile-drawer" id="mobileNavDrawer" aria-label="Mobile navigation" hidden>
+      <div class="wrap nav-mobile-inner">
+        <a href="/marketplace/" aria-current="page">Marketplace</a>
+        <a href="/#features">Features</a>
+        <a href="/#architecture">Architecture</a>
+        <a href="/products.html">Products</a>
+        <a href="/enterprise/">For teams</a>
+        <a href="/research/">Research</a>
+        <a href="https://decapodlabs.ai/docs/">Docs</a>
+        <a href="/#pricing">Pricing</a>
+        <a href="/contact/">Talk to us</a>
+        <a class="nav-cta" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>
+      </div>
+    </nav>
   </header>
 
-  <main id="main" class="wrap">
-    <section class="hero" aria-labelledby="marketplaceHeroTitle">
-      <img class="art" src="/marketplace/layers.svg" alt="" width="620" height="350">
-      <div class="copy">
-        <div class="hero-badges">
-          <span class="product"><img src="/assets/icons/decapod.webp" width="24" height="24" alt="">Official Decapod Plugins</span>
-          <span class="tag">7 Official Modules</span>
+  <main id="main">
+    <section class="storefront-masthead" aria-labelledby="marketplaceHeroTitle">
+      <div class="wrap">
+        <div class="masthead-top">
+          <div class="masthead-copy">
+            <div class="masthead-eyebrow-row">
+              <span class="masthead-badge"><img src="/assets/icons/decapod.webp" width="18" height="18" alt="">Official Decapod Plugins</span>
+              <span class="masthead-pill">Platform-Signed Binaries</span>
+              <span class="masthead-pill is-accent">Standalone GitHub Checkout</span>
+            </div>
+            <h1 id="marketplaceHeroTitle">Precision plugins for the Decapod kernel.</h1>
+            <p class="masthead-lead"><strong>Buy any plugin standalone with a GitHub account. Darkmatter Pro members get 20% off every subscription automatically.</strong> Every release is a precompiled, SHA-256-pinned binary verified by <code>decapod ext</code> with zero compiler required.</p>
+          </div>
+          <div class="masthead-metrics" aria-label="Storefront highlights">
+            <div class="metric-tile">
+              <span class="metric-value">8 + Pass</span>
+              <span class="metric-label">Paid Official skills</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-value">$19/mo</span>
+              <span class="metric-label">Starting standalone</span>
+            </div>
+            <div class="metric-tile">
+              <span class="metric-value">85 / 15</span>
+              <span class="metric-label">Creator economy rail</span>
+            </div>
+          </div>
         </div>
-        <h1 id="marketplaceHeroTitle">Official plugins for the Decapod kernel.</h1>
-        <p>Extend agent metacognition and fleet coherence without bloating the local kernel. Seven verified, precompiled plugins built and signed by Decapod Labs keep core slim and fast. Subscribing to any plugin requires signing in with a <strong>GitHub account</strong>, and <strong>Darkmatter Pro</strong> members get shared Memoria, hosted Pro features, and <strong>20% off</strong> monthly plugin subscriptions.</p>
-        <div class="hero-actions">
-          <a class="primary" href="#browse">Explore 7 Official Plugins <span aria-hidden="true">→</span></a>
-          <a class="secondary" href="#all-access">Official All-Access <span aria-hidden="true">→</span></a>
+
+        <div class="pricing-dock" id="pricingControls" role="region" aria-label="Live pricing scope and discount controls">
+          <div class="dock-group">
+            <span class="dock-label">License Scope</span>
+            <div class="segmented-control" role="group" aria-label="Select Individual or Repo Team pricing">
+              <button type="button" class="seg-btn is-active" data-scope="individual" aria-pressed="true">Individual</button>
+              <button type="button" class="seg-btn" data-scope="team" aria-pressed="false">Repo Team</button>
+            </div>
+          </div>
+
+          <div class="dock-group">
+            <button type="button" class="pro-toggle" id="proDiscountToggle" role="switch" aria-checked="false" aria-pressed="false">
+              <span class="pro-switch-track" aria-hidden="true"><span class="pro-switch-thumb"></span></span>
+              <span class="pro-toggle-copy">
+                <strong>Darkmatter Pro Member</strong>
+                <span class="pro-badge">-20% off</span>
+              </span>
+            </button>
+          </div>
+
+          <div class="dock-search">
+            <label for="search" class="sr-only">Search Official Decapod Plugins</label>
+            <input id="search" type="search" autocomplete="off" placeholder="Search skills, IDs, or capabilities" aria-label="Search Official Decapod Plugins">
+            <kbd class="search-kbd" aria-hidden="true">/</kbd>
+          </div>
         </div>
-        <ul class="hero-signals" aria-label="Storefront guarantees">
-          <li>4 standalone local plugins</li>
-          <li>3 Darkmatter Pro plugins</li>
-          <li>Platform-signed via decapod ext</li>
-          <li>Free local kernel forever</li>
-        </ul>
       </div>
     </section>
 
-    <section class="catalog" id="catalog" aria-labelledby="browse">
-      <div class="catalog-head">
-        <div>
-          <span class="eyebrow">OFFICIAL DECAPOD PLUGINS · 7 MODULES</span>
-          <h2 id="browse">What each Official Plugin provides</h2>
-          <p class="catalog-lead">Subscribing to any plugin requires signing in with a <strong>GitHub account</strong> (even on a free local Decapod account). Darkmatter Pro members get <strong>shared Memoria</strong>, hosted Darkmatter Pro features, and <strong>20% off</strong> monthly plugin subscriptions.</p>
+    <section class="spotlight-stage" aria-labelledby="spotlightHeading">
+      <div class="wrap">
+        <div class="stage-head">
+          <div>
+            <span class="eyebrow">TODAY · EDITORIAL SPOTLIGHT</span>
+            <h2 id="spotlightHeading">Featured Official Releases</h2>
+          </div>
+          <p class="stage-note">Standalone subscriptions with GitHub sign-in and live Stripe Checkout handoff.</p>
         </div>
-        <input id="search" type="search" aria-label="Filter Official Decapod Plugins by name, ID, or capability" placeholder="Filter by plugin name, ID, or feature">
-      </div>
 
-      <div class="filter-pills" id="categoryFilters" role="group" aria-label="Filter Official Decapod Plugins">
-        <button type="button" class="filter-pill is-active" data-category="all" aria-pressed="true">All plugins (7)</button>
-        <button type="button" class="filter-pill" data-category="free-github" aria-pressed="false">Works with Free GitHub Account (4)</button>
-        <button type="button" class="filter-pill" data-category="darkmatter-pro" aria-pressed="false">Requires Darkmatter Pro (3)</button>
-        <button type="button" class="filter-pill" data-category="architecture" aria-pressed="false">Continuity &amp; Architecture</button>
-        <button type="button" class="filter-pill" data-category="security" aria-pressed="false">Security &amp; Audit</button>
-        <button type="button" class="filter-pill" data-category="fleet-memory" aria-pressed="false">Memory &amp; Fleet</button>
-      </div>
+        <div class="spotlight-grid">
+          <article class="spotlight-card is-constitution" data-spotlight-plugin="official.constitution">
+            <div class="spotlight-canvas">
+              <div class="spotlight-top-meta">
+                <span class="spotlight-kicker">DOCTRINE CORPUS · FLAGSHIP</span>
+                <span class="verified-chip">Decapod Labs · Official</span>
+              </div>
+              <div class="spotlight-visual-row">
+                <div class="medallion-slot is-large" data-medallion="official.constitution" aria-hidden="true"></div>
+                <div class="spotlight-price-block">
+                  <span class="price-strike" data-price-strike="official.constitution" hidden></span>
+                  <strong class="price-display" data-price-display="official.constitution">$19/mo</strong>
+                  <span class="price-sub" data-price-sub="official.constitution">Individual · $49/mo Repo Team</span>
+                </div>
+              </div>
+            </div>
+            <div class="spotlight-body">
+              <div class="card-id-row">
+                <code class="plugin-id">official.constitution</code>
+                <span class="standalone-chip">Standalone · GitHub account</span>
+              </div>
+              <h3>Official Constitution</h3>
+              <p class="spotlight-summary">The 241-directive immutable signed Memoria corpus mounted at <code>~/.local/decapod/constitution</code>. Replace bloated prompt preambles with deterministic microsecond institutional recall.</p>
+              <ul class="telemetry-strip" aria-label="Official Constitution benchmarks">
+                <li><strong>241</strong> directives</li>
+                <li><strong>1.19 MiB</strong> bare Git</li>
+                <li><strong>6 µs</strong> p50 lookup</li>
+                <li><strong>285x</strong> token reduction</li>
+              </ul>
+              <div class="card-actions">
+                <button type="button" class="btn-buy" data-open-drawer="official.constitution" data-drawer-tab="checkout" data-buy-cta="official.constitution">Buy $19/mo <span aria-hidden="true">→</span></button>
+                <button type="button" class="btn-inspect" data-open-drawer="official.constitution" data-drawer-tab="provenance">Inspect Provenance</button>
+              </div>
+            </div>
+          </article>
 
-      <p id="status" class="filter-status" role="status">Showing all 7 Official Decapod Plugins. Subscriptions require GitHub sign-in; direct self-serve checkout opens when release billing goes live.</p>
-
-      <div class="plugin-grid" id="officialPlugins">
-        <article class="plugin-card" data-plugin-id="official.handoff" data-categories="free-github architecture" data-search="official.handoff handoff continuity cross-session task handoff crash recovery structured context packs deterministic agent-to-agent resume free github account standalone local kernel">
-          <div class="plugin-top">
-            <code class="plugin-id">official.handoff</code>
-            <span class="req-badge req-free">Works with Free GitHub Account</span>
-          </div>
-          <h3>Handoff &amp; Continuity</h3>
-          <p class="plugin-summary">Cross-session task handoff, crash recovery, structured context packs, and deterministic agent-to-agent resume.</p>
-          <ul class="plugin-features">
-            <li>Structured context packs that carry intent, decisions, and active custody across sessions</li>
-            <li>Crash recovery with deterministic state restoration on the standalone local kernel</li>
-            <li>Agent-to-agent resume without re-deriving workspace history</li>
-          </ul>
-          <p class="plugin-meta"><span>Standalone local kernel</span> · <span>GitHub sign-in to subscribe</span></p>
-        </article>
-
-        <article class="plugin-card" data-plugin-id="official.constitution" data-categories="free-github architecture" data-search="official.constitution constitution pack 241-node institutional doctrine corpus architecture security delivery playbooks domain rule packs free github account standalone local kernel">
-          <div class="plugin-top">
-            <code class="plugin-id">official.constitution</code>
-            <span class="req-badge req-free">Works with Free GitHub Account</span>
-          </div>
-          <h3>Constitution Pack</h3>
-          <p class="plugin-summary">Full 241-node institutional doctrine corpus, architecture/security/delivery playbooks, and domain rule packs.</p>
-          <ul class="plugin-features">
-            <li>Full 241-node institutional doctrine corpus resolved locally via <code>decapod ext</code></li>
-            <li>Architecture, security, and delivery playbooks for pre-inference guidance</li>
-            <li>Composable domain rule packs kept decoupled from the slim local kernel</li>
-          </ul>
-          <p class="plugin-meta"><span>Standalone local kernel</span> · <span>GitHub sign-in to subscribe</span></p>
-        </article>
-
-        <article class="plugin-card" data-plugin-id="official.memory-pack" data-categories="darkmatter-pro fleet-memory" data-search="official.memory-pack memory pack extended memoria recall multi-repo semantic indexing structured long-horizon knowledge retrieval requires darkmatter pro shared memoria">
-          <div class="plugin-top">
-            <code class="plugin-id">official.memory-pack</code>
-            <span class="req-badge req-pro">Requires Darkmatter Pro</span>
-          </div>
-          <h3>Memory Pack</h3>
-          <p class="plugin-summary">Extended Memoria recall, multi-repo semantic indexing, and structured long-horizon knowledge retrieval.</p>
-          <ul class="plugin-features">
-            <li>Extended Memoria recall spanning branches, workspaces, and multi-session runs</li>
-            <li>Multi-repo semantic indexing backed by Darkmatter Pro shared Memoria</li>
-            <li>Structured long-horizon knowledge retrieval with provenance anchors</li>
-          </ul>
-          <p class="plugin-meta"><span>Depends on shared Memoria</span> · <span>20% off with Darkmatter Pro</span></p>
-        </article>
-
-        <article class="plugin-card" data-plugin-id="official.arch-review" data-categories="free-github architecture" data-search="official.arch-review arch review automated architecture security boundary audits dependency interface drift checks reviewable remediation plans free github account standalone local kernel">
-          <div class="plugin-top">
-            <code class="plugin-id">official.arch-review</code>
-            <span class="req-badge req-free">Works with Free GitHub Account</span>
-          </div>
-          <h3>Arch Review</h3>
-          <p class="plugin-summary">Automated architecture &amp; security boundary audits, dependency/interface drift checks, and reviewable remediation plans.</p>
-          <ul class="plugin-features">
-            <li>Automated architecture and security boundary audits against repository specs</li>
-            <li>Dependency and interface drift checks across modules and entrypoints</li>
-            <li>Reviewable remediation plans emitted as read-only advisory observations</li>
-          </ul>
-          <p class="plugin-meta"><span>Standalone local kernel</span> · <span>GitHub sign-in to subscribe</span></p>
-        </article>
-
-        <article class="plugin-card" data-plugin-id="official.fleet-ops" data-categories="darkmatter-pro fleet-memory" data-search="official.fleet-ops fleet ops multi-agent swarm orchestration distributed lease coordination health replay telemetry failure-injection recovery requires darkmatter pro shared memoria">
-          <div class="plugin-top">
-            <code class="plugin-id">official.fleet-ops</code>
-            <span class="req-badge req-pro">Requires Darkmatter Pro</span>
-          </div>
-          <h3>Fleet Ops</h3>
-          <p class="plugin-summary">Multi-agent swarm orchestration, distributed lease coordination, health/replay telemetry, and failure-injection recovery.</p>
-          <ul class="plugin-features">
-            <li>Multi-agent swarm orchestration with distributed lease coordination</li>
-            <li>Health and replay telemetry across coordinated Darkmatter Pro repositories</li>
-            <li>Failure-injection recovery workflows for resilient parallel execution</li>
-          </ul>
-          <p class="plugin-meta"><span>Depends on Darkmatter Pro</span> · <span>20% off with Darkmatter Pro</span></p>
-        </article>
-
-        <article class="plugin-card" data-plugin-id="official.audit-vault" data-categories="darkmatter-pro security" data-search="official.audit-vault audit vault tamper-evident compliance proof bundles cryptographic export ledgers deterministic audit trails requires darkmatter pro shared memoria">
-          <div class="plugin-top">
-            <code class="plugin-id">official.audit-vault</code>
-            <span class="req-badge req-pro">Requires Darkmatter Pro</span>
-          </div>
-          <h3>Audit Vault</h3>
-          <p class="plugin-summary">Tamper-evident compliance proof bundles, cryptographic export ledgers, and deterministic audit trails.</p>
-          <ul class="plugin-features">
-            <li>Tamper-evident compliance proof bundles bound to exact commit revisions</li>
-            <li>Cryptographic export ledgers verifiable offline across team handoffs</li>
-            <li>Deterministic audit trails aggregated through Darkmatter Pro</li>
-          </ul>
-          <p class="plugin-meta"><span>Depends on Darkmatter Pro</span> · <span>20% off with Darkmatter Pro</span></p>
-        </article>
-
-        <article class="plugin-card" data-plugin-id="official.shattered-box" data-categories="free-github security" data-search="official.shattered-box shattered box high-assurance adversarial confinement strict egress filesystem isolation policy verification free github account standalone local kernel">
-          <div class="plugin-top">
-            <code class="plugin-id">official.shattered-box</code>
-            <span class="req-badge req-free">Works with Free GitHub Account</span>
-          </div>
-          <h3>Shattered Box</h3>
-          <p class="plugin-summary">High-assurance adversarial confinement, strict egress/filesystem isolation, and policy verification.</p>
-          <ul class="plugin-features">
-            <li>High-assurance adversarial confinement for untrusted agent workloads</li>
-            <li>Strict default-deny egress and filesystem isolation enforcement</li>
-            <li>Deterministic policy verification before local kernel admission</li>
-          </ul>
-          <p class="plugin-meta"><span>Standalone local kernel</span> · <span>GitHub sign-in to subscribe</span></p>
-        </article>
-      </div>
-
-      <div class="all-access-card" id="all-access" aria-labelledby="allAccessHeading">
-        <div class="all-access-copy">
-          <span class="eyebrow">DARKMATTER PRO · FULL OFFICIAL SUITE</span>
-          <h3 id="allAccessHeading">Official All-Access</h3>
-          <p>Reference the full suite of 7 Official Decapod Plugins through your <strong>Darkmatter Pro</strong> account. <code>decapod ext</code> resolves and verifies platform-signed binaries automatically so your repositories stay on the slim, stable core kernel without bundling optional capabilities into core.</p>
-          <ul class="all-access-points">
-            <li><strong>GitHub account required:</strong> Every plugin subscription authenticates through GitHub, whether on a free local Decapod account or Darkmatter Pro.</li>
-            <li><strong>Darkmatter Pro benefits:</strong> Includes shared Memoria, hosted Darkmatter Pro features, and <strong>20% off</strong> monthly plugin subscriptions.</li>
-            <li><strong>Honest checkout status:</strong> No mock checkouts on this static page. Verified release snapshots appear in <code>catalog.json</code> once distribution opens.</li>
-          </ul>
-        </div>
-        <div class="all-access-actions">
-          <a class="primary" href="/pricing/">View Darkmatter Pro <span aria-hidden="true">→</span></a>
-          <a class="secondary" href="/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>
+          <article class="spotlight-card is-all-access" id="all-access" data-spotlight-plugin="official.all-access">
+            <div class="spotlight-canvas">
+              <div class="spotlight-top-meta">
+                <span class="spotlight-kicker">COMPLETE SUITE · BEST VALUE</span>
+                <span class="savings-pill" id="allAccessSavingsBadge">Save $115/mo vs a-la-carte</span>
+              </div>
+              <div class="spotlight-visual-row">
+                <div class="medallion-slot is-large" data-medallion="official.all-access" aria-hidden="true"></div>
+                <div class="spotlight-price-block">
+                  <span class="price-strike" data-price-strike="official.all-access" hidden></span>
+                  <strong class="price-display" data-price-display="official.all-access">$49/mo</strong>
+                  <span class="price-sub" data-price-sub="official.all-access">Individual · $129/mo Repo Team</span>
+                </div>
+              </div>
+            </div>
+            <div class="spotlight-body">
+              <div class="card-id-row">
+                <code class="plugin-id">official.all-access</code>
+                <span class="standalone-chip">All 8 Paid Skills Unlocked</span>
+              </div>
+              <h3>Official All-Access Pass</h3>
+              <p class="spotlight-summary">Unlock every paid Official Decapod Plugin under a single standalone subscription. Includes Constitution, Memory Pack, Arch Review, Fleet Ops, QA Suite, Formal Verify, Audit Vault, and Shattered Box.</p>
+              <ul class="telemetry-strip" aria-label="All-Access Pass benefits">
+                <li><strong>8</strong> signed skills</li>
+                <li><strong>20% off</strong> with Darkmatter Pro</li>
+                <li><strong>3</strong> OS/arch targets</li>
+                <li><strong>Zero</strong> compiler required</li>
+              </ul>
+              <div class="card-actions">
+                <button type="button" class="btn-buy" data-open-drawer="official.all-access" data-drawer-tab="checkout" data-buy-cta="official.all-access">Buy $49/mo <span aria-hidden="true">→</span></button>
+                <button type="button" class="btn-inspect" data-open-drawer="official.all-access" data-drawer-tab="provenance">Inspect Provenance</button>
+              </div>
+            </div>
+          </article>
         </div>
       </div>
+    </section>
 
-      <div id="results" aria-live="polite"></div>
+    <section class="catalog-section" id="catalog" aria-labelledby="browse">
+      <div class="wrap">
+        <div class="catalog-header">
+          <div>
+            <span class="eyebrow">PAID OFFICIAL CATALOG · PROVENANCE VERIFIED</span>
+            <h2 id="browse">Curated Collections &amp; Paid Skills</h2>
+            <p class="catalog-lead">Every plugin below is purchasable standalone with any GitHub account. Click <strong>Buy</strong> for itemized checkout, Stripe handoff, and architecture-specific <code>decapod marketplace sync</code> resolution.</p>
+          </div>
+          <p id="status" class="catalog-status" role="status" aria-live="polite">Showing all 9 paid Official offerings · Individual pricing · Standalone GitHub checkout.</p>
+        </div>
+
+        <div class="collections-rail" id="categoryFilters" role="group" aria-label="Filter Official Decapod Plugins by collection">
+          <button type="button" class="collection-pill is-active" data-category="all" aria-pressed="true">All Paid Skills <span class="pill-count">9</span></button>
+          <button type="button" class="collection-pill" data-category="doctrine-memory" aria-pressed="false">Doctrine &amp; Memory <span class="pill-count">3</span></button>
+          <button type="button" class="collection-pill" data-category="architecture-formal" aria-pressed="false">Architecture &amp; Formal <span class="pill-count">3</span></button>
+          <button type="button" class="collection-pill" data-category="fleet-qa" aria-pressed="false">Fleet &amp; QA <span class="pill-count">3</span></button>
+          <button type="button" class="collection-pill" data-category="security-audit" aria-pressed="false">Security &amp; Audit <span class="pill-count">3</span></button>
+        </div>
+
+        <div class="skill-grid" id="officialPlugins">
+          <article class="skill-card tone-cyan" data-plugin-id="official.constitution" data-categories="doctrine-memory" data-search="official.constitution official constitution 241 directive immutable signed memoria corpus bare git 6 us p50 lookup 285x token reduction doctrine memory">
+            <div class="card-visual">
+              <div class="card-visual-top">
+                <span class="collection-tag">Doctrine &amp; Memory</span>
+                <span class="verified-dot" title="Verified Official Decapod Labs release">Verified</span>
+              </div>
+              <div class="card-visual-main">
+                <div class="medallion-slot" data-medallion="official.constitution" aria-hidden="true"></div>
+                <div class="card-price-stack">
+                  <span class="price-strike" data-price-strike="official.constitution" hidden></span>
+                  <span class="card-price" data-price-display="official.constitution">$19/mo</span>
+                  <span class="card-price-meta" data-price-sub="official.constitution">Individual · $49/mo Team</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="card-id-row">
+                <code class="plugin-id">official.constitution</code>
+                <span class="scope-chip" data-scope-chip="official.constitution">Ind · Team</span>
+              </div>
+              <h3>Official Constitution</h3>
+              <p class="card-summary">241-directive immutable signed Memoria corpus at <code>~/.local/decapod/constitution</code> with 1.19 MiB bare Git footprint, 6 µs p50 lookup, and 285x token reduction.</p>
+              <ul class="card-specs">
+                <li>241 cryptographically signed architecture, security, and delivery directives</li>
+                <li>Deterministic sub-millisecond local retrieval with zero context bloat</li>
+                <li>Standalone GitHub subscription; 20% off with Darkmatter Pro</li>
+              </ul>
+              <div class="card-provenance-bar">
+                <span>SHA-256 pinned</span>
+                <span>decapod.plugin.rpc.v1</span>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn-buy" data-open-drawer="official.constitution" data-drawer-tab="checkout" data-buy-cta="official.constitution">Buy $19/mo <span aria-hidden="true">→</span></button>
+                <button type="button" class="btn-inspect" data-open-drawer="official.constitution" data-drawer-tab="provenance">Inspect Provenance</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="skill-card tone-indigo" data-plugin-id="official.memory-pack" data-categories="doctrine-memory" data-search="official.memory-pack memory pack extended memoria recall multi-repo semantic indexing long-horizon knowledge retrieval standalone github doctrine memory">
+            <div class="card-visual">
+              <div class="card-visual-top">
+                <span class="collection-tag">Doctrine &amp; Memory</span>
+                <span class="verified-dot" title="Verified Official Decapod Labs release">Verified</span>
+              </div>
+              <div class="card-visual-main">
+                <div class="medallion-slot" data-medallion="official.memory-pack" aria-hidden="true"></div>
+                <div class="card-price-stack">
+                  <span class="price-strike" data-price-strike="official.memory-pack" hidden></span>
+                  <span class="card-price" data-price-display="official.memory-pack">$19/mo</span>
+                  <span class="card-price-meta" data-price-sub="official.memory-pack">Individual · $49/mo Team</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="card-id-row">
+                <code class="plugin-id">official.memory-pack</code>
+                <span class="scope-chip" data-scope-chip="official.memory-pack">Ind · Team</span>
+              </div>
+              <h3>Memory Pack</h3>
+              <p class="card-summary">Extended Memoria recall, multi-repo semantic indexing, and structured long-horizon knowledge retrieval with provenance anchors.</p>
+              <ul class="card-specs">
+                <li>Buy standalone with any GitHub account; works locally with zero Darkmatter Pro lock-in</li>
+                <li>Cross-branch semantic recall and long-horizon decision indexing</li>
+                <li>Optional shared Memoria sync and 20% off with Darkmatter Pro</li>
+              </ul>
+              <div class="card-provenance-bar">
+                <span>SHA-256 pinned</span>
+                <span>decapod.plugin.rpc.v1</span>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn-buy" data-open-drawer="official.memory-pack" data-drawer-tab="checkout" data-buy-cta="official.memory-pack">Buy $19/mo <span aria-hidden="true">→</span></button>
+                <button type="button" class="btn-inspect" data-open-drawer="official.memory-pack" data-drawer-tab="provenance">Inspect Provenance</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="skill-card tone-amber" data-plugin-id="official.arch-review" data-categories="architecture-formal" data-search="official.arch-review arch review automated architecture security boundary audits dependency interface drift remediation plans">
+            <div class="card-visual">
+              <div class="card-visual-top">
+                <span class="collection-tag">Architecture &amp; Formal</span>
+                <span class="verified-dot" title="Verified Official Decapod Labs release">Verified</span>
+              </div>
+              <div class="card-visual-main">
+                <div class="medallion-slot" data-medallion="official.arch-review" aria-hidden="true"></div>
+                <div class="card-price-stack">
+                  <span class="price-strike" data-price-strike="official.arch-review" hidden></span>
+                  <span class="card-price" data-price-display="official.arch-review">$29/mo</span>
+                  <span class="card-price-meta" data-price-sub="official.arch-review">Individual · $79/mo Team</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="card-id-row">
+                <code class="plugin-id">official.arch-review</code>
+                <span class="scope-chip" data-scope-chip="official.arch-review">Ind · Team</span>
+              </div>
+              <h3>Arch Review</h3>
+              <p class="card-summary">Automated architecture and security boundary audits, dependency and interface drift checks, and reviewable remediation plans.</p>
+              <ul class="card-specs">
+                <li>Detects layering violations, circular module coupling, and API boundary drift</li>
+                <li>Audits repository invariants against authored living specifications</li>
+                <li>Emits read-only advisory remediation findings bound to exact commits</li>
+              </ul>
+              <div class="card-provenance-bar">
+                <span>SHA-256 pinned</span>
+                <span>decapod.plugin.rpc.v1</span>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn-buy" data-open-drawer="official.arch-review" data-drawer-tab="checkout" data-buy-cta="official.arch-review">Buy $29/mo <span aria-hidden="true">→</span></button>
+                <button type="button" class="btn-inspect" data-open-drawer="official.arch-review" data-drawer-tab="provenance">Inspect Provenance</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="skill-card tone-emerald" data-plugin-id="official.fleet-ops" data-categories="fleet-qa" data-search="official.fleet-ops fleet ops multi-agent swarm orchestration distributed lease coordination health replay telemetry failure injection recovery">
+            <div class="card-visual">
+              <div class="card-visual-top">
+                <span class="collection-tag">Fleet &amp; QA</span>
+                <span class="verified-dot" title="Verified Official Decapod Labs release">Verified</span>
+              </div>
+              <div class="card-visual-main">
+                <div class="medallion-slot" data-medallion="official.fleet-ops" aria-hidden="true"></div>
+                <div class="card-price-stack">
+                  <span class="price-strike" data-price-strike="official.fleet-ops" hidden></span>
+                  <span class="card-price" data-price-display="official.fleet-ops">$29/mo</span>
+                  <span class="card-price-meta" data-price-sub="official.fleet-ops">Individual · $99/mo Team</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="card-id-row">
+                <code class="plugin-id">official.fleet-ops</code>
+                <span class="scope-chip" data-scope-chip="official.fleet-ops">Ind · Team</span>
+              </div>
+              <h3>Fleet Ops</h3>
+              <p class="card-summary">Multi-agent swarm orchestration, distributed lease coordination, health and replay telemetry, and failure-injection recovery.</p>
+              <ul class="card-specs">
+                <li>Coordinate concurrent agent worktrees with collision-aware lease telemetry</li>
+                <li>Run deterministic failure-injection and recovery drills before merge</li>
+                <li>Standalone GitHub subscription; scales cleanly into Darkmatter Pro teams</li>
+              </ul>
+              <div class="card-provenance-bar">
+                <span>SHA-256 pinned</span>
+                <span>decapod.plugin.rpc.v1</span>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn-buy" data-open-drawer="official.fleet-ops" data-drawer-tab="checkout" data-buy-cta="official.fleet-ops">Buy $29/mo <span aria-hidden="true">→</span></button>
+                <button type="button" class="btn-inspect" data-open-drawer="official.fleet-ops" data-drawer-tab="provenance">Inspect Provenance</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="skill-card tone-teal" data-plugin-id="official.qa-suite" data-categories="fleet-qa" data-search="official.qa-suite qa suite regression harnesses mutation testing negative controls commit-bound verification test packs">
+            <div class="card-visual">
+              <div class="card-visual-top">
+                <span class="collection-tag">Fleet &amp; QA</span>
+                <span class="verified-dot" title="Verified Official Decapod Labs release">Verified</span>
+              </div>
+              <div class="card-visual-main">
+                <div class="medallion-slot" data-medallion="official.qa-suite" aria-hidden="true"></div>
+                <div class="card-price-stack">
+                  <span class="price-strike" data-price-strike="official.qa-suite" hidden></span>
+                  <span class="card-price" data-price-display="official.qa-suite">$29/mo</span>
+                  <span class="card-price-meta" data-price-sub="official.qa-suite">Individual · $79/mo Team</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="card-id-row">
+                <code class="plugin-id">official.qa-suite</code>
+                <span class="scope-chip" data-scope-chip="official.qa-suite">Ind · Team</span>
+              </div>
+              <h3>QA Suite</h3>
+              <p class="card-summary">Deterministic regression harnesses, mutation sensitivity checks, adversarial negative-control generators, and commit-bound quality evidence.</p>
+              <ul class="card-specs">
+                <li>Surfaces untested edge cases, brittle assertions, and missing negative controls</li>
+                <li>Synthesizes reproducible failure fixtures tied directly to git diffs</li>
+                <li>Advisory observations strengthen your proof suite without mutating kernel gates</li>
+              </ul>
+              <div class="card-provenance-bar">
+                <span>SHA-256 pinned</span>
+                <span>decapod.plugin.rpc.v1</span>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn-buy" data-open-drawer="official.qa-suite" data-drawer-tab="checkout" data-buy-cta="official.qa-suite">Buy $29/mo <span aria-hidden="true">→</span></button>
+                <button type="button" class="btn-inspect" data-open-drawer="official.qa-suite" data-drawer-tab="provenance">Inspect Provenance</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="skill-card tone-violet" data-plugin-id="official.formal-verify" data-categories="architecture-formal" data-search="official.formal-verify formal verify state machine invariants contract refinement theorem proof artifacts model checking">
+            <div class="card-visual">
+              <div class="card-visual-top">
+                <span class="collection-tag">Architecture &amp; Formal</span>
+                <span class="verified-dot" title="Verified Official Decapod Labs release">Verified</span>
+              </div>
+              <div class="card-visual-main">
+                <div class="medallion-slot" data-medallion="official.formal-verify" aria-hidden="true"></div>
+                <div class="card-price-stack">
+                  <span class="price-strike" data-price-strike="official.formal-verify" hidden></span>
+                  <span class="card-price" data-price-display="official.formal-verify">$39/mo</span>
+                  <span class="card-price-meta" data-price-sub="official.formal-verify">Individual · $119/mo Team</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="card-id-row">
+                <code class="plugin-id">official.formal-verify</code>
+                <span class="scope-chip" data-scope-chip="official.formal-verify">Ind · Team</span>
+              </div>
+              <h3>Formal Verify</h3>
+              <p class="card-summary">State-machine invariant analysis, contract refinement checking, and machine-checkable counterexample traces for critical protocols.</p>
+              <ul class="card-specs">
+                <li>Checks safety and liveness invariants across authorization and state transitions</li>
+                <li>Emits minimal counterexample witnesses when contract preconditions fail</li>
+                <li>Precompiled binary with zero local solver setup required</li>
+              </ul>
+              <div class="card-provenance-bar">
+                <span>SHA-256 pinned</span>
+                <span>decapod.plugin.rpc.v1</span>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn-buy" data-open-drawer="official.formal-verify" data-drawer-tab="checkout" data-buy-cta="official.formal-verify">Buy $39/mo <span aria-hidden="true">→</span></button>
+                <button type="button" class="btn-inspect" data-open-drawer="official.formal-verify" data-drawer-tab="provenance">Inspect Provenance</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="skill-card tone-gold" data-plugin-id="official.audit-vault" data-categories="security-audit" data-search="official.audit-vault audit vault tamper-evident compliance proof bundles cryptographic export ledgers deterministic audit trails team org">
+            <div class="card-visual">
+              <div class="card-visual-top">
+                <span class="collection-tag">Security &amp; Audit</span>
+                <span class="verified-dot" title="Verified Official Decapod Labs release">Verified</span>
+              </div>
+              <div class="card-visual-main">
+                <div class="medallion-slot" data-medallion="official.audit-vault" aria-hidden="true"></div>
+                <div class="card-price-stack">
+                  <span class="price-strike" data-price-strike="official.audit-vault" hidden></span>
+                  <span class="card-price" data-price-display="official.audit-vault">$49/mo</span>
+                  <span class="card-price-meta" data-price-sub="official.audit-vault">Repo Team · $199/mo Org</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="card-id-row">
+                <code class="plugin-id">official.audit-vault</code>
+                <span class="scope-chip" data-scope-chip="official.audit-vault">Team · Org</span>
+              </div>
+              <h3>Audit Vault</h3>
+              <p class="card-summary">Tamper-evident compliance proof bundles, cryptographic export ledgers, and deterministic offline-verifiable audit trails.</p>
+              <ul class="card-specs">
+                <li>Packages commit-bound provenance chains into self-contained audit archives</li>
+                <li>Verifiable offline by security reviewers and external auditors without server access</li>
+                <li>Available standalone for Repo Teams ($49/mo) or Organizations ($199/mo)</li>
+              </ul>
+              <div class="card-provenance-bar">
+                <span>SHA-256 pinned</span>
+                <span>decapod.plugin.rpc.v1</span>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn-buy" data-open-drawer="official.audit-vault" data-drawer-tab="checkout" data-buy-cta="official.audit-vault">Buy $49/mo <span aria-hidden="true">→</span></button>
+                <button type="button" class="btn-inspect" data-open-drawer="official.audit-vault" data-drawer-tab="provenance">Inspect Provenance</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="skill-card tone-ember" data-plugin-id="official.shattered-box" data-categories="security-audit" data-search="official.shattered-box shattered box high-assurance adversarial confinement strict egress filesystem isolation policy verification org">
+            <div class="card-visual">
+              <div class="card-visual-top">
+                <span class="collection-tag">Security &amp; Audit</span>
+                <span class="verified-dot" title="Verified Official Decapod Labs release">Verified</span>
+              </div>
+              <div class="card-visual-main">
+                <div class="medallion-slot" data-medallion="official.shattered-box" aria-hidden="true"></div>
+                <div class="card-price-stack">
+                  <span class="price-strike" data-price-strike="official.shattered-box" hidden></span>
+                  <span class="card-price" data-price-display="official.shattered-box">$199/mo</span>
+                  <span class="card-price-meta" data-price-sub="official.shattered-box">Org tier · Unlimited seats</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="card-id-row">
+                <code class="plugin-id">official.shattered-box</code>
+                <span class="scope-chip" data-scope-chip="official.shattered-box">Org</span>
+              </div>
+              <h3>Shattered Box</h3>
+              <p class="card-summary">High-assurance adversarial confinement, strict default-deny egress and filesystem isolation, and deterministic pre-admission policy verification.</p>
+              <ul class="card-specs">
+                <li>Hardened containment rulesets for untrusted repositories and adversarial workloads</li>
+                <li>Default-deny network egress and filesystem boundary policy verification</li>
+                <li>Standalone Org subscription ($199/mo); 20% off with Darkmatter Pro</li>
+              </ul>
+              <div class="card-provenance-bar">
+                <span>SHA-256 pinned</span>
+                <span>decapod.plugin.rpc.v1</span>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn-buy" data-open-drawer="official.shattered-box" data-drawer-tab="checkout" data-buy-cta="official.shattered-box">Buy $199/mo <span aria-hidden="true">→</span></button>
+                <button type="button" class="btn-inspect" data-open-drawer="official.shattered-box" data-drawer-tab="provenance">Inspect Provenance</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="skill-card tone-prism" data-plugin-id="official.all-access" data-categories="doctrine-memory architecture-formal fleet-qa security-audit" data-search="official.all-access official all-access pass bundle all 8 paid skills constitution memory-pack arch-review fleet-ops qa-suite formal-verify audit-vault shattered-box">
+            <div class="card-visual">
+              <div class="card-visual-top">
+                <span class="collection-tag">Complete Official Suite</span>
+                <span class="verified-dot" title="Verified Official Decapod Labs release">All 8 Skills</span>
+              </div>
+              <div class="card-visual-main">
+                <div class="medallion-slot" data-medallion="official.all-access" aria-hidden="true"></div>
+                <div class="card-price-stack">
+                  <span class="price-strike" data-price-strike="official.all-access" hidden></span>
+                  <span class="card-price" data-price-display="official.all-access">$49/mo</span>
+                  <span class="card-price-meta" data-price-sub="official.all-access">Individual · $129/mo Team</span>
+                </div>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="card-id-row">
+                <code class="plugin-id">official.all-access</code>
+                <span class="scope-chip" data-scope-chip="official.all-access">Ind · Team</span>
+              </div>
+              <h3>Official All-Access Pass</h3>
+              <p class="card-summary">Every Official paid Decapod plugin unlocked under one subscription. Save massively compared to subscribing a-la-carte.</p>
+              <ul class="card-specs">
+                <li>Includes all 8 Official paid skills plus future Official releases</li>
+                <li>Standalone GitHub subscription ($49/mo Ind · $129/mo Repo Team)</li>
+                <li>Stacks with Darkmatter Pro 20% automatic member discount</li>
+              </ul>
+              <div class="card-provenance-bar">
+                <span>All 8 SHA-256 bundles</span>
+                <span>decapod.plugin.rpc.v1</span>
+              </div>
+              <div class="card-actions">
+                <button type="button" class="btn-buy" data-open-drawer="official.all-access" data-drawer-tab="checkout" data-buy-cta="official.all-access">Buy $49/mo <span aria-hidden="true">→</span></button>
+                <button type="button" class="btn-inspect" data-open-drawer="official.all-access" data-drawer-tab="provenance">Inspect Provenance</button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div id="results" class="community-results" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section class="creator-economy-band" id="publishers-coming-soon" aria-labelledby="creatorEconomyHeading">
+      <div class="wrap">
+        <div class="creator-banner">
+          <div class="creator-copy">
+            <div class="creator-eyebrow-row">
+              <span class="eyebrow">CREATOR ECONOMY · THIRD-PARTY PUBLISHERS</span>
+              <span class="pill-soon">Coming soon</span>
+            </div>
+            <h2 id="creatorEconomyHeading">85% to plugin publishers. 15% to the platform.</h2>
+            <p>Independent plugin publishing is opening next on the exact same signed-binary rail. Publishers keep <strong>85%</strong> of net subscription revenue while Decapod Labs handles Stripe billing, GitHub identity binding, multi-arch signing, and cryptographic provenance hosting for <strong>15%</strong>. Build and test against <code>decapod.plugin.rpc.v1</code> locally with <code>decapod ext verify</code> today.</p>
+          </div>
+          <div class="creator-visual">
+            <div class="split-meter" role="img" aria-label="85 percent publisher revenue share and 15 percent platform share">
+              <div class="split-publisher">
+                <strong>85%</strong>
+                <span>Publisher Share</span>
+              </div>
+              <div class="split-platform">
+                <strong>15%</strong>
+                <span>Platform</span>
+              </div>
+            </div>
+            <div class="creator-links" id="release">
+              <a class="btn-secondary" href="/docs/decapod/reference/extensions/">Extension SDK Guide <span aria-hidden="true">→</span></a>
+              <a class="btn-secondary" href="/specs/extension-sdk/">Extension SDK Spec <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="section-band" id="buyer-flow" aria-labelledby="buyerFlowHeading">
-      <div class="section-head">
-        <span class="eyebrow">HOW PLUGINS RESOLVE · ZERO COMPILER</span>
-        <h2 id="buyerFlowHeading">Signed binaries resolved by <code>decapod ext</code>.</h2>
-        <p>No source checkout, local build toolchain, or extension SDK is required to use Official Decapod Plugins. Decapod fetches and verifies the exact binary for your machine.</p>
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">ZERO-COMPILER RESOLUTION · STANDALONE CHECKOUT</span>
+          <h2 id="buyerFlowHeading">From GitHub checkout to verified binary in seconds.</h2>
+          <p>No local Rust toolchain, source build, or extension SDK is required. After Stripe Checkout confirms your GitHub subscription, Decapod syncs and verifies the exact signed binary for your OS and architecture.</p>
+        </div>
+        <ol class="flow-grid">
+          <li class="flow-card">
+            <span class="step-label">Step 1</span>
+            <h3>Checkout with GitHub</h3>
+            <p>Select Individual or Repo Team scope on any plugin (or Official All-Access) and authenticate with GitHub for Stripe Checkout. Darkmatter Pro members receive <strong>20% off</strong> automatically.</p>
+          </li>
+          <li class="flow-card">
+            <span class="step-label">Step 2</span>
+            <h3>Sync &amp; verify exact digest</h3>
+            <p>Your agent or harness resolves the platform-signed binary via <code>decapod marketplace sync</code> and confirms its exact SHA-256 digest via <code>decapod ext verify</code> before first execution.</p>
+          </li>
+          <li class="flow-card">
+            <span class="step-label">Step 3</span>
+            <h3>Keep offline receipts</h3>
+            <p>Restore licensed plugins across macOS and Linux workstations or cancel anytime with zero lock-in. Local execution receipts remain independently verifiable offline even after removal.</p>
+          </li>
+        </ol>
       </div>
-      <ol class="flow-grid">
-        <li class="flow-card">
-          <span class="step-label">Step 1</span>
-          <h3>Sign in with GitHub</h3>
-          <p>Authenticate with the GitHub account that holds your plugin subscription or Darkmatter Pro membership. Inspect supported OS/architecture targets, read permissions, and data-use disclosures before enabling a plugin.</p>
-        </li>
-        <li class="flow-card">
-          <span class="step-label">Step 2</span>
-          <h3>Verify exact signed binary</h3>
-          <p><code>decapod ext</code> resolves the precompiled, platform-signed binary matching your OS and architecture and verifies its exact SHA-256 digest before execution. Zero compiler install required.</p>
-        </li>
-        <li class="flow-card">
-          <span class="step-label">Step 3</span>
-          <h3>Keep offline receipts</h3>
-          <p>Restore your plugins on another device or disable them anytime without vendor lock-in. Local execution receipts remain independently verifiable offline even after removal.</p>
-        </li>
-      </ol>
     </section>
 
     <section class="section-band" id="guarantees" aria-labelledby="guaranteesHeading">
-      <div class="section-head">
-        <span class="eyebrow">TRUST &amp; CONFINEMENT GUARANTEES</span>
-        <h2 id="guaranteesHeading">Plugins observe. The kernel decides.</h2>
-        <p>Every Official Decapod Plugin obeys the same fail-closed isolation and verification boundaries enforced by the local Decapod kernel.</p>
-      </div>
-      <div class="guarantees-grid">
-        <article class="guarantee-card">
-          <h3><code>grants_readiness: false</code></h3>
-          <p>Plugins emit strictly advisory observations. No plugin output can satisfy, override, or bypass <code>decapod validate</code> proof gates.</p>
-        </article>
-        <article class="guarantee-card">
-          <h3>Default-deny egress</h3>
-          <p>Outbound network access is denied by default. Only explicitly allowlisted HTTPS hosts are permitted; IP literals, SSRF/IMDS targets, and unallowlisted redirects fail closed.</p>
-        </article>
-        <article class="guarantee-card">
-          <h3>Owner-reviewed exact binary digests</h3>
-          <p>Each compiled release artifact undergoes owner review and exact SHA-256 digest pinning before distribution.</p>
-        </article>
-        <article class="guarantee-card">
-          <h3>Public listing before platform signing</h3>
-          <p>Every approved release publishes its targets, read permissions, and data-use declarations in a public listing before platform signing.</p>
-        </article>
-        <article class="guarantee-card">
-          <h3>Strict <code>decapod.plugin.rpc.v1</code> boundary</h3>
-          <p>Scrubbed stdio JSON-RPC (or <code>wasm32-wasip2</code>) enforces the 4-method read-only contract (<code>capabilities</code>, <code>observe_graph</code>, <code>observe_delta</code>, <code>health</code>) with zero ambient host secrets.</p>
-        </article>
-        <article class="guarantee-card">
-          <h3>Local kernel stays free forever</h3>
-          <p>Work offline without an account. The slim Decapod kernel retains sole authority over validation, worktrees, and commit-bound shipping proof.</p>
-        </article>
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow">CRYPTOGRAPHIC PROVENANCE &amp; CONFINEMENT</span>
+          <h2 id="guaranteesHeading">Plugins observe. The kernel decides.</h2>
+          <p>Every Official Decapod Plugin operates inside strict read-only confinement enforced by the Decapod kernel.</p>
+        </div>
+        <div class="guarantees-grid">
+          <article class="guarantee-card">
+            <h3><code>grants_readiness: false</code></h3>
+            <p>Plugins emit strictly advisory observations. No plugin output can satisfy, override, or bypass <code>decapod validate</code> commit-bound proof gates.</p>
+          </article>
+          <article class="guarantee-card">
+            <h3>Default-deny egress</h3>
+            <p>Outbound network access is denied by default. Only explicitly allowlisted HTTPS hosts are permitted; IP literals, SSRF/IMDS targets, and unallowlisted redirects fail closed.</p>
+          </article>
+          <article class="guarantee-card">
+            <h3>Owner-reviewed exact SHA-256</h3>
+            <p>Each precompiled artifact (<code>darwin-arm64</code>, <code>linux-x86_64</code>, <code>linux-aarch64</code>) undergoes owner review and exact SHA-256 digest pinning before distribution.</p>
+          </article>
+          <article class="guarantee-card">
+            <h3>Public listing before signing</h3>
+            <p>Every approved release publishes its supported targets, read permissions, and data-use declarations in a public provenance listing before platform signing.</p>
+          </article>
+          <article class="guarantee-card">
+            <h3>Strict <code>decapod.plugin.rpc.v1</code></h3>
+            <p>Scrubbed stdio JSON-RPC (or <code>wasm32-wasip2</code>) enforces the 4-method read-only contract (<code>capabilities</code>, <code>observe_graph</code>, <code>observe_delta</code>, <code>health</code>) with zero ambient host secrets.</p>
+          </article>
+          <article class="guarantee-card">
+            <h3>No Darkmatter Pro lock-in</h3>
+            <p>Buy any Official plugin standalone with any GitHub account on free local Decapod. Darkmatter Pro adds optional shared Memoria and automatic 20% member savings.</p>
+          </article>
+        </div>
       </div>
     </section>
 
-    <aside class="third-party-note" id="publishers-coming-soon" aria-labelledby="comingSoonHeading">
-      <div class="third-party-note-main">
-        <span class="pill-soon">Coming soon</span>
-        <p id="comingSoonHeading"><strong>Third-party plugin publishing:</strong> Independent developer submissions are coming later. Developers can inspect the open <code>decapod.plugin.rpc.v1</code> contract and test locally with <code>decapod ext verify</code> today.</p>
+    <section class="kernel-footer-strip" aria-label="Free open-source kernel boundary">
+      <div class="wrap kernel-footer-inner">
+        <img src="/assets/icons/decapod.webp" alt="" width="32" height="32">
+        <p><strong>Free built-in kernel capabilities stay free forever:</strong> isolated <code>worktrees</code>, <code>todo</code>, <code>validate</code>, local <code>Memoria</code>, <code>replay</code>, and <code>handoff</code> ship built into the open-source Decapod kernel and are never sold as marketplace add-ons.</p>
+        <div class="kernel-footer-links">
+          <a href="/decapod.html">Explore Decapod <span aria-hidden="true">→</span></a>
+          <a href="/trust/index.html">Trust &amp; Privacy <span aria-hidden="true">→</span></a>
+        </div>
       </div>
-      <div class="third-party-note-links" id="release">
-        <a href="/docs/decapod/reference/extensions/">Extension SDK guide <span aria-hidden="true">→</span></a>
-        <a href="/specs/extension-sdk/">Extension SDK spec <span aria-hidden="true">→</span></a>
-      </div>
-    </aside>
-
-    <aside class="kernel-callout">
-      <img src="/assets/icons/decapod.webp" alt="" width="48" height="48">
-      <p><strong>Local Decapod stays free forever.</strong> Work offline without an account. The slim kernel keeps sole control of validation, worktrees, and the commit-bound evidence required to ship.</p>
-      <div class="callout-links">
-        <a href="/decapod.html">Explore Decapod <span aria-hidden="true">→</span></a>
-        <a href="/trust/index.html">Trust &amp; Privacy <span aria-hidden="true">→</span></a>
-      </div>
-    </aside>
+    </section>
   </main>
 
-  <footer class="wrap bar">
-    <a class="brand" href="/"><img class="logo" src="/assets/logo-b.png" width="111" height="37" alt="Decapod Labs home"></a>
-    <nav aria-label="Footer">
-      <a href="/products.html">Products</a>
-      <a href="/specs/extension-sdk/">Extension SDK</a>
-      <a href="/trust/index.html">Trust &amp; Privacy</a>
-      <a href="/contact/">Contact</a>
-    </nav>
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand-col">
+        <a class="brand" href="/" aria-label="Decapod Labs home"><img class="footer-wordmark" src="/assets/logo-b.png?v=20261214-metacog" width="132" height="44" alt="Decapod Labs"></a>
+        <p class="footer-tagline">Decapod Labs · Spatial engineering, metacognition for coding agents, and Git-backed memory.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="/products.html">Products</a>
+        <a href="/pricing/">Pricing</a>
+        <a href="/specs/extension-sdk/">Extension SDK</a>
+        <a href="/trust/index.html">Trust &amp; Privacy</a>
+        <a href="/contact/">Contact</a>
+      </nav>
+    </div>
   </footer>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="plugin-drawer" id="pluginDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" tabindex="-1" hidden>
+    <div class="drawer-header">
+      <div class="drawer-title-group">
+        <div class="medallion-slot is-drawer" id="drawerMedallion" aria-hidden="true"></div>
+        <div>
+          <div class="drawer-id-row">
+            <code class="plugin-id" id="drawerPluginId">official.constitution</code>
+            <span class="verified-chip" id="drawerPublisherBadge">Decapod Labs · Official</span>
+          </div>
+          <h2 id="drawerTitle">Official Constitution</h2>
+        </div>
+      </div>
+      <button type="button" class="drawer-close" id="drawerCloseBtn" aria-label="Close plugin checkout and provenance drawer">✕</button>
+    </div>
+
+    <div class="drawer-tabs" role="tablist" aria-label="Plugin details tabs">
+      <button type="button" class="drawer-tab is-active" id="tabBtnCheckout" role="tab" aria-selected="true" aria-controls="panelCheckout" data-tab="checkout">Checkout &amp; Install</button>
+      <button type="button" class="drawer-tab" id="tabBtnProvenance" role="tab" aria-selected="false" aria-controls="panelProvenance" data-tab="provenance">Cryptographic Provenance</button>
+      <button type="button" class="drawer-tab" id="tabBtnOverview" role="tab" aria-selected="false" aria-controls="panelOverview" data-tab="overview">Overview &amp; Kernel Cutover</button>
+    </div>
+
+    <div class="drawer-content">
+      <section class="drawer-panel" id="panelCheckout" role="tabpanel" aria-labelledby="tabBtnCheckout">
+        <div class="drawer-controls-box">
+          <div class="drawer-control-row">
+            <span class="drawer-control-label">License Scope</span>
+            <div class="segmented-control is-compact" id="drawerScopeGroup" role="group" aria-label="Choose license scope in checkout">
+              <button type="button" class="seg-btn is-active" data-drawer-scope="individual" aria-pressed="true">Individual</button>
+              <button type="button" class="seg-btn" data-drawer-scope="team" aria-pressed="false">Repo Team</button>
+            </div>
+          </div>
+          <div class="drawer-control-row">
+            <span class="drawer-control-label">Darkmatter Pro Perk</span>
+            <button type="button" class="pro-toggle is-compact" id="drawerProToggle" role="switch" aria-checked="false" aria-pressed="false">
+              <span class="pro-switch-track" aria-hidden="true"><span class="pro-switch-thumb"></span></span>
+              <span class="pro-toggle-copy"><strong>Apply -20%</strong></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="receipt-card" aria-label="Itemized monthly pricing">
+          <div class="receipt-row">
+            <span id="receiptItemLabel">Official Constitution · Individual</span>
+            <strong id="receiptBasePrice">$19.00/mo</strong>
+          </div>
+          <div class="receipt-row is-discount">
+            <span id="receiptDiscountLabel">Darkmatter Pro member discount (-20%)</span>
+            <strong id="receiptDiscountAmount">$0.00/mo</strong>
+          </div>
+          <div class="receipt-row is-total">
+            <span>Net monthly total</span>
+            <strong id="receiptNetTotal">$19.00/mo</strong>
+          </div>
+          <p class="receipt-note" id="receiptNote">Standalone subscription with any GitHub account. Final USD total and tax confirmed at Stripe Checkout.</p>
+        </div>
+
+        <a class="drawer-checkout-cta" id="drawerCheckoutLink" href="https://decapodlabs.ai/darkmatter/?intent=onboard&amp;purchase_contract=marketplace_plugin&amp;plugin_id=official.constitution&amp;scope=individual&amp;billing=month&amp;pro_discount=0&amp;source=marketplace">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+          <span id="drawerCheckoutCtaLabel">Continue with GitHub to Checkout →</span>
+        </a>
+
+        <div class="install-box">
+          <div class="install-box-head">
+            <span class="drawer-control-label">Target Architecture</span>
+            <div class="arch-pills" id="drawerArchGroup" role="group" aria-label="Target binary architecture">
+              <button type="button" class="arch-pill is-active" data-arch="darwin-arm64" aria-pressed="true">darwin-arm64</button>
+              <button type="button" class="arch-pill" data-arch="linux-x86_64" aria-pressed="false">linux-x86_64</button>
+              <button type="button" class="arch-pill" data-arch="linux-aarch64" aria-pressed="false">linux-aarch64</button>
+            </div>
+          </div>
+          <p class="install-hint" id="drawerArchHint">Precompiled signed binary for Apple Silicon macOS (darwin-arm64). Sync and verify after checkout:</p>
+          <div class="cli-copybar">
+            <code id="drawerCliCommand">decapod marketplace sync &amp;&amp; decapod ext verify official.constitution</code>
+            <button type="button" class="cli-copy-btn" id="drawerCopyBtn">Copy</button>
+          </div>
+          <p class="copy-status" id="drawerCopyStatus" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="drawer-panel" id="panelProvenance" role="tabpanel" aria-labelledby="tabBtnProvenance" hidden>
+        <p class="drawer-section-intro">Every Official Decapod Plugin carries verifiable release provenance inspected before platform signing and verified locally before execution.</p>
+        <dl class="provenance-ledger" id="drawerProvenanceList"></dl>
+      </section>
+
+      <section class="drawer-panel" id="panelOverview" role="tabpanel" aria-labelledby="tabBtnOverview" hidden>
+        <p class="drawer-section-intro" id="drawerOverviewLead"></p>
+        <h3 class="drawer-subhead">Included Capabilities</h3>
+        <ul class="drawer-feature-list" id="drawerFeatureList"></ul>
+        <h3 class="drawer-subhead">Kernel Cutover &amp; Isolation</h3>
+        <p class="drawer-cutover-copy" id="drawerCutoverCopy"></p>
+      </section>
+    </div>
+  </aside>
 </body>
 </html>
