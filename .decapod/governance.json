@@ -198,6 +198,15 @@
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
         "deno test --allow-read tests/ (114 passed, 0 failed)"
       ]
+    },
+    {
+      "id": "chk:marketplace-reconcile-sources-digest",
+      "summary": "Reconcile proof.required_profile.reviewed_sources_digest for updated scripts/check-site.ts paid marketplace contract checks.",
+      "input_digest": "sha256:4edc83190535e3133dbf2b0b39094257cb69812ee79a12a93dc8695592366d7d",
+      "proof_refs": [
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --allow-read tests/ (114 passed, 0 failed)"
+      ]
     }
   ],
   "intents": {
@@ -241,33 +250,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented paid Official Plugin storefront architecture, Spotlight Stage, 3x3 paid gallery, createElementNS SVG medallions, glassmorphic 3-tab checkout/provenance drawer, 85/15 creator banner, and regression contract transition.",
+          "reason": "Reconciled reviewed_sources_digest for updated scripts/check-site.ts paid storefront checks; ARCHITECTURE.md remains current.",
           "reviewed_code_fingerprint": "9b03a658722a2cee8ea65369fb78c5b071945b9046b0cb0da14e2674a0e7ca3f",
-          "reviewed_diff_fingerprint": "5958fe5faa5da97f686327e8c327d5f05e3a348202a61b2658250b7db50eb39a",
+          "reviewed_diff_fingerprint": "443b8b100ea20b1886d55898789330aef69c8711962b8dcaf0e16fddc3a1541e",
           "spec_material_hash": "5a7aa3bf09a15f251738a7be0f9350226f7924676650a72c180f948518c739bf"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented updated /marketplace/ unified header contract, interactive Individual/Repo Team and Darkmatter Pro -20% pricing controls, 8 paid Official skills plus All-Access pricing, Stripe Checkout handoff URL contract, and preserved cross-page anchors.",
+          "reason": "Reconciled reviewed_sources_digest for updated scripts/check-site.ts paid storefront checks; INTERFACES.md remains current.",
           "reviewed_code_fingerprint": "9b03a658722a2cee8ea65369fb78c5b071945b9046b0cb0da14e2674a0e7ca3f",
-          "reviewed_diff_fingerprint": "5958fe5faa5da97f686327e8c327d5f05e3a348202a61b2658250b7db50eb39a",
+          "reviewed_diff_fingerprint": "443b8b100ea20b1886d55898789330aef69c8711962b8dcaf0e16fddc3a1541e",
           "spec_material_hash": "dab494ce8966210191c468cdfa4fea34cbbcd10682900e1386486d6c6f4e8c53"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Static marketplace storefront overhaul does not alter GitHub Pages deployment, CI workflows, or operational runbooks.",
+          "reason": "Only reviewed_sources_digest in .decapod/config.toml changed; repository operations unchanged.",
           "reviewed_code_fingerprint": "9b03a658722a2cee8ea65369fb78c5b071945b9046b0cb0da14e2674a0e7ca3f",
-          "reviewed_diff_fingerprint": "5958fe5faa5da97f686327e8c327d5f05e3a348202a61b2658250b7db50eb39a",
+          "reviewed_diff_fingerprint": "443b8b100ea20b1886d55898789330aef69c8711962b8dcaf0e16fddc3a1541e",
           "spec_material_hash": "4112e2292794b58c0c2619cf665b909f408b88047f2319ee2702670fe5fbdec2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Storefront preserves strict default-src 'none' CSP, zero inline scripts/styles, zero unsafe DOM sinks, untouched catalog.mjs validation, and all 106 SHA-256-pinned portal files in cloud-app-manifest.json.",
+          "reason": "Only reviewed_sources_digest in .decapod/config.toml changed; security boundaries unchanged.",
           "reviewed_code_fingerprint": "9b03a658722a2cee8ea65369fb78c5b071945b9046b0cb0da14e2674a0e7ca3f",
-          "reviewed_diff_fingerprint": "5958fe5faa5da97f686327e8c327d5f05e3a348202a61b2658250b7db50eb39a",
+          "reviewed_diff_fingerprint": "443b8b100ea20b1886d55898789330aef69c8711962b8dcaf0e16fddc3a1541e",
           "spec_material_hash": "870b3b7ae6392ac07f635f9be7b079719b50961f2871c007d9d7b4f1a358d8d9"
         }
       ],
@@ -279,7 +288,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798494652Z"
+      "updated_at": "1798494880Z"
     },
     "trajectory": {
       "active_boundaries": [
