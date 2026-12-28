@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "75e408acfdb91cdcfc153f77e979573b68469040",
+    "accepted_commit": "7036086eb8eb2ed4f222b1efa44d8f68bbd474b4",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -166,19 +166,32 @@
     }
   },
   "change": {
-    "id": "change_01MAX1MVATFSXEQ1CTYDVFAWKW",
-    "base_commit": "75e408acfdb91cdcfc153f77e979573b68469040",
+    "id": "change_01MAXFE73H8KNN7S1444ZB05PW",
+    "base_commit": "7036086eb8eb2ed4f222b1efa44d8f68bbd474b4",
     "target_base": "origin/main"
+  },
+  "claims": {
+    "public-editor-provenance": {
+      "statement": "A generated editor control and ownership label identify only an explicitly public source matching the site registry, branch and page. Unreviewed sources omit both.",
+      "falsifier": "A manifest can create an unapproved edit link, a hidden repository label appears in a published page, or a verified public page loses its genuine editor.",
+      "status": "open",
+      "proof_refs": [
+        "tests/docs_portal_test.ts"
+      ]
+    }
   },
   "checkpoints": [
     {
-      "id": "chk_craft_01",
-      "summary": "Remove internal package layouts from public Darkmatter docs and projection JSON; polish docs, films, contact, and marketplace leads; verified 112/112 Deno tests and check-site.ts",
-      "input_digest": "sha256:d3a8bc413005669bbb7d2f627e96423167b33ab3b8fa0159344fc7de0f170963"
+      "id": "public-source-editor-1",
+      "summary": "Limit contributor controls to reviewed public source paths, update exported pages and guard offline publication.",
+      "input_digest": "sha256:9021651624a0dd639fceed6ba3c3c3716d8086f14726f0f153a942d511867f18",
+      "proof_refs": [
+        "tests/docs_portal_test.ts"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MAX1MVATFSXEQ1CTYDVFAWKW": {
+    "intent:change_01MAXFE73H8KNN7S1444ZB05PW": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -188,14 +201,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAX1MVATFSXEQ1CTYDVFAWKW",
+      "id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Remove internal package layouts from public docs/projections and polish remaining site pages",
-      "refined_intent": "Remove internal package layouts from public docs/projections and polish remaining site pages",
+      "raw_intent": "Only offer edit links for verified public documentation sources\n\nPrevent private or unreviewed source locations from appearing in generated documentation. Preserve authentic public edit links and add offline regression coverage.",
+      "refined_intent": "Only offer edit links for verified public documentation sources\n\nPrevent private or unreviewed source locations from appearing in generated documentation. Preserve authentic public edit links and add offline regression coverage.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -208,7 +221,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Remove internal package layouts from public docs/projections and polish remaining site pages",
+      "intent": "Only offer edit links for verified public documentation sources\n\nPrevent private or unreviewed source locations from appearing in generated documentation. Preserve authentic public edit links and add offline regression coverage.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -218,58 +231,54 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented sanitized Darkmatter docs, filtered projection, and zero-drift copy alignment",
-          "reviewed_code_fingerprint": "cdf0d24d47af6e8d33715f73072fe6f6f10af6513fbbb3eff3b2ad832657cd21",
-          "reviewed_diff_fingerprint": "1e22967ee1f32b17152c06ffee9b08ac317e487c57e74ec0c5452479c0122ebc",
-          "spec_material_hash": "676885f3eb5d5c479d74387fe94830080f46c7bd714d6b4bfc1a05597fbcfb91"
+          "reason": "Document the public editor contract, import boundaries and offline publication checks for issue #369.",
+          "reviewed_code_fingerprint": "f3344ade2850b8bd475d29ba0e09f94339b8f54356119edcf790d592706977bd",
+          "reviewed_diff_fingerprint": "b044880b4a3b3f5012a50606ed169874066ecec1fb0c1398af2ed72f0b63798a",
+          "spec_material_hash": "3c2220183cc69d97cfb479cb81e199a2843319d06336f83856838517ddf19bd9"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented clean Darkmatter architecture anchors, projection JSON, and polished docs/films/contact/marketplace leads",
-          "reviewed_code_fingerprint": "cdf0d24d47af6e8d33715f73072fe6f6f10af6513fbbb3eff3b2ad832657cd21",
-          "reviewed_diff_fingerprint": "1e22967ee1f32b17152c06ffee9b08ac317e487c57e74ec0c5452479c0122ebc",
-          "spec_material_hash": "f450ff1194a055197b537809de0745a15ea181f0cc6751d23e25de15936261a3"
+          "reason": "Document the public editor contract, import boundaries and offline publication checks for issue #369.",
+          "reviewed_code_fingerprint": "f3344ade2850b8bd475d29ba0e09f94339b8f54356119edcf790d592706977bd",
+          "reviewed_diff_fingerprint": "b044880b4a3b3f5012a50606ed169874066ecec1fb0c1398af2ed72f0b63798a",
+          "spec_material_hash": "5214a6c9d935590d0d464bc1b7e5a82983890c37ae6d176f9005d4068aa7529f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified check-site, 112/112 Deno tests, and governed publication path",
-          "reviewed_code_fingerprint": "cdf0d24d47af6e8d33715f73072fe6f6f10af6513fbbb3eff3b2ad832657cd21",
-          "reviewed_diff_fingerprint": "1e22967ee1f32b17152c06ffee9b08ac317e487c57e74ec0c5452479c0122ebc",
-          "spec_material_hash": "391b2365c3c601b98336c732fc3333b6aede418f87f002d8c371b1349b0519f2"
+          "reason": "Document the public editor contract, import boundaries and offline publication checks for issue #369.",
+          "reviewed_code_fingerprint": "f3344ade2850b8bd475d29ba0e09f94339b8f54356119edcf790d592706977bd",
+          "reviewed_diff_fingerprint": "b044880b4a3b3f5012a50606ed169874066ecec1fb0c1398af2ed72f0b63798a",
+          "spec_material_hash": "4112e2292794b58c0c2619cf665b909f408b88047f2319ee2702670fe5fbdec2"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Removed internal Go package layout paths from public docs/projections while preserving Trust Contract 1.0.2 and 106-file portal bundle",
-          "reviewed_code_fingerprint": "cdf0d24d47af6e8d33715f73072fe6f6f10af6513fbbb3eff3b2ad832657cd21",
-          "reviewed_diff_fingerprint": "1e22967ee1f32b17152c06ffee9b08ac317e487c57e74ec0c5452479c0122ebc",
-          "spec_material_hash": "439811590fa97a809a3040c42caa7d20628966bb18ed7fba19c538d8d4ebece0"
+          "reason": "Document the public editor contract, import boundaries and offline publication checks for issue #369.",
+          "reviewed_code_fingerprint": "f3344ade2850b8bd475d29ba0e09f94339b8f54356119edcf790d592706977bd",
+          "reviewed_diff_fingerprint": "b044880b4a3b3f5012a50606ed169874066ecec1fb0c1398af2ed72f0b63798a",
+          "spec_material_hash": "870b3b7ae6392ac07f635f9be7b079719b50961f2871c007d9d7b4f1a358d8d9"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Remove internal package layouts from public docs/projections and polish remaining site pages",
+      "title": "Only offer edit links for verified public documentation sources",
       "todo_ids": [
-        "docs_01max1d332ysjdch"
+        "docs_01maxfcyagyn3czj"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798418960Z"
+      "updated_at": "1798433629Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:9f7beb09c9928c63ab8c557f8a490e53c98c11adcfe0b6257753d9db13283189",
+      "artifact_hash": "sha256:5b4cf071a5a06968615c2a5667f4161a987d2e043d18b65f72a18ef676ff1fb6",
       "checks": [
         {
-          "name": "deno-test-suite-112-of-112",
-          "status": "passed"
-        },
-        {
-          "name": "static-source",
+          "name": "git-diff",
           "status": "passed"
         }
       ],
@@ -278,20 +287,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAX1MVATFSXEQ1CTYDVFAWKW",
+            "intent_id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAX1MVATFSXEQ1CTYDVFAWKW",
+            "intent_id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAX1MVN27N8GV3FXESRJ7A3Y",
+            "detail": "trajectory:branch_01MAXFE7BMP39GWBSYS9D38V4R",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAX1MVATFSXEQ1CTYDVFAWKW",
+            "intent_id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -300,33 +309,28 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAX1MVN27N8GV3FXESRJ7A3Y": {
+          "branch_01MAXFE7BMP39GWBSYS9D38V4R": {
             "evidence_only": true,
-            "id": "branch_01MAX1MVN27N8GV3FXESRJ7A3Y",
-            "intent_id": "intent:change_01MAX1MVATFSXEQ1CTYDVFAWKW",
+            "id": "branch_01MAXFE7BMP39GWBSYS9D38V4R",
+            "intent_id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
             "steps": [
               {
                 "action": "trajectory.record",
+                "command": "git diff --check",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "docs/darkmatter/architecture/index.html",
+                  ".github/workflows/docs-publish.yml",
                   "docs/search-index.json",
-                  "assets/site-darkmatter-projection.json",
-                  "docs/index.html",
-                  "films/index.html",
-                  "contact/index.html",
-                  "marketplace/index.html",
-                  "docs/darkmatter/architecture/index.html",
-                  "docs/search-index.json",
-                  "assets/site-darkmatter-projection.json",
-                  "docs/index.html",
-                  "films/index.html",
-                  "contact/index.html",
-                  "marketplace/index.html"
+                  "scripts/decapod-book.json",
+                  "scripts/build-docs.ts",
+                  "docs/sources.json",
+                  "tests/docs_portal_test.ts",
+                  "tests/publication_provenance_test.ts",
+                  "docs/darkmatter/index.html",
+                  "Repository visibility and public default branches verified. Only approved matching sources can render editors. The publication tests also cover exported pages and the search index."
                 ],
                 "proof_refs": [
-                  "static-source",
-                  "deno-test-suite-112-of-112"
+                  "git-diff"
                 ],
                 "scope": [
                   "root"
@@ -338,27 +342,25 @@
           }
         }
       },
-      "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        "assets/site-darkmatter-projection.json",
-        "contact/index.html",
-        "docs/darkmatter/architecture/index.html",
-        "docs/index.html",
-        "docs/search-index.json",
-        "films/index.html",
-        "marketplace/index.html"
+      "declared_commands": [
+        "git diff --check"
       ],
-      "intent_id": "intent:change_01MAX1MVATFSXEQ1CTYDVFAWKW",
-      "modified_files": [
-        "assets/site-darkmatter-projection.json",
-        "contact/index.html",
-        "docs/darkmatter/architecture/index.html",
-        "docs/index.html",
+      "destination": "pull request",
+      "evidence": [
+        "Repository visibility and public default branches verified. Only approved matching sources can render editors. The publication tests also cover exported pages and the search index."
+      ],
+      "inspected_files": [
+        ".github/workflows/docs-publish.yml",
         "docs/search-index.json",
-        "films/index.html",
-        "marketplace/index.html"
+        "scripts/decapod-book.json"
+      ],
+      "intent_id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
+      "modified_files": [
+        "docs/darkmatter/index.html",
+        "docs/sources.json",
+        "scripts/build-docs.ts",
+        "tests/docs_portal_test.ts",
+        "tests/publication_provenance_test.ts"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -366,10 +368,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAX1MVN27N8GV3FXESRJ7A3Y",
+      "run_id": "branch_01MAXFE7BMP39GWBSYS9D38V4R",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01max1d332ysjdch",
+      "task_id": "docs_01maxfcyagyn3czj",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

@@ -318,9 +318,9 @@ Explain the context governor role within local-first governance. Use a one-hotfi
 ## Unified Product-Oriented Documentation Portal (`#288`)
 
 Publish a unified, product-oriented documentation portal at `https://decapodlabs.ai/docs/` with canonical product routes `/docs/memoria/`, `/docs/decapod/`, and `/docs/darkmatter/` while preserving legacy `/decapod/` URLs and the established Obsidian & Gallery Paper visual language (`styles.css`, self-hosted Geist & Geist Mono fonts, zero third-party CDNs or analytics):
-- **Repository-Owned Documentation Sources (`docs/sources.json`, `scripts/build-docs.ts`, `.github/workflows/docs-publish.yml`):** Each product repository (`DecapodLabs/memoria`, `DecapodLabs/decapod`, `DecapodLabs/darkmatter`) owns its chapter sources and can provide a `docs/docs.json` manifest; `decapodlabs.github.io` consumes and builds them reproducibly without duplicating Markdown content.
+Each product owns its chapters and can supply a `docs/docs.json` manifest. The site decides which source locations readers may see. A public guide can stand on its own without an edit link or a repository label.
 - **Immediate Memoria Publication (`/docs/memoria/`):** Ship all 13 human-first, source-verified Memoria guides (60-second overview, 5-minute getting started, available vs. planned installation matrix, interchangeable librarian, conversational capture/recall, temporal/provenance/dependency tracking, isolation/privacy, practical examples, sync/backup/migration, optional Decapod integration, CLI reference, architecture/security, and limitations/troubleshooting) with zero links to `.decapod/managed/specs`.
-- **Unified Reading & Discovery Experience (`docs/docs.css`, `docs/docs.js`, `docs/search-index.json`, `sitemap.xml`, `index.html`):** Provide product switching, scoped offline search, deep-linking heading anchors, copyable code blocks, conversational dialogue callouts, accessible mobile navigation, and direct Edit-on-GitHub links to the owning repository.
+- **Unified Reading & Discovery Experience (`docs/docs.css`, `docs/docs.js`, `docs/search-index.json`, `sitemap.xml`, `index.html`):** Provide product switching, scoped offline search, deep-linking heading anchors, copyable code blocks, conversational dialogue callouts, accessible mobile navigation, and direct GitHub edit links for reviewed public sources.
 
 ## First-Time Visitor Orientation & Optional `#97` Investigation Publication (`#274`, `propodus@fe311628`)
 
@@ -701,7 +701,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `cdf0d24d47af6e8d33715f73072fe6f6f10af6513fbbb3eff3b2ad832657cd21`
+- Repository signal fingerprint: `f3344ade2850b8bd475d29ba0e09f94339b8f54356119edcf790d592706977bd`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (24 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

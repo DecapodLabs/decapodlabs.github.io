@@ -5,8 +5,7 @@
   "products": [
     {
       "id": "memoria",
-      "repo": "DecapodLabs/memoria",
-      "branch": "main",
+      "public_source": { "repo": "DecapodLabs/memoria", "branch": "main", "docs_root": "docs" },
       "manifest": "docs/docs.json",
       "route": "/docs/memoria/",
       "status": "published",
@@ -16,8 +15,7 @@
     {
       "id": "decapod",
       "fallback_manifest": "scripts/decapod-book.json",
-      "repo": "DecapodLabs/decapod",
-      "branch": "master",
+      "public_source": { "repo": "DecapodLabs/decapod", "branch": "master", "docs_root": "docs/book/src" },
       "manifest": "docs/docs.json",
       "route": "/docs/decapod/",
       "status": "published",
@@ -27,8 +25,6 @@
     {
       "id": "darkmatter",
       "badge": "macOS + Web + TUI",
-      "repo": "DecapodLabs/darkmatter",
-      "branch": "main",
       "manifest": "docs/docs.json",
       "route": "/docs/darkmatter/",
       "status": "published",

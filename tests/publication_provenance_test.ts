@@ -493,15 +493,15 @@ Deno.test('Zero em-dashes across all published website HTML, JS, CSS, and llms.t
   assert(hits.length === 0, `em-dash found in website assets: ${hits.join(', ')}`);
 });
 
-function containsRendererSourceLocator(text: string): boolean {
-  const withoutAllowedPublicRefs = text
+function containsRendererSourceLocator(text: string, pinnedProjection = false): boolean {
+  const withoutAllowedPublicRefs = (pinnedProjection ? text
+    .replace(/(?<![\w./-])(?:https:\/\/github\.com\/)?DecapodLabs\/darkmatter(?=$|[\s'"\x60/.?#])/gi, '') : text)
     .replace(/(?<![\w./-])(?:https:\/\/)?decapodlabs\.ai\/darkmatter(?=$|[\s'"\x60/.?#])/gi, '')
     .replace(/(?<![\w./-])(?:https:\/\/decapodlabs\.ai)?\/?docs\/darkmatter(?=$|[\s'"\x60/.?#])/gi, '')
-    .replace(/(?<![\w./-])(?:https:\/\/github\.com\/)?DecapodLabs\/darkmatter(?=$|[\s'"\x60/.?#])/gi, '')
-    .replace(/(?<![\w./-])decapodlabs\/tap\/darkmatter(?=$|[\s'"\x60/.?#])/gi, '')
+    .replace(/(?<![\w./-])decapodlabs\/tap\/darkmatter(?=$|[\s'"\x60/.?#<])/gi, '')
     .replace(/(?<![\w./-])Formula\/darkmatter\.rb(?=$|[\s'"\x60/.?#<])/g, '')
     .replace(/(?<![\w./-])\/opt\/homebrew\/bin\/darkmatter(?=$|[\s'"\x60/.?#<])/g, '');
-  return /\b[\w.-]+\\?\/darkmatter(?=$|[\s'"\x60/.?#])/i.test(withoutAllowedPublicRefs);
+  return /\b[\w.-]+\\?\/darkmatter(?=$|[\s'"\x60/.?#<])/i.test(withoutAllowedPublicRefs);
 }
 
 Deno.test('The Cloud renderer name is portable and source locators remain private', async () => {
@@ -516,14 +516,14 @@ Deno.test('The Cloud renderer name is portable and source locators remain privat
   assert(containsRendererSourceLocator(['evil', 'Formula', 'darkmatter.rb'].join('/')), 'reject prefixed spoofed Homebrew formula locator');
   assert(containsRendererSourceLocator(['/evil', 'opt', 'homebrew', 'bin', 'darkmatter'].join('/')), 'reject prefixed spoofed Homebrew binary path');
   assert(containsRendererSourceLocator(['evil', 'bin', 'darkmatter'].join('/')), 'reject arbitrary binary path');
+  assert(containsRendererSourceLocator(`<code>${syntheticNamespace}/darkmatter</code>`), 'reject repository owner labels');
+  assert(containsRendererSourceLocator(`https://github.com/${syntheticNamespace}/darkmatter/issues/1`), 'reject tracker URLs');
   assert(!containsRendererSourceLocator('Darkmatter'), 'allow the product label');
   assert(!containsRendererSourceLocator('https://decapodlabs.ai/darkmatter/'), 'allow first-party Darkmatter product route');
   assert(!containsRendererSourceLocator('decapodlabs.ai/darkmatter/'), 'allow first-party Darkmatter domain link text');
   assert(!containsRendererSourceLocator('/docs/darkmatter/'), 'allow first-party Darkmatter docs route');
   assert(!containsRendererSourceLocator('https://decapodlabs.ai/docs/darkmatter/'), 'allow canonical Darkmatter docs URL');
   assert(!containsRendererSourceLocator('docs/darkmatter/'), 'allow repo-local public docs directory path');
-  assert(!containsRendererSourceLocator('https://github.com/DecapodLabs/darkmatter/edit/main/docs/index.md'), 'allow public open-source DecapodLabs/darkmatter repo URL');
-  assert(!containsRendererSourceLocator('DecapodLabs/darkmatter'), 'allow public open-source DecapodLabs/darkmatter repo label');
   assert(!containsRendererSourceLocator('brew install decapodlabs/tap/darkmatter && darkmatter'), 'allow public Homebrew tap install command');
   assert(!containsRendererSourceLocator('Formula/darkmatter.rb'), 'allow public Homebrew formula path');
   assert(!containsRendererSourceLocator('/opt/homebrew/bin/darkmatter'), 'allow public Apple silicon Homebrew binary path');
@@ -531,8 +531,16 @@ Deno.test('The Cloud renderer name is portable and source locators remain privat
 
   const manifest = JSON.parse(await Deno.readTextFile('cloud-app-manifest.json'));
   const sources = Object.keys(manifest.files).filter((name) => /\.(?:html|js|css|txt)$/.test(name));
-  sources.push('tests/publication_provenance_test.ts');
   for (const source of sources) {
+    // The recorded portal projection exception is confined to the pinned bundle.
+    assert(!containsRendererSourceLocator(await Deno.readTextFile(source), true), `${source} contains a source locator`);
+  }
+
+  const index = JSON.parse(await Deno.readTextFile('docs/search-index.json'));
+  const guides = index.filter((entry: { product: string }) => entry.product === 'darkmatter');
+  assert(guides.length > 0, 'expected published guides');
+  const paths = guides.map(({ url }: { url: string }) => `.${url}index.html`);
+  for (const source of ['tests/publication_provenance_test.ts', 'docs/sources.json', 'docs/search-index.json', ...paths]) {
     assert(!containsRendererSourceLocator(await Deno.readTextFile(source)), `${source} contains a source locator`);
   }
 });

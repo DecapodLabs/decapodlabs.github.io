@@ -185,6 +185,62 @@ Deno.test("the portal retains the published Decapod book and its examples", asyn
   }
 });
 
+Deno.test("only the site can authorize a public editor for the exact documentation source", async () => {
+  const { products } = JSON.parse(await Deno.readTextFile("docs/sources.json"));
+  const source = products.find((p: { id: string }) => p.id === "memoria");
+  const render = async (overrides: object, file = "guides/a #1.md") => {
+    const manifest = {
+      product: "memoria", route_base: "/docs/memoria/", title: "Memoria", tagline: "Guide", description: "Guide",
+      repo: "https://github.com/DecapodLabs/memoria", default_branch: "main", docs_root: "docs",
+      sections: [{ title: "Guide", pages: [{ title: "Guide", slug: "", file }] }],
+      ...overrides,
+    };
+    let html = "";
+    await buildProduct(source, "product", "manifest", [], {
+      readTextFile: async (path) => path === "manifest" ? JSON.stringify(manifest) : "# Guide",
+      fileExists: async () => false,
+      writeTextFile: async (_, content) => { html = content; },
+      copyImages: false,
+    });
+    if (!html.includes("docs-article")) throw new Error("Expected a rendered guide");
+    return html;
+  };
+  if (!(await render({})).includes('href="https://github.com/DecapodLabs/memoria/edit/main/docs/guides/a%20%231.md"')) {
+    throw new Error("The public editor must target the exact document path");
+  }
+  for (const html of [
+    await render({ repo: undefined }), await render({ repo: "https://github.com/sample-team/unlisted" }),
+    await render({ default_branch: undefined }), await render({ default_branch: "other" }),
+    await render({ docs_root: undefined }), await render({ docs_root: "other" }),
+    await render({ product: "other" }), await render({ route_base: "/docs/other/" }),
+    await render({}, "../other.md"), await render({}, "/root.md"),
+  ]) {
+    if (/docs-article-meta|docs-edit-link|Owned by|sample-team/.test(html)) {
+      throw new Error("An unverified document received source metadata");
+    }
+  }
+});
+
+Deno.test("checked-in guides publish only reviewed editor destinations", async () => {
+  const index = JSON.parse(await Deno.readTextFile("docs/search-index.json"));
+  const { products } = JSON.parse(await Deno.readTextFile("docs/sources.json"));
+  for (const { product, url } of index) {
+    const html = await Deno.readTextFile(`.${url}index.html`);
+    const edits = [...html.matchAll(/class="docs-edit-link" href="([^"]+)"/g)];
+    const { public_source } = products.find((p: { id: string }) => p.id === product);
+    if (!public_source) {
+      if (edits.length || html.includes("docs-article-meta")) throw new Error(`Unapproved editor on ${url}`);
+      continue;
+    }
+    const { repo, branch, docs_root } = public_source;
+    const expected = url === "/docs/decapod/" ? "DecapodLabs/decapodlabs.github.io/edit/main/scripts/decapod-overview.md"
+      : `${repo}/edit/${branch}/${docs_root}/`;
+    if (edits.length !== 1 || !edits[0][1].startsWith(`https://github.com/${expected}`)) {
+      throw new Error(`Missing or unexpected public editor on ${url}`);
+    }
+  }
+});
+
 Deno.test("build-docs overrides stale manifest badge from Cargo.toml and falls back when absent", async () => {
   const virtualFiles = new Map<string, string>([
     [
@@ -238,7 +294,7 @@ Deno.test("build-docs overrides stale manifest badge from Cargo.toml and falls b
         tagline: "Spatial software observatory",
         description: "Darkmatter docs",
         badge: "macOS + Web + TUI",
-        repo: "https://github.com/DecapodLabs/darkmatter",
+        repo: "https://github.com/sample-team/unlisted",
         default_branch: "main",
         docs_root: "docs",
         route_base: "/docs/darkmatter/",
@@ -266,8 +322,7 @@ Deno.test("build-docs overrides stale manifest badge from Cargo.toml and falls b
   const searchIndex: Parameters<typeof buildProduct>[3] = [];
   const decapodSource = {
     id: "decapod",
-    repo: "DecapodLabs/decapod",
-    branch: "master",
+    public_source: { repo: "DecapodLabs/decapod", branch: "master", docs_root: "docs" },
     manifest: "docs/docs.json",
     route: "/docs/decapod/",
     status: "published",
@@ -276,8 +331,7 @@ Deno.test("build-docs overrides stale manifest badge from Cargo.toml and falls b
   };
   const memoriaSource = {
     id: "memoria",
-    repo: "DecapodLabs/memoria",
-    branch: "main",
+    public_source: { repo: "DecapodLabs/memoria", branch: "main", docs_root: "docs" },
     manifest: "docs/docs.json",
     route: "/docs/memoria/",
     status: "published",
@@ -286,8 +340,6 @@ Deno.test("build-docs overrides stale manifest badge from Cargo.toml and falls b
   };
   const darkmatterSource = {
     id: "darkmatter",
-    repo: "DecapodLabs/darkmatter",
-    branch: "main",
     manifest: "docs/docs.json",
     badge: "Fallback Hub Badge",
     route: "/docs/darkmatter/",
@@ -320,6 +372,9 @@ Deno.test("build-docs overrides stale manifest badge from Cargo.toml and falls b
     throw new Error(`Expected Darkmatter fallback badge 'macOS + Web + TUI', got ${darkmatterBuilt.manifest.badge}`);
   }
   const darkmatterHtml = written.get("docs/darkmatter/index.html") ?? "";
+  if (/docs-article-meta|docs-edit-link|Owned by|sample-team/.test(darkmatterHtml + JSON.stringify(searchIndex))) {
+    throw new Error("Unlisted sources must omit the owner and editor from HTML and search");
+  }
   if (!darkmatterHtml.includes('<span class="docs-badge docs-badge-accent">macOS + Web + TUI</span>')) {
     throw new Error("Darkmatter HTML must preserve manifest.badge when no Cargo.toml exists");
   }
