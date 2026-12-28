@@ -1,5 +1,10 @@
 # Operations
 
+## Perception Tuning Verification & Governed Publication (`secu_01mawz6jwk42rvt1`)
+
+- **Offline Static & Full 112-Test Regression Verification:** Verify untouched `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` and `deno test --no-remote --no-npm --allow-read=. tests/` (`112/112` passing across all 23 suites with zero test modifications).
+- **Governed Validation & Fast-Forward Publication:** Refresh living specs via `decapod rpc --op specs.refresh`, approve plan, record all four canonical spec reviews, record trajectory and checkpoint, commit on the container-registered worktree branch, pass host `decapod validate --format json` (`publication_ready: true`), push fast-forward, open and merge the PR into `main`, and verify the triggered GitHub Pages deployment run.
+
 ## Scrubbed Portal Bundle Verification & Governed Publication (`docs_01mawtab0ktx03dr`)
 
 - **Portal Export & Offline Verification:** Build and verify the 106-file portal bundle (`106/106` SHA-256 digests, `source_clean: true`), run `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts`, and run full `deno test --no-remote --no-npm --allow-read=. tests/` with zero portal exemption in `tests/publication_provenance_test.ts`.

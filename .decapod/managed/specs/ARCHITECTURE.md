@@ -1,5 +1,9 @@
 # Architecture
 
+## Semantic Outline & Perception Refinement Without Structural Drift (`secu_01mawz6jwk42rvt1`)
+
+- **Clean Document Hierarchy & Tone Alignment (`index.html`, `assurance/index.html`, `trust/index.html`, `gate/index.html`):** Improves semantic heading hierarchy on `index.html` (`#dmInspectorId` moved from `h2` to `h3`) and aligns assurance, trust, and research framing copy without changing CSS, JS, DOM IDs, `scripts/check-site.ts`, or any of the 106 manifest-pinned portal files in `cloud-app-manifest.json`.
+
 ## Scrubbed 106-File Portal Export & Unified Provenance Scanner (`docs_01mawtab0ktx03dr`)
 
 - **Manifest-Exact Portal Sync (`cloud-app-manifest.json`, `darkmatter/index.html`, `admin/*`, `cloud/admin/index.html`, `signup/signup.js`):** Replaces only the scrubbed portal artifacts and updates their SHA-256 digests in `cloud-app-manifest.json` (`106/106` verified, `source_clean: true`), leaving all marketing, marketplace, docs, and trust pages untouched.
