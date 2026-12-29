@@ -1,47 +1,107 @@
 import {
   API_ORIGIN,
+  AUTH_ENDPOINTS,
+  ONBOARDING_PREFIX,
+  SITE_ORIGIN,
   STOREFRONT_CHECKOUT_PATH,
   STOREFRONT_STATE_PATH,
   buildGithubStartUrl,
   extractAuthBootstrapParams,
+  extractGitHubLoginFromUser,
   normalizeAuthoritativeSession,
+  normalizeEdgeMarketplaceState,
   normalizeStorefrontState,
+  randomPkceSecret,
   resolvePluginCardActionState,
+  sha256Base64Url,
 } from '../marketplace/storefront.mjs';
 
 function assert(cond: unknown, msg: string): asserts cond {
   if (!cond) throw new Error(`marketplace_storefront_appstore_test_failed: ${msg}`);
 }
 
-Deno.test('Storefront wires exact /v1/marketplace/storefront/state, /checkout, and #auth_code fragment contract', async () => {
+Deno.test('Storefront wires live PKCE GitHub OAuth, Edge account/marketplace endpoints, and forward-compatible storefront fallback', async () => {
   assert(API_ORIGIN === 'https://api.decapodlabs.ai', 'API_ORIGIN must target https://api.decapodlabs.ai');
-  assert(STOREFRONT_STATE_PATH === '/v1/marketplace/storefront/state', 'storefront state path must match live API contract');
-  assert(STOREFRONT_CHECKOUT_PATH === '/v1/marketplace/storefront/checkout', 'storefront checkout path must match live API contract');
+  assert(SITE_ORIGIN === 'https://decapodlabs.ai', 'SITE_ORIGIN must target https://decapodlabs.ai');
+  assert(ONBOARDING_PREFIX === '/functions/v1/decapod-onboarding', 'ONBOARDING_PREFIX must match live Edge prefix');
+  assert(STOREFRONT_STATE_PATH === '/v1/marketplace/storefront/state', 'storefront state fallback path must stay intact');
+  assert(STOREFRONT_CHECKOUT_PATH === '/v1/marketplace/storefront/checkout', 'storefront checkout fallback path must stay intact');
 
-  const js = await Deno.readTextFile('marketplace/storefront.mjs');
+  assert(AUTH_ENDPOINTS.onboardingConfig === 'https://api.decapodlabs.ai/functions/v1/decapod-onboarding/config?include_auth_providers=true', 'config endpoint mismatch');
+  assert(AUTH_ENDPOINTS.githubAuthStart === 'https://api.decapodlabs.ai/auth', 'live GitHub auth start endpoint must be /auth');
+  assert(AUTH_ENDPOINTS.pkceTokenExchange === 'https://api.decapodlabs.ai/auth/v1/token?grant_type=pkce', 'PKCE token exchange endpoint mismatch');
+  assert(AUTH_ENDPOINTS.authUser === 'https://api.decapodlabs.ai/auth/v1/user', 'auth user endpoint mismatch');
+  assert(AUTH_ENDPOINTS.pkceLogout === 'https://api.decapodlabs.ai/auth/v1/logout', 'PKCE logout endpoint mismatch');
+  assert(AUTH_ENDPOINTS.accountStatus === 'https://api.decapodlabs.ai/functions/v1/decapod-onboarding/account-status', 'account-status endpoint mismatch');
+  assert(AUTH_ENDPOINTS.marketplacePlatform === 'https://api.decapodlabs.ai/functions/v1/decapod-onboarding/marketplace-platform', 'marketplace-platform endpoint mismatch');
+
+  const [html, js] = await Promise.all([
+    Deno.readTextFile('marketplace/index.html'),
+    Deno.readTextFile('marketplace/storefront.mjs'),
+  ]);
+  assert(!html.includes('/api/auth/github/start'), 'marketplace/index.html must not contain 404 /api/auth/github/start hrefs');
+  assert(html.includes('https://api.decapodlabs.ai/auth?provider=github&amp;return_to=https%3A%2F%2Fdecapodlabs.ai%2Fmarketplace%2F'), 'marketplace/index.html must wire static Sign in with GitHub links to live /auth?provider=github');
   assert(!js.includes('/api/marketplace/session'), 'stale non-existent /api/marketplace/session path must not appear');
-  assert(js.includes('/v1/marketplace/storefront/state'), 'storefront.mjs must call /v1/marketplace/storefront/state');
-  assert(js.includes('/v1/marketplace/storefront/checkout'), 'storefront.mjs must call /v1/marketplace/storefront/checkout');
-  assert(js.includes('auth_code'), 'storefront.mjs must parse #auth_code fragment callback');
+  assert(js.includes('/auth/v1/token?grant_type=pkce') && js.includes('/auth/v1/logout'), 'storefront.mjs must implement live PKCE exchange and logout');
+  assert(js.includes('/functions/v1/decapod-onboarding/account-status') && js.includes('/functions/v1/decapod-onboarding/marketplace-platform'), 'storefront.mjs must wire live account-status and marketplace-platform Edge actions');
+  assert(js.includes('/v1/marketplace/storefront/state') && js.includes('/v1/marketplace/storefront/checkout'), 'storefront.mjs must preserve forward-compatible storefront proxy fallback');
+  assert(js.includes('auth_code'), 'storefront.mjs must preserve #auth_code fragment callback compatibility');
 
-  // Fragment and query parsing for OAuth bootstrap handoff.
+  // PKCE verifier + SHA-256 S256 challenge generation.
+  const verifier = randomPkceSecret();
+  const nonce = randomPkceSecret();
+  const challenge = await sha256Base64Url(verifier);
+  assert(/^[A-Za-z0-9_-]{43}$/.test(verifier) && /^[A-Za-z0-9_-]{43}$/.test(nonce) && /^[A-Za-z0-9_-]{43}$/.test(challenge), 'PKCE secrets and S256 challenge must be 43-char base64url strings');
+
+  // Live /auth?provider=github URL builder: static fallback and PKCE mode.
+  const staticStartUrl = new URL(buildGithubStartUrl('official.shattered-box'));
+  assert(staticStartUrl.origin === 'https://api.decapodlabs.ai' && staticStartUrl.pathname === '/auth', 'start URL origin/path must hit live /auth');
+  assert(staticStartUrl.searchParams.get('provider') === 'github', 'provider must be github');
+  assert(staticStartUrl.searchParams.get('return_to') === 'https://decapodlabs.ai/marketplace/?buy=official.shattered-box', 'return_to must embed canonical https://decapodlabs.ai/marketplace/?buy=<id>');
+  assert(!staticStartUrl.searchParams.has('buy'), 'buy must be embedded inside return_to');
+
+  const pkceStartUrl = new URL(buildGithubStartUrl('official.constitution', '/marketplace/', { nonce, codeChallenge: challenge }));
+  assert(pkceStartUrl.pathname === '/auth' && pkceStartUrl.searchParams.get('provider') === 'github', 'PKCE start URL must hit live /auth?provider=github');
+  assert(pkceStartUrl.searchParams.get('code_challenge') === challenge && pkceStartUrl.searchParams.get('code_challenge_method') === 's256', 'PKCE start URL must attach S256 code_challenge');
+  const parsedReturnTo = new URL(pkceStartUrl.searchParams.get('return_to') || '');
+  assert(parsedReturnTo.origin === 'https://decapodlabs.ai' && parsedReturnTo.pathname === '/marketplace/', 'PKCE return_to must target canonical /marketplace/');
+  assert(parsedReturnTo.searchParams.get('login_nonce') === nonce && parsedReturnTo.searchParams.get('buy') === 'official.constitution', 'PKCE return_to must preserve login_nonce and buy intent');
+
+  // Callback parsing for live PKCE ?code=&login_nonce= AND #auth_code= compatibility.
+  const pkceBoot = extractAuthBootstrapParams(`?code=pkce_code_42&login_nonce=${nonce}&buy=official.memory-pack`, '');
+  assert(pkceBoot.auth_code === 'pkce_code_42' && pkceBoot.code_source === 'query_code', 'must parse live PKCE ?code=');
+  assert(pkceBoot.login_nonce === nonce && pkceBoot.buy_plugin_id === 'official.memory-pack', 'must parse login_nonce and buy plugin id');
+  assert(pkceBoot.had_auth_query === true, 'must flag query scrub requirement');
+
   const fragBoot = extractAuthBootstrapParams('?buy=official.constitution', '#auth_code=boot_xyz_123');
-  assert(fragBoot.auth_code === 'boot_xyz_123', 'must parse auth_code from URL fragment');
-  assert(fragBoot.buy_plugin_id === 'official.constitution', 'must parse buy plugin id from query');
-  assert(fragBoot.had_auth_fragment === true, 'must flag fragment scrub requirement');
-
-  const queryBoot = extractAuthBootstrapParams('?code=legacy_code_9&buy=official.memory-pack', '');
-  assert(queryBoot.auth_code === 'legacy_code_9', 'must preserve ?code= fallback');
-  assert(queryBoot.buy_plugin_id === 'official.memory-pack', 'must parse buy plugin id with ?code=');
+  assert(fragBoot.auth_code === 'boot_xyz_123' && fragBoot.code_source === 'fragment_auth_code', 'must preserve #auth_code fragment parsing');
+  assert(fragBoot.buy_plugin_id === 'official.constitution' && fragBoot.had_auth_fragment === true, 'must flag fragment scrub requirement');
 
   const hashDeepLink = extractAuthBootstrapParams('', '#official.audit-vault');
   assert(hashDeepLink.auth_code === '' && hashDeepLink.plugin_hash === 'official.audit-vault', 'plain plugin hash must open detail drawer');
 
-  // OAuth start URL encodes return_to cleanly for strict backend return_to validation.
-  const startUrl = new URL(buildGithubStartUrl('official.shattered-box'));
-  assert(startUrl.origin === 'https://api.decapodlabs.ai' && startUrl.pathname === '/api/auth/github/start', 'start URL origin/path mismatch');
-  assert(startUrl.searchParams.get('return_to') === '/marketplace/?buy=official.shattered-box', 'return_to must embed ?buy=<id>');
-  assert(!startUrl.searchParams.has('buy'), 'buy must be encoded inside return_to rather than a top-level query param');
+  // Live Edge normalizer (/auth/v1/user + account-status + marketplace-platform library/list_catalog).
+  const extractedHandle = extractGitHubLoginFromUser({
+    id: '11111111-1111-4111-8111-111111111111',
+    user_metadata: { user_name: 'octo_engineer' },
+    identities: [{ provider: 'github', identity_data: { preferred_username: 'octo_engineer' } }],
+  });
+  assert(extractedHandle === 'octo_engineer', 'must extract GitHub handle from /auth/v1/user');
+
+  const edgeNormalized = normalizeEdgeMarketplaceState({
+    user: { id: '11111111-1111-4111-8111-111111111111', identities: [{ provider: 'github', identity_data: { user_name: 'edgebuilder' } }] },
+    accountStatus: { version: 1, commercial_tier: 'pro', subscription_status: 'active' },
+    library: { entitlements: [{ plugin_id: 'official.constitution', status: 'active' }, { plugin_id: 'official.shattered-box', status: 'held' }] },
+    catalog: {
+      offers: [
+        { plugin_id: 'official.memory-pack', list_monthly_cents: 2500, pro_discount_cents: 500, net_monthly_cents: 2000, release_state: 'available', checkout_allowed: true },
+      ],
+    },
+  });
+  assert(edgeNormalized !== null && edgeNormalized.authenticated === true && edgeNormalized.github_login === 'edgebuilder', 'edge normalizer must authenticate verified user');
+  assert(edgeNormalized.darkmatter_pro_active === true && edgeNormalized.pro_discount_pct === 20, 'edge normalizer must recognize active Darkmatter Pro');
+  assert(edgeNormalized.owned_count === 2 && edgeNormalized.owned['official.constitution'].status === 'active' && edgeNormalized.owned['official.shattered-box'].held === true, 'edge normalizer must map active and held library entitlements');
+  assert(edgeNormalized.offers['official.memory-pack'].net_monthly_cents === 2000, 'edge normalizer must preserve live catalog quotes');
 
   // Anonymous live storefront state exposes server-quoted offers while keeping authenticated=false and owned empty.
   const anonLive = normalizeStorefrontState({

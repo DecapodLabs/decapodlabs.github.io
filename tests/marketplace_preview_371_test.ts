@@ -531,13 +531,13 @@ Deno.test('Storefront GitHub OAuth handoff, Buy now, Purchased, Pro 20% discount
   );
   assert(marketHtml.includes('Sign in with GitHub') && marketHtml.includes('Buy now') && marketHtml.includes('Get free'), 'storefront must present Sign in with GitHub, Buy now, and Get free CTAs');
 
-  // OAuth start URL encodes safe /marketplace/?buy=<plugin_id> inside return_to, rejecting foreign redirect or unknown plugin IDs.
+  // OAuth start URL encodes safe https://decapodlabs.ai/marketplace/?buy=<plugin_id> inside return_to on live /auth?provider=github, rejecting foreign redirect or unknown plugin IDs.
   const buyUrl = new URL(buildGithubStartUrl('official.constitution', '/marketplace/'));
-  assert(buyUrl.origin === 'https://api.decapodlabs.ai' && buyUrl.pathname === '/api/auth/github/start', 'OAuth start must target api.decapodlabs.ai');
-  assert(buyUrl.searchParams.get('return_to') === '/marketplace/?buy=official.constitution', 'OAuth start must encode buy intent cleanly inside return_to');
+  assert(buyUrl.origin === 'https://api.decapodlabs.ai' && buyUrl.pathname === '/auth' && buyUrl.searchParams.get('provider') === 'github', 'OAuth start must target live api.decapodlabs.ai/auth?provider=github');
+  assert(buyUrl.searchParams.get('return_to') === 'https://decapodlabs.ai/marketplace/?buy=official.constitution', 'OAuth start must encode buy intent cleanly inside canonical return_to');
 
   const safeFallbackUrl = new URL(buildGithubStartUrl('evil.plugin', 'https://evil.example/steal'));
-  assert(safeFallbackUrl.searchParams.get('return_to') === '/marketplace/' && !safeFallbackUrl.searchParams.has('buy'), 'OAuth builder must fail closed on foreign return_to and unknown plugin IDs');
+  assert(safeFallbackUrl.searchParams.get('return_to') === 'https://decapodlabs.ai/marketplace/' && !safeFallbackUrl.searchParams.has('buy'), 'OAuth builder must fail closed on foreign return_to and unknown plugin IDs');
 
   // Negative controls on normalizeAuthoritativeSession: invalid handles, non-active entitlements, and unsafe checkout URLs fail closed.
   assert(normalizeAuthoritativeSession(null) === null, 'null session must return null');

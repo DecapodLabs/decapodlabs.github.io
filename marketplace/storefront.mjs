@@ -8,11 +8,24 @@ import {
 } from './catalog.mjs';
 
 export const API_ORIGIN = 'https://api.decapodlabs.ai';
+export const SITE_ORIGIN = 'https://decapodlabs.ai';
+export const ONBOARDING_PREFIX = '/functions/v1/decapod-onboarding';
 export const STOREFRONT_STATE_PATH = '/v1/marketplace/storefront/state';
 export const STOREFRONT_CHECKOUT_PATH = '/v1/marketplace/storefront/checkout';
 
-const AUTH_ENDPOINTS = Object.freeze({
-  githubStart: API_ORIGIN + '/api/auth/github/start',
+const PKCE_HASH_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+const PKCE_FLOW_STORAGE_KEY = 'decapod.marketplace.pkce_flow.v1';
+const PKCE_SESSION_STORAGE_KEY = 'decapod.marketplace.pkce_session.v1';
+const PKCE_FLOW_TTL_SEC = 900;
+
+export const AUTH_ENDPOINTS = Object.freeze({
+  onboardingConfig: API_ORIGIN + ONBOARDING_PREFIX + '/config?include_auth_providers=true',
+  githubAuthStart: API_ORIGIN + '/auth',
+  pkceTokenExchange: API_ORIGIN + '/auth/v1/token?grant_type=pkce',
+  authUser: API_ORIGIN + '/auth/v1/user',
+  pkceLogout: API_ORIGIN + '/auth/v1/logout',
+  accountStatus: API_ORIGIN + ONBOARDING_PREFIX + '/account-status',
+  marketplacePlatform: API_ORIGIN + ONBOARDING_PREFIX + '/marketplace-platform',
   sessionExchange: API_ORIGIN + '/api/auth/session/exchange',
   sessionRefresh: API_ORIGIN + '/api/auth/session/refresh',
   sessionRevoke: API_ORIGIN + '/api/auth/session/revoke',
@@ -189,18 +202,107 @@ function element(tag, text = '', className = '') {
   return node;
 }
 
-export function buildGithubStartUrl(pluginId = '', returnTo = '/marketplace/') {
-  let safeReturn = typeof returnTo === 'string' && returnTo.startsWith('/marketplace')
-    ? returnTo
-    : '/marketplace/';
+function nowSec() {
+  return Math.floor(Date.now() / 1000);
+}
+
+function encodeBase64Url(bytes) {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) {
+    bin += String.fromCharCode(bytes[i]);
+  }
+  return btoa(bin).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+}
+
+export function randomPkceSecret() {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return encodeBase64Url(bytes);
+}
+
+export async function sha256Base64Url(value) {
+  const encoded = new TextEncoder().encode(String(value));
+  const digest = await crypto.subtle.digest('SHA-256', encoded);
+  return encodeBase64Url(new Uint8Array(digest));
+}
+
+function safeSessionGet(key) {
+  try {
+    if (typeof sessionStorage === 'undefined') return null;
+    const raw = sessionStorage.getItem(key);
+    if (!raw || raw.length > 16384) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function safeSessionSet(key, value) {
+  try {
+    if (typeof sessionStorage === 'undefined') return;
+    sessionStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore restricted sessionStorage contexts.
+  }
+}
+
+function safeSessionRemove(key) {
+  try {
+    if (typeof sessionStorage === 'undefined') return;
+    sessionStorage.removeItem(key);
+  } catch {
+    // Ignore restricted sessionStorage contexts.
+  }
+}
+
+function resolveCanonicalReturnBase(returnTo = '/marketplace/') {
+  if (typeof returnTo === 'string') {
+    if (returnTo.startsWith('/marketplace')) {
+      try {
+        const u = new URL(returnTo, SITE_ORIGIN);
+        if (u.origin === SITE_ORIGIN && u.pathname.startsWith('/marketplace')) {
+          return u;
+        }
+      } catch {
+        // Fall back to canonical marketplace URL.
+      }
+    } else if (returnTo.startsWith(SITE_ORIGIN + '/marketplace')) {
+      try {
+        const u = new URL(returnTo);
+        if (u.origin === SITE_ORIGIN && u.pathname.startsWith('/marketplace') && !u.username && !u.password && !u.hash) {
+          return u;
+        }
+      } catch {
+        // Fall back to canonical marketplace URL.
+      }
+    }
+  }
+  return new URL('/marketplace/', SITE_ORIGIN);
+}
+
+/**
+ * @param {string} [pluginId]
+ * @param {string} [returnTo]
+ * @param {{ nonce?: string, codeChallenge?: string } | null} [pkce]
+ */
+export function buildGithubStartUrl(pluginId = '', returnTo = '/marketplace/', pkce = null) {
+  const returnUrl = resolveCanonicalReturnBase(returnTo);
+  if (pkce && typeof pkce.nonce === 'string' && PKCE_HASH_PATTERN.test(pkce.nonce)) {
+    returnUrl.searchParams.set('login_nonce', pkce.nonce);
+  }
   const cleanId = typeof pluginId === 'string' ? pluginId.trim() : '';
   if (cleanId && Object.hasOwn(OFFICIAL_PLUGIN_CATALOG, cleanId)) {
-    const sep = safeReturn.includes('?') ? '&' : '?';
-    safeReturn = safeReturn + sep + 'buy=' + encodeURIComponent(cleanId);
+    returnUrl.searchParams.set('buy', cleanId);
   }
   const params = new URLSearchParams();
-  params.set('return_to', safeReturn);
-  return AUTH_ENDPOINTS.githubStart + '?' + params.toString();
+  params.set('provider', 'github');
+  params.set('return_to', returnUrl.href);
+  if (pkce && typeof pkce.codeChallenge === 'string' && PKCE_HASH_PATTERN.test(pkce.codeChallenge)) {
+    params.set('code_challenge', pkce.codeChallenge);
+    params.set('code_challenge_method', 's256');
+  }
+  return AUTH_ENDPOINTS.githubAuthStart + '?' + params.toString();
 }
 
 export function extractAuthBootstrapParams(search = '', hash = '') {
@@ -209,18 +311,116 @@ export function extractAuthBootstrapParams(search = '', hash = '') {
   const hashParams = new URLSearchParams(rawHash);
 
   const hashAuthCode = (hashParams.get('auth_code') || '').trim();
-  const queryAuthCode = (queryParams.get('auth_code') || queryParams.get('code') || '').trim();
-  const authCode = hashAuthCode || queryAuthCode;
+  const queryAuthCode = (queryParams.get('auth_code') || '').trim();
+  const queryPkceCode = (queryParams.get('code') || '').trim();
+  const authCode = hashAuthCode || queryAuthCode || queryPkceCode;
+  const codeSource = hashAuthCode
+    ? 'fragment_auth_code'
+    : (queryAuthCode ? 'query_auth_code' : (queryPkceCode ? 'query_code' : ''));
+
+  const rawNonce = (queryParams.get('login_nonce') || '').trim();
+  const loginNonce = PKCE_HASH_PATTERN.test(rawNonce) ? rawNonce : '';
+  const oauthError = (queryParams.get('error') || hashParams.get('error') || '').trim();
   const buyRaw = (queryParams.get('buy') || '').trim();
   const buyPluginId = /^[a-z0-9][a-z0-9._-]{1,63}$/.test(buyRaw) ? buyRaw : '';
   const pluginHash = (!rawHash.includes('=') && Object.hasOwn(OFFICIAL_PLUGIN_CATALOG, rawHash)) ? rawHash : '';
 
   return Object.freeze({
     auth_code: authCode,
+    code_source: codeSource,
+    login_nonce: loginNonce,
+    oauth_error: oauthError,
     buy_plugin_id: buyPluginId,
     plugin_hash: pluginHash,
-    had_auth_fragment: Boolean(hashAuthCode),
-    had_auth_query: Boolean(queryAuthCode),
+    had_auth_fragment: Boolean(hashAuthCode || hashParams.has('error') || hashParams.has('access_token')),
+    had_auth_query: Boolean(queryAuthCode || queryPkceCode || queryParams.has('login_nonce') || queryParams.has('error')),
+  });
+}
+
+export function extractGitHubLoginFromUser(user) {
+  if (!user || typeof user !== 'object') return '';
+  if (user.user_metadata && typeof user.user_metadata.user_name === 'string' && user.user_metadata.user_name.trim()) {
+    return user.user_metadata.user_name.trim().replace(/^@/, '');
+  }
+  if (user.user_metadata && typeof user.user_metadata.preferred_username === 'string' && user.user_metadata.preferred_username.trim()) {
+    return user.user_metadata.preferred_username.trim().replace(/^@/, '');
+  }
+  if (Array.isArray(user.identities)) {
+    for (const ident of user.identities) {
+      if (ident && ident.provider === 'github' && ident.identity_data && typeof ident.identity_data === 'object') {
+        const candidate = ident.identity_data.user_name || ident.identity_data.preferred_username || '';
+        if (typeof candidate === 'string' && candidate.trim()) {
+          return candidate.trim().replace(/^@/, '');
+        }
+      }
+    }
+  }
+  return '';
+}
+
+function detectDarkmatterProActive(accountStatus) {
+  if (!accountStatus || typeof accountStatus !== 'object') return false;
+  if (accountStatus.darkmatter_pro_active === true || accountStatus.pro_active === true) return true;
+  const tier = typeof accountStatus.commercial_tier === 'string'
+    ? accountStatus.commercial_tier.toLowerCase()
+    : (typeof accountStatus.plan === 'string' ? accountStatus.plan.toLowerCase() : '');
+  if (tier === 'pro' || tier === 'darkmatter_pro' || tier === 'enterprise') return true;
+  if (accountStatus.subscription_status === 'active' || accountStatus.backend_authorized === true) return true;
+  if (accountStatus.billing && typeof accountStatus.billing === 'object' && accountStatus.billing.active === true) return true;
+  if (Array.isArray(accountStatus.organizations)) {
+    for (const org of accountStatus.organizations) {
+      if (!org || typeof org !== 'object') continue;
+      if (org.subscription_status === 'active' || org.billing_active === true || org.plan_active === true || org.darkmatter_pro_active === true) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/**
+ * Normalizes live responses from /auth/v1/user + /functions/v1/decapod-onboarding/account-status
+ * + /functions/v1/decapod-onboarding/marketplace-platform into the canonical storefront state.
+ * @param {{ user?: any, accountStatus?: any, library?: any, catalog?: any }} [parts]
+ */
+export function normalizeEdgeMarketplaceState(parts = {}) {
+  const { user = null, accountStatus = null, library = null, catalog = null } = parts || {};
+  const githubLogin = extractGitHubLoginFromUser(user);
+  const authenticated = Boolean(githubLogin);
+  const darkmatterProActive = authenticated && detectDarkmatterProActive(accountStatus);
+
+  const purchasedEntries = [];
+  if (authenticated && library && typeof library === 'object') {
+    const lists = [
+      library.purchased_entries,
+      library.entitlements,
+      library.purchased,
+      library.items,
+      library.plugins,
+      library.entries,
+    ];
+    for (const list of lists) {
+      if (!Array.isArray(list)) continue;
+      for (const entry of list) {
+        purchasedEntries.push(entry);
+      }
+    }
+  }
+
+  let offersSource = null;
+  if (catalog && typeof catalog === 'object') {
+    offersSource = catalog.offers || catalog.listings || catalog.plugins || catalog.items || null;
+  }
+
+  return normalizeStorefrontState({
+    authenticated,
+    github_login: githubLogin,
+    darkmatter_pro_active: darkmatterProActive,
+    pro_discount_pct: darkmatterProActive ? 20 : 0,
+    purchased: purchasedEntries,
+    offers: offersSource,
+    stripe_mode: catalog && typeof catalog.stripe_mode === 'string' ? catalog.stripe_mode : 'test',
+    live_sale_approved: Boolean(catalog && catalog.live_sale_approved === true),
   });
 }
 
@@ -757,12 +957,102 @@ function mountStorefront() {
   let catalogLoadError = null;
   let storefrontState = null;
   let sessionCredentials = null;
+  let runtimeConfig = null;
   let lastTriggerEl = null;
   let activeDrawerPluginId = null;
   let checkoutBusy = false;
+  let authRedirectBusy = false;
 
   function isAuthenticated() {
     return Boolean(storefrontState && storefrontState.authenticated);
+  }
+
+  async function fetchRuntimeConfig() {
+    if (runtimeConfig && runtimeConfig.publishable_key) return runtimeConfig;
+    const resp = await fetch(AUTH_ENDPOINTS.onboardingConfig, {
+      method: 'GET',
+      credentials: 'omit',
+      cache: 'no-store',
+      redirect: 'error',
+      signal: AbortSignal.timeout(8000),
+    });
+    if (resp.status !== 200) return null;
+    const data = await resp.json().catch(() => null);
+    if (!data || typeof data !== 'object' || typeof data.publishable_key !== 'string' || !data.publishable_key) {
+      return null;
+    }
+    const projectOrigin = typeof data.project_origin === 'string' && data.project_origin === API_ORIGIN
+      ? data.project_origin
+      : API_ORIGIN;
+    runtimeConfig = Object.freeze({
+      project_origin: projectOrigin,
+      publishable_key: data.publishable_key,
+      github_enabled: !(data.auth_providers && data.auth_providers.github === false),
+      storefront_state_enabled: data.storefront_state_enabled === true,
+      live_sale_enabled: data.live_sale_enabled === true,
+    });
+    return runtimeConfig;
+  }
+
+  async function beginGithubSignIn(pluginId = '') {
+    if (authRedirectBusy) return;
+    authRedirectBusy = true;
+    try {
+      const verifier = randomPkceSecret();
+      const nonce = randomPkceSecret();
+      const codeChallenge = await sha256Base64Url(verifier);
+      safeSessionSet(PKCE_FLOW_STORAGE_KEY, {
+        version: 1,
+        verifier,
+        nonce,
+        buy_plugin_id: typeof pluginId === 'string' && Object.hasOwn(OFFICIAL_PLUGIN_CATALOG, pluginId) ? pluginId : '',
+        expires: nowSec() + PKCE_FLOW_TTL_SEC,
+        origin: API_ORIGIN,
+      });
+      const authUrl = buildGithubStartUrl(pluginId, '/marketplace/', { nonce, codeChallenge });
+      window.location.assign(authUrl);
+    } catch {
+      authRedirectBusy = false;
+      window.location.assign(buildGithubStartUrl(pluginId));
+    }
+  }
+
+  async function exchangePkceCode(code, verifier, config) {
+    if (!config || !config.publishable_key) return null;
+    const resp = await fetch(config.project_origin + '/auth/v1/token?grant_type=pkce', {
+      method: 'POST',
+      credentials: 'omit',
+      cache: 'no-store',
+      redirect: 'error',
+      headers: {
+        apikey: config.publishable_key,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ auth_code: code, code_verifier: verifier }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (resp.status !== 200) return null;
+    const data = await resp.json().catch(() => null);
+    if (!data || typeof data.access_token !== 'string' || !data.access_token ||
+        data.access_token.length > 16384 || /\s/.test(data.access_token) ||
+        !Number.isSafeInteger(data.expires_in) || data.expires_in <= 15) {
+      return null;
+    }
+    const creds = {
+      mode: 'pkce',
+      access_token: data.access_token,
+      refresh_token: typeof data.refresh_token === 'string' ? data.refresh_token : null,
+      session_id: null,
+      expires_at: nowSec() + data.expires_in,
+      project_origin: config.project_origin,
+    };
+    safeSessionSet(PKCE_SESSION_STORAGE_KEY, {
+      version: 1,
+      access_token: creds.access_token,
+      expires_at: creds.expires_at,
+      project_origin: creds.project_origin,
+    });
+    return creds;
   }
 
   async function exchangeAuthCode(code) {
@@ -780,6 +1070,7 @@ function mountStorefront() {
     const creds = data && data.credentials ? data.credentials : data;
     if (!creds || typeof creds.access_token !== 'string') return null;
     return {
+      mode: 'proxy',
       access_token: creds.access_token,
       refresh_token: typeof creds.refresh_token === 'string' ? creds.refresh_token : null,
       session_id: typeof creds.session_id === 'string' ? creds.session_id : null,
@@ -787,7 +1078,9 @@ function mountStorefront() {
   }
 
   async function refreshAuthSession() {
-    if (!sessionCredentials || !sessionCredentials.refresh_token || !sessionCredentials.session_id) return null;
+    if (!sessionCredentials || sessionCredentials.mode === 'pkce' || !sessionCredentials.refresh_token || !sessionCredentials.session_id) {
+      return null;
+    }
     const resp = await fetch(AUTH_ENDPOINTS.sessionRefresh, {
       method: 'POST',
       credentials: 'omit',
@@ -805,6 +1098,7 @@ function mountStorefront() {
     const creds = data && data.credentials ? data.credentials : data;
     if (!creds || typeof creds.access_token !== 'string') return null;
     sessionCredentials = {
+      mode: 'proxy',
       access_token: creds.access_token,
       refresh_token: typeof creds.refresh_token === 'string' ? creds.refresh_token : sessionCredentials.refresh_token,
       session_id: typeof creds.session_id === 'string' ? creds.session_id : sessionCredentials.session_id,
@@ -813,8 +1107,27 @@ function mountStorefront() {
   }
 
   async function revokeAuthSession() {
+    safeSessionRemove(PKCE_FLOW_STORAGE_KEY);
+    safeSessionRemove(PKCE_SESSION_STORAGE_KEY);
     if (!sessionCredentials || !sessionCredentials.access_token) return;
     try {
+      if (sessionCredentials.mode === 'pkce') {
+        const cfg = await fetchRuntimeConfig().catch(() => null);
+        if (cfg && cfg.publishable_key) {
+          await fetch(cfg.project_origin + '/auth/v1/logout', {
+            method: 'POST',
+            credentials: 'omit',
+            cache: 'no-store',
+            redirect: 'error',
+            headers: {
+              apikey: cfg.publishable_key,
+              Authorization: 'Bearer ' + sessionCredentials.access_token,
+            },
+            signal: AbortSignal.timeout(6000),
+          });
+        }
+        return;
+      }
       await fetch(AUTH_ENDPOINTS.sessionRevoke, {
         method: 'POST',
         credentials: 'omit',
@@ -832,7 +1145,67 @@ function mountStorefront() {
     }
   }
 
+  async function fetchEdgeJson(url, method, bearer, config, body = undefined) {
+    const headers = {
+      apikey: config.publishable_key,
+      Authorization: 'Bearer ' + bearer,
+    };
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    const resp = await fetch(url, {
+      method,
+      credentials: 'omit',
+      cache: 'no-store',
+      redirect: 'error',
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(8000),
+    });
+    if (resp.status === 401) {
+      const err = new Error('unauthorized');
+      err.status = 401;
+      throw err;
+    }
+    if (!resp.ok) return null;
+    return await resp.json().catch(() => null);
+  }
+
+  async function fetchLiveEdgeStorefrontState(config) {
+    if (!sessionCredentials || !sessionCredentials.access_token || !config || !config.publishable_key) return null;
+    const token = sessionCredentials.access_token;
+    let user = null;
+    try {
+      user = await fetchEdgeJson(config.project_origin + '/auth/v1/user', 'GET', token, config);
+    } catch (err) {
+      if (err && err.status === 401) {
+        sessionCredentials = null;
+        safeSessionRemove(PKCE_SESSION_STORAGE_KEY);
+      }
+      return null;
+    }
+    if (!user) return null;
+
+    const [accountStatus, library, catalog] = await Promise.all([
+      fetchEdgeJson(AUTH_ENDPOINTS.accountStatus, 'POST', token, config, { version: 1, action: 'status' }).catch(() => null),
+      fetchEdgeJson(AUTH_ENDPOINTS.marketplacePlatform, 'POST', token, config, { version: 1, action: 'library' }).catch(() => null),
+      fetchEdgeJson(AUTH_ENDPOINTS.marketplacePlatform, 'POST', token, config, { version: 1, action: 'list_catalog' }).catch(() => null),
+    ]);
+
+    return normalizeEdgeMarketplaceState({ user, accountStatus, library, catalog });
+  }
+
   async function fetchLiveStorefrontState() {
+    if (sessionCredentials && sessionCredentials.mode === 'pkce') {
+      const cfg = await fetchRuntimeConfig().catch(() => null);
+      if (cfg && cfg.storefront_state_enabled) {
+        const proxyState = await fetchProxyStorefrontState().catch(() => null);
+        if (proxyState && proxyState.authenticated) return proxyState;
+      }
+      return cfg ? fetchLiveEdgeStorefrontState(cfg) : null;
+    }
+    return fetchProxyStorefrontState();
+  }
+
+  async function fetchProxyStorefrontState() {
     const headers = {};
     if (sessionCredentials && sessionCredentials.access_token) {
       headers.Authorization = 'Bearer ' + sessionCredentials.access_token;
@@ -879,42 +1252,75 @@ function mountStorefront() {
   async function executeStorefrontCheckout(pluginId) {
     if (checkoutBusy) return;
     if (!sessionCredentials || !sessionCredentials.access_token) {
-      window.location.assign(buildGithubStartUrl(pluginId));
+      await beginGithubSignIn(pluginId);
       return;
     }
     checkoutBusy = true;
+    const isFreePlugin = Boolean(OFFICIAL_PLUGIN_CATALOG[pluginId] && OFFICIAL_PLUGIN_CATALOG[pluginId].pricing === 'free');
     if (drawerCheckoutBtn) {
       drawerCheckoutBtn.disabled = true;
-      drawerCheckoutBtn.textContent = 'Preparing checkout…';
+      drawerCheckoutBtn.textContent = isFreePlugin ? 'Claiming starter…' : 'Preparing checkout…';
     }
     showDrawerFeedback('');
 
     try {
-      const doPost = (token) => fetch(AUTH_ENDPOINTS.storefrontCheckout, {
-        method: 'POST',
-        credentials: 'omit',
-        cache: 'no-store',
-        redirect: 'error',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: 'Bearer ' + token,
-        },
-        body: JSON.stringify({ plugin_id: pluginId, scope: 'individual' }),
-        signal: AbortSignal.timeout(10000),
-      });
+      let resp;
+      if (sessionCredentials.mode === 'pkce') {
+        const cfg = await fetchRuntimeConfig();
+        if (!cfg || !cfg.publishable_key) {
+          showDrawerFeedback('Marketplace configuration is temporarily unavailable. Please try again.', true);
+          return;
+        }
+        const edgePayload = isFreePlugin
+          ? { version: 1, action: 'claim_free', plugin_id: pluginId }
+          : { version: 1, action: 'checkout_reserve', plugin_id: pluginId, scope: 'individual' };
+        resp = await fetch(AUTH_ENDPOINTS.marketplacePlatform, {
+          method: 'POST',
+          credentials: 'omit',
+          cache: 'no-store',
+          redirect: 'error',
+          headers: {
+            apikey: cfg.publishable_key,
+            Authorization: 'Bearer ' + sessionCredentials.access_token,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(edgePayload),
+          signal: AbortSignal.timeout(10000),
+        });
+      } else {
+        const doPost = (token) => fetch(AUTH_ENDPOINTS.storefrontCheckout, {
+          method: 'POST',
+          credentials: 'omit',
+          cache: 'no-store',
+          redirect: 'error',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: 'Bearer ' + token,
+          },
+          body: JSON.stringify({ plugin_id: pluginId, scope: 'individual' }),
+          signal: AbortSignal.timeout(10000),
+        });
 
-      let resp = await doPost(sessionCredentials.access_token);
-      if (resp.status === 401 && sessionCredentials.refresh_token) {
-        const refreshed = await refreshAuthSession();
-        if (refreshed && refreshed.access_token) {
-          resp = await doPost(refreshed.access_token);
+        resp = await doPost(sessionCredentials.access_token);
+        if (resp.status === 401 && sessionCredentials.refresh_token) {
+          const refreshed = await refreshAuthSession();
+          if (refreshed && refreshed.access_token) {
+            resp = await doPost(refreshed.access_token);
+          }
         }
       }
 
       const data = await resp.json().catch(() => ({}));
-      if (resp.status === 200 && data && data.ok === true) {
-        if (data.live_sale_approved === true && typeof data.checkout_url === 'string' && data.checkout_url.startsWith('https://')) {
-          window.location.assign(data.checkout_url);
+      if (resp.status === 200 && data && (data.ok === true || data.claimed === true || data.checkout_url)) {
+        const safeUrl = sanitizeCheckoutUrl(data.checkout_url);
+        if (safeUrl && data.live_sale_approved !== false) {
+          window.location.assign(safeUrl);
+          return;
+        }
+        if (isFreePlugin || data.claimed === true) {
+          const refreshedState = await fetchLiveStorefrontState().catch(() => null);
+          if (refreshedState) applyStorefrontState(refreshedState);
+          showDrawerFeedback('Starter linked to your GitHub account. Use decapod ext install to sync locally.');
           return;
         }
         const netText = formatUsdCents(data.net_monthly_cents) || 'authoritative rate';
@@ -923,9 +1329,12 @@ function mountStorefront() {
         return;
       }
 
-      const errCode = data && typeof data.error === 'string' ? data.error : '';
+      const errCode = (data && typeof data.error === 'string' && data.error) ||
+        (data && data.error && typeof data.error.code === 'string' && data.error.code) || '';
       if (resp.status === 401 || errCode === 'sign_in_required') {
-        window.location.assign(buildGithubStartUrl(pluginId));
+        sessionCredentials = null;
+        safeSessionRemove(PKCE_SESSION_STORAGE_KEY);
+        await beginGithubSignIn(pluginId);
         return;
       }
       if (errCode === 'already_purchased') {
@@ -958,7 +1367,7 @@ function mountStorefront() {
       checkoutBusy = false;
       if (drawerCheckoutBtn) {
         drawerCheckoutBtn.disabled = false;
-        drawerCheckoutBtn.textContent = 'Buy now';
+        drawerCheckoutBtn.textContent = isFreePlugin ? 'Claim free starter' : 'Buy now';
       }
     }
   }
@@ -1333,6 +1742,11 @@ function mountStorefront() {
       if (drawerActionCopy) {
         drawerActionCopy.textContent = 'Signed in as @' + storefrontState.github_login + '. Included free outside the paid grid.';
       }
+      if (sessionCredentials && sessionCredentials.mode === 'pkce' && drawerCheckoutBtn) {
+        drawerCheckoutBtn.hidden = false;
+        drawerCheckoutBtn.disabled = false;
+        drawerCheckoutBtn.textContent = 'Claim free starter';
+      }
       if (drawerInstallBar && drawerInstallCmd) {
         drawerInstallCmd.textContent = 'decapod ext install ' + meta.id;
         drawerInstallBar.hidden = false;
@@ -1453,6 +1867,26 @@ function mountStorefront() {
     purchasedFilterBtn.addEventListener('click', togglePurchasedFilter);
   }
 
+  // Wire Sign-In anchors to launch live PKCE GitHub OAuth (with static /auth fallback href)
+  if (githubSignInBtn) {
+    githubSignInBtn.addEventListener('click', event => {
+      event.preventDefault();
+      beginGithubSignIn('');
+    });
+  }
+  if (emptyFilterSignIn) {
+    emptyFilterSignIn.addEventListener('click', event => {
+      event.preventDefault();
+      beginGithubSignIn('');
+    });
+  }
+  if (drawerGithubBtn) {
+    drawerGithubBtn.addEventListener('click', event => {
+      event.preventDefault();
+      beginGithubSignIn(activeDrawerPluginId || '');
+    });
+  }
+
   // Wire Spotlight Tabs & Spotlight Buttons
   for (const tab of spotlightTabs) {
     tab.addEventListener('click', () => setSpotlight(tab.dataset.spotlight || 'official.constitution'));
@@ -1464,18 +1898,22 @@ function mountStorefront() {
   }
   if (spotlightPrimaryAction) {
     spotlightPrimaryAction.addEventListener('click', event => {
+      event.preventDefault();
       const id = spotlightPrimaryAction.dataset.openPlugin || activeSpotlightId;
       if (isAuthenticated() || (OFFICIAL_PLUGIN_CATALOG[id] && OFFICIAL_PLUGIN_CATALOG[id].pricing === 'free')) {
-        event.preventDefault();
         openPluginDrawer(id, spotlightPrimaryAction);
+      } else {
+        beginGithubSignIn(id);
       }
     });
   }
   if (allAccessBuyBtn) {
     allAccessBuyBtn.addEventListener('click', event => {
+      event.preventDefault();
       if (isAuthenticated()) {
-        event.preventDefault();
         openPluginDrawer('official.all-access', allAccessBuyBtn);
+      } else {
+        beginGithubSignIn('official.all-access');
       }
     });
   }
@@ -1487,9 +1925,11 @@ function mountStorefront() {
     if (cta) {
       cta.addEventListener('click', event => {
         event.stopPropagation();
+        event.preventDefault();
         if (isAuthenticated() || (OFFICIAL_PLUGIN_CATALOG[id] && OFFICIAL_PLUGIN_CATALOG[id].pricing === 'free')) {
-          event.preventDefault();
           openPluginDrawer(id, cta);
+        } else {
+          beginGithubSignIn(id);
         }
       });
     }
@@ -1509,9 +1949,11 @@ function mountStorefront() {
     if (cta) {
       cta.addEventListener('click', event => {
         event.stopPropagation();
+        event.preventDefault();
         if (isAuthenticated() || (OFFICIAL_PLUGIN_CATALOG[id] && OFFICIAL_PLUGIN_CATALOG[id].pricing === 'free')) {
-          event.preventDefault();
           openPluginDrawer(id, cta);
+        } else {
+          beginGithubSignIn(id);
         }
       });
     }
@@ -1556,8 +1998,11 @@ function mountStorefront() {
       applyStorefrontState(null);
       if (isLivePublicOrigin()) {
         try {
-          const anon = await fetchLiveStorefrontState();
-          if (anon) applyStorefrontState(anon);
+          const cfg = await fetchRuntimeConfig();
+          if (cfg && cfg.storefront_state_enabled) {
+            const anon = await fetchProxyStorefrontState();
+            if (anon) applyStorefrontState(anon);
+          }
         } catch {
           // Keep signed-out static fallback cleanly.
         }
@@ -1614,9 +2059,10 @@ function mountStorefront() {
   }
   window.addEventListener('hashchange', checkHashNavigation);
 
-  // Boot: handle GitHub OAuth #auth_code= (or ?code=) callback, ?buy=<id> intent, and live offers
+  // Boot: handle GitHub OAuth PKCE ?code= (or #auth_code=) callback, ?buy=<id> intent, and live runtime config
   async function hydrateAuthAndOffers() {
     const boot = extractAuthBootstrapParams(window.location.search, window.location.hash);
+    const pendingFlow = safeSessionGet(PKCE_FLOW_STORAGE_KEY);
 
     if (boot.had_auth_fragment || boot.had_auth_query || boot.buy_plugin_id) {
       try {
@@ -1626,27 +2072,93 @@ function mountStorefront() {
       }
     }
 
-    if (boot.buy_plugin_id && OFFICIAL_PLUGIN_CATALOG[boot.buy_plugin_id]) {
-      openPluginDrawer(boot.buy_plugin_id);
+    const buyTarget = boot.buy_plugin_id ||
+      (pendingFlow && typeof pendingFlow.buy_plugin_id === 'string' && OFFICIAL_PLUGIN_CATALOG[pendingFlow.buy_plugin_id] ? pendingFlow.buy_plugin_id : '');
+    if (buyTarget && OFFICIAL_PLUGIN_CATALOG[buyTarget]) {
+      openPluginDrawer(buyTarget);
     } else {
       checkHashNavigation();
     }
 
+    if (boot.oauth_error) {
+      safeSessionRemove(PKCE_FLOW_STORAGE_KEY);
+      return;
+    }
+
     if (boot.auth_code) {
-      try {
-        const creds = await exchangeAuthCode(boot.auth_code);
-        if (creds) {
-          sessionCredentials = creds;
-          const authedState = await fetchLiveStorefrontState();
-          if (authedState) applyStorefrontState(authedState);
+      if (boot.code_source === 'query_code') {
+        const validFlow = Boolean(
+          pendingFlow &&
+          pendingFlow.version === 1 &&
+          pendingFlow.origin === API_ORIGIN &&
+          Number.isSafeInteger(pendingFlow.expires) &&
+          pendingFlow.expires > nowSec() &&
+          PKCE_HASH_PATTERN.test(pendingFlow.verifier || '') &&
+          (!pendingFlow.nonce || pendingFlow.nonce === boot.login_nonce),
+        );
+        safeSessionRemove(PKCE_FLOW_STORAGE_KEY);
+        if (validFlow) {
+          try {
+            const cfg = await fetchRuntimeConfig();
+            const creds = cfg ? await exchangePkceCode(boot.auth_code, pendingFlow.verifier, cfg) : null;
+            if (creds) {
+              sessionCredentials = creds;
+              const authedState = await fetchLiveStorefrontState();
+              if (authedState) applyStorefrontState(authedState);
+            }
+          } catch {
+            // Fail closed cleanly without breaking static browsing.
+          }
         }
-      } catch {
-        // Fail closed cleanly without breaking static browsing.
+      } else {
+        try {
+          const creds = await exchangeAuthCode(boot.auth_code);
+          if (creds) {
+            sessionCredentials = creds;
+            const authedState = await fetchLiveStorefrontState();
+            if (authedState) applyStorefrontState(authedState);
+          }
+        } catch {
+          // Fail closed cleanly without breaking static browsing.
+        }
       }
-    } else if (isLivePublicOrigin()) {
+      return;
+    }
+
+    const storedSession = safeSessionGet(PKCE_SESSION_STORAGE_KEY);
+    if (storedSession &&
+        storedSession.version === 1 &&
+        storedSession.project_origin === API_ORIGIN &&
+        typeof storedSession.access_token === 'string' &&
+        storedSession.access_token.length > 0 &&
+        Number.isSafeInteger(storedSession.expires_at) &&
+        storedSession.expires_at > nowSec() + 15) {
+      sessionCredentials = {
+        mode: 'pkce',
+        access_token: storedSession.access_token,
+        refresh_token: null,
+        session_id: null,
+        expires_at: storedSession.expires_at,
+        project_origin: storedSession.project_origin,
+      };
       try {
-        const liveState = await fetchLiveStorefrontState();
-        if (liveState) applyStorefrontState(liveState);
+        const authedState = await fetchLiveStorefrontState();
+        if (authedState) applyStorefrontState(authedState);
+      } catch {
+        // Keep static browsing instant if verification fails.
+      }
+      return;
+    }
+
+    if (storedSession) safeSessionRemove(PKCE_SESSION_STORAGE_KEY);
+
+    if (isLivePublicOrigin()) {
+      try {
+        const cfg = await fetchRuntimeConfig();
+        if (cfg && cfg.storefront_state_enabled) {
+          const liveState = await fetchProxyStorefrontState();
+          if (liveState) applyStorefrontState(liveState);
+        }
       } catch {
         // Keep static storefront instant if API is unreachable.
       }
@@ -1657,16 +2169,18 @@ function mountStorefront() {
   globalThis.__DECAPOD_MARKETPLACE_STORE = Object.freeze({
     applyState: (payload) => applyStorefrontState(payload),
     applyAuthoritativeSession: (payload) => applyStorefrontState(payload),
-    setAccessTokenForTest: (token) => {
-      sessionCredentials = token ? { access_token: String(token), refresh_token: null, session_id: null } : null;
+    setAccessTokenForTest: (token, mode = 'proxy') => {
+      sessionCredentials = token ? { mode, access_token: String(token), refresh_token: null, session_id: null } : null;
     },
     getState: () => storefrontState,
     getSession: () => (isAuthenticated() ? storefrontState : null),
     openPluginDrawer: (id) => openPluginDrawer(id),
     closePluginDrawer: () => closePluginDrawer(),
     executeCheckout: (id) => executeStorefrontCheckout(id),
+    beginGithubSignIn: (id) => beginGithubSignIn(id),
     buildGithubStartUrl,
     extractAuthBootstrapParams,
+    normalizeEdgeMarketplaceState,
   });
 
   renderAll();

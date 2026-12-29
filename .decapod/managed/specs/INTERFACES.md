@@ -1,5 +1,12 @@
 # Interfaces
 
+## Live Production PKCE OAuth & Edge Marketplace Surface (`cicd_01mb0h99eg8jyfxr`)
+
+- **`GET /marketplace/` (`marketplace/index.html`, `marketplace/storefront.mjs`):**
+  - Static and interactive GitHub Sign-In / Buy-Now links target `GET https://api.decapodlabs.ai/auth?provider=github&return_to=https%3A%2F%2Fdecapodlabs.ai%2Fmarketplace%2F[?login_nonce=<nonce>&buy=<plugin_id>][&code_challenge=<s256>&code_challenge_method=s256]`, verified live (`HTTP 302` -> `/auth/v1/authorize` -> `https://github.com/login/oauth/authorize`).
+  - Integrates `GET /functions/v1/decapod-onboarding/config?include_auth_providers=true`, `POST /auth/v1/token?grant_type=pkce`, `GET /auth/v1/user`, `POST /auth/v1/logout`, `POST /functions/v1/decapod-onboarding/account-status`, and `POST /functions/v1/decapod-onboarding/marketplace-platform` (`library`, `list_catalog`, `claim_free`, `checkout_reserve`) under existing `connect-src 'self' https://api.decapodlabs.ai; form-action 'self' https://api.decapodlabs.ai;` CSP with updated SHA-384 SRI on `marketplace/storefront.mjs`.
+  - Exports `SITE_ORIGIN`, `ONBOARDING_PREFIX`, `AUTH_ENDPOINTS`, `randomPkceSecret`, `sha256Base64Url`, `extractGitHubLoginFromUser`, and `normalizeEdgeMarketplaceState` alongside existing storefront helpers and forward-compatible `/v1/marketplace/storefront/{state,checkout}` + `#auth_code=` parsing.
+
 ## Everyday Prompts & Plain-English FAQ Surface (`feat_01mb0gwy09smpmb9`)
 
 - **`GET /decapod.html#everyday-prompts` & `GET /decapod.html#faq`:**
@@ -833,7 +840,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `41638dff038e83c08e36a27e20b7b0c939b361a855d6d5a60b2670d65c7437df`
+- Repository signal fingerprint: `8eeb3b1b4338126d583647b9156a339373da4466767c958efb19d39fe9b7a135`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (28 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
