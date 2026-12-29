@@ -199,6 +199,15 @@
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts (30 docs, 11 services offers, 28 SRI verified)",
         "deno test --allow-read=. (142 passed, 0 failed)"
       ]
+    },
+    {
+      "id": "ckpt-services-storefront-v2",
+      "summary": "Reconcile proof.required_profile.reviewed_sources_digest (sha256:4541c4a51e9ad503740ef4324335ad9047ff7241c6de9da75b3e1573bcfab77a) for scripts/check-site.ts and scripts/build-docs.ts and update SECURITY.md.",
+      "input_digest": "sha256:b6e426cc5dbfc00aef853b68064b77900cadb461bad7ce612122e23af430a00c",
+      "proof_refs": [
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts (30 docs, 11 services offers, 28 SRI verified)",
+        "deno test --allow-read=. (142 passed, 0 failed)"
+      ]
     }
   ],
   "intents": {
@@ -268,10 +277,10 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented Services storefront CSP, SHA-384 SRI, safe DOM construction, server-side webhook settlement boundary, allowlisted /contact/?service= validation, and zero obligation weakening.",
+          "reason": "Reconciled proof.required_profile.reviewed_sources_digest to sha256:4541c4a51e9ad503740ef4324335ad9047ff7241c6de9da75b3e1573bcfab77a for updated scripts/check-site.ts and scripts/build-docs.ts with zero obligation weakening.",
           "reviewed_code_fingerprint": "d8cf8d69c94d7fe3d100f27e933a1c902ee561cf34f50bf105d1789218f73115",
-          "reviewed_diff_fingerprint": "b112d5d24e86491363fe3f5b02d9b26378ffc5684273bc363f915c6674f2eaa8",
-          "spec_material_hash": "88c2c0776feadb46e9cf0c4e1a6ca48ffd851b3d05597c6af6ad2d7fbb44d861"
+          "reviewed_diff_fingerprint": "7c2081a16dd22a861725850a3463f6dcfdbe69fc274981724cdec6ba953ea64f",
+          "spec_material_hash": "f6edd87c4d79466f5ee04946562f31979c2854571923d2845bdfa2ec33c560ee"
         }
       ],
       "state": "APPROVED",
@@ -282,7 +291,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798583449Z"
+      "updated_at": "1798583612Z"
     },
     "trajectory": {
       "active_boundaries": [
