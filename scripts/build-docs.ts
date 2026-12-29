@@ -691,11 +691,23 @@ export async function resolveProductBadge(
   return manifestBadge;
 }
 
+export const ALLOWED_PUBLIC_EDIT_REPOS: ReadonlySet<string> = new Set([
+  "DecapodLabs/decapod",
+  "DecapodLabs/memoria",
+  "DecapodLabs/decapodlabs.github.io",
+  "DecapodLabs/darkmatter-releases",
+]);
+
+export function isAllowedPublicEditRepo(repo: string): boolean {
+  return ALLOWED_PUBLIC_EDIT_REPOS.has(repo);
+}
+
 function renderEditor(source: SourceProduct, manifest: ProductManifest, page: ManifestPage, overview: boolean): string {
-  // Public editing is opt-in on the site. A product manifest cannot grant it.
+  // Public editing is opt-in on the site and restricted to explicitly allowlisted public repositories.
   const target = source.public_source;
   if (
     !target || typeof target.repo !== "string" || !/^[\w-]+\/[\w-][\w.-]*$/.test(target.repo) ||
+    !isAllowedPublicEditRepo(target.repo) ||
     !target.branch || !target.docs_root || !page.file ||
     source.id !== manifest.product || source.route !== manifest.route_base ||
     manifest.repo !== `https://github.com/${target.repo}` ||
@@ -703,6 +715,7 @@ function renderEditor(source: SourceProduct, manifest: ProductManifest, page: Ma
   ) return "";
 
   const owner = overview ? "DecapodLabs/decapodlabs.github.io" : target.repo;
+  if (!isAllowedPublicEditRepo(owner)) return "";
   const path = overview ? "main/scripts/decapod-overview.md" : `${target.branch}/${target.docs_root}/${page.file}`;
   const parts = path.split("/");
   if (parts.some((part) => !part || part === "." || part === ".." || part.includes("\\"))) return "";

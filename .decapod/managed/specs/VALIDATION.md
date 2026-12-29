@@ -1,5 +1,11 @@
 # Validation
 
+## Private-Origin Docs Edit-Link Guard & Permanent Human-CLI-Strip Regression Verification (`feat_01mb1wq1rz5ec3cv`)
+
+- **Guard 1 (`scripts/build-docs.ts`, `tests/everyday_prompts_faq_306_test.ts`):** `renderEditor` enforces explicit `ALLOWED_PUBLIC_EDIT_REPOS` (`isAllowedPublicEditRepo`) fail-closed allowlisting (`DecapodLabs/decapod`, `DecapodLabs/memoria`, `DecapodLabs/decapodlabs.github.io`, `DecapodLabs/darkmatter-releases`) so upstream private-repo slugs can never emit public `Edit on GitHub` links; automated estate test scans all rendered `docs/**/*.html` confirming zero private-origin edit or source-tree links.
+- **Guard 2 (`tests/everyday_prompts_faq_306_test.ts`):** Permanently verifies that all 7 human-facing Decapod pages (`decapod.html`, `docs/decapod/quickstart/index.html`, `docs/decapod/{index,introduction,mental-model}/index.html`, `docs/decapod/workflows/{single-agent,multi-agent}/index.html`) contain zero `<pre>` blocks instructing humans to run `decapod govern`, `decapod todo`, `decapod validate`, `decapod workspace`, or `decapod init`, and zero `U+2014` em-dashes.
+- **Full Estate & Governed Qualification:** Verified via `scripts/check-site.ts`, full `deno test --no-remote --no-npm --allow-read=. tests/`, untouched 106-file `cloud-app-manifest.json`, and `decapod validate --format json` (`publication_ready: true`).
+
 ## Restored Pre-`#347` Constellation Scale + Quaternion Flick/Toss, Amoeba Hover, 5-Step Hero & Pincher/Amnion 3x2 Verification (`fend_01mapc0c9cpybpbt`)
 
 - **Static Source & Full Deno Test Suite:** Verified untouched `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts` (`16` documents, `846` local assets, `212` fragment links, `12` JSON-LD blocks, `74` sitemap URLs, JS compiled) and `deno test --no-remote --no-npm --allow-read=. tests/` (`98 passed | 0 failed` across 20 test files), including updated `tests/darkmatter_marble_trackball_test.ts`, `tests/copy_alignment_334_test.ts`, `tests/craftsman_ui_ux_test.ts`, `tests/product_walkthrough_205_206_207_test.ts`, and `tests/site_uplift_311_318_test.ts` validating exact pre-`#347` constellation spread (`520x300` desktop / `290x240` mobile), zero marble shell/graticule, full 360-degree quaternion drag/inertia/grab-brake/reduced-motion laws, removed `#dmTitleGravityCanvas`, confined orange/blue `computeAmoebaForceField` push/pull deformation and reduced-motion freeze, exact 5-step hero DOM flow, 3-button hero row with WCAG AA `5.75:1` `.btn-dm-pro` (`#b83a14` on `#ffffff`), 6-card symmetric 3x2 `#components` grid + `products.html` Amnion & Pincher entries with official Pincher icons, `?v=20261225-amoeba` cache-bust tokens, and zero `U+2014` em-dashes.
@@ -323,7 +329,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8eeb3b1b4338126d583647b9156a339373da4466767c958efb19d39fe9b7a135`
+- Repository signal fingerprint: `07ab17e785fb4cdad8c2138fc8228dd72502f502d2a37b8da142ceb05f4b74e8`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (28 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

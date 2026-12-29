@@ -1,5 +1,10 @@
 # Interfaces
 
+## Private-Origin Docs Edit-Link Allowlist & Human-CLI-Strip Guards (`feat_01mb1wq1rz5ec3cv`)
+
+- **`scripts/build-docs.ts` (`ALLOWED_PUBLIC_EDIT_REPOS`, `isAllowedPublicEditRepo`, `renderEditor`):** Exports a fail-closed public repository allowlist (`DecapodLabs/decapod`, `DecapodLabs/memoria`, `DecapodLabs/decapodlabs.github.io`, `DecapodLabs/darkmatter-releases`) enforced inside `renderEditor` so private or non-allowlisted upstream repository slugs never emit `docs-edit-link` anchors in rendered `docs/**/*.html`.
+- **`tests/everyday_prompts_faq_306_test.ts`:** Enforces both `isAllowedPublicEditRepo` positive/negative controls + full `docs/**/*.html` edit-link scanning and permanent zero-`<pre>` human `decapod govern|todo|validate|workspace|init` CLI regression assertions across all 7 human-facing Decapod pages, with zero `U+2014` em-dashes and zero changes to `cloud-app-manifest.json`.
+
 ## Live Production PKCE OAuth & Edge Marketplace Surface (`cicd_01mb0h99eg8jyfxr`)
 
 - **`GET /marketplace/` (`marketplace/index.html`, `marketplace/storefront.mjs`):**
@@ -840,7 +845,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8eeb3b1b4338126d583647b9156a339373da4466767c958efb19d39fe9b7a135`
+- Repository signal fingerprint: `07ab17e785fb4cdad8c2138fc8228dd72502f502d2a37b8da142ceb05f4b74e8`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (28 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
