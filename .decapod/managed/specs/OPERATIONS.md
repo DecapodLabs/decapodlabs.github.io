@@ -1,5 +1,7 @@
 # Operations
 
+When the company symbol changes, compare the website and generated docs icon URLs, test the PNG and ICO fallbacks, and check both the menu and scheduler at phone and desktop sizes. Confirm the published icon bytes separately from repository and profile settings.
+
 ## Marketplace Honest Availability & Local Creator Preview Qualification (`code_01mazrphevg85qyz`)
 
 - **Dual-Root Static & Full Regression Qualification (`scripts/check-site.ts`, `.decapod/config.toml`, `tests/marketplace_preview_371_test.ts`):** Reconcile `[proof.required_profile].reviewed_sources_digest` in `.decapod/config.toml` for the additive Marketplace availability, security-hold transition (`available -> held -> pending`, zero auto-relist), creator stale-export invalidation guard, and SRI checks in `scripts/check-site.ts` while preserving `reviewed_commands_digest` and keeping Pass 1 (accepted `origin/main` `scripts/check-site.ts`) and Pass 2 (candidate `scripts/check-site.ts`) both green against the exact same candidate tree. Verify all 24 Deno test suites (`deno test --no-remote --no-npm --allow-read=. --allow-env tests/`, `120/120` passing including security-hold and private-field-absence regressions in `tests/marketplace_preview_371_test.ts`) with all original media assets and all 106 `cloud-app-manifest.json` files byte-untouched.
@@ -94,7 +96,7 @@ The current reviewed source inventory covers the added checks in scripts/check-s
 
 - **Re-Exporting & Keeping Static Fallback Parity (`assets/site-darkmatter-projection.json`, `index.html`):** Run `darkmatter --repo <site-repo> --rev <40-hex-sha> --export-projection` to refresh `datasets.site`, update `#dmHudCommit`, `#dmHudCounts`, `#dmHudDigest` (`title` + prefix), `#dmSourceRevLink`, and `#dmCopyExportBtn` in `index.html` directly from the same exported JSON, and verify exact byte parity with `tests/site_uplift_311_318_test.ts`.
 - **Rendering `/gate/` Official Social Card (`scripts/generate-gate-social.py`):** Run `uv run --with pillow python3 scripts/generate-gate-social.py` (verifies canonical `assets/logo-b.png` SHA-256 before writing `gate/gate-social.png`) and visually inspect the rendered `1200x630` PNG.
-- **Multi-State Browser, Contrast & Container Validation Gate:** Run untouched `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts`, all 15 Deno test suites (`77/77`), and headless Chrome CDP qualification across `1440x900`, `768x1024`, `390x844`, `320x568`, `200%` zoom, `prefers-reduced-motion: reduce`, no-JS, failed-fetch (HTTP 500 injection), pointer-hover gravitational typography, composited WCAG contrast measurement (`> 7:1`), and the Clack-masked `Talk to us` drawer + `/contact/` embed, followed by containerized Linux ARM64 `decapod validate --format json` prior to PR creation and post-merge live HTTPS readback.
+- **Multi-State Browser, Contrast & Container Validation Gate:** Run untouched `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts`, all 15 Deno test suites (`77/77`), and headless Chrome CDP qualification across `1440x900`, `768x1024`, `390x844`, `320x568`, `200%` zoom, `prefers-reduced-motion: reduce`, no-JS, failed-fetch (HTTP 500 injection), pointer-hover gravitational typography, composited WCAG contrast measurement (`> 7:1`), and the company-branded `Talk to us` drawer + `/contact/` embed, followed by containerized Linux ARM64 `decapod validate --format json` prior to PR creation and post-merge live HTTPS readback.
 
 ## Refreshing the Live Homepage Darkmatter Structural Projection & Running Visual Qualification (`code_01mamj9yq4qzxwnz`)
 
@@ -231,7 +233,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `28578216b9fe8b75a86dbbe1763048d44f33f5c47f0dd7ce9d48479db84644d1`
+- Repository signal fingerprint: `bd7afad71aaff958d6d4992d59d055bc189e168e6cd0ce3f36dbb5251c48c38c`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (25 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

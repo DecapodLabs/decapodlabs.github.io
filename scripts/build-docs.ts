@@ -474,7 +474,7 @@ function siteHeader(): string {
             <span class="nav-dropdown-copy"><strong>Darkmatter</strong><span>Spatial workspace &amp; change provenance</span></span>
           </a>
           <a href="/decapod.html" class="nav-dropdown-item">
-            <img class="nav-product-icon" src="/assets/icons/decapod.webp" alt="" width="28" height="28">
+            <img class="nav-product-icon" src="/assets/icons/decapod.webp?v=b130270d" alt="" width="28" height="28">
             <span class="nav-dropdown-copy"><strong>Decapod</strong><span>Agent-operated governance kernel</span></span>
           </a>
           <a href="/clack/index.html" class="nav-dropdown-item">
@@ -588,13 +588,14 @@ function wrapHtml(opts: {
 <meta property="og:title" content="${escapeHtml(opts.title)}">
 <meta property="og:description" content="${escapeHtml(opts.description)}">
 <meta property="og:url" content="${escapeHtml(opts.canonical)}">
-<meta property="og:image" content="${SITE_ORIGIN}/assets/social-preview.png">
+<meta property="og:image" content="${SITE_ORIGIN}/assets/social-preview.png?v=b130270d">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escapeHtml(opts.title)}">
 <meta name="twitter:description" content="${escapeHtml(opts.description)}">
 <link rel="canonical" href="${escapeHtml(opts.canonical)}">
-<link rel="icon" type="image/png" href="/assets/favicon.png">
-<link rel="stylesheet" href="/styles.css?v=20261225-molecular">
+<link rel="icon" type="image/png" sizes="128x128" href="/assets/favicon.png?v=b130270d">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=b130270d">
+<link rel="stylesheet" href="/styles.css?v=20261225-molecular&amp;mark=b130270d">
 <link rel="stylesheet" href="/docs/docs.css?v=${CSS_VERSION}">
 <script type="application/ld+json">${JSON.stringify(opts.jsonLd)}</script>
 </head>

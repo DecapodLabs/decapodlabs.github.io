@@ -1465,7 +1465,7 @@
         const bookingApiUrl = (bookingApiMeta && bookingApiMeta.getAttribute("content")) ||
           (window.__DECAPOD_BOOKING_CONFIG__ && window.__DECAPOD_BOOKING_CONFIG__.apiUrl) || "";
 
-        function mountCalFrameWithClackMasks() {
+        function mountCalFrameWithHostMasks() {
           if (!wrap) return;
           const iframe = document.createElement("iframe");
           iframe.className = "dl-talk-frame";
@@ -1474,19 +1474,19 @@
           iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox");
           iframe.src = TALK_EMBED_URL;
 
-          const clackClip = document.createElement("div");
-          clackClip.className = "dl-cal-mask dl-cal-mask-clack";
-          clackClip.setAttribute("aria-hidden", "true");
-          const clackImg = document.createElement("img");
-          clackImg.src = "/assets/mascot-github-avatar.png";
-          clackImg.alt = "";
-          clackImg.width = 44;
-          clackImg.height = 44;
-          const clackCopy = document.createElement("span");
-          clackCopy.className = "dl-cal-mask-clack-copy";
-          clackCopy.innerHTML = "<strong>Alex H. Raber</strong><span>Decapod Labs</span>";
-          clackClip.appendChild(clackImg);
-          clackClip.appendChild(clackCopy);
+          const hostClip = document.createElement("div");
+          hostClip.className = "dl-cal-mask dl-cal-mask-host";
+          hostClip.setAttribute("aria-hidden", "true");
+          const hostImg = document.createElement("img");
+          hostImg.src = "/assets/decapod-labs-mark.png";
+          hostImg.alt = "";
+          hostImg.width = 44;
+          hostImg.height = 44;
+          const hostCopy = document.createElement("span");
+          hostCopy.className = "dl-cal-mask-host-copy";
+          hostCopy.innerHTML = "<strong>Alex H. Raber</strong><span>Decapod Labs</span>";
+          hostClip.appendChild(hostImg);
+          hostClip.appendChild(hostCopy);
 
           const brandClip = document.createElement("div");
           brandClip.className = "dl-cal-mask dl-cal-mask-brand";
@@ -1509,28 +1509,28 @@
             syncTalkFrameScale();
           });
           wrap.appendChild(iframe);
-          wrap.appendChild(clackClip);
+          wrap.appendChild(hostClip);
           wrap.appendChild(brandClip);
           wrap.appendChild(footerClip);
         }
 
         // First-class native backend scheduler path when decapod-booking-api is configured;
-        // fails closed into the Clack-masked zero-Google live schedule grid when unavailable.
+        // fails closed into the company-branded zero-Google live schedule grid when unavailable.
         if (bookingApiUrl && typeof fetch === "function") {
           const tz = detectVisitorTimezone();
           fetch(bookingApiUrl.replace(/\/+$/, "") + "/slots?tz=" + encodeURIComponent(tz), { credentials: "omit" })
             .then(r => (r.ok ? r.json() : Promise.reject(new Error("booking_api_unavailable"))))
             .then(data => {
               if (!wrap || !data || !Array.isArray(data.slots) || data.slots.length === 0) {
-                mountCalFrameWithClackMasks();
+                mountCalFrameWithHostMasks();
                 return;
               }
               if (loading) loading.hidden = true;
               renderNativeTalkScheduler(wrap, bookingApiUrl, data.slots, tz);
             })
-            .catch(() => mountCalFrameWithClackMasks());
+            .catch(() => mountCalFrameWithHostMasks());
         } else {
-          mountCalFrameWithClackMasks();
+          mountCalFrameWithHostMasks();
         }
       }
 
@@ -1640,7 +1640,7 @@
       const hostHead = document.createElement("div");
       hostHead.className = "dl-native-cal-host";
       hostHead.innerHTML =
-        '<img src="/assets/mascot-github-avatar.png" alt="Clack mascot" width="44" height="44">' +
+        '<img src="/assets/decapod-labs-mark.png" alt="" width="44" height="44">' +
         '<div><strong>Decapod Labs · Darkmatter Walkthrough</strong><span>30 min · Live video link sent on confirmation · ' + tz + '</span></div>';
 
       shell.appendChild(hostHead);
@@ -1994,9 +1994,9 @@
           componentsSection.innerHTML =
             '<span class="dl-mobile-nav-eyebrow">COMPONENTS</span>' +
             '<div class="dl-mobile-nav-products">' +
-              '<a href="/marketplace/"><img src="/assets/icons/decapod.webp" alt="" width="24" height="24"><span><strong>Marketplace</strong><small>Official Decapod Plugins · Prelaunch</small></span></a>' +
+              '<a href="/marketplace/"><img src="/assets/icons/decapod.webp?v=b130270d" alt="" width="24" height="24"><span><strong>Marketplace</strong><small>Official Decapod Plugins · Prelaunch</small></span></a>' +
               '<a href="https://decapodlabs.ai/darkmatter/"><img src="/assets/icons/darkmatter-mark.webp" alt="" width="24" height="24"><span><strong>Darkmatter</strong><small>Spatial workspace &amp; provenance</small></span></a>' +
-              '<a href="/decapod.html"><img src="/assets/icons/decapod.webp" alt="" width="24" height="24"><span><strong>Decapod</strong><small>Agent-operated governance kernel</small></span></a>' +
+              '<a href="/decapod.html"><img src="/assets/icons/decapod.webp?v=b130270d" alt="" width="24" height="24"><span><strong>Decapod</strong><small>Agent-operated governance kernel</small></span></a>' +
               '<a href="/#memoria"><img src="/assets/icons/memoria.webp" alt="" width="24" height="24"><span><strong>Memoria</strong><small>Agent-operated Git second brain</small></span></a>' +
               '<a href="/docs/darkmatter/amnion-and-tui/"><img src="/assets/icons/amnion.webp" alt="" width="24" height="24"><span><strong>Amnion</strong><small>Terminal UI for governed agent work</small></span></a>' +
               '<a href="/clack/index.html"><img src="/assets/icons/clack.webp" alt="" width="24" height="24"><span><strong>Clack</strong><small>Native macOS workshop</small></span></a>' +

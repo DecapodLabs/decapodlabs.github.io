@@ -5,7 +5,8 @@
   "policy": {
     "wordmark_rule": "Every site-owned header, footer, social card, and video end card must render an official canonical wordmark image from this manifest. Never typeset DECAPOD LABS or DECAPOD as a substitute wordmark.",
     "aspect_ratio_rule": "Preserve intrinsic aspect ratios and provide clear space around all wordmarks and icons. Do not stretch, recolor, or recreate emblems by hand.",
-    "portal_owned_routes_note": "Routes listed in cloud-app-manifest.json (including 404.html, metrics/, admin/, cloud/, pricing*, signup/, and darkmatter/) are compiled and signed upstream as a verified portal bundle; their HTML is verified via cloud-app-manifest.json digests rather than direct site edits."
+    "portal_owned_routes_note": "Routes listed in cloud-app-manifest.json (including 404.html, metrics/, admin/, cloud/, pricing*, signup/, and darkmatter/) are compiled and signed upstream as a verified portal bundle; their HTML is verified via cloud-app-manifest.json digests rather than direct site edits.",
+    "symbol_rule": "Keep the original wordmarks and their placements. Use the stepped circle for Decapod Labs and the Decapod and Marketplace icons that shared its crab. Other product icons and illustrated characters retain their own artwork."
   },
   "assets": [
     {
@@ -39,6 +40,36 @@
       "usage": "Warm-accent Decapod Labs wordmark variant for warm-tinted or Clack powered-by lockups."
     },
     {
+      "id": "company-symbol",
+      "path": "assets/decapod-labs-mark.svg",
+      "git_blob_sha1": "8ba15e93b622e6f8746e38f6e7b51b49ce1b4517",
+      "sha256": "bf5b38cedcf3883f8cb654af1b646f6c697ea84279c1334bfbd8ef2693a9453b",
+      "width": 1024,
+      "height": 1024,
+      "surface_polarity": "any",
+      "usage": "Master Decapod Labs symbol. Use alone where the company is represented by an icon."
+    },
+    {
+      "id": "company-symbol-raster",
+      "path": "assets/decapod-labs-mark.png",
+      "git_blob_sha1": "d49c50d2e3c8c1368fa9c45d98d22aff84d0561d",
+      "sha256": "d0616553a8fdb6c17841dc3827c62851638f84fab6530f825f94a74b06fc4706",
+      "width": 1024,
+      "height": 1024,
+      "surface_polarity": "any",
+      "usage": "Transparent company icon for small surfaces, booking and the sharing card."
+    },
+    {
+      "id": "company-avatar",
+      "path": "assets/decapod-labs-avatar.png",
+      "git_blob_sha1": "fcbe61bc9d650820b287003d50a57bf7fcb849ce",
+      "sha256": "9a13723ba51041d731711645f842c8966f53cf18ba00d88a8dea0736310e0f63",
+      "width": 1024,
+      "height": 1024,
+      "surface_polarity": "light",
+      "usage": "Square Decapod Labs avatar with clear space for a circular crop and organization metadata."
+    },
+    {
       "id": "mascot-avatar",
       "path": "assets/mascot-github-avatar.png",
       "git_blob_sha1": "209a55d97aa8b14163e22e1c5e3b4efd64466d45",
@@ -46,7 +77,7 @@
       "width": 1024,
       "height": 1024,
       "surface_polarity": "dark",
-      "usage": "Canonical square transparent Decapod crab mascot avatar with circular safe margins for GitHub org profile, favicon derivation, and social cards."
+      "usage": "Original crab avatar retained for illustration and historical media."
     },
     {
       "id": "mascot-raster",
@@ -71,22 +102,22 @@
     {
       "id": "icon-decapod-webp",
       "path": "assets/icons/decapod.webp",
-      "git_blob_sha1": "2a79bd82fb8d7dc9e0d1ba2a385d9665e33e06d8",
-      "sha256": "8a4479cf9e84d391d940e71805ab933b7ef7d2f32ac677c9ee00939a1c949dc9",
+      "git_blob_sha1": "1e429ef731d3cd3cc33ca3bd70ecd2dff0b97820",
+      "sha256": "b84140848cf9d2ade6c84f61a581719ce1cfe7ff653ffc80c779d4f3d0f7874e",
       "width": 256,
       "height": 256,
       "surface_polarity": "product",
-      "usage": "Official Decapod product icon (WebP) for navigation dropdowns and product showcase cards."
+      "usage": "Decapod and Marketplace navigation and cards. Transparent export of the company symbol."
     },
     {
       "id": "icon-decapod-png",
       "path": "assets/icons/decapod.png",
-      "git_blob_sha1": "13eaf5f01fef11ee1402a36ffc15c0265435d8bd",
-      "sha256": "361672d4727595a5a20f96d2bb4eff6773576f42191006eb645a1447aac6453d",
+      "git_blob_sha1": "d227cfb62246abc4e29b3b839157e9352f36dfb8",
+      "sha256": "38c471a9d265c6049cc7ed20b308db57bce00a990bf895e86af24597472a268b",
       "width": 256,
       "height": 256,
       "surface_polarity": "product",
-      "usage": "Official Decapod product icon (PNG fallback and media compositing source)."
+      "usage": "Decapod and Marketplace navigation and cards. Transparent export of the company symbol."
     },
     {
       "id": "icon-darkmatter-webp",
@@ -167,6 +198,26 @@
       "height": 256,
       "surface_polarity": "product",
       "usage": "Official Clack for macOS product icon (PNG fallback)."
+    },
+    {
+      "id": "illustration-crab-png",
+      "path": "assets/illustrations/decapod-crab.png",
+      "git_blob_sha1": "13eaf5f01fef11ee1402a36ffc15c0265435d8bd",
+      "sha256": "361672d4727595a5a20f96d2bb4eff6773576f42191006eb645a1447aac6453d",
+      "width": 256,
+      "height": 256,
+      "surface_polarity": "product",
+      "usage": "Original crab artwork, retained for historical illustrations."
+    },
+    {
+      "id": "illustration-crab-webp",
+      "path": "assets/illustrations/decapod-crab.webp",
+      "git_blob_sha1": "2a79bd82fb8d7dc9e0d1ba2a385d9665e33e06d8",
+      "sha256": "8a4479cf9e84d391d940e71805ab933b7ef7d2f32ac677c9ee00939a1c949dc9",
+      "width": 256,
+      "height": 256,
+      "surface_polarity": "product",
+      "usage": "Original crab artwork, retained for historical illustrations."
     }
   ]
 }

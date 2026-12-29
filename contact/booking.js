@@ -275,19 +275,19 @@
         if (fallbackEl) fallbackEl.hidden = false;
       });
       if (isGcal) {
-        var clackClip = document.createElement('div');
-        clackClip.className = 'dl-cal-mask dl-cal-mask-clack';
-        clackClip.setAttribute('aria-hidden', 'true');
-        var clackImg = document.createElement('img');
-        clackImg.src = '/assets/mascot-github-avatar.png';
-        clackImg.alt = '';
-        clackImg.width = 44;
-        clackImg.height = 44;
-        var clackCopy = document.createElement('span');
-        clackCopy.className = 'dl-cal-mask-clack-copy';
-        clackCopy.innerHTML = '<strong>Alex H. Raber</strong><span>Decapod Labs</span>';
-        clackClip.appendChild(clackImg);
-        clackClip.appendChild(clackCopy);
+        var hostClip = document.createElement('div');
+        hostClip.className = 'dl-cal-mask dl-cal-mask-host';
+        hostClip.setAttribute('aria-hidden', 'true');
+        var hostImg = document.createElement('img');
+        hostImg.src = '/assets/decapod-labs-mark.png';
+        hostImg.alt = '';
+        hostImg.width = 44;
+        hostImg.height = 44;
+        var hostCopy = document.createElement('span');
+        hostCopy.className = 'dl-cal-mask-host-copy';
+        hostCopy.innerHTML = '<strong>Alex H. Raber</strong><span>Decapod Labs</span>';
+        hostClip.appendChild(hostImg);
+        hostClip.appendChild(hostCopy);
 
         var brandClip = document.createElement('div');
         brandClip.className = 'dl-cal-mask dl-cal-mask-brand';
@@ -303,7 +303,7 @@
         footerClip.className = 'dl-cal-mask dl-cal-mask-footer';
         footerClip.innerHTML = '<span>30-min engineering discovery call · Direct video link sent on confirmation · No repository credentials requested</span>';
 
-        embedHost.replaceChildren(frame, clackClip, brandClip, footerClip);
+        embedHost.replaceChildren(frame, hostClip, brandClip, footerClip);
       } else {
         embedHost.replaceChildren(frame);
       }

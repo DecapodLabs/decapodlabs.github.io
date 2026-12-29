@@ -23,7 +23,7 @@
 
 ## 2. Reference Principles & Evidence Boundaries
 
-- **Reading & Navigation Craft:** Inspired by crisp documentation-grade information architecture (high-contrast reading measure, clear section hierarchy, keyboard-navigable search, and persistent landmarks) expressed in Decapod Labs' warm cream, espresso ink, coral (`#f05b37`), and Clack mascot identity.
+- **Reading & Navigation Craft:** Inspired by crisp documentation-grade information architecture (high-contrast reading measure, clear section hierarchy, keyboard-navigable search, and persistent landmarks) expressed in Decapod Labs' warm cream, espresso ink, coral (`#f05b37`), and the Decapod Labs wordmark.
 - **Fact vs. Hypothesis Separation:**
   - **Observed Facts:** All site builds, link integrity (`scripts/check-site.ts`), provenance/trust tests (`deno test tests/`), `mdbook` SEO/alignment checks, hosted service unit/Edge suites, and live headless Chrome audits are directly measured.
   - **Expert Review & Untested Hypotheses:** Internal walkthroughs are labeled explicitly as **Expert Review** in [`first-use-research-script.md`](./first-use-research-script.md); newcomer comprehension timings and external conversion behavior remain **Untested Hypotheses** until observed with external developers.
@@ -63,7 +63,7 @@
 - **Layout & Accessibility Invariants:**
   - Responsive `0px` horizontal overflow from `320px` through `1440px+` and at `1.25×` enlarged browser text.
   - Visible `:focus-visible` `3px` outlines (`--orange` on light, `--sun` on dark), `scroll-padding-top` clearance beneath sticky headers, and `prefers-reduced-motion: reduce` support.
-  - Accessible Clack mascot (`assets/mascot-github-avatar.png` in hero sunburst, `assets/mascot.svg` in architecture flow, `/clack/index.html` dedicated app page).
+  - Keep the original wordmark artwork wherever the company name appears, including every header and footer. Use the standalone orange circle (`assets/decapod-labs-mark.svg`) for company icons, the padded avatar for circular profiles and the 128 px export for favicons. Display the symbol next to the intact navigation wordmark and with the copyright. Decapod and Marketplace share this symbol wherever they formerly used the company crab. Preserve distinct product artwork and illustrations.
 
 ### 4.2 Exploration-Led Shared Navigation & Proportionate Pinned Footer
 - **Sticky Header (`<header class="nav">`):**

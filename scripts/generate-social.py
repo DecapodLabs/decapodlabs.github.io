@@ -15,7 +15,7 @@ ASSETS = ROOT / "assets"
 FONTS = ASSETS / "fonts"
 
 EXPECTED_LOGO_B_SHA256 = "59ffd1daee89d8270555c06643f3856a895a184ef1f11f14cc3adce95464e640"
-EXPECTED_AVATAR_SHA256 = "ae11d969fb0fbeb7f856caa89b2da2784de46337536cb2a69e012ddd734add0e"
+EXPECTED_MARK_SHA256 = "d0616553a8fdb6c17841dc3827c62851638f84fab6530f825f94a74b06fc4706"
 
 OBSIDIAN = (10, 14, 16)
 SURFACE = (14, 19, 24)
@@ -81,13 +81,13 @@ def load_fonts() -> tuple[ImageFont.FreeTypeFont, ImageFont.FreeTypeFont, ImageF
 
 def render_social_card(update_favicon: bool = False) -> None:
     logo_path = verify_brand_asset("assets/logo-b.png", EXPECTED_LOGO_B_SHA256)
-    avatar_path = verify_brand_asset("assets/mascot-github-avatar.png", EXPECTED_AVATAR_SHA256)
+    mark_path = verify_brand_asset("assets/decapod-labs-mark.png", EXPECTED_MARK_SHA256)
 
-    avatar = Image.open(avatar_path).convert("RGBA")
-    assert avatar.size == (1024, 1024)
-    assert avatar.getchannel("A").getextrema() == (0, 255)
+    mark = Image.open(mark_path).convert("RGBA")
+    assert mark.size == (1024, 1024)
+    assert mark.getchannel("A").getextrema() == (0, 255)
     if update_favicon or not (ASSETS / "favicon.png").is_file():
-        avatar.resize((128, 128), Image.Resampling.LANCZOS).save(ASSETS / "favicon.png", optimize=True)
+        mark.resize((128, 128), Image.Resampling.LANCZOS).save(ASSETS / "favicon.png", optimize=True)
 
     # Load official dark-surface wordmark preserving exact 3:1 aspect ratio.
     raw_logo = Image.open(logo_path).convert("RGBA")
@@ -102,7 +102,7 @@ def render_social_card(update_favicon: bool = False) -> None:
     w, h = 1200, 630
     card = Image.new("RGBA", (w, h), OBSIDIAN + (255,))
 
-    # Ambient precision glow behind the mascot on the right side.
+    # Ambient precision glow behind the company symbol on the right side.
     glow = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     gdraw = ImageDraw.Draw(glow)
     cx, cy = 932, 274
@@ -132,7 +132,7 @@ def render_social_card(update_favicon: bool = False) -> None:
         draw.line([(x0, y0), (x0 + dx * tick, y0)], fill=(255, 90, 54, 175), width=2)
         draw.line([(x0, y0), (x0, y0 + dy * tick)], fill=(255, 90, 54, 175), width=2)
 
-    # Orbital hairline rings anchoring the mascot composition (kept cleanly above the footer rule).
+    # Orbital hairline rings anchoring the company symbol composition (kept cleanly above the footer rule).
     for radius, alpha in ((148, 30), (186, 16)):
         draw.ellipse(
             (cx - radius, cy - radius, cx + radius, cy + radius),
@@ -181,22 +181,22 @@ def render_social_card(update_favicon: bool = False) -> None:
         fill=INK_WHITE + (255,),
     )
 
-    # Official mascot composite on the right.
-    mascot_size = 304
-    mascot_small = avatar.resize((mascot_size, mascot_size), Image.Resampling.LANCZOS)
-    card.alpha_composite(mascot_small, (cx - mascot_size // 2, cy - mascot_size // 2))
+    # Official company symbol composite on the right.
+    mark_size = 212
+    mark_small = mark.resize((mark_size, mark_size), Image.Resampling.LANCZOS)
+    card.alpha_composite(mark_small, (cx - mark_size // 2, cy - mark_size // 2))
 
     out_path = ASSETS / "social-preview.png"
     card.convert("RGB").save(out_path, optimize=True)
     with Image.open(out_path) as verified:
         assert verified.size == (1200, 630) and verified.format == "PNG"
-    print("Generated Obsidian Open Graph card from verified official logo-b.png and mascot.")
+    print("Generated Obsidian Open Graph card from verified official logo-b.png and company symbol.")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--skip-bookplates", action="store_true", help="skip founder essay bookplate regeneration")
-    parser.add_argument("--update-favicon", action="store_true", help="rewrite assets/favicon.png from mascot avatar")
+    parser.add_argument("--update-favicon", action="store_true", help="rewrite assets/favicon.png from the company symbol")
     args = parser.parse_args()
     render_social_card(update_favicon=args.update_favicon)
     if not args.skip_bookplates:

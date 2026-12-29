@@ -349,18 +349,19 @@ Deno.test('Compact zero-scroll Talk to us calendar drawer and /contact/ booking 
       mainJs.includes('Talk about Darkmatter') &&
       mainJs.includes('Darkmatter walkthrough & team rollout') &&
       !mainJs.includes('2027 security remediation') &&
-      mainJs.includes('dl-cal-mask-clack') &&
-      mainJs.includes('/assets/mascot-github-avatar.png') &&
+      mainJs.includes('dl-cal-mask-host') &&
+      mainJs.includes('/assets/decapod-labs-mark.png') &&
       mainJs.includes('renderNativeTalkScheduler') &&
       !mainJs.includes('Google Calendar ↗') &&
       !mainJs.includes('dl-talk-dossier'),
-    'Talk to us drawer must clip Clack mascot over calendar avatar, remove Google branding chrome, and support native backend scheduling',
+    'Talk to us drawer must place the company symbol over calendar avatar, remove Google branding chrome, and support native backend scheduling',
   );
   assert(
     bookingJs.includes('syncEmbedScale') &&
-      bookingJs.includes('dl-cal-mask-clack') &&
+      bookingJs.includes('dl-cal-mask-host') &&
+      bookingJs.includes('/assets/decapod-labs-mark.png') &&
       bookingJs.includes("embedUrl.searchParams.set('gv', 'true')"),
-    'contact/booking.js must preserve the real live schedule embed with Clack mascot mask and zero-scroll optical scaling',
+    'contact/booking.js must preserve the real live schedule embed with the company symbol mask and zero-scroll optical scaling',
   );
 });
 
