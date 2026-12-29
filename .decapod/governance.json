@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "7f6c9ccca841dffda585b32e80118b1d3e7e67c9",
+    "accepted_commit": "457039f0a1916d2a124cee45cede7a512101205b",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -175,66 +175,36 @@
     }
   },
   "change": {
-    "id": "site-373-code_01mb05s2pn8n7d1t",
-    "base_commit": "7f6c9ccca841dffda585b32e80118b1d3e7e67c9",
+    "id": "change_01MB07T973W5PC6D0GSXRNXQKK",
+    "base_commit": "457039f0a1916d2a124cee45cede7a512101205b",
     "target_base": "origin/main"
-  },
-  "claims": {
-    "company-icon": {
-      "statement": "The approved symbol replaces the old company icons, including the shared site and docs favicon. All wordmark images and placements, other product icons, films, and signed files retain their original contents.",
-      "falsifier": "Any changed original wordmark or signed page, stale company image in the booking UI, broken icon reference, or the old company avatar used as the favicon.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/brand_invariant_317_318_test.ts",
-        "tests/site_uplift_311_318_test.ts"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "company-symbol-373",
-      "summary": "Publish repository-owned company artwork with versioned icon URLs, checks for desktop and mobile, and unchanged historical illustrations, signed routes and wordmarks.",
-      "input_digest": "sha256:e5e198e38592ede02c7b1842855c4a6ac88589a140c1b73ca5a65705dddcc323",
-      "proof_refs": [
-        "tests/brand_invariant_317_318_test.ts"
-      ]
-    },
-    {
-      "id": "company-symbol-373-1e1c1e7",
-      "summary": "Bind the site assets, unchanged wordmark placements, verification and refreshed spec review to the current candidate.",
-      "input_digest": "sha256:ac5843e9e1d0ab246be892bab91dc786c4afd2f3c43255ec01d69806629f18ee",
-      "proof_refs": [
-        "tests/brand_invariant_317_318_test.ts"
-      ]
-    },
-    {
-      "id": "company-symbol-373-802b7d9",
-      "summary": "Bind the site assets, unchanged wordmark placements, verification and refreshed spec review to the current candidate.",
-      "input_digest": "sha256:007b73fb149d13b20b33dd3d35e451515cb9dc9675c7057f42b5a408a9b1621c",
-      "proof_refs": [
-        "tests/brand_invariant_317_318_test.ts"
-      ]
+      "id": "chk_unify_voice_01",
+      "summary": "Unify clack/index.html, status/index.html, offerings.html, and proof.html onto Decapod Labs editorial voice; verified check-site.ts and 121/121 Deno tests",
+      "input_digest": "sha256:f86418d1821fa6998e2704c9b8f52fb1eaa453484d9abf1a970c0c0d58749fa0"
     }
   ],
   "intents": {
-    "intent:site-373-code_01mb05s2pn8n7d1t": {
+    "intent:change_01MB07T973W5PC6D0GSXRNXQKK": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Keep all existing wordmarks in place. Do not edit signed files, the films or other product icons."
+        "Current claimed task and isolated work branch"
       ],
       "constraints": [
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:site-373-code_01mb05s2pn8n7d1t",
+      "id": "intent:change_01MB07T973W5PC6D0GSXRNXQKK",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Use the selected circle across the website, replacing the crab and keeping existing name logos.",
-      "refined_intent": "Publish the approved circle as the Decapod Labs icon throughout the website, docs, share covers and booking UI. Replace the old crab icon in the Decapod and Marketplace slots. Preserve original wordmarks and their placements, illustrations, distinct product art, films and signed portal routes.",
+      "raw_intent": "Unify remaining public pages onto Decapod Labs editorial voice and verify full-site gates",
+      "refined_intent": "Unify remaining public pages onto Decapod Labs editorial voice and verify full-site gates",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -243,108 +213,94 @@
     "plan": {
       "constraints": {
         "file_touch_budget": null,
-        "forbidden_paths": [
-          "assets/logo-a.png",
-          "assets/logo-b.png",
-          "assets/logo-c.png",
-          "cloud-app-manifest.json"
-        ]
+        "forbidden_paths": []
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish the approved circle as the Decapod Labs icon throughout the website, docs, share covers and booking UI. Replace the old crab icon in the Decapod and Marketplace slots. Preserve original wordmarks and their placements, illustrations, distinct product art, films and signed portal routes.",
+      "intent": "Unify remaining public pages onto Decapod Labs editorial voice and verify full-site gates",
       "phases": [],
       "proof_hooks": [
-        "deno test --no-remote --no-npm --allow-read tests",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The booking masks and generated preview now use the verified company mark. Header and footer wordmark sources and distinct product imagery remain intact.",
+          "reason": "Content-only editorial voice refinement inside existing HTML landmarks with zero architectural or structural changes",
           "reviewed_code_fingerprint": "bd7afad71aaff958d6d4992d59d055bc189e168e6cd0ce3f36dbb5251c48c38c",
-          "reviewed_diff_fingerprint": "c336eb08988b9df7cfd75db123c9cfb5dc2dc3fa50d1a0e48836860d6c6ac053",
+          "reviewed_diff_fingerprint": "e683ab901ce2aa249f7504bd3e861191278ee8b46aa07d21bb592279701f1db3",
           "spec_material_hash": "9baf8332f83e603519fe28e67ab0d678e2573d974abca014fe262534e89e9a3a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Document the independently addressed company icon, archived illustrations and split between the share preview and historical media.",
+          "reason": "Documented unified public editorial copy across clack/index.html, status/index.html, offerings.html, and proof.html",
           "reviewed_code_fingerprint": "bd7afad71aaff958d6d4992d59d055bc189e168e6cd0ce3f36dbb5251c48c38c",
-          "reviewed_diff_fingerprint": "c336eb08988b9df7cfd75db123c9cfb5dc2dc3fa50d1a0e48836860d6c6ac053",
-          "spec_material_hash": "86722132df98cb84cf5b3709d9bb8f68bb49f010d260b0f0ee3ce96038deb97b"
+          "reviewed_diff_fingerprint": "e683ab901ce2aa249f7504bd3e861191278ee8b46aa07d21bb592279701f1db3",
+          "spec_material_hash": "c1a6f30ddfdb87598d5d7d737cc896746c08fb6d53f3ed6d1d1ea9a614c161ca"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Record company asset regeneration, versioned references, size checks, and separate checks of publication and profile uploads.",
+          "reason": "Existing offline check-site, Deno regression suite, and governed publication operations remain unchanged",
           "reviewed_code_fingerprint": "bd7afad71aaff958d6d4992d59d055bc189e168e6cd0ce3f36dbb5251c48c38c",
-          "reviewed_diff_fingerprint": "c336eb08988b9df7cfd75db123c9cfb5dc2dc3fa50d1a0e48836860d6c6ac053",
+          "reviewed_diff_fingerprint": "e683ab901ce2aa249f7504bd3e861191278ee8b46aa07d21bb592279701f1db3",
           "spec_material_hash": "36a89906e5100aaa55b1dcadddb3f957eab7af720fb689cc34ceb2110486bd89"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The assets are local static files. No permissions, origin policy, redirects, authentication, trust rules or portal bundle bytes change.",
+          "reason": "Trust Contract 1.0.2, selective-disclosure boundaries, zero em-dashes, and 106-file signed portal bundle remain unchanged",
           "reviewed_code_fingerprint": "bd7afad71aaff958d6d4992d59d055bc189e168e6cd0ce3f36dbb5251c48c38c",
-          "reviewed_diff_fingerprint": "c336eb08988b9df7cfd75db123c9cfb5dc2dc3fa50d1a0e48836860d6c6ac053",
+          "reviewed_diff_fingerprint": "e683ab901ce2aa249f7504bd3e861191278ee8b46aa07d21bb592279701f1db3",
           "spec_material_hash": "96042bc3a94013cbc937339aca4c7b77f5566241f34161aef38326a78d0c7bcf"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish the Decapod Labs symbol while retaining original wordmarks (#373)",
+      "title": "Unify remaining public pages onto Decapod Labs editorial voice and verify full-site gates",
       "todo_ids": [
-        "code_01mb05s2pn8n7d1t"
+        "code_01mb07f09a3vqsfa"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798524833Z"
+      "updated_at": "1798526261Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Keep all existing wordmarks in place. Do not edit signed files, the films or other product icons."
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:eb4fd45bb0ca9982cfc39e965d99ec62e6fa68637cd59c2e6213055dd24ae306",
+      "artifact_hash": "sha256:bad06c0de636de6e875a23bfbd84d8964b249df7346225982b988aca863db713",
       "checks": [
         {
-          "name": "Deno",
+          "name": "deno-test-suite",
           "status": "passed"
         },
         {
-          "name": "brand-provenance",
+          "name": "static-source",
           "status": "passed"
-        },
-        {
-          "name": "browser",
-          "status": "passed"
-        },
-        {
-          "name": "container-readiness",
-          "status": "unavailable"
         }
       ],
-      "current_phase": "validation",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:site-373-code_01mb05s2pn8n7d1t",
+            "intent_id": "intent:change_01MB07T973W5PC6D0GSXRNXQKK",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:site-373-code_01mb05s2pn8n7d1t",
+            "intent_id": "intent:change_01MB07T973W5PC6D0GSXRNXQKK",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:site-373-code_01mb05s2pn8n7d1t",
+            "detail": "trajectory:branch_01MB07TADT15B51D322E3DEW4S",
             "event_id": "event:4",
-            "intent_id": "intent:site-373-code_01mb05s2pn8n7d1t",
+            "intent_id": "intent:change_01MB07T973W5PC6D0GSXRNXQKK",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -353,150 +309,27 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "site-373-code_01mb05s2pn8n7d1t": {
+          "branch_01MB07TADT15B51D322E3DEW4S": {
             "evidence_only": true,
-            "id": "site-373-code_01mb05s2pn8n7d1t",
-            "intent_id": "intent:site-373-code_01mb05s2pn8n7d1t",
+            "id": "branch_01MB07TADT15B51D322E3DEW4S",
+            "intent_id": "intent:change_01MB07T973W5PC6D0GSXRNXQKK",
             "steps": [
               {
-                "action": "validation",
-                "command": "deno test --no-remote --no-npm --allow-read tests",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".decapod/config.toml",
-                  "cloud-app-manifest.json",
-                  "assets/brand-provenance.json",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/README.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/SEMANTICS.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "apple-touch-icon.png",
-                  "assets/brand-provenance.json",
-                  "assets/covers/decapod-launch-poster.png",
-                  "assets/covers/decapod-two-agents-studio-poster.webp",
-                  "assets/covers/ltaw-social.png",
-                  "assets/decapod-labs-avatar.png",
-                  "assets/decapod-labs-mark.png",
-                  "assets/decapod-labs-mark.svg",
-                  "assets/favicon.png",
-                  "assets/icons/decapod.png",
-                  "assets/icons/decapod.webp",
-                  "assets/illustrations/decapod-crab.png",
-                  "assets/illustrations/decapod-crab.webp",
-                  "assets/social-preview.png",
-                  "assets/tbop-social.png",
-                  "assets/tecr-social.png",
-                  "assurance/index.html",
                   "clack/index.html",
-                  "contact/booking.js",
-                  "contact/index.html",
-                  "decapod.html",
-                  "docs/darkmatter/amnion-and-tui/index.html",
-                  "docs/darkmatter/architecture/index.html",
-                  "docs/darkmatter/cli-and-troubleshooting/index.html",
-                  "docs/darkmatter/first-investigation/index.html",
-                  "docs/darkmatter/getting-started/index.html",
-                  "docs/darkmatter/index.html",
-                  "docs/darkmatter/teams-and-darkmatter-pro/index.html",
-                  "docs/darkmatter/views-and-navigation/index.html",
-                  "docs/decapod/concepts/agent-first/index.html",
-                  "docs/decapod/concepts/constitution-history/index.html",
-                  "docs/decapod/concepts/constitution/index.html",
-                  "docs/decapod/concepts/convergence/index.html",
-                  "docs/decapod/concepts/faq/index.html",
-                  "docs/decapod/concepts/intent/index.html",
-                  "docs/decapod/concepts/interoperability/index.html",
-                  "docs/decapod/concepts/mcp/index.html",
-                  "docs/decapod/concepts/overrides/index.html",
-                  "docs/decapod/concepts/proof/index.html",
-                  "docs/decapod/concepts/workspaces/index.html",
-                  "docs/decapod/configuration/index.html",
-                  "docs/decapod/contributing/index.html",
-                  "docs/decapod/index.html",
-                  "docs/decapod/introduction/index.html",
-                  "docs/decapod/mental-model/index.html",
-                  "docs/decapod/quickstart/index.html",
-                  "docs/decapod/reference/artifacts/index.html",
-                  "docs/decapod/reference/cli/index.html",
-                  "docs/decapod/reference/cloud-projects/index.html",
-                  "docs/decapod/reference/cloud-todo-recovery/index.html",
-                  "docs/decapod/reference/config-toml/index.html",
-                  "docs/decapod/reference/errors/index.html",
-                  "docs/decapod/reference/extensions/index.html",
-                  "docs/decapod/reference/gatekeeper-context/index.html",
-                  "docs/decapod/reference/governance-artifacts/index.html",
-                  "docs/decapod/reference/nix/index.html",
-                  "docs/decapod/reference/propodus/index.html",
-                  "docs/decapod/reference/supabase-validation/index.html",
-                  "docs/decapod/workflows/clean-clone-continuity/index.html",
-                  "docs/decapod/workflows/external-trackers/index.html",
-                  "docs/decapod/workflows/multi-agent/index.html",
-                  "docs/decapod/workflows/single-agent/index.html",
-                  "docs/decapod/workflows/workspace-isolation/index.html",
-                  "docs/design-system/positioning-and-design-contract.md",
-                  "docs/index.html",
-                  "docs/memoria/architecture-and-security/index.html",
-                  "docs/memoria/capturing-and-recalling/index.html",
-                  "docs/memoria/cli-reference/index.html",
-                  "docs/memoria/decapod-integration/index.html",
-                  "docs/memoria/examples/index.html",
-                  "docs/memoria/getting-started/index.html",
-                  "docs/memoria/index.html",
-                  "docs/memoria/installation/index.html",
-                  "docs/memoria/interchangeable-librarian/index.html",
-                  "docs/memoria/isolation-and-privacy/index.html",
-                  "docs/memoria/limitations-and-troubleshooting/index.html",
-                  "docs/memoria/selective-publication-and-following/index.html",
-                  "docs/memoria/shared-second-brains/index.html",
-                  "docs/memoria/sync-backup-and-migration/index.html",
-                  "docs/memoria/time-provenance-and-truth/index.html",
-                  "docs/memoria/xkcd-quickstart/index.html",
-                  "enterprise/index.html",
-                  "favicon.ico",
-                  "films/index.html",
-                  "gate/index.html",
-                  "index.html",
-                  "ltaw/index.html",
-                  "main.js",
-                  "marketplace/creator/index.html",
-                  "marketplace/index.html",
-                  "offerings.html",
-                  "products.html",
-                  "proof.html",
-                  "research/benchmarks/index.html",
-                  "research/cases/authorization-repair/index.html",
-                  "research/index.html",
-                  "research/rollback/brand/index.html",
-                  "research/rollback/index.html",
-                  "scripts/build-docs.ts",
-                  "scripts/generate-social.py",
-                  "scripts/render-essay-bookplates.py",
-                  "specs/causal-inquisition/index.html",
-                  "specs/crypto-agility/index.html",
-                  "specs/extension-sdk/index.html",
-                  "specs/index.html",
                   "status/index.html",
-                  "styles.css",
-                  "tbop.html",
-                  "tecr.html",
-                  "teea.html",
-                  "tests/brand_invariant_317_318_test.ts",
-                  "tests/site_uplift_311_318_test.ts",
-                  "tiai.html",
-                  "trust/index.html",
-                  "trwa.html",
-                  "writing/index.html",
-                  "121 Deno tests passed. Chromium decoded both marks and the favicon at seven widths from 320 through 1440px. Compared 183 original wordmark placements, 21 provenance entries and 106 unchanged signed files against main at 7f6c9cc."
+                  "offerings.html",
+                  "proof.html",
+                  "clack/index.html",
+                  "status/index.html",
+                  "offerings.html",
+                  "proof.html"
                 ],
                 "proof_refs": [
-                  "Deno",
-                  "browser",
-                  "brand-provenance",
-                  "container-readiness"
+                  "static-source",
+                  "deno-test-suite"
                 ],
                 "scope": [
                   "root"
@@ -508,154 +341,32 @@
           }
         }
       },
-      "declared_commands": [
-        "deno test --no-remote --no-npm --allow-read tests"
-      ],
-      "evidence": [
-        "121 Deno tests passed. Chromium decoded both marks and the favicon at seven widths from 320 through 1440px. Compared 183 original wordmark placements, 21 provenance entries and 106 unchanged signed files against main at 7f6c9cc."
-      ],
+      "declared_commands": [],
+      "destination": "pull request",
+      "evidence": [],
       "inspected_files": [
-        ".decapod/config.toml",
-        "assets/brand-provenance.json",
-        "cloud-app-manifest.json"
-      ],
-      "intent_id": "intent:site-373-code_01mb05s2pn8n7d1t",
-      "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".decapod/managed/specs/README.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/SEMANTICS.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "apple-touch-icon.png",
-        "assets/brand-provenance.json",
-        "assets/covers/decapod-launch-poster.png",
-        "assets/covers/decapod-two-agents-studio-poster.webp",
-        "assets/covers/ltaw-social.png",
-        "assets/decapod-labs-avatar.png",
-        "assets/decapod-labs-mark.png",
-        "assets/decapod-labs-mark.svg",
-        "assets/favicon.png",
-        "assets/icons/decapod.png",
-        "assets/icons/decapod.webp",
-        "assets/illustrations/decapod-crab.png",
-        "assets/illustrations/decapod-crab.webp",
-        "assets/social-preview.png",
-        "assets/tbop-social.png",
-        "assets/tecr-social.png",
-        "assurance/index.html",
         "clack/index.html",
-        "contact/booking.js",
-        "contact/index.html",
-        "decapod.html",
-        "docs/darkmatter/amnion-and-tui/index.html",
-        "docs/darkmatter/architecture/index.html",
-        "docs/darkmatter/cli-and-troubleshooting/index.html",
-        "docs/darkmatter/first-investigation/index.html",
-        "docs/darkmatter/getting-started/index.html",
-        "docs/darkmatter/index.html",
-        "docs/darkmatter/teams-and-darkmatter-pro/index.html",
-        "docs/darkmatter/views-and-navigation/index.html",
-        "docs/decapod/concepts/agent-first/index.html",
-        "docs/decapod/concepts/constitution-history/index.html",
-        "docs/decapod/concepts/constitution/index.html",
-        "docs/decapod/concepts/convergence/index.html",
-        "docs/decapod/concepts/faq/index.html",
-        "docs/decapod/concepts/intent/index.html",
-        "docs/decapod/concepts/interoperability/index.html",
-        "docs/decapod/concepts/mcp/index.html",
-        "docs/decapod/concepts/overrides/index.html",
-        "docs/decapod/concepts/proof/index.html",
-        "docs/decapod/concepts/workspaces/index.html",
-        "docs/decapod/configuration/index.html",
-        "docs/decapod/contributing/index.html",
-        "docs/decapod/index.html",
-        "docs/decapod/introduction/index.html",
-        "docs/decapod/mental-model/index.html",
-        "docs/decapod/quickstart/index.html",
-        "docs/decapod/reference/artifacts/index.html",
-        "docs/decapod/reference/cli/index.html",
-        "docs/decapod/reference/cloud-projects/index.html",
-        "docs/decapod/reference/cloud-todo-recovery/index.html",
-        "docs/decapod/reference/config-toml/index.html",
-        "docs/decapod/reference/errors/index.html",
-        "docs/decapod/reference/extensions/index.html",
-        "docs/decapod/reference/gatekeeper-context/index.html",
-        "docs/decapod/reference/governance-artifacts/index.html",
-        "docs/decapod/reference/nix/index.html",
-        "docs/decapod/reference/propodus/index.html",
-        "docs/decapod/reference/supabase-validation/index.html",
-        "docs/decapod/workflows/clean-clone-continuity/index.html",
-        "docs/decapod/workflows/external-trackers/index.html",
-        "docs/decapod/workflows/multi-agent/index.html",
-        "docs/decapod/workflows/single-agent/index.html",
-        "docs/decapod/workflows/workspace-isolation/index.html",
-        "docs/design-system/positioning-and-design-contract.md",
-        "docs/index.html",
-        "docs/memoria/architecture-and-security/index.html",
-        "docs/memoria/capturing-and-recalling/index.html",
-        "docs/memoria/cli-reference/index.html",
-        "docs/memoria/decapod-integration/index.html",
-        "docs/memoria/examples/index.html",
-        "docs/memoria/getting-started/index.html",
-        "docs/memoria/index.html",
-        "docs/memoria/installation/index.html",
-        "docs/memoria/interchangeable-librarian/index.html",
-        "docs/memoria/isolation-and-privacy/index.html",
-        "docs/memoria/limitations-and-troubleshooting/index.html",
-        "docs/memoria/selective-publication-and-following/index.html",
-        "docs/memoria/shared-second-brains/index.html",
-        "docs/memoria/sync-backup-and-migration/index.html",
-        "docs/memoria/time-provenance-and-truth/index.html",
-        "docs/memoria/xkcd-quickstart/index.html",
-        "enterprise/index.html",
-        "favicon.ico",
-        "films/index.html",
-        "gate/index.html",
-        "index.html",
-        "ltaw/index.html",
-        "main.js",
-        "marketplace/creator/index.html",
-        "marketplace/index.html",
         "offerings.html",
-        "products.html",
         "proof.html",
-        "research/benchmarks/index.html",
-        "research/cases/authorization-repair/index.html",
-        "research/index.html",
-        "research/rollback/brand/index.html",
-        "research/rollback/index.html",
-        "scripts/build-docs.ts",
-        "scripts/generate-social.py",
-        "scripts/render-essay-bookplates.py",
-        "specs/causal-inquisition/index.html",
-        "specs/crypto-agility/index.html",
-        "specs/extension-sdk/index.html",
-        "specs/index.html",
-        "status/index.html",
-        "styles.css",
-        "tbop.html",
-        "tecr.html",
-        "teea.html",
-        "tests/brand_invariant_317_318_test.ts",
-        "tests/site_uplift_311_318_test.ts",
-        "tiai.html",
-        "trust/index.html",
-        "trwa.html",
-        "writing/index.html"
+        "status/index.html"
+      ],
+      "intent_id": "intent:change_01MB07T973W5PC6D0GSXRNXQKK",
+      "modified_files": [
+        "clack/index.html",
+        "offerings.html",
+        "proof.html",
+        "status/index.html"
       ],
       "next_transitions": [
-        "Validate the exact work branch, then review publication and the served files."
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "site-373-code_01mb05s2pn8n7d1t",
+      "run_id": "branch_01MB07TADT15B51D322E3DEW4S",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01mb05s2pn8n7d1t",
+      "task_id": "code_01mb07f09a3vqsfa",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
