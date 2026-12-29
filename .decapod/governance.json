@@ -208,6 +208,15 @@
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts (30 docs, 11 services offers, 28 SRI verified)",
         "deno test --allow-read=. (142 passed, 0 failed)"
       ]
+    },
+    {
+      "id": "ckpt-services-storefront-v3",
+      "summary": "Refresh canonical spec reviews after reconciling proof.required_profile.reviewed_sources_digest.",
+      "input_digest": "sha256:740896f984ec36a6c30621ddb55917e3764e4a382acb30bf90af20e84162f937",
+      "proof_refs": [
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts (30 docs, 11 services offers, 28 SRI verified)",
+        "deno test --allow-read=. (142 passed, 0 failed)"
+      ]
     }
   ],
   "intents": {
@@ -255,7 +264,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented pure services/catalog.mjs validator, progressive safe-DOM services/storefront.mjs, restrained services/services.css, SHA-384 SRI pinning, allowlisted /contact/?service= pre-selection, and 106/106 untouched portal bundle invariant.",
           "reviewed_code_fingerprint": "d8cf8d69c94d7fe3d100f27e933a1c902ee561cf34f50bf105d1789218f73115",
-          "reviewed_diff_fingerprint": "b112d5d24e86491363fe3f5b02d9b26378ffc5684273bc363f915c6674f2eaa8",
+          "reviewed_diff_fingerprint": "7c2081a16dd22a861725850a3463f6dcfdbe69fc274981724cdec6ba953ea64f",
           "spec_material_hash": "cb6ee4dfe6a9f51085877d8ca7300e3b58c6c341375587989ac0ae0a5f773531"
         },
         {
@@ -263,7 +272,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented /services/, /services/catalog.json (decapod.services.catalog.v1), all 11 /services/<slug>/ routes, gated assessment checkout, checkout-return reconciliation disclosure, /contact/?service= pre-selection, sitemap.xml, and llms.txt.",
           "reviewed_code_fingerprint": "d8cf8d69c94d7fe3d100f27e933a1c902ee561cf34f50bf105d1789218f73115",
-          "reviewed_diff_fingerprint": "b112d5d24e86491363fe3f5b02d9b26378ffc5684273bc363f915c6674f2eaa8",
+          "reviewed_diff_fingerprint": "7c2081a16dd22a861725850a3463f6dcfdbe69fc274981724cdec6ba953ea64f",
           "spec_material_hash": "a6556d16dcfdea8c5af30bcf70e6c04ff517085bebf013d2d69795b676e68329"
         },
         {
@@ -271,7 +280,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Static GitHub Pages delivery and offline check-site.ts / Deno test operations remain unchanged; live availability readback from api.decapodlabs.ai degrades gracefully to canonical static catalog when offline.",
           "reviewed_code_fingerprint": "d8cf8d69c94d7fe3d100f27e933a1c902ee561cf34f50bf105d1789218f73115",
-          "reviewed_diff_fingerprint": "b112d5d24e86491363fe3f5b02d9b26378ffc5684273bc363f915c6674f2eaa8",
+          "reviewed_diff_fingerprint": "7c2081a16dd22a861725850a3463f6dcfdbe69fc274981724cdec6ba953ea64f",
           "spec_material_hash": "9574d9069074f22038ec8a0dfd7a65574415e9e387ceeb89ea05174247a58447"
         },
         {
@@ -291,7 +300,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798583612Z"
+      "updated_at": "1798583675Z"
     },
     "trajectory": {
       "active_boundaries": [
