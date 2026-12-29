@@ -1,5 +1,13 @@
 # Intent
 
+## Plain-English Everyday Prompts & Compact FAQ on `decapod.html` and Decapod Quickstart (`feat_01mb0gwy09smpmb9`)
+
+Make `decapod.html` and `docs/decapod/quickstart/index.html` immediately understandable to any engineer who already uses a coding agent, without jargon, slogan stacks, or human CLI ceremony (`#306`, `#312`, `#315`):
+- **Judgment-First Plain-English Lead (`decapod.html`, `docs/decapod/quickstart/index.html`):** Lead with **Agent governance is about judgment.** Explain clearly that Decapod gives coding agents sensible defaults aligned with project intent, constraints, and evidence requirements: installed once (`brew install decapodlabs/tap/decapod`), activated by telling the agent `"use decapod in this repo"`, and operated entirely by the coding agent while keeping the engineer's chosen agent, harness, and model.
+- **Six Copyable Everyday User Prompts (`decapod.html#everyday-prompts`, `docs/decapod/quickstart/index.html#everyday-prompts`):** Provide six plain-English copyable prompts covering repository activation, capability inspection, recording project constraints, reviewing verification status, mid-task agent handoff, and drafting sanitized GitHub issues for human review, paired with an explicit explanation of when human judgment or authority is genuinely required (never overriding safeguards).
+- **Compact Plain-English FAQ (`decapod.html#faq`, linked from `docs/decapod/quickstart/index.html`):** Answer six core questions in calm, complete paragraphs covering what Decapod does and does not enforce, keeping existing coding agents, free offline local defaults, human decision boundaries, free local core vs. verified optional extensions, and safe bug/proposal reporting via `https://github.com/DecapodLabs/decapod/issues/new/choose` with no implied same-day fix SLA.
+- **Permanent Regression Coverage (`tests/everyday_prompts_faq_306_test.ts`):** Verify all six everyday prompts, all six FAQ topics, zero human `decapod govern` CLI walkthroughs, zero `U+2014` em-dashes, and zero changes to the 106-file `cloud-app-manifest.json` portal bundle.
+
 ## App Store & Commerce-First Marketplace Storefront, GitHub Sign-In & Live API Wiring (`code_01mb07cwqhr8wmd3`)
 
 Transform `/marketplace/` (and visually align `/marketplace/creator/`) into an electric, zero-scroll, Obsidian Cinema Decapod plugin storefront with direct GitHub OAuth sign-in, live `/v1/marketplace/storefront/{state,checkout}` integration, high-contrast bespoke product-stage schematics on every card, and clear buyer + publisher commerce clarity while preserving 100% of honest release availability, security-hold enforcement, zero-egress Creator Studio drafting, untouched `scripts/check-site.ts` Dual-Root Pass 1/Pass 2 parity, and all 106 SHA-256-pinned portal files in `cloud-app-manifest.json`:
@@ -727,7 +735,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 411 across `.github/` (2), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (340), `darkmatter-stage.js/` (1), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (10), `shared/` (2), `signup/` (1), `status/` (1), `tests/` (27), `trust/` (1), `whole-system/` (2)
+- Tracked significant codebase files: 412 across `.github/` (2), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (340), `darkmatter-stage.js/` (1), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (10), `shared/` (2), `signup/` (1), `status/` (1), `tests/` (28), `trust/` (1), `whole-system/` (2)
 - Core modules: 0 | Workflows: 2 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -735,8 +743,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d1bddec6f781cd4253aa28a97fb812137e793b550b977cab182b1818e7e93aae`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (27 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `b2084b1bc42e0fe456e35af27e3814b11264bda14579c38d552bdec0bca0309d`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (28 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
