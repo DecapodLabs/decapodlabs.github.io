@@ -1,5 +1,10 @@
 # Architecture
 
+## Post-Deploy Marketplace Live-Origin Synthetic Smoke Architecture (`feat_01mb1wq0pew6mt6s`, `#380`)
+
+- **Zero-Dependency Dual-Runtime Synthetic Engine (`scripts/check-marketplace-live.mjs`):** Built exclusively on standard WebCrypto (`crypto.subtle.digest('SHA-384', ...)`), `fetch`, `URL`, and `TextDecoder` so the exact same ES module executes cleanly under both Deno 2.9+ and Node.js 20+ with zero external packages and zero browser storage or HTML sinks. Separates pure exported validators (`computeSriSha384`, `extractDeclaredSri`, `validateSriParity`, `validateMarketplaceHygiene`, `validateOnboardingConfigResponse`, `validateAuthRedirectChain`) from the injectable `runLiveMarketplaceSmoke({ fetchImpl, ... })` orchestrator so unit tests verify every assertion offline with deterministic mocked responses.
+- **Least-Privilege Post-Deploy Automation (`.github/workflows/marketplace-live-smoke.yml`, `.decapod/config.toml`):** Runs on `workflow_run` (`pages-build-deployment`, `completed`, `main`, guarded by `conclusion == 'success'`) and `workflow_dispatch` with `permissions: contents: read`, `persist-credentials: false`, and Deno `--no-remote --no-npm --allow-net=decapodlabs.ai,api.decapodlabs.ai`, registered as a `ci_only` workflow in `.decapod/config.toml` while leaving `marketplace/`, `scripts/check-site.ts`, and all 106 `cloud-app-manifest.json` portal files byte-untouched.
+
 ## Live PKCE OAuth & Edge Marketplace Transport (`cicd_01mb0h99eg8jyfxr`)
 
 - **Browser PKCE Handshake & Ephemeral Tab Storage (`marketplace/storefront.mjs`, `marketplace/index.html`):** Adds pure WebCrypto helpers `randomPkceSecret` and `sha256Base64Url` matching the production `/signup/` PKCE contract (`43`-character base64url S256 challenge and nonce). Clicking any signed-out GitHub Sign-In or Buy-Now CTA persists a 15-minute flow record (`decapod.marketplace.pkce_flow.v1`) strictly in `sessionStorage` (zero `localStorage`) and redirects to `https://api.decapodlabs.ai/auth?provider=github&return_to=...&code_challenge=...&code_challenge_method=s256`; static HTML `href` values use the same `/auth?provider=github` endpoint so non-JS and instant clicks never hit a 404 path.
@@ -667,8 +672,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `07ab17e785fb4cdad8c2138fc8228dd72502f502d2a37b8da142ceb05f4b74e8`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (28 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `2b0ac0fdaef84a9567d8209474409182b63b4f9c1cd77e61a8ebf75f85e8f142`
+- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (29 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

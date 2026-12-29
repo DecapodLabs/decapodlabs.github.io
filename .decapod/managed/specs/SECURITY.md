@@ -1,5 +1,10 @@
 # Security
 
+## Read-Only Live-Origin Synthetic Verification Boundary (`feat_01mb1wq0pew6mt6s`, `#380`)
+
+- **Least-Privilege Workflow & Strictly Read-Only Network Scope (`.github/workflows/marketplace-live-smoke.yml`, `scripts/check-marketplace-live.mjs`):** Runs strictly under `permissions: contents: read`, `persist-credentials: false`, and Deno `--no-remote --no-npm --allow-net=decapodlabs.ai,api.decapodlabs.ai` using `GET` requests with `credentials: 'omit'` and `redirect: 'manual'` on OAuth endpoints; never handles tokens, credentials, cookies, or checkout mutations, never contacts third-party hosts, and never follows external OAuth redirects to third-party origins.
+- **Fail-Closed Verification & Preserved Estate Boundaries:** Rejects any SRI digest mismatch, missing SRI attribute, legacy scaffolding regression, `U+2014` em-dash, disabled GitHub auth provider, non-302 auth response, or foreign OAuth redirect host; contains zero unsafe code/DOM sinks (`innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write`/`eval`/`Function`/`localStorage`/`sessionStorage`), zero selective-disclosure leaks, and leaves `marketplace/`, `scripts/check-site.ts`, and all 106 SHA-256-pinned `cloud-app-manifest.json` portal files byte-untouched.
+
 ## Fail-Closed Public Docs Edit-Link Allowlist & Proof Profile Reconciliation (`feat_01mb1wq1rz5ec3cv`)
 
 - **Private-Origin Edit-Link Prevention (`scripts/build-docs.ts`, `tests/everyday_prompts_faq_306_test.ts`):** `renderEditor` enforces explicit fail-closed repository allowlisting (`ALLOWED_PUBLIC_EDIT_REPOS` / `isAllowedPublicEditRepo`) permitting only verified public repositories (`DecapodLabs/decapod`, `DecapodLabs/memoria`, `DecapodLabs/decapodlabs.github.io`, `DecapodLabs/darkmatter-releases`), preventing private upstream slugs from ever emitting public `Edit on GitHub` links in rendered `docs/**/*.html`.
@@ -361,8 +366,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `07ab17e785fb4cdad8c2138fc8228dd72502f502d2a37b8da142ceb05f4b74e8`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (28 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `2b0ac0fdaef84a9567d8209474409182b63b4f9c1cd77e61a8ebf75f85e8f142`
+- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (29 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

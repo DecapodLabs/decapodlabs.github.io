@@ -1,5 +1,10 @@
 # Operations
 
+## Post-Deploy Live Marketplace Smoke Qualification (`feat_01mb1wq0pew6mt6s`, `#380`)
+
+- **Offline Unit & Negative-Control Qualification (`tests/marketplace_live_smoke_380_test.ts`, `scripts/check-site.ts`):** Verify untouched `scripts/check-site.ts` (Pass 1 + Pass 2 parity) and all 28 offline Deno suites (`134/134` passing), exercising positive end-to-end fixture parity alongside fail-closed negative controls for SRI digest drift, missing `integrity` attributes, legacy `"7 Informational Cards"` / `"0 Published Releases"` / `"/api/auth/github/start"` regressions, `U+2014` em-dash injection, disabled GitHub auth provider, HTTP `500` config, HTTP `404` on `/auth`, and foreign hop-2 OAuth redirect targets.
+- **Live-Origin Verification & Governed Proof Contract:** Execute `scripts/check-marketplace-live.mjs` live under both Deno (`--allow-net=decapodlabs.ai,api.decapodlabs.ai`) and Node against `https://decapodlabs.ai` and `https://api.decapodlabs.ai` (`ok: true`, `sri_verified: 4`, `config_ok: true`, two-hop `302 -> /auth/v1/authorize -> 302 -> https://github.com/login/oauth/authorize`), reconcile `.decapod/config.toml` `source_coverage` and `reviewed_sources_digest` for `.github/workflows/marketplace-live-smoke.yml`, and qualify through containerized Dual-Root `decapod validate --verbose --format json` (`publication_ready: true`) prior to PR creation and merge.
+
 ## Live PKCE GitHub OAuth Verification & Origin Qualification (`cicd_01mb0h99eg8jyfxr`)
 
 - **Untouched Dual-Root Site Check & Full 26-Suite Offline Deno Qualification (`scripts/check-site.ts`, `tests/marketplace_storefront_appstore_test.ts`, `tests/marketplace_preview_371_test.ts`):** Verify untouched `scripts/check-site.ts` (Pass 1 + Pass 2 parity, updated SHA-384 SRI on `marketplace/storefront.mjs`) and all 26 offline Deno suites (`128/128` passing) covering S256 PKCE secret/challenge generation, canonical `https://api.decapodlabs.ai/auth?provider=github` URL building, `?code=&login_nonce=` and `#auth_code=` callback parsing, `normalizeEdgeMarketplaceState` (active Pro, active/held library items, live catalog offers), and zero `/api/auth/github/start` 404 hrefs in `marketplace/index.html`.
@@ -237,15 +242,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Operational/deployment/workflow surfaces (2): `.github/workflows/docs-publish.yml`, `.github/workflows/site-bootstrap.yml`
+- Operational/deployment/workflow surfaces (3): `.github/workflows/docs-publish.yml`, `.github/workflows/marketplace-live-smoke.yml`, `.github/workflows/site-bootstrap.yml`
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `07ab17e785fb4cdad8c2138fc8228dd72502f502d2a37b8da142ceb05f4b74e8`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (28 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `2b0ac0fdaef84a9567d8209474409182b63b4f9c1cd77e61a8ebf75f85e8f142`
+- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (29 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

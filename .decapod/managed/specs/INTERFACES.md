@@ -1,5 +1,13 @@
 # Interfaces
 
+## Post-Deploy Live Marketplace Synthetic Smoke Interface (`feat_01mb1wq0pew6mt6s`, `#380`)
+
+- **CLI & Module Exports (`scripts/check-marketplace-live.mjs`):**
+  - Executable via `deno run --no-remote --no-npm --allow-net=decapodlabs.ai,api.decapodlabs.ai scripts/check-marketplace-live.mjs` or `node scripts/check-marketplace-live.mjs`; emits structured JSON (`scope: "live_marketplace_smoke"`, `ok`, `verified_at_utc`, `checked_paths`, `sri_verified`, `sri_digests`, `hygiene_ok`, `config_ok`, `github_auth_enabled`, `oauth_redirect_chain`, `failures`) and exits `0` only when `failures` is empty.
+  - Exports `SITE_ORIGIN`, `API_ORIGIN`, `ONBOARDING_CONFIG_PATH`, `GITHUB_AUTH_START_PATH`, `REQUIRED_SITE_PATHS`, `SRI_BINDINGS`, `HYGIENE_TEXT_PATHS`, `FORBIDDEN_LEGACY_SCAFFOLDING`, `computeSriSha384`, `extractDeclaredSri`, `validateSriParity`, `validateMarketplaceHygiene`, `validateOnboardingConfigResponse`, `validateAuthRedirectChain`, and `runLiveMarketplaceSmoke`.
+- **GitHub Actions Workflow (`.github/workflows/marketplace-live-smoke.yml`):**
+  - Triggers automatically on successful `pages-build-deployment` completion on `main` and manually via `workflow_dispatch` with `permissions: contents: read`.
+
 ## Private-Origin Docs Edit-Link Allowlist & Human-CLI-Strip Guards (`feat_01mb1wq1rz5ec3cv`)
 
 - **`scripts/build-docs.ts` (`ALLOWED_PUBLIC_EDIT_REPOS`, `isAllowedPublicEditRepo`, `renderEditor`):** Exports a fail-closed public repository allowlist (`DecapodLabs/decapod`, `DecapodLabs/memoria`, `DecapodLabs/decapodlabs.github.io`, `DecapodLabs/darkmatter-releases`) enforced inside `renderEditor` so private or non-allowlisted upstream repository slugs never emit `docs-edit-link` anchors in rendered `docs/**/*.html`.
@@ -845,8 +853,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `07ab17e785fb4cdad8c2138fc8228dd72502f502d2a37b8da142ceb05f4b74e8`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (28 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `2b0ac0fdaef84a9567d8209474409182b63b4f9c1cd77e61a8ebf75f85e8f142`
+- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (29 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

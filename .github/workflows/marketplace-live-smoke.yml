@@ -1,0 +1,35 @@
+name: Marketplace live-origin smoke check
+
+on:
+  workflow_run:
+    workflows: ["pages-build-deployment"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: decapod-labs-marketplace-live-smoke
+  cancel-in-progress: true
+
+jobs:
+  live-smoke:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout website repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Deno 2.9.8
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.8
+
+      - name: Run read-only live-origin Marketplace smoke check
+        run: |
+          deno run --no-remote --no-npm --allow-net=decapodlabs.ai,api.decapodlabs.ai scripts/check-marketplace-live.mjs
