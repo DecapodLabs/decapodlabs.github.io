@@ -1,0 +1,158 @@
+{
+  "schema": "decapod.marketplace.public-index.v1",
+  "catalog_snapshot": "/marketplace/catalog.json",
+  "catalog_schema": "decapod.marketplace.public.v1",
+  "catalog_state": "empty",
+  "verified_release_count": 0,
+  "informational_card_count": 7,
+  "availability_states": [
+    {
+      "state": "empty",
+      "label": "Empty catalog",
+      "summary": "No verified downloadable plugin releases are published in this static snapshot yet.",
+      "can_install": false,
+      "can_purchase": false
+    },
+    {
+      "state": "available",
+      "label": "Verified release",
+      "summary": "Reviewed release metadata is listed; binary acquisition requires decapod ext signature verification and paid actions require an authoritative matching offer.",
+      "can_install": false,
+      "can_purchase": false
+    },
+    {
+      "state": "pending",
+      "label": "Pending release",
+      "summary": "Metadata is published for review visibility, but no verified downloadable release exists yet.",
+      "can_install": false,
+      "can_purchase": false
+    },
+    {
+      "state": "unavailable",
+      "label": "Unavailable",
+      "summary": "No verified downloadable release is currently available for this plugin.",
+      "can_install": false,
+      "can_purchase": false
+    },
+    {
+      "state": "incompatible",
+      "label": "Incompatible",
+      "summary": "Release targets or runtime requirements do not match the selected platform.",
+      "can_install": false,
+      "can_purchase": false
+    },
+    {
+      "state": "withdrawn",
+      "label": "Withdrawn",
+      "summary": "Release has been withdrawn from distribution; installation and purchase are blocked.",
+      "can_install": false,
+      "can_purchase": false
+    }
+  ],
+  "informational_modules": [
+    {
+      "id": "official.handoff",
+      "name": "Handoff & Continuity",
+      "summary": "Summarizes supplied evidence into structured handoff notes for cross-session task continuity without modifying workspace state.",
+      "card_kind": "informational_preview",
+      "availability": "unavailable",
+      "pricing_tier": "free",
+      "outside_paid_grid": true,
+      "account_requirement": "Works with Free GitHub Account",
+      "verified_release_present": false,
+      "downloadable": false,
+      "purchase_enabled": false,
+      "install_enabled": false
+    },
+    {
+      "id": "official.constitution",
+      "name": "Constitution Pack",
+      "summary": "Full 241-node institutional doctrine corpus, architecture/security/delivery playbooks, and domain rule packs.",
+      "card_kind": "informational_preview",
+      "availability": "unavailable",
+      "pricing_tier": "paid",
+      "outside_paid_grid": false,
+      "account_requirement": "Works with Free GitHub Account",
+      "verified_release_present": false,
+      "downloadable": false,
+      "purchase_enabled": false,
+      "install_enabled": false
+    },
+    {
+      "id": "official.memory-pack",
+      "name": "Memory Pack",
+      "summary": "Extended Memoria recall, multi-repo semantic indexing, and structured long-horizon knowledge retrieval.",
+      "card_kind": "informational_preview",
+      "availability": "unavailable",
+      "pricing_tier": "paid",
+      "outside_paid_grid": false,
+      "account_requirement": "Requires Darkmatter Pro",
+      "verified_release_present": false,
+      "downloadable": false,
+      "purchase_enabled": false,
+      "install_enabled": false
+    },
+    {
+      "id": "official.arch-review",
+      "name": "Arch Review",
+      "summary": "Automated architecture and security boundary audits, dependency/interface drift checks, and reviewable remediation plans.",
+      "card_kind": "informational_preview",
+      "availability": "unavailable",
+      "pricing_tier": "paid",
+      "outside_paid_grid": false,
+      "account_requirement": "Works with Free GitHub Account",
+      "verified_release_present": false,
+      "downloadable": false,
+      "purchase_enabled": false,
+      "install_enabled": false
+    },
+    {
+      "id": "official.fleet-ops",
+      "name": "Fleet Ops",
+      "summary": "Multi-agent swarm orchestration, distributed lease coordination, health/replay telemetry, and failure-injection recovery.",
+      "card_kind": "informational_preview",
+      "availability": "unavailable",
+      "pricing_tier": "paid",
+      "outside_paid_grid": false,
+      "account_requirement": "Requires Darkmatter Pro",
+      "verified_release_present": false,
+      "downloadable": false,
+      "purchase_enabled": false,
+      "install_enabled": false
+    },
+    {
+      "id": "official.audit-vault",
+      "name": "Audit Vault",
+      "summary": "Tamper-evident compliance proof bundles, cryptographic export ledgers, and deterministic audit trails.",
+      "card_kind": "informational_preview",
+      "availability": "unavailable",
+      "pricing_tier": "paid",
+      "outside_paid_grid": false,
+      "account_requirement": "Requires Darkmatter Pro",
+      "verified_release_present": false,
+      "downloadable": false,
+      "purchase_enabled": false,
+      "install_enabled": false
+    },
+    {
+      "id": "official.shattered-box",
+      "name": "Shattered Box",
+      "summary": "High-assurance adversarial confinement, strict egress/filesystem isolation, and policy verification.",
+      "card_kind": "informational_preview",
+      "availability": "unavailable",
+      "pricing_tier": "paid",
+      "outside_paid_grid": false,
+      "account_requirement": "Works with Free GitHub Account",
+      "verified_release_present": false,
+      "downloadable": false,
+      "purchase_enabled": false,
+      "install_enabled": false
+    }
+  ],
+  "creator_preview": {
+    "route": "/marketplace/creator/",
+    "mode": "local_zero_egress",
+    "third_party_publishing_status": "coming_soon",
+    "draft_schema": "decapod.skill-draft.v1"
+  }
+}

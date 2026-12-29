@@ -1,5 +1,13 @@
 # Intent
 
+## Marketplace Honest Availability & Local Zero-Egress SKILL.md Creator Preview (`code_01mazrphevg85qyz`)
+
+Match public Marketplace availability strictly to verified published releases while giving independent skill authors an accessible, browser-local, zero-egress `SKILL.md` preview reachable from `/marketplace/` without altering the existing public Official plugin grid or any of the 106 SHA-256-pinned portal files in `cloud-app-manifest.json`:
+- **Honest Availability Across Cards, Search, Detail Models & Machine-Readable Index (`marketplace/index.html`, `marketplace/catalog.json`, `marketplace/index.json`, `marketplace/catalog.mjs`, `marketplace/storefront.mjs`, `marketplace/storefront.css`):** Keep all 7 Official Decapod Plugin cards discoverable while explicitly labeling each as an informational capability preview (`Informational preview · Release unavailable`) distinct from verified downloadable releases. Keep `empty`, `unavailable`, `pending`, `incompatible`, and `withdrawn` states legible across the storefront banner, search results, detail view models, and machine-readable `/marketplace/index.json` + `/marketplace/catalog.json` (currently `empty`, `0` verified releases). Never display a sample as a sale or enable a working purchase or install action for a missing, pending, unavailable, incompatible, or withdrawn release.
+- **Accurate `official.handoff` Description & Free Release Separation (`marketplace/index.html`, `marketplace/index.json`, `marketplace/catalog.mjs`, `marketplace/storefront.mjs`):** Describe `official.handoff` accurately as summarizing supplied evidence into structured cross-session handoff notes without modifying workspace state, mark it as a free first-party release kept discoverable outside any paid grid (`partitionVerifiedListings` / `#freeVerifiedSection`) once a verified release exists, and gate paid actions strictly on an authoritative service supplying a matching eligible offer and compatible release.
+- **Accessible Local Zero-Egress `SKILL.md` Creator Preview (`marketplace/creator/index.html`, `marketplace/creator/creator.css`, `marketplace/creator/creator.mjs`, `marketplace/skill-preview.mjs`, `sitemap.xml`, `llms.txt`):** Provide a dedicated `/marketplace/creator/` route reachable from `/marketplace/` under strict `connect-src 'none'` CSP and pinned SHA-384 SRI hashes. Authors can choose a local file or paste a self-contained UTF-8 `SKILL.md` (frontmatter + Markdown body), inspect exact source strictly as untrusted text (zero `innerHTML`, zero script/command execution, zero outgoing requests, zero telemetry), verify content SHA-256 digest, read-only capabilities, platform compatibility, and free or monthly USD terms with an illustrative 15% platform commission and 85% estimated publisher share explicitly labeled as an estimate (never accrued earnings or payout), reject unsupported multi-file packages, scripts, local links, undeclared resources, or invalid frontmatter with specific actionable corrections, export and round-trip a deterministic unpublished CLI-compatible `decapod.skill-draft.v1` JSON bundle, keep third-party publishing explicitly marked `Coming soon`, and provide a clean `<noscript>` fallback.
+- **Dual-Root Verification Compatibility (`scripts/check-site.ts`, `tests/marketplace_preview_371_test.ts`):** Preserve 100% compatibility with accepted `origin/main` site checks (Pass 1) and all 23 existing Deno suites while extending `scripts/check-site.ts` (Pass 2) and adding `tests/marketplace_preview_371_test.ts` plus real Headless Chrome CDP verification across desktop, tablet, mobile, narrow mobile, keyboard navigation, invalid uploads, reset, round-trip import, zero egress, and no-JavaScript fallback.
+
 ## Selective-Disclosure Package Cleanup & Remaining Site Polish (`docs_01max1d332ysjdch`)
 
 Remove internal Go package paths from public Darkmatter documentation and homepage structural projections while elevating the remaining public landing pages (`docs/index.html`, `films/index.html`, `contact/index.html`, and `marketplace/index.html`) to match the calm, category-defining authority of `decapodlabs.ai`:
@@ -693,7 +701,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 408 across `.github/` (2), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (340), `darkmatter-stage.js/` (1), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (10), `shared/` (2), `signup/` (1), `status/` (1), `tests/` (24), `trust/` (1), `whole-system/` (2)
+- Tracked significant codebase files: 409 across `.github/` (2), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (340), `darkmatter-stage.js/` (1), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (10), `shared/` (2), `signup/` (1), `status/` (1), `tests/` (25), `trust/` (1), `whole-system/` (2)
 - Core modules: 0 | Workflows: 2 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -701,8 +709,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7eec4dc7a89f459acb9e2346ff56a0283961dd6bafff612e91ce9bc89ff01a2d`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (24 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `62855c5821e33effcbc3b800d4b79a2accc5acdc932ff2c6c9d17489728f1340`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (25 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

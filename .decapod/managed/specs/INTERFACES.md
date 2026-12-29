@@ -1,5 +1,19 @@
 # Interfaces
 
+## Marketplace Honest Availability Index & Local Zero-Egress SKILL.md Creator Surface (`code_01mazrphevg85qyz`)
+
+- **`GET /marketplace/` (`marketplace/index.html`, `marketplace/storefront.css`, `marketplace/storefront.mjs`):**
+  - Preserves `<a class="nav-marketplace" href="/marketplace/" aria-current="page">Marketplace</a>` first in `<header><nav>`, strict `default-src 'none'` CSP, exact SHA-384 SRI hashes on `storefront.css` and `storefront.mjs`, `<link rel="alternate" type="application/json" href="/marketplace/index.json">`, and all 7 Official Decapod Plugin cards with exact Free GitHub vs. Darkmatter Pro badges.
+  - Exposes `#catalogAvailabilityBanner`, `#catalogStateBadge`, `#availabilityStates` (`empty`, `unavailable`, `pending`, `incompatible`, `withdrawn`, `available`), `<noscript>` empty-catalog disclosure, `#freeVerifiedSection` (rendering verified free releases outside the paid grid when published), accurate `official.handoff` evidence-summarization copy, and direct links to `/marketplace/creator/`, `/marketplace/catalog.json`, and `/marketplace/index.json`.
+  - Exports `filterListings` and `describeListingDetailModel` from `marketplace/storefront.mjs` ensuring `can_install: false` and `can_purchase: false` for all static/non-available entries.
+- **`GET /marketplace/index.json` & `GET /marketplace/catalog.json` (`marketplace/catalog.mjs`):**
+  - `GET /marketplace/catalog.json` serves `decapod.marketplace.public.v1` with `listings: []` (exact 2-key compatibility with accepted Pass 1 checks).
+  - `GET /marketplace/index.json` serves `decapod.marketplace.public-index.v1` declaring `catalog_state: "empty"`, `verified_release_count: 0`, all 6 availability states, all 7 informational Official plugin records (`official.handoff` with `pricing_tier: "free"` and `outside_paid_grid: true`), and `creator_preview` metadata (`/marketplace/creator/`, `local_zero_egress`, `coming_soon`, `decapod.skill-draft.v1`).
+- **`GET /marketplace/creator/` (`marketplace/creator/index.html`, `marketplace/creator/creator.css`, `marketplace/creator/creator.mjs`, `marketplace/skill-preview.mjs`, `sitemap.xml`, `llms.txt`):**
+  - Enforces strict zero-egress CSP (`default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'`), `<meta name="referrer" content="no-referrer">`, exact SHA-384 SRI hashes on `creator.css` and `creator.mjs`, Marketplace-first header navigation with official `/assets/logo-b.png`, `<noscript>` static fallback, and `Coming soon` third-party publishing disclosure.
+  - Accepts local file upload or pasted UTF-8 `SKILL.md`, inspects exact source text, byte length, `sha256:` content digest, parsed metadata, read-only capabilities (`capabilities`, `observe_graph`, `observe_delta`, `health`, `read_evidence`, `read_context`), platform compatibility, and Free or Monthly USD terms (`15%` platform commission / `85%` estimated publisher share explicitly labeled estimate-only, not accrued earnings or payout).
+  - Rejects multi-file selections, archives, executable scripts, active HTML, local dependency links, undeclared external resources, invalid/unsupported frontmatter, reserved official namespaces, and missing rights confirmation with specific actionable corrections; exports and round-trips canonical local unpublished `decapod.skill-draft.v1` JSON bundles (embedding an unadmitted `decapod.extension-manifest.v1` projection) with zero network egress.
+
 ## Sanitized Darkmatter Docs, Projection & Polished Public Routes (`docs_01max1d332ysjdch`)
 
 - **`GET /docs/darkmatter/architecture/` & `GET /docs/search-index.json`:** Expose clean six-boundary architecture documentation (`#1-cli-loopback-server` through `#6-local-vs-hosted-permission-boundary`) and synchronized offline search metadata with zero internal Go package paths and zero `U+2014` em-dashes.
@@ -773,8 +787,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7eec4dc7a89f459acb9e2346ff56a0283961dd6bafff612e91ce9bc89ff01a2d`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (24 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `62855c5821e33effcbc3b800d4b79a2accc5acdc932ff2c6c9d17489728f1340`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (25 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
