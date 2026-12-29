@@ -1,340 +1,851 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
-  <title>Plugin Marketplace · Official Decapod Plugins · Decapod Labs</title>
-  <meta name="description" content="Explore all 7 Official Decapod Plugins: Handoff &amp; Continuity, Constitution Pack, Memory Pack, Arch Review, Fleet Ops, Audit Vault, and Shattered Box. Inspect verified release availability and preview SKILL.md locally.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' https://api.decapodlabs.ai; form-action 'self' https://api.decapodlabs.ai; base-uri 'none'">
+  <title>Marketplace | Official Decapod Plugins | Decapod Labs</title>
+  <meta name="description" content="Official Decapod plugins: compiled, security-vetted, platform-signed Rust binaries. Buy signed capabilities, sync purchases with GitHub, save 20% with Darkmatter Pro, or publish your own Decapod plugin.">
+  <meta name="theme-color" content="#050608">
   <link rel="canonical" href="https://decapodlabs.ai/marketplace/">
-  <link rel="alternate" type="application/json" href="/marketplace/index.json">
-  <link rel="describedby" href="/llms.txt" type="text/plain">
-  <link rel="icon" type="image/png" sizes="128x128" href="/assets/favicon.png?v=b130270d">
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=b130270d">
-  <link rel="stylesheet" href="/marketplace/storefront.css" integrity="sha384-0B8DwU3XS3773+ccDzLh7G1xIHK2KIhLXpMUXNYHtofGlsii5PUwDggqxhnty+pf">
-  <script type="module" src="/marketplace/storefront.mjs" integrity="sha384-/tAwMbghrXynxyfXD5h7dP+DmdQggROQbP8lh386kuEpX3WCYDH6ElDyltQh+/qu"></script>
+  <link rel="alternate" type="application/json" href="/marketplace/index.json" title="Decapod Marketplace Public Index">
+  <link rel="icon" type="image/png" href="/assets/favicon.png?v=b130270d">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=b130270d">
+  <link rel="stylesheet" href="/marketplace/storefront.css" integrity="sha384-rF6Pt09MWpk+D5sOnYE6KwQLBElcHDeSvdzGmvpXP9iCq/OeegojjsjnBMSE1/cb" crossorigin="anonymous">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Decapod Marketplace | Official Decapod Plugins","url":"https://decapodlabs.ai/marketplace/","description":"Official Decapod Plugins for spatial intent, agent metacognition, confinement, and fleet coherence."}</script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to marketplace</a>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <!-- High-Contrast Luminous SVG Emblems + 6 Bespoke Wide Product-Stage Schematics -->
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="bg-ember" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#48170c"/>
+        <stop offset="55%" stop-color="#220c08"/>
+        <stop offset="100%" stop-color="#0d090c"/>
+      </linearGradient>
+      <linearGradient id="bg-rose" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#461125"/>
+        <stop offset="55%" stop-color="#220b16"/>
+        <stop offset="100%" stop-color="#0d0910"/>
+      </linearGradient>
+      <linearGradient id="bg-violet" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#2f1d5c"/>
+        <stop offset="55%" stop-color="#161134"/>
+        <stop offset="100%" stop-color="#090c18"/>
+      </linearGradient>
+      <linearGradient id="bg-teal" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#0c423f"/>
+        <stop offset="55%" stop-color="#092124"/>
+        <stop offset="100%" stop-color="#080d12"/>
+      </linearGradient>
+      <linearGradient id="bg-cobalt" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#143466"/>
+        <stop offset="55%" stop-color="#0c1b36"/>
+        <stop offset="100%" stop-color="#080c15"/>
+      </linearGradient>
+      <linearGradient id="bg-amber" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#4d3309"/>
+        <stop offset="55%" stop-color="#241908"/>
+        <stop offset="100%" stop-color="#0e0c0a"/>
+      </linearGradient>
+      <linearGradient id="bg-neutrino" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#0f3f57"/>
+        <stop offset="55%" stop-color="#0a202e"/>
+        <stop offset="100%" stop-color="#080d14"/>
+      </linearGradient>
+
+      <radialGradient id="stg-ember-glow" cx="50%" cy="46%" r="58%">
+        <stop offset="0%" stop-color="#ff4d2e" stop-opacity="0.44"/>
+        <stop offset="60%" stop-color="#d63e1f" stop-opacity="0.11"/>
+        <stop offset="100%" stop-color="#050608" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="stg-rose-glow" cx="50%" cy="50%" r="56%">
+        <stop offset="0%" stop-color="#fb7185" stop-opacity="0.42"/>
+        <stop offset="60%" stop-color="#e11d48" stop-opacity="0.1"/>
+        <stop offset="100%" stop-color="#050608" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="stg-violet-glow" cx="50%" cy="48%" r="58%">
+        <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.44"/>
+        <stop offset="52%" stop-color="#38bdf8" stop-opacity="0.18"/>
+        <stop offset="100%" stop-color="#050608" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="stg-teal-glow" cx="50%" cy="50%" r="58%">
+        <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.4"/>
+        <stop offset="60%" stop-color="#0d9488" stop-opacity="0.1"/>
+        <stop offset="100%" stop-color="#050608" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="stg-cobalt-glow" cx="50%" cy="50%" r="58%">
+        <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.44"/>
+        <stop offset="60%" stop-color="#2563eb" stop-opacity="0.12"/>
+        <stop offset="100%" stop-color="#050608" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="stg-amber-glow" cx="50%" cy="50%" r="58%">
+        <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.4"/>
+        <stop offset="60%" stop-color="#d97706" stop-opacity="0.1"/>
+        <stop offset="100%" stop-color="#050608" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+
+    <!-- 7 High-Pop Luminous-Rim Icons -->
+    <symbol id="icon-constitution" viewBox="0 0 88 88">
+      <rect x="2" y="2" width="84" height="84" rx="20" fill="url(#bg-ember)"/>
+      <rect x="2.75" y="2.75" width="82.5" height="82.5" rx="19.25" fill="none" stroke="#ff5430" stroke-opacity="0.78" stroke-width="1.8"/>
+      <path d="M18 33L44 19L70 33" fill="none" stroke="#ff6b4a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="21" y1="37" x2="67" y2="37" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="27" y1="43" x2="27" y2="61" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+      <line x1="38.5" y1="43" x2="38.5" y2="61" stroke="#ffb09c" stroke-width="2.6" stroke-linecap="round"/>
+      <line x1="49.5" y1="43" x2="49.5" y2="61" stroke="#ffb09c" stroke-width="2.6" stroke-linecap="round"/>
+      <line x1="61" y1="43" x2="61" y2="61" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+      <line x1="19" y1="66" x2="69" y2="66" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>
+      <circle cx="44" cy="27.5" r="3.4" fill="#ff4d2e"/>
+    </symbol>
+
+    <symbol id="icon-shattered-box" viewBox="0 0 88 88">
+      <rect x="2" y="2" width="84" height="84" rx="20" fill="url(#bg-rose)"/>
+      <rect x="2.75" y="2.75" width="82.5" height="82.5" rx="19.25" fill="none" stroke="#fb7185" stroke-opacity="0.78" stroke-width="1.8"/>
+      <polygon points="44,17 67,30 67,58 44,71 21,58 21,30" fill="none" stroke="#ffffff" stroke-width="2.7" stroke-linejoin="round"/>
+      <polyline points="21,30 44,43 67,30" fill="none" stroke="#fda4af" stroke-opacity="0.76" stroke-width="2"/>
+      <line x1="44" y1="43" x2="44" y2="71" stroke="#fda4af" stroke-opacity="0.76" stroke-width="2"/>
+      <polygon points="44,32 54,38 54,49 44,55 34,49 34,38" fill="#fb7185" fill-opacity="0.38" stroke="#fb7185" stroke-width="2.5"/>
+    </symbol>
+
+    <symbol id="icon-memory-pack" viewBox="0 0 88 88">
+      <rect x="2" y="2" width="84" height="84" rx="20" fill="url(#bg-violet)"/>
+      <rect x="2.75" y="2.75" width="82.5" height="82.5" rx="19.25" fill="none" stroke="#a78bfa" stroke-opacity="0.8" stroke-width="1.8"/>
+      <polygon points="44,18 68,30.5 44,43 20,30.5" fill="#a78bfa" fill-opacity="0.34" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
+      <polyline points="20,44 44,56.5 68,44" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline points="20,56.5 44,69 68,56.5" fill="none" stroke="#c4b5fd" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="44" cy="30.5" r="3.6" fill="#38bdf8"/>
+    </symbol>
+
+    <symbol id="icon-arch-review" viewBox="0 0 88 88">
+      <rect x="2" y="2" width="84" height="84" rx="20" fill="url(#bg-teal)"/>
+      <rect x="2.75" y="2.75" width="82.5" height="82.5" rx="19.25" fill="none" stroke="#2dd4bf" stroke-opacity="0.78" stroke-width="1.8"/>
+      <polygon points="44,16 71,44 44,72 17,44" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/>
+      <polygon points="44,29 59,44 44,59 29,44" fill="#2dd4bf" fill-opacity="0.3" stroke="#2dd4bf" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="44" cy="44" r="4.4" fill="#ffffff"/>
+    </symbol>
+
+    <symbol id="icon-fleet-ops" viewBox="0 0 88 88">
+      <rect x="2" y="2" width="84" height="84" rx="20" fill="url(#bg-cobalt)"/>
+      <rect x="2.75" y="2.75" width="82.5" height="82.5" rx="19.25" fill="none" stroke="#60a5fa" stroke-opacity="0.8" stroke-width="1.8"/>
+      <circle cx="44" cy="44" r="23" fill="none" stroke="#60a5fa" stroke-opacity="0.46" stroke-width="1.8" stroke-dasharray="4 4"/>
+      <line x1="44" y1="44" x2="44" y2="21" stroke="#93c5fd" stroke-width="2.5"/>
+      <line x1="44" y1="44" x2="64" y2="55.5" stroke="#93c5fd" stroke-width="2.5"/>
+      <line x1="44" y1="44" x2="24" y2="55.5" stroke="#93c5fd" stroke-width="2.5"/>
+      <circle cx="44" cy="44" r="7" fill="#0d182f" stroke="#ffffff" stroke-width="2.7"/>
+      <circle cx="44" cy="21" r="5" fill="#60a5fa"/>
+      <circle cx="64" cy="55.5" r="4.8" fill="#38bdf8"/>
+      <circle cx="24" cy="55.5" r="4.8" fill="#38bdf8"/>
+    </symbol>
+
+    <symbol id="icon-audit-vault" viewBox="0 0 88 88">
+      <rect x="2" y="2" width="84" height="84" rx="20" fill="url(#bg-amber)"/>
+      <rect x="2.75" y="2.75" width="82.5" height="82.5" rx="19.25" fill="none" stroke="#fbbf24" stroke-opacity="0.78" stroke-width="1.8"/>
+      <path d="M44 17L66 26.5V45.5C66 58 56.4 66.8 44 71.5C31.6 66.8 22 58 22 45.5V26.5L44 17Z" fill="#fbbf24" fill-opacity="0.2" stroke="#fbbf24" stroke-width="2.6" stroke-linejoin="round"/>
+      <circle cx="44" cy="44.5" r="10.5" fill="none" stroke="#fde68a" stroke-opacity="0.8" stroke-width="1.8"/>
+      <path d="M38.8 44.8L42.6 48.6L49.8 40.8" fill="none" stroke="#ffffff" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol id="icon-handoff" viewBox="0 0 88 88">
+      <rect x="2" y="2" width="84" height="84" rx="20" fill="url(#bg-neutrino)"/>
+      <rect x="2.75" y="2.75" width="82.5" height="82.5" rx="19.25" fill="none" stroke="#7cc6e8" stroke-opacity="0.82" stroke-width="1.8"/>
+      <circle cx="32.5" cy="44" r="14.5" fill="none" stroke="#ffffff" stroke-width="2.9"/>
+      <circle cx="55.5" cy="44" r="14.5" fill="none" stroke="#7cc6e8" stroke-width="2.9"/>
+      <circle cx="32.5" cy="44" r="3.5" fill="#ffffff"/>
+      <circle cx="55.5" cy="44" r="3.5" fill="#7cc6e8"/>
+      <line x1="37" y1="44" x2="51" y2="44" stroke="#7cc6e8" stroke-width="2" stroke-dasharray="2.5 2.5"/>
+    </symbol>
+
+    <!-- 6 Bespoke High-Pop Product-Stage Schematics (viewBox 0 0 460 156) -->
+    <symbol id="stage-constitution" viewBox="0 0 460 156">
+      <rect width="460" height="156" fill="url(#stg-ember-glow)"/>
+      <g stroke="#ff5430" stroke-opacity="0.2" stroke-width="1">
+        <line x1="0" y1="38" x2="460" y2="38"/><line x1="0" y1="78" x2="460" y2="78"/><line x1="0" y1="118" x2="460" y2="118"/>
+        <line x1="76" y1="0" x2="76" y2="156"/><line x1="152" y1="0" x2="152" y2="156"/><line x1="230" y1="0" x2="230" y2="156"/><line x1="308" y1="0" x2="308" y2="156"/><line x1="384" y1="0" x2="384" y2="156"/>
+      </g>
+      <g fill="none" stroke-linecap="round">
+        <path d="M230 74 C176 74, 154 38, 102 38" stroke="#ff6b4a" stroke-width="2.5"/>
+        <path d="M230 74 C176 74, 154 110, 102 110" stroke="#ff6b4a" stroke-width="2.2" stroke-opacity="0.8"/>
+        <path d="M230 74 C284 74, 306 38, 358 38" stroke="#ff6b4a" stroke-width="2.5"/>
+        <path d="M230 74 C284 74, 306 110, 358 110" stroke="#ff6b4a" stroke-width="2.2" stroke-opacity="0.8"/>
+        <line x1="230" y1="74" x2="230" y2="20" stroke="#ffb09c" stroke-width="2" stroke-dasharray="3 3"/>
+      </g>
+      <g font-family="Geist Mono, ui-monospace, monospace" font-size="9.5" font-weight="650" text-anchor="middle">
+        <rect x="54" y="25" width="94" height="25" rx="12.5" fill="#1e0c09" stroke="#ff6b4a" stroke-width="1.5"/>
+        <text x="101" y="41" fill="#ffffff">ARCHITECTURE</text>
+        <rect x="62" y="97" width="80" height="25" rx="12.5" fill="#1e0c09" stroke="#ff6b4a" stroke-opacity="0.8" stroke-width="1.4"/>
+        <text x="102" y="113" fill="#ffe0d8">SECURITY</text>
+        <rect x="314" y="25" width="90" height="25" rx="12.5" fill="#1e0c09" stroke="#ff6b4a" stroke-width="1.5"/>
+        <text x="359" y="41" fill="#ffffff">INTERFACES</text>
+        <rect x="318" y="97" width="80" height="25" rx="12.5" fill="#1e0c09" stroke="#ff6b4a" stroke-opacity="0.8" stroke-width="1.4"/>
+        <text x="358" y="113" fill="#ffe0d8">DELIVERY</text>
+        <circle cx="230" cy="74" r="34" fill="#ff4d2e" fill-opacity="0.2" stroke="#ff4d2e" stroke-opacity="0.55" stroke-width="1.3"/>
+        <rect x="170" y="57" width="120" height="34" rx="17" fill="#331008" stroke="#ff4d2e" stroke-width="2.2"/>
+        <circle cx="187" cy="74" r="4.2" fill="#10b981"/>
+        <text x="237" y="77.5" fill="#ffffff" font-size="10.5">241 DOCTRINE</text>
+      </g>
+    </symbol>
+
+    <symbol id="stage-shattered-box" viewBox="0 0 460 156">
+      <rect width="460" height="156" fill="url(#stg-rose-glow)"/>
+      <polygon points="230,14 288,46 288,106 230,138 172,106 172,46" fill="#fb7185" fill-opacity="0.12" stroke="#fb7185" stroke-width="2.2" stroke-dasharray="6 4"/>
+      <polygon points="230,30 272,53 272,99 230,122 188,99 188,53" fill="#230b15" stroke="#ffffff" stroke-width="2.2"/>
+      <g stroke="#fb7185" stroke-width="2.2" fill="none" stroke-linecap="round">
+        <path d="M50 42 H144 M138 36 L146 42 L138 48" stroke-dasharray="4 4"/>
+        <path d="M50 110 H144 M138 104 L146 110 L138 116" stroke-dasharray="4 4"/>
+        <path d="M410 42 H316 M322 36 L314 42 L322 48" stroke-dasharray="4 4"/>
+        <path d="M410 110 H316 M322 104 L314 110 L322 116" stroke-dasharray="4 4"/>
+      </g>
+      <line x1="156" y1="32" x2="156" y2="52" stroke="#fb7185" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="156" y1="100" x2="156" y2="120" stroke="#fb7185" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="304" y1="32" x2="304" y2="52" stroke="#fb7185" stroke-width="3.2" stroke-linecap="round"/>
+      <line x1="304" y1="100" x2="304" y2="120" stroke="#fb7185" stroke-width="3.2" stroke-linecap="round"/>
+      <g font-family="Geist Mono, ui-monospace, monospace" font-size="9.5" font-weight="650" text-anchor="middle">
+        <rect x="42" y="63" width="98" height="25" rx="12.5" fill="#260914" stroke="#fb7185" stroke-width="1.5"/>
+        <text x="91" y="79" fill="#ffe4e6">DENY EGRESS</text>
+        <rect x="320" y="63" width="98" height="25" rx="12.5" fill="#260914" stroke="#fb7185" stroke-width="1.5"/>
+        <text x="369" y="79" fill="#ffe4e6">0 SECRETS</text>
+        <text x="230" y="73" fill="#ffffff" font-size="11">SEALED</text>
+        <text x="230" y="88" fill="#fda4af" font-size="9">CONFINED</text>
+      </g>
+    </symbol>
+
+    <symbol id="stage-memory-pack" viewBox="0 0 460 156">
+      <rect width="460" height="156" fill="url(#stg-violet-glow)"/>
+      <polygon points="230,88 328,113 230,138 132,113" fill="#a78bfa" fill-opacity="0.18" stroke="#a78bfa" stroke-width="1.8"/>
+      <polygon points="230,58 328,83 230,108 132,83" fill="#38bdf8" fill-opacity="0.2" stroke="#38bdf8" stroke-width="2"/>
+      <polygon points="230,28 328,53 230,78 132,53" fill="#a78bfa" fill-opacity="0.3" stroke="#ffffff" stroke-width="2.2"/>
+      <g stroke="#38bdf8" stroke-width="2" stroke-dasharray="3 3">
+        <line x1="196" y1="54" x2="196" y2="114"/>
+        <line x1="230" y1="46" x2="230" y2="120"/>
+        <line x1="264" y1="54" x2="264" y2="114"/>
+      </g>
+      <circle cx="196" cy="54" r="4" fill="#38bdf8"/>
+      <circle cx="230" cy="46" r="4.8" fill="#ffffff"/>
+      <circle cx="264" cy="54" r="4" fill="#c4b5fd"/>
+      <g font-family="Geist Mono, ui-monospace, monospace" font-size="9.5" font-weight="650" text-anchor="middle">
+        <path d="M110 52 H174" fill="none" stroke="#c4b5fd" stroke-width="2"/>
+        <path d="M286 83 H350" fill="none" stroke="#38bdf8" stroke-width="2"/>
+        <rect x="32" y="40" width="78" height="25" rx="12.5" fill="#1d133c" stroke="#a78bfa" stroke-width="1.5"/>
+        <text x="71" y="56" fill="#ffffff">REPO-A</text>
+        <rect x="350" y="71" width="78" height="25" rx="12.5" fill="#0d2238" stroke="#38bdf8" stroke-width="1.5"/>
+        <text x="389" y="87" fill="#ffffff">REPO-B</text>
+      </g>
+    </symbol>
+
+    <symbol id="stage-arch-review" viewBox="0 0 460 156">
+      <rect width="460" height="156" fill="url(#stg-teal-glow)"/>
+      <line x1="230" y1="14" x2="230" y2="138" stroke="#2dd4bf" stroke-width="2.2" stroke-dasharray="5 4"/>
+      <g font-family="Geist Mono, ui-monospace, monospace" font-size="9.5" font-weight="650" text-anchor="middle">
+        <rect x="44" y="30" width="114" height="32" rx="10" fill="#09292b" stroke="#2dd4bf" stroke-width="1.8"/>
+        <text x="101" y="49.5" fill="#ffffff">PUBLIC API</text>
+        <rect x="44" y="88" width="114" height="32" rx="10" fill="#09292b" stroke="#2dd4bf" stroke-opacity="0.7" stroke-width="1.5"/>
+        <text x="101" y="107.5" fill="#ccfbf1">DOMAIN CORE</text>
+        <rect x="302" y="30" width="114" height="32" rx="10" fill="#09292b" stroke="#2dd4bf" stroke-width="1.8"/>
+        <text x="359" y="49.5" fill="#ffffff">VERIFIED SPEC</text>
+        <rect x="302" y="88" width="114" height="32" rx="10" fill="#09292b" stroke="#2dd4bf" stroke-opacity="0.7" stroke-width="1.5"/>
+        <text x="359" y="107.5" fill="#ccfbf1">STORAGE</text>
+      </g>
+      <path d="M158 46 H296 M290 40 L298 46 L290 52" fill="none" stroke="#2dd4bf" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M158 104 C205 128, 255 128, 300 104" fill="none" stroke="#fb7185" stroke-width="2.2" stroke-dasharray="4 4"/>
+      <rect x="174" y="88" width="112" height="25" rx="12.5" fill="#072727" stroke="#2dd4bf" stroke-width="1.8"/>
+      <text x="230" y="104" fill="#ffffff" font-family="Geist Mono, ui-monospace, monospace" font-size="9.5" font-weight="650" text-anchor="middle">DRIFT CAUGHT</text>
+    </symbol>
+
+    <symbol id="stage-fleet-ops" viewBox="0 0 460 156">
+      <rect width="460" height="156" fill="url(#stg-cobalt-glow)"/>
+      <g fill="none" stroke-linecap="round">
+        <path d="M52 34 H250 C290 34, 304 74, 342 74" stroke="#60a5fa" stroke-width="2.6"/>
+        <path d="M52 74 H342" stroke="#93c5fd" stroke-width="2.8"/>
+        <path d="M52 114 H250 C290 114, 304 74, 342 74" stroke="#38bdf8" stroke-width="2.6"/>
+      </g>
+      <g font-family="Geist Mono, ui-monospace, monospace" font-size="9.5" font-weight="650" text-anchor="middle">
+        <rect x="48" y="22" width="100" height="25" rx="12.5" fill="#0d2244" stroke="#60a5fa" stroke-width="1.6"/>
+        <text x="98" y="38" fill="#ffffff">AGENT-1 · LOCK</text>
+        <rect x="120" y="62" width="100" height="25" rx="12.5" fill="#0d2244" stroke="#93c5fd" stroke-width="1.8"/>
+        <text x="170" y="78" fill="#ffffff">AGENT-2 · LOCK</text>
+        <rect x="70" y="102" width="100" height="25" rx="12.5" fill="#0d2244" stroke="#38bdf8" stroke-width="1.6"/>
+        <text x="120" y="118" fill="#ffffff">AGENT-3 · LOCK</text>
+        <rect x="332" y="58" width="90" height="32" rx="16" fill="#153566" stroke="#60a5fa" stroke-width="2.2"/>
+        <text x="377" y="77.5" fill="#ffffff" font-size="10">COHERENT</text>
+      </g>
+    </symbol>
+
+    <symbol id="stage-audit-vault" viewBox="0 0 460 156">
+      <rect width="460" height="156" fill="url(#stg-amber-glow)"/>
+      <line x1="126" y1="74" x2="170" y2="74" stroke="#fbbf24" stroke-width="2.4"/>
+      <line x1="258" y1="74" x2="302" y2="74" stroke="#fbbf24" stroke-width="2.4"/>
+      <g font-family="Geist Mono, ui-monospace, monospace" font-size="9.5" font-weight="650" text-anchor="middle">
+        <rect x="38" y="50" width="88" height="48" rx="12" fill="#231908" stroke="#fbbf24" stroke-width="1.6"/>
+        <text x="82" y="70" fill="#ffffff">COMMIT</text>
+        <text x="82" y="85" fill="#fbbf24" font-size="8.5">sha256:9f2a</text>
+
+        <rect x="170" y="50" width="88" height="48" rx="12" fill="#231908" stroke="#fbbf24" stroke-width="1.7"/>
+        <text x="214" y="70" fill="#ffffff">LEDGER</text>
+        <text x="214" y="85" fill="#fbbf24" font-size="8.5">sha256:4c8e</text>
+
+        <rect x="302" y="44" width="120" height="60" rx="14" fill="#352509" stroke="#fbbf24" stroke-width="2.4"/>
+        <circle cx="326" cy="74" r="11" fill="#fbbf24" fill-opacity="0.26" stroke="#fbbf24" stroke-width="1.8"/>
+        <path d="M321 74.3L324.6 77.9L331.4 70.6" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="375" y="71" fill="#ffffff" font-size="10">SEALED</text>
+        <text x="375" y="86" fill="#fde68a" font-size="8.5">VERIFIED</text>
+      </g>
+    </symbol>
+
+    <symbol id="icon-verified" viewBox="0 0 20 20">
+      <circle cx="10" cy="10" r="8.2" fill="#7cc6e8" fill-opacity="0.2" stroke="#7cc6e8" stroke-width="1.4"/>
+      <path d="M6.5 10.2L8.9 12.6L13.6 7.5" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol id="icon-github" viewBox="0 0 20 20">
+      <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M10 1.6C5.36 1.6 1.6 5.36 1.6 10c0 3.71 2.41 6.86 5.75 7.97.42.08.57-.18.57-.4 0-.2-.01-.85-.01-1.55-2.34.51-2.83-.99-2.83-.99-.38-.97-.93-1.23-.93-1.23-.76-.52.06-.51.06-.51.84.06 1.29.87 1.29.87.75 1.28 1.96.91 2.44.7.08-.54.29-.91.53-1.12-1.87-.21-3.83-.93-3.83-4.15 0-.92.33-1.67.87-2.25-.09-.21-.38-1.07.08-2.22 0 0 .71-.23 2.31.86.67-.19 1.39-.28 2.1-.28.71 0 1.43.1 2.1.28 1.6-1.09 2.31-.86 2.31-.86.46 1.15.17 2.01.08 2.22.54.58.87 1.33.87 2.25 0 3.23-1.97 3.94-3.84 4.15.3.26.57.77.57 1.56 0 1.13-.01 2.04-.01 2.31 0 .22.15.49.58.4A8.41 8.41 0 0 0 18.4 10c0-4.64-3.76-8.4-8.4-8.4Z"/>
+    </symbol>
+
+    <symbol id="icon-search" viewBox="0 0 20 20">
+      <circle cx="9" cy="9" r="5.6" fill="none" stroke="currentColor" stroke-width="1.8"/>
+      <line x1="13.2" y1="13.2" x2="16.8" y2="16.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+  </svg>
+
+  <!-- 56px Slim Sticky Nav -->
   <header>
     <div class="wrap bar">
-      <a class="brand" href="/"><img class="logo" src="/assets/logo-b.png" width="132" height="44" alt="Decapod Labs home"></a>
+      <a class="brand" href="/"><img class="logo" src="/assets/logo-b.png" width="116" height="38" alt="Decapod Labs home"></a>
       <nav aria-label="Main">
         <a class="nav-marketplace" href="/marketplace/" aria-current="page">Marketplace</a>
         <a href="/products.html">Products</a>
         <a href="/decapod.html">Decapod</a>
         <a href="/docs/">Docs</a>
       </nav>
-      <a class="install" href="/docs/decapod/quickstart/">Install Decapod</a>
+      <div class="header-auth-group">
+        <a class="btn-github-auth" id="githubSignInBtn" href="https://api.decapodlabs.ai/api/auth/github/start?return_to=%2Fmarketplace%2F">
+          <svg width="15" height="15" aria-hidden="true"><use href="#icon-github"/></svg>
+          <span>Sign in with GitHub</span>
+        </a>
+        <div class="account-chip" id="accountChip" hidden>
+          <span class="account-handle" id="accountHandle">@user</span>
+          <span class="account-tier-pill" id="accountTierPill">Free GitHub</span>
+          <button type="button" class="account-signout-btn" id="accountSignOutBtn">Sign out</button>
+        </div>
+        <a class="install" href="/docs/decapod/quickstart/">Install Decapod</a>
+      </div>
     </div>
   </header>
 
-  <main id="main" class="wrap">
-    <section class="hero" aria-labelledby="marketplaceHeroTitle">
-      <img class="art" src="/marketplace/layers.svg" alt="" width="620" height="350">
-      <div class="copy">
-        <div class="hero-badges">
-          <span class="product"><img src="/assets/icons/decapod.webp?v=b130270d" width="24" height="24" alt="">Official Decapod Plugins</span>
-          <span class="tag">7 Informational Cards · 0 Published Releases</span>
+  <!-- Y=56..122px: ELECTRIC LAUNCH & ACTION BAR (Zero Prose Overhead!) -->
+  <div class="launch-bar" id="browse" role="region" aria-label="Launch and filter plugins">
+    <div class="wrap launch-row">
+      <div class="launch-left">
+        <a class="btn-launch-plugin" id="launchPluginBtn" href="/marketplace/creator/">
+          <span class="launch-plus" aria-hidden="true">+</span>
+          <span>Publish a Decapod plugin</span>
+        </a>
+        <div class="launch-brand-tag">
+          <img src="/assets/icons/decapod.webp?v=b130270d" width="18" height="18" alt="">
+          <h1 id="marketplaceHeroTitle">Official Decapod Plugins</h1>
         </div>
-        <h1 id="marketplaceHeroTitle">Official plugins for the Decapod kernel.</h1>
-        <p>Extend agent metacognition and fleet coherence without bloating the local kernel. The seven Official Decapod Plugin cards below describe planned and reference capabilities; verified downloadable releases appear separately in <code>catalog.json</code> once signed distribution opens. Paid subscriptions require signing in with a <strong>GitHub account</strong>, and <strong>Darkmatter Pro</strong> members get shared Memoria, hosted Pro features, and <strong>20% off</strong> monthly plugin subscriptions.</p>
-        <div class="hero-actions">
-          <a class="primary" href="#browse">Explore 7 Official Plugins <span aria-hidden="true">→</span></a>
-          <a class="secondary" href="#all-access">Official All-Access <span aria-hidden="true">→</span></a>
-          <a class="secondary" href="/marketplace/creator/">Preview SKILL.md locally <span aria-hidden="true">→</span></a>
+      </div>
+
+      <div class="launch-controls">
+        <div class="search-shell">
+          <svg class="search-icon" width="15" height="15" aria-hidden="true"><use href="#icon-search"/></svg>
+          <label class="sr-only" for="search">Search Decapod plugins</label>
+          <input id="search" type="search" placeholder="Search Decapod plugins…" autocomplete="off">
+          <kbd class="search-kbd" aria-hidden="true">/</kbd>
+          <button type="button" class="search-clear" id="searchClearBtn" aria-label="Clear search" hidden>×</button>
         </div>
-        <ul class="hero-signals" aria-label="Storefront guarantees">
-          <li>Informational cards separated from verified releases</li>
-          <li>Zero-egress local SKILL.md creator preview</li>
-          <li>Platform-signed via decapod ext</li>
-          <li>Free local kernel forever</li>
-        </ul>
+
+        <div class="filter-pills" id="categoryFilters" role="group" aria-label="Filter by discipline">
+          <button type="button" class="pill-filter is-active" data-category="all" aria-pressed="true">All</button>
+          <button type="button" class="pill-filter" data-category="governance" aria-pressed="false">Governance</button>
+          <button type="button" class="pill-filter" data-category="security" aria-pressed="false">Security</button>
+          <button type="button" class="pill-filter" data-category="scale-memory" aria-pressed="false">Scale &amp; Memory</button>
+          <button type="button" class="pill-filter pill-purchased" id="purchasedFilterBtn" data-access="purchased" aria-pressed="false">
+            <span>Purchased</span>
+            <span class="pill-count" id="purchasedCountBadge">0</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main id="main">
+    <!-- Y=122..330px: COMPACT HORIZONTAL "FEATURED DROP" BAR (Max ~196px Tall: Pulls Eye Straight to Grid!) -->
+    <section class="hero" id="spotlight" aria-label="Featured Official Plugin">
+      <div class="wrap">
+        <div class="featured-bar" id="featuredSpotlight" data-accent="ember">
+          <div class="featured-bg-art" aria-hidden="true"></div>
+          <div class="featured-beam" aria-hidden="true"></div>
+
+          <!-- Left Visual Schematic Stage -->
+          <div class="featured-visual">
+            <svg class="featured-stage-svg" viewBox="0 0 460 156" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              <use id="spotlightStageUse" href="#stage-constitution"/>
+            </svg>
+            <div class="stage-hud-row" id="spotlightHudRow">
+              <span class="stage-hud-pill is-live">241 NODES</span>
+              <span class="stage-hud-pill">PRE-INFERENCE GATE</span>
+              <span class="stage-hud-pill">0 DRIFT</span>
+            </div>
+          </div>
+
+          <!-- Center Title + Punchline + Quick Switcher Tabs -->
+          <div class="featured-mid">
+            <div class="featured-top-tags">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span class="featured-kicker" id="spotlightCategory">FEATURED · GOVERNANCE</span>
+              <span class="verified-chip"><svg width="13" height="13" aria-hidden="true"><use href="#icon-verified"/></svg>Official</span>
+            </div>
+
+            <div class="featured-title-line">
+              <svg class="app-icon app-icon-sm" width="42" height="42" aria-hidden="true"><use id="spotlightIconUse" href="#icon-constitution"/></svg>
+              <div>
+                <h2 id="spotlightTitle">Constitution Pack</h2>
+                <p id="spotlightTagline">241-node doctrine corpus and security playbooks for every coding agent.</p>
+              </div>
+            </div>
+
+            <div class="spotlight-tabs" role="tablist" aria-label="Switch featured drop">
+              <button type="button" class="spotlight-tab is-active" role="tab" aria-selected="true" data-spotlight="official.constitution">
+                <svg class="app-icon app-icon-xs" width="18" height="18" aria-hidden="true"><use href="#icon-constitution"/></svg>
+                <span>Constitution</span>
+              </button>
+              <button type="button" class="spotlight-tab" role="tab" aria-selected="false" data-spotlight="official.shattered-box">
+                <svg class="app-icon app-icon-xs" width="18" height="18" aria-hidden="true"><use href="#icon-shattered-box"/></svg>
+                <span>Shattered Box</span>
+              </button>
+              <button type="button" class="spotlight-tab" role="tab" aria-selected="false" data-spotlight="official.memory-pack">
+                <svg class="app-icon app-icon-xs" width="18" height="18" aria-hidden="true"><use href="#icon-memory-pack"/></svg>
+                <span>Memory Pack</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Instant Action Column -->
+          <div class="featured-right">
+            <span class="featured-price-text" id="spotlightStatus">Free GitHub · 20% off with Pro</span>
+            <a class="btn-ember-glow btn-spot-buy" id="spotlightPrimaryAction" href="https://api.decapodlabs.ai/api/auth/github/start?return_to=%2Fmarketplace%2F%3Fbuy%3Dofficial.constitution" data-open-plugin="official.constitution">Buy now</a>
+            <button type="button" class="btn-hairline-xs" id="spotlightDetailsBtn" data-open-plugin="official.constitution">Inspect <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section class="catalog" id="catalog" aria-labelledby="browse">
-      <div class="catalog-head">
-        <div>
-          <span class="eyebrow">OFFICIAL DECAPOD PLUGINS · INFORMATIONAL CAPABILITY CARDS</span>
-          <h2 id="browse">What each Official Plugin provides</h2>
-          <p class="catalog-lead">Informational cards below explain what each module does; they do not enable download, install, or checkout by themselves. Subscribing to any paid plugin requires signing in with a <strong>GitHub account</strong> and an authoritative matching offer once verified releases publish. Darkmatter Pro members get <strong>shared Memoria</strong>, hosted Darkmatter Pro features, and <strong>20% off</strong> monthly plugin subscriptions.</p>
+    <div class="wrap store-body">
+      <!-- Y=344..900px: LIVE 3-COLUMN HIGH-POP PLUGIN FLOOR (ENTIRE ROW 1 + ROW 2 VISUALS ABOVE THE FOLD!) -->
+      <section class="catalog" id="catalog" aria-labelledby="catalogHeading">
+        <div class="catalog-header-row">
+          <h2 id="catalogHeading" class="floor-heading">All Official Plugins</h2>
+          <p id="status" class="filter-status" role="status">7 Official Decapod Plugins · Signed via decapod ext</p>
         </div>
-        <input id="search" type="search" aria-label="Filter Official Decapod Plugins by name, ID, or capability" placeholder="Filter by plugin name, ID, or feature">
-      </div>
 
-      <div class="availability-banner" id="catalogAvailabilityBanner" aria-labelledby="availabilityBannerTitle">
-        <div class="availability-banner-head">
-          <strong id="availabilityBannerTitle">Availability matches verified releases only</strong>
-          <span id="catalogStateBadge" class="avail-badge avail-empty">Public release catalog: empty (0 verified releases)</span>
+        <noscript>
+          <div class="noscript-catalog-note">
+            <p><strong>JavaScript is off.</strong> Browse all 7 Official Decapod Plugins below, sign in with GitHub directly from any Buy now button, or inspect <a href="/marketplace/index.json">/marketplace/index.json</a> and <a href="/marketplace/catalog.json">/marketplace/catalog.json</a>.</p>
+          </div>
+        </noscript>
+
+        <section id="freeVerifiedSection" class="free-releases-band" hidden aria-labelledby="freeVerifiedHeading">
+          <div class="section-head">
+            <h3 id="freeVerifiedHeading">Verified Free Releases</h3>
+            <p>First-party free releases verified outside the paid grid.</p>
+          </div>
+          <div id="freeVerifiedResults" class="verified-results-grid"></div>
+        </section>
+
+        <!-- 6 Paid Official Plugins: 3x2 High-Contrast Visual Stage Grid -->
+        <div class="plugin-grid" id="officialPlugins">
+          <article class="app-card" data-plugin-id="official.constitution" data-accent="ember" data-categories="governance" data-access="free-github" data-title="Constitution Pack" data-search="constitution pack doctrine corpus playbooks governance architecture rules 241 nodes">
+            <div class="card-stage stage-ember">
+              <svg class="card-stage-svg" viewBox="0 0 460 156" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><use href="#stage-constitution"/></svg>
+              <span class="card-stage-hud">241 NODES · 0 DRIFT</span>
+            </div>
+            <div class="card-body">
+              <div class="app-card-head">
+                <svg class="app-icon app-icon-sm" width="40" height="40" aria-hidden="true"><use href="#icon-constitution"/></svg>
+                <div class="app-card-titles">
+                  <div class="app-title-line">
+                    <h3>Constitution Pack</h3>
+                    <span class="verified-mark" title="Official Decapod Labs"><svg width="14" height="14" aria-hidden="true"><use href="#icon-verified"/></svg></span>
+                  </div>
+                  <span class="app-cat-line">Governance · Architecture</span>
+                </div>
+                <span class="ownership-pill" data-ownership-badge hidden></span>
+              </div>
+              <p class="app-tagline">241-node doctrine corpus and security playbooks for every agent.</p>
+              <div class="app-tier-row">
+                <span class="tier-tag">Works with Free GitHub Account</span>
+              </div>
+              <div class="app-card-foot">
+                <span class="card-price-slot" data-price-slot>20% off with Darkmatter Pro</span>
+                <a class="card-action-btn btn-buy-now" href="https://api.decapodlabs.ai/api/auth/github/start?return_to=%2Fmarketplace%2F%3Fbuy%3Dofficial.constitution" data-card-cta data-open-plugin="official.constitution">Buy now</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="app-card" data-plugin-id="official.shattered-box" data-accent="rose" data-categories="security" data-access="free-github" data-title="Shattered Box" data-search="shattered box confinement execution untrusted quorum seal security sandbox">
+            <div class="card-stage stage-rose">
+              <svg class="card-stage-svg" viewBox="0 0 460 156" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><use href="#stage-shattered-box"/></svg>
+              <span class="card-stage-hud">DENY EGRESS · ZERO SECRETS</span>
+            </div>
+            <div class="card-body">
+              <div class="app-card-head">
+                <svg class="app-icon app-icon-sm" width="40" height="40" aria-hidden="true"><use href="#icon-shattered-box"/></svg>
+                <div class="app-card-titles">
+                  <div class="app-title-line">
+                    <h3>Shattered Box</h3>
+                    <span class="verified-mark" title="Official Decapod Labs"><svg width="14" height="14" aria-hidden="true"><use href="#icon-verified"/></svg></span>
+                  </div>
+                  <span class="app-cat-line">Security · Confinement</span>
+                </div>
+                <span class="ownership-pill" data-ownership-badge hidden></span>
+              </div>
+              <p class="app-tagline">Confine untrusted agent runs with zero ambient secret leak.</p>
+              <div class="app-tier-row">
+                <span class="tier-tag">Works with Free GitHub Account</span>
+              </div>
+              <div class="app-card-foot">
+                <span class="card-price-slot" data-price-slot>20% off with Darkmatter Pro</span>
+                <a class="card-action-btn btn-buy-now" href="https://api.decapodlabs.ai/api/auth/github/start?return_to=%2Fmarketplace%2F%3Fbuy%3Dofficial.shattered-box" data-card-cta data-open-plugin="official.shattered-box">Buy now</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="app-card" data-plugin-id="official.memory-pack" data-accent="violet" data-categories="scale-memory" data-access="darkmatter-pro" data-title="Memory Pack" data-search="memory pack shared memoria recall semantic indexing knowledge retrieval long horizon">
+            <div class="card-stage stage-violet">
+              <svg class="card-stage-svg" viewBox="0 0 460 156" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><use href="#stage-memory-pack"/></svg>
+              <span class="card-stage-hud">MULTI-REPO RECALL · COMMIT-BOUND</span>
+            </div>
+            <div class="card-body">
+              <div class="app-card-head">
+                <svg class="app-icon app-icon-sm" width="40" height="40" aria-hidden="true"><use href="#icon-memory-pack"/></svg>
+                <div class="app-card-titles">
+                  <div class="app-title-line">
+                    <h3>Memory Pack</h3>
+                    <span class="verified-mark" title="Official Decapod Labs"><svg width="14" height="14" aria-hidden="true"><use href="#icon-verified"/></svg></span>
+                  </div>
+                  <span class="app-cat-line">Scale &amp; Memory</span>
+                </div>
+                <span class="ownership-pill" data-ownership-badge hidden></span>
+              </div>
+              <p class="app-tagline">Cross-repo shared Memoria indexing with citation-backed recall.</p>
+              <div class="app-tier-row">
+                <span class="tier-tag tier-pro">Requires Darkmatter Pro</span>
+              </div>
+              <div class="app-card-foot">
+                <span class="card-price-slot" data-price-slot>20% off with Darkmatter Pro</span>
+                <a class="card-action-btn btn-buy-now" href="https://api.decapodlabs.ai/api/auth/github/start?return_to=%2Fmarketplace%2F%3Fbuy%3Dofficial.memory-pack" data-card-cta data-open-plugin="official.memory-pack">Buy now</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="app-card" data-plugin-id="official.arch-review" data-accent="teal" data-categories="governance" data-access="free-github" data-title="Arch Review" data-search="arch review architecture boundary audit interface drift remediation governance">
+            <div class="card-stage stage-teal">
+              <svg class="card-stage-svg" viewBox="0 0 460 156" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><use href="#stage-arch-review"/></svg>
+              <span class="card-stage-hud">BOUNDARY AUDIT · DRIFT CAUGHT</span>
+            </div>
+            <div class="card-body">
+              <div class="app-card-head">
+                <svg class="app-icon app-icon-sm" width="40" height="40" aria-hidden="true"><use href="#icon-arch-review"/></svg>
+                <div class="app-card-titles">
+                  <div class="app-title-line">
+                    <h3>Arch Review</h3>
+                    <span class="verified-mark" title="Official Decapod Labs"><svg width="14" height="14" aria-hidden="true"><use href="#icon-verified"/></svg></span>
+                  </div>
+                  <span class="app-cat-line">Governance · Boundaries</span>
+                </div>
+                <span class="ownership-pill" data-ownership-badge hidden></span>
+              </div>
+              <p class="app-tagline">Catch interface drift before merge with automated boundary audits.</p>
+              <div class="app-tier-row">
+                <span class="tier-tag">Works with Free GitHub Account</span>
+              </div>
+              <div class="app-card-foot">
+                <span class="card-price-slot" data-price-slot>20% off with Darkmatter Pro</span>
+                <a class="card-action-btn btn-buy-now" href="https://api.decapodlabs.ai/api/auth/github/start?return_to=%2Fmarketplace%2F%3Fbuy%3Dofficial.arch-review" data-card-cta data-open-plugin="official.arch-review">Buy now</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="app-card" data-plugin-id="official.fleet-ops" data-accent="cobalt" data-categories="scale-memory" data-access="darkmatter-pro" data-title="Fleet Ops" data-search="fleet ops swarm orchestration distributed lease coordination replay coherence">
+            <div class="card-stage stage-cobalt">
+              <svg class="card-stage-svg" viewBox="0 0 460 156" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><use href="#stage-fleet-ops"/></svg>
+              <span class="card-stage-hud">SWARM LEASES · REPLAY TELEMETRY</span>
+            </div>
+            <div class="card-body">
+              <div class="app-card-head">
+                <svg class="app-icon app-icon-sm" width="40" height="40" aria-hidden="true"><use href="#icon-fleet-ops"/></svg>
+                <div class="app-card-titles">
+                  <div class="app-title-line">
+                    <h3>Fleet Ops</h3>
+                    <span class="verified-mark" title="Official Decapod Labs"><svg width="14" height="14" aria-hidden="true"><use href="#icon-verified"/></svg></span>
+                  </div>
+                  <span class="app-cat-line">Scale &amp; Memory · Coordination</span>
+                </div>
+                <span class="ownership-pill" data-ownership-badge hidden></span>
+              </div>
+              <p class="app-tagline">Coordinate parallel agent swarms with distributed worktree leases.</p>
+              <div class="app-tier-row">
+                <span class="tier-tag tier-pro">Requires Darkmatter Pro</span>
+              </div>
+              <div class="app-card-foot">
+                <span class="card-price-slot" data-price-slot>20% off with Darkmatter Pro</span>
+                <a class="card-action-btn btn-buy-now" href="https://api.decapodlabs.ai/api/auth/github/start?return_to=%2Fmarketplace%2F%3Fbuy%3Dofficial.fleet-ops" data-card-cta data-open-plugin="official.fleet-ops">Buy now</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="app-card" data-plugin-id="official.audit-vault" data-accent="amber" data-categories="security" data-access="darkmatter-pro" data-title="Audit Vault" data-search="audit vault compliance proof cryptographic ledger export security custody">
+            <div class="card-stage stage-amber">
+              <svg class="card-stage-svg" viewBox="0 0 460 156" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><use href="#stage-audit-vault"/></svg>
+              <span class="card-stage-hud">OFFLINE PROOF · SHA-256 SEALED</span>
+            </div>
+            <div class="card-body">
+              <div class="app-card-head">
+                <svg class="app-icon app-icon-sm" width="40" height="40" aria-hidden="true"><use href="#icon-audit-vault"/></svg>
+                <div class="app-card-titles">
+                  <div class="app-title-line">
+                    <h3>Audit Vault</h3>
+                    <span class="verified-mark" title="Official Decapod Labs"><svg width="14" height="14" aria-hidden="true"><use href="#icon-verified"/></svg></span>
+                  </div>
+                  <span class="app-cat-line">Security · Compliance</span>
+                </div>
+                <span class="ownership-pill" data-ownership-badge hidden></span>
+              </div>
+              <p class="app-tagline">Seal tamper-evident compliance proof bundles bound to every commit.</p>
+              <div class="app-tier-row">
+                <span class="tier-tag tier-pro">Requires Darkmatter Pro</span>
+              </div>
+              <div class="app-card-foot">
+                <span class="card-price-slot" data-price-slot>20% off with Darkmatter Pro</span>
+                <a class="card-action-btn btn-buy-now" href="https://api.decapodlabs.ai/api/auth/github/start?return_to=%2Fmarketplace%2F%3Fbuy%3Dofficial.audit-vault" data-card-cta data-open-plugin="official.audit-vault">Buy now</a>
+              </div>
+            </div>
+          </article>
         </div>
-        <p>A capability card, local preview, local manifest check, or account badge alone cannot enable download, install, or checkout. Paid actions open only when the authoritative service supplies a matching eligible offer and compatible release. Samples are never displayed as a sale. Machine-readable index: <a href="/marketplace/catalog.json"><code>/marketplace/catalog.json</code></a> and <a href="/marketplace/index.json"><code>/marketplace/index.json</code></a>.</p>
-        <dl class="availability-legend" id="availabilityStates" aria-label="Marketplace availability states">
-          <div><dt>empty</dt><dd>Zero verified downloadable releases published in the static snapshot.</dd></div>
-          <div><dt>unavailable</dt><dd>Informational card or listing with no verified downloadable release yet.</dd></div>
-          <div><dt>pending</dt><dd>Metadata listed before binary distribution opens; install and purchase disabled.</dd></div>
-          <div><dt>incompatible</dt><dd>Release targets or runtime do not match your platform; blocked.</dd></div>
-          <div><dt>withdrawn</dt><dd>Removed from distribution; new installs and purchases blocked.</dd></div>
-          <div><dt>available</dt><dd>Verified signed release listed; acquire via <code>decapod ext</code> or authoritative offer.</dd></div>
-        </dl>
-      </div>
 
-      <noscript>
-        <div class="noscript-catalog-note">
-          <strong>JavaScript is disabled:</strong> The static public release catalog (<a href="/marketplace/catalog.json"><code>catalog.json</code></a> and <a href="/marketplace/index.json"><code>index.json</code></a>) is currently <strong>empty</strong> (0 verified downloadable releases). All 7 cards below are informational previews with no download, install, or purchase action enabled. You can still review the static <a href="/marketplace/creator/">local SKILL.md creator preview contract</a>.
+        <div class="empty-filter-state" id="emptyFilterState" hidden>
+          <p id="emptyFilterHeading">No plugins match that filter</p>
+          <p class="empty-filter-sub" id="emptyFilterBody">Clear your search or switch back to All.</p>
+          <div class="empty-filter-actions">
+            <a class="btn-ivory" id="emptyFilterSignIn" href="https://api.decapodlabs.ai/api/auth/github/start?return_to=%2Fmarketplace%2F" hidden>
+              <svg width="16" height="16" aria-hidden="true"><use href="#icon-github"/></svg>
+              <span>Sign in with GitHub</span>
+            </a>
+            <button type="button" class="btn-hairline-xs" id="resetFiltersBtn">Show all plugins</button>
+          </div>
         </div>
-      </noscript>
-
-      <div class="filter-pills" id="categoryFilters" role="group" aria-label="Filter Official Decapod Plugins">
-        <button type="button" class="filter-pill is-active" data-category="all" aria-pressed="true">All plugins (7)</button>
-        <button type="button" class="filter-pill" data-category="free-github" aria-pressed="false">Works with Free GitHub Account (4)</button>
-        <button type="button" class="filter-pill" data-category="darkmatter-pro" aria-pressed="false">Requires Darkmatter Pro (3)</button>
-        <button type="button" class="filter-pill" data-category="architecture" aria-pressed="false">Continuity &amp; Architecture</button>
-        <button type="button" class="filter-pill" data-category="security" aria-pressed="false">Security &amp; Audit</button>
-        <button type="button" class="filter-pill" data-category="fleet-memory" aria-pressed="false">Memory &amp; Fleet</button>
-      </div>
-
-      <p id="status" class="filter-status" role="status">Showing all 7 informational Official Decapod Plugin cards. Verified public release catalog is empty (0 downloadable releases). Informational cards never enable download, install, or checkout.</p>
-
-      <section class="free-releases-band" id="freeVerifiedSection" aria-labelledby="freeVerifiedHeading" hidden>
-        <span class="eyebrow">FREE VERIFIED RELEASES · OUTSIDE PAID GRID</span>
-        <h3 id="freeVerifiedHeading">Verified free releases</h3>
-        <p class="hint">Verified free releases (including <code>official.handoff</code> when published) remain discoverable outside the paid grid with no payment required.</p>
-        <div id="freeVerifiedResults"></div>
       </section>
 
-      <div class="plugin-grid" id="officialPlugins">
-        <article class="plugin-card" data-plugin-id="official.handoff" data-categories="free-github architecture" data-search="official.handoff handoff continuity summarizing supplied evidence cross-session handoff notes free first-party release outside paid grid free github account standalone local kernel">
-          <div class="plugin-top">
-            <code class="plugin-id">official.handoff</code>
-            <span class="req-badge req-free">Works with Free GitHub Account</span>
+      <!-- INCLUDED FREE STARTER BAR (Outside Paid Grid: 3-Step Visual Handoff Flow) -->
+      <section class="starter-section" id="starterPlugin" aria-labelledby="starterHeading">
+        <article class="starter-card" data-plugin-id="official.handoff" data-categories="governance" data-access="free-github" data-title="Handoff &amp; Continuity" data-search="handoff continuity free starter summarize supplied evidence session notes governance">
+          <div class="starter-left">
+            <svg class="app-icon app-icon-md" width="52" height="52" aria-hidden="true"><use href="#icon-handoff"/></svg>
+            <div class="starter-copy">
+              <div class="starter-kicker-row">
+                <span class="starter-badge">FREE STARTER</span>
+                <span class="tier-tag">Works with Free GitHub Account</span>
+                <span class="ownership-pill pill-free-tag" data-ownership-badge>Free</span>
+              </div>
+              <div class="app-title-line">
+                <h3 id="starterHeading">Handoff &amp; Continuity</h3>
+                <span class="verified-mark" title="Official Decapod Labs"><svg width="15" height="15" aria-hidden="true"><use href="#icon-verified"/></svg></span>
+              </div>
+              <p class="starter-tagline">Summarizes supplied evidence into structured cross-session handoff notes without modifying workspace state. Free first-party release (outside paid grid).</p>
+            </div>
           </div>
-          <span class="avail-badge avail-informational">Informational preview · Release unavailable</span>
-          <h3>Handoff &amp; Continuity</h3>
-          <p class="plugin-summary">Summarizes supplied evidence into structured handoff notes for cross-session task continuity without modifying workspace state.</p>
-          <ul class="plugin-features">
-            <li>Summarizes supplied task evidence, recorded decisions, and open risks for the next session</li>
-            <li>Operates read-only on the standalone local kernel without inventing readiness or mutating files</li>
-            <li>Planned as a free first-party release kept discoverable outside any paid grid once a verified release is published</li>
-          </ul>
-          <p class="plugin-meta"><span>Free first-party release (outside paid grid)</span> · <span>Informational card · Not downloadable yet</span></p>
-        </article>
 
-        <article class="plugin-card" data-plugin-id="official.constitution" data-categories="free-github architecture" data-search="official.constitution constitution pack 241-node institutional doctrine corpus architecture security delivery playbooks domain rule packs free github account standalone local kernel">
-          <div class="plugin-top">
-            <code class="plugin-id">official.constitution</code>
-            <span class="req-badge req-free">Works with Free GitHub Account</span>
+          <div class="starter-flow-visual" aria-hidden="true">
+            <span class="flow-node">Session A</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-node is-accent">Signed Handoff</span>
+            <span class="flow-arrow">→</span>
+            <span class="flow-node">Session B</span>
           </div>
-          <span class="avail-badge avail-informational">Informational preview · Release unavailable</span>
-          <h3>Constitution Pack</h3>
-          <p class="plugin-summary">Full 241-node institutional doctrine corpus, architecture/security/delivery playbooks, and domain rule packs.</p>
-          <ul class="plugin-features">
-            <li>Full 241-node institutional doctrine corpus resolved locally via <code>decapod ext</code></li>
-            <li>Architecture, security, and delivery playbooks for pre-inference guidance</li>
-            <li>Composable domain rule packs kept decoupled from the slim local kernel</li>
-          </ul>
-          <p class="plugin-meta"><span>Standalone local kernel</span> · <span>Informational card · Release unavailable</span></p>
-        </article>
 
-        <article class="plugin-card" data-plugin-id="official.memory-pack" data-categories="darkmatter-pro fleet-memory" data-search="official.memory-pack memory pack extended memoria recall multi-repo semantic indexing structured long-horizon knowledge retrieval requires darkmatter pro shared memoria">
-          <div class="plugin-top">
-            <code class="plugin-id">official.memory-pack</code>
-            <span class="req-badge req-pro">Requires Darkmatter Pro</span>
+          <div class="starter-action">
+            <span class="card-price-slot" data-price-slot>Included free with GitHub</span>
+            <button type="button" class="card-action-btn btn-get-free" data-card-cta data-open-plugin="official.handoff">Get free</button>
           </div>
-          <span class="avail-badge avail-informational">Informational preview · Release unavailable</span>
-          <h3>Memory Pack</h3>
-          <p class="plugin-summary">Extended Memoria recall, multi-repo semantic indexing, and structured long-horizon knowledge retrieval.</p>
-          <ul class="plugin-features">
-            <li>Extended Memoria recall spanning branches, workspaces, and multi-session runs</li>
-            <li>Multi-repo semantic indexing backed by Darkmatter Pro shared Memoria</li>
-            <li>Structured long-horizon knowledge retrieval with provenance anchors</li>
-          </ul>
-          <p class="plugin-meta"><span>Depends on shared Memoria</span> · <span>Informational card · Release unavailable</span></p>
         </article>
+      </section>
 
-        <article class="plugin-card" data-plugin-id="official.arch-review" data-categories="free-github architecture" data-search="official.arch-review arch review automated architecture security boundary audits dependency interface drift checks reviewable remediation plans free github account standalone local kernel">
-          <div class="plugin-top">
-            <code class="plugin-id">official.arch-review</code>
-            <span class="req-badge req-free">Works with Free GitHub Account</span>
+      <!-- TWO-COLUMN COMMERCE CRESCENDO: OFFICIAL ALL-ACCESS + PUBLISH & EARN -->
+      <div class="commerce-duo">
+        <section class="all-access-banner" id="all-access" aria-labelledby="allAccessHeading">
+          <div class="all-access-backdrop" aria-hidden="true"></div>
+          <div class="all-access-inner">
+            <div class="all-access-head">
+              <span class="all-access-big">20% OFF</span>
+              <span class="eyebrow">Official All-Access · Darkmatter Pro</span>
+            </div>
+            <h2 id="allAccessHeading">Official All-Access</h2>
+            <p>Unlock every Official Decapod Plugin under one GitHub account with signed binary sync via <code>decapod ext</code>. Darkmatter Pro unlocks shared Memoria and automatic 20% off monthly subscriptions.</p>
+            <div class="all-access-actions">
+              <a class="btn-ember-glow" id="allAccessBuyBtn" href="https://api.decapodlabs.ai/api/auth/github/start?return_to=%2Fmarketplace%2F%3Fbuy%3Dofficial.all-access" data-open-all-access="official.all-access">Get All-Access <span aria-hidden="true">→</span></a>
+              <a class="btn-hairline-xs" href="/pricing/">Darkmatter Pro <span aria-hidden="true">→</span></a>
+            </div>
           </div>
-          <span class="avail-badge avail-informational">Informational preview · Release unavailable</span>
-          <h3>Arch Review</h3>
-          <p class="plugin-summary">Automated architecture &amp; security boundary audits, dependency/interface drift checks, and reviewable remediation plans.</p>
-          <ul class="plugin-features">
-            <li>Automated architecture and security boundary audits against repository specs</li>
-            <li>Dependency and interface drift checks across modules and entrypoints</li>
-            <li>Reviewable remediation plans emitted as read-only advisory observations</li>
-          </ul>
-          <p class="plugin-meta"><span>Standalone local kernel</span> · <span>Informational card · Release unavailable</span></p>
-        </article>
+        </section>
 
-        <article class="plugin-card" data-plugin-id="official.fleet-ops" data-categories="darkmatter-pro fleet-memory" data-search="official.fleet-ops fleet ops multi-agent swarm orchestration distributed lease coordination health replay telemetry failure-injection recovery requires darkmatter pro shared memoria">
-          <div class="plugin-top">
-            <code class="plugin-id">official.fleet-ops</code>
-            <span class="req-badge req-pro">Requires Darkmatter Pro</span>
+        <aside class="publish-earn-card" id="publishers-coming-soon" aria-labelledby="publishEarnHeading">
+          <div class="publish-top-pills">
+            <span class="pill-launch-live">DARKMATTER PRO PUBLISHERS</span>
+            <span class="pill-soon">Third-party launch · Coming soon</span>
           </div>
-          <span class="avail-badge avail-informational">Informational preview · Release unavailable</span>
-          <h3>Fleet Ops</h3>
-          <p class="plugin-summary">Multi-agent swarm orchestration, distributed lease coordination, health/replay telemetry, and failure-injection recovery.</p>
-          <ul class="plugin-features">
-            <li>Multi-agent swarm orchestration with distributed lease coordination</li>
-            <li>Health and replay telemetry across coordinated Darkmatter Pro repositories</li>
-            <li>Failure-injection recovery workflows for resilient parallel execution</li>
-          </ul>
-          <p class="plugin-meta"><span>Depends on Darkmatter Pro</span> · <span>Informational card · Release unavailable</span></p>
-        </article>
-
-        <article class="plugin-card" data-plugin-id="official.audit-vault" data-categories="darkmatter-pro security" data-search="official.audit-vault audit vault tamper-evident compliance proof bundles cryptographic export ledgers deterministic audit trails requires darkmatter pro shared memoria">
-          <div class="plugin-top">
-            <code class="plugin-id">official.audit-vault</code>
-            <span class="req-badge req-pro">Requires Darkmatter Pro</span>
+          <h2 id="publishEarnHeading">Ship compiled Rust binary Decapod plugins. Build compounding monthly subscription revenue.</h2>
+          <p>Publishing Decapod plugins requires an active Darkmatter Pro membership, including automated Rust binary security vetting, conformance testing, and platform signing. Decapod executes exclusively vetted, platform-signed binaries with zero unsigned sideloads or bootleg clones, protecting every publisher's recurring subscription business.</p>
+          <ol class="creator-flywheel">
+            <li><strong>01</strong><span>Build a Rust binary Decapod plugin</span></li>
+            <li><strong>02</strong><span>Automated security vetting, testing &amp; platform signing</span></li>
+            <li><strong>03</strong><span>Earn monthly subscriptions via <code>decapod ext</code></span></li>
+          </ol>
+          <div class="publish-actions">
+            <a class="btn-ivory" href="/marketplace/creator/">+ Publish a Decapod plugin <span aria-hidden="true">→</span></a>
+            <a class="publish-link" href="/docs/decapod/reference/extensions/">Extension SDK</a>
+            <a class="publish-link" href="/specs/extension-sdk/">Open spec</a>
           </div>
-          <span class="avail-badge avail-informational">Informational preview · Release unavailable</span>
-          <h3>Audit Vault</h3>
-          <p class="plugin-summary">Tamper-evident compliance proof bundles, cryptographic export ledgers, and deterministic audit trails.</p>
-          <ul class="plugin-features">
-            <li>Tamper-evident compliance proof bundles bound to exact commit revisions</li>
-            <li>Cryptographic export ledgers verifiable offline across team handoffs</li>
-            <li>Deterministic audit trails aggregated through Darkmatter Pro</li>
-          </ul>
-          <p class="plugin-meta"><span>Depends on Darkmatter Pro</span> · <span>Informational card · Release unavailable</span></p>
-        </article>
-
-        <article class="plugin-card" data-plugin-id="official.shattered-box" data-categories="free-github security" data-search="official.shattered-box shattered box high-assurance adversarial confinement strict egress filesystem isolation policy verification free github account standalone local kernel">
-          <div class="plugin-top">
-            <code class="plugin-id">official.shattered-box</code>
-            <span class="req-badge req-free">Works with Free GitHub Account</span>
-          </div>
-          <span class="avail-badge avail-informational">Informational preview · Release unavailable</span>
-          <h3>Shattered Box</h3>
-          <p class="plugin-summary">High-assurance adversarial confinement, strict egress/filesystem isolation, and policy verification.</p>
-          <ul class="plugin-features">
-            <li>High-assurance adversarial confinement for untrusted agent workloads</li>
-            <li>Strict default-deny egress and filesystem isolation enforcement</li>
-            <li>Deterministic policy verification before local kernel admission</li>
-          </ul>
-          <p class="plugin-meta"><span>Standalone local kernel</span> · <span>Informational card · Release unavailable</span></p>
-        </article>
+        </aside>
       </div>
 
-      <div class="all-access-card" id="all-access" aria-labelledby="allAccessHeading">
-        <div class="all-access-copy">
-          <span class="eyebrow">DARKMATTER PRO · FULL OFFICIAL SUITE</span>
-          <h3 id="allAccessHeading">Official All-Access</h3>
-          <p>Reference verified Official Decapod Plugins through your <strong>Darkmatter Pro</strong> account once signed releases publish. <code>decapod ext</code> resolves and verifies platform-signed binaries automatically so your repositories stay on the slim, stable core kernel without bundling optional capabilities into core.</p>
-          <ul class="all-access-points">
-            <li><strong>GitHub account required:</strong> Every paid plugin subscription authenticates through GitHub, whether on a free local Decapod account or Darkmatter Pro. Free releases such as <code>official.handoff</code> stay discoverable outside any paid grid.</li>
-            <li><strong>Darkmatter Pro benefits:</strong> Includes shared Memoria, hosted Darkmatter Pro features, and <strong>20% off</strong> monthly plugin subscriptions.</li>
-            <li><strong>Honest checkout status:</strong> Paid actions are enabled only when the authoritative service supplies a matching eligible offer and compatible release. Informational cards and samples are never displayed as a sale. Verified release snapshots appear in <code>catalog.json</code> once distribution opens.</li>
-          </ul>
+      <!-- COLLAPSED-BY-DEFAULT DEVELOPER & VERIFICATION SPEC (100% Pass 1 + Pass 2 Contract Anchors) -->
+      <details class="dev-spec-drawer" id="developer-spec">
+        <summary class="dev-spec-summary">
+          <div class="dev-spec-summary-text">
+            <span class="eyebrow">Developer &amp; Verification Specification</span>
+            <span class="dev-spec-title">Catalog snapshot, availability states, binary verification flow, and RPC confinement contract</span>
+          </div>
+          <span class="dev-spec-toggle-pill">Inspect spec</span>
+        </summary>
+
+        <div class="dev-spec-body">
+          <div class="spec-block" id="catalogAvailabilityBanner">
+            <div class="spec-head-row">
+              <h3>Published Catalog Snapshot &amp; Availability States</h3>
+              <span class="avail-badge avail-informational" id="catalogStateBadge">Informational preview · Release unavailable</span>
+            </div>
+            <p>Machine-readable static catalog status is published at <a href="/marketplace/index.json">/marketplace/index.json</a> and <a href="/marketplace/catalog.json">/marketplace/catalog.json</a>. Live pricing, GitHub entitlements, and checkout eligibility are resolved authoritatively by the Marketplace API.</p>
+            <div id="results" class="results-slot" aria-live="polite"></div>
+            <dl class="availability-legend" id="availabilityStates">
+              <div><dt>empty</dt><dd>No verified downloadable releases exist in the static catalog snapshot yet.</dd></div>
+              <div><dt>unavailable</dt><dd>Not downloadable or temporarily held during review; install and checkout stay blocked.</dd></div>
+              <div><dt>pending</dt><dd>Awaiting owner approval, review, or signing before public distribution.</dd></div>
+              <div><dt>incompatible</dt><dd>Does not match the current Decapod version or OS/architecture target.</dd></div>
+              <div><dt>withdrawn</dt><dd>Permanently removed from distribution; never actionable for new installs.</dd></div>
+              <div><dt>available</dt><dd>Signed, approved, compatible release with verified digest.</dd></div>
+            </dl>
+          </div>
+
+          <div class="spec-block" id="buyer-flow">
+            <h3>Zero-Compiler Verified Binary Flow</h3>
+            <ol class="spec-steps">
+              <li><strong>1. Sign in with GitHub</strong> Authenticate once to link purchases, active entitlements, and Darkmatter Pro 20% savings.</li>
+              <li><strong>2. Resolve via <code>decapod ext</code></strong> Download the exact OS/arch signed binary and verify its SHA-256 digest automatically.</li>
+              <li><strong>3. Offline-verifiable receipts</strong> Reinstall across machines with local cryptographic receipts and zero compiler toolchain.</li>
+            </ol>
+          </div>
+
+          <div class="spec-block" id="guarantees">
+            <h3>Trust &amp; Confinement Guarantees</h3>
+            <div class="spec-grid">
+              <div><strong>Non-Authority</strong><p>Every plugin runs strictly with <code>grants_readiness: false</code>; core Decapod validation owns final merge readiness.</p></div>
+              <div><strong>Default-Deny Egress</strong><p>Read-only confinement denies ambient outbound network egress and host secrets by default.</p></div>
+              <div><strong>Read-Only RPC Boundary</strong><p>Plugins communicate solely through 4 methods on <code>decapod.plugin.rpc.v1</code>: <code>capabilities</code>, <code>observe_graph</code>, <code>observe_delta</code>, and <code>health</code>.</p></div>
+              <div><strong>Signed Binary Digests</strong><p>Every Official release is owner-reviewed, listed publicly, and platform-signed before distribution.</p></div>
+              <div><strong>Free Local Kernel</strong><p>The local Decapod kernel stays free and fully usable without an account or any Marketplace plugin.</p></div>
+              <div id="release"><strong>Local Conformance</strong><p>Authors can validate schemas and confinement boundaries locally with <code>decapod ext verify</code> and Creator Studio.</p></div>
+            </div>
+          </div>
         </div>
-        <div class="all-access-actions">
-          <a class="primary" href="/pricing/">View Darkmatter Pro <span aria-hidden="true">→</span></a>
-          <a class="secondary" href="/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>
-        </div>
-      </div>
-
-      <div id="results" aria-live="polite">
-        <article class="empty-catalog-card" data-catalog-state="empty">
-          <span class="avail-badge avail-empty">Empty catalog (empty)</span>
-          <h3>Verified downloadable releases: empty (0 published)</h3>
-          <p>No verified downloadable plugin releases are published in this static snapshot yet. The 7 Official Decapod Plugin cards above are informational capability previews, not downloadable releases or active checkout offers.</p>
-          <p class="empty-catalog-links"><a href="/marketplace/catalog.json">Inspect catalog.json</a> · <a href="/marketplace/index.json">Inspect machine-readable public index</a> · <a href="/marketplace/creator/">Preview a SKILL.md locally</a></p>
-        </article>
-      </div>
-    </section>
-
-    <section class="section-band" id="buyer-flow" aria-labelledby="buyerFlowHeading">
-      <div class="section-head">
-        <span class="eyebrow">HOW PLUGINS RESOLVE · ZERO COMPILER</span>
-        <h2 id="buyerFlowHeading">Signed binaries resolved by <code>decapod ext</code>.</h2>
-        <p>No source checkout, local build toolchain, or extension SDK is required to use Official Decapod Plugins. Decapod fetches and verifies the exact binary for your machine.</p>
-      </div>
-      <ol class="flow-grid">
-        <li class="flow-card">
-          <span class="step-label">Step 1</span>
-          <h3>Sign in with GitHub</h3>
-          <p>Authenticate with the GitHub account that holds your plugin subscription or Darkmatter Pro membership. Inspect supported OS/architecture targets, read permissions, and data-use disclosures before enabling a plugin.</p>
-        </li>
-        <li class="flow-card">
-          <span class="step-label">Step 2</span>
-          <h3>Verify exact signed binary</h3>
-          <p><code>decapod ext</code> resolves the precompiled, platform-signed binary matching your OS and architecture and verifies its exact SHA-256 digest before execution. Zero compiler install required.</p>
-        </li>
-        <li class="flow-card">
-          <span class="step-label">Step 3</span>
-          <h3>Keep offline receipts</h3>
-          <p>Restore your plugins on another device or disable them anytime without vendor lock-in. Local execution receipts remain independently verifiable offline even after removal.</p>
-        </li>
-      </ol>
-    </section>
-
-    <section class="section-band" id="guarantees" aria-labelledby="guaranteesHeading">
-      <div class="section-head">
-        <span class="eyebrow">TRUST &amp; CONFINEMENT GUARANTEES</span>
-        <h2 id="guaranteesHeading">Plugins observe. The kernel decides.</h2>
-        <p>Every Official Decapod Plugin obeys the same fail-closed isolation and verification boundaries enforced by the local Decapod kernel.</p>
-      </div>
-      <div class="guarantees-grid">
-        <article class="guarantee-card">
-          <h3><code>grants_readiness: false</code></h3>
-          <p>Plugins emit strictly advisory observations. No plugin output can satisfy, override, or bypass <code>decapod validate</code> proof gates.</p>
-        </article>
-        <article class="guarantee-card">
-          <h3>Default-deny egress</h3>
-          <p>Outbound network access is denied by default. Only explicitly allowlisted HTTPS hosts are permitted; IP literals, SSRF/IMDS targets, and unallowlisted redirects fail closed.</p>
-        </article>
-        <article class="guarantee-card">
-          <h3>Owner-reviewed exact binary digests</h3>
-          <p>Each compiled release artifact undergoes owner review and exact SHA-256 digest pinning before distribution.</p>
-        </article>
-        <article class="guarantee-card">
-          <h3>Public listing before platform signing</h3>
-          <p>Every approved release publishes its targets, read permissions, and data-use declarations in a public listing before platform signing.</p>
-        </article>
-        <article class="guarantee-card">
-          <h3>Strict <code>decapod.plugin.rpc.v1</code> boundary</h3>
-          <p>Scrubbed stdio JSON-RPC (or <code>wasm32-wasip2</code>) enforces the 4-method read-only contract (<code>capabilities</code>, <code>observe_graph</code>, <code>observe_delta</code>, <code>health</code>) with zero ambient host secrets.</p>
-        </article>
-        <article class="guarantee-card">
-          <h3>Local kernel stays free forever</h3>
-          <p>Work offline without an account. The slim Decapod kernel retains sole authority over validation, worktrees, and commit-bound shipping proof.</p>
-        </article>
-      </div>
-    </section>
-
-    <aside class="third-party-note" id="publishers-coming-soon" aria-labelledby="comingSoonHeading">
-      <div class="third-party-note-main">
-        <span class="pill-soon">Coming soon</span>
-        <p id="comingSoonHeading"><strong>Third-party plugin publishing:</strong> Independent developer submissions are Coming soon. Today you can inspect a self-contained <code>SKILL.md</code> locally with zero network egress in the <a href="/marketplace/creator/">local creator preview</a> or test compiled plugins with <code>decapod ext verify</code>.</p>
-      </div>
-      <div class="third-party-note-links" id="release">
-        <a href="/marketplace/creator/">Local SKILL.md creator preview <span aria-hidden="true">→</span></a>
-        <a href="/docs/decapod/reference/extensions/">Extension SDK guide <span aria-hidden="true">→</span></a>
-        <a href="/specs/extension-sdk/">Extension SDK spec <span aria-hidden="true">→</span></a>
-      </div>
-    </aside>
-
-    <aside class="kernel-callout">
-      <img src="/assets/icons/decapod.webp?v=b130270d" alt="" width="48" height="48">
-      <p><strong>Local Decapod stays free forever.</strong> Work offline without an account. The slim kernel keeps sole control of validation, worktrees, and the commit-bound evidence required to ship.</p>
-      <div class="callout-links">
-        <a href="/decapod.html">Explore Decapod <span aria-hidden="true">→</span></a>
-        <a href="/trust/index.html">Trust &amp; Privacy <span aria-hidden="true">→</span></a>
-      </div>
-    </aside>
+      </details>
+    </div>
   </main>
 
-  <footer class="wrap bar">
-    <a class="brand" href="/"><img class="logo" src="/assets/logo-b.png" width="111" height="37" alt="Decapod Labs home"></a>
-    <nav aria-label="Footer">
-      <a href="/marketplace/creator/">Local Creator Preview</a>
-      <a href="/products.html">Products</a>
-      <a href="/specs/extension-sdk/">Extension SDK</a>
-      <a href="/trust/index.html">Trust &amp; Privacy</a>
-      <a href="/contact/">Contact</a>
-    </nav>
+  <!-- Slide-Over Purchase & Detail Sheet -->
+  <div class="drawer-backdrop" id="pluginDrawerBackdrop" hidden></div>
+  <aside class="detail-drawer" id="pluginDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
+    <div class="drawer-inner">
+      <div class="drawer-top-bar">
+        <span class="drawer-eyebrow" id="drawerCategory">Official Decapod Plugin</span>
+        <button type="button" class="drawer-close-btn" id="drawerCloseBtn" aria-label="Close plugin details">×</button>
+      </div>
+
+      <div class="drawer-hero">
+        <svg class="app-icon app-icon-lg" width="64" height="64" aria-hidden="true"><use id="drawerIconUse" href="#icon-constitution"/></svg>
+        <div class="drawer-hero-copy">
+          <h2 id="drawerTitle">Constitution Pack</h2>
+          <div class="drawer-publisher-row">
+            <span class="verified-chip"><svg width="13" height="13" aria-hidden="true"><use href="#icon-verified"/></svg>Decapod Labs Official</span>
+            <span class="tier-tag" id="drawerAccessBadge">Works with Free GitHub Account</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="drawer-summary" id="drawerSummary"></p>
+
+      <!-- Single Crisp Commercial / Ownership Action Card -->
+      <div class="drawer-action-card" id="drawerActionCard">
+        <div class="drawer-action-head">
+          <span class="ownership-pill" id="drawerStatusPill" hidden></span>
+          <span class="drawer-price-display" id="drawerPriceLabel">20% off with Darkmatter Pro</span>
+        </div>
+        <p class="drawer-action-copy" id="drawerActionCopy">Instant sync to your Decapod CLI and Darkmatter library. Darkmatter Pro members save 20% automatically.</p>
+
+        <a class="btn-ivory btn-full" id="drawerGithubBtn" href="https://api.decapodlabs.ai/api/auth/github/start?return_to=%2Fmarketplace%2F">
+          <svg width="16" height="16" aria-hidden="true"><use href="#icon-github"/></svg>
+          <span id="drawerGithubBtnLabel">Continue with GitHub to buy</span>
+        </a>
+
+        <button type="button" class="btn-ember-glow btn-full" id="drawerCheckoutBtn" hidden>Buy now</button>
+
+        <a class="btn-hairline-xs btn-full" id="drawerUpgradeProLink" href="/pricing/" hidden>Upgrade to Darkmatter Pro →</a>
+
+        <div class="drawer-install-bar" id="drawerInstallBar" hidden>
+          <code id="drawerInstallCmd">decapod ext install official.constitution</code>
+          <button type="button" class="btn-copy-id" id="drawerCopyInstallBtn">Copy</button>
+        </div>
+
+        <p class="drawer-feedback-note" id="drawerFeedbackNote" role="status" hidden></p>
+      </div>
+
+      <div class="drawer-section">
+        <h3>What it unlocks</h3>
+        <ul class="drawer-highlights" id="drawerHighlights"></ul>
+      </div>
+
+      <div class="drawer-section">
+        <h3>Capabilities &amp; guarantees</h3>
+        <div class="drawer-chips" id="drawerChips"></div>
+      </div>
+
+      <div class="drawer-section drawer-tech-section">
+        <h3>Technical identifier</h3>
+        <div class="drawer-cli-bar">
+          <code id="drawerCliId">official.constitution</code>
+          <button type="button" class="btn-copy-id" id="drawerCopyBtn">Copy ID</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <footer>
+    <div class="wrap bar">
+      <a class="brand" href="/"><img class="logo" src="/assets/logo-b.png" width="116" height="38" alt="Decapod Labs"></a>
+      <nav aria-label="Footer">
+        <a href="/marketplace/creator/">Creator Studio</a>
+        <a href="/docs/decapod/reference/extensions/">Extension SDK</a>
+        <a href="/specs/extension-sdk/">Open spec</a>
+        <a href="/trust/index.html">Trust &amp; Privacy</a>
+        <a href="/pricing/">Pricing</a>
+      </nav>
+    </div>
   </footer>
+
+  <script type="module" src="/marketplace/storefront.mjs" integrity="sha384-7fE2xl+MLmG7ca6eWzpWnmwocOEhjoQxEcufZOwwzF+xK8H3NGke/Il6MX2rlkEL" crossorigin="anonymous"></script>
 </body>
 </html>

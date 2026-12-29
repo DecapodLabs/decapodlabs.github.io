@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "a698e3f6a0d589ad6353ffc0845eb7f4cf2dd34e",
+    "accepted_commit": "4977738f4b82ac2d59bed433fb2d8d14bec55d54",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -175,36 +175,49 @@
     }
   },
   "change": {
-    "id": "change_01MB0CTBMFT92WJ5P1DYKR0RAW",
-    "base_commit": "a698e3f6a0d589ad6353ffc0845eb7f4cf2dd34e",
+    "id": "change_marketplace_v3_commerce",
+    "base_commit": "4977738f4b82ac2d59bed433fb2d8d14bec55d54",
     "target_base": "origin/main"
+  },
+  "claims": {
+    "marketplace-v3-commerce-storefront": {
+      "statement": "Marketplace /marketplace/ ships a zero-scroll Obsidian Cinema commerce storefront with + Publish a Decapod plugin launch bar, live Featured Drop, 6 luminous visual-stage plugin cards, dedicated Free Starter bar, Official All-Access + Darkmatter Pro Rust binary publisher showcase, real /v1/marketplace/storefront/{state,checkout} + #auth_code GitHub OAuth wiring, full offline Deno suite pass, untouched scripts/check-site.ts Pass 1/Pass 2, and full V3 + Creator Chrome CDP proof atop 4977738f.",
+      "falsifier": "Any failure in scripts/check-site.ts, any Deno test suite, Chrome CDP above-the-fold/auth/mobile/Creator checks, SRI mismatch, U+2014 em-dash, visible official.xx/skill/cut/unavailable/preview clutter, unsafe DOM sink, portal manifest diff, or decapod validate.",
+      "status": "supported",
+      "proof_refs": [
+        "cdp-creator-stale-export:pass",
+        "cdp-v3:7-screenshots-inspected-pass",
+        "deno-test:all-26-suites-pass",
+        "scripts/check-site.ts:pass"
+      ]
+    }
   },
   "checkpoints": [
     {
-      "id": "chk_right_to_leave_01",
-      "summary": "Add The right to leave narrative, docs routing, reproducible clean-clone case study, strict agent-only Decapod docs boundary, and Deno regression tests",
-      "input_digest": "sha256:7f051d75c0b892a6eb985c2049fc3125760814a34288fdda2879eaf93e7f166a"
+      "id": "chk_marketplace_v3_rebased",
+      "summary": "V3 zero-scroll Obsidian Cinema Marketplace storefront with live /v1/marketplace/storefront/{state,checkout}, #auth_code GitHub OAuth, 6 visual-stage plugin cards, Darkmatter Pro signed Rust binary publisher showcase, full Deno suite pass, and 7 visually approved Chrome CDP renders atop 4977738f",
+      "input_digest": "sha256:43de94a945f4efb79d19173e325ae668d7f14cc5f75772dcdb94174c17efeb09"
     }
   ],
   "intents": {
-    "intent:change_01MB0CTBMFT92WJ5P1DYKR0RAW": {
+    "intent:run_marketplace_v3_rebased": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Keep scripts/check-site.ts, .decapod/config.toml, 106 cloud-app-manifest.json portal files, marketplace/creator/creator.mjs, zero U+2014 em-dashes, and zero selective-disclosure leaks intact."
       ],
       "constraints": [
-        "root"
+        "marketplace/, tests/marketplace_preview_371_test.ts, tests/marketplace_storefront_appstore_test.ts, .decapod/managed/specs/"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB0CTBMFT92WJ5P1DYKR0RAW",
+      "id": "intent:run_marketplace_v3_rebased",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Add The right to leave narrative, docs routing, reproducible case study, and tests",
-      "refined_intent": "Add The right to leave narrative, docs routing, reproducible case study, and tests",
+      "raw_intent": "Rebuild /marketplace/ with zero-scroll visual stages, live /v1/marketplace/storefront/{state,checkout} + #auth_code GitHub OAuth, exclusive Decapod Rust binary plugin commerce, and aligned zero-egress Creator Studio.",
+      "refined_intent": "Rebase verified V3 Marketplace changes cleanly atop latest origin/main (4977738f) and qualify through containerized Dual-Root decapod validate to publication_ready: true.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -217,7 +230,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Add The right to leave narrative, docs routing, reproducible case study, and tests",
+      "intent": "Deliver a zero-scroll Obsidian Cinema /marketplace/ storefront with + Publish a Decapod plugin launch bar, live Featured Drop, 6 luminous visual-stage plugin cards, dedicated Free Starter bar, Official All-Access + Darkmatter Pro Rust binary publisher showcase, live /v1/marketplace/storefront/{state,checkout} + #auth_code GitHub OAuth wiring, and aligned zero-egress Creator Studio atop origin/main (4977738f)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -225,82 +238,90 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Static HTML, docs routing, and case study additions fit existing site architecture with zero structural or runtime changes",
-          "reviewed_code_fingerprint": "82e3053de2c3a37c521a7cb24228b6fd5d4d61f6af696b59ccb74820d0ade529",
-          "reviewed_diff_fingerprint": "373b252483d322fc4116eab862d768cf758ce8f245cca356772418201f22406b",
-          "spec_material_hash": "9baf8332f83e603519fe28e67ab0d678e2573d974abca014fe262534e89e9a3a"
+          "reason": "Documented V3 zero-scroll Obsidian Cinema storefront, 6 bespoke visual product stages, live /v1/marketplace/storefront/{state,checkout} API wiring, #auth_code fragment bootstrap, and preserved Creator Studio and portal manifest atop 4977738f.",
+          "reviewed_code_fingerprint": "d1bddec6f781cd4253aa28a97fb812137e793b550b977cab182b1818e7e93aae",
+          "reviewed_diff_fingerprint": "4f549bebed79453bd1f9e016afa3923a4f1275edd15608ed3d2f7dfab95d7e04",
+          "spec_material_hash": "de86edf3907026fe74bf86e12975763801ef2d43d46337f4886d92e06fcda629"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Added /#right-to-leave, /docs/#right-to-leave, /research/cases/right-to-leave/, search-index routing, and agent-only Decapod docs surfaces",
-          "reviewed_code_fingerprint": "82e3053de2c3a37c521a7cb24228b6fd5d4d61f6af696b59ccb74820d0ade529",
-          "reviewed_diff_fingerprint": "373b252483d322fc4116eab862d768cf758ce8f245cca356772418201f22406b",
-          "spec_material_hash": "30d4aefcad5598387337671161e6bd3e05092c00c2a9e43e7bd1f51aa0d6a4e9"
+          "reason": "Documented /v1/marketplace/storefront/state, /v1/marketplace/storefront/checkout, #auth_code fragment scrubbing, exclusive Decapod plugin terminology, Darkmatter Pro publisher membership, and collapsed Pass 1 developer-spec drawer atop 4977738f.",
+          "reviewed_code_fingerprint": "d1bddec6f781cd4253aa28a97fb812137e793b550b977cab182b1818e7e93aae",
+          "reviewed_diff_fingerprint": "4f549bebed79453bd1f9e016afa3923a4f1275edd15608ed3d2f7dfab95d7e04",
+          "spec_material_hash": "51cc5ef1cea8c7fbd00e71a286a9c64906f7b3419422c7448d93aa09f1972e38"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Offline check-site, Deno regression suite, and Decapod governed publication workflow remain unchanged",
-          "reviewed_code_fingerprint": "82e3053de2c3a37c521a7cb24228b6fd5d4d61f6af696b59ccb74820d0ade529",
-          "reviewed_diff_fingerprint": "373b252483d322fc4116eab862d768cf758ce8f245cca356772418201f22406b",
-          "spec_material_hash": "36a89906e5100aaa55b1dcadddb3f957eab7af720fb689cc34ceb2110486bd89"
+          "reason": "Documented untouched check-site.ts Pass 1/Pass 2 parity, full 26-suite offline Deno regression coverage, and 7 visually inspected V3 Chrome CDP renders plus Creator stale-export verification atop 4977738f.",
+          "reviewed_code_fingerprint": "d1bddec6f781cd4253aa28a97fb812137e793b550b977cab182b1818e7e93aae",
+          "reviewed_diff_fingerprint": "4f549bebed79453bd1f9e016afa3923a4f1275edd15608ed3d2f7dfab95d7e04",
+          "spec_material_hash": "95ab65bd0b1929b2ddea01afc8eb4bce9665347f6c837e560a2dbbe4f7b081e2"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Trust Contract 1.0.2, selective-disclosure boundaries, zero em-dashes, and 106-file signed portal bundle remain untouched",
-          "reviewed_code_fingerprint": "82e3053de2c3a37c521a7cb24228b6fd5d4d61f6af696b59ccb74820d0ade529",
-          "reviewed_diff_fingerprint": "373b252483d322fc4116eab862d768cf758ce8f245cca356772418201f22406b",
-          "spec_material_hash": "96042bc3a94013cbc937339aca4c7b77f5566241f34161aef38326a78d0c7bcf"
+          "reason": "Documented #auth_code fragment scrubbing, fail-closed checkout URL allowlisting, authenticated:false anti-spoofing, compiled platform-signed Rust binary exclusivity, and zero selective-disclosure leaks atop 4977738f.",
+          "reviewed_code_fingerprint": "d1bddec6f781cd4253aa28a97fb812137e793b550b977cab182b1818e7e93aae",
+          "reviewed_diff_fingerprint": "4f549bebed79453bd1f9e016afa3923a4f1275edd15608ed3d2f7dfab95d7e04",
+          "spec_material_hash": "1d7a2e3221bfc15c0301b0f9a92eedcf42fa0ddeab164232eea58b6317b9da29"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Add The right to leave narrative, docs routing, reproducible case study, and tests",
+      "title": "Rebuild Marketplace storefront with zero-scroll visual stages, live API checkout, and Rust plugin commerce",
       "todo_ids": [
-        "feat_01mb0cm8p19d36nv"
+        "code_01mb07cwqhr8wmd3"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798532253Z"
+      "updated_at": "1798534229Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Keep scripts/check-site.ts, .decapod/config.toml, 106 cloud-app-manifest.json portal files, marketplace/creator/creator.mjs, zero U+2014 em-dashes, and zero selective-disclosure leaks intact."
       ],
-      "artifact_hash": "sha256:d04ee76c9689682e24e66901147a5efcf81a2d5a4504d3cd456e9e4778726112",
+      "artifact_hash": "sha256:f61b14549727736ca294ad25692b07d58f93af6ffa15659ad01150b2836dff5e",
       "checks": [
         {
-          "name": "deno-test-suite",
+          "name": "cdp_creator_stale_export_race",
           "status": "passed"
         },
         {
-          "name": "static-source",
+          "name": "cdp_v3_zero_scroll_and_auth",
+          "status": "passed"
+        },
+        {
+          "name": "deno_test_suite_all",
+          "status": "passed"
+        },
+        {
+          "name": "scripts_check_site_v3",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB0CTBMFT92WJ5P1DYKR0RAW",
+            "intent_id": "intent:run_marketplace_v3_rebased",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB0CTBMFT92WJ5P1DYKR0RAW",
+            "intent_id": "intent:run_marketplace_v3_rebased",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB0CTC84CTADJNMVZK327CVB",
+            "detail": "trajectory:run_marketplace_v3_rebased",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB0CTBMFT92WJ5P1DYKR0RAW",
+            "intent_id": "intent:run_marketplace_v3_rebased",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -309,45 +330,42 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB0CTC84CTADJNMVZK327CVB": {
+          "run_marketplace_v3_rebased": {
             "evidence_only": true,
-            "id": "branch_01MB0CTC84CTADJNMVZK327CVB",
-            "intent_id": "intent:change_01MB0CTBMFT92WJ5P1DYKR0RAW",
+            "id": "run_marketplace_v3_rebased",
+            "intent_id": "intent:run_marketplace_v3_rebased",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "verification",
+                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "index.html",
-                  "docs/index.html",
-                  "docs/decapod/quickstart/index.html",
-                  "decapod.html",
-                  "index.html",
-                  "products.html",
-                  "enterprise/index.html",
-                  "README.md",
-                  "docs/index.html",
-                  "docs/search-index.json",
-                  "research/cases/right-to-leave/index.html",
-                  "research/index.html",
-                  "sitemap.xml",
-                  "decapod.html",
-                  "docs/decapod/quickstart/index.html",
-                  "docs/decapod/index.html",
-                  "docs/decapod/introduction/index.html",
-                  "docs/decapod/mental-model/index.html",
-                  "docs/decapod/workflows/single-agent/index.html",
-                  "docs/decapod/workflows/multi-agent/index.html",
-                  "docs/decapod/concepts/interoperability/index.html",
-                  "tests/right_to_leave_317_test.ts",
-                  "tests/docs_portal_test.ts"
+                  "scripts/check-site.ts",
+                  "marketplace/index.html",
+                  "marketplace/storefront.css",
+                  "marketplace/storefront.mjs",
+                  "marketplace/index.html",
+                  "marketplace/storefront.css",
+                  "marketplace/storefront.mjs",
+                  "marketplace/creator/creator.css",
+                  "marketplace/creator/index.html",
+                  "tests/marketplace_preview_371_test.ts",
+                  "tests/marketplace_storefront_appstore_test.ts",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "Rebased cleanly atop origin/main (4977738f); untouched scripts/check-site.ts and all 26 Deno suites pass 100%; 7 V3 Chrome CDP renders visually inspected and approved."
                 ],
                 "proof_refs": [
-                  "static-source",
-                  "deno-test-suite"
+                  "scripts_check_site_v3",
+                  "deno_test_suite_all",
+                  "cdp_v3_zero_scroll_and_auth",
+                  "cdp_creator_stale_export_race"
                 ],
                 "scope": [
-                  "root"
+                  "marketplace/, tests/marketplace_preview_371_test.ts, tests/marketplace_storefront_appstore_test.ts, .decapod/managed/specs/"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -356,47 +374,41 @@
           }
         }
       },
-      "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [],
+      "declared_commands": [
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. --allow-env tests/"
+      ],
+      "evidence": [
+        "Rebased cleanly atop origin/main (4977738f); untouched scripts/check-site.ts and all 26 Deno suites pass 100%; 7 V3 Chrome CDP renders visually inspected and approved."
+      ],
       "inspected_files": [
-        "decapod.html",
-        "docs/decapod/quickstart/index.html",
-        "docs/index.html",
-        "index.html"
+        "marketplace/index.html",
+        "marketplace/storefront.css",
+        "marketplace/storefront.mjs",
+        "scripts/check-site.ts"
       ],
-      "intent_id": "intent:change_01MB0CTBMFT92WJ5P1DYKR0RAW",
+      "intent_id": "intent:run_marketplace_v3_rebased",
       "modified_files": [
-        "README.md",
-        "decapod.html",
-        "docs/decapod/concepts/interoperability/index.html",
-        "docs/decapod/index.html",
-        "docs/decapod/introduction/index.html",
-        "docs/decapod/mental-model/index.html",
-        "docs/decapod/quickstart/index.html",
-        "docs/decapod/workflows/multi-agent/index.html",
-        "docs/decapod/workflows/single-agent/index.html",
-        "docs/index.html",
-        "docs/search-index.json",
-        "enterprise/index.html",
-        "index.html",
-        "products.html",
-        "research/cases/right-to-leave/index.html",
-        "research/index.html",
-        "sitemap.xml",
-        "tests/docs_portal_test.ts",
-        "tests/right_to_leave_317_test.ts"
-      ],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "marketplace/creator/creator.css",
+        "marketplace/creator/index.html",
+        "marketplace/index.html",
+        "marketplace/storefront.css",
+        "marketplace/storefront.mjs",
+        "tests/marketplace_preview_371_test.ts",
+        "tests/marketplace_storefront_appstore_test.ts"
       ],
       "repo_scope": [
-        "root"
+        "marketplace/, tests/marketplace_preview_371_test.ts, tests/marketplace_storefront_appstore_test.ts, .decapod/managed/specs/"
       ],
-      "run_id": "branch_01MB0CTC84CTADJNMVZK327CVB",
+      "run_id": "run_marketplace_v3_rebased",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01mb0cm8p19d36nv",
+      "task_id": "code_01mb07cwqhr8wmd3",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
