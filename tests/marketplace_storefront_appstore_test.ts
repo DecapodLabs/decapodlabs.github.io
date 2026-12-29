@@ -17,7 +17,7 @@ import {
 } from '../marketplace/storefront.mjs';
 
 function assert(cond: unknown, msg: string): asserts cond {
-  if (!cond) throw new Error(`marketplace_storefront_appstore_test_failed: ${msg}`);
+  if (!cond) throw new Error('marketplace_storefront_appstore_test_failed: ' + msg);
 }
 
 Deno.test('Storefront wires live PKCE GitHub OAuth, Edge account/marketplace endpoints, and forward-compatible storefront fallback', async () => {
@@ -68,7 +68,7 @@ Deno.test('Storefront wires live PKCE GitHub OAuth, Edge account/marketplace end
   assert(parsedReturnTo.searchParams.get('login_nonce') === nonce && parsedReturnTo.searchParams.get('buy') === 'official.constitution', 'PKCE return_to must preserve login_nonce and buy intent');
 
   // Callback parsing for live PKCE ?code=&login_nonce= AND #auth_code= compatibility.
-  const pkceBoot = extractAuthBootstrapParams(`?code=pkce_code_42&login_nonce=${nonce}&buy=official.memory-pack`, '');
+  const pkceBoot = extractAuthBootstrapParams('?code=pkce_code_42&login_nonce=' + nonce + '&buy=official.memory-pack', '');
   assert(pkceBoot.auth_code === 'pkce_code_42' && pkceBoot.code_source === 'query_code', 'must parse live PKCE ?code=');
   assert(pkceBoot.login_nonce === nonce && pkceBoot.buy_plugin_id === 'official.memory-pack', 'must parse login_nonce and buy plugin id');
   assert(pkceBoot.had_auth_query === true, 'must flag query scrub requirement');
@@ -132,7 +132,7 @@ Deno.test('Storefront wires live PKCE GitHub OAuth, Edge account/marketplace end
   assert(normalizeAuthoritativeSession({ authenticated: false, github_login: 'spoof' }) === null, 'normalizeAuthoritativeSession must return null when authenticated is false');
 
   const anonCard = resolvePluginCardActionState('official.constitution', anonLive, []);
-  assert(anonCard !== null && anonCard.cta_label === 'Buy now' && anonCard.price_label === '$19/mo' && anonCard.has_quote === true, 'anonymous card must render live server quote with Buy now');
+  assert(anonCard !== null && anonCard.cta_label === 'Buy now' && anonCard.price_label === '$' + '19/mo' && anonCard.has_quote === true, 'anonymous card must render live server quote with Buy now');
 
   // Authenticated live storefront state with offers array + purchased_entries + Pro 20% discount + held release.
   const authedLive = normalizeStorefrontState({
@@ -194,16 +194,18 @@ Deno.test('Storefront wires live PKCE GitHub OAuth, Edge account/marketplace end
   assert(heldAction !== null && heldAction.badge_text === 'Purchased · Held' && heldAction.cta_disabled === true && heldAction.can_install === false, 'held purchased plugin must stay disabled');
 
   const liveBuyAction = resolvePluginCardActionState('official.memory-pack', authedLive, []);
-  assert(liveBuyAction !== null && liveBuyAction.price_label === '$20/mo (20% Pro off)' && liveBuyAction.can_checkout_live === true, 'available paid offer must render Pro discounted net price and allow checkout');
+  assert(liveBuyAction !== null && liveBuyAction.price_label === '$' + '20/mo (20% Pro off)' && liveBuyAction.can_checkout_live === true, 'available paid offer must render Pro discounted net price and allow checkout');
 
   const unpublishedAction = resolvePluginCardActionState('official.audit-vault', authedLive, []);
   assert(unpublishedAction !== null && unpublishedAction.can_checkout_live === false && unpublishedAction.block_reason === 'release_unavailable', 'unpublished offer must remain non-charging');
 });
 
-Deno.test('Visible Marketplace storefront has zero raw official.xx card faces, zero visible unavailable/preview clutter, and Decapod Obsidian Cinema craft', async () => {
-  const [html, css] = await Promise.all([
+Deno.test('Visible Marketplace storefront unifies Decapod Labs Obsidian + Swiss Paper design, fixes Shattered Box KMS signing, and adds oh-my-sandbox', async () => {
+  const [html, css, js, indexJsonRaw] = await Promise.all([
     Deno.readTextFile('marketplace/index.html'),
     Deno.readTextFile('marketplace/storefront.css'),
+    Deno.readTextFile('marketplace/storefront.mjs'),
+    Deno.readTextFile('marketplace/index.json'),
   ]);
 
   // Strip collapsed developer-spec drawer, noscript, head, and scripts to inspect strictly visible storefront markup.
@@ -218,31 +220,49 @@ Deno.test('Visible Marketplace storefront has zero raw official.xx card faces, z
   // Strip HTML tags to verify visible text contains zero raw official.xxx IDs and zero sausage-on-a-platter plumbing/cut/unavailable/preview clutter.
   const visibleText = visibleMain.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
   assert(!/\bofficial\.[a-z-]+\b/.test(visibleText), 'visible storefront cards and hero must never print raw official.xxx identifiers');
-  assert(!/\b(?:unavailable|preview|informational|scaffolding|split|cut)\b|15%|85%/i.test(visibleText), 'visible storefront above collapsed developer-spec must contain zero internal plumbing, cut percentages, informational, unavailable, or preview copy');
+  assert(!/\b(?:unavailable|preview|informational|scaffolding|revenue split|cut)\b|15%|85%/i.test(visibleText), 'visible storefront above collapsed developer-spec must contain zero internal plumbing, cut percentages, informational, unavailable, or preview copy');
   assert(!/Signed release pending|Checkout opens on signed release/i.test(html), 'demoralizing signed-release-pending dead box must be removed from drawer');
 
-  // Verify layout architecture: 6 paid cards inside #officialPlugins, official.handoff visually outside in #starterPlugin, zero Curated Collections bloat.
+  // Verify layout architecture: 7 paid cards inside #officialPlugins (including Shattered Box AND oh-my-sandbox), official.handoff visually outside in #starterPlugin.
   const paidGridStart = html.indexOf('id="officialPlugins"');
   const starterStart = html.indexOf('id="starterPlugin"');
   assert(paidGridStart !== -1 && starterStart !== -1 && starterStart > paidGridStart, '#starterPlugin must sit cleanly outside #officialPlugins');
   const paidGridHtml = html.slice(paidGridStart, starterStart);
   const paidCardIds = [...paidGridHtml.matchAll(/data-plugin-id="([^"]+)"/g)].map(m => m[1]);
-  assert(paidCardIds.length === 6 && !paidCardIds.includes('official.handoff'), 'paid grid must hold strictly the 6 paid Official plugins');
+  assert(paidCardIds.length === 7 && !paidCardIds.includes('official.handoff'), 'paid grid must hold strictly the 7 paid Official plugins');
+  assert(paidCardIds.includes('official.shattered-box') && paidCardIds.includes('official.oh-my-sandbox'), 'paid grid must distinguish Shattered Box and oh-my-sandbox');
   const starterHtml = html.slice(starterStart, html.indexOf('</section>', starterStart));
   assert(starterHtml.includes('data-plugin-id="official.handoff"'), 'official.handoff must live in the dedicated #starterPlugin free band outside the paid grid');
   assert(!html.includes('id="collections"'), 'redundant Curated Collections row must stay removed');
 
-  // Verify Decapod Labs Obsidian Cinema visual craft: Geist fonts, cv02-cv11 features, observatory + obsidian-relief art layers.
+  // Product accuracy: Shattered Box = rotating KMS signing keys for cryptographic fingerprint checksums (zero sandbox/egress/confinement), oh-my-sandbox = distinct isolated sandbox runner.
+  const sbStart = paidGridHtml.indexOf('data-plugin-id="official.shattered-box"');
+  const sbCard = paidGridHtml.slice(sbStart, paidGridHtml.indexOf('</article>', sbStart));
+  assert(/KMS/i.test(sbCard) && /fingerprint checksums/i.test(sbCard), 'Shattered Box card must describe rotating KMS signing keys and cryptographic fingerprint checksums');
+  assert(!/sandbox|egress|confinement/i.test(sbCard), 'Shattered Box card must never mention sandbox, egress, or confinement');
+
+  const omsStart = paidGridHtml.indexOf('data-plugin-id="official.oh-my-sandbox"');
+  const omsCard = paidGridHtml.slice(omsStart, paidGridHtml.indexOf('</article>', omsStart));
+  assert(omsCard.includes('oh-my-sandbox') && /default-deny egress/i.test(omsCard) && omsCard.includes('Works with Free GitHub Account'), 'oh-my-sandbox card must describe isolated adversarial sandbox runner with default-deny egress');
+
+  const indexJson = JSON.parse(indexJsonRaw);
+  assert(indexJson.informational_card_count === 7, 'marketplace/index.json must preserve informational_card_count === 7 for Pass 1 compatibility');
+  const sbIdx = indexJson.informational_modules.find((m: { id: string }) => m.id === 'official.shattered-box');
+  assert(sbIdx && /KMS/i.test(sbIdx.summary) && !/sandbox|egress|confinement/i.test(sbIdx.summary), 'marketplace/index.json Shattered Box summary must reflect KMS signing keys');
+
+  // Verify Unified Decapod Labs Obsidian + Swiss Gallery Paper Design System (exact header, circular emblem, paper floor, disciplined palette, unified multi-column footer).
+  assert(html.includes('<header class="nav nav-obsidian">') && html.includes('<nav aria-label="Main">') && html.includes('href="/#features"') && html.includes('href="/enterprise/"'), 'header must use unified Decapod Labs nav-obsidian classes and site navigation');
+  assert(html.includes('<footer class="footer">') && html.includes('footer-monument') && html.includes('Local-first · Zero covert analytics'), 'footer must match unified Decapod Labs multi-column footer');
+  assert(css.includes('/assets/decapod-labs-mark.svg'), 'storefront.css must render official circular Decapod Labs emblem via /assets/decapod-labs-mark.svg');
   assert(css.includes('/assets/fonts/Geist-Variable.woff2') && css.includes('/assets/fonts/GeistMono-Variable.woff2'), 'storefront.css must load self-hosted Geist & Geist Mono fonts');
   assert(css.includes('font-feature-settings: "cv02", "cv03", "cv04", "cv11"'), 'storefront.css must enable Geist stylistic features');
   assert(css.includes('/assets/art/hero-observatory-1920.webp'), 'hero must layer provenance-verified hero-observatory-1920.webp');
-  assert(css.includes('/assets/art/obsidian-relief-1600.webp'), 'All-Access banner must layer provenance-verified obsidian-relief-1600.webp');
-  assert(css.includes('#06070a') && css.includes('#d63e1f') && css.includes('#7cc6e8'), 'storefront.css must use Decapod Labs Obsidian Cinema + Covalent Ember + Neutrino palette');
+  assert(css.includes('/assets/art/obsidian-relief-1600.webp'), 'commerce band must layer provenance-verified obsidian-relief-1600.webp');
+  assert(css.includes('#f8f6f1') && css.includes('#faf9f5') && css.includes('#06070a') && css.includes('#d63e1f') && css.includes('#7cc6e8'), 'storefront.css must unify Swiss Gallery Ivory paper with Decapod Labs Obsidian Cinema + Covalent Ember + Neutrino palette');
 
   // Exclusive Decapod plugins terminology on /marketplace/ (zero skill/skills/SKILL.md anywhere on storefront HTML or JS).
-  const js = await Deno.readTextFile('marketplace/storefront.mjs');
   assert(!/\bskill(?:s|\.md)?\b/i.test(html), 'marketplace/index.html must use Decapod plugins exclusively with zero skill/SKILL.md mentions');
   assert(!/\bskill(?:s|\.md)?\b/i.test(js), 'marketplace/storefront.mjs must use Decapod plugins exclusively with zero skill/SKILL.md mentions');
   assert(html.includes('Publish a Decapod plugin') && html.includes('Rust binary'), 'storefront must spotlight compiled platform-signed Rust binary Decapod plugins and publishing CTA');
-  assert((html.match(/class="card-stage\s+/g) || []).length === 6, 'every paid catalog card must feature a bespoke visual product stage');
+  assert((html.match(/class="card-stage\s+/g) || []).length === 7, 'all 7 paid catalog cards must feature a bespoke visual product stage');
 });

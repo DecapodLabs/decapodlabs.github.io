@@ -1,5 +1,13 @@
 # Interfaces
 
+## Unified Marketplace Surface, `Shattered Box` KMS & `oh-my-sandbox` Catalog Interface (`feat_01mb1zk1n79c45eh`)
+
+- **`GET /marketplace/` (`marketplace/index.html`, `marketplace/storefront.css`, `marketplace/storefront.mjs`):**
+  - Renders the shared Decapod Labs `<header class="nav nav-obsidian">` with `<nav aria-label="Main">` starting with `<a class="nav-marketplace" href="/marketplace/" aria-current="page">Marketplace</a>` plus core site routes (`Features`, `Architecture`, `Products`, `For teams`, `Research`, `Docs`, `Pricing`), live PKCE `Sign in with GitHub`, and `Install Decapod`, paired with the unified multi-column `.footer-monument` footer.
+  - Exposes 7 paid Official plugin `<article data-plugin-id="...">` cards inside `#officialPlugins` (`official.constitution`, `official.shattered-box` [KMS signing key rotation & split-authority threshold fingerprint checksums], `official.oh-my-sandbox` [isolated adversarial sandbox runner with default-deny egress], `official.memory-pack`, `official.arch-review`, `official.fleet-ops`, `official.audit-vault`) plus `official.handoff` in `#starterPlugin` outside the paid grid, with refreshed SHA-384 `integrity` digests on `storefront.css` and `storefront.mjs`.
+  - Preserves exact live PKCE OAuth (`https://api.decapodlabs.ai/auth?provider=github&return_to=...`), Edge `/functions/v1/decapod-onboarding/{config,account-status,marketplace-platform}` + `/auth/v1/{token,user,logout}` + forward-compatible `/v1/marketplace/storefront/{state,checkout}` exports, and collapsed `<details id="developer-spec">` Pass 1 anchors.
+- **`GET /marketplace/index.json`:** Updates `official.shattered-box` summary to rotating KMS signing keys and split-authority threshold attestation for cryptographic fingerprint checksums while keeping `informational_card_count: 7`, `catalog_state: "empty"`, and `verified_release_count: 0`.
+
 ## Post-Deploy Live Marketplace Synthetic Smoke Interface (`feat_01mb1wq0pew6mt6s`, `#380`)
 
 - **CLI & Module Exports (`scripts/check-marketplace-live.mjs`):**
@@ -853,7 +861,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2b0ac0fdaef84a9567d8209474409182b63b4f9c1cd77e61a8ebf75f85e8f142`
+- Repository signal fingerprint: `c4b9bb4215a727f0c2611ec9c7528c5d73e3d60941c591c76751e8a3329fde34`
 - Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (29 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
