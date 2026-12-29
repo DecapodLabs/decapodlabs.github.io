@@ -1,5 +1,10 @@
 # Architecture
 
+## Unified Obsidian Cinema + Swiss Gallery Paper Marketplace Architecture (`feat_01mb1zk1n79c45eh`)
+
+- **Shared `decapodlabs.ai` Surface Rhythm & Disciplined Schematic Sprite (`marketplace/index.html`, `marketplace/storefront.css`):** Aligns `/marketplace/` onto the exact site CSS tokens (`#06070a`/`#0b0d12` Obsidian Cinema, `#f8f6f1`/`#faf9f5` Swiss Gallery Paper, `/assets/decapod-labs-mark.svg` circular brand emblem via `::before` matching `styles.css`, self-hosted Geist & Geist Mono typography, and unified `.footer-monument`). Replaces multi-hue rainbow gradients with 7 machined dark-obsidian inline SVG schematic stages (`#stage-constitution`, `#stage-shattered-box` for rotating KMS key epochs and 2-of-3 quorum fingerprint checksum attestation, `#stage-oh-my-sandbox` for default-deny egress isolated sandbox runner chambers, `#stage-memory-pack`, `#stage-arch-review`, `#stage-fleet-ops`, `#stage-audit-vault`) rendered strictly in Warm Ivory, Covalent Ember, and Neutrino Silver-Blue. Balances the 7-card desktop grid cleanly by stretching a trailing single-card remainder (`data-grid-remainder="1"` + `.is-wide-orphan`) horizontally while reverting dynamically to 3-up rows on 3-card filtered views.
+- **Catalog Model & Preserved Auth/Pass-1 Boundaries (`marketplace/storefront.mjs`, `marketplace/index.json`):** Registers `official.oh-my-sandbox` alongside updated `official.shattered-box` KMS signing metadata in `OFFICIAL_PLUGIN_CATALOG` and dynamic filter grid balancing inside `filterPluginCards()`, preserves all live S256 PKCE GitHub OAuth (`/auth?provider=github`) and Edge account/marketplace endpoints untouched, updates `official.shattered-box` summary in `marketplace/index.json` while keeping `informational_card_count: 7` for Dual-Root Pass 1 compatibility, and leaves `marketplace/creator/`, `scripts/check-site.ts`, `.decapod/config.toml`, and all 106 `cloud-app-manifest.json` files byte-untouched.
+
 ## Post-Deploy Marketplace Live-Origin Synthetic Smoke Architecture (`feat_01mb1wq0pew6mt6s`, `#380`)
 
 - **Zero-Dependency Dual-Runtime Synthetic Engine (`scripts/check-marketplace-live.mjs`):** Built exclusively on standard WebCrypto (`crypto.subtle.digest('SHA-384', ...)`), `fetch`, `URL`, and `TextDecoder` so the exact same ES module executes cleanly under both Deno 2.9+ and Node.js 20+ with zero external packages and zero browser storage or HTML sinks. Separates pure exported validators (`computeSriSha384`, `extractDeclaredSri`, `validateSriParity`, `validateMarketplaceHygiene`, `validateOnboardingConfigResponse`, `validateAuthRedirectChain`) from the injectable `runLiveMarketplaceSmoke({ fetchImpl, ... })` orchestrator so unit tests verify every assertion offline with deterministic mocked responses.
@@ -672,7 +677,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2b0ac0fdaef84a9567d8209474409182b63b4f9c1cd77e61a8ebf75f85e8f142`
+- Repository signal fingerprint: `c4b9bb4215a727f0c2611ec9c7528c5d73e3d60941c591c76751e8a3329fde34`
 - Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (29 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

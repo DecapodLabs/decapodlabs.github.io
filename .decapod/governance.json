@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "1516eb11b4b1cf6b90037f55781b2becfff9c0a8",
+    "accepted_commit": "a511a9935f27ed3654260d1d3d81a7a423e74f8a",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -175,59 +175,48 @@
     }
   },
   "change": {
-    "id": "change_marketplace_live_smoke_380",
-    "base_commit": "1516eb11b4b1cf6b90037f55781b2becfff9c0a8",
+    "id": "change_01MB1ZMGP95FQ3EWDPBM8EY51Y",
+    "base_commit": "a511a9935f27ed3654260d1d3d81a7a423e74f8a",
     "target_base": "origin/main"
   },
   "claims": {
-    "marketplace-live-smoke-380": {
-      "statement": "Post-deploy live-origin synthetic smoke check (scripts/check-marketplace-live.mjs + .github/workflows/marketplace-live-smoke.yml) verifies live /marketplace/ and /marketplace/creator/ HTTP 200, exact 4-asset SHA-384 SRI parity, zero legacy scaffolding or em-dashes, live onboarding config github auth enabled, and live two-hop 302 GitHub OAuth redirect chain with full offline positive and negative controls and 0 gatekeeper violations atop 1516eb11.",
-      "falsifier": "Any failure in scripts/check-site.ts, tests/marketplace_live_smoke_380_test.ts, live scripts/check-marketplace-live.mjs run, gatekeeper check, SRI mismatch, write workflow permissions, U+2014 em-dash, selective-disclosure leak, or decapod validate.",
+    "claim-marketplace-unified-kms-sandbox": {
+      "statement": "marketplace/index.html, marketplace/storefront.css, marketplace/storefront.mjs, and marketplace/index.json unify /marketplace/ onto the exact decapodlabs.ai Obsidian Cinema + Swiss Gallery Ivory Paper design system with circular /assets/decapod-labs-mark.svg emblem, disciplined Warm Ivory/Covalent Ember/Neutrino schematics, accurate Shattered Box rotating KMS signing keys and split-authority threshold fingerprint checksums (zero sandbox copy), distinct oh-my-sandbox isolated sandbox runner card, balanced 7-card desktop layout, live S256 PKCE GitHub OAuth, updated SHA-384 SRI digests, zero U+2014 em-dashes, 136/136 Deno tests passing, and 0px overflow across 1440/768/390/320 viewports.",
+      "falsifier": "Any failure in scripts/check-site.ts (Pass 1 or Pass 2), any of the 28 Deno test suites, Gatekeeper safety check, SRI parity, em-dash/selective-disclosure scan, Headless Chrome overflow/console checks, or containerized decapod validate.",
       "status": "supported",
       "proof_refs": [
-        "deno-test:all-suites-pass",
-        "gatekeeper:0-violations",
-        "live-smoke:ok-sri-4-oauth-302-chain",
-        "scripts/check-site.ts:pass"
+        "decapod validate --verbose --format json",
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. --allow-env tests/"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_marketplace_live_smoke_380_rebased",
-      "summary": "Rebased #380 post-deploy live-origin Marketplace smoke check cleanly atop 1516eb11",
-      "input_digest": "sha256:152609059e1116c71a085b17d7d5ffa88ec7e9f9881af2d38af1fb6108f441f0"
-    },
-    {
-      "id": "chk_marketplace_live_smoke_380_reconciled",
-      "summary": "Reconciled .decapod/config.toml reviewed_sources_digest atop 1516eb11 for #380",
-      "input_digest": "sha256:ac6820c8c39baf3c59c51bf1baeb0b9484472a4003c290b016abac98b77d3cd6"
-    },
-    {
-      "id": "chk_marketplace_live_smoke_380_final",
-      "summary": "Re-reviewed canonical specs and reconciled digests for #380 atop 1516eb11",
-      "input_digest": "sha256:40f461668b04a939395dbecb58e1523eae80da8228103466c4bfa6acc82076e4"
+      "id": "checkpoint-marketplace-unified-kms-sandbox",
+      "summary": "Unified /marketplace/ into decapodlabs.ai Obsidian Cinema + Swiss Gallery Paper design system, fixed Shattered Box to rotating KMS signing keys and split-authority fingerprint checksums, added distinct oh-my-sandbox plugin, refreshed SRI and living specs, verified 136/136 Deno tests, 0 gatekeeper violations, and 5 Chrome visual renders.",
+      "input_digest": "sha256:8bcf5573e77c5c8fec6f72525b36737117d6e61fa708e67e1d13a658773a13a3"
     }
   ],
   "intents": {
-    "intent:run_marketplace_live_smoke_380_rebased": {
+    "intent:change_01MB1ZMGP95FQ3EWDPBM8EY51Y": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Keep marketplace/, scripts/check-site.ts, all 106 cloud-app-manifest.json portal files, read-only contents:read workflow permissions, zero U+2014 em-dashes, and zero selective-disclosure leaks intact."
+        "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "scripts/check-marketplace-live.mjs, .github/workflows/marketplace-live-smoke.yml, tests/marketplace_live_smoke_380_test.ts, .decapod/config.toml, .decapod/managed/specs/"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:run_marketplace_live_smoke_380_rebased",
+      "id": "intent:change_01MB1ZMGP95FQ3EWDPBM8EY51Y",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Add post-deploy live-origin synthetic smoke check for /marketplace/ SRI, zero-404 load, hygiene, and PKCE GitHub OAuth redirect (#380).",
-      "refined_intent": "Rebase verified #380 smoke checker, read-only workflow, and offline tests cleanly atop latest origin/main (1516eb11) and qualify via containerized Dual-Root decapod validate.",
+      "raw_intent": "Unify /marketplace/ into Decapod Labs design system, fix Shattered Box KMS signing copy, and add oh-my-sandbox",
+      "refined_intent": "Unify /marketplace/ into Decapod Labs design system, fix Shattered Box KMS signing copy, and add oh-my-sandbox",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -240,98 +229,100 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Implement scripts/check-marketplace-live.mjs (read-only Deno/Node synthetic verifier checking HTTP 200, SHA-384 SRI parity, zero legacy scaffolding/em-dashes, onboarding config github provider, and two-hop 302 GitHub OAuth redirect chain), read-only post-deploy workflow .github/workflows/marketplace-live-smoke.yml, and offline positive/negative regression suite tests/marketplace_live_smoke_380_test.ts atop 1516eb11.",
+      "intent": "Unify /marketplace/ into the exact shared decapodlabs.ai Obsidian Cinema + Swiss Gallery Paper design system, fix Shattered Box to rotating KMS signing keys and split-authority threshold attestation for cryptographic fingerprint checksums, and add oh-my-sandbox as a distinct isolated sandbox runner Official plugin while preserving live PKCE GitHub OAuth, zero em-dashes, untouched scripts/check-site.ts, and 106-file portal custody.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "decapod validate",
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. --allow-env tests/"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-reviewed after config.toml digest reconciliation atop 1516eb11.",
-          "reviewed_code_fingerprint": "2b0ac0fdaef84a9567d8209474409182b63b4f9c1cd77e61a8ebf75f85e8f142",
-          "reviewed_diff_fingerprint": "328510d5c55665e908aa967b943a8287833474a3c1a2cdb68a03c2443dcfa2b3",
-          "spec_material_hash": "d2a7c56aec5e5a6b9fcf831e1b0d3ec8b55594fcaefc3038173c741b531f33fe"
+          "reason": "Updated ARCHITECTURE.md for unified decapodlabs.ai Marketplace design, Shattered Box KMS signing accuracy, distinct oh-my-sandbox plugin, and preserved Pass 1/Pass 2 boundaries.",
+          "reviewed_code_fingerprint": "c4b9bb4215a727f0c2611ec9c7528c5d73e3d60941c591c76751e8a3329fde34",
+          "reviewed_diff_fingerprint": "85dc96e23abd4824ea7c24156115391c517771f5dc0a6e4b2217b2ab176a9c14",
+          "spec_material_hash": "998f2c52624418e7e267889b0b28639daa6e06ddb7425c3abe6e9dcbc417a106"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-reviewed after config.toml digest reconciliation atop 1516eb11.",
-          "reviewed_code_fingerprint": "2b0ac0fdaef84a9567d8209474409182b63b4f9c1cd77e61a8ebf75f85e8f142",
-          "reviewed_diff_fingerprint": "328510d5c55665e908aa967b943a8287833474a3c1a2cdb68a03c2443dcfa2b3",
-          "spec_material_hash": "0587582e7f90cd7e9b80497072c0cb9c27ad41f848a320e6339beae2b6b8b7af"
+          "reason": "Updated INTERFACES.md for unified decapodlabs.ai Marketplace design, Shattered Box KMS signing accuracy, distinct oh-my-sandbox plugin, and preserved Pass 1/Pass 2 boundaries.",
+          "reviewed_code_fingerprint": "c4b9bb4215a727f0c2611ec9c7528c5d73e3d60941c591c76751e8a3329fde34",
+          "reviewed_diff_fingerprint": "85dc96e23abd4824ea7c24156115391c517771f5dc0a6e4b2217b2ab176a9c14",
+          "spec_material_hash": "b27739ed3973794ceb0af10e46a6ad09f4a21b1204509e4535c6eae4947cea4f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-reviewed after config.toml digest reconciliation atop 1516eb11.",
-          "reviewed_code_fingerprint": "2b0ac0fdaef84a9567d8209474409182b63b4f9c1cd77e61a8ebf75f85e8f142",
-          "reviewed_diff_fingerprint": "328510d5c55665e908aa967b943a8287833474a3c1a2cdb68a03c2443dcfa2b3",
-          "spec_material_hash": "9574d9069074f22038ec8a0dfd7a65574415e9e387ceeb89ea05174247a58447"
+          "reason": "Updated OPERATIONS.md for unified decapodlabs.ai Marketplace design, Shattered Box KMS signing accuracy, distinct oh-my-sandbox plugin, and preserved Pass 1/Pass 2 boundaries.",
+          "reviewed_code_fingerprint": "c4b9bb4215a727f0c2611ec9c7528c5d73e3d60941c591c76751e8a3329fde34",
+          "reviewed_diff_fingerprint": "85dc96e23abd4824ea7c24156115391c517771f5dc0a6e4b2217b2ab176a9c14",
+          "spec_material_hash": "d6dce54853ede0d56535cf6538f79004649aaae56e667a23ffb7b9cc4f0ff92b"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-reviewed after config.toml digest reconciliation atop 1516eb11.",
-          "reviewed_code_fingerprint": "2b0ac0fdaef84a9567d8209474409182b63b4f9c1cd77e61a8ebf75f85e8f142",
-          "reviewed_diff_fingerprint": "328510d5c55665e908aa967b943a8287833474a3c1a2cdb68a03c2443dcfa2b3",
-          "spec_material_hash": "c4276079d1278e859fb2d9a95f16922b53ec56ae52bea2befb7d17cb86d4728d"
+          "reason": "Updated SECURITY.md for unified decapodlabs.ai Marketplace design, Shattered Box KMS signing accuracy, distinct oh-my-sandbox plugin, and preserved Pass 1/Pass 2 boundaries.",
+          "reviewed_code_fingerprint": "c4b9bb4215a727f0c2611ec9c7528c5d73e3d60941c591c76751e8a3329fde34",
+          "reviewed_diff_fingerprint": "85dc96e23abd4824ea7c24156115391c517771f5dc0a6e4b2217b2ab176a9c14",
+          "spec_material_hash": "abb8bef236176e42eca589fdf08ea9ad49aaa8ab44e6e0fa3e301fbc4557f6d0"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Add post-deploy live-origin synthetic smoke check for /marketplace/ (#380)",
+      "title": "Unify /marketplace/ into Decapod Labs design system, fix Shattered Box KMS copy, and add oh-my-sandbox",
       "todo_ids": [
-        "feat_01mb1wq0pew6mt6s"
+        "feat_01mb1zk1n79c45eh"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798582486Z"
+      "updated_at": "1798585111Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Keep marketplace/, scripts/check-site.ts, all 106 cloud-app-manifest.json portal files, read-only contents:read workflow permissions, zero U+2014 em-dashes, and zero selective-disclosure leaks intact."
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:28ea69a15cc94ea599a7ddd1577203e7c1db8c7a9a2c89cc53a15162fc6fe60a",
+      "artifact_hash": "sha256:f1a0fcad8de3cd072e9ca5c2d91b11d1fdc0626361593a6dd9108bef9b62dd57",
       "checks": [
         {
-          "name": "deno_test_all",
+          "name": "check_site",
+          "status": "passed"
+        },
+        {
+          "name": "chrome_cdp_visual_audit",
+          "status": "passed"
+        },
+        {
+          "name": "deno_tests_136",
           "status": "passed"
         },
         {
           "name": "gatekeeper_safety",
           "status": "passed"
-        },
-        {
-          "name": "live_smoke_deno_and_node",
-          "status": "passed"
-        },
-        {
-          "name": "scripts_check_site",
-          "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:run_marketplace_live_smoke_380_rebased",
+            "intent_id": "intent:change_01MB1ZMGP95FQ3EWDPBM8EY51Y",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:run_marketplace_live_smoke_380_rebased",
+            "intent_id": "intent:change_01MB1ZMGP95FQ3EWDPBM8EY51Y",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:run_marketplace_live_smoke_380_rebased",
+            "detail": "trajectory:branch_01MB1ZMGWK7HXZB0D2QMAX5XE4",
             "event_id": "event:4",
-            "intent_id": "intent:run_marketplace_live_smoke_380_rebased",
+            "intent_id": "intent:change_01MB1ZMGP95FQ3EWDPBM8EY51Y",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -340,37 +331,42 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "run_marketplace_live_smoke_380_rebased": {
+          "branch_01MB1ZMGWK7HXZB0D2QMAX5XE4": {
             "evidence_only": true,
-            "id": "run_marketplace_live_smoke_380_rebased",
-            "intent_id": "intent:run_marketplace_live_smoke_380_rebased",
+            "id": "branch_01MB1ZMGWK7HXZB0D2QMAX5XE4",
+            "intent_id": "intent:change_01MB1ZMGP95FQ3EWDPBM8EY51Y",
             "steps": [
               {
-                "action": "verification",
-                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".github/workflows/docs-publish.yml",
-                  ".decapod/config.toml",
-                  "scripts/check-marketplace-live.mjs",
-                  ".github/workflows/marketplace-live-smoke.yml",
-                  "tests/marketplace_live_smoke_380_test.ts",
-                  ".decapod/config.toml",
+                  "products.html",
+                  "styles.css",
+                  "marketplace/index.html",
+                  "marketplace/storefront.css",
+                  "marketplace/storefront.mjs",
+                  "marketplace/index.json",
+                  "tests/marketplace_storefront_appstore_test.ts",
+                  "marketplace/index.html",
+                  "marketplace/storefront.css",
+                  "marketplace/storefront.mjs",
+                  "marketplace/index.json",
+                  "tests/marketplace_storefront_appstore_test.ts",
                   ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
                   ".decapod/managed/specs/OPERATIONS.md",
                   ".decapod/managed/specs/SECURITY.md",
-                  "Rebased cleanly atop origin/main (1516eb11); untouched scripts/check-site.ts, all offline Deno suites, gatekeeper (0 violations), and live Deno + Node runs of scripts/check-marketplace-live.mjs pass."
+                  "scripts/check-site.ts passed (sri_verified: 4, marketplace_first_nav_docs: 15); 28 Deno suites 136/136 passed; Gatekeeper 0 violations; Headless Chrome 1440/768/390/320 0px overflow and 0 errors with 5 visually inspected screenshots."
                 ],
                 "proof_refs": [
-                  "scripts_check_site",
-                  "deno_test_all",
-                  "live_smoke_deno_and_node",
-                  "gatekeeper_safety"
+                  "check_site",
+                  "deno_tests_136",
+                  "gatekeeper_safety",
+                  "chrome_cdp_visual_audit"
                 ],
                 "scope": [
-                  "scripts/check-marketplace-live.mjs, .github/workflows/marketplace-live-smoke.yml, tests/marketplace_live_smoke_380_test.ts, .decapod/config.toml, .decapod/managed/specs/"
+                  "root"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -379,37 +375,43 @@
           }
         }
       },
-      "declared_commands": [
-        "deno run --no-remote --no-npm --allow-net=decapodlabs.ai,api.decapodlabs.ai scripts/check-marketplace-live.mjs",
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. --allow-env tests/"
-      ],
+      "declared_commands": [],
+      "destination": "pull request",
       "evidence": [
-        "Rebased cleanly atop origin/main (1516eb11); untouched scripts/check-site.ts, all offline Deno suites, gatekeeper (0 violations), and live Deno + Node runs of scripts/check-marketplace-live.mjs pass."
+        "scripts/check-site.ts passed (sri_verified: 4, marketplace_first_nav_docs: 15); 28 Deno suites 136/136 passed; Gatekeeper 0 violations; Headless Chrome 1440/768/390/320 0px overflow and 0 errors with 5 visually inspected screenshots."
       ],
       "inspected_files": [
-        ".decapod/config.toml",
-        ".github/workflows/docs-publish.yml"
+        "marketplace/index.html",
+        "marketplace/index.json",
+        "marketplace/storefront.css",
+        "marketplace/storefront.mjs",
+        "products.html",
+        "styles.css",
+        "tests/marketplace_storefront_appstore_test.ts"
       ],
-      "intent_id": "intent:run_marketplace_live_smoke_380_rebased",
+      "intent_id": "intent:change_01MB1ZMGP95FQ3EWDPBM8EY51Y",
       "modified_files": [
-        ".decapod/config.toml",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md",
-        ".github/workflows/marketplace-live-smoke.yml",
-        "scripts/check-marketplace-live.mjs",
-        "tests/marketplace_live_smoke_380_test.ts"
+        "marketplace/index.html",
+        "marketplace/index.json",
+        "marketplace/storefront.css",
+        "marketplace/storefront.mjs",
+        "tests/marketplace_storefront_appstore_test.ts"
+      ],
+      "next_transitions": [
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "scripts/check-marketplace-live.mjs, .github/workflows/marketplace-live-smoke.yml, tests/marketplace_live_smoke_380_test.ts, .decapod/config.toml, .decapod/managed/specs/"
+        "root"
       ],
-      "run_id": "run_marketplace_live_smoke_380_rebased",
+      "run_id": "branch_01MB1ZMGWK7HXZB0D2QMAX5XE4",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01mb1wq0pew6mt6s",
+      "task_id": "feat_01mb1zk1n79c45eh",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

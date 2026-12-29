@@ -65,26 +65,45 @@ const OFFICIAL_PLUGIN_CATALOG = Object.freeze({
     name: 'Shattered Box',
     icon: '#icon-shattered-box',
     stage: '#stage-shattered-box',
-    accent: 'rose',
-    hudPills: ['DEFAULT-DENY EGRESS', '0 SECRETS LEAKED', 'SEALED'],
-    categoryLabel: 'Security · Confinement',
+    accent: 'ember',
+    hudPills: ['KMS KEY ROTATION', 'SPLIT QUORUM', 'FINGERPRINT ATTESTED'],
+    categoryLabel: 'Security · KMS Signing',
     access: 'free-github',
     accessLabel: 'Works with Free GitHub Account',
     pricing: 'paid',
-    summary: 'Confine untrusted agent runs inside isolated chambers with explicit capability ceilings and zero ambient secret leak.',
+    summary: 'Rotating KMS signing keys and split-authority threshold attestation for cryptographic fingerprint checksums, verifiable offline against pinned role keys with zero single-key compromise.',
     highlights: [
-      'Isolated execution chambers with default-deny outbound network egress',
-      'Explicit capability ceilings that isolate host credentials from task execution',
+      'Automated KMS key-epoch rotation with zero-downtime verification continuity',
+      'Split-authority threshold quorum signing eliminating single-key compromise',
+      'Offline-verifiable SHA-256 fingerprint checksums anchored to pinned role keys',
+    ],
+    chips: ['Rotating KMS keys', 'Threshold quorum', 'Fingerprint checksums', 'grants_readiness: false'],
+  }),
+  'official.oh-my-sandbox': Object.freeze({
+    id: 'official.oh-my-sandbox',
+    name: 'oh-my-sandbox',
+    icon: '#icon-oh-my-sandbox',
+    stage: '#stage-oh-my-sandbox',
+    accent: 'neutrino',
+    hudPills: ['DENY EGRESS', 'ISOLATED RUNNER', 'ZERO SECRET LEAK'],
+    categoryLabel: 'Security · Sandbox Runner',
+    access: 'free-github',
+    accessLabel: 'Works with Free GitHub Account',
+    pricing: 'paid',
+    summary: 'Isolated adversarial sandbox runner with default-deny egress, strict filesystem boundaries, and disposable execution chambers for untrusted agent runs.',
+    highlights: [
+      'Disposable execution chambers with default-deny outbound network egress',
+      'Strict filesystem boundaries isolating host credentials from untrusted tasks',
       'Cryptographic execution receipts anchored cleanly to repository proof trails',
     ],
-    chips: ['Default-deny egress', 'Capability ceilings', 'Signed receipts', 'grants_readiness: false'],
+    chips: ['Default-deny egress', 'Filesystem isolation', 'Disposable chambers', 'grants_readiness: false'],
   }),
   'official.memory-pack': Object.freeze({
     id: 'official.memory-pack',
     name: 'Memory Pack',
     icon: '#icon-memory-pack',
     stage: '#stage-memory-pack',
-    accent: 'violet',
+    accent: 'neutrino',
     hudPills: ['CROSS-REPO MEMORIA', 'SEMANTIC RECALL', 'COMMIT-BOUND'],
     categoryLabel: 'Scale & Memory',
     access: 'darkmatter-pro',
@@ -103,7 +122,7 @@ const OFFICIAL_PLUGIN_CATALOG = Object.freeze({
     name: 'Arch Review',
     icon: '#icon-arch-review',
     stage: '#stage-arch-review',
-    accent: 'teal',
+    accent: 'ivory',
     hudPills: ['BOUNDARY AUDIT', 'DRIFT CAUGHT', 'DIFF FIXES'],
     categoryLabel: 'Governance · Boundaries',
     access: 'free-github',
@@ -122,7 +141,7 @@ const OFFICIAL_PLUGIN_CATALOG = Object.freeze({
     name: 'Fleet Ops',
     icon: '#icon-fleet-ops',
     stage: '#stage-fleet-ops',
-    accent: 'cobalt',
+    accent: 'neutrino',
     hudPills: ['SWARM LEASES', 'REPLAY TELEMETRY', 'COHERENT'],
     categoryLabel: 'Scale & Memory · Coordination',
     access: 'darkmatter-pro',
@@ -141,7 +160,7 @@ const OFFICIAL_PLUGIN_CATALOG = Object.freeze({
     name: 'Audit Vault',
     icon: '#icon-audit-vault',
     stage: '#stage-audit-vault',
-    accent: 'amber',
+    accent: 'ember',
     hudPills: ['OFFLINE PROOF', 'SHA-256 SEALED', 'LEDGER'],
     categoryLabel: 'Security · Compliance',
     access: 'darkmatter-pro',
@@ -1548,6 +1567,7 @@ function mountStorefront() {
     const authed = isAuthenticated();
     let visibleCount = 0;
     let starterVisible = false;
+    const paidVisibleCards = [];
 
     for (const card of allPluginCards) {
       const id = card.dataset.pluginId || '';
@@ -1559,9 +1579,24 @@ function mountStorefront() {
       const queryMatch = !query || haystack.includes(query);
       const visible = categoryMatch && ownedMatch && queryMatch;
       card.hidden = !visible;
+      card.classList.remove('is-wide-orphan');
       if (visible) {
         visibleCount++;
-        if (id === 'official.handoff') starterVisible = true;
+        if (id === 'official.handoff') {
+          starterVisible = true;
+        } else {
+          paidVisibleCards.push(card);
+        }
+      }
+    }
+
+    const paidGrid = document.getElementById('officialPlugins');
+    if (paidGrid) {
+      if (paidVisibleCards.length > 3 && paidVisibleCards.length % 3 === 1) {
+        paidGrid.dataset.gridRemainder = '1';
+        paidVisibleCards[paidVisibleCards.length - 1].classList.add('is-wide-orphan');
+      } else {
+        delete paidGrid.dataset.gridRemainder;
       }
     }
 

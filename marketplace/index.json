@@ -137,7 +137,7 @@
     {
       "id": "official.shattered-box",
       "name": "Shattered Box",
-      "summary": "High-assurance adversarial confinement, strict egress/filesystem isolation, and policy verification.",
+      "summary": "Rotating KMS signing keys and split-authority threshold attestation for cryptographic fingerprint checksums, verifiable offline against pinned role keys with zero single-key compromise.",
       "card_kind": "informational_preview",
       "availability": "unavailable",
       "pricing_tier": "paid",

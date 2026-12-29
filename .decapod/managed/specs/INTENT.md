@@ -1,5 +1,11 @@
 # Intent
 
+## Unified Decapod Labs Marketplace Design System, Shattered Box KMS Accuracy & `oh-my-sandbox` (`feat_01mb1zk1n79c45eh`)
+
+Unify `/marketplace/` into the exact shared `decapodlabs.ai` Obsidian Cinema + Swiss Gallery Ivory Paper visual identity while fixing `Shattered Box` product copy and adding `oh-my-sandbox` as a distinct Official Decapod Plugin, keeping zero-scroll above-the-fold commerce grip, live S256 PKCE GitHub OAuth, zero `U+2014` em-dashes, untouched `scripts/check-site.ts` and `.decapod/config.toml`, and all 106 SHA-256-pinned portal files in `cloud-app-manifest.json`:
+- **Unified `decapodlabs.ai` Architectural Identity (`marketplace/index.html`, `marketplace/storefront.css`):** Adopt the exact shared `<header class="nav nav-obsidian">` with circular `/assets/decapod-labs-mark.svg` emblem + `/assets/logo-b.png` wordmark and Marketplace-first core site navigation (`Marketplace`, `Features`, `Architecture`, `Products`, `For teams`, `Research`, `Docs`, `Pricing`, live `Sign in with GitHub`, `Install Decapod`), transition smoothly from the compact Obsidian Cinema launch/featured stage (`.obsidian-stage`) directly above the 900px fold onto the Swiss Gallery Ivory Paper (`#f8f6f1` / `#faf9f5`) catalog floor (`.gallery-floor`) with machined dark-obsidian (`#0b0d12`) architectural schematic stages disciplined strictly to Warm Ivory (`#f8f6f1`), Covalent Ember (`#d63e1f`/`#e64b2a`), Neutrino Silver-Blue (`#7cc6e8`), and Emerald (`#0d7a6f`/`#10b981`) exclusively for `Purchased` ownership, followed by the Obsidian Cinema commerce duo (`.obsidian-commerce-band`) and exact unified Decapod Labs multi-column `<footer class="footer">`.
+- **Product Accuracy for `Shattered Box` & Distinct `oh-my-sandbox` (`marketplace/index.html`, `marketplace/storefront.mjs`, `marketplace/index.json`, `tests/marketplace_storefront_appstore_test.ts`):** Update `Shattered Box` (`official.shattered-box`) across storefront cards, schematic artwork (`KMS KEY · EPOCH 4/5 -> 2-OF-3 QUORUM -> CHECKSUM ATTESTED`), slide-over drawer, spotlight switcher, and `marketplace/index.json` to accurately describe rotating KMS signing keys and split-authority threshold attestation for cryptographic fingerprint checksums (zero sandbox, egress, or confinement copy). Add `oh-my-sandbox` (`official.oh-my-sandbox`) as a distinct 7th paid Official plugin card in `#officialPlugins` (keeping `official.handoff` outside the paid grid and `marketplace/index.json` at `informational_card_count: 7` for Dual-Root Pass 1 compatibility) showcasing the isolated adversarial sandbox runner with default-deny egress and disposable execution chambers.
+
 ## Post-Deploy Live-Origin Marketplace Synthetic Smoke Check (`feat_01mb1wq0pew6mt6s`, `#380`)
 
 Add an automated, strictly read-only post-deploy synthetic smoke verifier for live `https://decapodlabs.ai/marketplace/` and `/marketplace/creator/` so SRI drift, legacy scaffolding regressions, em-dash regressions, disabled GitHub sign-in providers, or live auth redirect 404s fail loudly immediately after every `pages-build-deployment` on `main`:
@@ -755,7 +761,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2b0ac0fdaef84a9567d8209474409182b63b4f9c1cd77e61a8ebf75f85e8f142`
+- Repository signal fingerprint: `c4b9bb4215a727f0c2611ec9c7528c5d73e3d60941c591c76751e8a3329fde34`
 - Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (29 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
