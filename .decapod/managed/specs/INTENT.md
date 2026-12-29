@@ -1,5 +1,11 @@
 # Intent
 
+## Final Public-Page Editorial Voice Unification (`code_01mb07f09a3vqsfa`)
+
+Complete the estate-wide editorial voice alignment across the final four public pages (`clack/index.html`, `status/index.html`, `offerings.html`, and `proof.html`) so every public route on `decapodlabs.ai` carries calm, builder-first authority paired with the core category vocabulary (`spatial intent`, `agent metacognition`, `fleet coherence`, `custody`, and `proof`):
+- **Clack, Status, Offerings & Proof Alignment (`clack/index.html`, `status/index.html`, `offerings.html`, `proof.html`):** Align Clack's macOS Agents Mode narrative onto `intent`, `custody`, and `fleet coherence`; update System Status metadata and hero lead from stale `"Decapod Cloud"` phrasing to calm, independently verifiable `Darkmatter Pro` readiness readback; and unify the `offerings.html` and `proof.html` redirect stubs while preserving the immutable GitHub PR #7 proof link and `v0.183.0` assurance matrix reference.
+- **Zero Drift on Protected Invariants:** Preserve zero `U+2014` em-dashes, ratified `$50/$20` and `$0` local pricing, Marketplace-first navigation, Trust & Privacy Contract `1.0.2`, full-estate selective-disclosure boundaries, and all 106 SHA-256-pinned portal files in `cloud-app-manifest.json` byte-untouched.
+
 ## Marketplace Honest Availability & Local Zero-Egress SKILL.md Creator Preview (`code_01mazrphevg85qyz`)
 
 Match public Marketplace availability strictly to verified published releases while giving independent skill authors an accessible, browser-local, zero-egress `SKILL.md` preview reachable from `/marketplace/` without altering the existing public Official plugin grid or any of the 106 SHA-256-pinned portal files in `cloud-app-manifest.json`:

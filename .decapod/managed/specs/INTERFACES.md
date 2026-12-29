@@ -1,5 +1,12 @@
 # Interfaces
 
+## Unified Clack, Status, Offerings & Proof Public Copy Surfaces (`code_01mb07f09a3vqsfa`)
+
+- **`GET /clack/`, `GET /status/`, `GET /offerings.html`, & `GET /proof.html`:**
+  - `GET /clack/`: Aligns meta description, hero intro, and Agents Mode headings/steps onto `intent`, `custody`, and `fleet coherence` while keeping Siltwick gameplay, download links, and official brand marks intact.
+  - `GET /status/`: Aligns metadata, JSON-LD, hero lead, and verification heading onto `Darkmatter Pro` live sanitized readiness readback while preserving live `api.decapodlabs.ai` probes, `data-dl-copybar`, and zero fabricated uptime/SLA claims.
+  - `GET /offerings.html` & `GET /proof.html`: Align redirect prose onto `spatial intent`, `agent metacognition`, `fleet coherence`, and commit-bound proof while preserving canonical redirect targets, `v0.183.0 causal execution and native-runtime assurance matrices`, and the reproducible `GitHub PR #7` link.
+
 ## Marketplace Honest Availability Index & Local Zero-Egress SKILL.md Creator Surface (`code_01mazrphevg85qyz`)
 
 - **`GET /marketplace/` (`marketplace/index.html`, `marketplace/storefront.css`, `marketplace/storefront.mjs`):**
