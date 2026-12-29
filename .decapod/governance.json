@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "457039f0a1916d2a124cee45cede7a512101205b",
+    "accepted_commit": "a698e3f6a0d589ad6353ffc0845eb7f4cf2dd34e",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -175,19 +175,19 @@
     }
   },
   "change": {
-    "id": "change_01MB07T973W5PC6D0GSXRNXQKK",
-    "base_commit": "457039f0a1916d2a124cee45cede7a512101205b",
+    "id": "change_01MB0CTBMFT92WJ5P1DYKR0RAW",
+    "base_commit": "a698e3f6a0d589ad6353ffc0845eb7f4cf2dd34e",
     "target_base": "origin/main"
   },
   "checkpoints": [
     {
-      "id": "chk_unify_voice_01",
-      "summary": "Unify clack/index.html, status/index.html, offerings.html, and proof.html onto Decapod Labs editorial voice; verified check-site.ts and 121/121 Deno tests",
-      "input_digest": "sha256:f86418d1821fa6998e2704c9b8f52fb1eaa453484d9abf1a970c0c0d58749fa0"
+      "id": "chk_right_to_leave_01",
+      "summary": "Add The right to leave narrative, docs routing, reproducible clean-clone case study, strict agent-only Decapod docs boundary, and Deno regression tests",
+      "input_digest": "sha256:7f051d75c0b892a6eb985c2049fc3125760814a34288fdda2879eaf93e7f166a"
     }
   ],
   "intents": {
-    "intent:change_01MB07T973W5PC6D0GSXRNXQKK": {
+    "intent:change_01MB0CTBMFT92WJ5P1DYKR0RAW": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -197,14 +197,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB07T973W5PC6D0GSXRNXQKK",
+      "id": "intent:change_01MB0CTBMFT92WJ5P1DYKR0RAW",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Unify remaining public pages onto Decapod Labs editorial voice and verify full-site gates",
-      "refined_intent": "Unify remaining public pages onto Decapod Labs editorial voice and verify full-site gates",
+      "raw_intent": "Add The right to leave narrative, docs routing, reproducible case study, and tests",
+      "refined_intent": "Add The right to leave narrative, docs routing, reproducible case study, and tests",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -217,7 +217,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Unify remaining public pages onto Decapod Labs editorial voice and verify full-site gates",
+      "intent": "Add The right to leave narrative, docs routing, reproducible case study, and tests",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -227,51 +227,51 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Content-only editorial voice refinement inside existing HTML landmarks with zero architectural or structural changes",
-          "reviewed_code_fingerprint": "bd7afad71aaff958d6d4992d59d055bc189e168e6cd0ce3f36dbb5251c48c38c",
-          "reviewed_diff_fingerprint": "e683ab901ce2aa249f7504bd3e861191278ee8b46aa07d21bb592279701f1db3",
+          "reason": "Static HTML, docs routing, and case study additions fit existing site architecture with zero structural or runtime changes",
+          "reviewed_code_fingerprint": "82e3053de2c3a37c521a7cb24228b6fd5d4d61f6af696b59ccb74820d0ade529",
+          "reviewed_diff_fingerprint": "373b252483d322fc4116eab862d768cf758ce8f245cca356772418201f22406b",
           "spec_material_hash": "9baf8332f83e603519fe28e67ab0d678e2573d974abca014fe262534e89e9a3a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented unified public editorial copy across clack/index.html, status/index.html, offerings.html, and proof.html",
-          "reviewed_code_fingerprint": "bd7afad71aaff958d6d4992d59d055bc189e168e6cd0ce3f36dbb5251c48c38c",
-          "reviewed_diff_fingerprint": "e683ab901ce2aa249f7504bd3e861191278ee8b46aa07d21bb592279701f1db3",
-          "spec_material_hash": "c1a6f30ddfdb87598d5d7d737cc896746c08fb6d53f3ed6d1d1ea9a614c161ca"
+          "reason": "Added /#right-to-leave, /docs/#right-to-leave, /research/cases/right-to-leave/, search-index routing, and agent-only Decapod docs surfaces",
+          "reviewed_code_fingerprint": "82e3053de2c3a37c521a7cb24228b6fd5d4d61f6af696b59ccb74820d0ade529",
+          "reviewed_diff_fingerprint": "373b252483d322fc4116eab862d768cf758ce8f245cca356772418201f22406b",
+          "spec_material_hash": "30d4aefcad5598387337671161e6bd3e05092c00c2a9e43e7bd1f51aa0d6a4e9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Existing offline check-site, Deno regression suite, and governed publication operations remain unchanged",
-          "reviewed_code_fingerprint": "bd7afad71aaff958d6d4992d59d055bc189e168e6cd0ce3f36dbb5251c48c38c",
-          "reviewed_diff_fingerprint": "e683ab901ce2aa249f7504bd3e861191278ee8b46aa07d21bb592279701f1db3",
+          "reason": "Offline check-site, Deno regression suite, and Decapod governed publication workflow remain unchanged",
+          "reviewed_code_fingerprint": "82e3053de2c3a37c521a7cb24228b6fd5d4d61f6af696b59ccb74820d0ade529",
+          "reviewed_diff_fingerprint": "373b252483d322fc4116eab862d768cf758ce8f245cca356772418201f22406b",
           "spec_material_hash": "36a89906e5100aaa55b1dcadddb3f957eab7af720fb689cc34ceb2110486bd89"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Trust Contract 1.0.2, selective-disclosure boundaries, zero em-dashes, and 106-file signed portal bundle remain unchanged",
-          "reviewed_code_fingerprint": "bd7afad71aaff958d6d4992d59d055bc189e168e6cd0ce3f36dbb5251c48c38c",
-          "reviewed_diff_fingerprint": "e683ab901ce2aa249f7504bd3e861191278ee8b46aa07d21bb592279701f1db3",
+          "reason": "Trust Contract 1.0.2, selective-disclosure boundaries, zero em-dashes, and 106-file signed portal bundle remain untouched",
+          "reviewed_code_fingerprint": "82e3053de2c3a37c521a7cb24228b6fd5d4d61f6af696b59ccb74820d0ade529",
+          "reviewed_diff_fingerprint": "373b252483d322fc4116eab862d768cf758ce8f245cca356772418201f22406b",
           "spec_material_hash": "96042bc3a94013cbc937339aca4c7b77f5566241f34161aef38326a78d0c7bcf"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Unify remaining public pages onto Decapod Labs editorial voice and verify full-site gates",
+      "title": "Add The right to leave narrative, docs routing, reproducible case study, and tests",
       "todo_ids": [
-        "code_01mb07f09a3vqsfa"
+        "feat_01mb0cm8p19d36nv"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798526261Z"
+      "updated_at": "1798532253Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:bad06c0de636de6e875a23bfbd84d8964b249df7346225982b988aca863db713",
+      "artifact_hash": "sha256:d04ee76c9689682e24e66901147a5efcf81a2d5a4504d3cd456e9e4778726112",
       "checks": [
         {
           "name": "deno-test-suite",
@@ -287,20 +287,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB07T973W5PC6D0GSXRNXQKK",
+            "intent_id": "intent:change_01MB0CTBMFT92WJ5P1DYKR0RAW",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB07T973W5PC6D0GSXRNXQKK",
+            "intent_id": "intent:change_01MB0CTBMFT92WJ5P1DYKR0RAW",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB07TADT15B51D322E3DEW4S",
+            "detail": "trajectory:branch_01MB0CTC84CTADJNMVZK327CVB",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB07T973W5PC6D0GSXRNXQKK",
+            "intent_id": "intent:change_01MB0CTBMFT92WJ5P1DYKR0RAW",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -309,23 +309,38 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB07TADT15B51D322E3DEW4S": {
+          "branch_01MB0CTC84CTADJNMVZK327CVB": {
             "evidence_only": true,
-            "id": "branch_01MB07TADT15B51D322E3DEW4S",
-            "intent_id": "intent:change_01MB07T973W5PC6D0GSXRNXQKK",
+            "id": "branch_01MB0CTC84CTADJNMVZK327CVB",
+            "intent_id": "intent:change_01MB0CTBMFT92WJ5P1DYKR0RAW",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "clack/index.html",
-                  "status/index.html",
-                  "offerings.html",
-                  "proof.html",
-                  "clack/index.html",
-                  "status/index.html",
-                  "offerings.html",
-                  "proof.html"
+                  "index.html",
+                  "docs/index.html",
+                  "docs/decapod/quickstart/index.html",
+                  "decapod.html",
+                  "index.html",
+                  "products.html",
+                  "enterprise/index.html",
+                  "README.md",
+                  "docs/index.html",
+                  "docs/search-index.json",
+                  "research/cases/right-to-leave/index.html",
+                  "research/index.html",
+                  "sitemap.xml",
+                  "decapod.html",
+                  "docs/decapod/quickstart/index.html",
+                  "docs/decapod/index.html",
+                  "docs/decapod/introduction/index.html",
+                  "docs/decapod/mental-model/index.html",
+                  "docs/decapod/workflows/single-agent/index.html",
+                  "docs/decapod/workflows/multi-agent/index.html",
+                  "docs/decapod/concepts/interoperability/index.html",
+                  "tests/right_to_leave_317_test.ts",
+                  "tests/docs_portal_test.ts"
                 ],
                 "proof_refs": [
                   "static-source",
@@ -345,17 +360,32 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [
-        "clack/index.html",
-        "offerings.html",
-        "proof.html",
-        "status/index.html"
+        "decapod.html",
+        "docs/decapod/quickstart/index.html",
+        "docs/index.html",
+        "index.html"
       ],
-      "intent_id": "intent:change_01MB07T973W5PC6D0GSXRNXQKK",
+      "intent_id": "intent:change_01MB0CTBMFT92WJ5P1DYKR0RAW",
       "modified_files": [
-        "clack/index.html",
-        "offerings.html",
-        "proof.html",
-        "status/index.html"
+        "README.md",
+        "decapod.html",
+        "docs/decapod/concepts/interoperability/index.html",
+        "docs/decapod/index.html",
+        "docs/decapod/introduction/index.html",
+        "docs/decapod/mental-model/index.html",
+        "docs/decapod/quickstart/index.html",
+        "docs/decapod/workflows/multi-agent/index.html",
+        "docs/decapod/workflows/single-agent/index.html",
+        "docs/index.html",
+        "docs/search-index.json",
+        "enterprise/index.html",
+        "index.html",
+        "products.html",
+        "research/cases/right-to-leave/index.html",
+        "research/index.html",
+        "sitemap.xml",
+        "tests/docs_portal_test.ts",
+        "tests/right_to_leave_317_test.ts"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -363,10 +393,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MB07TADT15B51D322E3DEW4S",
+      "run_id": "branch_01MB0CTC84CTADJNMVZK327CVB",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01mb07f09a3vqsfa",
+      "task_id": "feat_01mb0cm8p19d36nv",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

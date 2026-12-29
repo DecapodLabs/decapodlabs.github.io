@@ -85,9 +85,10 @@
     <div class="wrap">
       <p class="docs-eyebrow">DECAPOD LABS DOCUMENTATION</p>
       <h1 id="docsHubHeading">Guides and reference for Decapod Labs tools.</h1>
-      <p class="docs-hub-lead">Lucid guides, workflows, and source-verified technical references for spatial intent, agent metacognition, and fleet coherence across Memoria, Decapod, and Darkmatter, built reproducibly with scoped offline search.</p>
+      <p class="docs-hub-lead">Lucid guides, workflows, and source-verified technical references for spatial intent, agent metacognition, and fleet coherence across Memoria, Decapod, and Darkmatter, built reproducibly with scoped offline search. <strong>Humans do not interface with Decapod:</strong> Decapod is an industrial-grade agent interface and autonomous governance kernel driver operated by your coding agents. Install the binary (or Darkmatter), tell your agent <code>use decapod in this repo</code>, and inspect outcomes in Darkmatter, Git, and PRs.</p>
       <div class="docs-hub-actions">
         <a class="btn btn-primary" href="/docs/memoria/">Start with Memoria →</a>
+        <a class="btn btn-ghost-dark" href="#right-to-leave">The right to leave →</a>
         <button type="button" class="btn btn-ghost-dark" data-docs-search-open>Search all docs (/)</button>
       </div>
     </div>
@@ -108,7 +109,7 @@
         <span class="docs-badge">34 guides</span>
       </div>
       <h2>Decapod</h2>
-      <p>Repo-native metacognition kernel for AI coding agents: shared intent, isolated custody, living specs, and commit-bound proof gates.</p>
+      <p>Industrial-grade, repo-native governance kernel operated autonomously by AI coding agents: shared intent, isolated custody, living specs, and commit-bound proof gates.</p>
       <span class="docs-card-cta">Read Decapod Docs →</span>
     </a><a class="docs-product-card" href="/docs/darkmatter/">
       <div class="docs-card-top">
@@ -120,6 +121,47 @@
       <span class="docs-card-cta">Read Darkmatter Docs →</span>
     </a>
     </div>
+  </section>
+
+  <section class="wrap docs-prose" id="right-to-leave" aria-labelledby="docsRightToLeaveHeading" style="margin-top:3.5rem;margin-bottom:3.5rem;">
+    <p class="docs-eyebrow">PORTABILITY &amp; CONTINUITY</p>
+    <h2 id="docsRightToLeaveHeading">The right to leave</h2>
+    <p>You should be able to fire your AI provider mid-task, or stop using Decapod Labs tools altogether, without losing your committed knowledge, governance rules, or audit history. Because durable project state lives in Git, standard tools (<code>git log</code>, <code>git show</code>, <code>jq</code>, and plain text inspection) read the same committed record outside the original tool.</p>
+    <div class="docs-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>State boundary</th>
+            <th>Examples</th>
+            <th>Survives a clean clone or provider switch?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Committed repository records</strong></td>
+            <td>Git commits, <code>.decapod/governance.json</code>, living specs, and committed Memoria Git stores</td>
+            <td>Yes. Independently readable with <code>git</code>, <code>jq</code>, and plain text even without Decapod Labs binaries.</td>
+          </tr>
+          <tr>
+            <td><strong>Original workspace or authorized service</strong></td>
+            <td>Local <code>.decapod/data/decapod.db</code> leases, active worktrees, or enrolled Darkmatter Pro shared task state</td>
+            <td>Only in that original workspace or explicitly authorized service; never silently transferred by a clean clone.</td>
+          </tr>
+          <tr>
+            <td><strong>Never saved automatically</strong></td>
+            <td>Provider chat transcripts, uncommitted scratch edits, active session tokens, and unrecorded terminal thoughts</td>
+            <td>No. Switching providers never transfers uncommitted work or write authority.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><a href="/docs/decapod/workflows/clean-clone-continuity/">Decapod Clean-Clone Continuity Guide →</a> (what ships in Git vs. local runtime state and how replacement agents verify historical commits)</li>
+      <li><a href="/docs/memoria/">Memoria Portable Knowledge Guide →</a> (Git-native storage, backup, and migration across interchangeable agent librarians)</li>
+      <li><a href="/docs/darkmatter/first-investigation/">Darkmatter First Investigation →</a> and <a href="/docs/darkmatter/architecture/">Darkmatter Architecture →</a> (read-only local inspection and local vs. hosted boundaries)</li>
+      <li><a href="/research/cases/right-to-leave/">Reproducible Mid-Task Provider-Switch Case Study →</a> (observed clean-clone handoff with tool-free <code>git</code>/<code>jq</code> readback and negative controls)</li>
+      <li><a href="/trust/#procurement-data">Hosted Export &amp; Retention Limits →</a> (what Darkmatter Pro stores, how data is exported, and deletion boundaries)</li>
+    </ul>
   </section>
 </main>
 <footer class="footer">

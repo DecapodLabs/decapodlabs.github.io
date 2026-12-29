@@ -29,9 +29,9 @@ The page uses plain HTML/CSS/JavaScript. No package manager, runtime backend, Sa
 
 ## Design and product intent
 
-Decapod Labs is an engineering infrastructure company. Decapod is a local-first, daemonless, repo-native **governance kernel** invoked by AI coding agents, not a coding agent or a manual human workflow. The homepage emphasizes metacognitive reflection, durable project state, governed scope/authority, and evidence attached to the specific work being delivered.
+Decapod Labs is an engineering infrastructure company. Decapod is an industrial-grade, local-first, daemonless, repo-native **governance kernel and agent interface** invoked autonomously by AI coding agents, never a manual human CLI workflow. Humans install the binary (or Darkmatter), state intent to their coding agent (`"use decapod in this repo"`), and review outcomes in Darkmatter, Git, and PRs. The homepage emphasizes metacognitive reflection, durable project state, governed scope/authority, and evidence attached to the specific work being delivered.
 
-The human initializes once per repository, then keeps working through their existing coding agents.
+**The right to leave (`/#right-to-leave`):** A team must be able to replace its AI provider mid-task, or stop using Decapod Labs tools altogether, without losing committed knowledge, governance records, or audit history. Committed `.decapod/governance.json`, living specifications, Git history, and portable Memoria stores stay readable with standard tools (`git`, `jq`, plain text), while uncommitted edits, chat transcripts, active sessions, and hosted-only history remain explicitly bounded and switching providers never transfers write authority. Future site edits must preserve `/#right-to-leave`, `/docs/#right-to-leave`, `/research/cases/right-to-leave/`, and `/trust/#procurement-data`.
 
 The canonical product contract and assurance limits are in [the kernel's README](https://github.com/DecapodLabs/decapod/blob/master/README.md) and [specifications](https://github.com/DecapodLabs/decapod/tree/master/.decapod/managed/specs). Marketing must not imply universal sandboxing, a semantic correctness oracle, or completed hosted-cloud assurance.
 

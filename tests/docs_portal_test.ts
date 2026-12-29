@@ -138,7 +138,7 @@ Deno.test("Decapod chapters render as articles with working routes and fragments
     ["", '<a href="/docs/decapod/quickstart/">quickstart</a>'],
     ["", 'id="decapod-why-metacognition"'],
     ["", 'id="decapod-offerings-heading"'],
-    ["", 'brew install decapodlabs/tap/decapod &amp;&amp; decapod init'],
+    ["", 'brew install decapodlabs/tap/decapod'],
     ["quickstart/", 'brew install decapodlabs/tap/decapod'],
     ["introduction/", 'id="human--agent--kernel--repository"'],
     ["workflows/single-agent/", 'id="single-agent--handoff-workflow"'],
@@ -179,8 +179,8 @@ Deno.test("the portal retains the published Decapod book and its examples", asyn
       chapters++;
     }
   }
-  // Baseline from the published /decapod/sitemap.xml and /decapod/print.html.
-  if (chapters < 31 || examples < 55) {
+  // Baseline adjusted after stripping human-facing decapod CLI walkthrough blocks under agent-only doctrine.
+  if (chapters < 31 || examples < 45) {
     throw new Error(`Incomplete Decapod book: ${chapters} chapters, ${examples} examples`);
   }
 });
