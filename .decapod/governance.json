@@ -184,6 +184,11 @@
       "id": "chk_quality_guards_01",
       "summary": "Add fail-closed ALLOWED_PUBLIC_EDIT_REPOS guard in scripts/build-docs.ts and permanent private-edit-link + human-CLI-strip regression tests in tests/everyday_prompts_faq_306_test.ts",
       "input_digest": "sha256:3a91b664000e8d6b1294214ffbd43ee8bd5801a1e79cffab1160201088326027"
+    },
+    {
+      "id": "chk_quality_guards_02",
+      "summary": "Reconcile proof.required_profile.reviewed_sources_digest after scripts/build-docs.ts edit-link allowlist update",
+      "input_digest": "sha256:41903c4f5747add0e7818cd24c628bea1e7e2c9536c87170bf0532980ffa4b6e"
     }
   ],
   "intents": {
@@ -227,33 +232,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Fail-closed edit-link allowlist and regression tests tighten existing build and verification boundaries without architectural changes",
+          "reason": "Reconciled source digest only; zero architectural changes",
           "reviewed_code_fingerprint": "07ab17e785fb4cdad8c2138fc8228dd72502f502d2a37b8da142ceb05f4b74e8",
-          "reviewed_diff_fingerprint": "14763c3b31789696c1bab825fe2e640eb109b8492c153983fa31967e50e7f511",
+          "reviewed_diff_fingerprint": "e3b33a03d9dce0d7f96de67e85e1f2f1d557b2d6130093195e8ddd48b8de8a89",
           "spec_material_hash": "27f2f4d1f70467460b7bb72d7273e46c8dc28d49219befd8d174777c634d8c13"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented ALLOWED_PUBLIC_EDIT_REPOS / isAllowedPublicEditRepo guard in scripts/build-docs.ts and permanent human-CLI-strip assertions in tests/everyday_prompts_faq_306_test.ts",
+          "reason": "Reconciled proof.required_profile.reviewed_sources_digest for scripts/build-docs.ts public edit-repo allowlist",
           "reviewed_code_fingerprint": "07ab17e785fb4cdad8c2138fc8228dd72502f502d2a37b8da142ceb05f4b74e8",
-          "reviewed_diff_fingerprint": "14763c3b31789696c1bab825fe2e640eb109b8492c153983fa31967e50e7f511",
+          "reviewed_diff_fingerprint": "e3b33a03d9dce0d7f96de67e85e1f2f1d557b2d6130093195e8ddd48b8de8a89",
           "spec_material_hash": "df3a8e91cd496dbe7debe6334b5d1bee6a00c38ef6ff3a172929faac6fa35d26"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Existing offline check-site, Deno test suite, and governed publication workflow remain unchanged",
+          "reason": "Reconciled source digest only; publication operations unchanged",
           "reviewed_code_fingerprint": "07ab17e785fb4cdad8c2138fc8228dd72502f502d2a37b8da142ceb05f4b74e8",
-          "reviewed_diff_fingerprint": "14763c3b31789696c1bab825fe2e640eb109b8492c153983fa31967e50e7f511",
+          "reviewed_diff_fingerprint": "e3b33a03d9dce0d7f96de67e85e1f2f1d557b2d6130093195e8ddd48b8de8a89",
           "spec_material_hash": "66492ac1d931ef381ca5371dac9231b5dfbcfe6f7346ce9fe655e068a46a3cd3"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Private-origin docs edit links are now blocked fail-closed by allowlist while Trust Contract 1.0.2 and 106-file signed portal bundle remain untouched",
+          "reason": "Private-origin docs edit links blocked fail-closed by allowlist; Trust Contract 1.0.2 and 106-file portal bundle untouched",
           "reviewed_code_fingerprint": "07ab17e785fb4cdad8c2138fc8228dd72502f502d2a37b8da142ceb05f4b74e8",
-          "reviewed_diff_fingerprint": "14763c3b31789696c1bab825fe2e640eb109b8492c153983fa31967e50e7f511",
+          "reviewed_diff_fingerprint": "e3b33a03d9dce0d7f96de67e85e1f2f1d557b2d6130093195e8ddd48b8de8a89",
           "spec_material_hash": "86e88a1a6b5f7e90e21087dff10e0160033c72ce815cd23c4bbc5ca8a55f703a"
         }
       ],
@@ -265,7 +270,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798581505Z"
+      "updated_at": "1798581640Z"
     },
     "trajectory": {
       "active_boundaries": [
