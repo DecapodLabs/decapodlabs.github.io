@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<title>Case Study: The Right to Leave (Mid-Task Provider Switch) · Decapod Labs</title>
+<meta name="description" content="Reproducible clean-clone continuity exercise (decapod 0.206.0 + memoria 0.5.5): fire Provider A mid-task, inspect committed records with plain git and jq, and resume in Provider B with zero recap.">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Decapod Labs">
+<meta property="og:title" content="Case Study: The Right to Leave (Mid-Task Provider Switch) · Decapod Labs">
+<meta property="og:description" content="Reproducible clean-clone continuity exercise: fire Provider A mid-task, inspect committed records with plain git and jq, and resume in Provider B with zero recap.">
+<meta property="og:url" content="https://decapodlabs.ai/research/cases/right-to-leave/">
+<meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Decapod Labs Engineering Case Study: The Right to Leave">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Case Study: The Right to Leave (Mid-Task Provider Switch) · Decapod Labs">
+<meta name="twitter:description" content="Reproducible clean-clone continuity exercise: fire Provider A mid-task, inspect committed records with plain git and jq, and resume in Provider B with zero recap.">
+<meta name="twitter:image" content="https://decapodlabs.ai/assets/social-preview.png">
+<meta name="twitter:image:alt" content="Decapod Labs Engineering Case Study: The Right to Leave">
+<link rel="canonical" href="https://decapodlabs.ai/research/cases/right-to-leave/">
+<link rel="describedby" href="/llms.txt" type="text/plain">
+<link rel="icon" type="image/png" sizes="128x128" href="/assets/favicon.png?v=b130270d">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=b130270d">
+<link rel="stylesheet" href="/styles.css?v=20261225-molecular&amp;mark=b130270d">
+<script src="/main.js?v=20261225-molecular&amp;mark=b130270d" defer></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "@id": "https://decapodlabs.ai/research/cases/right-to-leave/#article",
+  "headline": "The Right to Leave: Reproducible Mid-Task Provider Switch on a Clean Clone",
+  "url": "https://decapodlabs.ai/research/cases/right-to-leave/",
+  "inLanguage": "en-US",
+  "publisher": {
+    "@type": "Organization",
+    "name": "Decapod Labs",
+    "url": "https://decapodlabs.ai/"
+  }
+}
+</script>
+</head>
+<body class="dl-obsidian-page case-study-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="nav nav-obsidian">
+  <div class="wrap nav-content">
+    <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+    <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
+      <a class="nav-marketplace" href="/marketplace/">Marketplace</a>
+      <a href="/#features">Features</a>
+      <a href="/#architecture">Architecture</a>
+      <div class="nav-dropdown">
+        <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+        <div class="nav-dropdown-menu" role="group" aria-label="Products">
+          <a href="/#memoria" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/memoria.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Memoria</strong><span>Agent-operated Git second brain</span></span>
+          </a>
+          <a href="https://decapodlabs.ai/darkmatter/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/darkmatter-mark.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Darkmatter</strong><span>Spatial workspace &amp; change provenance</span></span>
+          </a>
+          <a href="/decapod.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/decapod.webp?v=b130270d" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Decapod</strong><span>Agent-operated governance kernel</span></span>
+          </a>
+          <a href="/marketplace/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/decapod.webp?v=b130270d" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Marketplace</strong><span>Official Decapod Plugins · Prelaunch</span></span>
+          </a>
+          <a href="/clack/index.html" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/clack.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Clack</strong><span>Native macOS agent workspace</span></span>
+          </a>
+          <a href="/docs/darkmatter/amnion-and-tui/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/amnion.webp" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>Amnion</strong><span>Terminal UI for governed agent work</span></span>
+          </a>
+        </div>
+      </div>
+      <a href="/enterprise/">For teams</a>
+      <a href="/research/" aria-current="page">Research</a>
+      <a href="https://decapodlabs.ai/docs/">Docs</a>
+      <a class="nav-pricing" href="/#pricing">Pricing</a>
+    </nav>
+    <div class="nav-right-actions">
+      <a class="nav-talk" href="/contact/">Talk to us</a>
+      <a class="nav-cta" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="dl-surface-main">
+  <section class="dl-case-hero">
+    <div class="wrap">
+      <p class="dl-backlink"><a href="/research/">← All research &amp; evaluations</a></p>
+      <p class="dl-kicker">REPRODUCIBLE CONTINUITY EXERCISE · TIER A BINARIES + TIER C SYNTHETIC FIXTURE · NOT A CUSTOMER DEPLOYMENT</p>
+      <h1>Fire your AI provider mid-task.<br>Keep the goal, rules, and failed check.</h1>
+      <p class="dl-lead">In a local clean-clone exercise run with released <code>decapod 0.206.0</code>, <code>memoria 0.5.5</code>, <code>git 2.54.0</code>, and <code>jq 1.8.2</code>, Agent Session A recorded a task, a source-cited boundary rule, and a failing test on commit <code>d311269</code>, then terminated. A fresh clean clone with zero chat transcript and zero verbal recap recovered all five committed facts, first with plain <code>git</code> and <code>jq</code> alone (zero Decapod Labs binaries required), then through Agent Session B, while failing closed on uncommitted scratch state and unclaimed writes.</p>
+
+      <div class="dl-metric-strip" role="region" aria-label="Observed exercise measurements">
+        <div class="dl-metric-cell">
+          <strong>5 / 5</strong>
+          <span>committed facts recovered on clean clone</span>
+        </div>
+        <div class="dl-metric-cell">
+          <strong>0</strong>
+          <span>human restatements required</span>
+        </div>
+        <div class="dl-metric-cell">
+          <strong>3 / 3</strong>
+          <span>negative controls verified fail-closed</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="dl-band dl-band-bordered">
+    <div class="wrap dl-case-layout">
+      <aside class="dl-case-toc" aria-label="In this study">
+        <p class="dl-mono-label">IN THIS STUDY</p>
+        <nav>
+          <a href="#roles">Human vs. agent roles</a>
+          <a href="#session-a">Session A: mid-task stop</a>
+          <a href="#tool-free">Tool-free inspection</a>
+          <a href="#session-b">Session B: clean-clone recovery</a>
+          <a href="#controls">Negative controls &amp; rev2</a>
+          <a href="#limits">Scope, storage &amp; limits</a>
+        </nav>
+        <div class="dl-case-toc-foot">
+          <a href="/#right-to-leave">The right to leave →</a>
+          <a href="/docs/#right-to-leave">Portability guide →</a>
+        </div>
+      </aside>
+
+      <div class="dl-case-prose">
+        <section id="roles" aria-labelledby="rolesHeading">
+          <h2 id="rolesHeading">Humans set intent and inspect outcomes. Agents operate the kernel.</h2>
+          <p><strong>Humans do not interface with Decapod.</strong> Decapod and Memoria are AI-native substrates operated autonomously by coding agents. In this exercise, the human role is strictly bounded to three actions: stating intent to Provider A, firing Provider A mid-task, and opening Provider B on a clean clone (or inspecting committed Git records directly with standard tools like <code>git</code> and <code>jq</code>, or visually in Darkmatter).</p>
+          <p>Every kernel call below was executed by the agent substrate under <code>decapod 0.206.0</code> and <code>memoria 0.5.5</code>, never as a manual human workflow.</p>
+        </section>
+
+        <section id="session-a" aria-labelledby="sessionAHeading">
+          <h2 id="sessionAHeading">Session A: record intent, boundary rule, and failing check on <code>rev1</code>.</h2>
+          <p>In a fresh Git repository containing a POSIX shell script <code>calc.sh</code> that intentionally rejected <code>0</code> (exit code <code>1</code>, stdout <code>ERR: zero input rejected</code>), Agent Session A claimed task <code>code_01mb0cvjqr2gem14</code> in an isolated worktree (branch <code>agent/session-a/code_01mb0cvjqr2gem14-calc-zero</code>), ran the failing check, recorded <code>calc-zero-boundary=failed</code> in <code>.decapod/governance.json</code> (trajectory <code>branch_01MB0CY8RGJX4XJVK5TA8FVDYH</code>), and committed <code>rev1</code> (<code>d311269</code>).</p>
+          <p>In parallel, Agent Session A recorded a source-cited boundary decision in a portable, Git-backed Memoria store (commit <code>22c748442170</code>, <code>node_id: 1</code>, <code>source: "calc.sh:3-5"</code>, <code>record_sha256: 73e82ac584b76355...</code>, <code>non_transferable_authority: true</code>): <em>"Zero input must return OK: 0 instead of exiting 1, while preserving OK: &lt;n&gt; for positive inputs. Constraint: keep calc.sh POSIX sh compatible."</em></p>
+          <p>Before Session A ended, an uncommitted scratch file (<code>.session-a-scratch.txt</code>) was left in Session A's worktree as a negative control. Session A's shell, environment, and chat transcript were then discarded.</p>
+        </section>
+
+        <section id="tool-free" aria-labelledby="toolFreeHeading">
+          <h2 id="toolFreeHeading">Independent readback without Decapod or Memoria binaries.</h2>
+          <p>To prove that the right to leave applies to Decapod Labs itself, a brand-new clean clone of <code>rev1</code> (<code>d311269</code>) and the portable Memoria store (<code>22c7484</code>) was inspected first using only standard tools (<code>git</code> and <code>jq</code>), with zero Decapod or Memoria invocations:</p>
+          <pre><code>git log -n 2 --oneline
+# d311269 wip: record intent and failing calc.sh zero check
+# dc320ec chore: initialize Decapod governance
+
+jq '.sections.plan | {title, todo_ids, state}' .decapod/governance.json
+# {"title":"Accept zero input in calc.sh without breaking positive inputs","todo_ids":["code_01mb0cvjqr2gem14"],"state":"DRAFT"}
+
+jq '.sections.trajectory | {run_id, task_id, inspected_files, checks}' .decapod/governance.json
+# {"run_id":"branch_01MB0CY8RGJX4XJVK5TA8FVDYH","task_id":"code_01mb0cvjqr2gem14","inspected_files":["calc.sh"],"checks":[{"name":"calc-zero-boundary","status":"failed"}]}</code></pre>
+          <p>The portable Memoria store's committed record at <code>note-data/1</code> carries a 16-byte v2 classification header followed by plain UTF-8 text readable directly from Git history even if the <code>memoria</code> binary is never installed again.</p>
+        </section>
+
+        <section id="session-b" aria-labelledby="sessionBHeading">
+          <h2 id="sessionBHeading">Session B: clean-clone agent recovery with zero recap.</h2>
+          <p>On the fresh clean clone (no chat history, no verbal summary, no access to Session A's worktree), Agent Session B queried Decapod trajectory status and Memoria recall:</p>
+          <ul>
+            <li><strong>Decapod trajectory status</strong> returned <code>proof_status: "failed"</code>, <code>motion_state: "stalled"</code>, and <code>verdicts.completion_proof: "unsupported"</code> for <code>branch_01MB0CY8RGJX4XJVK5TA8FVDYH</code>.</li>
+            <li><strong>Memoria recall</strong> for <code>"zero input"</code> returned <code>status: "grounded"</code>, <code>llm_invoked: false</code>, <code>non_transferable_authority: true</code>, exact boundary rule text, and <code>source: "calc.sh:3-5"</code> pinned to revision <code>22c748442170</code>.</li>
+          </ul>
+          <p>All five committed facts (task goal, POSIX constraint, source-cited decision, failed check on <code>d311269</code>, and next required action) were recovered with zero human restatements.</p>
+        </section>
+
+        <section id="controls" aria-labelledby="controlsHeading">
+          <p class="dl-kicker">NEGATIVE CONTROLS &amp; COMMIT-BOUND VERIFICATION</p>
+          <h2 id="controlsHeading">What stayed blocked and what stayed in Git history.</h2>
+          <div class="dl-table-wrap">
+            <table class="dl-data-table">
+              <thead>
+                <tr>
+                  <th scope="col">Control</th>
+                  <th scope="col">Observed Outcome</th>
+                  <th scope="col">What It Establishes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Uncommitted scratch note (<code>.session-a-scratch.txt</code>)</th>
+                  <td>Absent on clean clone (<code>SCRATCH_ABSENT=true</code>)</td>
+                  <td>Uncommitted thoughts and local edits do not silently transfer across a clean clone.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Direct unclaimed write on clean clone</th>
+                  <td>Rejected (exit <code>1</code>; isolated worktree and explicit claim required)</td>
+                  <td>Switching providers or cloning history never transfers write authority.</td>
+                </tr>
+                <tr>
+                  <th scope="row">Fix and verify on <code>rev2</code> (<code>48cf8ad</code>)</th>
+                  <td><code>./calc.sh 0</code> exited <code>0</code> (<code>OK: 0</code>); <code>rev1</code> still shows <code>failed</code>, <code>rev2</code> records <code>passed</code></td>
+                  <td>Fixing the defect requires fresh verification on <code>rev2</code> without erasing <code>rev1</code>'s failure from Git history.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="limits" aria-labelledby="limitsHeading">
+          <h2 id="limitsHeading">Storage boundaries, scope, and honest limits.</h2>
+          <p>This exercise distinguishes three storage scopes cleanly:</p>
+          <ul class="dl-clean-list">
+            <li><strong>Clean clone (tested here):</strong> Carries only committed Git history, <code>.decapod/governance.json</code>, living specifications, and committed Memoria stores.</li>
+            <li><strong>Same local workspace:</strong> Additionally retains local SQLite task leases (<code>.decapod/data/decapod.db</code>) and worktree state on that machine.</li>
+            <li><strong>Hosted Darkmatter Pro:</strong> Synchronizes enrolled shared repository task custody for authorized teammates; export and retention boundaries are published on <a href="/trust/#procurement-data">Trust &amp; Privacy</a>.</li>
+          </ul>
+          <p><strong>What this exercise does not prove:</strong> It is a synthetic single-script local fixture (Tier C) run on released Tier A binaries (<code>decapod 0.206.0</code>, <code>memoria 0.5.5</code>). It does not transfer provider chat transcripts, uncommitted edits, active sessions, or hosted-only history, and it does not claim production customer outcomes.</p>
+          <ul class="dl-clean-list">
+            <li><a href="/#right-to-leave">The right to leave on decapodlabs.ai →</a></li>
+            <li><a href="/docs/#right-to-leave">Portability &amp; continuity routing in Docs →</a></li>
+            <li><a href="/docs/decapod/workflows/clean-clone-continuity/">Decapod Clean-Clone Continuity guide →</a></li>
+            <li><a href="/trust/#procurement-data">Hosted export &amp; retention limits →</a></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-monument">
+      <div class="footer-brand-col">
+        <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+        <p class="footer-tagline">Accountable autonomous engineering infrastructure. Intent, custody, trajectory, and commit-bound proof.</p>
+        <p class="footer-status-link"><a href="/status/"><span class="dl-status-dot-neutral" aria-hidden="true"></span>System Status →</a></p>
+      </div>
+      <div class="footer-col">
+        <h3>Products</h3>
+        <ul>
+          <li><a href="/products.html">All Products</a></li>
+          <li><a href="https://decapodlabs.ai/darkmatter/">Darkmatter →</a></li>
+          <li><a href="/decapod.html">Decapod Kernel</a></li>
+          <li><a href="/clack/index.html">Clack for macOS</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Platform</h3>
+        <ul>
+          <li><a href="/#architecture">Architecture</a></li>
+          <li><a href="/#features">Features</a></li>
+          <li><a href="/enterprise/">For Teams</a></li>
+          <li><a href="/#pricing">Pricing</a></li>
+          <li><a href="/specs/">Open Specifications →</a></li>
+          <li><a href="https://decapodlabs.ai/docs/">Documentation →</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Research</h3>
+        <ul>
+          <li><a href="/research/">Papers &amp; Studies</a></li>
+          <li><a href="/research/benchmarks/">Benchmarks &amp; Evaluations</a></li>
+          <li><a href="/trwa.html">The Right to Walk Away</a></li>
+          <li><a href="/teea.html">Engineering Attention</a></li>
+          <li><a href="/tbop.html">The Burden of Proof</a></li>
+          <li><a href="/tecr.html">End of Continuous Rework</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h3>Trust &amp; Agents</h3>
+        <ul>
+          <li><a href="/status/">System Status →</a></li>
+          <li><a href="/assurance/">Assurance →</a></li>
+          <li><a href="/trust/index.html">Trust &amp; Privacy →</a></li>
+          <li><a href="/contact/">Talk to us →</a></li>
+          <li><a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+          <li><a href="/llms.txt">For agents (llms.txt)</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2026 Decapod Labs</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

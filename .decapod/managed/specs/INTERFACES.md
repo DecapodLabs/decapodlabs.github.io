@@ -1,5 +1,21 @@
 # Interfaces
 
+## "The Right to Leave" Anchors, Case Study Route & Agent-Only Decapod Docs Surface (`feat_01mb0cm8p19d36nv`)
+
+- **`GET /#right-to-leave`, `GET /products.html`, `GET /enterprise/`, & `README.md`:**
+  - `GET /#right-to-leave` exposes stable anchor `#right-to-leave` inside `#architecture` with the exact provider-switch and failed-check continuity lines, explicit non-transfer limits, and links to `/docs/#right-to-leave`, `/research/cases/right-to-leave/`, and `/trust/#procurement-data` while preserving the homepage hero, monumental Darkmatter title, `"Decapod gives agents metacognitive autonomy."`, `"Know your software."`, and primary install CTA unchanged.
+  - `GET /products.html` and `GET /enterprise/` link directly to `/#right-to-leave`; `README.md` records `The right to leave` and the strict Human-vs-Agent boundary under `
+
+## Design and product intent`.
+- **`GET /docs/#right-to-leave` & `GET /docs/search-index.json`:**
+  - `GET /docs/#right-to-leave` publishes a three-row state-boundary table (committed Git records vs. original workspace/authorized service vs. never saved) and routes to `/docs/decapod/workflows/clean-clone-continuity/`, `/docs/memoria/`, `/docs/darkmatter/first-investigation/`, `/docs/darkmatter/architecture/`, `/research/cases/right-to-leave/`, and `/trust/#procurement-data`.
+  - `GET /docs/search-index.json` includes a `Docs Hub` entry for `"The right to leave"` targeting `/docs/#right-to-leave`.
+- **`GET /research/cases/right-to-leave/`, `GET /research/`, & `GET /sitemap.xml`:**
+  - Publishes the reproducible mid-task provider-switch case study (`decapod 0.206.0`, `memoria 0.5.5`, `git 2.54.0`, `jq 1.8.2`; `rev1` `d311269`, Memoria `22c7484`, `rev2` `48cf8ad`; `5/5` facts recovered, `0` restatements, `3/3` negative controls, tool-free `git`/`jq` inspection) with Marketplace-first navigation, official wordmarks, zero em-dashes, and indexation in `/research/` and `sitemap.xml`.
+- **Agent-Only Decapod Documentation Surface (`GET /decapod.html`, `/docs/decapod/`, `/docs/decapod/introduction/`, `/docs/decapod/quickstart/`, `/docs/decapod/mental-model/`, `/docs/decapod/workflows/single-agent/`, `/docs/decapod/workflows/multi-agent/`, `/docs/decapod/concepts/interoperability/`):**
+  - Strips human-facing `decapod <subcommand>` CLI walkthroughs (`decapod init`, `decapod govern`, `decapod validate`, `decapod workspace publish`, `decapod todo done`) and states unmistakably that humans do not interface with Decapod; humans install the binary (or Darkmatter), tell their coding agent `use decapod in this repo`, and inspect outcomes in Darkmatter, Git, and PRs.
+- **Regression Verification (`tests/right_to_leave_317_test.ts`, `tests/docs_portal_test.ts`):** Verifies all `#right-to-leave` anchors, search-index resolution (with fragment support), `/trust/#procurement-data`, `/research/cases/right-to-leave/`, stripped human CLI blocks, zero `U+2014` em-dashes, and untouched 106-file `cloud-app-manifest.json` portal bundle.
+
 ## Unified Clack, Status, Offerings & Proof Public Copy Surfaces (`code_01mb07f09a3vqsfa`)
 
 - **`GET /clack/`, `GET /status/`, `GET /offerings.html`, & `GET /proof.html`:**
@@ -796,8 +812,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bd7afad71aaff958d6d4992d59d055bc189e168e6cd0ce3f36dbb5251c48c38c`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (25 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `82e3053de2c3a37c521a7cb24228b6fd5d4d61f6af696b59ccb74820d0ade529`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (26 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

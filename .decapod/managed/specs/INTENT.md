@@ -1,5 +1,15 @@
 # Intent
 
+## "The Right to Leave" Portability Narrative, Reproducible Clean-Clone Case Study & Strict Human-vs-Agent Decapod Docs Boundary (`feat_01mb0cm8p19d36nv`)
+
+Deliver **"The right to leave"** across `decapodlabs.ai` (`#311`, `#312`, `#315`, `#316`, `#317`) while making it unmistakable across public pages and Decapod documentation that **humans do not interface with Decapod** (Decapod is an industrial-grade agent interface and autonomous governance kernel driver operated exclusively by coding agents):
+- **Homepage, Products, Enterprise & Repository Intent (`index.html`, `products.html`, `enterprise/index.html`, `README.md`):** Add a visible `#right-to-leave` section on `index.html` below the hero stating the exact mid-task provider-switch and failed-check continuity guarantees, explaining how committed Git, `.decapod/governance.json`, living specs, and portable Memoria stores stay readable with plain `git` and `jq` even without Decapod Labs binaries, stating explicit non-transfer limits (chat transcripts, uncommitted workspace edits, active sessions, hosted-only history, and non-transferable write authority), and linking `/docs/#right-to-leave`, `/research/cases/right-to-leave/`, and `/trust/#procurement-data`. Connect `products.html`, `enterprise/index.html`, and `README.md` (`
+
+## Design and product intent`) to `/#right-to-leave`.
+- **Searchable Docs Hub Portability Routing (`docs/index.html`, `docs/search-index.json`):** Add `#right-to-leave` on `docs/index.html` separating committed Git state vs. original workspace/authorized service vs. never-saved state and routing to `/docs/decapod/workflows/clean-clone-continuity/`, `/docs/memoria/`, `/docs/darkmatter/first-investigation/`, `/docs/darkmatter/architecture/`, `/research/cases/right-to-leave/`, and `/trust/#procurement-data`, indexed in `docs/search-index.json`.
+- **Reproducible Mid-Task Provider-Switch Case Study (`research/cases/right-to-leave/index.html`, `research/index.html`, `sitemap.xml`):** Publish a real local clean-clone continuity exercise executed with `decapod 0.206.0`, `memoria 0.5.5`, `git 2.54.0`, and `jq 1.8.2` (`rev1` `d311269`, Memoria `22c7484`, `rev2` `48cf8ad`), demonstrating `5/5` committed facts recovered with `0` human restatements, independent tool-free `git`/`jq` readback, and `3/3` fail-closed negative controls.
+- **Unmistakable Human-vs-Agent Boundary Across Decapod Docs (`docs/decapod/quickstart/index.html`, `docs/decapod/index.html`, `docs/decapod/introduction/index.html`, `docs/decapod/mental-model/index.html`, `docs/decapod/workflows/single-agent/index.html`, `docs/decapod/workflows/multi-agent/index.html`, `docs/decapod/concepts/interoperability/index.html`, `decapod.html`, `tests/right_to_leave_317_test.ts`, `tests/docs_portal_test.ts`):** Strip human-facing `decapod <subcommand>` CLI walkthroughs (including `#4-first-governed-result-walkthrough`) so humans only install the binary (or Darkmatter), tell their coding agent `use decapod in this repo`, and inspect outcomes in Darkmatter, Git, and PRs, while preserving all brand, hero, pricing, Trust & Privacy v1.0.2, zero-em-dash, selective-disclosure, and 106-file `cloud-app-manifest.json` invariants.
+
 ## Final Public-Page Editorial Voice Unification (`code_01mb07f09a3vqsfa`)
 
 Complete the estate-wide editorial voice alignment across the final four public pages (`clack/index.html`, `status/index.html`, `offerings.html`, and `proof.html`) so every public route on `decapodlabs.ai` carries calm, builder-first authority paired with the core category vocabulary (`spatial intent`, `agent metacognition`, `fleet coherence`, `custody`, and `proof`):
@@ -710,7 +720,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 409 across `.github/` (2), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (340), `darkmatter-stage.js/` (1), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (10), `shared/` (2), `signup/` (1), `status/` (1), `tests/` (25), `trust/` (1), `whole-system/` (2)
+- Tracked significant codebase files: 410 across `.github/` (2), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (340), `darkmatter-stage.js/` (1), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (10), `shared/` (2), `signup/` (1), `status/` (1), `tests/` (26), `trust/` (1), `whole-system/` (2)
 - Core modules: 0 | Workflows: 2 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -718,8 +728,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bd7afad71aaff958d6d4992d59d055bc189e168e6cd0ce3f36dbb5251c48c38c`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (25 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `82e3053de2c3a37c521a7cb24228b6fd5d4d61f6af696b59ccb74820d0ade529`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (26 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
