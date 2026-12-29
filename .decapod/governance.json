@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "c9859a0fda3bf142f68a7b0e285e47c17aa2df16",
+    "accepted_commit": "0ca65b89036c0be8aa0c5cf6b0d21da3427cf500",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -175,48 +175,46 @@
     }
   },
   "change": {
-    "id": "change_marketplace_live_pkce",
-    "base_commit": "c9859a0fda3bf142f68a7b0e285e47c17aa2df16",
+    "id": "change_01MB1WSN2E0A6WZDDKXV7PDEBT",
+    "base_commit": "0ca65b89036c0be8aa0c5cf6b0d21da3427cf500",
     "target_base": "origin/main"
-  },
-  "claims": {
-    "marketplace-live-pkce-oauth": {
-      "statement": "Marketplace /marketplace/ routes all Sign in with GitHub and signed-out Buy now actions through live https://api.decapodlabs.ai/auth?provider=github with S256 PKCE + login_nonce verification, /functions/v1/decapod-onboarding/config, /auth/v1/token?grant_type=pkce, /auth/v1/user, /auth/v1/logout, account-status, and marketplace-platform while passing untouched scripts/check-site.ts and all offline Deno suites with zero anonymous 404s atop c9859a0f.",
-      "falsifier": "Any 404 on static or PKCE GitHub Sign-In URL, failed check-site.ts or Deno test, SRI mismatch, U+2014 em-dash, localStorage/innerHTML sink, selective-disclosure leak, or failed decapod validate.",
-      "status": "supported",
-      "proof_refs": [
-        "deno-test:all-suites-pass",
-        "live-probe:api-decapodlabs-ai-auth-302-to-github",
-        "scripts/check-site.ts:pass"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "chk_marketplace_live_pkce_rebased",
-      "summary": "Live S256 PKCE GitHub OAuth (/auth?provider=github) + Edge config/account-status/marketplace-platform wiring rebased cleanly atop c9859a0f",
-      "input_digest": "sha256:45d74f545c95782c4ff92b2156e207c5c1faa03cc3d81460692ebc2658aebbde"
+      "id": "chk_quality_guards_01",
+      "summary": "Add fail-closed ALLOWED_PUBLIC_EDIT_REPOS guard in scripts/build-docs.ts and permanent private-edit-link + human-CLI-strip regression tests in tests/everyday_prompts_faq_306_test.ts",
+      "input_digest": "sha256:3a91b664000e8d6b1294214ffbd43ee8bd5801a1e79cffab1160201088326027"
+    },
+    {
+      "id": "chk_quality_guards_02",
+      "summary": "Reconcile proof.required_profile.reviewed_sources_digest after scripts/build-docs.ts edit-link allowlist update",
+      "input_digest": "sha256:41903c4f5747add0e7818cd24c628bea1e7e2c9536c87170bf0532980ffa4b6e"
+    },
+    {
+      "id": "chk_quality_guards_03",
+      "summary": "Materially update SECURITY.md for build-docs.ts public edit-link allowlist and reconciled [proof] source digest",
+      "input_digest": "sha256:936a613e0758036ec9c7128dd79b83ac3605f4d8c3d64217a4812aa4b9719321"
     }
   ],
   "intents": {
-    "intent:run_marketplace_live_pkce_rebased": {
+    "intent:change_01MB1WSN2E0A6WZDDKXV7PDEBT": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Keep V3 visual design, storefront.css, marketplace/creator/*, scripts/check-site.ts, .decapod/config.toml, 106 portal files, zero U+2014, and zero selective-disclosure leaks intact."
+        "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "marketplace/index.html, marketplace/storefront.mjs, tests/marketplace_storefront_appstore_test.ts, tests/marketplace_preview_371_test.ts, .decapod/managed/specs/"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:run_marketplace_live_pkce_rebased",
+      "id": "intent:change_01MB1WSN2E0A6WZDDKXV7PDEBT",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Wire /marketplace/ to live production PKCE GitHub OAuth (/auth?provider=github, /functions/v1/decapod-onboarding/config, /auth/v1/token?grant_type=pkce, /auth/v1/logout, account-status, marketplace-platform) with zero 404s and graceful storefront fallback.",
-      "refined_intent": "Rebase verified live PKCE OAuth follow-up cleanly atop latest origin/main (c9859a0f) and qualify via containerized Dual-Root decapod validate.",
+      "raw_intent": "Add private-origin docs edit-link guard and permanent human-CLI regression tests",
+      "refined_intent": "Add private-origin docs edit-link guard and permanent human-CLI regression tests",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -229,7 +227,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Wire /marketplace/ Sign-In and Buy-Now links and JS flow to live https://api.decapodlabs.ai/auth?provider=github S256 PKCE OAuth, /functions/v1/decapod-onboarding/config, /auth/v1/token?grant_type=pkce, /auth/v1/user, /auth/v1/logout, /functions/v1/decapod-onboarding/account-status, and /functions/v1/decapod-onboarding/marketplace-platform with zero anonymous 404 requests and forward-compatible /v1/marketplace/storefront fallback atop c9859a0f.",
+      "intent": "Add private-origin docs edit-link guard and permanent human-CLI regression tests",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -237,86 +235,82 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented live S256 PKCE handshake, ephemeral sessionStorage flow/session keys, runtime config discovery, and Edge account-status + marketplace-platform hydration atop c9859a0f.",
-          "reviewed_code_fingerprint": "8eeb3b1b4338126d583647b9156a339373da4466767c958efb19d39fe9b7a135",
-          "reviewed_diff_fingerprint": "b27e125199f0ec1a1520d5ee982b521c7ec18fe6d7171aecf56f7b0b635dc202",
+          "reason": "Reconciled source digest only; zero architectural changes",
+          "reviewed_code_fingerprint": "07ab17e785fb4cdad8c2138fc8228dd72502f502d2a37b8da142ceb05f4b74e8",
+          "reviewed_diff_fingerprint": "e3b33a03d9dce0d7f96de67e85e1f2f1d557b2d6130093195e8ddd48b8de8a89",
           "spec_material_hash": "27f2f4d1f70467460b7bb72d7273e46c8dc28d49219befd8d174777c634d8c13"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented live /auth?provider=github static and PKCE URL contract, /auth/v1/token?grant_type=pkce, /auth/v1/user, /auth/v1/logout, account-status, marketplace-platform actions, updated SRI hash, and exported storefront helpers atop c9859a0f.",
-          "reviewed_code_fingerprint": "8eeb3b1b4338126d583647b9156a339373da4466767c958efb19d39fe9b7a135",
-          "reviewed_diff_fingerprint": "b27e125199f0ec1a1520d5ee982b521c7ec18fe6d7171aecf56f7b0b635dc202",
-          "spec_material_hash": "ce372e2585192e5bc2f778be9f589673225aed8aaa0321f514c4280fdd964295"
+          "reason": "Reconciled proof.required_profile.reviewed_sources_digest for scripts/build-docs.ts public edit-repo allowlist",
+          "reviewed_code_fingerprint": "07ab17e785fb4cdad8c2138fc8228dd72502f502d2a37b8da142ceb05f4b74e8",
+          "reviewed_diff_fingerprint": "e3b33a03d9dce0d7f96de67e85e1f2f1d557b2d6130093195e8ddd48b8de8a89",
+          "spec_material_hash": "df3a8e91cd496dbe7debe6334b5d1bee6a00c38ef6ff3a172929faac6fa35d26"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented untouched scripts/check-site.ts Pass 1/Pass 2 parity, full Deno regression suite pass, live /auth 302 and CORS probes, and containerized decapod validate readiness atop c9859a0f.",
-          "reviewed_code_fingerprint": "8eeb3b1b4338126d583647b9156a339373da4466767c958efb19d39fe9b7a135",
-          "reviewed_diff_fingerprint": "b27e125199f0ec1a1520d5ee982b521c7ec18fe6d7171aecf56f7b0b635dc202",
+          "reason": "Reconciled source digest only; publication operations unchanged",
+          "reviewed_code_fingerprint": "07ab17e785fb4cdad8c2138fc8228dd72502f502d2a37b8da142ceb05f4b74e8",
+          "reviewed_diff_fingerprint": "e3b33a03d9dce0d7f96de67e85e1f2f1d557b2d6130093195e8ddd48b8de8a89",
           "spec_material_hash": "66492ac1d931ef381ca5371dac9231b5dfbcfe6f7346ce9fe655e068a46a3cd3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented 256-bit WebCrypto PKCE verifier and single-use login_nonce verification, history.replaceState scrubbing, live /auth/v1/user re-verification, zero localStorage, zero HTML sinks, and unchanged Creator Studio and 106-file portal boundaries atop c9859a0f.",
-          "reviewed_code_fingerprint": "8eeb3b1b4338126d583647b9156a339373da4466767c958efb19d39fe9b7a135",
-          "reviewed_diff_fingerprint": "b27e125199f0ec1a1520d5ee982b521c7ec18fe6d7171aecf56f7b0b635dc202",
-          "spec_material_hash": "86e88a1a6b5f7e90e21087dff10e0160033c72ce815cd23c4bbc5ca8a55f703a"
+          "reason": "Documented fail-closed ALLOWED_PUBLIC_EDIT_REPOS docs edit-link guard and reconciled [proof.required_profile].reviewed_sources_digest in SECURITY.md",
+          "reviewed_code_fingerprint": "07ab17e785fb4cdad8c2138fc8228dd72502f502d2a37b8da142ceb05f4b74e8",
+          "reviewed_diff_fingerprint": "e3b33a03d9dce0d7f96de67e85e1f2f1d557b2d6130093195e8ddd48b8de8a89",
+          "spec_material_hash": "0ddcdacdab497084021ef0133bcfeb142cf6443e5003164b5f9595343b0a0d8b"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Wire Marketplace GitHub Sign-In to live PKCE OAuth and Edge account/marketplace endpoints",
+      "title": "Add private-origin docs edit-link guard and permanent human-CLI regression tests",
       "todo_ids": [
-        "cicd_01mb0h99eg8jyfxr"
+        "feat_01mb1wq1rz5ec3cv"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798538179Z"
+      "updated_at": "1798581691Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Keep V3 visual design, storefront.css, marketplace/creator/*, scripts/check-site.ts, .decapod/config.toml, 106 portal files, zero U+2014, and zero selective-disclosure leaks intact."
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:be14124f13e6f55025b258f658585c9cf6eaf50bc419de6940eac881ee886965",
+      "artifact_hash": "sha256:23b6d1dc2daf513ed0fa71f46f122b96de338ff8f8099e9f20b21d459fc1f973",
       "checks": [
         {
-          "name": "deno_test_all",
+          "name": "deno-test-suite",
           "status": "passed"
         },
         {
-          "name": "live_auth_302_probe",
-          "status": "passed"
-        },
-        {
-          "name": "scripts_check_site_pkce",
+          "name": "static-source",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:run_marketplace_live_pkce_rebased",
+            "intent_id": "intent:change_01MB1WSN2E0A6WZDDKXV7PDEBT",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:run_marketplace_live_pkce_rebased",
+            "intent_id": "intent:change_01MB1WSN2E0A6WZDDKXV7PDEBT",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:run_marketplace_live_pkce_rebased",
+            "detail": "trajectory:branch_01MB1WSN6NMAQEDQ0YAEXR0CYE",
             "event_id": "event:4",
-            "intent_id": "intent:run_marketplace_live_pkce_rebased",
+            "intent_id": "intent:change_01MB1WSN2E0A6WZDDKXV7PDEBT",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -325,38 +319,26 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "run_marketplace_live_pkce_rebased": {
+          "branch_01MB1WSN6NMAQEDQ0YAEXR0CYE": {
             "evidence_only": true,
-            "id": "run_marketplace_live_pkce_rebased",
-            "intent_id": "intent:run_marketplace_live_pkce_rebased",
+            "id": "branch_01MB1WSN6NMAQEDQ0YAEXR0CYE",
+            "intent_id": "intent:change_01MB1WSN2E0A6WZDDKXV7PDEBT",
             "steps": [
               {
-                "action": "verification",
-                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "signup/signup.js",
-                  "cloud-flow.js",
-                  "marketplace/index.html",
-                  "marketplace/storefront.mjs",
-                  "marketplace/index.html",
-                  "marketplace/storefront.mjs",
-                  "tests/marketplace_storefront_appstore_test.ts",
-                  "tests/marketplace_preview_371_test.ts",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  "Rebased cleanly atop origin/main (c9859a0f); untouched scripts/check-site.ts and all offline Deno suites pass; live https://api.decapodlabs.ai/auth?provider=github returns HTTP 302 -> github.com/login/oauth/authorize."
+                  "scripts/build-docs.ts",
+                  "tests/everyday_prompts_faq_306_test.ts",
+                  "scripts/build-docs.ts",
+                  "tests/everyday_prompts_faq_306_test.ts"
                 ],
                 "proof_refs": [
-                  "scripts_check_site_pkce",
-                  "deno_test_all",
-                  "live_auth_302_probe"
+                  "static-source",
+                  "deno-test-suite"
                 ],
                 "scope": [
-                  "marketplace/index.html, marketplace/storefront.mjs, tests/marketplace_storefront_appstore_test.ts, tests/marketplace_preview_371_test.ts, .decapod/managed/specs/"
+                  "root"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -365,38 +347,28 @@
           }
         }
       },
-      "declared_commands": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. --allow-env tests/"
-      ],
-      "evidence": [
-        "Rebased cleanly atop origin/main (c9859a0f); untouched scripts/check-site.ts and all offline Deno suites pass; live https://api.decapodlabs.ai/auth?provider=github returns HTTP 302 -> github.com/login/oauth/authorize."
-      ],
+      "declared_commands": [],
+      "destination": "pull request",
+      "evidence": [],
       "inspected_files": [
-        "cloud-flow.js",
-        "marketplace/index.html",
-        "marketplace/storefront.mjs",
-        "signup/signup.js"
+        "scripts/build-docs.ts",
+        "tests/everyday_prompts_faq_306_test.ts"
       ],
-      "intent_id": "intent:run_marketplace_live_pkce_rebased",
+      "intent_id": "intent:change_01MB1WSN2E0A6WZDDKXV7PDEBT",
       "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".decapod/managed/specs/SECURITY.md",
-        "marketplace/index.html",
-        "marketplace/storefront.mjs",
-        "tests/marketplace_preview_371_test.ts",
-        "tests/marketplace_storefront_appstore_test.ts"
+        "scripts/build-docs.ts",
+        "tests/everyday_prompts_faq_306_test.ts"
+      ],
+      "next_transitions": [
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "marketplace/index.html, marketplace/storefront.mjs, tests/marketplace_storefront_appstore_test.ts, tests/marketplace_preview_371_test.ts, .decapod/managed/specs/"
+        "root"
       ],
-      "run_id": "run_marketplace_live_pkce_rebased",
+      "run_id": "branch_01MB1WSN6NMAQEDQ0YAEXR0CYE",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01mb0h99eg8jyfxr",
+      "task_id": "feat_01mb1wq1rz5ec3cv",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
