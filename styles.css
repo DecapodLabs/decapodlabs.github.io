@@ -246,6 +246,41 @@ pre code {
   flex-shrink: 0;
 }
 
+/* The symbol is independent of the original wordmark images. */
+.nav .brand::before,
+.dl-mobile-nav-head .brand::before,
+.footer-bottom .footer-copy::before,
+.docs-footer-brand p::before {
+  content: "";
+  display: inline-block;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin-right: 8px;
+  background: url("/assets/decapod-labs-mark.svg") center / contain no-repeat;
+  vertical-align: middle;
+}
+
+/* Account for the clear space already present inside the 3:1 wordmark. */
+.nav .brand::before {
+  margin-right: -9px;
+}
+
+.footer-bottom .footer-copy::before,
+.docs-footer-brand p::before {
+  width: 16px;
+  height: 16px;
+  vertical-align: -3px;
+}
+
+@media (max-width: 560px) {
+  .nav .brand::before {
+    width: 22px;
+    height: 22px;
+    margin-right: -2px;
+  }
+}
+
 .nav .brand .site-wordmark {
   display: block;
   width: 142px;
@@ -450,6 +485,13 @@ pre code {
   flex-shrink: 0;
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
+.nav-product-icon[src^="/assets/icons/decapod.webp"] {
+  object-fit: contain;
+  border: 0;
+  box-shadow: none;
+  border-radius: 0;
 }
 
 .nav-dropdown-copy {
@@ -6268,7 +6310,7 @@ html.dl-talk-open {
 }
 
 /* Pixel-calibrated un-inverted Obsidian mask plates:
- * 1) Clips cleanly over the color-inverted Google profile photo & replaces it with Clack mascot
+ * 1) Clips cleanly over the color-inverted Google profile photo & replaces it with the company symbol
  * 2) Replaces the rainbow Google Calendar logo with official Decapod Labs logo-b.png
  * 3) Replaces the bottom Google Calendar footer with a clean obsidian status bar */
 .dl-cal-mask {
@@ -6285,7 +6327,7 @@ html.dl-talk-open {
   opacity: 1;
 }
 
-.dl-cal-mask-clack {
+.dl-cal-mask-host {
   left: 0;
   top: 0;
   width: calc(220px * var(--dl-cal-scale, 0.596));
@@ -6297,20 +6339,16 @@ html.dl-talk-open {
   gap: calc(14px * var(--dl-cal-scale, 0.596));
 }
 
-.dl-cal-mask-clack img {
+.dl-cal-mask-host img {
   width: calc(48px * var(--dl-cal-scale, 0.596));
   height: calc(48px * var(--dl-cal-scale, 0.596));
   min-width: 28px;
   min-height: 28px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(255, 90, 54, 0.72);
-  background: #0f1522;
-  box-shadow: 0 0 18px rgba(255, 90, 54, 0.3);
-  object-fit: cover;
+  object-fit: contain;
   flex-shrink: 0;
 }
 
-.dl-cal-mask-clack-copy {
+.dl-cal-mask-host-copy {
   display: flex;
   flex-direction: column;
   gap: 1px;
@@ -6318,14 +6356,14 @@ html.dl-talk-open {
   white-space: nowrap;
 }
 
-.dl-cal-mask-clack-copy strong {
+.dl-cal-mask-host-copy strong {
   font-size: max(11px, calc(18px * var(--dl-cal-scale, 0.596)));
   font-weight: 640;
   color: #f7f5ee;
   letter-spacing: -0.015em;
 }
 
-.dl-cal-mask-clack-copy span {
+.dl-cal-mask-host-copy span {
   font-family: var(--font-mono);
   font-size: max(9px, calc(12px * var(--dl-cal-scale, 0.596)));
   letter-spacing: 0.06em;
@@ -6373,14 +6411,14 @@ html.dl-talk-open {
 }
 
 @media (max-width: 720px) {
-  .dl-cal-mask-clack {
+  .dl-cal-mask-host {
     width: 210px;
     height: 102px;
     padding: 12px 0 0 14px;
     gap: 9px;
     align-items: flex-start;
   }
-  .dl-cal-mask-clack img {
+  .dl-cal-mask-host img {
     width: 34px;
     height: 34px;
   }
@@ -6424,9 +6462,8 @@ html.dl-talk-open {
 .dl-native-cal-host img {
   width: 44px;
   height: 44px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(255, 90, 54, 0.68);
-  background: #101624;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .dl-native-cal-host strong {
@@ -8240,23 +8277,10 @@ body.dm-is-dragging * {
 }
 
 .dm-hud-mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   width: 30px;
   height: 30px;
-  border-radius: 8px;
-  background: rgba(248, 246, 241, 0.04);
-  border: 1px solid rgba(245, 242, 234, 0.14);
-  box-shadow: var(--obsidian-bevel);
-  flex-shrink: 0;
-}
-
-.dm-hud-mark img {
-  display: block;
-  width: 20px;
-  height: 20px;
   object-fit: contain;
+  flex-shrink: 0;
 }
 
 .dm-hud-identity {

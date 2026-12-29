@@ -1,21 +1,14 @@
 #!/usr/bin/env python3
 """Reproducible editorial social covers for Decapod Labs founder essays.
 
-The official Decapod wordmark and the exact crab mascot used on the Clack
-homepage are imported from this repository. Do not draw or invent substitutes.
-Requires Pillow and CairoSVG, already installed in site-bootstrap.yml.
+Load the approved wordmark and publisher symbol from verified local artwork.
 """
 import hashlib
-from io import BytesIO
 from math import cos, pi, sin
 from pathlib import Path
 import random
 
 from PIL import Image, ImageDraw, ImageFont
-try:
-    import cairosvg
-except OSError:
-    cairosvg = None
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets"
@@ -33,7 +26,8 @@ SANS_CANDIDATES = (
 
 LOGO = ASSETS / "logo-a.png"  # Official high-contrast wordmark on light paper
 EXPECTED_LOGO_A_SHA256 = "d8709478c718a204e8e35bd989709b856077c52b7256b472677fbe8ea6b74499"
-CLACK_MASCOT = ASSETS / "mascot.svg"  # Exact asset used by /clack/index.html
+MARK = ROOT / "assets/decapod-labs-mark.png"
+EXPECTED_MARK_SHA256 = "d0616553a8fdb6c17841dc3827c62851638f84fab6530f825f94a74b06fc4706"
 
 
 def _resolve_font(candidates):
@@ -112,21 +106,14 @@ def official_art():
     wordmark = wordmark.crop(bbox)
     wordmark.thumbnail((290, 86), Image.Resampling.LANCZOS)
 
-    if cairosvg is not None:
-        svg_bytes = CLACK_MASCOT.read_bytes()
-        mascot_png = cairosvg.svg2png(bytestring=svg_bytes, output_width=180,
-                                     output_height=150)
-        mascot = Image.open(BytesIO(mascot_png)).convert("RGBA")
-    else:
-        mascot = Image.open(ASSETS / "mascot.png").convert("RGBA")
-    bbox = mascot.getchannel("A").getbbox()
-    assert bbox is not None, "Official Clack mascot has no opaque pixels"
-    mascot = mascot.crop(bbox)
-    mascot.thumbnail((134, 114), Image.Resampling.LANCZOS)
-    return wordmark, mascot
+    if hashlib.sha256(MARK.read_bytes()).hexdigest() != EXPECTED_MARK_SHA256:
+        raise SystemExit("Company symbol digest mismatch")
+    mark = Image.open(MARK).convert("RGBA")
+    mark.thumbnail((96, 96), Image.Resampling.LANCZOS)
+    return wordmark, mark
 
 
-def render(slug, title_lines, font_sizes, accent, wordmark, mascot):
+def render(slug, title_lines, font_sizes, accent, wordmark, mark):
     rng = random.Random(397)
     ink = (34, 29, 29)
     canvas = Image.new("RGB", CANVAS, (251, 248, 241))
@@ -148,11 +135,8 @@ def render(slug, title_lines, font_sizes, accent, wordmark, mascot):
     draw.line([(448, 153), (752, 153)],
               fill=(196, 181, 157), width=1)
 
-    # Official Clack mascot: small publisher's crest, never recreated by hand.
     cx, cy = 600, 226
-    draw.ellipse((cx-70, cy-67, cx+70, cy+67), fill=(250, 239, 225),
-                 outline=(221, 204, 185), width=1)
-    canvas.paste(mascot, (cx-mascot.width//2, cy-mascot.height//2), mascot)
+    canvas.paste(mark, (cx-mark.width//2, cy-mark.height//2), mark)
 
     def center(text, y, fsize):
         face = font(SERIF, fsize)
@@ -185,8 +169,8 @@ def render(slug, title_lines, font_sizes, accent, wordmark, mascot):
 
 
 if __name__ == "__main__":
-    wordmark, mascot = official_art()
+    wordmark, mark = official_art()
     render("tbop", ("The Burden of", "Proof"), (73, 88),
-           (187, 92, 47), wordmark, mascot)
+           (187, 92, 47), wordmark, mark)
     render("tecr", ("The End of", "Continuous Rework"), (74, 65),
-           (113, 125, 81), wordmark, mascot)
+           (113, 125, 81), wordmark, mark)

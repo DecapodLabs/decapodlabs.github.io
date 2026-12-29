@@ -27,7 +27,7 @@ interface BrandProvenanceAsset {
   sha256: string;
   width: number;
   height: number;
-  surface_polarity: 'dark' | 'light' | 'warm' | 'product';
+  surface_polarity: 'dark' | 'light' | 'warm' | 'product' | 'any';
   usage: string;
 }
 
@@ -141,6 +141,11 @@ Deno.test('#317/#318 Canonical brand provenance manifest matches exact SHA-256 d
     'assets/logo-b.png',
     'assets/logo-a.png',
     'assets/logo-c.png',
+    'assets/illustrations/decapod-crab.webp',
+    'assets/illustrations/decapod-crab.png',
+    'assets/decapod-labs-mark.svg',
+    'assets/decapod-labs-mark.png',
+    'assets/decapod-labs-avatar.png',
     'assets/mascot-github-avatar.png',
     'assets/icons/decapod.webp',
     'assets/icons/darkmatter-mark.webp',
@@ -159,6 +164,30 @@ Deno.test('#317/#318 Canonical brand provenance manifest matches exact SHA-256 d
     else throw err;
   }
   assert(!crabMarkExists, 'unreferenced assets/crab-mark.svg must remain removed');
+});
+
+Deno.test('#373 Company identity stays independent of wordmarks, product icons and historical artwork', async () => {
+  const svg = await Deno.readTextFile('assets/decapod-labs-mark.svg');
+  assert(svg.includes('aria-label="Decapod Labs"') && svg.includes('fill="#F8471A"') &&
+    (svg.match(/<path\b/g) ?? []).length === 1, 'expected the approved single-path company icon');
+  const avatar = await Deno.readFile('assets/decapod-labs-avatar.png');
+  assert(avatar.length < 512000, 'organization avatar must fit a 512 KB upload');
+
+  const home = await Deno.readTextFile('index.html');
+  assert(home.includes('"logo": "https://decapodlabs.ai/assets/decapod-labs-avatar.png"'),
+    'organization metadata must use the padded company avatar');
+  for (const page of [home, await Deno.readTextFile('scripts/build-docs.ts')]) {
+    assert(page.includes('assets/favicon.png'), 'site and docs must share the favicon');
+  }
+  for (const path of ['main.js', 'contact/booking.js', 'scripts/generate-social.py', 'scripts/render-essay-bookplates.py']) {
+    const source = await Deno.readTextFile(path);
+    assert(source.includes('assets/decapod-labs-mark.png') &&
+      !source.includes('mascot-github-avatar.png'), path + ' must use the company mark');
+  }
+  const icon = await Deno.readFile('assets/favicon.png');
+  const png = new DataView(icon.buffer, icon.byteOffset, icon.length);
+  assert(png.getUint32(0) === 0x89504e47 && png.getUint32(16) === 128 && png.getUint32(20) === 128,
+    'expected a 128 px PNG favicon');
 });
 
 Deno.test('#317/#318 All site-owned HTML pages use official Decapod Labs wordmarks in headers and footers with zero improvised brand spans', async () => {
@@ -193,6 +222,12 @@ Deno.test('#317/#318 All site-owned HTML pages use official Decapod Labs wordmar
   for (const rel of siteHtmlFiles.sort()) {
     const html = await Deno.readTextFile(rel);
     allErrors.push(...auditSiteHtmlBrand(rel, html));
+    if (!html.includes('/assets/favicon.png?v=b130270d') || !html.includes('/apple-touch-icon.png?v=b130270d')) {
+      allErrors.push(rel + ': missing shared company favicon or touch icon');
+    }
+    if (/\/assets\/mascot(?:-github-avatar)?\.(svg|png)|\/ltaw\/clack\.jpg/.test(html)) {
+      allErrors.push(rel + ': legacy mascot still used as a company mark');
+    }
   }
   assert(allErrors.length === 0, `site-owned HTML brand invariant violations:\n${allErrors.join('\n')}`);
 
