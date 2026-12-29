@@ -1,5 +1,19 @@
 # Interfaces
 
+## Decapod Labs Services Public Catalog, Storefront & Offer Routes (`feat_01mb1wyg4v0cf2q9`)
+
+- **`GET /services/` (`services/index.html`, `services/services.css`, `services/storefront.mjs`):**
+  - Exposes unified header navigation (`Marketplace -> Services [aria-current="page"] -> Features -> Architecture -> Products -> For teams -> Research -> Docs -> Pricing`), strict CSP (`default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; frame-src https://calendar.google.com; connect-src 'self' https://api.decapodlabs.ai; form-action 'self' https://api.decapodlabs.ai; base-uri 'none'`), exact SHA-384 SRI hashes on `/services/services.css` and `/services/storefront.mjs`, and JSON-LD `CollectionPage` + `OfferCatalog`.
+  - Exposes stable anchors `#buyer-problems` (6 buyer problems), `#catalog` (`#servicesTierFilters` keyboard-accessible tier tabs with `aria-pressed` and `aria-controls="servicesCatalogGrid"`, `#servicesCatalogGrid` with all 11 canonical offers in order), `#procurement-faq` (9-stage lifecycle, software/services separation, BYOA/BYOH, local-first/air-gapped boundaries, 100% customer IP ownership, contracting & webhook settlement verification, and honest founder experience framing), `#servicesAvailabilityBanner`, and `#servicesCheckoutReturn`.
+- **`GET /services/catalog.json` & `services/catalog.mjs`:**
+  - Publishes canonical machine-readable schema `decapod.services.catalog.v1` (`catalog_version: "services_2026_12_29_v1"`, `currency: "USD"`, `live_checkout_enabled: false`, `live_catalog_endpoint: "https://api.decapodlabs.ai/services/catalog"`, 11 exact offers).
+  - Exports pure helpers `readServicesCatalog`, `findServiceOffer`, `describeOfferPurchaseGate`, `parseCheckoutReturnParams`, `formatUsdCents`, and `validateQuoteId` with fail-closed validation against schema/field/pricing/XSS/extra-field mutations and explicit `settlement_confirmed: false` on browser checkout return redirects.
+- **`GET /services/<slug>/` (11 Canonical Offer Routes):**
+  - Publishes dedicated indexable pages for `ai-readiness-assessment`, `software-integrity-audit`, `engineering-organization-assessment`, `governed-ai-adoption`, `custom-intelligence-engineering`, `security-governance-integration`, `enterprise-ai-integration`, `engineering-transformation`, `fractional-cto`, `embedded-ai-engineering`, and `managed-engineering-capability`, each with unique `<title>`, `<meta name="description">`, canonical URL, OpenGraph/Twitter tags, JSON-LD `Service` + `Offer`, breadcrumbs, exact scope/exclusions/deliverables/acceptance/IP separation, pinned SHA-384 SRI, and `#qualification-gate` (including interactive `#assessmentCheckoutGate` on the 3 `terms_and_capacity_confirmed` assessment routes).
+- **`GET /contact/?service=<slug>` (`contact/index.html`, `contact/booking.js`), `sitemap.xml`, & `llms.txt`:**
+  - `contact/booking.js` exports `resolveServiceInquiryParam` and renders `#serviceInquiryContext` strictly for allowlisted canonical service slugs without trusting arbitrary query input.
+  - `sitemap.xml` indexes `/services/` and all 11 `/services/<slug>/` canonical URLs; `llms.txt` indexes `/services/`, `/services/catalog.json`, and all 11 canonical offers and boundaries.
+
 ## Post-Deploy Live Marketplace Synthetic Smoke Interface (`feat_01mb1wq0pew6mt6s`, `#380`)
 
 - **CLI & Module Exports (`scripts/check-marketplace-live.mjs`):**
@@ -853,8 +867,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2b0ac0fdaef84a9567d8209474409182b63b4f9c1cd77e61a8ebf75f85e8f142`
-- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (29 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `d8cf8d69c94d7fe3d100f27e933a1c902ee561cf34f50bf105d1789218f73115`
+- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `services/` (16 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (30 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1,5 +1,10 @@
 # Security
 
+## Decapod Labs Services Storefront CSP, SRI, Safe DOM & Proof Reconciliation (`feat_01mb1wyg4v0cf2q9`)
+
+- **Strict CSP, SHA-384 SRI & Zero Unsafe DOM Sinks (`services/index.html`, `services/<slug>/index.html`, `services/storefront.mjs`, `services/catalog.mjs`, `services/services.css`):** All 12 `/services/` HTML documents enforce strict `default-src 'none'` CSP (`connect-src 'self' https://api.decapodlabs.ai; form-action 'self' https://api.decapodlabs.ai; frame-src https://calendar.google.com; base-uri 'none'`), `<meta name="referrer" content="no-referrer">`, and pinned SHA-384 SRI hashes on `/services/services.css` and `/services/storefront.mjs` verified offline by `scripts/check-site.ts` (`28` total SRI hashes verified). `services/storefront.mjs` and `services/catalog.mjs` construct DOM strictly via `document.createElement` and `textContent` with zero HTML-string sinks or dynamic code evaluation, fail closed on invalid catalog payloads, unknown service slugs, or tampered quote IDs, never trust browser checkout redirects as settlement confirmation (always disclosing server-side webhook reconciliation and scrubbing transient query parameters via `history.replaceState`), and allowlist `/contact/?service=<slug>` strictly to the 11 canonical service slugs inside `contact/booking.js`.
+- **Reconciled Source Inventory & Preserved Boundaries (`.decapod/config.toml`, `scripts/check-site.ts`, `scripts/build-docs.ts`):** Reconciles `[proof.required_profile].reviewed_sources_digest` after extending `scripts/check-site.ts` (from 18 to 30 checked docs, adding 11 canonical Services catalog/SRI/DOM-sink/negative-control assertions) and adding Services navigation links to `scripts/build-docs.ts` templates with zero obligation weakening, zero `U+2014` em-dashes, zero selective-disclosure leaks, unchanged Trust & Privacy Contract `1.0.2`, and all 106 SHA-256-pinned `cloud-app-manifest.json` portal files byte-untouched.
+
 ## Read-Only Live-Origin Synthetic Verification Boundary (`feat_01mb1wq0pew6mt6s`, `#380`)
 
 - **Least-Privilege Workflow & Strictly Read-Only Network Scope (`.github/workflows/marketplace-live-smoke.yml`, `scripts/check-marketplace-live.mjs`):** Runs strictly under `permissions: contents: read`, `persist-credentials: false`, and Deno `--no-remote --no-npm --allow-net=decapodlabs.ai,api.decapodlabs.ai` using `GET` requests with `credentials: 'omit'` and `redirect: 'manual'` on OAuth endpoints; never handles tokens, credentials, cookies, or checkout mutations, never contacts third-party hosts, and never follows external OAuth redirects to third-party origins.
@@ -359,15 +364,15 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Contract Snapshot
 
-- Security/policy/auth surfaces (2): `tests/trust_privacy_contract_test.ts`, `trust/procurement-packet.js`
+- Security/policy/auth surfaces (3): `services/security-governance-integration/index.html`, `tests/trust_privacy_contract_test.ts`, `trust/procurement-packet.js`
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2b0ac0fdaef84a9567d8209474409182b63b4f9c1cd77e61a8ebf75f85e8f142`
-- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (29 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `d8cf8d69c94d7fe3d100f27e933a1c902ee561cf34f50bf105d1789218f73115`
+- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `services/` (16 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (30 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

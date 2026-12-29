@@ -54,6 +54,7 @@ Deno.test('Unified unibody navigation bar and uniform styles.css cache-buster ho
 
     // Exact primary navigation link order across every public route
     const idxMarketplace = header.indexOf('class="nav-marketplace" href="/marketplace/">Marketplace</a>');
+    const idxServices = header.indexOf('class="nav-services" href="/services/">Services</a>');
     const idxFeatures = header.indexOf('href="/#features">Features</a>');
     const idxArch = header.indexOf('href="/#architecture">Architecture</a>');
     const idxProducts = header.indexOf('href="/products.html" class="nav-dropdown-trigger"');
@@ -63,14 +64,15 @@ Deno.test('Unified unibody navigation bar and uniform styles.css cache-buster ho
     const idxPricing = header.indexOf('class="nav-pricing" href="/#pricing">Pricing</a>');
     assert(
       idxMarketplace > 0 &&
-        idxFeatures > idxMarketplace &&
+        idxServices > idxMarketplace &&
+        idxFeatures > idxServices &&
         idxArch > idxFeatures &&
         idxProducts > idxArch &&
         idxTeams > idxProducts &&
         idxResearch > idxTeams &&
         idxDocs > idxResearch &&
         idxPricing > idxDocs,
-      `${page} header must enforce exact unified link order: Marketplace -> Features -> Architecture -> Products -> For teams -> Research -> Docs -> Pricing`,
+      `${page} header must enforce exact unified link order: Marketplace -> Services -> Features -> Architecture -> Products -> For teams -> Research -> Docs -> Pricing`,
     );
 
     // Cohesive right-side action cluster: GitHub icon + Talk to us + Open Darkmatter
@@ -84,11 +86,50 @@ Deno.test('Unified unibody navigation bar and uniform styles.css cache-buster ho
     assert(!html.includes('\u2014'), `${page} must contain zero U+2014 em-dashes`);
   }
 
+  // Services hub and all 11 offer pages preserve unified link order and aria-current="page" on Services
+  const servicesCatalog = JSON.parse(await Deno.readTextFile('services/catalog.json'));
+  const servicesPages = [
+    'services/index.html',
+    ...servicesCatalog.offers.map((o: { slug: string }) => `services/${o.slug}/index.html`),
+  ];
+  for (const svcPage of servicesPages) {
+    const html = await Deno.readTextFile(svcPage);
+    assert(
+      html.includes('styles.css?v=20261225-molecular'),
+      `${svcPage} must pin uniform styles.css?v=20261225-molecular cache-buster`,
+    );
+    const header = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/i)?.[0] ?? '';
+    const idxMarketplace = header.indexOf('class="nav-marketplace" href="/marketplace/">Marketplace</a>');
+    const idxServices = header.indexOf('class="nav-services" href="/services/" aria-current="page">Services</a>');
+    const idxFeatures = header.indexOf('href="/#features">Features</a>');
+    const idxArch = header.indexOf('href="/#architecture">Architecture</a>');
+    const idxProducts = header.indexOf('href="/products.html" class="nav-dropdown-trigger"');
+    const idxTeams = header.indexOf('href="/enterprise/"');
+    const idxResearch = header.indexOf('href="/research/"');
+    const idxDocs = header.indexOf('href="https://decapodlabs.ai/docs/">Docs</a>');
+    const idxPricing = header.indexOf('class="nav-pricing" href="/#pricing">Pricing</a>');
+    assert(
+      idxMarketplace > 0 &&
+        idxServices > idxMarketplace &&
+        idxFeatures > idxServices &&
+        idxArch > idxFeatures &&
+        idxProducts > idxArch &&
+        idxTeams > idxProducts &&
+        idxResearch > idxTeams &&
+        idxDocs > idxResearch &&
+        idxPricing > idxDocs,
+      `${svcPage} header must enforce exact unified link order with aria-current="page" on Services`,
+    );
+    assert(!html.includes('\u2014'), `${svcPage} must contain zero U+2014 em-dashes`);
+  }
+
   // Static /specs/ preserves zero-JS contract while exposing pure-CSS mobile drawer
   const specsHtml = await Deno.readTextFile('specs/index.html');
   assert(
-    specsHtml.includes('class="dl-noscript-menu"') && specsHtml.includes('class="dl-noscript-drawer"'),
-    'specs/index.html must expose pure-CSS mobile menu drawer without JS',
+    specsHtml.includes('class="dl-noscript-menu"') &&
+      specsHtml.includes('class="dl-noscript-drawer"') &&
+      specsHtml.includes('<a href="/services/">Services</a>'),
+    'specs/index.html must expose pure-CSS mobile menu drawer including Services without JS',
   );
 });
 

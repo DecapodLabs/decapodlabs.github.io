@@ -1716,6 +1716,7 @@
       // Zero-dependency Cmd+K / Ctrl+K command palette
       const CMD_ITEMS = [
         { title: "Decapod Marketplace", sub: "Official Decapod Plugins · Prelaunch · Third-party publishing coming soon", tag: "STORE", href: "/marketplace/" },
+        { title: "Decapod Labs Services", sub: "Assessments, 30-day pilot, custom AI engineering & fractional CTO", tag: "SERVICES", href: "/services/" },
         { title: "Install Darkmatter · Free Local", sub: "brew install decapodlabs/tap/darkmatter && darkmatter", tag: "INSTALL", href: "/#quickstart" },
         { title: "Start Darkmatter Pro ($50/mo)", sub: "Direct purchase checkout · $50/mo Contributor · $20/mo Observer", tag: "ACTION", href: "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=web&seats=1&billing=month" },
         { title: "Pricing & Purchasing Estimator", sub: "Model multi-repo seats, annual 8% savings & approval briefs", tag: "PRICING", href: "/pricing/" },
@@ -1978,6 +1979,7 @@
             '<span class="dl-mobile-nav-eyebrow">NAVIGATE</span>' +
             '<div class="dl-mobile-nav-links">' +
               '<a class="dl-mobile-nav-featured" href="/marketplace/">Marketplace</a>' +
+              '<a class="dl-mobile-nav-featured" href="/services/">Services</a>' +
               '<a href="/#quickstart">Install Darkmatter · Free</a>' +
               '<a href="/#features">Capabilities</a>' +
               '<a href="/#architecture">Architecture</a>' +

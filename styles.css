@@ -292,7 +292,7 @@ pre code {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 18px;
   min-width: 0;
 }
 
@@ -361,6 +361,39 @@ pre code {
   color: #ffffff;
   background: rgba(124, 198, 232, 0.24);
   border-color: rgba(124, 198, 232, 0.58);
+}
+
+.nav-links > a.nav-services {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-weight: 580;
+  color: var(--ink);
+  background: rgba(11, 13, 17, 0.045);
+  border: 1px solid var(--border-strong);
+  transition: background 0.16s var(--ease-molecular), border-color 0.16s var(--ease-molecular), color 0.16s var(--ease-molecular);
+}
+
+.nav-links > a.nav-services:hover,
+.nav-links > a.nav-services[aria-current="page"] {
+  background: rgba(11, 13, 17, 0.095);
+  border-color: rgba(11, 13, 17, 0.34);
+  color: var(--ink);
+}
+
+.nav.nav-obsidian .nav-links > a.nav-services {
+  color: #f8f6f1;
+  background: rgba(248, 246, 241, 0.07);
+  border: 1px solid rgba(248, 246, 241, 0.22);
+}
+
+.nav.nav-obsidian .nav-links > a.nav-services:hover,
+.nav.nav-obsidian .nav-links > a.nav-services[aria-current="page"] {
+  color: #ffffff;
+  background: rgba(248, 246, 241, 0.15);
+  border-color: rgba(248, 246, 241, 0.44);
 }
 
 .nav-links > a.nav-pricing {
@@ -10318,22 +10351,53 @@ html.dl-mobile-nav-open {
   }
 
   .nav-links {
-    gap: 14px;
+    gap: 11px;
+  }
+
+  .nav-links > a,
+  .nav-dropdown-trigger {
+    font-size: 13px;
+  }
+
+  .nav-links > a.nav-marketplace,
+  .nav-links > a.nav-services {
+    padding: 3px 9px;
+  }
+}
+
+@media (max-width: 1120px) {
+  .nav-links {
+    gap: 9px;
+  }
+
+  .nav-links > a,
+  .nav-dropdown-trigger {
+    font-size: 12.5px;
+  }
+
+  .nav-links > a.nav-marketplace,
+  .nav-links > a.nav-services {
+    padding: 3px 8px;
+  }
+
+  .nav-right-actions .nav-talk {
+    display: none;
   }
 }
 
 @media (max-width: 1080px) {
   .nav-links {
-    gap: 10px;
+    gap: 8px;
   }
 
   .nav-links > a,
   .nav-dropdown-trigger {
-    font-size: 12.6px;
+    font-size: 12.2px;
   }
 
-  .nav-links > a.nav-marketplace {
-    padding: 3px 9px;
+  .nav-links > a.nav-marketplace,
+  .nav-links > a.nav-services {
+    padding: 3px 8px;
   }
 
   .nav-right-actions .nav-talk {

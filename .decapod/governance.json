@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "1516eb11b4b1cf6b90037f55781b2becfff9c0a8",
+    "accepted_commit": "a511a9935f27ed3654260d1d3d81a7a423e74f8a",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -175,59 +175,51 @@
     }
   },
   "change": {
-    "id": "change_marketplace_live_smoke_380",
-    "base_commit": "1516eb11b4b1cf6b90037f55781b2becfff9c0a8",
+    "id": "change_services_storefront_01mb1w",
+    "base_commit": "a511a9935f27ed3654260d1d3d81a7a423e74f8a",
     "target_base": "origin/main"
   },
   "claims": {
-    "marketplace-live-smoke-380": {
-      "statement": "Post-deploy live-origin synthetic smoke check (scripts/check-marketplace-live.mjs + .github/workflows/marketplace-live-smoke.yml) verifies live /marketplace/ and /marketplace/creator/ HTTP 200, exact 4-asset SHA-384 SRI parity, zero legacy scaffolding or em-dashes, live onboarding config github auth enabled, and live two-hop 302 GitHub OAuth redirect chain with full offline positive and negative controls and 0 gatekeeper violations atop 1516eb11.",
-      "falsifier": "Any failure in scripts/check-site.ts, tests/marketplace_live_smoke_380_test.ts, live scripts/check-marketplace-live.mjs run, gatekeeper check, SRI mismatch, write workflow permissions, U+2014 em-dash, selective-disclosure leak, or decapod validate.",
+    "services-storefront-catalog-and-nav": {
+      "statement": "decapodlabs.ai publishes global Services navigation directly after Marketplace across site-owned pages and mobile drawers, canonical 11-offer decapod.services.catalog.v1 JSON and dedicated /services/<slug>/ offer pages with exact USD pricing, gated assessment checkout and checkout-return reconciliation disclosure, enterprise procurement/security/BYOA/BYOH/local-first/IP FAQ, allowlisted /contact/?service= pre-selection, pinned SHA-384 SRI, zero unsafe DOM sinks, zero glows, zero U+2014 em-dashes, zero private leaks, and 106/106 untouched cloud-app-manifest.json portal files.",
+      "falsifier": "Any failure in deno test --allow-read=., scripts/check-site.ts, SRI digest verification, negative controls on catalog/gate/checkout-return/contact pre-selection, selective-disclosure scanning, em-dash check, or decapod validate.",
       "status": "supported",
       "proof_refs": [
-        "deno-test:all-suites-pass",
-        "gatekeeper:0-violations",
-        "live-smoke:ok-sri-4-oauth-302-chain",
-        "scripts/check-site.ts:pass"
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts (30 docs, 11 services offers, 28 SRI verified)",
+        "deno test --allow-read=. (142 passed, 0 failed)"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_marketplace_live_smoke_380_rebased",
-      "summary": "Rebased #380 post-deploy live-origin Marketplace smoke check cleanly atop 1516eb11",
-      "input_digest": "sha256:152609059e1116c71a085b17d7d5ffa88ec7e9f9881af2d38af1fb6108f441f0"
-    },
-    {
-      "id": "chk_marketplace_live_smoke_380_reconciled",
-      "summary": "Reconciled .decapod/config.toml reviewed_sources_digest atop 1516eb11 for #380",
-      "input_digest": "sha256:ac6820c8c39baf3c59c51bf1baeb0b9484472a4003c290b016abac98b77d3cd6"
-    },
-    {
-      "id": "chk_marketplace_live_smoke_380_final",
-      "summary": "Re-reviewed canonical specs and reconciled digests for #380 atop 1516eb11",
-      "input_digest": "sha256:40f461668b04a939395dbecb58e1523eae80da8228103466c4bfa6acc82076e4"
+      "id": "ckpt-services-storefront-v1",
+      "summary": "Add global Services navigation after Marketplace, canonical 11-offer USD catalog (/services/catalog.json, catalog.mjs, storefront.mjs, services.css), /services/ hub and all 11 offer pages with pinned SHA-384 SRI, enterprise procurement/security/BYOA/BYOH/IP FAQ, allowlisted /contact/?service= pre-selection, updated living specs, spec reviews, and full Deno + check-site.ts verification atop a511a993.",
+      "input_digest": "sha256:873be337b65a541f3cd1148ad2d27ce697f7f49ebe40cbeb0d5057f5cdd185f5",
+      "proof_refs": [
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts (30 docs, 11 services offers, 28 SRI verified)",
+        "deno test --allow-read=. (142 passed, 0 failed)"
+      ]
     }
   ],
   "intents": {
-    "intent:run_marketplace_live_smoke_380_rebased": {
+    "intent:branch_01MB1WZQF8HY2T5TXHPC2SPGRW": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Keep marketplace/, scripts/check-site.ts, all 106 cloud-app-manifest.json portal files, read-only contents:read workflow permissions, zero U+2014 em-dashes, and zero selective-disclosure leaks intact."
+        "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "scripts/check-marketplace-live.mjs, .github/workflows/marketplace-live-smoke.yml, tests/marketplace_live_smoke_380_test.ts, .decapod/config.toml, .decapod/managed/specs/"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:run_marketplace_live_smoke_380_rebased",
+      "id": "intent:branch_01MB1WZQF8HY2T5TXHPC2SPGRW",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Add post-deploy live-origin synthetic smoke check for /marketplace/ SRI, zero-404 load, hygiene, and PKCE GitHub OAuth redirect (#380).",
-      "refined_intent": "Rebase verified #380 smoke checker, read-only workflow, and offline tests cleanly atop latest origin/main (1516eb11) and qualify via containerized Dual-Root decapod validate.",
+      "raw_intent": "Implement Services storefront: global header, /services/ and 11 canonical offer pages, enterprise procurement FAQ, and accessibility/SEO tests",
+      "refined_intent": "Build public Decapod Labs Services storefront with global Marketplace->Services nav, canonical 11-offer catalog, 11 offer pages, gated assessment checkout, procurement FAQ, /contact/?service= pre-selection, SRI, and full Deno + check-site.ts verification atop origin/main (a511a993)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -240,9 +232,11 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Implement scripts/check-marketplace-live.mjs (read-only Deno/Node synthetic verifier checking HTTP 200, SHA-384 SRI parity, zero legacy scaffolding/em-dashes, onboarding config github provider, and two-hop 302 GitHub OAuth redirect chain), read-only post-deploy workflow .github/workflows/marketplace-live-smoke.yml, and offline positive/negative regression suite tests/marketplace_live_smoke_380_test.ts atop 1516eb11.",
+      "intent": "Launch public Decapod Labs Services storefront across decapodlabs.ai with global Marketplace->Services navigation, canonical 11-offer USD catalog (/services/catalog.json), 11 individual offer pages, enterprise procurement/security/deployment/IP FAQ, gated assessment checkout and checkout-return handling, allowlisted /contact/?service= pre-selection, SHA-384 SRI, and comprehensive Deno + static-source verification.",
       "phases": [],
       "proof_hooks": [
+        "deno test --allow-read=.",
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
@@ -250,66 +244,58 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-reviewed after config.toml digest reconciliation atop 1516eb11.",
-          "reviewed_code_fingerprint": "2b0ac0fdaef84a9567d8209474409182b63b4f9c1cd77e61a8ebf75f85e8f142",
-          "reviewed_diff_fingerprint": "328510d5c55665e908aa967b943a8287833474a3c1a2cdb68a03c2443dcfa2b3",
-          "spec_material_hash": "d2a7c56aec5e5a6b9fcf831e1b0d3ec8b55594fcaefc3038173c741b531f33fe"
+          "reason": "Documented pure services/catalog.mjs validator, progressive safe-DOM services/storefront.mjs, restrained services/services.css, SHA-384 SRI pinning, allowlisted /contact/?service= pre-selection, and 106/106 untouched portal bundle invariant.",
+          "reviewed_code_fingerprint": "d8cf8d69c94d7fe3d100f27e933a1c902ee561cf34f50bf105d1789218f73115",
+          "reviewed_diff_fingerprint": "b112d5d24e86491363fe3f5b02d9b26378ffc5684273bc363f915c6674f2eaa8",
+          "spec_material_hash": "cb6ee4dfe6a9f51085877d8ca7300e3b58c6c341375587989ac0ae0a5f773531"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-reviewed after config.toml digest reconciliation atop 1516eb11.",
-          "reviewed_code_fingerprint": "2b0ac0fdaef84a9567d8209474409182b63b4f9c1cd77e61a8ebf75f85e8f142",
-          "reviewed_diff_fingerprint": "328510d5c55665e908aa967b943a8287833474a3c1a2cdb68a03c2443dcfa2b3",
-          "spec_material_hash": "0587582e7f90cd7e9b80497072c0cb9c27ad41f848a320e6339beae2b6b8b7af"
+          "reason": "Documented /services/, /services/catalog.json (decapod.services.catalog.v1), all 11 /services/<slug>/ routes, gated assessment checkout, checkout-return reconciliation disclosure, /contact/?service= pre-selection, sitemap.xml, and llms.txt.",
+          "reviewed_code_fingerprint": "d8cf8d69c94d7fe3d100f27e933a1c902ee561cf34f50bf105d1789218f73115",
+          "reviewed_diff_fingerprint": "b112d5d24e86491363fe3f5b02d9b26378ffc5684273bc363f915c6674f2eaa8",
+          "spec_material_hash": "a6556d16dcfdea8c5af30bcf70e6c04ff517085bebf013d2d69795b676e68329"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-reviewed after config.toml digest reconciliation atop 1516eb11.",
-          "reviewed_code_fingerprint": "2b0ac0fdaef84a9567d8209474409182b63b4f9c1cd77e61a8ebf75f85e8f142",
-          "reviewed_diff_fingerprint": "328510d5c55665e908aa967b943a8287833474a3c1a2cdb68a03c2443dcfa2b3",
+          "reason": "Static GitHub Pages delivery and offline check-site.ts / Deno test operations remain unchanged; live availability readback from api.decapodlabs.ai degrades gracefully to canonical static catalog when offline.",
+          "reviewed_code_fingerprint": "d8cf8d69c94d7fe3d100f27e933a1c902ee561cf34f50bf105d1789218f73115",
+          "reviewed_diff_fingerprint": "b112d5d24e86491363fe3f5b02d9b26378ffc5684273bc363f915c6674f2eaa8",
           "spec_material_hash": "9574d9069074f22038ec8a0dfd7a65574415e9e387ceeb89ea05174247a58447"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-reviewed after config.toml digest reconciliation atop 1516eb11.",
-          "reviewed_code_fingerprint": "2b0ac0fdaef84a9567d8209474409182b63b4f9c1cd77e61a8ebf75f85e8f142",
-          "reviewed_diff_fingerprint": "328510d5c55665e908aa967b943a8287833474a3c1a2cdb68a03c2443dcfa2b3",
-          "spec_material_hash": "c4276079d1278e859fb2d9a95f16922b53ec56ae52bea2befb7d17cb86d4728d"
+          "reason": "Documented Services storefront CSP, SHA-384 SRI, safe DOM construction, server-side webhook settlement boundary, allowlisted /contact/?service= validation, and zero obligation weakening.",
+          "reviewed_code_fingerprint": "d8cf8d69c94d7fe3d100f27e933a1c902ee561cf34f50bf105d1789218f73115",
+          "reviewed_diff_fingerprint": "b112d5d24e86491363fe3f5b02d9b26378ffc5684273bc363f915c6674f2eaa8",
+          "spec_material_hash": "88c2c0776feadb46e9cf0c4e1a6ca48ffd851b3d05597c6af6ad2d7fbb44d861"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Add post-deploy live-origin synthetic smoke check for /marketplace/ (#380)",
+      "title": "Services Storefront: Global Nav, Canonical 11-Offer Catalog, Offer Pages & Procurement FAQ",
       "todo_ids": [
-        "feat_01mb1wq0pew6mt6s"
+        "feat_01mb1wyg4v0cf2q9"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798582486Z"
+      "updated_at": "1798583449Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Keep marketplace/, scripts/check-site.ts, all 106 cloud-app-manifest.json portal files, read-only contents:read workflow permissions, zero U+2014 em-dashes, and zero selective-disclosure leaks intact."
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:28ea69a15cc94ea599a7ddd1577203e7c1db8c7a9a2c89cc53a15162fc6fe60a",
+      "artifact_hash": "sha256:b3d746fe0a8e19e4f2918581cece1b7524ae7d478a77d714af40c816e76dbf10",
       "checks": [
         {
-          "name": "deno_test_all",
+          "name": "deno-test-suite",
           "status": "passed"
         },
         {
-          "name": "gatekeeper_safety",
-          "status": "passed"
-        },
-        {
-          "name": "live_smoke_deno_and_node",
-          "status": "passed"
-        },
-        {
-          "name": "scripts_check_site",
+          "name": "static-source",
           "status": "passed"
         }
       ],
@@ -318,20 +304,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:run_marketplace_live_smoke_380_rebased",
+            "intent_id": "intent:branch_01MB1WZQF8HY2T5TXHPC2SPGRW",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:run_marketplace_live_smoke_380_rebased",
+            "intent_id": "intent:branch_01MB1WZQF8HY2T5TXHPC2SPGRW",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:run_marketplace_live_smoke_380_rebased",
+            "detail": "trajectory:branch_01MB1WZQF8HY2T5TXHPC2SPGRW",
             "event_id": "event:4",
-            "intent_id": "intent:run_marketplace_live_smoke_380_rebased",
+            "intent_id": "intent:branch_01MB1WZQF8HY2T5TXHPC2SPGRW",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -340,78 +326,121 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "run_marketplace_live_smoke_380_rebased": {
+          "branch_01MB1WZQF8HY2T5TXHPC2SPGRW": {
             "evidence_only": true,
-            "id": "run_marketplace_live_smoke_380_rebased",
-            "intent_id": "intent:run_marketplace_live_smoke_380_rebased",
+            "id": "branch_01MB1WZQF8HY2T5TXHPC2SPGRW",
+            "intent_id": "intent:branch_01MB1WZQF8HY2T5TXHPC2SPGRW",
             "steps": [
               {
                 "action": "verification",
-                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+                "command": "deno test --allow-read=.",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".github/workflows/docs-publish.yml",
-                  ".decapod/config.toml",
-                  "scripts/check-marketplace-live.mjs",
-                  ".github/workflows/marketplace-live-smoke.yml",
-                  "tests/marketplace_live_smoke_380_test.ts",
-                  ".decapod/config.toml",
+                  "styles.css",
+                  "main.js",
+                  "scripts/check-site.ts",
+                  "scripts/build-docs.ts",
+                  "tests/molecular_continuity_test.ts",
+                  "contact/index.html",
+                  "contact/booking.js",
+                  "enterprise/index.html",
+                  "cloud-app-manifest.json",
+                  "services/catalog.json",
+                  "services/catalog.mjs",
+                  "services/storefront.mjs",
+                  "services/services.css",
+                  "services/index.html",
+                  "styles.css",
+                  "main.js",
+                  "scripts/build-docs.ts",
+                  "scripts/check-site.ts",
+                  "contact/index.html",
+                  "contact/booking.js",
+                  "enterprise/index.html",
+                  "offerings.html",
+                  "sitemap.xml",
+                  "llms.txt",
+                  "tests/molecular_continuity_test.ts",
+                  "tests/services_storefront_test.ts",
                   ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
                   ".decapod/managed/specs/SECURITY.md",
-                  "Rebased cleanly atop origin/main (1516eb11); untouched scripts/check-site.ts, all offline Deno suites, gatekeeper (0 violations), and live Deno + Node runs of scripts/check-marketplace-live.mjs pass."
+                  "142/142 Deno tests passed (including 6 new tests in tests/services_storefront_test.ts, updated tests/molecular_continuity_test.ts, PR #381 guards, and PR #382 live-smoke tests); scripts/check-site.ts passed across 30 docs, 11 canonical services offers, 89 sitemap URLs, and 28 SHA-384 SRI hashes; 0/106 cloud-app-manifest.json portal files modified."
                 ],
                 "proof_refs": [
-                  "scripts_check_site",
-                  "deno_test_all",
-                  "live_smoke_deno_and_node",
-                  "gatekeeper_safety"
+                  "deno-test-suite",
+                  "static-source"
                 ],
                 "scope": [
-                  "scripts/check-marketplace-live.mjs, .github/workflows/marketplace-live-smoke.yml, tests/marketplace_live_smoke_380_test.ts, .decapod/config.toml, .decapod/managed/specs/"
+                  "root"
                 ],
                 "sequence": 4,
-                "validation_findings": []
+                "validation_findings": [
+                  "Live https://api.decapodlabs.ai/services/catalog endpoint remains behind live_checkout_enabled: false fallback until hosted services backend activates; pricing/index.html stays byte-untouched because it is SHA-256-pinned in cloud-app-manifest.json."
+                ]
               }
             ]
           }
         }
       },
       "declared_commands": [
-        "deno run --no-remote --no-npm --allow-net=decapodlabs.ai,api.decapodlabs.ai scripts/check-marketplace-live.mjs",
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. --allow-env tests/"
+        "deno test --allow-read=."
       ],
+      "destination": "pull request",
       "evidence": [
-        "Rebased cleanly atop origin/main (1516eb11); untouched scripts/check-site.ts, all offline Deno suites, gatekeeper (0 violations), and live Deno + Node runs of scripts/check-marketplace-live.mjs pass."
+        "142/142 Deno tests passed (including 6 new tests in tests/services_storefront_test.ts, updated tests/molecular_continuity_test.ts, PR #381 guards, and PR #382 live-smoke tests); scripts/check-site.ts passed across 30 docs, 11 canonical services offers, 89 sitemap URLs, and 28 SHA-384 SRI hashes; 0/106 cloud-app-manifest.json portal files modified."
       ],
       "inspected_files": [
-        ".decapod/config.toml",
-        ".github/workflows/docs-publish.yml"
+        "cloud-app-manifest.json",
+        "contact/booking.js",
+        "contact/index.html",
+        "enterprise/index.html",
+        "main.js",
+        "scripts/build-docs.ts",
+        "scripts/check-site.ts",
+        "styles.css",
+        "tests/molecular_continuity_test.ts"
       ],
-      "intent_id": "intent:run_marketplace_live_smoke_380_rebased",
+      "intent_id": "intent:branch_01MB1WZQF8HY2T5TXHPC2SPGRW",
       "modified_files": [
-        ".decapod/config.toml",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md",
-        ".github/workflows/marketplace-live-smoke.yml",
-        "scripts/check-marketplace-live.mjs",
-        "tests/marketplace_live_smoke_380_test.ts"
+        "contact/booking.js",
+        "contact/index.html",
+        "enterprise/index.html",
+        "llms.txt",
+        "main.js",
+        "offerings.html",
+        "scripts/build-docs.ts",
+        "scripts/check-site.ts",
+        "services/catalog.json",
+        "services/catalog.mjs",
+        "services/index.html",
+        "services/services.css",
+        "services/storefront.mjs",
+        "sitemap.xml",
+        "styles.css",
+        "tests/molecular_continuity_test.ts",
+        "tests/services_storefront_test.ts"
+      ],
+      "next_transitions": [
+        "Checkpoint staged candidate, commit atop origin/main (a511a993), and run decapod validate"
       ],
       "repo_scope": [
-        "scripts/check-marketplace-live.mjs, .github/workflows/marketplace-live-smoke.yml, tests/marketplace_live_smoke_380_test.ts, .decapod/config.toml, .decapod/managed/specs/"
+        "root"
       ],
-      "run_id": "run_marketplace_live_smoke_380_rebased",
+      "run_id": "branch_01MB1WZQF8HY2T5TXHPC2SPGRW",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01mb1wq0pew6mt6s",
+      "task_id": "feat_01mb1wyg4v0cf2q9",
       "tool_calls": [],
-      "unresolved_assumptions": []
+      "unresolved_assumptions": [
+        "Live https://api.decapodlabs.ai/services/catalog endpoint remains behind live_checkout_enabled: false fallback until hosted services backend activates; pricing/index.html stays byte-untouched because it is SHA-256-pinned in cloud-app-manifest.json."
+      ]
     }
   }
 }
