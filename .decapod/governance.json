@@ -184,6 +184,11 @@
       "id": "chk_site_elite_uplift_nav_marketplace",
       "summary": "Uplifted decapodlabs.ai and surrounding pages for institutional eliteness, removed duplicate Marketplace from Products dropdown everywhere, integrated global obsidian header and 4-column monument footer into /marketplace/ and /marketplace/creator/ with recomputed SHA-384 SRI hashes, fixed dark-surface .text-link and inline code contrast, and added regression suite tests/nav_marketplace_eliteness_test.ts (139/139 pass).",
       "input_digest": "sha256:0e353ba6c54b057036541aff01ba5c73fc7a1adc9c211d742722681ca13f93c7"
+    },
+    {
+      "id": "chk_site_elite_uplift_spec_reviewed",
+      "summary": "Recorded explicit spec reviews across ARCHITECTURE, INTERFACES, OPERATIONS, and SECURITY for site eliteness uplift and Marketplace global header integration.",
+      "input_digest": "sha256:9ba0694f56339ab598320a8e1f129a18875b74289a05e2cd201460019a43c120"
     }
   ],
   "intents": {
@@ -223,6 +228,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated and reviewed against commit fe129d94: institutional eliteness uplift, Marketplace Products dropdown deduplication, Marketplace global header/footer integration with SHA-384 SRI pins, dark-surface contrast fixes, and 139 passing Deno tests.",
+          "reviewed_code_fingerprint": "3a5607e8b248633ea27e9491c4a281558a1ac0e33af9246e53782833504af9eb",
+          "reviewed_diff_fingerprint": "a4d28b23a3874254d0609814a3c3e08c48a22f44f7cbd8285b7e10bdae2495c9",
+          "spec_material_hash": "05e857d79f270a3ead55bd8683e28a4cc0c02ea9bbf6fbc26827f1c9b619c880"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated and reviewed against commit fe129d94: institutional eliteness uplift, Marketplace Products dropdown deduplication, Marketplace global header/footer integration with SHA-384 SRI pins, dark-surface contrast fixes, and 139 passing Deno tests.",
+          "reviewed_code_fingerprint": "3a5607e8b248633ea27e9491c4a281558a1ac0e33af9246e53782833504af9eb",
+          "reviewed_diff_fingerprint": "a4d28b23a3874254d0609814a3c3e08c48a22f44f7cbd8285b7e10bdae2495c9",
+          "spec_material_hash": "3159d441723d6568e77048a320f793f855b4b615c7d641c5fb35632f69cb1c5a"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Updated and reviewed against commit fe129d94: institutional eliteness uplift, Marketplace Products dropdown deduplication, Marketplace global header/footer integration with SHA-384 SRI pins, dark-surface contrast fixes, and 139 passing Deno tests.",
+          "reviewed_code_fingerprint": "3a5607e8b248633ea27e9491c4a281558a1ac0e33af9246e53782833504af9eb",
+          "reviewed_diff_fingerprint": "a4d28b23a3874254d0609814a3c3e08c48a22f44f7cbd8285b7e10bdae2495c9",
+          "spec_material_hash": "66c807c1fbe91d192f310f5a7b90bd85059e7362b1b09f39842c30344ad5cfc5"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Updated and reviewed against commit fe129d94: institutional eliteness uplift, Marketplace Products dropdown deduplication, Marketplace global header/footer integration with SHA-384 SRI pins, dark-surface contrast fixes, and 139 passing Deno tests.",
+          "reviewed_code_fingerprint": "3a5607e8b248633ea27e9491c4a281558a1ac0e33af9246e53782833504af9eb",
+          "reviewed_diff_fingerprint": "a4d28b23a3874254d0609814a3c3e08c48a22f44f7cbd8285b7e10bdae2495c9",
+          "spec_material_hash": "7885c205ab6982c79895169cb2b463b9099982ff25b4ffe85bf5eeb10e517d75"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Uplift decapodlabs.ai and surrounding pages for institutional eliteness and remove duplicate Marketplace from Products dropdown",
@@ -231,7 +270,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798584765Z"
+      "updated_at": "1798585078Z"
     },
     "trajectory": {
       "active_boundaries": [
