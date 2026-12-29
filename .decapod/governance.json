@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "0ca65b89036c0be8aa0c5cf6b0d21da3427cf500",
+    "accepted_commit": "1516eb11b4b1cf6b90037f55781b2becfff9c0a8",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -175,46 +175,59 @@
     }
   },
   "change": {
-    "id": "change_01MB1WSN2E0A6WZDDKXV7PDEBT",
-    "base_commit": "0ca65b89036c0be8aa0c5cf6b0d21da3427cf500",
+    "id": "change_marketplace_live_smoke_380",
+    "base_commit": "1516eb11b4b1cf6b90037f55781b2becfff9c0a8",
     "target_base": "origin/main"
+  },
+  "claims": {
+    "marketplace-live-smoke-380": {
+      "statement": "Post-deploy live-origin synthetic smoke check (scripts/check-marketplace-live.mjs + .github/workflows/marketplace-live-smoke.yml) verifies live /marketplace/ and /marketplace/creator/ HTTP 200, exact 4-asset SHA-384 SRI parity, zero legacy scaffolding or em-dashes, live onboarding config github auth enabled, and live two-hop 302 GitHub OAuth redirect chain with full offline positive and negative controls and 0 gatekeeper violations atop 1516eb11.",
+      "falsifier": "Any failure in scripts/check-site.ts, tests/marketplace_live_smoke_380_test.ts, live scripts/check-marketplace-live.mjs run, gatekeeper check, SRI mismatch, write workflow permissions, U+2014 em-dash, selective-disclosure leak, or decapod validate.",
+      "status": "supported",
+      "proof_refs": [
+        "deno-test:all-suites-pass",
+        "gatekeeper:0-violations",
+        "live-smoke:ok-sri-4-oauth-302-chain",
+        "scripts/check-site.ts:pass"
+      ]
+    }
   },
   "checkpoints": [
     {
-      "id": "chk_quality_guards_01",
-      "summary": "Add fail-closed ALLOWED_PUBLIC_EDIT_REPOS guard in scripts/build-docs.ts and permanent private-edit-link + human-CLI-strip regression tests in tests/everyday_prompts_faq_306_test.ts",
-      "input_digest": "sha256:3a91b664000e8d6b1294214ffbd43ee8bd5801a1e79cffab1160201088326027"
+      "id": "chk_marketplace_live_smoke_380_rebased",
+      "summary": "Rebased #380 post-deploy live-origin Marketplace smoke check cleanly atop 1516eb11",
+      "input_digest": "sha256:152609059e1116c71a085b17d7d5ffa88ec7e9f9881af2d38af1fb6108f441f0"
     },
     {
-      "id": "chk_quality_guards_02",
-      "summary": "Reconcile proof.required_profile.reviewed_sources_digest after scripts/build-docs.ts edit-link allowlist update",
-      "input_digest": "sha256:41903c4f5747add0e7818cd24c628bea1e7e2c9536c87170bf0532980ffa4b6e"
+      "id": "chk_marketplace_live_smoke_380_reconciled",
+      "summary": "Reconciled .decapod/config.toml reviewed_sources_digest atop 1516eb11 for #380",
+      "input_digest": "sha256:ac6820c8c39baf3c59c51bf1baeb0b9484472a4003c290b016abac98b77d3cd6"
     },
     {
-      "id": "chk_quality_guards_03",
-      "summary": "Materially update SECURITY.md for build-docs.ts public edit-link allowlist and reconciled [proof] source digest",
-      "input_digest": "sha256:936a613e0758036ec9c7128dd79b83ac3605f4d8c3d64217a4812aa4b9719321"
+      "id": "chk_marketplace_live_smoke_380_final",
+      "summary": "Re-reviewed canonical specs and reconciled digests for #380 atop 1516eb11",
+      "input_digest": "sha256:40f461668b04a939395dbecb58e1523eae80da8228103466c4bfa6acc82076e4"
     }
   ],
   "intents": {
-    "intent:change_01MB1WSN2E0A6WZDDKXV7PDEBT": {
+    "intent:run_marketplace_live_smoke_380_rebased": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Keep marketplace/, scripts/check-site.ts, all 106 cloud-app-manifest.json portal files, read-only contents:read workflow permissions, zero U+2014 em-dashes, and zero selective-disclosure leaks intact."
       ],
       "constraints": [
-        "root"
+        "scripts/check-marketplace-live.mjs, .github/workflows/marketplace-live-smoke.yml, tests/marketplace_live_smoke_380_test.ts, .decapod/config.toml, .decapod/managed/specs/"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB1WSN2E0A6WZDDKXV7PDEBT",
+      "id": "intent:run_marketplace_live_smoke_380_rebased",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Add private-origin docs edit-link guard and permanent human-CLI regression tests",
-      "refined_intent": "Add private-origin docs edit-link guard and permanent human-CLI regression tests",
+      "raw_intent": "Add post-deploy live-origin synthetic smoke check for /marketplace/ SRI, zero-404 load, hygiene, and PKCE GitHub OAuth redirect (#380).",
+      "refined_intent": "Rebase verified #380 smoke checker, read-only workflow, and offline tests cleanly atop latest origin/main (1516eb11) and qualify via containerized Dual-Root decapod validate.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -227,7 +240,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Add private-origin docs edit-link guard and permanent human-CLI regression tests",
+      "intent": "Implement scripts/check-marketplace-live.mjs (read-only Deno/Node synthetic verifier checking HTTP 200, SHA-384 SRI parity, zero legacy scaffolding/em-dashes, onboarding config github provider, and two-hop 302 GitHub OAuth redirect chain), read-only post-deploy workflow .github/workflows/marketplace-live-smoke.yml, and offline positive/negative regression suite tests/marketplace_live_smoke_380_test.ts atop 1516eb11.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -235,82 +248,90 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled source digest only; zero architectural changes",
-          "reviewed_code_fingerprint": "07ab17e785fb4cdad8c2138fc8228dd72502f502d2a37b8da142ceb05f4b74e8",
-          "reviewed_diff_fingerprint": "e3b33a03d9dce0d7f96de67e85e1f2f1d557b2d6130093195e8ddd48b8de8a89",
-          "spec_material_hash": "27f2f4d1f70467460b7bb72d7273e46c8dc28d49219befd8d174777c634d8c13"
+          "reason": "Re-reviewed after config.toml digest reconciliation atop 1516eb11.",
+          "reviewed_code_fingerprint": "2b0ac0fdaef84a9567d8209474409182b63b4f9c1cd77e61a8ebf75f85e8f142",
+          "reviewed_diff_fingerprint": "328510d5c55665e908aa967b943a8287833474a3c1a2cdb68a03c2443dcfa2b3",
+          "spec_material_hash": "d2a7c56aec5e5a6b9fcf831e1b0d3ec8b55594fcaefc3038173c741b531f33fe"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled proof.required_profile.reviewed_sources_digest for scripts/build-docs.ts public edit-repo allowlist",
-          "reviewed_code_fingerprint": "07ab17e785fb4cdad8c2138fc8228dd72502f502d2a37b8da142ceb05f4b74e8",
-          "reviewed_diff_fingerprint": "e3b33a03d9dce0d7f96de67e85e1f2f1d557b2d6130093195e8ddd48b8de8a89",
-          "spec_material_hash": "df3a8e91cd496dbe7debe6334b5d1bee6a00c38ef6ff3a172929faac6fa35d26"
+          "reason": "Re-reviewed after config.toml digest reconciliation atop 1516eb11.",
+          "reviewed_code_fingerprint": "2b0ac0fdaef84a9567d8209474409182b63b4f9c1cd77e61a8ebf75f85e8f142",
+          "reviewed_diff_fingerprint": "328510d5c55665e908aa967b943a8287833474a3c1a2cdb68a03c2443dcfa2b3",
+          "spec_material_hash": "0587582e7f90cd7e9b80497072c0cb9c27ad41f848a320e6339beae2b6b8b7af"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reconciled source digest only; publication operations unchanged",
-          "reviewed_code_fingerprint": "07ab17e785fb4cdad8c2138fc8228dd72502f502d2a37b8da142ceb05f4b74e8",
-          "reviewed_diff_fingerprint": "e3b33a03d9dce0d7f96de67e85e1f2f1d557b2d6130093195e8ddd48b8de8a89",
-          "spec_material_hash": "66492ac1d931ef381ca5371dac9231b5dfbcfe6f7346ce9fe655e068a46a3cd3"
+          "reason": "Re-reviewed after config.toml digest reconciliation atop 1516eb11.",
+          "reviewed_code_fingerprint": "2b0ac0fdaef84a9567d8209474409182b63b4f9c1cd77e61a8ebf75f85e8f142",
+          "reviewed_diff_fingerprint": "328510d5c55665e908aa967b943a8287833474a3c1a2cdb68a03c2443dcfa2b3",
+          "spec_material_hash": "9574d9069074f22038ec8a0dfd7a65574415e9e387ceeb89ea05174247a58447"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented fail-closed ALLOWED_PUBLIC_EDIT_REPOS docs edit-link guard and reconciled [proof.required_profile].reviewed_sources_digest in SECURITY.md",
-          "reviewed_code_fingerprint": "07ab17e785fb4cdad8c2138fc8228dd72502f502d2a37b8da142ceb05f4b74e8",
-          "reviewed_diff_fingerprint": "e3b33a03d9dce0d7f96de67e85e1f2f1d557b2d6130093195e8ddd48b8de8a89",
-          "spec_material_hash": "0ddcdacdab497084021ef0133bcfeb142cf6443e5003164b5f9595343b0a0d8b"
+          "reason": "Re-reviewed after config.toml digest reconciliation atop 1516eb11.",
+          "reviewed_code_fingerprint": "2b0ac0fdaef84a9567d8209474409182b63b4f9c1cd77e61a8ebf75f85e8f142",
+          "reviewed_diff_fingerprint": "328510d5c55665e908aa967b943a8287833474a3c1a2cdb68a03c2443dcfa2b3",
+          "spec_material_hash": "c4276079d1278e859fb2d9a95f16922b53ec56ae52bea2befb7d17cb86d4728d"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Add private-origin docs edit-link guard and permanent human-CLI regression tests",
+      "title": "Add post-deploy live-origin synthetic smoke check for /marketplace/ (#380)",
       "todo_ids": [
-        "feat_01mb1wq1rz5ec3cv"
+        "feat_01mb1wq0pew6mt6s"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798581691Z"
+      "updated_at": "1798582486Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Keep marketplace/, scripts/check-site.ts, all 106 cloud-app-manifest.json portal files, read-only contents:read workflow permissions, zero U+2014 em-dashes, and zero selective-disclosure leaks intact."
       ],
-      "artifact_hash": "sha256:23b6d1dc2daf513ed0fa71f46f122b96de338ff8f8099e9f20b21d459fc1f973",
+      "artifact_hash": "sha256:28ea69a15cc94ea599a7ddd1577203e7c1db8c7a9a2c89cc53a15162fc6fe60a",
       "checks": [
         {
-          "name": "deno-test-suite",
+          "name": "deno_test_all",
           "status": "passed"
         },
         {
-          "name": "static-source",
+          "name": "gatekeeper_safety",
+          "status": "passed"
+        },
+        {
+          "name": "live_smoke_deno_and_node",
+          "status": "passed"
+        },
+        {
+          "name": "scripts_check_site",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB1WSN2E0A6WZDDKXV7PDEBT",
+            "intent_id": "intent:run_marketplace_live_smoke_380_rebased",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB1WSN2E0A6WZDDKXV7PDEBT",
+            "intent_id": "intent:run_marketplace_live_smoke_380_rebased",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB1WSN6NMAQEDQ0YAEXR0CYE",
+            "detail": "trajectory:run_marketplace_live_smoke_380_rebased",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB1WSN2E0A6WZDDKXV7PDEBT",
+            "intent_id": "intent:run_marketplace_live_smoke_380_rebased",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -319,26 +340,37 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB1WSN6NMAQEDQ0YAEXR0CYE": {
+          "run_marketplace_live_smoke_380_rebased": {
             "evidence_only": true,
-            "id": "branch_01MB1WSN6NMAQEDQ0YAEXR0CYE",
-            "intent_id": "intent:change_01MB1WSN2E0A6WZDDKXV7PDEBT",
+            "id": "run_marketplace_live_smoke_380_rebased",
+            "intent_id": "intent:run_marketplace_live_smoke_380_rebased",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "verification",
+                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "scripts/build-docs.ts",
-                  "tests/everyday_prompts_faq_306_test.ts",
-                  "scripts/build-docs.ts",
-                  "tests/everyday_prompts_faq_306_test.ts"
+                  ".github/workflows/docs-publish.yml",
+                  ".decapod/config.toml",
+                  "scripts/check-marketplace-live.mjs",
+                  ".github/workflows/marketplace-live-smoke.yml",
+                  "tests/marketplace_live_smoke_380_test.ts",
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "Rebased cleanly atop origin/main (1516eb11); untouched scripts/check-site.ts, all offline Deno suites, gatekeeper (0 violations), and live Deno + Node runs of scripts/check-marketplace-live.mjs pass."
                 ],
                 "proof_refs": [
-                  "static-source",
-                  "deno-test-suite"
+                  "scripts_check_site",
+                  "deno_test_all",
+                  "live_smoke_deno_and_node",
+                  "gatekeeper_safety"
                 ],
                 "scope": [
-                  "root"
+                  "scripts/check-marketplace-live.mjs, .github/workflows/marketplace-live-smoke.yml, tests/marketplace_live_smoke_380_test.ts, .decapod/config.toml, .decapod/managed/specs/"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -347,28 +379,37 @@
           }
         }
       },
-      "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [],
+      "declared_commands": [
+        "deno run --no-remote --no-npm --allow-net=decapodlabs.ai,api.decapodlabs.ai scripts/check-marketplace-live.mjs",
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. --allow-env tests/"
+      ],
+      "evidence": [
+        "Rebased cleanly atop origin/main (1516eb11); untouched scripts/check-site.ts, all offline Deno suites, gatekeeper (0 violations), and live Deno + Node runs of scripts/check-marketplace-live.mjs pass."
+      ],
       "inspected_files": [
-        "scripts/build-docs.ts",
-        "tests/everyday_prompts_faq_306_test.ts"
+        ".decapod/config.toml",
+        ".github/workflows/docs-publish.yml"
       ],
-      "intent_id": "intent:change_01MB1WSN2E0A6WZDDKXV7PDEBT",
+      "intent_id": "intent:run_marketplace_live_smoke_380_rebased",
       "modified_files": [
-        "scripts/build-docs.ts",
-        "tests/everyday_prompts_faq_306_test.ts"
-      ],
-      "next_transitions": [
-        "Refine plan and declare falsifiable checks"
+        ".decapod/config.toml",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        ".github/workflows/marketplace-live-smoke.yml",
+        "scripts/check-marketplace-live.mjs",
+        "tests/marketplace_live_smoke_380_test.ts"
       ],
       "repo_scope": [
-        "root"
+        "scripts/check-marketplace-live.mjs, .github/workflows/marketplace-live-smoke.yml, tests/marketplace_live_smoke_380_test.ts, .decapod/config.toml, .decapod/managed/specs/"
       ],
-      "run_id": "branch_01MB1WSN6NMAQEDQ0YAEXR0CYE",
+      "run_id": "run_marketplace_live_smoke_380_rebased",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01mb1wq1rz5ec3cv",
+      "task_id": "feat_01mb1wq0pew6mt6s",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
