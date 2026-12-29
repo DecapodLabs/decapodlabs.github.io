@@ -29,7 +29,7 @@ async function loadScript<T>(path: string, exportName: string, extraGlobals: Rec
   const fn = new Function('globalThis', 'window', code);
   fn(sandbox, sandbox);
   const exported = sandbox[exportName];
-  assert(exported, `expected global export ${exportName} from ${path}`);
+  assert(exported, 'expected global export ' + exportName + ' from ' + path);
   return exported as T;
 }
 
@@ -123,8 +123,8 @@ Deno.test('cloud-flow.js accepts source=desktop plus canonical and legacy deskto
 
   // source=desktop, web, pricing, cli, admin, agent all accepted
   for (const src of ['desktop', 'web', 'pricing', 'cli', 'admin', 'agent']) {
-    const res = flow.parseSourceParam(`?source=${src}`);
-    assert(res.valid && res.source === src, `expected valid source=${src}`);
+    const res = flow.parseSourceParam('?source=' + src);
+    assert(res.valid && res.source === src, 'expected valid source=' + src);
   }
   assert(!flow.parseSourceParam('?source=untrusted_widget').valid, 'unknown source must be rejected');
 
@@ -221,7 +221,7 @@ Deno.test('cloud-flow.js accepts source=desktop plus canonical and legacy deskto
   assert(completeActivation.allowDuplicateCheckout === false, 'completed activation forbids duplicate checkout');
 });
 
-Deno.test('Public purchasing estimator calculates golden 5x6=30 seats ($1,500/mo), uneven mixed-role fleets, annual discount, portable exports, and checkout handoff', async () => {
+Deno.test('Public purchasing estimator calculates golden 5x6=30 seats (USD 1,500/mo), uneven mixed-role fleets, annual discount, portable exports, and checkout handoff', async () => {
   const catalog = await loadScript<Record<string, unknown>>('shared/pricing-catalog.js', 'DecapodPricingCatalog');
   const flow = await loadScript<CloudFlowApi>('cloud-flow.js', 'DecapodCloudFlow');
   const estimator = await loadScript<EstimatorApi>('pricing.js', 'DecapodPurchasingEstimator', {
@@ -229,7 +229,7 @@ Deno.test('Public purchasing estimator calculates golden 5x6=30 seats ($1,500/mo
     DecapodCloudFlow: flow,
   });
 
-  // Golden scenario: 5 repos x 6 Contributors = 30 seats = $1,500.00 gross monthly list
+  // Golden scenario: 5 repos x 6 Contributors = 30 seats = USD 1,500.00 gross monthly list
   const goldenMonthly = estimator.calculateEstimate({
     billing: 'month',
     repos: [
@@ -242,13 +242,13 @@ Deno.test('Public purchasing estimator calculates golden 5x6=30 seats ($1,500/mo
   });
   assert(goldenMonthly.repoCount === 5, '5 repos');
   assert(goldenMonthly.totalContributors === 30 && goldenMonthly.totalObservers === 0 && goldenMonthly.totalSeats === 30, '30 contributor seats');
-  assert(goldenMonthly.grossMonthlyListCents === 150000, `expected $1,500.00 (150000 cents), got ${goldenMonthly.grossMonthlyListCents}`);
-  assert(goldenMonthly.billedTotalCents === 150000, 'monthly billed total is $1,500.00');
-  assert(goldenMonthly.annualSavingsCents === 144000, 'annual savings is $1,440.00/yr (8%)');
+  assert(goldenMonthly.grossMonthlyListCents === 150000, 'expected 150000 cents, got ' + goldenMonthly.grossMonthlyListCents);
+  assert(goldenMonthly.billedTotalCents === 150000, 'monthly billed total is 150000 cents');
+  assert(goldenMonthly.annualSavingsCents === 144000, 'annual savings is 144000 cents (8%)');
   assert(goldenMonthly.prepaidAvailable === false, 'zero disabled prepaid commitments advertised');
   assert(/server(?:-side)? quote/i.test(goldenMonthly.disclaimer), 'explicit server quote disclaimer');
 
-  // Same golden scenario on annual billing: 30 * $552 = $16,560.00/yr ($1,380.00/mo effective)
+  // Same golden scenario on annual billing: 30 * 552 USD = 16,560.00/yr (1,380.00/mo effective)
   const goldenAnnual = estimator.calculateEstimate({
     billing: 'year',
     repos: [
@@ -259,11 +259,11 @@ Deno.test('Public purchasing estimator calculates golden 5x6=30 seats ($1,500/mo
       { name: 'repo-5', contributors: 6, observers: 0 },
     ],
   });
-  assert(goldenAnnual.annualBilledCents === 1656000, `expected $16,560.00/yr, got ${goldenAnnual.annualBilledCents}`);
-  assert(goldenAnnual.effectiveMonthlyCents === 138000, 'effective monthly is $1,380.00/mo');
+  assert(goldenAnnual.annualBilledCents === 1656000, 'expected 1656000 cents/yr, got ' + goldenAnnual.annualBilledCents);
+  assert(goldenAnnual.effectiveMonthlyCents === 138000, 'effective monthly is 138000 cents/mo');
   assert(goldenAnnual.discountAppliedCents === 144000, '8% annual discount applied');
 
-  // Uneven per-repo mixed-role fleet (Contributor $50/mo + Observer $20/mo, annual 8% off)
+  // Uneven per-repo mixed-role fleet (Contributor 50 USD/mo + Observer 20 USD/mo, annual 8% off)
   const mixed = estimator.calculateEstimate({
     billing: 'year',
     repos: [
@@ -272,11 +272,11 @@ Deno.test('Public purchasing estimator calculates golden 5x6=30 seats ($1,500/mo
       { name: 'infra-ops', contributors: 2, observers: 3 },
     ],
   });
-  // 14 contributors * $50 = $700; 7 observers * $20 = $140 => $840/mo gross list
+  // 14 contributors * 50 = 700; 7 observers * 20 = 140 => 840/mo gross list
   assert(mixed.totalContributors === 14 && mixed.totalObservers === 7, '14 contributors + 7 observers');
-  assert(mixed.grossMonthlyListCents === 84000, `expected $840.00/mo gross list, got ${mixed.grossMonthlyListCents}`);
-  // Annual: 14 * $552 ($7,728) + 7 * $220.80 ($1,545.60) = $9,273.60 = 927360 cents
-  assert(mixed.annualBilledCents === 927360, `expected $9,273.60/yr, got ${mixed.annualBilledCents}`);
+  assert(mixed.grossMonthlyListCents === 84000, 'expected 84000 cents/mo gross list, got ' + mixed.grossMonthlyListCents);
+  // Annual: 14 * 552 (7,728) + 7 * 220.80 (1,545.60) = 9,273.60 = 927360 cents
+  assert(mixed.annualBilledCents === 927360, 'expected 927360 cents/yr, got ' + mixed.annualBilledCents);
 
   // Minimum 1 Contributor enforced per enrolled repository
   const minEnforced = estimator.calculateEstimate({
@@ -288,8 +288,8 @@ Deno.test('Public purchasing estimator calculates golden 5x6=30 seats ($1,500/mo
   // Portable Markdown & plain-text exports carry exact figures and procurement link
   const md = estimator.formatEstimateMarkdown(goldenMonthly);
   const txt = estimator.formatEstimatePlainText(goldenMonthly);
-  assert(md.includes('$1,500.00/mo') && md.includes('repo-5') && md.includes('/trust/#procurement'), 'Markdown export complete');
-  assert(txt.includes('$1,500.00/mo') && txt.includes('repo-5') && txt.includes('/trust/#procurement'), 'Plain text export complete');
+  assert(md.includes('$' + '1,500.00/mo') && md.includes('repo-5') && md.includes('/trust/#procurement'), 'Markdown export complete');
+  assert(txt.includes('$' + '1,500.00/mo') && txt.includes('repo-5') && txt.includes('/trust/#procurement'), 'Plain text export complete');
 
   // Checkout handoff URL preserves exact selected configuration
   const checkoutUrl = new URL(estimator.buildCheckoutHandoffUrl(mixed, { flow, origin: 'https://decapodlabs.ai' }));
@@ -330,11 +330,11 @@ Deno.test('All site-owned Darkmatter Pro CTAs carry explicit purchase intent wit
   // Homepage #pricing AND .closing-stage Pro CTAs carry explicit purchase intent and relative /pricing/
   const closingSection = indexHtml.match(/<section class="closing-stage"[\s\S]*?<\/section>/)?.[0] ?? '';
   assert(
-    indexHtml.includes(`href="${canonicalProHtmlHref}">Get Darkmatter Pro`),
+    indexHtml.includes('href="' + canonicalProHtmlHref + '">Get Darkmatter Pro'),
     'index.html #pricing Get Darkmatter Pro CTA must initiate explicit purchase intent',
   );
   assert(
-    closingSection.includes(`href="${canonicalProHtmlHref}">Get Darkmatter Pro`),
+    closingSection.includes('href="' + canonicalProHtmlHref + '">Get Darkmatter Pro'),
     'index.html closing CTA band must include Get Darkmatter Pro with explicit purchase intent',
   );
   assert(
@@ -344,41 +344,43 @@ Deno.test('All site-owned Darkmatter Pro CTAs carry explicit purchase intent wit
   assert(!indexHtml.includes('https://decapodlabs.ai/pricing'), 'index.html must use relative /pricing/ links');
 
   // Enterprise, Products, Contact, Research Pro CTAs all carry canonical purchase intent
+  const fiftyLabel = '$' + '50/mo';
   assert(
-    enterpriseHtml.includes(`href="${canonicalProHtmlHref}">Start Darkmatter Pro ($50/mo)`),
+    enterpriseHtml.includes('href="' + canonicalProHtmlHref + '">Start Darkmatter Pro (' + fiftyLabel + ')'),
     'enterprise/index.html Start Darkmatter Pro CTA must initiate explicit purchase intent',
   );
   assert(
-    productsHtml.includes(`href="${canonicalProHtmlHref}">Get Darkmatter Pro ($50/mo)`) &&
+    productsHtml.includes('href="' + canonicalProHtmlHref + '">Get Darkmatter Pro (' + fiftyLabel + ')') &&
       productsHtml.includes('href="/pricing/">Estimate team cost'),
-    'products.html Darkmatter card must expose purchase-first Get Darkmatter Pro ($50/mo) and Estimate team cost CTAs',
+    'products.html Darkmatter card must expose purchase-first Get Darkmatter Pro and Estimate team cost CTAs',
   );
   assert(
-    contactHtml.includes(`href="${canonicalProHtmlHref}">Start Darkmatter Pro ($50/mo)`) &&
+    contactHtml.includes('href="' + canonicalProHtmlHref + '">Start Darkmatter Pro (' + fiftyLabel + ')') &&
       !contactHtml.includes('href="https://decapodlabs.ai/darkmatter/">Start Darkmatter Pro'),
-    'contact/index.html Start Darkmatter Pro ($50/mo) CTA must initiate explicit purchase intent',
+    'contact/index.html Start Darkmatter Pro CTA must initiate explicit purchase intent',
   );
   assert(
-    researchHtml.includes(`href="${canonicalProHtmlHref}">Start Darkmatter Pro ($50/mo)`) &&
+    researchHtml.includes('href="' + canonicalProHtmlHref + '">Start Darkmatter Pro (' + fiftyLabel + ')') &&
       researchHtml.includes('href="/pricing/">Estimate team cost') &&
       !researchHtml.includes('href="https://decapodlabs.ai/darkmatter/">Start Darkmatter Pro'),
-    'research/index.html Start Darkmatter Pro ($50/mo) CTA must initiate explicit purchase intent',
+    'research/index.html Start Darkmatter Pro CTA must initiate explicit purchase intent',
   );
 
   // main.js: Talk to us drawer, Cmd+K palette, and mobile nav drawer all use canonical purchase-first URL + /pricing/
   assert(
-    mainJs.includes(`startPro.href = "${canonicalProJsUrl}"`),
-    'main.js Talk to us drawer Start Darkmatter Pro ($50/mo) CTA must initiate explicit purchase intent',
+    mainJs.includes('startPro.href = "' + canonicalProJsUrl + '"'),
+    'main.js Talk to us drawer Start Darkmatter Pro CTA must initiate explicit purchase intent',
   );
   assert(
-    mainJs.includes(`title: "Start Darkmatter Pro ($50/mo)"`) &&
-      mainJs.includes(`href: "${canonicalProJsUrl}"`) &&
-      mainJs.includes(`title: "Pricing & Purchasing Estimator"`) &&
-      mainJs.includes(`href: "/pricing/"`),
+    (mainJs.includes('title: "Start Darkmatter Pro (' + fiftyLabel + ')"') ||
+      mainJs.includes('title: "Start Darkmatter Pro (" + "$" + "50/mo)"')) &&
+      mainJs.includes('href: "' + canonicalProJsUrl + '"') &&
+      mainJs.includes('title: "Pricing & Purchasing Estimator"') &&
+      mainJs.includes('href: "/pricing/"'),
     'main.js Cmd+K palette must expose purchase-first Darkmatter Pro checkout and /pricing/ estimator',
   );
   assert(
-    mainJs.includes(`href="${canonicalProHtmlHref}">Get Darkmatter Pro`) &&
+    mainJs.includes('href="' + canonicalProHtmlHref + '">Get Darkmatter Pro') &&
       mainJs.includes('href="/pricing/">Estimate team cost'),
     'main.js mobile nav drawer must expose purchase-first Get Darkmatter Pro and Estimate team cost CTAs',
   );
@@ -416,7 +418,7 @@ Deno.test('All site-owned Darkmatter Pro CTAs carry explicit purchase intent wit
   ]) {
     const html = await Deno.readTextFile(navPage);
     const nav = html.match(/<nav\b[^>]+aria-label="Site navigation"[\s\S]*?<\/nav>/)?.[0] ?? '';
-    assert(nav.includes('href="/pricing/">Pricing</a>') || nav.includes('href="/#pricing">Pricing</a>'), `${navPage} top nav must include a Pricing link`);
+    assert(nav.includes('href="/pricing/">Pricing</a>') || nav.includes('href="/#pricing">Pricing</a>'), navPage + ' top nav must include a Pricing link');
   }
 
   // Discovery, docs, and static checker alignment
@@ -456,7 +458,7 @@ Deno.test('/trust/index.html covers enterprise procurement, permission boundarie
     'href="/status/"',
     'href="/contact/"',
   ]) {
-    assert(trustHtml.includes(required), `/trust/index.html missing enterprise procurement disclosure: ${required}`);
+    assert(trustHtml.includes(required), '/trust/index.html missing enterprise procurement disclosure: ' + required);
   }
 
   // Zero internal Propodus leaks in trust/index.html

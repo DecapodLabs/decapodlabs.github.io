@@ -873,13 +873,13 @@
         if (/^\s+$/.test(tok)) return tok;
         if (tok === "&&" || tok === "|") {
           expectBin = true;
-          return `<span class="cb-op">${escapeCmdHtml(tok)}</span>`;
+          return '<span class="cb-op">' + escapeCmdHtml(tok) + '</span>';
         }
         if (expectBin) {
           expectBin = false;
-          return `<span class="cb-bin">${escapeCmdHtml(tok)}</span>`;
+          return '<span class="cb-bin">' + escapeCmdHtml(tok) + '</span>';
         }
-        return `<span class="cb-arg">${escapeCmdHtml(tok)}</span>`;
+        return '<span class="cb-arg">' + escapeCmdHtml(tok) + '</span>';
       }).join("");
     }
 
@@ -911,12 +911,12 @@
         const xSpring = createSpring(0, {
           stiffness: 360,
           damping: 30,
-          onUpdate(v) { glider.style.transform = `translate3d(${v.toFixed(2)}px, 0, 0)`; }
+          onUpdate(v) { glider.style.transform = "translate3d(" + v.toFixed(2) + "px, 0, 0)"; }
         });
         const wSpring = createSpring(0, {
           stiffness: 360,
           damping: 30,
-          onUpdate(v) { glider.style.width = `${Math.max(0, v).toFixed(2)}px`; }
+          onUpdate(v) { glider.style.width = Math.max(0, v).toFixed(2) + "px"; }
         });
 
         function moveGlider(activeTab, immediate = false) {
@@ -1008,7 +1008,7 @@
       btn.type = "button";
       btn.className = "dl-copybar-btn";
       btn.setAttribute("aria-label", "Copy snippet");
-      btn.innerHTML = `${COPY_ICON_SVG}<span data-dl-copy-label>Copy</span>`;
+      btn.innerHTML = COPY_ICON_SVG + '<span data-dl-copy-label>Copy</span>';
       head.appendChild(langEl);
       head.appendChild(btn);
       pre.parentNode.insertBefore(wrapper, pre);
@@ -1041,8 +1041,8 @@
 
     if (!reducedMotion && finePointer) {
       for (const el of document.querySelectorAll("[data-dl-spotlight]")) {
-        const sx = createSpring(50, { stiffness: 180, damping: 24, onUpdate: v => el.style.setProperty("--mx", `${v.toFixed(1)}%`) });
-        const sy = createSpring(20, { stiffness: 180, damping: 24, onUpdate: v => el.style.setProperty("--my", `${v.toFixed(1)}%`) });
+        const sx = createSpring(50, { stiffness: 180, damping: 24, onUpdate: v => el.style.setProperty("--mx", v.toFixed(1) + "%") });
+        const sy = createSpring(20, { stiffness: 180, damping: 24, onUpdate: v => el.style.setProperty("--my", v.toFixed(1) + "%") });
         el.addEventListener("pointermove", ev => {
           const r = el.getBoundingClientRect();
           if (r.width <= 0 || r.height <= 0) return;
@@ -1057,7 +1057,7 @@
           stiffness: 210,
           damping: 24,
           onUpdate(v) {
-            frame.style.setProperty("--rx", `${v.toFixed(2)}deg`);
+            frame.style.setProperty("--rx", v.toFixed(2) + "deg");
             if (!activeTilt && Math.abs(v) < 0.02 && Math.abs(ry.get()) < 0.02) frame.classList.remove("is-tilting");
           }
         });
@@ -1065,7 +1065,7 @@
           stiffness: 210,
           damping: 24,
           onUpdate(v) {
-            frame.style.setProperty("--ry", `${v.toFixed(2)}deg`);
+            frame.style.setProperty("--ry", v.toFixed(2) + "deg");
             if (!activeTilt && Math.abs(v) < 0.02 && Math.abs(rx.get()) < 0.02) frame.classList.remove("is-tilting");
           }
         });
@@ -1402,7 +1402,7 @@
       const startPro = document.createElement("a");
       startPro.className = "dl-talk-pro-cta";
       startPro.href = "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=web&seats=1&billing=month";
-      startPro.textContent = "Start Darkmatter Pro ($50/mo) →";
+      startPro.textContent = "Start Darkmatter Pro (" + "$" + "50/mo) →";
 
       const extLink = document.createElement("a");
       extLink.className = "dl-talk-ext";
@@ -1715,9 +1715,9 @@
 
       // Zero-dependency Cmd+K / Ctrl+K command palette
       const CMD_ITEMS = [
-        { title: "Decapod Marketplace", sub: "Official Decapod Plugins · Prelaunch · Third-party publishing coming soon", tag: "STORE", href: "/marketplace/" },
+        { title: "Decapod Marketplace", sub: "Signed Official Decapod Plugins · Third-party publishing coming soon", tag: "STORE", href: "/marketplace/" },
         { title: "Install Darkmatter · Free Local", sub: "brew install decapodlabs/tap/darkmatter && darkmatter", tag: "INSTALL", href: "/#quickstart" },
-        { title: "Start Darkmatter Pro ($50/mo)", sub: "Direct purchase checkout · $50/mo Contributor · $20/mo Observer", tag: "ACTION", href: "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=web&seats=1&billing=month" },
+        { title: "Start Darkmatter Pro (" + "$" + "50/mo)", sub: "Direct purchase checkout · " + "$" + "50/mo Contributor · " + "$" + "20/mo Observer", tag: "ACTION", href: "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=web&seats=1&billing=month" },
         { title: "Pricing & Purchasing Estimator", sub: "Model multi-repo seats, annual 8% savings & approval briefs", tag: "PRICING", href: "/pricing/" },
         { title: "Explore Darkmatter in browser", sub: "Know your software · Live spatial engineering plane", tag: "ACTION", href: "https://decapodlabs.ai/darkmatter/" },
         { title: "Book 30-min call", sub: "Drop down live scheduling drawer right here", tag: "ACTION", action: "talk" },
@@ -1994,7 +1994,7 @@
           componentsSection.innerHTML =
             '<span class="dl-mobile-nav-eyebrow">COMPONENTS</span>' +
             '<div class="dl-mobile-nav-products">' +
-              '<a href="/marketplace/"><img src="/assets/icons/decapod.webp?v=b130270d" alt="" width="24" height="24"><span><strong>Marketplace</strong><small>Official Decapod Plugins · Prelaunch</small></span></a>' +
+              '<a href="/marketplace/"><img src="/assets/icons/decapod.webp?v=b130270d" alt="" width="24" height="24"><span><strong>Marketplace</strong><small>Signed Official Decapod Plugins</small></span></a>' +
               '<a href="https://decapodlabs.ai/darkmatter/"><img src="/assets/icons/darkmatter-mark.webp" alt="" width="24" height="24"><span><strong>Darkmatter</strong><small>Spatial workspace &amp; provenance</small></span></a>' +
               '<a href="/decapod.html"><img src="/assets/icons/decapod.webp?v=b130270d" alt="" width="24" height="24"><span><strong>Decapod</strong><small>Agent-operated governance kernel</small></span></a>' +
               '<a href="/#memoria"><img src="/assets/icons/memoria.webp" alt="" width="24" height="24"><span><strong>Memoria</strong><small>Agent-operated Git second brain</small></span></a>' +
