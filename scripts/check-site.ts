@@ -1,5 +1,13 @@
 // Local source qualification only: no network, account or payment authority.
-import { readCatalog } from '../marketplace/catalog.mjs';
+import {
+  describeListingActionability,
+  filterEligibleCatalogListings,
+  partitionVerifiedListings,
+  readCatalog,
+  readPublicIndex,
+  transitionReleaseHoldState,
+} from '../marketplace/catalog.mjs';
+import { LOCAL_SAMPLE_FIXTURES, buildLocalSkillDraft, inspectSkillDocument, parseLocalSkillDraft } from '../marketplace/skill-preview.mjs';
 import { verifyLaunch } from './check-launch.ts';
 const origin = 'https://site.invalid';
 const publicOrigin = 'https://decapodlabs.ai';
@@ -39,6 +47,7 @@ const checkedDocs = [
   'index.html',
   'products.html',
   'marketplace/index.html',
+  'marketplace/creator/index.html',
   'enterprise/index.html',
   'assurance/index.html',
   'contact/index.html',
@@ -202,6 +211,7 @@ const marketplaceNavDocs = [
   'products.html',
   'decapod.html',
   'marketplace/index.html',
+  'marketplace/creator/index.html',
   'enterprise/index.html',
   'assurance/index.html',
   'trust/index.html',
@@ -269,9 +279,189 @@ if (/\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write)\b/.test(storef
   throw Error('unsafe_dom_sink_in_marketplace_storefront');
 }
 
+// Marketplace honest availability, machine-readable public index, and local zero-egress SKILL.md creator preview checks.
+async function sha384Sri(path: string): Promise<string> {
+  const bytes = await Deno.readFile(path);
+  const digest = await crypto.subtle.digest('SHA-384', bytes as BufferSource);
+  const bin = Array.from(new Uint8Array(digest), b => String.fromCharCode(b)).join('');
+  return 'sha384-' + btoa(bin);
+}
+async function verifyDocumentSri(docPath: string, html: string): Promise<number> {
+  let verified = 0;
+  for (const match of html.matchAll(/<(?:link|script)\b([^>]*\bintegrity="([^"]+)"[^>]*)>/gi)) {
+    const attrs = match[1];
+    const declared = match[2];
+    const ref = attrs.match(/\b(?:href|src)="([^"]+)"/i)?.[1];
+    if (!ref) throw Error(`sri_missing_reference:${docPath}`);
+    const url = localTarget(ref, docPath);
+    if (!url) throw Error(`sri_non_local_reference:${docPath}`);
+    const actual = await sha384Sri(targetPath(url));
+    if (actual !== declared) throw Error(`sri_digest_mismatch:${docPath}:${ref}`);
+    verified++;
+  }
+  return verified;
+}
+
+const publicCatalogListings = readCatalog(await Deno.readTextFile('marketplace/catalog.json'));
+const publicIndex = readPublicIndex(await Deno.readTextFile('marketplace/index.json'));
+if (publicCatalogListings.length === 0 && publicIndex.catalog_state !== 'empty') {
+  throw Error('marketplace_public_index_state_mismatch');
+}
+if (publicIndex.verified_release_count !== publicCatalogListings.filter((x: { availability: string }) => x.availability === 'available').length) {
+  throw Error('marketplace_public_index_count_mismatch');
+}
+const handoffIndexEntry = publicIndex.informational_modules.find((m: { id: string }) => m.id === 'official.handoff');
+if (!handoffIndexEntry || handoffIndexEntry.pricing_tier !== 'free' || handoffIndexEntry.outside_paid_grid !== true ||
+    !/summariz\w+\s+supplied\s+evidence/i.test(handoffIndexEntry.summary)) {
+  throw Error('marketplace_handoff_index_contract_mismatch');
+}
+for (const state of ['pending', 'unavailable', 'incompatible', 'withdrawn'] as const) {
+  const parsed = readCatalog(pack([{ ...fixture, availability: state }]))[0];
+  const act = describeListingActionability(parsed);
+  if (act.can_install !== false || act.can_purchase !== false) {
+    throw Error(`non_available_listing_enabled_action:${state}`);
+  }
+}
+const freeVerifiedSample = readCatalog(pack([{ ...official, id: 'official-handoff', availability: 'available', pricing_tier: 'free' }]))[0];
+const paidVerifiedSample = readCatalog(pack([{ ...official, id: 'official-constitution', availability: 'available', pricing_tier: 'paid' }]))[0];
+const partitioned = partitionVerifiedListings([freeVerifiedSample, paidVerifiedSample]);
+if (partitioned.verified_free.length !== 1 || partitioned.verified_free[0].id !== 'official-handoff' || partitioned.verified_paid.length !== 1) {
+  throw Error('free_release_not_separated_outside_paid_grid');
+}
+
+// Security-hold availability semantics: held revisions leave the eligible catalog,
+// stale offers explain temporary unavailability, safe prior versions require explicit
+// choice, and returning from hold transitions to pending with zero automatic relisting.
+const heldStep = transitionReleaseHoldState('available', 'hold');
+const appealStep = transitionReleaseHoldState(heldStep.state, 'appeal_submitted');
+const pendingStep = transitionReleaseHoldState(appealStep.state, 'return_to_review');
+if (heldStep.state !== 'held' || heldStep.public_state !== 'unavailable' || heldStep.eligible_in_catalog !== false ||
+    appealStep.state !== 'held' || pendingStep.state !== 'pending' || pendingStep.auto_relist !== false) {
+  throw Error('security_hold_transition_contract_failed');
+}
+let autoRelistRejected = false;
+try {
+  transitionReleaseHoldState('held', 'auto_relist');
+} catch {
+  autoRelistRejected = true;
+}
+if (!autoRelistRejected) throw Error('security_hold_auto_relist_was_admitted');
+const heldFilter = filterEligibleCatalogListings([freeVerifiedSample, paidVerifiedSample], {
+  'official-constitution@1.0.0': {
+    state: 'held',
+    safe_prior_versions: [{
+      version: '0.9.0',
+      eligible: true,
+      release_digest: 'sha256:' + 'a'.repeat(64),
+    }],
+  },
+});
+if (heldFilter.eligible.length !== 1 || heldFilter.held_or_unavailable.length !== 1 ||
+    heldFilter.held_or_unavailable[0].public_state !== 'unavailable' ||
+    heldFilter.held_or_unavailable[0].can_install !== false ||
+    heldFilter.held_or_unavailable[0].can_purchase !== false ||
+    heldFilter.held_or_unavailable[0].requires_explicit_version_choice !== true) {
+  throw Error('security_hold_catalog_filter_failed');
+}
+
+for (const req of [
+  'href="/marketplace/creator/"',
+  'href="/marketplace/index.json"',
+  'href="/marketplace/catalog.json"',
+  'id="availabilityStates"',
+  '<noscript>',
+  'Informational preview · Release unavailable',
+  'Summarizes supplied evidence',
+  'outside paid grid',
+]) {
+  if (!marketplaceHtml.includes(req)) {
+    throw Error(`missing_marketplace_honest_availability_contract:${req}`);
+  }
+}
+
+const creatorHtml = await Deno.readTextFile('marketplace/creator/index.html');
+const creatorJs = await Deno.readTextFile('marketplace/creator/creator.mjs');
+const skillPreviewJs = await Deno.readTextFile('marketplace/skill-preview.mjs');
+const creatorCss = await Deno.readTextFile('marketplace/creator/creator.css');
+for (const [label, src] of [
+  ['marketplace/creator/index.html', creatorHtml],
+  ['marketplace/creator/creator.mjs', creatorJs],
+  ['marketplace/skill-preview.mjs', skillPreviewJs],
+  ['marketplace/creator/creator.css', creatorCss],
+] as const) {
+  if (src.includes('\u2014')) throw Error(`forbidden_em_dash:${label}`);
+}
+if (!creatorHtml.includes("connect-src 'none'") || !creatorHtml.includes("default-src 'none'") || !creatorHtml.includes("form-action 'none'")) {
+  throw Error('creator_missing_zero_egress_csp');
+}
+if (!creatorHtml.includes('<noscript>') || !creatorHtml.includes('Coming soon') || !creatorHtml.includes('Estimate only')) {
+  throw Error('creator_missing_required_disclosures');
+}
+if (/<script(?![^>]*\bsrc=)(?![^>]*type="application\/ld\+json")[^>]*>/i.test(creatorHtml)) {
+  throw Error('creator_inline_script_forbidden');
+}
+for (const [label, jsSrc] of [['marketplace/creator/creator.mjs', creatorJs], ['marketplace/skill-preview.mjs', skillPreviewJs]] as const) {
+  if (/\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval|Function)\b/.test(jsSrc)) {
+    throw Error(`unsafe_dom_or_eval_sink:${label}`);
+  }
+  if (/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|localStorage|sessionStorage)\b/.test(jsSrc)) {
+    throw Error(`forbidden_egress_or_storage_in_creator:${label}`);
+  }
+}
+if (!creatorJs.includes('function invalidatePreview(') || !creatorJs.includes('revision !== state.revision')) {
+  throw Error('creator_missing_stale_export_invalidation_guard');
+}
+const sriVerifiedCount = (await verifyDocumentSri('marketplace/index.html', marketplaceHtml)) +
+  (await verifyDocumentSri('marketplace/creator/index.html', creatorHtml));
+if (sriVerifiedCount < 4) throw Error('missing_marketplace_sri_hashes');
+
+// Exercise SKILL.md creator preview positive and negative controls offline.
+const freeInspect = await inspectSkillDocument({
+  sourceText: LOCAL_SAMPLE_FIXTURES.free.source,
+  filename: LOCAL_SAMPLE_FIXTURES.free.filename,
+  terms: LOCAL_SAMPLE_FIXTURES.free.terms,
+});
+if (!freeInspect.valid || freeInspect.commercial.monthly_price_cents !== 0) {
+  throw Error('creator_free_fixture_failed');
+}
+const freeDraft = await buildLocalSkillDraft(freeInspect);
+const freeRoundTrip = await parseLocalSkillDraft(freeDraft.json);
+if (freeRoundTrip.json !== freeDraft.json || freeRoundTrip.draft.published !== false || freeRoundTrip.draft.grants_readiness !== false) {
+  throw Error('creator_free_roundtrip_failed');
+}
+const paidInspect = await inspectSkillDocument({
+  sourceText: LOCAL_SAMPLE_FIXTURES.paid.source,
+  filename: LOCAL_SAMPLE_FIXTURES.paid.filename,
+  terms: LOCAL_SAMPLE_FIXTURES.paid.terms,
+});
+if (!paidInspect.valid || paidInspect.commercial.monthly_price_cents !== 1375 ||
+    paidInspect.commercial.platform_commission_cents !== 206 ||
+    paidInspect.commercial.estimated_publisher_share_cents !== 1169 ||
+    paidInspect.commercial.is_estimate_only !== true) {
+  throw Error('creator_paid_fixture_estimate_failed');
+}
+const paidDraft = await buildLocalSkillDraft(paidInspect);
+const paidRoundTrip = await parseLocalSkillDraft(paidDraft.json);
+if (paidRoundTrip.json !== paidDraft.json) throw Error('creator_paid_roundtrip_failed');
+const invalidInspect = await inspectSkillDocument({
+  sourceText: LOCAL_SAMPLE_FIXTURES.invalid.source,
+  filename: LOCAL_SAMPLE_FIXTURES.invalid.filename,
+  terms: LOCAL_SAMPLE_FIXTURES.invalid.terms,
+});
+if (invalidInspect.valid || invalidInspect.errors.length < 5) {
+  throw Error('creator_invalid_fixture_was_admitted');
+}
+let tamperedRejected = false;
+try {
+  await parseLocalSkillDraft(paidDraft.json.replace('1375', '100'));
+} catch {
+  tamperedRejected = true;
+}
+if (!tamperedRejected) throw Error('creator_tampered_draft_was_admitted');
+
 // Compile the actual script without executing browser effects or requiring a
 // synthetic DOM. This catches JavaScript syntax failures without a new bundler.
 for (const script of ['main.js', 'pricing.js']) new Function(await Deno.readTextFile(script));
 if (!localAssets || !anchors) throw Error('unexpected_document_shape');
 await verifyLaunch();
-console.log(JSON.stringify({scope:'static_source',documents:checkedDocs.length,marketplace_first_nav_docs:marketplaceNavDocs.length,local_assets:localAssets,fragment_links:anchors,json_ld_blocks:jsonLdBlocks,sitemap_urls:sitemapUrls.length,javascript_compiled:true,fragment_resolution_controls:4,hosted_purchase_verified:false}));
+console.log(JSON.stringify({scope:'static_source',documents:checkedDocs.length,marketplace_first_nav_docs:marketplaceNavDocs.length,local_assets:localAssets,fragment_links:anchors,json_ld_blocks:jsonLdBlocks,sitemap_urls:sitemapUrls.length,sri_verified:sriVerifiedCount,javascript_compiled:true,fragment_resolution_controls:4,hosted_purchase_verified:false}));

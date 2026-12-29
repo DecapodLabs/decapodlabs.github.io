@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "7036086eb8eb2ed4f222b1efa44d8f68bbd474b4",
+    "accepted_commit": "6af1f9ffe0c18488b397cc2890e78e4dae1ca163",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -107,6 +107,14 @@
         "statement": "The canonical preview publishes only the reviewed MIT-licensed corpus from the pinned upstream commit and retains a separate authenticated host.",
         "status": "open"
       },
+      "claim:public-editor-provenance": {
+        "falsifier": "A manifest can create an unapproved edit link, a hidden repository label appears in a published page, or a verified public page loses its genuine editor.",
+        "proof_refs": [
+          "tests/docs_portal_test.ts"
+        ],
+        "statement": "A generated editor control and ownership label identify only an explicitly public source matching the site registry, branch and page. Unreviewed sources omit both.",
+        "status": "open"
+      },
       "claim:v5-site-canonical-bundle": {
         "falsifier": "Any shared asset digest differs, the protected route changes behavior, or the generated bundle cannot be rebuilt from its claimed source.",
         "statement": "The generated site presents the v5 source-free workspace using the exact 17 Darkmatter shared asset bytes and preserves the existing public entry and auth handlers.",
@@ -166,56 +174,56 @@
     }
   },
   "change": {
-    "id": "change_01MAXFE73H8KNN7S1444ZB05PW",
-    "base_commit": "7036086eb8eb2ed4f222b1efa44d8f68bbd474b4",
+    "id": "change_01MAZRS2TD3J89H2QVCM489F7F",
+    "base_commit": "6af1f9ffe0c18488b397cc2890e78e4dae1ca163",
     "target_base": "origin/main"
   },
   "claims": {
-    "public-editor-provenance": {
-      "statement": "A generated editor control and ownership label identify only an explicitly public source matching the site registry, branch and page. Unreviewed sources omit both.",
-      "falsifier": "A manifest can create an unapproved edit link, a hidden repository label appears in a published page, or a verified public page loses its genuine editor.",
-      "status": "open",
+    "claim-marketplace-honest-availability-371": {
+      "statement": "Marketplace keeps all 7 Official Decapod Plugin cards discoverable as informational previews distinct from verified downloadable releases, renders empty/unavailable/pending/incompatible/withdrawn states legibly in UI, detail models, and /marketplace/index.json without enabling install or checkout for non-available releases, accurately describes official.handoff as summarizing supplied evidence, and partitions verified free releases outside the paid grid.",
+      "falsifier": "Fails if scripts/check-site.ts (Pass 1 or Pass 2), tests/marketplace_preview_371_test.ts, tests/molecular_continuity_test.ts, or Chrome CDP verification shows any enabled purchase/install action for a non-available release or breaks the existing Official plugin grid.",
+      "status": "supported",
       "proof_refs": [
-        "tests/docs_portal_test.ts"
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. --allow-env tests/marketplace_preview_371_test.ts"
+      ]
+    },
+    "claim-marketplace-local-skill-creator-371": {
+      "statement": "/marketplace/creator/ provides an accessible browser-local zero-egress SKILL.md creator preview under connect-src 'none' CSP and pinned SHA-384 SRI hashes that preserves UTF-8, treats Markdown strictly as untrusted text, computes content SHA-256 and 15%/85% estimate-only monthly USD terms, rejects unsupported multi-file/script/local-link/undeclared-resource/invalid-frontmatter inputs with specific actionable corrections, exports and round-trips deterministic unpublished decapod.skill-draft.v1 JSON bundles, keeps third-party publishing marked Coming soon, and provides a clean noscript fallback.",
+      "falsifier": "Fails if Chrome CDP records any outgoing network request during interactive preview actions, if XSS/invalid/tampered inputs are admitted, if SRI hashes drift, if horizontal overflow exceeds 0px at 320/390/768/1440px, or if any Deno test or decapod validate fails.",
+      "status": "supported",
+      "proof_refs": [
+        "deno test --no-remote --no-npm --allow-read=. --allow-env tests/",
+        "headless-chrome-cdp:verify_marketplace_cdp.mjs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "public-source-editor-1",
-      "summary": "Limit contributor controls to reviewed public source paths, update exported pages and guard offline publication.",
-      "input_digest": "sha256:9021651624a0dd639fceed6ba3c3c3716d8086f14726f0f153a942d511867f18",
+      "id": "chk_marketplace_preview_371",
+      "summary": "Marketplace honest availability, official.handoff correction, /marketplace/index.json, local zero-egress SKILL.md creator preview (/marketplace/creator/), SRI hashes, living specs, and Pass 1/Pass 2 verification (#371, #317)",
+      "input_digest": "sha256:b04f7c0139eed8f8b8479f1f8da362e72a6e013782be1a2d6b96747d9d62c50f",
       "proof_refs": [
-        "tests/docs_portal_test.ts"
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. --allow-env tests/"
       ]
     },
     {
-      "id": "public-source-editor-2",
-      "summary": "Use published release downloads in discovery surfaces and reconcile the reviewed documentation builder inventory without changing required checks.",
-      "input_digest": "sha256:d5424f410e921969aca74460b5750b589c3254a58de3ec0159feac1d0c0a5cfd",
+      "id": "chk_marketplace_manifest_371",
+      "summary": "Sync refreshed .decapod/managed/.manifest.json config_input_hash after reviewed_sources_digest reconciliation (#371)",
+      "input_digest": "sha256:b8ce522ce045d06c9f7139e81dcb698bdce4953e26e3ccb5f8a447002a9cdc9b",
       "proof_refs": [
-        "tests/publication_provenance_test.ts"
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts"
       ]
     },
     {
-      "id": "public-source-editor-3",
-      "summary": "Record offline editorial and discovery checks and keep the refreshed source attestations.",
-      "input_digest": "sha256:5f19f30975b0808fbe13d6e93356a05571fa991de562933b8e729c02631c58e5",
-      "proof_refs": [
-        "tests/docs_portal_test.ts"
-      ]
-    },
-    {
-      "id": "public-source-editor-4",
-      "summary": "Bind all four specification reviews to the final documentation and discovery surfaces.",
-      "input_digest": "sha256:b84d9404e6bce8f0eaaae22d4d2d962789445293072ba07f37ee7b21be131d40",
-      "proof_refs": [
-        "tests/docs_portal_test.ts"
-      ]
+      "id": "chk_marketplace_part43_hold_371",
+      "summary": "Fix creator preview stale-export & async-race invalidation, refresh SHA-384 SRI hashes, and enforce security-hold non-relisting availability semantics with 120/120 Deno + real Headless Chrome CDP verification.",
+      "input_digest": "sha256:e6a92f77034e217b64e6d3bc471de4993f060cb70fb25fddc626d3e1f6ca5bf9"
     }
   ],
   "intents": {
-    "intent:change_01MAXFE73H8KNN7S1444ZB05PW": {
+    "intent:change_01MAZRS2TD3J89H2QVCM489F7F": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -225,14 +233,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
+      "id": "intent:change_01MAZRS2TD3J89H2QVCM489F7F",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Only offer edit links for verified public documentation sources\n\nPrevent private or unreviewed source locations from appearing in generated documentation. Preserve authentic public edit links and add offline regression coverage.",
-      "refined_intent": "Only offer edit links for verified public documentation sources\n\nPrevent private or unreviewed source locations from appearing in generated documentation. Preserve authentic public edit links and add offline regression coverage.",
+      "raw_intent": "Marketplace honest availability and local zero-egress SKILL.md creator preview (#371, #317)\n\nMatch marketplace availability to verified releases, preserve existing Official catalog discoverability, describe official.handoff accurately, and add an accessible local zero-egress SKILL.md creator preview passing both Pass 1 (origin/main) and Pass 2 (candidate) validation (#371, #317).",
+      "refined_intent": "Marketplace honest availability and local zero-egress SKILL.md creator preview (#371, #317)\n\nMatch marketplace availability to verified releases, preserve existing Official catalog discoverability, describe official.handoff accurately, and add an accessible local zero-egress SKILL.md creator preview passing both Pass 1 (origin/main) and Pass 2 (candidate) validation (#371, #317).",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -245,7 +253,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Only offer edit links for verified public documentation sources\n\nPrevent private or unreviewed source locations from appearing in generated documentation. Preserve authentic public edit links and add offline regression coverage.",
+      "intent": "Marketplace honest availability and local zero-egress SKILL.md creator preview (#371, #317)\n\nMatch marketplace availability to verified releases, preserve existing Official catalog discoverability, describe official.handoff accurately, and add an accessible local zero-egress SKILL.md creator preview passing both Pass 1 (origin/main) and Pass 2 (candidate) validation (#371, #317).",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -255,252 +263,198 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The site registry binds the approved source and document root. The generator omits the complete editor block on mismatch.",
-          "reviewed_code_fingerprint": "7eec4dc7a89f459acb9e2346ff56a0283961dd6bafff612e91ce9bc89ff01a2d",
-          "reviewed_diff_fingerprint": "4959a96ee0e9be7259c673843fffbf94c81ff9870f7f5ca6f0ebbfd607198fc3",
-          "spec_material_hash": "3c2220183cc69d97cfb479cb81e199a2843319d06336f83856838517ddf19bd9"
+          "reason": "Documented creator.mjs stale-export invalidation and monotonic revision async-race guards plus catalog.mjs security-hold resolution, state machine, and private-field rejection.",
+          "reviewed_code_fingerprint": "28578216b9fe8b75a86dbbe1763048d44f33f5c47f0dd7ce9d48479db84644d1",
+          "reviewed_diff_fingerprint": "b621ae79e50f731460ee8ef958906af7daf7d0df8cee40e164a777b9825c5aec",
+          "spec_material_hash": "cad06fbd53e5f1bd8a47a2e1f815b89481f51dce850662ffb6830ea3f545b952"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The registry exposes an optional public source. The homepage and machine-readable site guidance link readers to published downloads.",
-          "reviewed_code_fingerprint": "7eec4dc7a89f459acb9e2346ff56a0283961dd6bafff612e91ce9bc89ff01a2d",
-          "reviewed_diff_fingerprint": "4959a96ee0e9be7259c673843fffbf94c81ff9870f7f5ca6f0ebbfd607198fc3",
-          "spec_material_hash": "ced34cdef53e7d42a645549e7576d8bececd8f7f62cfad61a05db7b1a98345ed"
+          "reason": "Documented refreshed SHA-384 SRI hashes, creator form edit invalidation, and resolveReleaseAvailability / transitionReleaseHoldState / filterEligibleCatalogListings interfaces.",
+          "reviewed_code_fingerprint": "28578216b9fe8b75a86dbbe1763048d44f33f5c47f0dd7ce9d48479db84644d1",
+          "reviewed_diff_fingerprint": "b621ae79e50f731460ee8ef958906af7daf7d0df8cee40e164a777b9825c5aec",
+          "spec_material_hash": "435daf703cd0b849fdf74886fb31f321f7716a52422aa0e3bf019c6ec8da6a8a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The source inventory changed only for the reviewed documentation builder. Keep the accepted native static checks, workflows and offline portal tests intact.",
-          "reviewed_code_fingerprint": "7eec4dc7a89f459acb9e2346ff56a0283961dd6bafff612e91ce9bc89ff01a2d",
-          "reviewed_diff_fingerprint": "4959a96ee0e9be7259c673843fffbf94c81ff9870f7f5ca6f0ebbfd607198fc3",
-          "spec_material_hash": "4112e2292794b58c0c2619cf665b909f408b88047f2319ee2702670fe5fbdec2"
+          "reason": "Documented reconciled reviewed_sources_digest, 120-test Deno suite, security-hold checks in check-site.ts, and Headless Chrome CDP Part 43 stale-export and async-race regression.",
+          "reviewed_code_fingerprint": "28578216b9fe8b75a86dbbe1763048d44f33f5c47f0dd7ce9d48479db84644d1",
+          "reviewed_diff_fingerprint": "b621ae79e50f731460ee8ef958906af7daf7d0df8cee40e164a777b9825c5aec",
+          "spec_material_hash": "8288d18b4143f7304dd954966ff6c34b177d1d345aef32cb8e3913bc1de8d796"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Published documentation and reader-facing discovery surfaces must omit unreviewed sources. Existing pinned projection artifacts remain separately governed.",
-          "reviewed_code_fingerprint": "7eec4dc7a89f459acb9e2346ff56a0283961dd6bafff612e91ce9bc89ff01a2d",
-          "reviewed_diff_fingerprint": "4959a96ee0e9be7259c673843fffbf94c81ff9870f7f5ca6f0ebbfd607198fc3",
-          "spec_material_hash": "870b3b7ae6392ac07f635f9be7b079719b50961f2871c007d9d7b4f1a358d8d9"
+          "reason": "Documented immediate export disabling on edits, async race discarding, held-revision catalog exclusion, zero automatic relisting, and absence of private security/appeal/owner fields from static output.",
+          "reviewed_code_fingerprint": "28578216b9fe8b75a86dbbe1763048d44f33f5c47f0dd7ce9d48479db84644d1",
+          "reviewed_diff_fingerprint": "b621ae79e50f731460ee8ef958906af7daf7d0df8cee40e164a777b9825c5aec",
+          "spec_material_hash": "96042bc3a94013cbc937339aca4c7b77f5566241f34161aef38326a78d0c7bcf"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Only offer edit links for verified public documentation sources",
+      "title": "Marketplace honest availability and local zero-egress SKILL.md creator preview (#371, #317)",
       "todo_ids": [
-        "docs_01maxfcyagyn3czj"
+        "code_01mazrphevg85qyz"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798434254Z"
+      "updated_at": "1798521022Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch",
-        "Preserve immutable portal exports and the accepted publication workflows"
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:6e4dd52d447e420dae35a031c10bdca8dde76cf6da9a405699ea24983ffd659d",
+      "artifact_hash": "sha256:2e0223d885c25623f82f77a75bd29d7fcdcd014a699d7beec057588785f06e9d",
       "checks": [
         {
-          "name": "candidate-inventory",
+          "name": "check_site_pass2",
           "status": "passed"
         },
         {
-          "name": "container-proof",
-          "status": "unavailable"
-        },
-        {
-          "name": "editor-parity",
+          "name": "chrome-cdp-desktop-tablet-mobile-narrow-zero-egress-noscript",
           "status": "passed"
         },
         {
-          "name": "full-deno-suite",
+          "name": "chromium_4viewport_zero_egress_noscript",
           "status": "passed"
         },
         {
-          "name": "git-diff",
+          "name": "chromium_part43_stale_export_and_async_race",
           "status": "passed"
         },
         {
-          "name": "homepage-tests",
+          "name": "deno-full-24-suites-119-tests",
           "status": "passed"
         },
         {
-          "name": "publication-tests",
+          "name": "deno_full_suite_120_tests",
           "status": "passed"
         },
         {
-          "name": "spec-reviews",
+          "name": "pass1-origin-main-check-site",
           "status": "passed"
         },
         {
-          "name": "validation",
-          "status": "failed"
+          "name": "pass2-candidate-check-site",
+          "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
+            "intent_id": "intent:change_01MAZRS2TD3J89H2QVCM489F7F",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
+            "intent_id": "intent:change_01MAZRS2TD3J89H2QVCM489F7F",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAXFE7BMP39GWBSYS9D38V4R",
+            "detail": "trajectory:branch_01MAZRS33MGM5WKKEYKMRENH2J",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
+            "intent_id": "intent:change_01MAZRS2TD3J89H2QVCM489F7F",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:branch_01MAXFE7BMP39GWBSYS9D38V4R",
+            "detail": "trajectory:branch_01MAZRS33MGM5WKKEYKMRENH2J",
             "event_id": "event:5",
-            "intent_id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
+            "intent_id": "intent:change_01MAZRS2TD3J89H2QVCM489F7F",
             "kind": "trajectory_step_recorded",
             "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01MAXFE7BMP39GWBSYS9D38V4R",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
-          },
-          {
-            "detail": "trajectory:branch_01MAXFE7BMP39GWBSYS9D38V4R",
-            "event_id": "event:7",
-            "intent_id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
-            "kind": "trajectory_step_recorded",
-            "sequence": 7
-          },
-          {
-            "detail": "trajectory:branch_01MAXFE7BMP39GWBSYS9D38V4R",
-            "event_id": "event:8",
-            "intent_id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
-            "kind": "trajectory_step_recorded",
-            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 8,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAXFE7BMP39GWBSYS9D38V4R": {
+          "branch_01MAZRS33MGM5WKKEYKMRENH2J": {
             "evidence_only": true,
-            "id": "branch_01MAXFE7BMP39GWBSYS9D38V4R",
-            "intent_id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
+            "id": "branch_01MAZRS33MGM5WKKEYKMRENH2J",
+            "intent_id": "intent:change_01MAZRS2TD3J89H2QVCM489F7F",
             "steps": [
               {
-                "action": "trajectory.record",
-                "command": "git diff --check",
+                "action": "verification",
+                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".github/workflows/docs-publish.yml",
-                  "docs/search-index.json",
-                  "scripts/decapod-book.json",
-                  "scripts/build-docs.ts",
-                  "docs/sources.json",
-                  "tests/docs_portal_test.ts",
+                  "marketplace/index.html",
+                  "marketplace/catalog.json",
+                  "marketplace/catalog.mjs",
+                  "marketplace/storefront.mjs",
+                  "marketplace/storefront.css",
+                  "scripts/check-site.ts",
+                  "tests/molecular_continuity_test.ts",
                   "tests/publication_provenance_test.ts",
-                  "docs/darkmatter/index.html",
-                  "Repository visibility and public default branches verified. Only approved matching sources can render editors. The publication tests also cover exported pages and the search index."
+                  "marketplace/index.html",
+                  "marketplace/catalog.mjs",
+                  "marketplace/index.json",
+                  "marketplace/storefront.mjs",
+                  "marketplace/storefront.css",
+                  "marketplace/skill-preview.mjs",
+                  "marketplace/creator/index.html",
+                  "marketplace/creator/creator.mjs",
+                  "marketplace/creator/creator.css",
+                  "scripts/check-site.ts",
+                  "sitemap.xml",
+                  "llms.txt",
+                  "tests/marketplace_preview_371_test.ts",
+                  ".decapod/config.toml",
+                  "Pass 1 origin/main scripts/check-site.ts exited 0 (17 docs, 954 assets, 236 anchors, 76 sitemap URLs); Pass 2 candidate scripts/check-site.ts exited 0 (18 docs, 977 assets, 237 anchors, 4 SRI hashes verified); full Deno suite 119 passed / 0 failed across 24 test files; Headless Chrome CDP verified 0px overflow at 1440/768/390/320px, 0 console errors, 0 outgoing network requests during all interactive creator actions, UTF-8 preservation, 85/15 estimate math (.75 -> .06 / .69), XSS inertness, invalid ZIP/fixture rejection, reset, round-trip import, tampered draft rejection, keyboard Tab navigation, and noscript fallbacks."
                 ],
                 "proof_refs": [
-                  "git-diff"
+                  "pass1-origin-main-check-site",
+                  "pass2-candidate-check-site",
+                  "deno-full-24-suites-119-tests",
+                  "chrome-cdp-desktop-tablet-mobile-narrow-zero-egress-noscript"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
-                "validation_findings": []
+                "validation_findings": [
+                  "Post-merge deployed origin readback on https://decapodlabs.ai remains pending human PR merge and GitHub Pages deployment."
+                ]
               },
               {
                 "action": "trajectory.record",
-                "command": "decapod validate",
                 "custody_event_id": "event:5",
                 "observations": [
-                  "index.html",
-                  "llms.txt",
-                  "The initial candidate reported a stale proof inventory. The publication tests detected previous source references in a test fixture, historical specifications, pinned assets and the two discovery surfaces. Public downloads verified separately."
+                  "marketplace/creator/creator.mjs",
+                  "marketplace/creator/index.html",
+                  "marketplace/catalog.mjs",
+                  "marketplace/storefront.mjs",
+                  "marketplace/index.html",
+                  "marketplace/index.json",
+                  "scripts/check-site.ts",
+                  "tests/marketplace_preview_371_test.ts",
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "Real Headless Chrome CDP regression verified price edit 13.75->1.10 disables exports and re-inspect exports 110 cents, rights uncheck disables exports and fails closed on re-inspect, skillSource edit updates both downloaded draft JSON and SKILL.md, paused crypto.subtle.digest mid-flight version edit 2.0.0 discards stale async completion and re-inspect exports 2.0.0, with 0 post-load network requests and 0 console/page errors.",
+                  "Deno 120/120 passing across all 24 test files including security-hold available->held->pending transitions, zero automatic relisting, explicit-choice-only safe prior versions, and rejection/absence of private security findings, appeal threads, and owner controls."
                 ],
                 "proof_refs": [
-                  "validation",
-                  "publication-tests"
+                  "check_site_pass2",
+                  "deno_full_suite_120_tests",
+                  "chromium_part43_stale_export_and_async_race",
+                  "chromium_4viewport_zero_egress_noscript"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "git diff --check",
-                "custody_event_id": "event:6",
-                "observations": [
-                  ".github/workflows/site-bootstrap.yml",
-                  "scripts/check-site.ts",
-                  ".decapod/config.toml",
-                  "index.html",
-                  "llms.txt",
-                  "tests/publication_provenance_test.ts",
-                  "Reviewed all fourteen discovered inputs against the accepted tree. Only scripts/build-docs.ts changed. Recomputed both inventories and preserved the full command contract, workflow coverage and native verifier."
-                ],
-                "proof_refs": [
-                  "candidate-inventory"
-                ],
-                "scope": [
-                  "Product documentation, homepage discovery links and public machine-readable guidance",
-                  "root"
-                ],
-                "sequence": 6,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "deno test --no-remote --no-npm --allow-read=. tests/docs_portal_test.ts tests/trust_privacy_contract_test.ts tests/publication_provenance_test.ts",
-                "custody_event_id": "event:7",
-                "observations": [
-                  "Nineteen portal workflow tests and twenty-nine homepage checks passed. Offline comparison of all 58 editor controls found fifty exact public files and eight pages without controls. The native gate requested an isolated workspace with updated managed fingerprints."
-                ],
-                "proof_refs": [
-                  "publication-tests",
-                  "homepage-tests",
-                  "editor-parity",
-                  "container-proof"
-                ],
-                "scope": [
-                  "Product documentation, homepage discovery links and public machine-readable guidance",
-                  "root"
-                ],
-                "sequence": 7,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "deno test --no-remote --no-npm --allow-read=. tests/",
-                "custody_event_id": "event:8",
-                "observations": [
-                  "All 114 tests passed across 23 offline suites. All four canonical specification reviews now cover the same final code and diff."
-                ],
-                "proof_refs": [
-                  "full-deno-suite",
-                  "spec-reviews"
-                ],
-                "scope": [
-                  "Product documentation, homepage discovery links and public machine-readable guidance",
-                  "root"
-                ],
-                "sequence": 8,
                 "validation_findings": []
               }
             ]
@@ -508,52 +462,61 @@
         }
       },
       "declared_commands": [
-        "decapod validate",
-        "deno test --no-remote --no-npm --allow-read=. tests/",
-        "deno test --no-remote --no-npm --allow-read=. tests/docs_portal_test.ts tests/trust_privacy_contract_test.ts tests/publication_provenance_test.ts",
-        "git diff --check"
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. --allow-env tests/"
       ],
       "destination": "pull request",
       "evidence": [
-        "All 114 tests passed across 23 offline suites. All four canonical specification reviews now cover the same final code and diff.",
-        "Nineteen portal workflow tests and twenty-nine homepage checks passed. Offline comparison of all 58 editor controls found fifty exact public files and eight pages without controls. The native gate requested an isolated workspace with updated managed fingerprints.",
-        "Repository visibility and public default branches verified. Only approved matching sources can render editors. The publication tests also cover exported pages and the search index.",
-        "Reviewed all fourteen discovered inputs against the accepted tree. Only scripts/build-docs.ts changed. Recomputed both inventories and preserved the full command contract, workflow coverage and native verifier.",
-        "The initial candidate reported a stale proof inventory. The publication tests detected previous source references in a test fixture, historical specifications, pinned assets and the two discovery surfaces. Public downloads verified separately."
+        "Deno 120/120 passing across all 24 test files including security-hold available->held->pending transitions, zero automatic relisting, explicit-choice-only safe prior versions, and rejection/absence of private security findings, appeal threads, and owner controls.",
+        "Pass 1 origin/main scripts/check-site.ts exited 0 (17 docs, 954 assets, 236 anchors, 76 sitemap URLs); Pass 2 candidate scripts/check-site.ts exited 0 (18 docs, 977 assets, 237 anchors, 4 SRI hashes verified); full Deno suite 119 passed / 0 failed across 24 test files; Headless Chrome CDP verified 0px overflow at 1440/768/390/320px, 0 console errors, 0 outgoing network requests during all interactive creator actions, UTF-8 preservation, 85/15 estimate math (.75 -> .06 / .69), XSS inertness, invalid ZIP/fixture rejection, reset, round-trip import, tampered draft rejection, keyboard Tab navigation, and noscript fallbacks.",
+        "Real Headless Chrome CDP regression verified price edit 13.75->1.10 disables exports and re-inspect exports 110 cents, rights uncheck disables exports and fails closed on re-inspect, skillSource edit updates both downloaded draft JSON and SKILL.md, paused crypto.subtle.digest mid-flight version edit 2.0.0 discards stale async completion and re-inspect exports 2.0.0, with 0 post-load network requests and 0 console/page errors."
       ],
       "inspected_files": [
-        ".github/workflows/docs-publish.yml",
-        ".github/workflows/site-bootstrap.yml",
-        "docs/search-index.json",
-        "index.html",
-        "llms.txt",
+        "marketplace/catalog.json",
+        "marketplace/catalog.mjs",
+        "marketplace/index.html",
+        "marketplace/storefront.css",
+        "marketplace/storefront.mjs",
         "scripts/check-site.ts",
-        "scripts/decapod-book.json"
+        "tests/molecular_continuity_test.ts",
+        "tests/publication_provenance_test.ts"
       ],
-      "intent_id": "intent:change_01MAXFE73H8KNN7S1444ZB05PW",
+      "intent_id": "intent:change_01MAZRS2TD3J89H2QVCM489F7F",
       "modified_files": [
         ".decapod/config.toml",
-        "docs/darkmatter/index.html",
-        "docs/sources.json",
-        "index.html",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
         "llms.txt",
-        "scripts/build-docs.ts",
-        "tests/docs_portal_test.ts",
-        "tests/publication_provenance_test.ts"
+        "marketplace/catalog.mjs",
+        "marketplace/creator/creator.css",
+        "marketplace/creator/creator.mjs",
+        "marketplace/creator/index.html",
+        "marketplace/index.html",
+        "marketplace/index.json",
+        "marketplace/skill-preview.mjs",
+        "marketplace/storefront.css",
+        "marketplace/storefront.mjs",
+        "scripts/check-site.ts",
+        "sitemap.xml",
+        "tests/marketplace_preview_371_test.ts"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "Product documentation, homepage discovery links and public machine-readable guidance",
         "root"
       ],
-      "run_id": "branch_01MAXFE7BMP39GWBSYS9D38V4R",
+      "run_id": "branch_01MAZRS33MGM5WKKEYKMRENH2J",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01maxfcyagyn3czj",
+      "task_id": "code_01mazrphevg85qyz",
       "tool_calls": [],
-      "unresolved_assumptions": []
+      "unresolved_assumptions": [
+        "Post-merge deployed origin readback on https://decapodlabs.ai remains pending human PR merge and GitHub Pages deployment."
+      ]
     }
   }
 }

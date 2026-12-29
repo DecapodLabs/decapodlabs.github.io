@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>Local SKILL.md Creator Preview · Decapod Marketplace · Decapod Labs</title>
+  <meta name="description" content="Inspect a self-contained SKILL.md locally in your browser with zero network egress, verify metadata, SHA-256 digest, read-only capabilities, compatibility, and illustrative monthly terms, and export an unpublished local draft.">
+  <link rel="canonical" href="https://decapodlabs.ai/marketplace/creator/">
+  <link rel="describedby" href="/llms.txt" type="text/plain">
+  <link rel="icon" href="/assets/favicon.png">
+  <link rel="stylesheet" href="/marketplace/creator/creator.css" integrity="sha384-Oi0yIOByTs/Gr57/mB1mSlwDoHyK22PgB2DgUS7vbvr4SkeVN9MYlMyosbYzK4Dp">
+  <script type="module" src="/marketplace/creator/creator.mjs" integrity="sha384-C9dZSf48fBj0FaWkUK4JeDuQSq1tD/K4TDafIYOcfPjYVuO6IgXrxLBTQAz6o1Up"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Decapod Local SKILL.md Creator Preview","url":"https://decapodlabs.ai/marketplace/creator/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Browser-local zero-egress SKILL.md validator and unpublished CLI draft exporter for Decapod Marketplace authors."}</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to creator preview</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="/"><img class="logo" src="/assets/logo-b.png" width="132" height="44" alt="Decapod Labs home"></a>
+      <nav aria-label="Main">
+        <a class="nav-marketplace" href="/marketplace/">Marketplace</a>
+        <a href="/products.html">Products</a>
+        <a href="/decapod.html">Decapod</a>
+        <a href="/docs/">Docs</a>
+      </nav>
+      <a class="install" href="/docs/decapod/quickstart/">Install Decapod</a>
+    </div>
+  </header>
+
+  <main id="main" class="wrap">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="/marketplace/">Marketplace</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Local SKILL.md Creator Preview</span>
+    </nav>
+
+    <section class="creator-hero" aria-labelledby="creatorHeroTitle">
+      <div class="badge-row">
+        <span class="pill pill-local">Local only · Zero egress</span>
+        <span class="pill pill-csp">CSP connect-src 'none'</span>
+        <span class="pill pill-soon">Third-party publishing: Coming soon</span>
+      </div>
+      <h1 id="creatorHeroTitle">Preview a SKILL.md locally before publishing opens.</h1>
+      <p class="hero-lead">Choose a local <code>SKILL.md</code> file or paste UTF-8 Markdown to inspect exact source bytes, SHA-256 digest, parsed metadata, read-only capabilities, platform compatibility, and illustrative free or monthly USD terms. Everything runs inside your browser tab with zero network transmission. Exported drafts stay local and unpublished.</p>
+      <ul class="boundary-list" aria-label="Creator preview safety guarantees">
+        <li><strong>Zero outgoing requests</strong>Browser CSP enforces <code>connect-src 'none'</code> and zero telemetry ever receives your file.</li>
+        <li><strong>Markdown stays untrusted text</strong>Source text is rendered via safe text nodes only. Zero scripts, HTML, or commands execute.</li>
+        <li><strong>Draft stays unpublished</strong>Saving exports a deterministic local <code>decapod.skill-draft.v1</code> JSON file with <code>published: false</code>.</li>
+        <li><strong>Publishing is Coming soon</strong>A local preview or exported draft does not submit to a review queue, sign a release, or enable checkout.</li>
+      </ul>
+    </section>
+
+    <noscript>
+      <section class="noscript-panel" aria-labelledby="noscriptCreatorHeading">
+        <h2 id="noscriptCreatorHeading">JavaScript is off: static SKILL.md creator preview contract</h2>
+        <p>Interactive browser-local file inspection requires JavaScript. With JavaScript disabled, this page reads zero files and sends zero network requests.</p>
+        <p>Self-contained <code>SKILL.md</code> requirements for local drafts (<code>decapod.skill-draft.v1</code>):</p>
+        <ul>
+          <li><strong>Single UTF-8 file:</strong> Start on line 1 with YAML frontmatter (<code>---</code> ... <code>---</code>) declaring lowercase slug <code>name</code> and plain-English <code>description</code>, optional <code>version</code>, <code>license</code>, <code>compatibility</code>, read-only <code>capabilities</code>, and shallow <code>metadata</code>.</li>
+          <li><strong>Read-only boundaries:</strong> Reject multi-file packages, archives, executable scripts, shell code blocks, active HTML, local relative links, and undeclared remote URLs.</li>
+          <li><strong>Illustrative commercial terms:</strong> Creators may preview Free ($0.00/mo) or Monthly USD terms with an illustrative 15% platform commission and 85% estimated publisher share (estimate only, never accrued earnings or payout).</li>
+          <li><strong>Third-party publishing status:</strong> Coming soon. Review the open <a href="/docs/decapod/reference/extensions/">Extension SDK guide</a>, <a href="/specs/extension-sdk/">Extension SDK spec</a>, or return to <a href="/marketplace/">Marketplace</a>.</li>
+        </ul>
+      </section>
+    </noscript>
+
+    <section class="workbench" aria-label="Local SKILL.md creator workbench">
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">STEP 1 · LOCAL INPUT &amp; TERMS</span>
+            <h2>Select or paste a self-contained SKILL.md</h2>
+            <p class="hint">Your file never leaves this browser tab. Exact UTF-8 bytes are preserved and hashed locally.</p>
+          </div>
+        </div>
+
+        <div class="fixture-bar" role="group" aria-label="Load offline test fixtures">
+          <span class="fixture-bar-label">Offline local test fixtures (samples only, never published releases or sales):</span>
+          <button type="button" class="btn-ghost" id="loadFixtureFree">Load free UTF-8 fixture</button>
+          <button type="button" class="btn-ghost" id="loadFixturePaid">Load monthly USD fixture</button>
+          <button type="button" class="btn-ghost" id="loadFixtureInvalid">Load invalid fixture</button>
+        </div>
+
+        <form id="creatorForm" novalidate>
+          <div class="field">
+            <label for="skillFile">Choose a local SKILL.md file (single UTF-8 .md file only)</label>
+            <input id="skillFile" type="file" accept=".md,.markdown,text/markdown,text/plain" aria-describedby="skillFileHint">
+            <p id="skillFileHint" class="hint">Archives, scripts, binaries, and multi-file bundles are rejected with actionable corrections.</p>
+          </div>
+
+          <div class="field">
+            <label for="skillSource">Or paste SKILL.md source (frontmatter + Markdown body)</label>
+            <textarea id="skillSource" spellcheck="false" placeholder="---&#10;name: my-readonly-skill&#10;description: Summarize supplied verification evidence read-only.&#10;---&#10;&#10;# Instructions&#10;..."></textarea>
+          </div>
+
+          <div class="field-grid">
+            <div class="field">
+              <label for="publisherInput">Publisher namespace</label>
+              <input id="publisherInput" type="text" autocomplete="off" placeholder="e.g. papercrane">
+            </div>
+            <div class="field">
+              <label for="versionInput">Version (semver X.Y.Z)</label>
+              <input id="versionInput" type="text" value="1.0.0" autocomplete="off" placeholder="1.0.0">
+            </div>
+            <div class="field">
+              <label for="licenseInput">License</label>
+              <input id="licenseInput" type="text" value="Apache-2.0" autocomplete="off" placeholder="Apache-2.0 or Proprietary">
+            </div>
+            <div class="field">
+              <label for="supportUrlInput">Support URL (HTTPS)</label>
+              <input id="supportUrlInput" type="url" autocomplete="off" placeholder="https://example.com/skills/support">
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="choice-label" for="rightsConfirmed">
+              <input id="rightsConfirmed" type="checkbox">
+              <span>I hold the rights to distribute this SKILL.md content under the selected license and terms.</span>
+            </label>
+          </div>
+
+          <fieldset>
+            <legend>Proposed listing terms (preview estimate only)</legend>
+            <div class="radio-row">
+              <label class="choice-label" for="pricingFree">
+                <input id="pricingFree" type="radio" name="pricingMode" value="free" checked>
+                <span>Free ($0.00 / month)</span>
+              </label>
+              <label class="choice-label" for="pricingMonthly">
+                <input id="pricingMonthly" type="radio" name="pricingMode" value="monthly_usd">
+                <span>Monthly USD</span>
+              </label>
+            </div>
+
+            <div class="field" id="monthlyUsdWrap" hidden>
+              <label for="monthlyUsdInput">Proposed monthly USD price ($1.00 to $999.00)</label>
+              <input id="monthlyUsdInput" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 13.75" aria-describedby="estNotice">
+            </div>
+
+            <div class="estimate-box" aria-live="polite">
+              <dl class="estimate-grid">
+                <div>
+                  <dt>Proposed price</dt>
+                  <dd id="estGross">$0.00 / mo</dd>
+                </div>
+                <div>
+                  <dt>Platform commission (15%)</dt>
+                  <dd id="estCommission">$0.00 (15%)</dd>
+                </div>
+                <div>
+                  <dt>Est. publisher share (85%)</dt>
+                  <dd id="estPublisher">$0.00 (85% est.)</dd>
+                </div>
+              </dl>
+              <p id="estNotice" class="estimate-note">Estimate only (85% publisher share / 15% platform commission before taxes, payment processing, refunds, or disputes). Not accrued earnings, an invoice, or a payout commitment.</p>
+            </div>
+          </fieldset>
+
+          <div class="action-row">
+            <button type="submit" class="btn-primary" id="inspectSkillBtn">Inspect SKILL.md locally</button>
+            <button type="button" class="btn-secondary" id="resetPreviewBtn">Reset</button>
+          </div>
+        </form>
+      </div>
+
+      <div>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <span class="eyebrow">STEP 2 · INSPECTION &amp; LOCAL DRAFT</span>
+              <h2>Validation, metadata &amp; digest</h2>
+            </div>
+          </div>
+
+          <p id="previewStatus" class="status-banner" role="status" aria-live="polite">Choose a local SKILL.md file, paste UTF-8 Markdown, or load an offline test fixture to inspect locally with zero network egress.</p>
+
+          <ul id="validationErrors" class="alert-list" role="alert" hidden></ul>
+          <ul id="validationWarnings" class="warn-list" hidden></ul>
+
+          <dl id="parsedMetadata" class="meta-dl" aria-label="Parsed SKILL.md metadata"></dl>
+
+          <div class="local-disclosure">
+            <strong>Stays local and unpublished:</strong> Saving a draft writes a deterministic JSON file to your device only. Nothing is uploaded, submitted to a review queue, signed, or listed for sale. Third-party publishing remains <strong>Coming soon</strong>.
+          </div>
+
+          <div class="action-row">
+            <button type="button" class="btn-primary" id="exportDraftBtn" disabled>Save local draft (.json)</button>
+            <button type="button" class="btn-secondary" id="exportSkillBtn" disabled>Save exact SKILL.md</button>
+          </div>
+
+          <div class="field">
+            <label for="importDraftFile">Verify round-trip from a saved .skill-draft.json file</label>
+            <input id="importDraftFile" type="file" accept=".json,application/json">
+          </div>
+        </div>
+
+        <div class="panel">
+          <span class="eyebrow">EXACT UNTRUSTED SOURCE VIEW</span>
+          <h3>Raw UTF-8 source (rendered strictly as text)</h3>
+          <pre class="code-box"><code id="sourceInspector">(No SKILL.md loaded yet.)</code></pre>
+        </div>
+
+        <div class="panel">
+          <span class="eyebrow">CLI-COMPATIBLE LOCAL DRAFT</span>
+          <h3>Deterministic <code>decapod.skill-draft.v1</code> preview</h3>
+          <pre class="code-box"><code id="draftJsonPreview">Choose a local SKILL.md file, paste Markdown, or load an offline test fixture to generate a local unpublished draft.</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="subset-band" aria-labelledby="subsetHeading">
+      <span class="eyebrow">EXPLICIT SUPPORTED SUBSET</span>
+      <h2 id="subsetHeading">What this SKILL.md preview accepts and rejects</h2>
+      <div class="subset-grid">
+        <article class="subset-card">
+          <h3>Supported self-contained subset</h3>
+          <ul>
+            <li>Single UTF-8 <code>SKILL.md</code> file (&lt;= 256 KiB) with leading YAML frontmatter.</li>
+            <li>Frontmatter keys: <code>name</code>, <code>description</code>, <code>version</code>, <code>license</code>, <code>compatibility</code>, <code>capabilities</code> / <code>allowed-tools</code>, and shallow <code>metadata</code>.</li>
+            <li>Read-only capabilities aligned with <code>decapod.plugin.rpc.v1</code>: <code>capabilities</code>, <code>observe_graph</code>, <code>observe_delta</code>, <code>health</code>, <code>read_evidence</code>, <code>read_context</code>.</li>
+            <li>Deterministic <code>decapod.skill-draft.v1</code> JSON bundle with an unadmitted <code>decapod.extension-manifest.v1</code> projection and SHA-256 digest.</li>
+          </ul>
+        </article>
+        <article class="subset-card">
+          <h3>Rejected fail-closed with corrections</h3>
+          <ul>
+            <li>Multi-file selections, archives (<code>.zip</code>, <code>.tar.gz</code>), compiled binaries, or companion directory references.</li>
+            <li>Executable script fences (<code>bash</code>, <code>python</code>, <code>js</code>, etc.), shebangs, active HTML, or event handlers.</li>
+            <li>Local file or relative dependency links (<code>./</code>, <code>../</code>, <code>file://</code>) and undeclared remote URLs or images.</li>
+            <li>Unsupported frontmatter keys (such as <code>grants_readiness</code>, <code>approved</code>, or <code>scripts</code>), reserved official namespaces, or missing rights attestation.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap bar">
+    <a class="brand" href="/"><img class="logo" src="/assets/logo-b.png" width="111" height="37" alt="Decapod Labs home"></a>
+    <nav aria-label="Footer">
+      <a href="/marketplace/">Marketplace</a>
+      <a href="/docs/decapod/reference/extensions/">Extension SDK guide</a>
+      <a href="/specs/extension-sdk/">Extension SDK spec</a>
+      <a href="/trust/index.html">Trust &amp; Privacy</a>
+      <a href="/contact/">Contact</a>
+    </nav>
+  </footer>
+</body>
+</html>
