@@ -207,6 +207,14 @@
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
         "deno test --no-remote --no-npm --allow-read=. --allow-env tests/"
       ]
+    },
+    {
+      "id": "chk_marketplace_manifest_371",
+      "summary": "Sync refreshed .decapod/managed/.manifest.json config_input_hash after reviewed_sources_digest reconciliation (#371)",
+      "input_digest": "sha256:b8ce522ce045d06c9f7139e81dcb698bdce4953e26e3ccb5f8a447002a9cdc9b",
+      "proof_refs": [
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts"
+      ]
     }
   ],
   "intents": {
