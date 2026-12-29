@@ -366,8 +366,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2b0ac0fdaef84a9567d8209474409182b63b4f9c1cd77e61a8ebf75f85e8f142`
-- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (29 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `3a5607e8b248633ea27e9491c4a281558a1ac0e33af9246e53782833504af9eb`
+- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (30 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -411,3 +411,9 @@ Public assurance sections on `/trust/`, `/decapod.html#security-assurance`, and 
 ## Public rollback share links
 
 The replay constructs links from the fixed public experiment and revision and the bounded identifier of the current fixture step. It sends the link to the clipboard or the platform share sheet only after the corresponding user action. The document declares a no-referrer policy, and the replay and its captions use origin-local assets.
+
+## Marketplace CSP, SRI & Zero-Egress Creator Boundary Preservation (`arch_01mb1z7vqb6b6x3x`)
+
+- Integrating the global Decapod Labs header and 4-column monument footer into `marketplace/index.html` and `marketplace/creator/index.html` preserves both pages' strict Content-Security-Policy (`default-src 'none'; script-src 'self'; style-src 'self'`; `connect-src 'none'; form-action 'none'` on Creator Studio) with zero inline scripts, zero inline styles, and zero third-party script or analytics additions.
+- Updated stylesheets (`marketplace/storefront.css`, `marketplace/creator/creator.css`) are pinned with recomputed SHA-384 Subresource Integrity digests verified offline by `scripts/check-site.ts` and post-deploy by `scripts/check-marketplace-live.mjs`.
+- All public copy, navigation, and footer updates remain free of `U+2014` em-dashes, unsafe DOM sinks, and private/confidential repository leaks.

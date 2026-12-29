@@ -249,8 +249,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2b0ac0fdaef84a9567d8209474409182b63b4f9c1cd77e61a8ebf75f85e8f142`
-- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (29 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `3a5607e8b248633ea27e9491c4a281558a1ac0e33af9246e53782833504af9eb`
+- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (30 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -263,3 +263,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 - `scripts/check-site.ts` (invoked by `decapod validate` inside the prepared Linux ARM64 container) validates all 12 public HTML documents (unique IDs, local assets, fragment targets, accessibility baseline, JSON-LD syntax, duplicate canonical titles/descriptions), `sitemap.xml` canonical alignment, `robots.txt` directives, `assets/public-pricing.json`, and walkthrough evidence JSON files offline.
 - `tests/seo_discovery_201_test.ts` and `tests/product_walkthrough_205_206_207_test.ts` enforce Darkmatter-first navigation, social metadata/assets, `#141` strict edge HTML transform provenance, Signal/Twelve Frames evidence integrity, and pre-auth price parity before GitHub Pages publication and post-deploy live crawl/header verification.
+
+## Marketplace SRI Pinning & Visual QA Verification (`arch_01mb1z7vqb6b6x3x`)
+
+- Whenever `marketplace/storefront.css`, `marketplace/storefront.mjs`, `marketplace/creator/creator.css`, or `marketplace/creator/creator.mjs` changes, exact SHA-384 `integrity` attributes in `marketplace/index.html` and `marketplace/creator/index.html` must be recomputed and verified via `scripts/check-site.ts` (`sri_verified: 4`), `tests/marketplace_preview_371_test.ts`, and `tests/marketplace_live_smoke_380_test.ts`.
+- Pre-commit verification covers `deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts`, the full offline Deno test suite (`tests/` including `tests/nav_marketplace_eliteness_test.ts`), and rendered headless Chrome visual inspection at `1440x900` and `390x844` across `/`, `/marketplace/`, `/marketplace/creator/`, `/products.html`, `/decapod.html`, `/enterprise/`, `/research/`, `/contact/`, and `/clack/`.

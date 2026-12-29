@@ -853,8 +853,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2b0ac0fdaef84a9567d8209474409182b63b4f9c1cd77e61a8ebf75f85e8f142`
-- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (29 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `3a5607e8b248633ea27e9491c4a281558a1ac0e33af9246e53782833504af9eb`
+- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (30 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -984,3 +984,9 @@ The hosted replay accepts a fragment with exactly `experiment=last-rollback`, `r
 - **Signed-out onboarding controls (`darkmatter/index.html`, `admin/admin.js`)**: `#dm-preview-investigation-own-btn` targets `#dm-preview-access-popover`; `#dm-preview-access-return-demo-btn` closes the access popover and returns focus to the demo preview; `data-fallback-open="true"` mirrors open state when native Popover API is absent.
 - **Evidence verification contract (`#298`)**: `verifyInvestigationEvidenceOnce` validates `schema === "decapod.two-agents-film.evidence.v1"` and exact required proof fields before displaying verified status, never caching transient network failures as verified.
 - **Regression tests**: `tests/darkmatter_onboarding_297_298_test.ts` (5 tests) and `tests/publication_provenance_test.ts` (6 tests, including commercial confidentiality and zero-em-dash gates) guard these contracts.
+
+## Global Header, Products Dropdown & Marketplace Surface Contracts (`arch_01mb1z7vqb6b6x3x`)
+
+- **Products dropdown contract (`nav-dropdown-menu` across all site/docs HTML and `main.js`):** Strictly five products (`Memoria`, `Darkmatter`, `Decapod`, `Clack`, `Amnion`); `/marketplace/` is excluded from every `nav-dropdown-menu` and from `main.js`'s mobile `COMPONENTS` group because `Marketplace` owns the `#1` top-level slot in `<nav class="nav-links nav-links-editorial" aria-label="Site navigation">`.
+- **Marketplace global navigation & live auth DOM preservation (`marketplace/index.html`, `marketplace/creator/index.html`):** Both pages expose the unified `<header class="nav nav-obsidian">` and `<footer class="footer">` while keeping all `marketplace/storefront.mjs` DOM hooks (`#githubSignInBtn`, `#accountChip`, `#accountHandle`, `#accountTierPill`, `#accountSignOutBtn`, `#launchPluginBtn`, `#search`, `#categoryFilters`, `#purchasedFilterBtn`, `#purchasedCountBadge`) unchanged inside `#browse`.
+- **Regression & negative-control test coverage (`tests/nav_marketplace_eliteness_test.ts`, `tests/molecular_continuity_test.ts`):** Verifies zero duplicate `Marketplace` dropdown entries across 75+ HTML files (with negative control), full global header and 4-column monument footer presence on `/marketplace/` and `/marketplace/creator/`, WCAG AAA dark-surface `.text-link` contrast, `clack/index.html` `nav-obsidian` unity, and 17-route monument footer parity.

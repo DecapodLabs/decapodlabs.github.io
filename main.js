@@ -1715,7 +1715,7 @@
 
       // Zero-dependency Cmd+K / Ctrl+K command palette
       const CMD_ITEMS = [
-        { title: "Decapod Marketplace", sub: "Official Decapod Plugins · Prelaunch · Third-party publishing coming soon", tag: "STORE", href: "/marketplace/" },
+        { title: "Decapod Marketplace", sub: "Official Decapod Plugins · Platform-signed binaries · Third-party publishing coming soon", tag: "STORE", href: "/marketplace/" },
         { title: "Install Darkmatter · Free Local", sub: "brew install decapodlabs/tap/darkmatter && darkmatter", tag: "INSTALL", href: "/#quickstart" },
         { title: "Start Darkmatter Pro ($50/mo)", sub: "Direct purchase checkout · $50/mo Contributor · $20/mo Observer", tag: "ACTION", href: "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=web&seats=1&billing=month" },
         { title: "Pricing & Purchasing Estimator", sub: "Model multi-repo seats, annual 8% savings & approval briefs", tag: "PRICING", href: "/pricing/" },
@@ -1994,7 +1994,6 @@
           componentsSection.innerHTML =
             '<span class="dl-mobile-nav-eyebrow">COMPONENTS</span>' +
             '<div class="dl-mobile-nav-products">' +
-              '<a href="/marketplace/"><img src="/assets/icons/decapod.webp?v=b130270d" alt="" width="24" height="24"><span><strong>Marketplace</strong><small>Official Decapod Plugins · Prelaunch</small></span></a>' +
               '<a href="https://decapodlabs.ai/darkmatter/"><img src="/assets/icons/darkmatter-mark.webp" alt="" width="24" height="24"><span><strong>Darkmatter</strong><small>Spatial workspace &amp; provenance</small></span></a>' +
               '<a href="/decapod.html"><img src="/assets/icons/decapod.webp?v=b130270d" alt="" width="24" height="24"><span><strong>Decapod</strong><small>Agent-operated governance kernel</small></span></a>' +
               '<a href="/#memoria"><img src="/assets/icons/memoria.webp" alt="" width="24" height="24"><span><strong>Memoria</strong><small>Agent-operated Git second brain</small></span></a>' +

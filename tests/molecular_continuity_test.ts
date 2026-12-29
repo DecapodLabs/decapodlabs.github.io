@@ -263,8 +263,8 @@ Deno.test('Marketplace demotes third-party publishing to an understated Coming s
   assert(!html.includes('class="roadmap-grid"'), 'large third-party roadmap grid must be removed');
   assert(html.includes('id="publishers-coming-soon"') && html.includes('Coming soon'), 'concise understated #publishers-coming-soon note must remain');
 
-  const navMatch = html.match(/<nav aria-label="Main">([\s\S]*?)<\/nav>/);
-  assert(navMatch && navMatch[1].trim().startsWith('<a class="nav-marketplace" href="/marketplace/" aria-current="page">Marketplace</a>'), 'Marketplace must be #1 first link in header nav');
+  const navMatch = html.match(/<nav\b[^>]*aria-label="Site navigation"[^>]*>([\s\S]*?)<\/nav>/);
+  assert(navMatch && navMatch[1].trim().startsWith('<a class="nav-marketplace" href="/marketplace/" aria-current="page">Marketplace</a>'), 'Marketplace must be #1 first link in global header nav');
 });
 
 Deno.test('Marketplace enforces public/private hygiene with fail-closed negative controls', async () => {
