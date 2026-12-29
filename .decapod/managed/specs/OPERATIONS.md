@@ -1,5 +1,11 @@
 # Operations
 
+## Marketplace V3 Commerce Storefront, Live API & Dual-Root Verification (`code_01mb07cwqhr8wmd3`)
+
+- **Zero-Drift Dual-Root Static & Full Deno Regression Verification (`scripts/check-site.ts`, `tests/marketplace_preview_371_test.ts`, `tests/marketplace_storefront_appstore_test.ts`):** Keep `scripts/check-site.ts` and `.decapod/config.toml` byte-untouched so Dual-Root Pass 1 (accepted `origin/main`) and Pass 2 (candidate) run the identical site verifier (`18` checked documents, `4` SHA-384 SRI hashes verified, `javascript_compiled: true`). Cover `/v1/marketplace/storefront/state`, `/v1/marketplace/storefront/checkout`, `#auth_code=` fragment parsing, exclusive Decapod plugins terminology, zero visible plumbing/cut/unavailable/preview/raw-ID clutter, and visual stage presence across all 25 Deno suites (`deno test --no-remote --no-npm --allow-read=. --allow-env tests/`, `124/124` passing).
+- **Multi-Viewport Real Browser & Visual Screenshot Qualification:** Run real Headless Chrome CDP verification across desktop (`1440x900`), tablet (`768x1024`), mobile (`390x844`), and narrow mobile (`320x568`), confirming `0px` horizontal overflow, above-the-fold first paint (`+ Publish a Decapod plugin` at Y<120px, Featured Drop + Row-1 cards with `Buy now` buttons fully above 900px, Row-2 visual stages peeking cleanly), live `#auth_code=` scrubbing and `?buy=` auto-open, authenticated `@handle` + `Darkmatter Pro · 20% off` + `Purchased` (`decapod ext install`) + `Purchased · Held` + live server pricing, zero unexpected external requests, zero page errors, and full Creator Studio stale-export + paused-digest async-race regression. Visually inspect every captured screenshot prior to commit.
+- **Governed Containerized Validation & Human Inspection Gate:** Complete `decapod rpc --op specs.refresh`, canonical spec reviews (`ARCHITECTURE.md`, `INTERFACES.md`, `OPERATIONS.md`, `SECURITY.md`), claims, trajectory, checkpoint, commit, and containerized `decapod validate --format json` (`publication_ready: true`, Dual-Root Pass 1 + Pass 2 passing) before reporting commit and render evidence. No production deployment or public announcement occurs prior to human approval and merge.
+
 When the company symbol changes, compare the website and generated docs icon URLs, test the PNG and ICO fallbacks, and check both the menu and scheduler at phone and desktop sizes. Confirm the published icon bytes separately from repository and profile settings.
 
 ## Marketplace Honest Availability & Local Creator Preview Qualification (`code_01mazrphevg85qyz`)
@@ -233,8 +239,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `82e3053de2c3a37c521a7cb24228b6fd5d4d61f6af696b59ccb74820d0ade529`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (26 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `d1bddec6f781cd4253aa28a97fb812137e793b550b977cab182b1818e7e93aae`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (27 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

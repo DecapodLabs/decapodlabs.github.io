@@ -1,5 +1,15 @@
 # Interfaces
 
+## Marketplace Storefront Live API, GitHub OAuth & Visual Commerce Contract (`code_01mb07cwqhr8wmd3`)
+
+- **`GET /marketplace/` (`marketplace/index.html`, `marketplace/storefront.css`, `marketplace/storefront.mjs`):**
+  - Preserves `<a class="nav-marketplace" href="/marketplace/" aria-current="page">Marketplace</a>` first in `<header><nav>`, official `/assets/logo-b.png`, `/assets/favicon.png?v=b130270d`, `/apple-touch-icon.png?v=b130270d`, exact SHA-384 SRI hashes on `storefront.css` and `storefront.mjs`, exclusive Decapod plugin terminology (compiled, security-vetted, platform-signed Rust binaries), zero raw `official.xxx` or internal plumbing strings on visible cards, and zero hardcoded static price literals (`$10/mo`, `$19`, `$49`, `$149`).
+  - Scopes CSP on `/marketplace/` to `connect-src 'self' https://api.decapodlabs.ai; form-action 'self' https://api.decapodlabs.ai;` supporting `GET https://api.decapodlabs.ai/api/auth/github/start?return_to=%2Fmarketplace%2F[?buy=<id>]`, `#auth_code=` fragment callback scrubbing, `POST /api/auth/session/exchange`, `POST /api/auth/session/refresh`, `POST /api/auth/session/revoke`, `GET /v1/marketplace/storefront/state`, and `POST /v1/marketplace/storefront/checkout`.
+  - Exposes `#browse` launch/filter command bar (`#launchPluginBtn`, `#search` with `/` shortcut, `#categoryFilters`, `#purchasedFilterBtn`), `#featuredSpotlight` live schematic switcher, `#officialPlugins` (6 paid plugin cards each with `.card-stage`), `#starterPlugin` (`official.handoff` outside the paid grid), `#all-access`, `#publishers-coming-soon` (requiring active Darkmatter Pro membership for publishing, marked `Coming soon`), `#pluginDrawer` (single inviting signed-out CTA or emerald `Purchased` + `decapod ext install <id>`), and collapsed `<details id="developer-spec">` preserving all Pass 1 anchors.
+  - Exports `API_ORIGIN`, `STOREFRONT_STATE_PATH`, `STOREFRONT_CHECKOUT_PATH`, `buildGithubStartUrl`, `extractAuthBootstrapParams`, `normalizeStorefrontState`, `normalizeAuthoritativeSession`, `resolvePluginCardActionState`, `filterListings`, `describeListingDetailModel`, and `filterEligibleCatalogListings` from `marketplace/storefront.mjs`.
+- **`GET /marketplace/creator/` (`marketplace/creator/index.html`, `marketplace/creator/creator.css`):**
+  - Preserves strict zero-egress CSP (`connect-src 'none'; form-action 'none'`), `<meta name="referrer" content="no-referrer">`, exact SHA-384 SRI hashes on `creator.css` and untouched `creator.mjs`, and full stale-export + async-race invalidation.
+
 ## "The Right to Leave" Anchors, Case Study Route & Agent-Only Decapod Docs Surface (`feat_01mb0cm8p19d36nv`)
 
 - **`GET /#right-to-leave`, `GET /products.html`, `GET /enterprise/`, & `README.md`:**
@@ -812,8 +822,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `82e3053de2c3a37c521a7cb24228b6fd5d4d61f6af696b59ccb74820d0ade529`
-- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (26 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `d1bddec6f781cd4253aa28a97fb812137e793b550b977cab182b1818e7e93aae`
+- Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (27 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

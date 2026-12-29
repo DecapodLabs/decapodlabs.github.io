@@ -21,7 +21,13 @@ import {
   inspectSkillDocument,
   parseLocalSkillDraft,
 } from '../marketplace/skill-preview.mjs';
-import { describeListingDetailModel, filterListings } from '../marketplace/storefront.mjs';
+import {
+  buildGithubStartUrl,
+  describeListingDetailModel,
+  filterListings,
+  normalizeAuthoritativeSession,
+  resolvePluginCardActionState,
+} from '../marketplace/storefront.mjs';
 
 const assert = (cond: unknown, msg: string) => {
   if (!cond) throw new Error('marketplace_preview_371_failed: ' + msg);
@@ -511,4 +517,85 @@ Deno.test('Security-hold availability excludes held revisions, enforces zero aut
       assert(!content.includes(field), `static file ${staticFile} must not expose private field ${field}`);
     }
   }
+});
+
+Deno.test('Storefront GitHub OAuth handoff, Buy now, Purchased, Pro 20% discount, and Held states obey strict fail-closed boundaries', async () => {
+  const marketHtml = await Deno.readTextFile('marketplace/index.html');
+
+  // CSP permits https://api.decapodlabs.ai on /marketplace/ while keeping zero unsafe-inline or foreign script origins.
+  assert(
+    marketHtml.includes("connect-src 'self' https://api.decapodlabs.ai") &&
+      marketHtml.includes("form-action 'self' https://api.decapodlabs.ai") &&
+      marketHtml.includes("script-src 'self'"),
+    'marketplace/index.html must scope CSP strictly to self + https://api.decapodlabs.ai',
+  );
+  assert(marketHtml.includes('Sign in with GitHub') && marketHtml.includes('Buy now') && marketHtml.includes('Get free'), 'storefront must present Sign in with GitHub, Buy now, and Get free CTAs');
+
+  // OAuth start URL encodes safe /marketplace/?buy=<plugin_id> inside return_to, rejecting foreign redirect or unknown plugin IDs.
+  const buyUrl = new URL(buildGithubStartUrl('official.constitution', '/marketplace/'));
+  assert(buyUrl.origin === 'https://api.decapodlabs.ai' && buyUrl.pathname === '/api/auth/github/start', 'OAuth start must target api.decapodlabs.ai');
+  assert(buyUrl.searchParams.get('return_to') === '/marketplace/?buy=official.constitution', 'OAuth start must encode buy intent cleanly inside return_to');
+
+  const safeFallbackUrl = new URL(buildGithubStartUrl('evil.plugin', 'https://evil.example/steal'));
+  assert(safeFallbackUrl.searchParams.get('return_to') === '/marketplace/' && !safeFallbackUrl.searchParams.has('buy'), 'OAuth builder must fail closed on foreign return_to and unknown plugin IDs');
+
+  // Negative controls on normalizeAuthoritativeSession: invalid handles, non-active entitlements, and unsafe checkout URLs fail closed.
+  assert(normalizeAuthoritativeSession(null) === null, 'null session must return null');
+  assert(normalizeAuthoritativeSession({ github_login: '../bad<script>' }) === null, 'invalid GitHub handle must fail closed');
+
+  const proSession = normalizeAuthoritativeSession({
+    github_login: 'octobuilder',
+    darkmatter_pro_active: true,
+    purchased: [
+      { id: 'official.constitution', entitlement_status: 'active', release_state: 'available' },
+      { id: 'official.shattered-box', entitlement_status: 'active', release_state: 'held' },
+      { id: 'official.arch-review', entitlement_status: 'revoked', release_state: 'available' },
+    ],
+    offers: {
+      'official.memory-pack': {
+        monthly_price_cents: 2500,
+        pro_discounted_cents: 2000,
+        release_state: 'available',
+        checkout_url: 'https://checkout.stripe.com/c/pay/cs_live_example',
+      },
+      'official.fleet-ops': {
+        monthly_price_cents: 2500,
+        release_state: 'available',
+        checkout_url: 'https://evil.example/phish',
+      },
+    },
+  });
+  if (!proSession) throw new Error('marketplace_preview_371_failed: valid Pro session must normalize cleanly');
+  assert(proSession.github_login === 'octobuilder' && proSession.darkmatter_pro_active === true, 'valid Pro session must normalize cleanly');
+  assert(proSession.owned_count === 2 && !Object.hasOwn(proSession.owned, 'official.arch-review'), 'revoked entitlements must be excluded from owned set');
+  assert(proSession.offers['official.fleet-ops'].checkout_url === null, 'foreign checkout URL must be rejected fail-closed');
+
+  // Card states: signed-out Buy now vs Free starter vs Purchased (Install) vs Purchased-Held (disabled) vs dynamic 20% Pro quote.
+  const signedOutPaid = resolvePluginCardActionState('official.constitution', null, []);
+  assert(signedOutPaid !== null && signedOutPaid.cta_label === 'Buy now' && signedOutPaid.can_purchase === false, 'signed-out paid card shows Buy now while static preview stays non-charging');
+
+  const freeStarter = resolvePluginCardActionState('official.handoff', null, []);
+  assert(freeStarter !== null && freeStarter.cta_label === 'Get free' && freeStarter.badge_text === 'Free', 'official.handoff renders Free / Get free');
+
+  const ownedActive = resolvePluginCardActionState('official.constitution', proSession, []);
+  assert(ownedActive !== null && ownedActive.badge_text === 'Purchased' && ownedActive.cta_label === 'Install' && ownedActive.can_purchase === false, 'owned plugin renders Purchased + Install and never offers duplicate purchase');
+
+  const ownedHeld = resolvePluginCardActionState('official.shattered-box', proSession, []);
+  assert(ownedHeld !== null && ownedHeld.badge_text === 'Purchased · Held' && ownedHeld.cta_disabled === true && ownedHeld.can_install === false && ownedHeld.can_purchase === false, 'held owned plugin disables install and purchase');
+
+  // Dynamic Pro-discounted offer only activates live checkout when a verified available release is also present in catalog.
+  const quotedPendingCatalog = resolvePluginCardActionState('official.memory-pack', proSession, []);
+  assert(quotedPendingCatalog !== null && quotedPendingCatalog.price_label.includes('$20/mo') && quotedPendingCatalog.can_purchase === false, 'without verified release in catalog, live checkout stays gated');
+
+  const verifiedMemoryListing = readCatalog(packCatalog([{
+    ...baseListing,
+    id: 'official-memory-pack',
+    publisher: 'decapodlabs',
+    github_owner_id: 260842993,
+    source: 'closed',
+    availability: 'available',
+    pricing_tier: 'paid',
+  }]))[0];
+  const quotedLiveCatalog = resolvePluginCardActionState('official.memory-pack', proSession, [verifiedMemoryListing]);
+  assert(quotedLiveCatalog !== null && quotedLiveCatalog.can_purchase === true && quotedLiveCatalog.checkout_url === 'https://checkout.stripe.com/c/pay/cs_live_example', 'with verified release + authoritative Stripe offer, checkout URL activates cleanly');
 });
