@@ -30,7 +30,7 @@
     {
       "state": "unavailable",
       "label": "Unavailable",
-      "summary": "No verified downloadable release is currently available for this plugin.",
+      "summary": "This release is temporarily unavailable or held; no verified downloadable release is currently eligible for install or checkout.",
       "can_install": false,
       "can_purchase": false
     },

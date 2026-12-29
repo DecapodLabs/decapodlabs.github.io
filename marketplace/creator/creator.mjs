@@ -16,6 +16,7 @@ const state = {
   sourceBytes: null,
   lastInspection: null,
   lastDraft: null,
+  revision: 0,
 };
 
 function el(tag, className, text) {
@@ -184,7 +185,32 @@ function renderInspection(ui, inspection, draftBundle) {
   }
 }
 
+// Every edit or replacement invalidates both downloads, including pending work.
+function invalidatePreview(ui, message = 'Changes pending. Inspect SKILL.md again before saving.') {
+  state.lastInspection = null;
+  state.lastDraft = null;
+  if (ui.exportDraftBtn) ui.exportDraftBtn.disabled = true;
+  if (ui.exportSkillBtn) ui.exportSkillBtn.disabled = true;
+  if (ui.metaList) ui.metaList.replaceChildren();
+  if (ui.errorsRegion) {
+    ui.errorsRegion.replaceChildren();
+    ui.errorsRegion.hidden = true;
+  }
+  if (ui.warningsRegion) {
+    ui.warningsRegion.replaceChildren();
+    ui.warningsRegion.hidden = true;
+  }
+  if (ui.sourceInspector) ui.sourceInspector.textContent = '';
+  if (ui.draftJsonPreview) ui.draftJsonPreview.textContent = '';
+  if (ui.statusBanner) {
+    ui.statusBanner.classList.remove('is-ok', 'is-error');
+    ui.statusBanner.textContent = message;
+  }
+  return ++state.revision;
+}
+
 async function runInspection(ui) {
+  const revision = invalidatePreview(ui, 'Inspecting locally…');
   updateLiveEstimate(ui);
   const terms = {
     publisher: ui.publisher ? ui.publisher.value : '',
@@ -203,8 +229,10 @@ async function runInspection(ui) {
     fileCount: state.fileCount,
     terms,
   });
+  if (revision !== state.revision) return;
 
   const draftBundle = inspection.valid ? await buildLocalSkillDraft(inspection) : null;
+  if (revision !== state.revision) return;
   renderInspection(ui, inspection, draftBundle);
   return { inspection, draftBundle };
 }
@@ -233,6 +261,7 @@ function applyFixture(ui, fixtureKey) {
 }
 
 function resetPreview(ui) {
+  ++state.revision;
   state.filename = 'SKILL.md';
   state.fileCount = 1;
   state.sourceBytes = null;
@@ -274,6 +303,12 @@ function init() {
 
   updateLiveEstimate(ui);
 
+  ui.form.addEventListener('input', () => invalidatePreview(ui));
+  ui.form.addEventListener('change', event => {
+    if (event.target !== ui.skillFile && event.target !== ui.importDraftFile) {
+      invalidatePreview(ui);
+    }
+  });
   ui.form.addEventListener('submit', event => {
     event.preventDefault();
     runInspection(ui);
@@ -283,10 +318,14 @@ function init() {
     ui.skillFile.addEventListener('change', async () => {
       const files = ui.skillFile.files;
       if (!files || files.length === 0) return;
-      state.fileCount = files.length;
+      const revision = invalidatePreview(ui, 'Reading SKILL.md locally…');
+      state.sourceBytes = null;
+      if (ui.skillSource) ui.skillSource.value = '';
       const first = files[0];
-      state.filename = first.name || 'SKILL.md';
       const bytes = new Uint8Array(await first.arrayBuffer());
+      if (revision !== state.revision) return;
+      state.fileCount = files.length;
+      state.filename = first.name || 'SKILL.md';
       state.sourceBytes = bytes;
       try {
         const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
@@ -348,9 +387,10 @@ function init() {
     ui.importDraftFile.addEventListener('change', async () => {
       const files = ui.importDraftFile.files;
       if (!files || files.length !== 1) return;
-      const raw = await files[0].text();
+      const revision = invalidatePreview(ui, 'Verifying draft locally…');
       try {
-        const verified = await parseLocalSkillDraft(raw);
+        const verified = await parseLocalSkillDraft(await files[0].text());
+        if (revision !== state.revision) return;
         const meta = verified.draft.metadata;
         const terms = verified.draft.commercial_terms;
         state.filename = verified.draft.skill.filename;
@@ -382,6 +422,7 @@ function init() {
             'Verified local draft round-trip (' + verified.draft.draft_digest.slice(0, 19) + '). Exact UTF-8 bytes and canonical digest matched locally.';
         }
       } catch (err) {
+        if (revision !== state.revision) return;
         if (ui.statusBanner) {
           ui.statusBanner.classList.remove('is-ok');
           ui.statusBanner.classList.add('is-error');

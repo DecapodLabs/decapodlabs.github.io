@@ -1,8 +1,10 @@
 import {
   AVAILABILITY_METADATA,
   describeListingActionability,
+  filterEligibleCatalogListings,
   partitionVerifiedListings,
   readCatalog,
+  resolveReleaseAvailability,
 } from './catalog.mjs';
 
 const CATEGORY_LABELS = {
@@ -39,24 +41,35 @@ export function filterListings(listings, query) {
   );
 }
 
-export function describeListingDetailModel(item) {
+/**
+ * @param {Record<string, any>} item
+ * @param {Record<string, any> | null} [authorityRecord]
+ */
+export function describeListingDetailModel(item, authorityRecord = null) {
   const actionability = describeListingActionability(item);
+  const release = resolveReleaseAvailability(item, authorityRecord);
   return Object.freeze({
     id: item.id,
     name: item.name,
     version: item.version,
     publisher_label: item.official ? 'Decapod Labs · Official' : '@' + item.publisher + ' · Independent',
-    availability: actionability.availability,
-    availability_label: actionability.label,
-    availability_summary: actionability.summary,
+    availability: release.public_state,
+    availability_label: (AVAILABILITY_METADATA[release.public_state] || AVAILABILITY_METADATA.unavailable).label,
+    availability_summary: release.stale_offer_notice || actionability.summary,
+    eligible_in_catalog: release.eligible_in_catalog,
+    stale_offer_notice: release.stale_offer_notice,
+    safe_prior_versions: release.safe_prior_versions,
+    requires_explicit_version_choice: release.requires_explicit_version_choice,
     is_free_release: actionability.is_free_release,
     outside_paid_grid: actionability.outside_paid_grid,
     can_install: false,
     can_purchase: false,
-    action_blocked_reason: actionability.action_blocked_reason,
+    action_blocked_reason: release.action_blocked_reason,
     path: item.path,
   });
 }
+
+export { filterEligibleCatalogListings };
 
 function buildListingCard(item) {
   const detail = describeListingDetailModel(item);

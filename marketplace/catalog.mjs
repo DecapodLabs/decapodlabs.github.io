@@ -45,11 +45,11 @@ export const AVAILABILITY_METADATA = Object.freeze({
   unavailable: Object.freeze({
     state: 'unavailable',
     label: 'Unavailable',
-    summary: 'No verified downloadable release is currently available for this plugin.',
+    summary: 'This release is temporarily unavailable. No verified downloadable release is currently eligible for install or checkout.',
     can_install: false,
     can_purchase: false,
     requires_authoritative_offer: true,
-    action_blocked_reason: 'Unavailable releases cannot be downloaded, installed, or purchased.',
+    action_blocked_reason: 'Temporarily unavailable or held releases cannot be downloaded, installed, or purchased.',
   }),
   incompatible: Object.freeze({
     state: 'incompatible',
@@ -143,6 +143,264 @@ export function describeListingActionability(item) {
     can_purchase: false,
     requires_authoritative_offer: !isFree,
     action_blocked_reason: meta.action_blocked_reason,
+  });
+}
+
+export const FORBIDDEN_PRIVATE_CATALOG_FIELDS = Object.freeze([
+  'security_findings',
+  'appeal_thread',
+  'appeal_notes',
+  'owner_controls',
+  'reviewer_notes',
+  'private_report',
+  'internal_hold_reason',
+  'quarantine_evidence',
+]);
+
+export const RELEASE_HOLD_STATES = Object.freeze([
+  'available',
+  'held',
+  'pending',
+  'unavailable',
+  'incompatible',
+  'withdrawn',
+]);
+
+export function containsForbiddenPrivateCatalogFields(record) {
+  if (!record || typeof record !== 'object') return false;
+  if (Array.isArray(record)) {
+    return record.some(entry => containsForbiddenPrivateCatalogFields(entry));
+  }
+  for (const key of Object.keys(record)) {
+    if (FORBIDDEN_PRIVATE_CATALOG_FIELDS.includes(key)) return true;
+    if (containsForbiddenPrivateCatalogFields(record[key])) return true;
+  }
+  return false;
+}
+
+/**
+ * Resolve public listing availability against an authoritative release record.
+ * Held/quarantined revisions are excluded from the eligible catalog and stale offer
+ * links explain temporary unavailability without exposing private findings, appeal
+ * threads, or owner controls. Older safe versions require independent eligibility
+ * and explicit version selection (never silent downgrade or substitution).
+ *
+ * @param {Record<string, any> | null} listing
+ * @param {Record<string, any> | null} [authorityRecord]
+ */
+export function resolveReleaseAvailability(listing, authorityRecord = null) {
+  if (!listing || typeof listing !== 'object') {
+    const empty = AVAILABILITY_METADATA.empty;
+    return Object.freeze({
+      eligible_in_catalog: false,
+      public_state: 'empty',
+      authority_state: 'empty',
+      can_install: false,
+      can_purchase: false,
+      auto_relist: false,
+      stale_offer_notice: 'This release is unavailable because no verified listing exists in the public catalog.',
+      safe_prior_versions: Object.freeze([]),
+      requires_explicit_version_choice: false,
+      requires_authoritative_offer: true,
+      action_blocked_reason: empty.action_blocked_reason,
+    });
+  }
+
+  const rawAuthority = authorityRecord && typeof authorityRecord.state === 'string'
+    ? authorityRecord.state
+    : listing.availability;
+  const authorityState = RELEASE_HOLD_STATES.includes(rawAuthority) ? rawAuthority : 'unavailable';
+
+  const safePrior = [];
+  if (authorityRecord && Array.isArray(authorityRecord.safe_prior_versions)) {
+    for (const prior of authorityRecord.safe_prior_versions) {
+      if (
+        prior &&
+        typeof prior === 'object' &&
+        typeof prior.version === 'string' &&
+        /^\d+\.\d+\.\d+$/.test(prior.version) &&
+        prior.version !== listing.version &&
+        prior.eligible === true &&
+        typeof prior.release_digest === 'string' &&
+        /^sha256:[a-f0-9]{64}$/.test(prior.release_digest) &&
+        !containsForbiddenPrivateCatalogFields(prior)
+      ) {
+        safePrior.push(Object.freeze({
+          version: prior.version,
+          release_digest: prior.release_digest,
+          eligible: true,
+          explicit_choice_required: true,
+        }));
+      }
+    }
+  }
+
+  if (authorityState === 'held') {
+    const priorHint = safePrior.length > 0
+      ? ' An independently eligible prior version may be chosen explicitly; no silent downgrade occurs.'
+      : '';
+    return Object.freeze({
+      eligible_in_catalog: false,
+      public_state: 'unavailable',
+      authority_state: 'held',
+      can_install: false,
+      can_purchase: false,
+      auto_relist: false,
+      stale_offer_notice:
+        'This release version is temporarily unavailable. Install and checkout are disabled while availability is withheld by the release authority.' + priorHint,
+      safe_prior_versions: Object.freeze(safePrior),
+      requires_explicit_version_choice: safePrior.length > 0,
+      requires_authoritative_offer: true,
+      action_blocked_reason: 'Held revisions are excluded from the eligible catalog and cannot be installed or purchased.',
+    });
+  }
+
+  if (authorityState !== 'available') {
+    const meta = AVAILABILITY_METADATA[authorityState] || AVAILABILITY_METADATA.unavailable;
+    return Object.freeze({
+      eligible_in_catalog: false,
+      public_state: meta.state,
+      authority_state: authorityState,
+      can_install: false,
+      can_purchase: false,
+      auto_relist: false,
+      stale_offer_notice:
+        'This release version is currently ' + meta.state + '. ' + meta.summary,
+      safe_prior_versions: Object.freeze(safePrior),
+      requires_explicit_version_choice: safePrior.length > 0,
+      requires_authoritative_offer: true,
+      action_blocked_reason: meta.action_blocked_reason,
+    });
+  }
+
+  const isFree = listing.pricing_tier === 'free';
+  return Object.freeze({
+    eligible_in_catalog: true,
+    public_state: 'available',
+    authority_state: 'available',
+    can_install: false,
+    can_purchase: false,
+    auto_relist: false,
+    stale_offer_notice: null,
+    safe_prior_versions: Object.freeze(safePrior),
+    requires_explicit_version_choice: false,
+    requires_authoritative_offer: !isFree,
+    action_blocked_reason: AVAILABILITY_METADATA.available.action_blocked_reason,
+  });
+}
+
+/**
+ * Deterministic state machine for security hold and return-to-review transitions.
+ * Enforces zero automatic relisting: returning a held revision to review transitions
+ * strictly to `pending`, and appeals alone never change availability.
+ *
+ * @param {string} currentState
+ * @param {string} event
+ */
+export function transitionReleaseHoldState(currentState, event) {
+  if (!RELEASE_HOLD_STATES.includes(currentState)) {
+    throw new Error('invalid_release_hold_state');
+  }
+  if (event === 'auto_relist' || event === 'relist_without_review') {
+    throw new Error('automatic_relist_forbidden');
+  }
+  if (currentState === 'withdrawn') {
+    throw new Error('withdrawn_state_terminal');
+  }
+  if (event === 'hold') {
+    return Object.freeze({
+      prior_state: currentState,
+      state: 'held',
+      public_state: 'unavailable',
+      eligible_in_catalog: false,
+      can_install: false,
+      can_purchase: false,
+      auto_relist: false,
+    });
+  }
+  if (event === 'appeal_submitted') {
+    return Object.freeze({
+      prior_state: currentState,
+      state: currentState,
+      public_state: currentState === 'held' ? 'unavailable' : currentState,
+      eligible_in_catalog: false,
+      can_install: false,
+      can_purchase: false,
+      auto_relist: false,
+    });
+  }
+  if (event === 'return_to_review') {
+    if (currentState !== 'held') {
+      throw new Error('invalid_hold_transition');
+    }
+    return Object.freeze({
+      prior_state: 'held',
+      state: 'pending',
+      public_state: 'pending',
+      eligible_in_catalog: false,
+      can_install: false,
+      can_purchase: false,
+      auto_relist: false,
+    });
+  }
+  if (event === 'withdraw') {
+    return Object.freeze({
+      prior_state: currentState,
+      state: 'withdrawn',
+      public_state: 'withdrawn',
+      eligible_in_catalog: false,
+      can_install: false,
+      can_purchase: false,
+      auto_relist: false,
+    });
+  }
+  throw new Error('unsupported_release_hold_event');
+}
+
+/**
+ * Filter public catalog listings against an authoritative release map so held or
+ * non-available revisions immediately leave the eligible catalog while preserving
+ * safe stale-offer notices without exposing private findings or owner controls.
+ *
+ * @param {Array<Record<string, any>>} listings
+ * @param {Record<string, Record<string, any>> | null} [authorityMap]
+ */
+export function filterEligibleCatalogListings(listings, authorityMap = null) {
+  const safeListings = Array.isArray(listings) ? listings : [];
+  /** @type {Array<Record<string, any>>} */
+  const eligible = [];
+  /** @type {Array<Record<string, any>>} */
+  const heldOrUnavailable = [];
+
+  for (const item of safeListings) {
+    if (!item || typeof item !== 'object') continue;
+    const key = item.id + '@' + item.version;
+    const authority = authorityMap && Object.hasOwn(authorityMap, key)
+      ? authorityMap[key]
+      : (authorityMap && Object.hasOwn(authorityMap, item.id) ? authorityMap[item.id] : null);
+    const resolved = resolveReleaseAvailability(item, authority);
+    if (resolved.eligible_in_catalog) {
+      eligible.push({ ...item, release_resolution: resolved });
+    } else {
+      heldOrUnavailable.push({
+        id: item.id,
+        version: item.version,
+        name: item.name,
+        path: item.path,
+        public_state: resolved.public_state,
+        stale_offer_notice: resolved.stale_offer_notice,
+        safe_prior_versions: resolved.safe_prior_versions,
+        requires_explicit_version_choice: resolved.requires_explicit_version_choice,
+        can_install: false,
+        can_purchase: false,
+      });
+    }
+  }
+
+  return Object.freeze({
+    catalog_state: eligible.length === 0 ? 'empty' : 'populated',
+    eligible: Object.freeze(eligible),
+    held_or_unavailable: Object.freeze(heldOrUnavailable),
   });
 }
 
@@ -310,6 +568,9 @@ export function readPublicIndex(text) {
   const cp = index.creator_preview;
   if (!cp || typeof cp !== 'object' || cp.route !== '/marketplace/creator/' || cp.mode !== 'local_zero_egress' ||
       cp.third_party_publishing_status !== 'coming_soon' || cp.draft_schema !== 'decapod.skill-draft.v1') {
+    throw new Error('invalid_public_index');
+  }
+  if (containsForbiddenPrivateCatalogFields(index)) {
     throw new Error('invalid_public_index');
   }
   return index;

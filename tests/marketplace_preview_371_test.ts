@@ -3,11 +3,16 @@
 
 import {
   AVAILABILITY_METADATA,
+  FORBIDDEN_PRIVATE_CATALOG_FIELDS,
   PUBLIC_INDEX_AVAILABILITY_STATES,
+  containsForbiddenPrivateCatalogFields,
   describeListingActionability,
+  filterEligibleCatalogListings,
   partitionVerifiedListings,
   readCatalog,
   readPublicIndex,
+  resolveReleaseAvailability,
+  transitionReleaseHoldState,
 } from '../marketplace/catalog.mjs';
 import {
   LOCAL_SAMPLE_FIXTURES,
@@ -331,5 +336,179 @@ Deno.test('Creator preview enforces zero-egress CSP, exact SHA-384 SRI hashes, z
   for (const [doc, html, assetPath] of expectedSriFiles) {
     const actual = await sha384Sri(assetPath);
     assert(html.includes(`integrity="${actual}"`), `${doc} must pin exact SHA-384 SRI hash for ${assetPath} (${actual})`);
+  }
+
+  // Stale-export invalidation and async inspection race guards must stay wired on form edits.
+  assert(
+    creatorJs.includes('function invalidatePreview(') &&
+      creatorJs.includes("ui.form.addEventListener('input'") &&
+      creatorJs.includes("ui.form.addEventListener('change'") &&
+      creatorJs.includes('revision !== state.revision'),
+    'creator.mjs must invalidate exports on form input/change and discard stale async inspection revisions',
+  );
+});
+
+Deno.test('Security-hold availability excludes held revisions, enforces zero automatic relisting, guards safe prior versions, and keeps private security fields out of static output', async () => {
+  // 1. State machine: available -> held (unavailable) -> appeal_submitted (still held) -> return_to_review (pending), never auto-relist.
+  const held = transitionReleaseHoldState('available', 'hold');
+  assert(
+    held.prior_state === 'available' &&
+      held.state === 'held' &&
+      held.public_state === 'unavailable' &&
+      held.eligible_in_catalog === false &&
+      held.can_install === false &&
+      held.can_purchase === false &&
+      held.auto_relist === false,
+    'available -> held must immediately mark release unavailable with install/purchase disabled',
+  );
+
+  const appealed = transitionReleaseHoldState(held.state, 'appeal_submitted');
+  assert(
+    appealed.state === 'held' &&
+      appealed.public_state === 'unavailable' &&
+      appealed.eligible_in_catalog === false &&
+      appealed.auto_relist === false,
+    'submitting an appeal must never change public availability or relist a held revision',
+  );
+
+  const returned = transitionReleaseHoldState(appealed.state, 'return_to_review');
+  assert(
+    returned.prior_state === 'held' &&
+      returned.state === 'pending' &&
+      returned.public_state === 'pending' &&
+      returned.eligible_in_catalog === false &&
+      returned.can_install === false &&
+      returned.can_purchase === false &&
+      returned.auto_relist === false,
+    'returning a held revision to review must move strictly to pending with zero automatic relisting',
+  );
+
+  for (const forbiddenEvent of ['auto_relist', 'relist_without_review'] as const) {
+    let blocked = false;
+    try {
+      transitionReleaseHoldState('held', forbiddenEvent);
+    } catch (err) {
+      if (err instanceof Error && err.message === 'automatic_relist_forbidden') blocked = true;
+    }
+    assert(blocked, `forbidden event ${forbiddenEvent} must fail closed`);
+  }
+
+  const withdrawn = transitionReleaseHoldState('held', 'withdraw');
+  assert(withdrawn.state === 'withdrawn' && withdrawn.public_state === 'withdrawn', 'withdraw from held must enter terminal withdrawn state');
+  let withdrawnBlocked = false;
+  try {
+    transitionReleaseHoldState('withdrawn', 'return_to_review');
+  } catch (err) {
+    if (err instanceof Error && err.message === 'withdrawn_state_terminal') withdrawnBlocked = true;
+  }
+  assert(withdrawnBlocked, 'withdrawn state must remain terminal');
+
+  // 2. Catalog filtering and stale-offer detail model under an active security hold.
+  const freeRelease = readCatalog(packCatalog([{
+    ...baseListing,
+    id: 'official-handoff',
+    version: '1.0.0',
+    publisher: 'decapodlabs',
+    github_owner_id: 260842993,
+    source: 'closed',
+    availability: 'available',
+    pricing_tier: 'free',
+  }]))[0];
+  const heldPaidRelease = readCatalog(packCatalog([{
+    ...baseListing,
+    id: 'official-constitution',
+    version: '2.0.0',
+    publisher: 'decapodlabs',
+    github_owner_id: 260842993,
+    source: 'closed',
+    availability: 'available',
+    pricing_tier: 'paid',
+  }]))[0];
+
+  const validDigest = 'sha256:' + 'b'.repeat(64);
+  const authorityRecord = {
+    state: 'held',
+    safe_prior_versions: [
+      { version: '1.9.0', eligible: true, release_digest: validDigest },
+      // Negative controls: ineligible prior, same version, missing digest, or tainted with private fields must be excluded.
+      { version: '1.8.0', eligible: false, release_digest: validDigest },
+      { version: '2.0.0', eligible: true, release_digest: validDigest },
+      { version: '1.7.0', eligible: true, release_digest: 'sha256:short' },
+      { version: '1.6.0', eligible: true, release_digest: validDigest, security_findings: 'private' },
+    ],
+  };
+
+  const filtered = filterEligibleCatalogListings([freeRelease, heldPaidRelease], {
+    'official-constitution@2.0.0': authorityRecord,
+  });
+  assert(filtered.eligible.length === 1 && filtered.eligible[0].id === 'official-handoff', 'held revision must leave eligible catalog immediately');
+  assert(filtered.held_or_unavailable.length === 1 && filtered.held_or_unavailable[0].id === 'official-constitution', 'held revision must appear in held_or_unavailable notices');
+  const heldEntry = filtered.held_or_unavailable[0];
+  assert(
+    heldEntry.public_state === 'unavailable' &&
+      heldEntry.can_install === false &&
+      heldEntry.can_purchase === false &&
+      /temporarily unavailable/i.test(heldEntry.stale_offer_notice || '') &&
+      heldEntry.requires_explicit_version_choice === true &&
+      heldEntry.safe_prior_versions.length === 1 &&
+      heldEntry.safe_prior_versions[0].version === '1.9.0' &&
+      heldEntry.safe_prior_versions[0].explicit_choice_required === true,
+    'stale held offer must explain temporary unavailability and only preserve independently eligible safe prior versions with explicit choice',
+  );
+
+  // Detail model reflects the same hold resolution and never silently downgrades or enables install/checkout.
+  const detailHeld = describeListingDetailModel(heldPaidRelease, authorityRecord);
+  assert(
+    detailHeld.availability === 'unavailable' &&
+      detailHeld.eligible_in_catalog === false &&
+      detailHeld.can_install === false &&
+      detailHeld.can_purchase === false &&
+      detailHeld.requires_explicit_version_choice === true &&
+      /no silent downgrade/i.test(detailHeld.availability_summary),
+    'detail model for held offer must report temporary unavailability and forbid silent downgrade',
+  );
+
+  // Pending-after-review remains excluded from eligible catalog until independently re-approved.
+  const pendingResolution = resolveReleaseAvailability(heldPaidRelease, { state: 'pending' });
+  assert(
+    pendingResolution.eligible_in_catalog === false &&
+      pendingResolution.public_state === 'pending' &&
+      pendingResolution.can_install === false &&
+      pendingResolution.can_purchase === false,
+    'pending release after review return must remain excluded from eligible catalog',
+  );
+
+  // 3. Private findings, appeal threads, and owner controls must fail closed and stay absent from all static marketplace assets.
+  for (const field of FORBIDDEN_PRIVATE_CATALOG_FIELDS) {
+    assert(containsForbiddenPrivateCatalogFields({ [field]: 'redacted' }), `detector must catch forbidden private field ${field}`);
+    let catalogRejected = false;
+    try {
+      readCatalog(packCatalog([{ ...baseListing, [field]: 'private' }]));
+    } catch {
+      catalogRejected = true;
+    }
+    assert(catalogRejected, `readCatalog must reject private field ${field}`);
+
+    const rawIndex = JSON.parse(await Deno.readTextFile('marketplace/index.json'));
+    rawIndex.informational_modules[0][field] = 'private';
+    let indexRejected = false;
+    try {
+      readPublicIndex(JSON.stringify(rawIndex));
+    } catch {
+      indexRejected = true;
+    }
+    assert(indexRejected, `readPublicIndex must reject private field ${field}`);
+  }
+
+  for (const staticFile of [
+    'marketplace/catalog.json',
+    'marketplace/index.json',
+    'marketplace/index.html',
+    'marketplace/creator/index.html',
+  ]) {
+    const content = await Deno.readTextFile(staticFile);
+    for (const field of FORBIDDEN_PRIVATE_CATALOG_FIELDS) {
+      assert(!content.includes(field), `static file ${staticFile} must not expose private field ${field}`);
+    }
   }
 });

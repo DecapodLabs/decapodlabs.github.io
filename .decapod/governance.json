@@ -215,6 +215,11 @@
       "proof_refs": [
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts"
       ]
+    },
+    {
+      "id": "chk_marketplace_part43_hold_371",
+      "summary": "Fix creator preview stale-export & async-race invalidation, refresh SHA-384 SRI hashes, and enforce security-hold non-relisting availability semantics with 120/120 Deno + real Headless Chrome CDP verification.",
+      "input_digest": "sha256:e6a92f77034e217b64e6d3bc471de4993f060cb70fb25fddc626d3e1f6ca5bf9"
     }
   ],
   "intents": {
@@ -258,34 +263,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented companion public-index.v1, catalog actionability/free-release partitioning, and pure zero-egress skill-preview.mjs + creator route architecture (#371, #317).",
-          "reviewed_code_fingerprint": "62855c5821e33effcbc3b800d4b79a2accc5acdc932ff2c6c9d17489728f1340",
-          "reviewed_diff_fingerprint": "200af5b3d035ed31d9fe58110aa5afb10eb497da20e755a71ce444a7970ddf28",
-          "spec_material_hash": "ff0ef6a58f67533a39501b904f4873f639a59e39ec34271aaa2fd03c5aaca476"
+          "reason": "Documented creator.mjs stale-export invalidation and monotonic revision async-race guards plus catalog.mjs security-hold resolution, state machine, and private-field rejection.",
+          "reviewed_code_fingerprint": "28578216b9fe8b75a86dbbe1763048d44f33f5c47f0dd7ce9d48479db84644d1",
+          "reviewed_diff_fingerprint": "b621ae79e50f731460ee8ef958906af7daf7d0df8cee40e164a777b9825c5aec",
+          "spec_material_hash": "cad06fbd53e5f1bd8a47a2e1f815b89481f51dce850662ffb6830ea3f545b952"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented updated /marketplace/ availability disclosures, /marketplace/index.json contract, and /marketplace/creator/ zero-egress SKILL.md preview and decapod.skill-draft.v1 round-trip interface (#371, #317).",
-          "reviewed_code_fingerprint": "62855c5821e33effcbc3b800d4b79a2accc5acdc932ff2c6c9d17489728f1340",
-          "reviewed_diff_fingerprint": "200af5b3d035ed31d9fe58110aa5afb10eb497da20e755a71ce444a7970ddf28",
-          "spec_material_hash": "4dc86a21b4ccd22d2daa0c09ce60da518655e32d6cac4d55ebb928ea888e94e4"
+          "reason": "Documented refreshed SHA-384 SRI hashes, creator form edit invalidation, and resolveReleaseAvailability / transitionReleaseHoldState / filterEligibleCatalogListings interfaces.",
+          "reviewed_code_fingerprint": "28578216b9fe8b75a86dbbe1763048d44f33f5c47f0dd7ce9d48479db84644d1",
+          "reviewed_diff_fingerprint": "b621ae79e50f731460ee8ef958906af7daf7d0df8cee40e164a777b9825c5aec",
+          "spec_material_hash": "435daf703cd0b849fdf74886fb31f321f7716a52422aa0e3bf019c6ec8da6a8a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented reviewed_sources_digest reconciliation, Dual-Root Pass 1 + Pass 2 static checks, 119-test Deno suite, and multi-viewport Chrome CDP zero-egress verification (#371, #317).",
-          "reviewed_code_fingerprint": "62855c5821e33effcbc3b800d4b79a2accc5acdc932ff2c6c9d17489728f1340",
-          "reviewed_diff_fingerprint": "200af5b3d035ed31d9fe58110aa5afb10eb497da20e755a71ce444a7970ddf28",
-          "spec_material_hash": "9b5266e02500d5f721463cbdb301bedd913a4401f3dc0f90d32b1b4e4719174a"
+          "reason": "Documented reconciled reviewed_sources_digest, 120-test Deno suite, security-hold checks in check-site.ts, and Headless Chrome CDP Part 43 stale-export and async-race regression.",
+          "reviewed_code_fingerprint": "28578216b9fe8b75a86dbbe1763048d44f33f5c47f0dd7ce9d48479db84644d1",
+          "reviewed_diff_fingerprint": "b621ae79e50f731460ee8ef958906af7daf7d0df8cee40e164a777b9825c5aec",
+          "spec_material_hash": "8288d18b4143f7304dd954966ff6c34b177d1d345aef32cb8e3913bc1de8d796"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented connect-src none CSP, pinned SHA-384 SRI hashes, untrusted-text-only DOM rendering, fail-closed draft rejection, and blocked actions for non-available releases (#371, #317).",
-          "reviewed_code_fingerprint": "62855c5821e33effcbc3b800d4b79a2accc5acdc932ff2c6c9d17489728f1340",
-          "reviewed_diff_fingerprint": "200af5b3d035ed31d9fe58110aa5afb10eb497da20e755a71ce444a7970ddf28",
-          "spec_material_hash": "605ff5953723b546b362a8ed2aceeeacd0f83668d328186bfcad9c43be5f3b68"
+          "reason": "Documented immediate export disabling on edits, async race discarding, held-revision catalog exclusion, zero automatic relisting, and absence of private security/appeal/owner fields from static output.",
+          "reviewed_code_fingerprint": "28578216b9fe8b75a86dbbe1763048d44f33f5c47f0dd7ce9d48479db84644d1",
+          "reviewed_diff_fingerprint": "b621ae79e50f731460ee8ef958906af7daf7d0df8cee40e164a777b9825c5aec",
+          "spec_material_hash": "96042bc3a94013cbc937339aca4c7b77f5566241f34161aef38326a78d0c7bcf"
         }
       ],
       "state": "APPROVED",
@@ -296,20 +301,36 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798511035Z"
+      "updated_at": "1798521022Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:2be949cbfd3d014563dbe6c2ba549a3d4e9d75a9a1f787bc1eb23b926a302711",
+      "artifact_hash": "sha256:2e0223d885c25623f82f77a75bd29d7fcdcd014a699d7beec057588785f06e9d",
       "checks": [
+        {
+          "name": "check_site_pass2",
+          "status": "passed"
+        },
         {
           "name": "chrome-cdp-desktop-tablet-mobile-narrow-zero-egress-noscript",
           "status": "passed"
         },
         {
+          "name": "chromium_4viewport_zero_egress_noscript",
+          "status": "passed"
+        },
+        {
+          "name": "chromium_part43_stale_export_and_async_race",
+          "status": "passed"
+        },
+        {
           "name": "deno-full-24-suites-119-tests",
+          "status": "passed"
+        },
+        {
+          "name": "deno_full_suite_120_tests",
           "status": "passed"
         },
         {
@@ -342,10 +363,17 @@
             "intent_id": "intent:change_01MAZRS2TD3J89H2QVCM489F7F",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAZRS33MGM5WKKEYKMRENH2J",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAZRS2TD3J89H2QVCM489F7F",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAZRS33MGM5WKKEYKMRENH2J": {
@@ -395,6 +423,39 @@
                 "validation_findings": [
                   "Post-merge deployed origin readback on https://decapodlabs.ai remains pending human PR merge and GitHub Pages deployment."
                 ]
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "marketplace/creator/creator.mjs",
+                  "marketplace/creator/index.html",
+                  "marketplace/catalog.mjs",
+                  "marketplace/storefront.mjs",
+                  "marketplace/index.html",
+                  "marketplace/index.json",
+                  "scripts/check-site.ts",
+                  "tests/marketplace_preview_371_test.ts",
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "Real Headless Chrome CDP regression verified price edit 13.75->1.10 disables exports and re-inspect exports 110 cents, rights uncheck disables exports and fails closed on re-inspect, skillSource edit updates both downloaded draft JSON and SKILL.md, paused crypto.subtle.digest mid-flight version edit 2.0.0 discards stale async completion and re-inspect exports 2.0.0, with 0 post-load network requests and 0 console/page errors.",
+                  "Deno 120/120 passing across all 24 test files including security-hold available->held->pending transitions, zero automatic relisting, explicit-choice-only safe prior versions, and rejection/absence of private security findings, appeal threads, and owner controls."
+                ],
+                "proof_refs": [
+                  "check_site_pass2",
+                  "deno_full_suite_120_tests",
+                  "chromium_part43_stale_export_and_async_race",
+                  "chromium_4viewport_zero_egress_noscript"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -406,7 +467,9 @@
       ],
       "destination": "pull request",
       "evidence": [
-        "Pass 1 origin/main scripts/check-site.ts exited 0 (17 docs, 954 assets, 236 anchors, 76 sitemap URLs); Pass 2 candidate scripts/check-site.ts exited 0 (18 docs, 977 assets, 237 anchors, 4 SRI hashes verified); full Deno suite 119 passed / 0 failed across 24 test files; Headless Chrome CDP verified 0px overflow at 1440/768/390/320px, 0 console errors, 0 outgoing network requests during all interactive creator actions, UTF-8 preservation, 85/15 estimate math (.75 -> .06 / .69), XSS inertness, invalid ZIP/fixture rejection, reset, round-trip import, tampered draft rejection, keyboard Tab navigation, and noscript fallbacks."
+        "Deno 120/120 passing across all 24 test files including security-hold available->held->pending transitions, zero automatic relisting, explicit-choice-only safe prior versions, and rejection/absence of private security findings, appeal threads, and owner controls.",
+        "Pass 1 origin/main scripts/check-site.ts exited 0 (17 docs, 954 assets, 236 anchors, 76 sitemap URLs); Pass 2 candidate scripts/check-site.ts exited 0 (18 docs, 977 assets, 237 anchors, 4 SRI hashes verified); full Deno suite 119 passed / 0 failed across 24 test files; Headless Chrome CDP verified 0px overflow at 1440/768/390/320px, 0 console errors, 0 outgoing network requests during all interactive creator actions, UTF-8 preservation, 85/15 estimate math (.75 -> .06 / .69), XSS inertness, invalid ZIP/fixture rejection, reset, round-trip import, tampered draft rejection, keyboard Tab navigation, and noscript fallbacks.",
+        "Real Headless Chrome CDP regression verified price edit 13.75->1.10 disables exports and re-inspect exports 110 cents, rights uncheck disables exports and fails closed on re-inspect, skillSource edit updates both downloaded draft JSON and SKILL.md, paused crypto.subtle.digest mid-flight version edit 2.0.0 discards stale async completion and re-inspect exports 2.0.0, with 0 post-load network requests and 0 console/page errors."
       ],
       "inspected_files": [
         "marketplace/catalog.json",
@@ -421,6 +484,11 @@
       "intent_id": "intent:change_01MAZRS2TD3J89H2QVCM489F7F",
       "modified_files": [
         ".decapod/config.toml",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
         "llms.txt",
         "marketplace/catalog.mjs",
         "marketplace/creator/creator.css",

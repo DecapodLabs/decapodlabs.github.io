@@ -1,5 +1,12 @@
 // Local source qualification only: no network, account or payment authority.
-import { describeListingActionability, partitionVerifiedListings, readCatalog, readPublicIndex } from '../marketplace/catalog.mjs';
+import {
+  describeListingActionability,
+  filterEligibleCatalogListings,
+  partitionVerifiedListings,
+  readCatalog,
+  readPublicIndex,
+  transitionReleaseHoldState,
+} from '../marketplace/catalog.mjs';
 import { LOCAL_SAMPLE_FIXTURES, buildLocalSkillDraft, inspectSkillDocument, parseLocalSkillDraft } from '../marketplace/skill-preview.mjs';
 import { verifyLaunch } from './check-launch.ts';
 const origin = 'https://site.invalid';
@@ -322,6 +329,41 @@ if (partitioned.verified_free.length !== 1 || partitioned.verified_free[0].id !=
   throw Error('free_release_not_separated_outside_paid_grid');
 }
 
+// Security-hold availability semantics: held revisions leave the eligible catalog,
+// stale offers explain temporary unavailability, safe prior versions require explicit
+// choice, and returning from hold transitions to pending with zero automatic relisting.
+const heldStep = transitionReleaseHoldState('available', 'hold');
+const appealStep = transitionReleaseHoldState(heldStep.state, 'appeal_submitted');
+const pendingStep = transitionReleaseHoldState(appealStep.state, 'return_to_review');
+if (heldStep.state !== 'held' || heldStep.public_state !== 'unavailable' || heldStep.eligible_in_catalog !== false ||
+    appealStep.state !== 'held' || pendingStep.state !== 'pending' || pendingStep.auto_relist !== false) {
+  throw Error('security_hold_transition_contract_failed');
+}
+let autoRelistRejected = false;
+try {
+  transitionReleaseHoldState('held', 'auto_relist');
+} catch {
+  autoRelistRejected = true;
+}
+if (!autoRelistRejected) throw Error('security_hold_auto_relist_was_admitted');
+const heldFilter = filterEligibleCatalogListings([freeVerifiedSample, paidVerifiedSample], {
+  'official-constitution@1.0.0': {
+    state: 'held',
+    safe_prior_versions: [{
+      version: '0.9.0',
+      eligible: true,
+      release_digest: 'sha256:' + 'a'.repeat(64),
+    }],
+  },
+});
+if (heldFilter.eligible.length !== 1 || heldFilter.held_or_unavailable.length !== 1 ||
+    heldFilter.held_or_unavailable[0].public_state !== 'unavailable' ||
+    heldFilter.held_or_unavailable[0].can_install !== false ||
+    heldFilter.held_or_unavailable[0].can_purchase !== false ||
+    heldFilter.held_or_unavailable[0].requires_explicit_version_choice !== true) {
+  throw Error('security_hold_catalog_filter_failed');
+}
+
 for (const req of [
   'href="/marketplace/creator/"',
   'href="/marketplace/index.json"',
@@ -365,6 +407,9 @@ for (const [label, jsSrc] of [['marketplace/creator/creator.mjs', creatorJs], ['
   if (/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|localStorage|sessionStorage)\b/.test(jsSrc)) {
     throw Error(`forbidden_egress_or_storage_in_creator:${label}`);
   }
+}
+if (!creatorJs.includes('function invalidatePreview(') || !creatorJs.includes('revision !== state.revision')) {
+  throw Error('creator_missing_stale_export_invalidation_guard');
 }
 const sriVerifiedCount = (await verifyDocumentSri('marketplace/index.html', marketplaceHtml)) +
   (await verifyDocumentSri('marketplace/creator/index.html', creatorHtml));
