@@ -1,5 +1,10 @@
 # Security
 
+## Live PKCE Nonce Verification, Ephemeral Storage & Fail-Closed Edge Auth (`cicd_01mb0h99eg8jyfxr`)
+
+- **CSRF-Hardened S256 PKCE & Single-Use Nonce Enforcement (`marketplace/storefront.mjs`, `marketplace/index.html`):** Generates 256-bit WebCrypto `code_verifier` and `login_nonce` secrets stored strictly in ephemeral `sessionStorage` with a 15-minute TTL (zero `localStorage`), validates single-use `login_nonce` equality on `?code=` return before calling `POST /auth/v1/token?grant_type=pkce`, immediately strips `code`, `login_nonce`, `auth_code`, `buy`, and `error` parameters via `history.replaceState`, and restricts `return_to` strictly to `https://decapodlabs.ai/marketplace...` (rejecting foreign origins and unknown plugin IDs fail-closed).
+- **Authoritative Server Re-Verification & Unchanged Boundaries:** Re-verifies any stored tab session live against `GET /auth/v1/user` (clearing `sessionStorage` immediately on `401`), revokes via `POST /auth/v1/logout` on Sign Out, strictly allowlists Stripe/API checkout redirect hosts (`checkout.stripe.com`, `api.decapodlabs.ai`), keeps zero HTML sinks (`innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write`), zero `U+2014` em-dashes, zero selective-disclosure leaks, unchanged `/marketplace/creator/` `connect-src 'none'` isolation, and all 106 SHA-256-pinned `cloud-app-manifest.json` portal files byte-untouched.
+
 ## Marketplace GitHub OAuth, Signed Rust Binary Moat & Zero-Egress Creator Boundary (`code_01mb07cwqhr8wmd3`)
 
 - **Scoped API Egress, Fragment Scrubbing & Zero-Egress Creator Isolation (`marketplace/index.html`, `marketplace/creator/index.html`, `marketplace/storefront.mjs`):** `/marketplace/` permits `connect-src 'self' https://api.decapodlabs.ai; form-action 'self' https://api.decapodlabs.ai;` strictly for explicit user-initiated GitHub OAuth sign-in, single-use `#auth_code=` bootstrap token exchange (immediately scrubbed via `history.replaceState` before network use), session refresh/revocation, live authoritative pricing/entitlement reads (`GET /v1/marketplace/storefront/state`), and fail-closed checkout initiation (`POST /v1/marketplace/storefront/checkout`). Anonymous loopback static browsing issues zero external requests, and `/marketplace/creator/` remains strictly `connect-src 'none'; form-action 'none'` with zero network APIs.
@@ -351,7 +356,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `41638dff038e83c08e36a27e20b7b0c939b361a855d6d5a60b2670d65c7437df`
+- Repository signal fingerprint: `8eeb3b1b4338126d583647b9156a339373da4466767c958efb19d39fe9b7a135`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (28 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1,5 +1,10 @@
 # Operations
 
+## Live PKCE GitHub OAuth Verification & Origin Qualification (`cicd_01mb0h99eg8jyfxr`)
+
+- **Untouched Dual-Root Site Check & Full 26-Suite Offline Deno Qualification (`scripts/check-site.ts`, `tests/marketplace_storefront_appstore_test.ts`, `tests/marketplace_preview_371_test.ts`):** Verify untouched `scripts/check-site.ts` (Pass 1 + Pass 2 parity, updated SHA-384 SRI on `marketplace/storefront.mjs`) and all 26 offline Deno suites (`128/128` passing) covering S256 PKCE secret/challenge generation, canonical `https://api.decapodlabs.ai/auth?provider=github` URL building, `?code=&login_nonce=` and `#auth_code=` callback parsing, `normalizeEdgeMarketplaceState` (active Pro, active/held library items, live catalog offers), and zero `/api/auth/github/start` 404 hrefs in `marketplace/index.html`.
+- **Live Origin & Browser Verification:** Confirm `GET https://api.decapodlabs.ai/functions/v1/decapod-onboarding/config?include_auth_providers=true` (`HTTP 200`), `GET https://api.decapodlabs.ai/auth?provider=github&return_to=https%3A%2F%2Fdecapodlabs.ai%2Fmarketplace%2F` (`HTTP 302` -> `https://github.com/login/oauth/authorize`), live CORS preflights, and Headless Chrome CDP verification confirming zero 404 console errors on anonymous load, PKCE redirect generation on Sign-In click, and clean callback query scrubbing. Qualify through containerized Dual-Root `decapod validate --format json` (`publication_ready: true`) before PR creation.
+
 ## Marketplace V3 Commerce Storefront, Live API & Dual-Root Verification (`code_01mb07cwqhr8wmd3`)
 
 - **Zero-Drift Dual-Root Static & Full Deno Regression Verification (`scripts/check-site.ts`, `tests/marketplace_preview_371_test.ts`, `tests/marketplace_storefront_appstore_test.ts`):** Keep `scripts/check-site.ts` and `.decapod/config.toml` byte-untouched so Dual-Root Pass 1 (accepted `origin/main`) and Pass 2 (candidate) run the identical site verifier (`18` checked documents, `4` SHA-384 SRI hashes verified, `javascript_compiled: true`). Cover `/v1/marketplace/storefront/state`, `/v1/marketplace/storefront/checkout`, `#auth_code=` fragment parsing, exclusive Decapod plugins terminology, zero visible plumbing/cut/unavailable/preview/raw-ID clutter, and visual stage presence across all 25 Deno suites (`deno test --no-remote --no-npm --allow-read=. --allow-env tests/`, `124/124` passing).
@@ -239,7 +244,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `41638dff038e83c08e36a27e20b7b0c939b361a855d6d5a60b2670d65c7437df`
+- Repository signal fingerprint: `8eeb3b1b4338126d583647b9156a339373da4466767c958efb19d39fe9b7a135`
 - Significant implementation surfaces: `.github/` (2 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (28 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
