@@ -1,5 +1,10 @@
 # Security
 
+## Fail-Closed Public Docs Edit-Link Allowlist & Proof Profile Reconciliation (`feat_01mb1wq1rz5ec3cv`)
+
+- **Private-Origin Edit-Link Prevention (`scripts/build-docs.ts`, `tests/everyday_prompts_faq_306_test.ts`):** `renderEditor` enforces explicit fail-closed repository allowlisting (`ALLOWED_PUBLIC_EDIT_REPOS` / `isAllowedPublicEditRepo`) permitting only verified public repositories (`DecapodLabs/decapod`, `DecapodLabs/memoria`, `DecapodLabs/decapodlabs.github.io`, `DecapodLabs/darkmatter-releases`), preventing private upstream slugs from ever emitting public `Edit on GitHub` links in rendered `docs/**/*.html`.
+- **Reconciled Source Inventory & Unchanged Security Posture (`.decapod/config.toml`):** Updated `[proof.required_profile].reviewed_sources_digest` to match the guarded `scripts/build-docs.ts` source inventory (`sha256:a3d15a998fedd7ba08a0b52db5237287a3883ab9013febd61a2dc83cc2995e6e`) with zero obligation weakening, zero `U+2014` em-dashes, unchanged Trust & Privacy Contract `1.0.2`, and all 106 SHA-256-pinned `cloud-app-manifest.json` portal files byte-untouched.
+
 ## Live PKCE Nonce Verification, Ephemeral Storage & Fail-Closed Edge Auth (`cicd_01mb0h99eg8jyfxr`)
 
 - **CSRF-Hardened S256 PKCE & Single-Use Nonce Enforcement (`marketplace/storefront.mjs`, `marketplace/index.html`):** Generates 256-bit WebCrypto `code_verifier` and `login_nonce` secrets stored strictly in ephemeral `sessionStorage` with a 15-minute TTL (zero `localStorage`), validates single-use `login_nonce` equality on `?code=` return before calling `POST /auth/v1/token?grant_type=pkce`, immediately strips `code`, `login_nonce`, `auth_code`, `buy`, and `error` parameters via `history.replaceState`, and restricts `return_to` strictly to `https://decapodlabs.ai/marketplace...` (rejecting foreign origins and unknown plugin IDs fail-closed).

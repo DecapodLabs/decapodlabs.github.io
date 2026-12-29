@@ -189,6 +189,11 @@
       "id": "chk_quality_guards_02",
       "summary": "Reconcile proof.required_profile.reviewed_sources_digest after scripts/build-docs.ts edit-link allowlist update",
       "input_digest": "sha256:41903c4f5747add0e7818cd24c628bea1e7e2c9536c87170bf0532980ffa4b6e"
+    },
+    {
+      "id": "chk_quality_guards_03",
+      "summary": "Materially update SECURITY.md for build-docs.ts public edit-link allowlist and reconciled [proof] source digest",
+      "input_digest": "sha256:936a613e0758036ec9c7128dd79b83ac3605f4d8c3d64217a4812aa4b9719321"
     }
   ],
   "intents": {
@@ -254,12 +259,12 @@
           "spec_material_hash": "66492ac1d931ef381ca5371dac9231b5dfbcfe6f7346ce9fe655e068a46a3cd3"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Private-origin docs edit links blocked fail-closed by allowlist; Trust Contract 1.0.2 and 106-file portal bundle untouched",
+          "reason": "Documented fail-closed ALLOWED_PUBLIC_EDIT_REPOS docs edit-link guard and reconciled [proof.required_profile].reviewed_sources_digest in SECURITY.md",
           "reviewed_code_fingerprint": "07ab17e785fb4cdad8c2138fc8228dd72502f502d2a37b8da142ceb05f4b74e8",
           "reviewed_diff_fingerprint": "e3b33a03d9dce0d7f96de67e85e1f2f1d557b2d6130093195e8ddd48b8de8a89",
-          "spec_material_hash": "86e88a1a6b5f7e90e21087dff10e0160033c72ce815cd23c4bbc5ca8a55f703a"
+          "spec_material_hash": "0ddcdacdab497084021ef0133bcfeb142cf6443e5003164b5f9595343b0a0d8b"
         }
       ],
       "state": "APPROVED",
@@ -270,7 +275,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798581640Z"
+      "updated_at": "1798581691Z"
     },
     "trajectory": {
       "active_boundaries": [
