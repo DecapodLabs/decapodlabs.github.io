@@ -317,6 +317,13 @@
           <p>Your agent prepares a minimal, sanitized reproduction for your review so you can inspect and strip any private code or secrets before filing.</p>
         </article>
       </div>
+
+      <div class="decapod-subblock" id="complete-workflow" style="margin-top:2.25rem;">
+        <h3>How the complete workflow fits together</h3>
+        <p>Decapod ships with sensible engineering defaults so you only add minimal project-specific overrides where your repository genuinely differs. When you tell your agent <code>"use decapod in this repo"</code>, it reconciles your existing Markdown instructions (<code>CLAUDE.md</code>, <code>AGENTS.md</code>, <code>GEMINI.md</code>, <code>CODEX.md</code>, and <code>.cursorrules</code>) rather than overwriting them, keeping every local rule and repository convention intact.</p>
+        <p>As you work across projects, <strong>Personal Memoria</strong> preserves your own user-owned coding preferences and lessons privately in Git, clearly separated from <strong>shared project knowledge</strong> that concurrent agents consult and update inside a repository. Whenever parallel agents tackle overlapping work, Decapod's custody and Git worktree isolation ensure each agent claims its scope and runs in its own isolated branch without colliding on <code>main</code>. Everything runs free, local-first, and open source with zero covert telemetry (see <a class="text-link" href="/trust/">Trust &amp; Privacy →</a>).</p>
+        <p><strong>End-to-end flow:</strong> install Decapod once with Homebrew, prompt <code>"use decapod in this repo"</code> so your agent reconciles existing rules, let parallel agents execute inside isolated Git worktrees while drawing on Personal Memoria and shared project knowledge, review the verified commit bound to exact checks, and hand off cleanly to another model provider whenever you choose.</p>
+      </div>
     </section>
 
     <section class="decapod-section" id="thesis" aria-labelledby="thesisHeading">

@@ -184,6 +184,11 @@
       "id": "chk_everyday_prompts_01",
       "summary": "Add plain-English everyday prompts, compact FAQ, and Deno regression tests to decapod.html and quickstart docs",
       "input_digest": "sha256:0def3c7d1125f5385d71f90d895e1f9e177c5984398c109e2869b92c46d06818"
+    },
+    {
+      "id": "chk_everyday_prompts_02",
+      "summary": "Incorporate all 7 plain-English workflow guidelines (defaults/overrides, Markdown reconciliation, Personal Memoria, shared project knowledge, custody/worktrees, local-first privacy, end-to-end flow) and verify 131/131 Deno tests",
+      "input_digest": "sha256:2f1e09f9ea71f32c8ea2673a05ae353f3396f821aa91327948653afff3eeb28e"
     }
   ],
   "intents": {
@@ -227,33 +232,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Plain-English copy, copyable prompts, and FAQ cards reuse existing static HTML/CSS/copybar components with zero architectural changes",
-          "reviewed_code_fingerprint": "b2084b1bc42e0fe456e35af27e3814b11264bda14579c38d552bdec0bca0309d",
-          "reviewed_diff_fingerprint": "e43460b0abbd8c64daf06b725f287f6f00fb8193752772f46d3293da699584fc",
+          "reason": "Plain-English workflow additions reuse existing static HTML components with zero architectural changes",
+          "reviewed_code_fingerprint": "41638dff038e83c08e36a27e20b7b0c939b361a855d6d5a60b2670d65c7437df",
+          "reviewed_diff_fingerprint": "af274438a65e48d76037e0872a4cfbf2a8e16999968c60b323c491664e05e0b1",
           "spec_material_hash": "de86edf3907026fe74bf86e12975763801ef2d43d46337f4886d92e06fcda629"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented /decapod.html#everyday-prompts, /decapod.html#faq, and /docs/decapod/quickstart/#everyday-prompts surfaces",
-          "reviewed_code_fingerprint": "b2084b1bc42e0fe456e35af27e3814b11264bda14579c38d552bdec0bca0309d",
-          "reviewed_diff_fingerprint": "e43460b0abbd8c64daf06b725f287f6f00fb8193752772f46d3293da699584fc",
-          "spec_material_hash": "0f16e5fb598dd38156395de663cd60ee3621e8e1a3d64959a58f66020ca00215"
+          "reason": "Added #complete-workflow across decapod.html and quickstart docs covering all 7 practical workflow guidelines",
+          "reviewed_code_fingerprint": "41638dff038e83c08e36a27e20b7b0c939b361a855d6d5a60b2670d65c7437df",
+          "reviewed_diff_fingerprint": "af274438a65e48d76037e0872a4cfbf2a8e16999968c60b323c491664e05e0b1",
+          "spec_material_hash": "186e5d13fa74b110ca831d4c8afb45d2b2519f0282e538fde7ac769a651230b2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Existing offline check-site, Deno regression suite, and governed publication operations remain unchanged",
-          "reviewed_code_fingerprint": "b2084b1bc42e0fe456e35af27e3814b11264bda14579c38d552bdec0bca0309d",
-          "reviewed_diff_fingerprint": "e43460b0abbd8c64daf06b725f287f6f00fb8193752772f46d3293da699584fc",
+          "reviewed_code_fingerprint": "41638dff038e83c08e36a27e20b7b0c939b361a855d6d5a60b2670d65c7437df",
+          "reviewed_diff_fingerprint": "af274438a65e48d76037e0872a4cfbf2a8e16999968c60b323c491664e05e0b1",
           "spec_material_hash": "95ab65bd0b1929b2ddea01afc8eb4bce9665347f6c837e560a2dbbe4f7b081e2"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Trust Contract 1.0.2, selective-disclosure boundaries, zero em-dashes, and 106-file signed portal bundle remain untouched",
-          "reviewed_code_fingerprint": "b2084b1bc42e0fe456e35af27e3814b11264bda14579c38d552bdec0bca0309d",
-          "reviewed_diff_fingerprint": "e43460b0abbd8c64daf06b725f287f6f00fb8193752772f46d3293da699584fc",
+          "reviewed_code_fingerprint": "41638dff038e83c08e36a27e20b7b0c939b361a855d6d5a60b2670d65c7437df",
+          "reviewed_diff_fingerprint": "af274438a65e48d76037e0872a4cfbf2a8e16999968c60b323c491664e05e0b1",
           "spec_material_hash": "1d7a2e3221bfc15c0301b0f9a92eedcf42fa0ddeab164232eea58b6317b9da29"
         }
       ],
@@ -265,13 +270,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798535983Z"
+      "updated_at": "1798536890Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:80ce23bac72a8ffdc58a1cae8156e5fdb453ae4575c8fe7116ab892d88e9a4f9",
+      "artifact_hash": "sha256:b67a9d6f9a56988f5d79e50f41698b34dd643cbef28252ebcad6fe2e50a92574",
       "checks": [
         {
           "name": "deno-test-suite",
@@ -303,10 +308,17 @@
             "intent_id": "intent:change_01MB0H14FCDYTBYHRBDWK10B33",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MB0H14X0JVA635EHHWVPJH63",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MB0H14FCDYTBYHRBDWK10B33",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB0H14X0JVA635EHHWVPJH63": {
@@ -332,6 +344,24 @@
                   "root"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "decapod.html",
+                  "docs/decapod/quickstart/index.html",
+                  "tests/everyday_prompts_faq_306_test.ts"
+                ],
+                "proof_refs": [
+                  "static-source",
+                  "deno-test-suite"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
                 "validation_findings": []
               }
             ]

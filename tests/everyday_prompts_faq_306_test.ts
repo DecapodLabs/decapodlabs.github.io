@@ -65,3 +65,24 @@ Deno.test("decapod.html publishes compact plain-English FAQ with safe issue repo
     "decapod.html #faq must explicitly disclaim any same-day fix SLA",
   );
 });
+
+Deno.test("decapod.html and quickstart cover all 7 practical workflow guidelines cleanly", async () => {
+  const [decapodHtml, quickstartHtml] = await Promise.all([
+    Deno.readTextFile("decapod.html"),
+    Deno.readTextFile("docs/decapod/quickstart/index.html"),
+  ]);
+
+  for (const [name, html] of [
+    ["decapod.html", decapodHtml],
+    ["docs/decapod/quickstart/index.html", quickstartHtml],
+  ]) {
+    assert(html.includes('id="complete-workflow"'), `${name} must include #complete-workflow`);
+    assert(html.includes("minimal project-specific overrides"), `${name} must mention sensible defaults and minimal overrides`);
+    assert(html.includes("CLAUDE.md") && html.includes(".cursorrules") && html.includes("reconcile"), `${name} must cover agent-led reconciliation of existing Markdown instructions`);
+    assert(html.includes("Personal Memoria"), `${name} must distinguish Personal Memoria for user-owned preferences`);
+    assert(html.includes("shared project knowledge"), `${name} must cover shared project knowledge for concurrent agents`);
+    assert(html.includes("worktree isolation"), `${name} must cover Decapod custody and worktree isolation`);
+    assert(html.includes('href="/trust/"'), `${name} must link to /trust/ for privacy disclosures`);
+    assert(!html.includes("\u2014"), `${name} must contain zero U+2014 em-dashes`);
+  }
+});
