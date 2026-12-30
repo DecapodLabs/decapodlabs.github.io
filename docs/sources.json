@@ -24,6 +24,10 @@
     },
     {
       "id": "darkmatter",
+      "reviewed_export": {
+        "revision": "ec7e8a17c0d8f383f686b6807d8e3d31e66d7476",
+        "digest": "sha256:0869bb4f220bddd79e544223eb7d38b5e432231f29c87850f0f4ad0f5e236975"
+      },
       "badge": "macOS + Web + TUI",
       "manifest": "docs/docs.json",
       "route": "/docs/darkmatter/",
