@@ -1,5 +1,12 @@
 # Interfaces
 
+## Marketplace `Shattered Box` Pro Access & Free-Plugin `Enable` CTA Surface (`fend_01mb2522h8vbnf0d`)
+
+- **`GET /marketplace/` (`marketplace/index.html`, `marketplace/storefront.mjs`, `marketplace/index.json`):**
+  - Reclassifies `official.shattered-box` (`Shattered Box`) from `free-github` to `darkmatter-pro` (`data-access="darkmatter-pro"`, `<span class="tier-tag tier-pro">Requires Darkmatter Pro</span>`, `OFFICIAL_PLUGIN_CATALOG['official.shattered-box'].access = 'darkmatter-pro'`, and `marketplace/index.json` `"account_requirement": "Requires Darkmatter Pro"`).
+  - Replaces `"Get free"` / `"Claim free starter"` / `"Buy now"` on free plugins (`pricing === 'free'` or `$0` live offers) with `"Enable"` (unowned card/spotlight/drawer), `"Enable with GitHub"` (signed-out drawer), and `"Enabled"` (active owned badge/price label), while keeping paid plugins on `"Buy now"` -> `"Purchased"`.
+  - Updates the pinned SHA-384 `integrity` digest on `marketplace/storefront.mjs` in `marketplace/index.html`, preserves zero `U+2014` em-dashes, and keeps all 106 `cloud-app-manifest.json` portal files byte-untouched.
+
 ## Site-Wide Marketplace Navigation & Showcase Labels (`code_01mb2393xkw7e445`)
 
 - **Public Navigation & Command Surfaces (`index.html`, `products.html`, `decapod.html`, `main.js`, `research/cases/right-to-leave/index.html`):** Standardize Marketplace dropdown descriptions (`Signed Official Decapod Plugins`), showcase pills/kickers (`DECAPOD MARKETPLACE · SIGNED BINARIES`, `OFFICIAL DECAPOD PLUGINS · SIGNED BINARIES`), product hub note (`Official Decapod Plugins` resolved via `decapod ext`), and Cmd+K / mobile drawer entries with zero stale `"Prelaunch"` labels while retaining all existing routes, anchors, and `Coming soon` third-party publishing notices.
@@ -865,7 +872,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c3faad9af6ade5d91cff31b7fe92d98e4d974dd134ba29884f27baab84fa11b9`
+- Repository signal fingerprint: `d1a281798a3094e356e3fabc464c7fed6909b40b8c10c42921c2902783adc318`
 - Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (29 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -225,10 +225,10 @@ Deno.test('Marketplace lists all 7 Official Decapod Plugins with exact Free GitH
     ['official.handoff', 'Handoff &amp; Continuity'],
     ['official.constitution', 'Constitution Pack'],
     ['official.arch-review', 'Arch Review'],
-    ['official.shattered-box', 'Shattered Box'],
   ] as const;
 
   const darkmatterProPlugins = [
+    ['official.shattered-box', 'Shattered Box'],
     ['official.memory-pack', 'Memory Pack'],
     ['official.fleet-ops', 'Fleet Ops'],
     ['official.audit-vault', 'Audit Vault'],

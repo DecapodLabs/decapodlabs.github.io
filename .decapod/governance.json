@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "39c758dd96e15811ac2ac888d88ff6c9f1ed1326",
+    "accepted_commit": "fd5714617cdf5b234f9cca24babe0ae7f3f9517f",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -175,31 +175,19 @@
     }
   },
   "change": {
-    "id": "change_01MB23GKVAXJ847D5RWNAYEED4",
-    "base_commit": "39c758dd96e15811ac2ac888d88ff6c9f1ed1326",
+    "id": "change_01MB25CA1WZGKFS2ZGYT0DVK3V",
+    "base_commit": "fd5714617cdf5b234f9cca24babe0ae7f3f9517f",
     "target_base": "origin/main"
-  },
-  "claims": {
-    "claim-site-scrub-prelaunch-labels": {
-      "statement": "All 10 stale Prelaunch Marketplace labels across index.html, products.html, decapod.html, main.js, and research/cases/right-to-leave/index.html are replaced with accurate signed Official Decapod Plugins copy, enforced permanently by tests/marketplace_storefront_appstore_test.ts with 137/137 Deno tests passing, untouched scripts/check-site.ts, 0 Gatekeeper violations, zero U+2014 em-dashes, and all 106 cloud-app-manifest.json portal files byte-untouched.",
-      "falsifier": "Any remaining Prelaunch Marketplace label in non-portal public site files, any failure in scripts/check-site.ts, any of the 28 Deno test suites, Gatekeeper safety check, or containerized decapod validate.",
-      "status": "supported",
-      "proof_refs": [
-        "decapod validate --verbose --format json",
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. --allow-env tests/"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "checkpoint-site-scrub-prelaunch-labels",
-      "summary": "Scrubbed all 10 stale Prelaunch Marketplace labels across index.html, products.html, decapod.html, main.js, and research/cases/right-to-leave/index.html; added site-wide Deno regression test; verified 137/137 Deno tests, check-site.ts, and 0 Gatekeeper violations.",
-      "input_digest": "sha256:11b76be6b8c967207c2fea0aeccbe5406d06e55c381d8c4362a9b6162070c05d"
+      "id": "chk_mp_shatteredbox_enable_01",
+      "summary": "Require Darkmatter Pro for Shattered Box and use Enable/Enabled CTAs on free Marketplace plugins; refreshed SRI and verified tests",
+      "input_digest": "sha256:1fa04c7965aef71965de3020c774a8da5502eb9554b36c893555e55299151923"
     }
   ],
   "intents": {
-    "intent:change_01MB23GKVAXJ847D5RWNAYEED4": {
+    "intent:change_01MB25CA1WZGKFS2ZGYT0DVK3V": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -209,14 +197,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB23GKVAXJ847D5RWNAYEED4",
+      "id": "intent:change_01MB25CA1WZGKFS2ZGYT0DVK3V",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Scrub stale Prelaunch marketplace labels across decapodlabs.ai",
-      "refined_intent": "Scrub stale Prelaunch marketplace labels across decapodlabs.ai",
+      "raw_intent": "Require Darkmatter Pro for Shattered Box and use Enable CTA on free Marketplace plugins",
+      "refined_intent": "Require Darkmatter Pro for Shattered Box and use Enable CTA on free Marketplace plugins",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -229,78 +217,68 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Replace all 10 remaining stale Prelaunch Marketplace labels across index.html, products.html, decapod.html, main.js, and research/cases/right-to-leave/index.html with accurate signed-binary commercial copy, adding a site-wide regression check while keeping all 106 cloud-app-manifest.json files, scripts/check-site.ts, and .decapod/config.toml untouched.",
+      "intent": "Require Darkmatter Pro for Shattered Box and use Enable CTA on free Marketplace plugins",
       "phases": [],
       "proof_hooks": [
-        "decapod validate",
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. --allow-env tests/"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for site-wide Prelaunch Marketplace label scrub and regression test coverage with zero structural or portal drift.",
-          "reviewed_code_fingerprint": "c3faad9af6ade5d91cff31b7fe92d98e4d974dd134ba29884f27baab84fa11b9",
-          "reviewed_diff_fingerprint": "30728e9cfce9e13d72f0843e7cbacfbad020ac8436c3d1d98615d3367e059b35",
+          "reason": "Metadata and CTA updates stay strictly within existing Marketplace storefront architecture",
+          "reviewed_code_fingerprint": "d1a281798a3094e356e3fabc464c7fed6909b40b8c10c42921c2902783adc318",
+          "reviewed_diff_fingerprint": "560b7cf55c1b639a4cb25e121963e1f2a86b1822467b314900a7ebcbdf8f3312",
           "spec_material_hash": "c4c568bd34d407d84304aa0206b001bab6c5549d2d4ebe0e51f422b8b5c560ab"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for site-wide Prelaunch Marketplace label scrub and regression test coverage with zero structural or portal drift.",
-          "reviewed_code_fingerprint": "c3faad9af6ade5d91cff31b7fe92d98e4d974dd134ba29884f27baab84fa11b9",
-          "reviewed_diff_fingerprint": "30728e9cfce9e13d72f0843e7cbacfbad020ac8436c3d1d98615d3367e059b35",
-          "spec_material_hash": "3e5caff5afc072ee6921a057df235c3dcf7f5057d3fb28aaec370e7b288b0395"
+          "reason": "Reclassified official.shattered-box to darkmatter-pro and updated free Marketplace plugin CTAs to Enable / Enabled with refreshed SHA-384 SRI",
+          "reviewed_code_fingerprint": "d1a281798a3094e356e3fabc464c7fed6909b40b8c10c42921c2902783adc318",
+          "reviewed_diff_fingerprint": "560b7cf55c1b639a4cb25e121963e1f2a86b1822467b314900a7ebcbdf8f3312",
+          "spec_material_hash": "8fd9c75456122c3542ddaefbf9073a70602cd9d6e0a8a3a51b8983ff6efc8d8d"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md for site-wide Prelaunch Marketplace label scrub and regression test coverage with zero structural or portal drift.",
-          "reviewed_code_fingerprint": "c3faad9af6ade5d91cff31b7fe92d98e4d974dd134ba29884f27baab84fa11b9",
-          "reviewed_diff_fingerprint": "30728e9cfce9e13d72f0843e7cbacfbad020ac8436c3d1d98615d3367e059b35",
+          "reason": "Offline check-site, Deno regression suite, and governed publication operations remain unchanged",
+          "reviewed_code_fingerprint": "d1a281798a3094e356e3fabc464c7fed6909b40b8c10c42921c2902783adc318",
+          "reviewed_diff_fingerprint": "560b7cf55c1b639a4cb25e121963e1f2a86b1822467b314900a7ebcbdf8f3312",
           "spec_material_hash": "9c3a52da6f67c27f4f6fcbaa504ef8b03d21c567e4a8cec42d82d869bc78dc4e"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md for site-wide Prelaunch Marketplace label scrub and regression test coverage with zero structural or portal drift.",
-          "reviewed_code_fingerprint": "c3faad9af6ade5d91cff31b7fe92d98e4d974dd134ba29884f27baab84fa11b9",
-          "reviewed_diff_fingerprint": "30728e9cfce9e13d72f0843e7cbacfbad020ac8436c3d1d98615d3367e059b35",
+          "reason": "SHA-384 SRI updated on marketplace/storefront.mjs; CSP, PKCE, Trust Contract 1.0.2, and 106-file portal bundle remain intact",
+          "reviewed_code_fingerprint": "d1a281798a3094e356e3fabc464c7fed6909b40b8c10c42921c2902783adc318",
+          "reviewed_diff_fingerprint": "560b7cf55c1b639a4cb25e121963e1f2a86b1822467b314900a7ebcbdf8f3312",
           "spec_material_hash": "e3d2468740f4bb7b89ffb1ab6f36a93378740125bfb9ee191485c8e5bf472ac1"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Scrub stale Prelaunch marketplace labels across decapodlabs.ai",
+      "title": "Require Darkmatter Pro for Shattered Box and use Enable CTA on free Marketplace plugins",
       "todo_ids": [
-        "code_01mb2393xkw7e445"
+        "fend_01mb2522h8vbnf0d"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798588713Z"
+      "updated_at": "1798590549Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:6bfc194d0d74220cf42861862d68f1b80edbeef8e8f4a3609be73de590034f5b",
+      "artifact_hash": "sha256:8c0943e91048dc698ea0ed3326db452c95b42bc693456121d33078fdd8cc4336",
       "checks": [
         {
-          "name": "check_site",
+          "name": "deno-test-suite",
           "status": "passed"
         },
         {
-          "name": "deno_tests_137",
-          "status": "passed"
-        },
-        {
-          "name": "gatekeeper_safety",
-          "status": "passed"
-        },
-        {
-          "name": "zero_prelaunch_scan",
+          "name": "static-source",
           "status": "passed"
         }
       ],
@@ -309,20 +287,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB23GKVAXJ847D5RWNAYEED4",
+            "intent_id": "intent:change_01MB25CA1WZGKFS2ZGYT0DVK3V",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB23GKVAXJ847D5RWNAYEED4",
+            "intent_id": "intent:change_01MB25CA1WZGKFS2ZGYT0DVK3V",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB23GM0GG1NKSN0891Z7503Y",
+            "detail": "trajectory:branch_01MB25CA6P31G9X6V4E685X9PQ",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB23GKVAXJ847D5RWNAYEED4",
+            "intent_id": "intent:change_01MB25CA1WZGKFS2ZGYT0DVK3V",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -331,41 +309,28 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB23GM0GG1NKSN0891Z7503Y": {
+          "branch_01MB25CA6P31G9X6V4E685X9PQ": {
             "evidence_only": true,
-            "id": "branch_01MB23GM0GG1NKSN0891Z7503Y",
-            "intent_id": "intent:change_01MB23GKVAXJ847D5RWNAYEED4",
+            "id": "branch_01MB25CA6P31G9X6V4E685X9PQ",
+            "intent_id": "intent:change_01MB25CA1WZGKFS2ZGYT0DVK3V",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "index.html",
-                  "products.html",
-                  "decapod.html",
-                  "main.js",
-                  "research/cases/right-to-leave/index.html",
-                  "tests/marketplace_storefront_appstore_test.ts",
-                  "tests/commercial_convergence_test.ts",
-                  "index.html",
-                  "products.html",
-                  "decapod.html",
-                  "main.js",
-                  "research/cases/right-to-leave/index.html",
-                  "tests/marketplace_storefront_appstore_test.ts",
-                  "tests/commercial_convergence_test.ts",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  "0 Prelaunch occurrences across all non-portal public files; scripts/check-site.ts passed; 28 Deno suites 137/137 passed; Gatekeeper 0 violations."
+                  "marketplace/index.html",
+                  "marketplace/storefront.mjs",
+                  "marketplace/index.json",
+                  "marketplace/index.html",
+                  "marketplace/storefront.mjs",
+                  "marketplace/index.json",
+                  "tests/molecular_continuity_test.ts",
+                  "tests/marketplace_preview_371_test.ts",
+                  "tests/marketplace_storefront_appstore_test.ts"
                 ],
                 "proof_refs": [
-                  "zero_prelaunch_scan",
-                  "check_site",
-                  "deno_tests_137",
-                  "gatekeeper_safety"
+                  "static-source",
+                  "deno-test-suite"
                 ],
                 "scope": [
                   "root"
@@ -379,32 +344,20 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "0 Prelaunch occurrences across all non-portal public files; scripts/check-site.ts passed; 28 Deno suites 137/137 passed; Gatekeeper 0 violations."
-      ],
+      "evidence": [],
       "inspected_files": [
-        "decapod.html",
-        "index.html",
-        "main.js",
-        "products.html",
-        "research/cases/right-to-leave/index.html",
-        "tests/commercial_convergence_test.ts",
-        "tests/marketplace_storefront_appstore_test.ts"
+        "marketplace/index.html",
+        "marketplace/index.json",
+        "marketplace/storefront.mjs"
       ],
-      "intent_id": "intent:change_01MB23GKVAXJ847D5RWNAYEED4",
+      "intent_id": "intent:change_01MB25CA1WZGKFS2ZGYT0DVK3V",
       "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".decapod/managed/specs/SECURITY.md",
-        "decapod.html",
-        "index.html",
-        "main.js",
-        "products.html",
-        "research/cases/right-to-leave/index.html",
-        "tests/commercial_convergence_test.ts",
-        "tests/marketplace_storefront_appstore_test.ts"
+        "marketplace/index.html",
+        "marketplace/index.json",
+        "marketplace/storefront.mjs",
+        "tests/marketplace_preview_371_test.ts",
+        "tests/marketplace_storefront_appstore_test.ts",
+        "tests/molecular_continuity_test.ts"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -412,10 +365,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MB23GM0GG1NKSN0891Z7503Y",
+      "run_id": "branch_01MB25CA6P31G9X6V4E685X9PQ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01mb2393xkw7e445",
+      "task_id": "fend_01mb2522h8vbnf0d",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

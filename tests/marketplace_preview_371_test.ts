@@ -529,7 +529,7 @@ Deno.test('Storefront GitHub OAuth handoff, Buy now, Purchased, Pro 20% discount
       marketHtml.includes("script-src 'self'"),
     'marketplace/index.html must scope CSP strictly to self + https://api.decapodlabs.ai',
   );
-  assert(marketHtml.includes('Sign in with GitHub') && marketHtml.includes('Buy now') && marketHtml.includes('Get free'), 'storefront must present Sign in with GitHub, Buy now, and Get free CTAs');
+  assert(marketHtml.includes('Sign in with GitHub') && marketHtml.includes('Buy now') && marketHtml.includes('Enable'), 'storefront must present Sign in with GitHub, Buy now, and Enable CTAs');
 
   // OAuth start URL encodes safe https://decapodlabs.ai/marketplace/?buy=<plugin_id> inside return_to on live /auth?provider=github, rejecting foreign redirect or unknown plugin IDs.
   const buyUrl = new URL(buildGithubStartUrl('official.constitution', '/marketplace/'));
@@ -575,7 +575,7 @@ Deno.test('Storefront GitHub OAuth handoff, Buy now, Purchased, Pro 20% discount
   assert(signedOutPaid !== null && signedOutPaid.cta_label === 'Buy now' && signedOutPaid.can_purchase === false, 'signed-out paid card shows Buy now while static preview stays non-charging');
 
   const freeStarter = resolvePluginCardActionState('official.handoff', null, []);
-  assert(freeStarter !== null && freeStarter.cta_label === 'Get free' && freeStarter.badge_text === 'Free', 'official.handoff renders Free / Get free');
+  assert(freeStarter !== null && freeStarter.cta_label === 'Enable' && freeStarter.badge_text === 'Free', 'official.handoff renders Free / Enable');
 
   const ownedActive = resolvePluginCardActionState('official.constitution', proSession, []);
   assert(ownedActive !== null && ownedActive.badge_text === 'Purchased' && ownedActive.cta_label === 'Install' && ownedActive.can_purchase === false, 'owned plugin renders Purchased + Install and never offers duplicate purchase');

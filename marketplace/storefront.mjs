@@ -68,8 +68,8 @@ const OFFICIAL_PLUGIN_CATALOG = Object.freeze({
     accent: 'ember',
     hudPills: ['KMS KEY ROTATION', 'SPLIT QUORUM', 'FINGERPRINT ATTESTED'],
     categoryLabel: 'Security · KMS Signing',
-    access: 'free-github',
-    accessLabel: 'Works with Free GitHub Account',
+    access: 'darkmatter-pro',
+    accessLabel: 'Requires Darkmatter Pro',
     pricing: 'paid',
     summary: 'Rotating KMS signing keys and split-authority threshold attestation for cryptographic fingerprint checksums, verifiable offline against pinned role keys with zero single-key compromise.',
     highlights: [
@@ -699,10 +699,12 @@ export function resolvePluginCardActionState(pluginId, storefrontState, catalogL
     });
   }
 
+  const isFreeOffer = meta.pricing === 'free' || Boolean(offer && offer.net_monthly_cents === 0);
+
   if (ownedEntry && ownedEntry.status === 'active') {
     return Object.freeze({
       mode: 'owned_active',
-      badge_text: 'Purchased',
+      badge_text: isFreeOffer ? 'Enabled' : 'Purchased',
       badge_class: 'pill-purchased',
       cta_label: 'Install',
       cta_class: 'btn-install-owned',
@@ -712,7 +714,7 @@ export function resolvePluginCardActionState(pluginId, storefrontState, catalogL
       can_install_now: true,
       can_install: true,
       requires_pro_upgrade: false,
-      price_label: 'Purchased',
+      price_label: isFreeOffer ? 'Enabled' : 'Purchased',
       has_quote: false,
       install_cmd: 'decapod ext install ' + pluginId,
       checkout_url: null,
@@ -720,13 +722,13 @@ export function resolvePluginCardActionState(pluginId, storefrontState, catalogL
     });
   }
 
-  if (meta.pricing === 'free') {
+  if (isFreeOffer) {
     const installReady = hasPublishedCatalogRelease || backendReleaseAvailable;
     return Object.freeze({
       mode: 'free',
       badge_text: 'Free',
       badge_class: 'pill-free-tag',
-      cta_label: 'Get free',
+      cta_label: 'Enable',
       cta_class: 'btn-get-free',
       cta_disabled: false,
       can_checkout_live: false,
@@ -1386,7 +1388,7 @@ function mountStorefront() {
       checkoutBusy = false;
       if (drawerCheckoutBtn) {
         drawerCheckoutBtn.disabled = false;
-        drawerCheckoutBtn.textContent = isFreePlugin ? 'Claim free starter' : 'Buy now';
+        drawerCheckoutBtn.textContent = isFreePlugin ? 'Enable' : 'Buy now';
       }
     }
   }
@@ -1769,18 +1771,18 @@ function mountStorefront() {
         drawerGithubBtn.hidden = false;
       }
       if (drawerGithubBtnLabel) {
-        drawerGithubBtnLabel.textContent = meta.pricing === 'free'
-          ? 'Get free with GitHub'
+        drawerGithubBtnLabel.textContent = (meta.pricing === 'free' || action.mode === 'free')
+          ? 'Enable with GitHub'
           : 'Continue with GitHub to buy';
       }
-    } else if (meta.pricing === 'free') {
+    } else if (meta.pricing === 'free' || action.mode === 'free') {
       if (drawerActionCopy) {
         drawerActionCopy.textContent = 'Signed in as @' + storefrontState.github_login + '. Included free outside the paid grid.';
       }
       if (sessionCredentials && sessionCredentials.mode === 'pkce' && drawerCheckoutBtn) {
         drawerCheckoutBtn.hidden = false;
         drawerCheckoutBtn.disabled = false;
-        drawerCheckoutBtn.textContent = 'Claim free starter';
+        drawerCheckoutBtn.textContent = 'Enable';
       }
       if (drawerInstallBar && drawerInstallCmd) {
         drawerInstallCmd.textContent = 'decapod ext install ' + meta.id;
