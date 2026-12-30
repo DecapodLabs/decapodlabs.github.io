@@ -229,6 +229,15 @@
       "proof_refs": [
         "deno test --allow-read --allow-env --allow-net (143/143 passed)"
       ]
+    },
+    {
+      "id": "chk_og_frontier_07",
+      "summary": "Merge origin/main (PR #393 Services + Eliteness Uplift) and integrate PR #392 Pass-2 Research sync + ?v=20261229-lab OG tags on all 12 services HTML pages",
+      "input_digest": "sha256:98a8c2866d933a854c6e44251b25776d285462f607e74bae53eb78dc5242f37f",
+      "proof_refs": [
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts && deno test (152/152 passed)",
+        "reconciled proof.required_profile.reviewed_sources_digest sha256:be74663b7a21672792145eee8fa2115eff459663fcbea65c6533ede720acc203"
+      ]
     }
   ],
   "intents": {

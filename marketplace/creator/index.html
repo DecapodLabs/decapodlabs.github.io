@@ -26,22 +26,72 @@
   <link rel="describedby" href="/llms.txt" type="text/plain">
   <link rel="icon" type="image/png" sizes="128x128" href="/assets/favicon.png?v=b130270d">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=b130270d">
-  <link rel="stylesheet" href="/marketplace/creator/creator.css" integrity="sha384-2MjGyKb49vNV4FZ/jN1BB2nglEOmiRND1o82Hbo4VNRljrsvYPstUDOqax9wQIvj">
+  <link rel="stylesheet" href="/marketplace/creator/creator.css" integrity="sha384-n+hWmvFEO/Q2D8IuRJqrv7B2ltb49JQBzcUJ/3M1PnQ/1SUCOgIBFUSnGS/JXEjC">
   <script type="module" src="/marketplace/creator/creator.mjs" integrity="sha384-C9dZSf48fBj0FaWkUK4JeDuQSq1tD/K4TDafIYOcfPjYVuO6IgXrxLBTQAz6o1Up"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Decapod Local SKILL.md Creator Preview","url":"https://decapodlabs.ai/marketplace/creator/","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Browser-local zero-egress SKILL.md validator and unpublished CLI draft exporter for Decapod Marketplace authors."}</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to creator preview</a>
-  <header>
-    <div class="wrap bar">
-      <a class="brand" href="/"><img class="logo" src="/assets/logo-b.png" width="132" height="44" alt="Decapod Labs home"></a>
-      <nav aria-label="Main">
+  <header class="nav nav-obsidian">
+    <div class="wrap nav-content">
+      <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+      <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
         <a class="nav-marketplace" href="/marketplace/">Marketplace</a>
-        <a href="/products.html">Products</a>
-        <a href="/decapod.html">Decapod</a>
-        <a href="/docs/">Docs</a>
+        <a class="nav-services" href="/services/">Services</a>
+        <a href="/#features">Features</a>
+        <a href="/#architecture">Architecture</a>
+        <div class="nav-dropdown">
+          <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+          <div class="nav-dropdown-menu" role="group" aria-label="Products">
+            <a href="/#memoria" class="nav-dropdown-item">
+              <img class="nav-product-icon" src="/assets/icons/memoria.webp" alt="" width="28" height="28">
+              <span class="nav-dropdown-copy"><strong>Memoria</strong><span>Agent-operated Git second brain</span></span>
+            </a>
+            <a href="https://decapodlabs.ai/darkmatter/" class="nav-dropdown-item">
+              <img class="nav-product-icon" src="/assets/icons/darkmatter-mark.webp" alt="" width="28" height="28">
+              <span class="nav-dropdown-copy"><strong>Darkmatter</strong><span>Spatial workspace &amp; change provenance</span></span>
+            </a>
+            <a href="/decapod.html" class="nav-dropdown-item">
+              <img class="nav-product-icon" src="/assets/icons/decapod.webp?v=b130270d" alt="" width="28" height="28">
+              <span class="nav-dropdown-copy"><strong>Decapod</strong><span>Agent-operated governance kernel</span></span>
+            </a>
+            <a href="/clack/index.html" class="nav-dropdown-item">
+              <img class="nav-product-icon" src="/assets/icons/clack.webp" alt="" width="28" height="28">
+              <span class="nav-dropdown-copy"><strong>Clack</strong><span>Native macOS agent workspace</span></span>
+            </a>
+            <a href="/docs/darkmatter/amnion-and-tui/" class="nav-dropdown-item">
+              <img class="nav-product-icon" src="/assets/icons/amnion.webp" alt="" width="28" height="28">
+              <span class="nav-dropdown-copy"><strong>Amnion</strong><span>Terminal UI for governed agent work</span></span>
+            </a>
+          </div>
+        </div>
+        <a href="/enterprise/">For teams</a>
+        <a href="/research/">Research</a>
+        <a href="https://decapodlabs.ai/docs/">Docs</a>
+        <a class="nav-pricing" href="/#pricing">Pricing</a>
       </nav>
-      <a class="install" href="/docs/decapod/quickstart/">Install Decapod</a>
+      <div class="nav-right-actions">
+        <a class="nav-icon-link" href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer" aria-label="Decapod Labs on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+        <a class="nav-talk" href="/contact/">Talk to us</a>
+        <a class="nav-cta" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>
+        <details class="dl-noscript-menu">
+          <summary aria-label="Open site menu"><span class="dl-burger-lines" aria-hidden="true"><span></span><span></span><span></span></span><span>Menu</span></summary>
+          <div class="dl-noscript-drawer" role="region" aria-label="Mobile navigation">
+            <a href="/marketplace/">Marketplace</a>
+            <a href="/services/">Services</a>
+            <a href="/#features">Features</a>
+            <a href="/#architecture">Architecture</a>
+            <a href="/products.html">Products</a>
+            <a href="/enterprise/">For teams</a>
+            <a href="/research/">Research</a>
+            <a href="https://decapodlabs.ai/docs/">Docs</a>
+            <a href="/#pricing">Pricing</a>
+            <a href="/contact/">Talk to us</a>
+            <a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <a class="dl-noscript-cta" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter →</a>
+          </div>
+        </details>
+      </div>
     </div>
   </header>
 
@@ -252,15 +302,67 @@
     </section>
   </main>
 
-  <footer class="wrap bar">
-    <a class="brand" href="/"><img class="logo" src="/assets/logo-b.png" width="111" height="37" alt="Decapod Labs home"></a>
-    <nav aria-label="Footer">
-      <a href="/marketplace/">Marketplace</a>
-      <a href="/docs/decapod/reference/extensions/">Extension SDK guide</a>
-      <a href="/specs/extension-sdk/">Extension SDK spec</a>
-      <a href="/trust/index.html">Trust &amp; Privacy</a>
-      <a href="/contact/">Contact</a>
-    </nav>
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer-monument">
+        <div class="footer-brand-col">
+          <a href="/" class="footer-brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+          <p class="footer-tagline">Decapod Labs · Spatial engineering, metacognition for coding agents, and Git-backed memory.</p>
+          <p class="footer-status-link"><a href="/status/"><span class="dl-status-dot-neutral" aria-hidden="true"></span>System Status →</a></p>
+        </div>
+        <div class="footer-col">
+          <h3>Products</h3>
+          <ul>
+            <li><a href="/products.html">All Products</a></li>
+            <li><a href="https://decapodlabs.ai/darkmatter/">Darkmatter →</a></li>
+            <li><a href="/decapod.html">Decapod Kernel</a></li>
+            <li><a href="/marketplace/">Marketplace</a></li>
+            <li><a href="/services/">Services</a></li>
+            <li><a href="/#memoria">Memoria</a></li>
+            <li><a href="/docs/darkmatter/amnion-and-tui/">Amnion</a></li>
+            <li><a href="/clack/index.html">Clack for macOS</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Platform</h3>
+          <ul>
+            <li><a href="/marketplace/creator/" aria-current="page">Creator Studio</a></li>
+            <li><a href="/docs/decapod/reference/extensions/">Extension SDK guide</a></li>
+            <li><a href="/specs/extension-sdk/">Extension SDK spec</a></li>
+            <li><a href="/enterprise/">For Teams</a></li>
+            <li><a href="/pricing/">Pricing</a></li>
+            <li><a href="/specs/">Open Specifications →</a></li>
+            <li><a href="https://decapodlabs.ai/docs/">Documentation →</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Research</h3>
+          <ul>
+            <li><a href="/films/">Films &amp; engineering sessions</a></li>
+            <li><a href="/research/">Papers &amp; Studies</a></li>
+            <li><a href="/gate/">GATE: Cross-Host Proof</a></li>
+            <li><a href="/research/benchmarks/">Benchmarks &amp; Evaluations</a></li>
+            <li><a href="/trwa.html">The Right to Walk Away</a></li>
+            <li><a href="/tecr.html">End of Continuous Rework</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Trust &amp; Agents</h3>
+          <ul>
+            <li><a href="/status/">System Status →</a></li>
+            <li><a href="/assurance/">Assurance →</a></li>
+            <li><a href="/trust/index.html">Trust &amp; Privacy →</a></li>
+            <li><a href="/contact/">Talk to us →</a></li>
+            <li><a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+            <li><a href="/llms.txt">For agents (llms.txt)</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span class="footer-copy">© 2026 Decapod Labs</span>
+        <span class="footer-meta-note">Local-first · Zero covert analytics</span>
+      </div>
+    </div>
   </footer>
 </body>
 </html>

@@ -1,5 +1,10 @@
 # Security
 
+## Services Storefront Fail-Closed Gate, Strict CSP/SRI & Preserved Estate Boundaries (`code_01mb2efaxx6pzgj1`)
+
+- **Fail-Closed Services Checkout & Safe DOM Isolation (`services/catalog.json`, `services/catalog.mjs`, `services/storefront.mjs`, `contact/booking.js`, `services/**/*.html`):** All 12 `/services/` pages enforce strict CSP (`default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; frame-src https://calendar.google.com; connect-src 'self' https://api.decapodlabs.ai; form-action 'self' https://api.decapodlabs.ai; base-uri 'none'`), `<meta name="referrer" content="no-referrer">`, and pinned SHA-384 SRI digests on `services/services.css` and `services/storefront.mjs`. `services/catalog.mjs` and `services/storefront.mjs` forbid `innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write`/`eval`/`Function`, keep `live_checkout_enabled: false` fail-closed offline, reject malformed catalog payloads and private fields, never treat redirect query params (`?checkout=success`) as settled payment without authoritative verification, and scrub checkout return query params via `history.replaceState`. `contact/booking.js` strictly allowlists known service slugs and quote IDs before rendering via `textContent`.
+- **Preserved Zero-Egress Creator Studio, Privacy & Portal Custody:** `/marketplace/creator/` keeps strict `connect-src 'none'; form-action 'none'` CSP and untouched `creator.mjs` while pinning refreshed SHA-384 SRI on `creator.css`; `/marketplace/` pins refreshed SHA-384 SRI on `storefront.css` and preserves live PKCE S256 OAuth; zero `U+2014` em-dashes, zero selective-disclosure leaks, unchanged Trust & Privacy Contract `1.0.2`, and all 106 SHA-256-pinned `cloud-app-manifest.json` portal files remain byte-untouched.
+
 ## Unchanged Security, Privacy & Portal Custody Boundaries (`code_01mb2393xkw7e445`)
 
 - **Copy-Only Surface Alignment (`index.html`, `products.html`, `decapod.html`, `main.js`, `research/cases/right-to-leave/index.html`):** Replaces only stale `"Prelaunch"` Marketplace labels with accurate signed-binary commercial descriptions while preserving honest `Coming soon` third-party publishing notices, unchanged CSP/SRI policies, zero `U+2014` em-dashes, zero selective-disclosure leaks, zero Gatekeeper violations, untouched `scripts/check-site.ts` and `.decapod/config.toml`, and all 106 SHA-256-pinned `cloud-app-manifest.json` portal files byte-untouched.
@@ -368,15 +373,15 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Contract Snapshot
 
-- Security/policy/auth surfaces (2): `tests/trust_privacy_contract_test.ts`, `trust/procurement-packet.js`
+- Security/policy/auth surfaces (3): `services/security-governance-integration/index.html`, `tests/trust_privacy_contract_test.ts`, `trust/procurement-packet.js`
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `dd58ec83b2563b69f9c3fa25c626c0aa9d41bd5859f425d2d8d69e41255eabf1`
-- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (31 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `bd72dd0ef5391c63c27ea2955a91df67a83cc9811a88178ca387990b6ef21ea8`
+- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `services/` (16 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (33 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

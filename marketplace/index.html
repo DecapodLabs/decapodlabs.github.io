@@ -27,7 +27,7 @@
   <link rel="alternate" type="application/json" href="/marketplace/index.json" title="Decapod Marketplace Public Index">
   <link rel="icon" type="image/png" href="/assets/favicon.png?v=b130270d">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=b130270d">
-  <link rel="stylesheet" href="/marketplace/storefront.css" integrity="sha384-KKoSwxs/rfOHjnRDS3mIRvcXvz1WCxLy4bIDsIheGBf6Ng1rZq2vETWOoSdkG4LV" crossorigin="anonymous">
+  <link rel="stylesheet" href="/marketplace/storefront.css" integrity="sha384-WO9GL1PKFTB3qvF207vQzvFp3ZjGfcasByWI4UDqYNudmNt6WRkftTyUyDOD80W4" crossorigin="anonymous">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Decapod Marketplace | Official Decapod Plugins","url":"https://decapodlabs.ai/marketplace/","description":"Official Decapod Plugins for spatial intent, agent metacognition, KMS signing attestation, isolated sandboxing, and fleet coherence."}</script>
 </head>
 <body class="marketplace-page">
@@ -369,31 +369,66 @@
     </symbol>
   </svg>
 
-  <!-- Unified Decapod Labs Obsidian Sticky Navigation -->
+  <!-- Global Decapod Labs Obsidian Sticky Navigation -->
   <header class="nav nav-obsidian">
     <div class="wrap nav-content">
-      <a class="brand" href="/" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png" width="420" height="140" alt="Decapod Labs"></a>
-      <nav aria-label="Main">
+      <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
+      <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
         <a class="nav-marketplace" href="/marketplace/" aria-current="page">Marketplace</a>
+        <a class="nav-services" href="/services/">Services</a>
         <a href="/#features">Features</a>
         <a href="/#architecture">Architecture</a>
-        <a href="/products.html">Products</a>
+        <div class="nav-dropdown">
+          <a href="/products.html" class="nav-dropdown-trigger">Products <span class="nav-caret" aria-hidden="true">▾</span></a>
+          <div class="nav-dropdown-menu" role="group" aria-label="Products">
+            <a href="/#memoria" class="nav-dropdown-item">
+              <img class="nav-product-icon" src="/assets/icons/memoria.webp" alt="" width="28" height="28">
+              <span class="nav-dropdown-copy"><strong>Memoria</strong><span>Agent-operated Git second brain</span></span>
+            </a>
+            <a href="https://decapodlabs.ai/darkmatter/" class="nav-dropdown-item">
+              <img class="nav-product-icon" src="/assets/icons/darkmatter-mark.webp" alt="" width="28" height="28">
+              <span class="nav-dropdown-copy"><strong>Darkmatter</strong><span>Spatial workspace &amp; change provenance</span></span>
+            </a>
+            <a href="/decapod.html" class="nav-dropdown-item">
+              <img class="nav-product-icon" src="/assets/icons/decapod.webp?v=b130270d" alt="" width="28" height="28">
+              <span class="nav-dropdown-copy"><strong>Decapod</strong><span>Agent-operated governance kernel</span></span>
+            </a>
+            <a href="/clack/index.html" class="nav-dropdown-item">
+              <img class="nav-product-icon" src="/assets/icons/clack.webp" alt="" width="28" height="28">
+              <span class="nav-dropdown-copy"><strong>Clack</strong><span>Native macOS agent workspace</span></span>
+            </a>
+            <a href="/docs/darkmatter/amnion-and-tui/" class="nav-dropdown-item">
+              <img class="nav-product-icon" src="/assets/icons/amnion.webp" alt="" width="28" height="28">
+              <span class="nav-dropdown-copy"><strong>Amnion</strong><span>Terminal UI for governed agent work</span></span>
+            </a>
+          </div>
+        </div>
         <a href="/enterprise/">For teams</a>
         <a href="/research/">Research</a>
         <a href="https://decapodlabs.ai/docs/">Docs</a>
         <a class="nav-pricing" href="/#pricing">Pricing</a>
       </nav>
       <div class="nav-right-actions">
-        <a class="btn-github-auth" id="githubSignInBtn" href="https://api.decapodlabs.ai/auth?provider=github&amp;return_to=https%3A%2F%2Fdecapodlabs.ai%2Fmarketplace%2F">
-          <svg width="15" height="15" aria-hidden="true"><use href="#icon-github"/></svg>
-          <span>Sign in with GitHub</span>
-        </a>
-        <div class="account-chip" id="accountChip" hidden>
-          <span class="account-handle" id="accountHandle">@user</span>
-          <span class="account-tier-pill" id="accountTierPill">Free GitHub</span>
-          <button type="button" class="account-signout-btn" id="accountSignOutBtn">Sign out</button>
-        </div>
-        <a class="install" href="/docs/decapod/quickstart/">Install Decapod</a>
+        <a class="nav-icon-link" href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer" aria-label="Decapod Labs on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+        <a class="nav-talk" href="/contact/">Talk to us</a>
+        <a class="nav-cta" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>
+        <details class="dl-noscript-menu">
+          <summary aria-label="Open site menu"><span class="dl-burger-lines" aria-hidden="true"><span></span><span></span><span></span></span><span>Menu</span></summary>
+          <div class="dl-noscript-drawer" role="region" aria-label="Mobile navigation">
+            <a href="/marketplace/" aria-current="page">Marketplace</a>
+            <a href="/services/">Services</a>
+            <a href="/#features">Features</a>
+            <a href="/#architecture">Architecture</a>
+            <a href="/products.html">Products</a>
+            <a href="/enterprise/">For teams</a>
+            <a href="/research/">Research</a>
+            <a href="https://decapodlabs.ai/docs/">Docs</a>
+            <a href="/#pricing">Pricing</a>
+            <a href="/contact/">Talk to us</a>
+            <a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            <a class="dl-noscript-cta" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter →</a>
+          </div>
+        </details>
       </div>
     </div>
   </header>
@@ -431,6 +466,18 @@
                 <span>Purchased</span>
                 <span class="pill-count" id="purchasedCountBadge">0</span>
               </button>
+            </div>
+
+            <div class="header-auth-group">
+              <a class="btn-github-auth" id="githubSignInBtn" href="https://api.decapodlabs.ai/auth?provider=github&amp;return_to=https%3A%2F%2Fdecapodlabs.ai%2Fmarketplace%2F">
+                <svg width="15" height="15" aria-hidden="true"><use href="#icon-github"/></svg>
+                <span>Sign in with GitHub</span>
+              </a>
+              <div class="account-chip" id="accountChip" hidden>
+                <span class="account-handle" id="accountHandle">@user</span>
+                <span class="account-tier-pill" id="accountTierPill">Free GitHub</span>
+                <button type="button" class="account-signout-btn" id="accountSignOutBtn">Sign out</button>
+              </div>
             </div>
           </div>
         </div>
@@ -950,6 +997,7 @@
           <h3>Products</h3>
           <ul>
             <li><a href="/marketplace/" aria-current="page">Marketplace</a></li>
+            <li><a href="/services/">Services</a></li>
             <li><a href="/products.html">All Products</a></li>
             <li><a href="https://decapodlabs.ai/darkmatter/">Darkmatter →</a></li>
             <li><a href="/decapod.html">Decapod Kernel</a></li>
@@ -969,9 +1017,11 @@
           </ul>
         </div>
         <div class="footer-col">
-          <h3>Writing</h3>
+          <h3>Research</h3>
           <ul>
+            <li><a href="/films/">Films &amp; engineering sessions</a></li>
             <li><a href="/research/">Papers &amp; Studies</a></li>
+            <li><a href="/gate/">GATE: Cross-Host Proof</a></li>
             <li><a href="/trwa.html">The Right to Walk Away</a></li>
             <li><a href="/teea.html">Engineering Attention</a></li>
             <li><a href="/tbop.html">The Burden of Proof</a></li>

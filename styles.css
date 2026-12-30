@@ -292,7 +292,7 @@ pre code {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 18px;
   min-width: 0;
 }
 
@@ -361,6 +361,39 @@ pre code {
   color: #ffffff;
   background: rgba(124, 198, 232, 0.24);
   border-color: rgba(124, 198, 232, 0.58);
+}
+
+.nav-links > a.nav-services {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-weight: 580;
+  color: var(--ink);
+  background: rgba(11, 13, 17, 0.045);
+  border: 1px solid var(--border-strong);
+  transition: background 0.16s var(--ease-molecular), border-color 0.16s var(--ease-molecular), color 0.16s var(--ease-molecular);
+}
+
+.nav-links > a.nav-services:hover,
+.nav-links > a.nav-services[aria-current="page"] {
+  background: rgba(11, 13, 17, 0.095);
+  border-color: rgba(11, 13, 17, 0.34);
+  color: var(--ink);
+}
+
+.nav.nav-obsidian .nav-links > a.nav-services {
+  color: #f8f6f1;
+  background: rgba(248, 246, 241, 0.07);
+  border: 1px solid rgba(248, 246, 241, 0.22);
+}
+
+.nav.nav-obsidian .nav-links > a.nav-services:hover,
+.nav.nav-obsidian .nav-links > a.nav-services[aria-current="page"] {
+  color: #ffffff;
+  background: rgba(248, 246, 241, 0.15);
+  border-color: rgba(248, 246, 241, 0.44);
 }
 
 .nav-links > a.nav-pricing {
@@ -10318,22 +10351,53 @@ html.dl-mobile-nav-open {
   }
 
   .nav-links {
-    gap: 14px;
+    gap: 11px;
+  }
+
+  .nav-links > a,
+  .nav-dropdown-trigger {
+    font-size: 13px;
+  }
+
+  .nav-links > a.nav-marketplace,
+  .nav-links > a.nav-services {
+    padding: 3px 9px;
+  }
+}
+
+@media (max-width: 1120px) {
+  .nav-links {
+    gap: 9px;
+  }
+
+  .nav-links > a,
+  .nav-dropdown-trigger {
+    font-size: 12.5px;
+  }
+
+  .nav-links > a.nav-marketplace,
+  .nav-links > a.nav-services {
+    padding: 3px 8px;
+  }
+
+  .nav-right-actions .nav-talk {
+    display: none;
   }
 }
 
 @media (max-width: 1080px) {
   .nav-links {
-    gap: 10px;
+    gap: 8px;
   }
 
   .nav-links > a,
   .nav-dropdown-trigger {
-    font-size: 12.6px;
+    font-size: 12.2px;
   }
 
-  .nav-links > a.nav-marketplace {
-    padding: 3px 9px;
+  .nav-links > a.nav-marketplace,
+  .nav-links > a.nav-services {
+    padding: 3px 8px;
   }
 
   .nav-right-actions .nav-talk {
@@ -10555,3 +10619,179 @@ html.dl-mobile-nav-open {
     transition: opacity 0.15s ease;
   }
 }
+
+/* ============================================================================
+   INSTITUTIONAL ELITENESS, DARK-SURFACE CONTRAST & ARCHITECTURAL MATERIALITY
+   ============================================================================ */
+
+/* Elevated scrolled obsidian navigation depth & crisp hairline light catch */
+.nav.nav-obsidian {
+  transition: background-color 0.24s var(--ease-molecular), box-shadow 0.24s var(--ease-molecular), border-color 0.24s var(--ease-molecular);
+}
+
+.nav.nav-obsidian.is-scrolled {
+  background: rgba(5, 7, 11, 0.97);
+  border-bottom-color: rgba(245, 242, 234, 0.12);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.05), 0 14px 38px rgba(0, 0, 0, 0.48);
+}
+
+/* Dark-surface .text-link contrast (WCAG AAA #7cc6e8 on #06070a) across all obsidian covers & pages */
+.decapod-cover .text-link,
+.dl-obsidian-page .text-link,
+.products-page .text-link,
+.assurance-page .text-link {
+  color: #7cc6e8;
+  border-bottom-color: rgba(124, 198, 232, 0.4);
+}
+
+.decapod-cover .text-link:hover,
+.dl-obsidian-page .text-link:hover,
+.products-page .text-link:hover,
+.assurance-page .text-link:hover {
+  color: #ffffff;
+  border-bottom-color: #7cc6e8;
+}
+
+/* Machined dark-glass inline code chips on obsidian covers & sections */
+.decapod-cover code,
+.dl-obsidian-page code,
+.products-page code,
+.research-cover code,
+.dm-pillars-section code,
+.home-install code {
+  background: rgba(248, 246, 241, 0.075);
+  border: 1px solid rgba(248, 246, 241, 0.14);
+  color: #eef4fc;
+  padding: 0.12em 0.44em;
+  border-radius: 5px;
+}
+
+.decapod-cover pre code,
+.dl-obsidian-page pre code,
+.products-page pre code,
+.dl-copybar code {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+/* /decapod.html monograph cover rhythm & optical measure */
+.decapod-cover-split {
+  align-items: start;
+  gap: 28px 56px;
+}
+
+.decapod-cover-lead {
+  font-size: clamp(15.5px, 1.15vw, 17px);
+  line-height: 1.72;
+  color: rgba(248, 246, 241, 0.8);
+  max-width: 62ch;
+  text-wrap: pretty;
+}
+
+.decapod-cover-lead strong {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.decapod-chapter-index {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 24px 64px rgba(0, 0, 0, 0.48);
+}
+
+.decapod-chapter-index a {
+  position: relative;
+  transition: background-color 0.2s var(--ease-molecular), color 0.2s var(--ease-molecular);
+}
+
+.decapod-chapter-index a::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: linear-gradient(90deg, rgba(214, 62, 31, 0.85), rgba(124, 198, 232, 0.45), transparent);
+  opacity: 0;
+  transition: opacity 0.22s var(--ease-molecular);
+}
+
+.decapod-chapter-index a:hover::before {
+  opacity: 1;
+}
+
+/* Tabular figures & optical heading balance across telemetry, metrics, pricing & tables */
+.dm-hud-telemetry,
+.pricing-amount,
+.product-tier-price,
+.dl-metric-cell strong,
+.dl-table-price,
+.dl-mono-meta,
+.dl-data-table td {
+  font-variant-numeric: tabular-nums;
+}
+
+.capabilities-heading h2,
+.dl-section-head h2,
+.swarm-heading h2,
+.closing-layout h2,
+.marketplace-showcase-head h2 {
+  text-wrap: balance;
+}
+
+/* Refined obsidian glass & hairline specular elevation across primary architectural cards */
+.dm-pillars-section .capability-cell,
+.dm-component-card,
+.swarm-proof-card,
+.marketplace-pillar-card,
+.pricing-card,
+.dl-panel,
+.dl-arch-stage,
+.dl-evidence-tier {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 16px 40px rgba(0, 0, 0, 0.34);
+  transition: border-color 0.22s var(--ease-molecular), transform 0.22s var(--ease-molecular), box-shadow 0.24s var(--ease-molecular), background-color 0.22s var(--ease-molecular);
+}
+
+.dm-pillars-section .capability-cell:hover,
+.dm-component-card:hover,
+.swarm-proof-card:hover,
+.marketplace-pillar-card:hover,
+.dl-arch-stage:hover {
+  border-color: rgba(248, 246, 241, 0.22);
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 24px 56px rgba(0, 0, 0, 0.5);
+}
+
+.pricing-card.is-pro {
+  box-shadow: inset 0 1px 0 rgba(124, 198, 232, 0.28), 0 28px 68px rgba(0, 0, 0, 0.52);
+}
+
+/* Clean rounded bezel on Google Calendar booking embed to prevent inverted corner bleed */
+.dl-booking-embed-host {
+  isolation: isolate;
+  clip-path: inset(0 round 12px);
+}
+
+/* Monument footer institutional top hairline & column hierarchy */
+.footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(248, 246, 241, 0.16) 24%, rgba(214, 62, 31, 0.34) 50%, rgba(248, 246, 241, 0.16) 76%, transparent 100%);
+  pointer-events: none;
+}
+
+.footer-col h3 {
+  letter-spacing: 0.11em;
+}
+
+.footer-col a {
+  text-underline-offset: 3px;
+}
+
+.footer-col a:hover {
+  color: #ffffff;
+}
+
