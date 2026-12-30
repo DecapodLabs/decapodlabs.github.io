@@ -142,7 +142,7 @@
       "availability": "unavailable",
       "pricing_tier": "paid",
       "outside_paid_grid": false,
-      "account_requirement": "Works with Free GitHub Account",
+      "account_requirement": "Requires Darkmatter Pro",
       "verified_release_present": false,
       "downloadable": false,
       "purchase_enabled": false,
