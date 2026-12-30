@@ -460,6 +460,8 @@ function siteHeader(): string {
   <div class="wrap nav-content">
     <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
     <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
+      <a class="nav-marketplace" href="/marketplace/">Marketplace</a>
+      <a class="nav-services" href="/services/">Services</a>
       <a href="/#architecture">Architecture</a>
       <a href="/#features">Features</a>
       <div class="nav-dropdown">
@@ -553,6 +555,7 @@ function siteFooter(): string {
       <p>&copy; Decapod Labs. Documentation is built reproducibly from each product repository.</p>
     </div>
     <nav class="footer-links" aria-label="Footer">
+      <a href="/services/">Services</a>
       <a href="/docs/">Docs Hub</a>
       <a href="/docs/memoria/">Memoria</a>
       <a href="/docs/decapod/">Decapod</a>

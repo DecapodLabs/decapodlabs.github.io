@@ -8,6 +8,13 @@ import {
   transitionReleaseHoldState,
 } from '../marketplace/catalog.mjs';
 import { LOCAL_SAMPLE_FIXTURES, buildLocalSkillDraft, inspectSkillDocument, parseLocalSkillDraft } from '../marketplace/skill-preview.mjs';
+import {
+  describeOfferPurchaseGate,
+  findServiceOffer,
+  formatUsdCents,
+  parseCheckoutReturnParams,
+  readServicesCatalog,
+} from '../services/catalog.mjs';
 import { verifyLaunch } from './check-launch.ts';
 const origin = 'https://site.invalid';
 const publicOrigin = 'https://decapodlabs.ai';
@@ -62,6 +69,18 @@ const checkedDocs = [
   'pricing/index.html',
   'pricing.html',
   'proof.html',
+  'services/index.html',
+  'services/ai-readiness-assessment/index.html',
+  'services/software-integrity-audit/index.html',
+  'services/engineering-organization-assessment/index.html',
+  'services/governed-ai-adoption/index.html',
+  'services/custom-intelligence-engineering/index.html',
+  'services/security-governance-integration/index.html',
+  'services/enterprise-ai-integration/index.html',
+  'services/engineering-transformation/index.html',
+  'services/fractional-cto/index.html',
+  'services/embedded-ai-engineering/index.html',
+  'services/managed-engineering-capability/index.html',
 ];
 let localAssets = 0, anchors = 0, jsonLdBlocks = 0;
 const canonicalTitles = new Set<string>();
@@ -212,6 +231,7 @@ const marketplaceNavDocs = [
   'decapod.html',
   'marketplace/index.html',
   'marketplace/creator/index.html',
+  'services/index.html',
   'enterprise/index.html',
   'assurance/index.html',
   'trust/index.html',
@@ -223,6 +243,17 @@ const marketplaceNavDocs = [
   'clack/index.html',
   'status/index.html',
 ];
+function extractPrimaryNavLinks(html: string): Array<{ href: string; label: string; attrs: string }> {
+  const header = html.match(/<header\b[^>]*>[\s\S]*?<\/header>/i)?.[0];
+  if (!header) return [];
+  const nav = header.match(/<nav\b[^>]*>[\s\S]*?<\/nav>/i)?.[0];
+  if (!nav) return [];
+  return [...nav.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)].map(m => ({
+    attrs: m[1],
+    href: m[1].match(/\bhref="([^"]+)"/i)?.[1] ?? '',
+    label: m[2].replace(/<[^>]+>/g, '').trim(),
+  }));
+}
 for (const doc of marketplaceNavDocs) {
   const html = await Deno.readTextFile(doc);
   const firstLink = extractFirstPrimaryNavLink(html);
@@ -231,6 +262,14 @@ for (const doc of marketplaceNavDocs) {
   }
   if (doc === 'marketplace/index.html' && !/\baria-current="page"/i.test(firstLink.attrs)) {
     throw Error('marketplace_nav_missing_aria_current');
+  }
+  const navLinks = extractPrimaryNavLinks(html);
+  const secondLink = navLinks[1];
+  if (!secondLink || secondLink.href !== '/services/' || secondLink.label !== 'Services') {
+    throw Error(`services_not_second_nav_link:${doc}`);
+  }
+  if (doc === 'services/index.html' && !/\baria-current="page"/i.test(secondLink.attrs)) {
+    throw Error('services_nav_missing_aria_current');
   }
 }
 const marketplaceHtml = await Deno.readTextFile('marketplace/index.html');
@@ -415,6 +454,106 @@ const sriVerifiedCount = (await verifyDocumentSri('marketplace/index.html', mark
   (await verifyDocumentSri('marketplace/creator/index.html', creatorHtml));
 if (sriVerifiedCount < 4) throw Error('missing_marketplace_sri_hashes');
 
+// Services storefront canonical catalog, SRI, DOM-sink, negative-control, and privacy boundary checks.
+const servicesCatalogRaw = await Deno.readTextFile('services/catalog.json');
+const servicesCatalog = readServicesCatalog(servicesCatalogRaw);
+if (servicesCatalog.schema !== 'decapod.services.catalog.v1' ||
+    servicesCatalog.catalog_version !== 'services_2026_12_29_v1' ||
+    servicesCatalog.live_checkout_enabled !== false ||
+    servicesCatalog.offers.length !== 11) {
+  throw Error('invalid_services_catalog_baseline');
+}
+const expectedServicesPricing: ReadonlyArray<[string, string, number, string]> = [
+  ['svc.ai-readiness-assessment', 'ai-readiness-assessment', 750000, '$7,500'],
+  ['svc.software-integrity-audit', 'software-integrity-audit', 1500000, '$15,000'],
+  ['svc.engineering-org-assessment', 'engineering-organization-assessment', 2500000, '$25,000'],
+  ['svc.governed-ai-adoption', 'governed-ai-adoption', 3500000, '$35,000'],
+  ['svc.custom-intelligence-engineering', 'custom-intelligence-engineering', 5000000, 'From $50,000'],
+  ['svc.security-governance-integration', 'security-governance-integration', 7500000, 'From $75,000'],
+  ['svc.enterprise-ai-integration', 'enterprise-ai-integration', 12500000, 'From $125,000'],
+  ['svc.engineering-transformation', 'engineering-transformation', 25000000, 'From $250,000'],
+  ['svc.fractional-cto', 'fractional-cto', 2000000, 'From $20,000/mo'],
+  ['svc.embedded-ai-engineering', 'embedded-ai-engineering', 4000000, 'From $40,000/mo'],
+  ['svc.managed-engineering-capability', 'managed-engineering-capability', 10000000, 'From $100,000/mo'],
+];
+let servicesSriCount = await verifyDocumentSri('services/index.html', await Deno.readTextFile('services/index.html'));
+if (servicesSriCount < 2) throw Error('missing_services_index_sri');
+
+const privateLeakRe = new RegExp(
+  '\\b' + ['propo', 'dus'].join('') + '\\b|#(?:118[1-6]|98[1-3]|1079|1178)\\b',
+  'i',
+);
+const servicesMjsFiles = ['services/catalog.mjs', 'services/storefront.mjs'] as const;
+for (const mjsPath of servicesMjsFiles) {
+  const src = await Deno.readTextFile(mjsPath);
+  if (/\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval|Function)\b/.test(src)) {
+    throw Error(`unsafe_dom_or_eval_sink:${mjsPath}`);
+  }
+  if (src.includes('\u2014') || privateLeakRe.test(src)) {
+    throw Error(`services_hygiene_violation:${mjsPath}`);
+  }
+}
+const servicesCss = await Deno.readTextFile('services/services.css');
+if (servicesCss.includes('\u2014') || privateLeakRe.test(servicesCss)) {
+  throw Error('services_hygiene_violation:services/services.css');
+}
+if (servicesCatalogRaw.includes('\u2014') || privateLeakRe.test(servicesCatalogRaw)) {
+  throw Error('services_hygiene_violation:services/catalog.json');
+}
+
+for (let i = 0; i < expectedServicesPricing.length; i++) {
+  const [expId, expSlug, expCents, expDisplay] = expectedServicesPricing[i];
+  const offer = servicesCatalog.offers[i];
+  if (!offer || offer.id !== expId || offer.slug !== expSlug ||
+      offer.starting_price_cents !== expCents || offer.price_display !== expDisplay ||
+      formatUsdCents(offer.starting_price_cents, offer.billing_model) !== expDisplay) {
+    throw Error(`services_canonical_pricing_mismatch:${expId}`);
+  }
+  if (findServiceOffer(servicesCatalog, expSlug)?.id !== expId) {
+    throw Error(`services_lookup_mismatch:${expSlug}`);
+  }
+  const gate = describeOfferPurchaseGate(offer, { available: false, live_checkout_enabled: false });
+  if (gate.live_checkout_ready !== false) {
+    throw Error(`services_offline_gate_must_stay_closed:${expId}`);
+  }
+  const pagePath = `services/${expSlug}/index.html`;
+  const pageHtml = await Deno.readTextFile(pagePath);
+  if (!pageHtml.includes(`<link rel="canonical" href="${publicOrigin}/services/${expSlug}/">`) ||
+      !pageHtml.includes(expDisplay) ||
+      !pageHtml.includes('class="nav-services" href="/services/" aria-current="page"')) {
+    throw Error(`services_offer_page_contract_mismatch:${pagePath}`);
+  }
+  if (pageHtml.includes('\u2014') || privateLeakRe.test(pageHtml)) {
+    throw Error(`services_hygiene_violation:${pagePath}`);
+  }
+  const pageSri = await verifyDocumentSri(pagePath, pageHtml);
+  if (pageSri < 2) throw Error(`missing_services_offer_sri:${pagePath}`);
+  servicesSriCount += pageSri;
+}
+if (servicesSriCount < 24) throw Error('insufficient_services_sri_hashes');
+
+// Services negative controls: invalid catalog payloads and redirect settlement claims must fail closed.
+const parsedCatalogObj = JSON.parse(servicesCatalogRaw);
+for (const mutated of [
+  { ...parsedCatalogObj, schema: 'decapod.services.invalid.v0' },
+  { ...parsedCatalogObj, offers: parsedCatalogObj.offers.slice(0, 10) },
+  { ...parsedCatalogObj, offers: parsedCatalogObj.offers.map((o: Record<string, unknown>, idx: number) => idx === 0 ? { ...o, starting_price_cents: -100 } : o) },
+  { ...parsedCatalogObj, offers: parsedCatalogObj.offers.map((o: Record<string, unknown>, idx: number) => idx === 0 ? { ...o, name: '<script>x</script>' } : o) },
+  { ...parsedCatalogObj, offers: parsedCatalogObj.offers.map((o: Record<string, unknown>, idx: number) => idx === 0 ? { ...o, margin_pct: 80 } : o) },
+]) {
+  let rejected = false;
+  try {
+    readServicesCatalog(JSON.stringify(mutated));
+  } catch (err) {
+    if (err instanceof Error && err.message === 'invalid_services_catalog') rejected = true;
+  }
+  if (!rejected) throw Error('services_catalog_accepted_invalid_payload');
+}
+const returnSuccess = parseCheckoutReturnParams('?checkout=success&quote=Q-2026-001&service=ai-readiness-assessment');
+if (!returnSuccess.present || returnSuccess.state !== 'success' || returnSuccess.settlement_confirmed !== false || returnSuccess.should_scrub_url !== true) {
+  throw Error('services_checkout_return_contract_failed');
+}
+
 // Exercise SKILL.md creator preview positive and negative controls offline.
 const freeInspect = await inspectSkillDocument({
   sourceText: LOCAL_SAMPLE_FIXTURES.free.source,
@@ -464,4 +603,4 @@ if (!tamperedRejected) throw Error('creator_tampered_draft_was_admitted');
 for (const script of ['main.js', 'pricing.js']) new Function(await Deno.readTextFile(script));
 if (!localAssets || !anchors) throw Error('unexpected_document_shape');
 await verifyLaunch();
-console.log(JSON.stringify({scope:'static_source',documents:checkedDocs.length,marketplace_first_nav_docs:marketplaceNavDocs.length,local_assets:localAssets,fragment_links:anchors,json_ld_blocks:jsonLdBlocks,sitemap_urls:sitemapUrls.length,sri_verified:sriVerifiedCount,javascript_compiled:true,fragment_resolution_controls:4,hosted_purchase_verified:false}));
+console.log(JSON.stringify({scope:'static_source',documents:checkedDocs.length,marketplace_first_nav_docs:marketplaceNavDocs.length,services_offers:servicesCatalog.offers.length,local_assets:localAssets,fragment_links:anchors,json_ld_blocks:jsonLdBlocks,sitemap_urls:sitemapUrls.length,sri_verified:sriVerifiedCount + servicesSriCount,javascript_compiled:true,fragment_resolution_controls:4,hosted_purchase_verified:false}));

@@ -251,7 +251,7 @@ Deno.test('Visible Marketplace storefront unifies Decapod Labs Obsidian + Swiss 
   assert(sbIdx && /KMS/i.test(sbIdx.summary) && !/sandbox|egress|confinement/i.test(sbIdx.summary), 'marketplace/index.json Shattered Box summary must reflect KMS signing keys');
 
   // Verify Unified Decapod Labs Obsidian + Swiss Gallery Paper Design System (exact header, circular emblem, paper floor, disciplined palette, unified multi-column footer).
-  assert(html.includes('<header class="nav nav-obsidian">') && html.includes('<nav aria-label="Main">') && html.includes('href="/#features"') && html.includes('href="/enterprise/"'), 'header must use unified Decapod Labs nav-obsidian classes and site navigation');
+  assert(html.includes('<header class="nav nav-obsidian">') && html.includes('<nav class="nav-links nav-links-editorial" aria-label="Site navigation">') && html.includes('class="nav-services" href="/services/">Services</a>') && html.includes('href="/#features"') && html.includes('href="/enterprise/"'), 'header must use unified Decapod Labs nav-obsidian classes and site navigation with Services');
   assert(html.includes('<footer class="footer">') && html.includes('footer-monument') && html.includes('Local-first · Zero covert analytics'), 'footer must match unified Decapod Labs multi-column footer');
   assert(css.includes('/assets/decapod-labs-mark.svg'), 'storefront.css must render official circular Decapod Labs emblem via /assets/decapod-labs-mark.svg');
   assert(css.includes('/assets/fonts/Geist-Variable.woff2') && css.includes('/assets/fonts/GeistMono-Variable.woff2'), 'storefront.css must load self-hosted Geist & Geist Mono fonts');

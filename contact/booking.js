@@ -197,8 +197,85 @@
     };
   }
 
+  var SERVICE_INQUIRY_CATALOG = {
+    'ai-readiness-assessment': { name: 'AI Readiness Assessment', price: '$7,500', duration: '1 week', gate: 'Terms & capacity confirmation required' },
+    'software-integrity-audit': { name: 'Software Integrity Audit', price: '$15,000', duration: '2 weeks', gate: 'Terms & capacity confirmation required' },
+    'engineering-organization-assessment': { name: 'Engineering Organization Assessment', price: '$25,000', duration: '2-3 weeks', gate: 'Terms & capacity confirmation required' },
+    'governed-ai-adoption': { name: 'Governed AI Adoption', price: '$35,000', duration: '30 days (4 weeks)', gate: 'Qualified pilot SOW required' },
+    'custom-intelligence-engineering': { name: 'Custom Intelligence Engineering', price: 'From $50,000', duration: '4-8 weeks', gate: 'Scoped proposal & signed SOW' },
+    'security-governance-integration': { name: 'Security & Governance Integration', price: 'From $75,000', duration: '6-10 weeks', gate: 'Scoped proposal & signed SOW' },
+    'enterprise-ai-integration': { name: 'Enterprise AI Integration', price: 'From $125,000', duration: '8-16 weeks', gate: 'Scoped proposal & signed SOW' },
+    'engineering-transformation': { name: 'Engineering Transformation', price: 'From $250,000', duration: '16-24 weeks', gate: 'Multi-phase proposal & signed SOW' },
+    'fractional-cto': { name: 'Fractional CTO', price: 'From $20,000/mo', duration: 'Quarterly minimum (3 mo)', gate: 'Signed quarterly retainer agreement' },
+    'embedded-ai-engineering': { name: 'Embedded AI Engineering', price: 'From $40,000/mo', duration: 'Quarterly minimum (3 mo)', gate: 'Signed quarterly retainer agreement' },
+    'managed-engineering-capability': { name: 'Managed Engineering Capability', price: 'From $100,000/mo', duration: 'Annual minimum (12 mo)', gate: 'Signed annual managed agreement' },
+  };
+
+  function resolveServiceInquiryParam(search) {
+    try {
+      var params = new URLSearchParams(typeof search === 'string' ? search : '');
+      var slug = (params.get('service') || '').trim().toLowerCase();
+      if (!slug || !Object.prototype.hasOwnProperty.call(SERVICE_INQUIRY_CATALOG, slug)) {
+        return null;
+      }
+      var item = SERVICE_INQUIRY_CATALOG[slug];
+      var rawQuote = (params.get('quote') || '').trim();
+      var quote = /^[A-Za-z0-9][A-Za-z0-9_-]{3,63}$/.test(rawQuote) ? rawQuote : '';
+      return {
+        slug: slug,
+        name: item.name,
+        price: item.price,
+        duration: item.duration,
+        gate: item.gate,
+        path: '/services/' + slug + '/',
+        quote: quote,
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function renderServiceInquiryBanner() {
+    if (typeof document === 'undefined' || typeof globalScope.location === 'undefined') return;
+    var host = document.getElementById('serviceInquiryContext');
+    if (!host) return;
+    var selected = resolveServiceInquiryParam(globalScope.location.search || '');
+    if (!selected) {
+      host.hidden = true;
+      return;
+    }
+    host.hidden = false;
+    host.setAttribute('data-selected-service', selected.slug);
+    var kicker = document.createElement('p');
+    kicker.className = 'dl-kicker';
+    kicker.textContent = 'SELECTED SERVICE INQUIRY';
+    var heading = document.createElement('p');
+    var strong = document.createElement('strong');
+    strong.textContent = selected.name + ' (' + selected.price + ' · ' + selected.duration + ')';
+    heading.appendChild(strong);
+    var detail = document.createElement('p');
+    detail.textContent =
+      'Qualification gate: ' + selected.gate + '.' +
+      (selected.quote ? ' Quote reference: ' + selected.quote + '.' : '') +
+      ' Select a 30-minute discovery window below to confirm scope, capacity, and next steps.';
+    var links = document.createElement('div');
+    links.className = 'dl-action-row';
+    var backLink = document.createElement('a');
+    backLink.className = 'dl-btn dl-btn-ghost';
+    backLink.href = selected.path;
+    backLink.textContent = 'Review ' + selected.name + ' scope →';
+    var allLink = document.createElement('a');
+    allLink.className = 'dl-btn dl-btn-ghost';
+    allLink.href = '/services/';
+    allLink.textContent = 'Browse all 11 services';
+    links.appendChild(backLink);
+    links.appendChild(allLink);
+    host.replaceChildren(kicker, heading, detail, links);
+  }
+
   function initBrowserBookingSurface() {
     if (typeof document === 'undefined') return;
+    renderServiceInquiryBanner();
     var root = document.getElementById('bookingSurface');
     if (!root) return;
     var tzEl = document.getElementById('bookingTimezone');
@@ -334,6 +411,7 @@
     validateBookingContextInput: validateBookingContextInput,
     createSubmissionGuard: createSubmissionGuard,
     evaluateBookingSurfaceState: evaluateBookingSurfaceState,
+    resolveServiceInquiryParam: resolveServiceInquiryParam,
     initBrowserBookingSurface: initBrowserBookingSurface,
   };
 

@@ -1,5 +1,16 @@
 # Interfaces
 
+## Unified Global Navigation, Services Storefront & Marketplace Header/Footer Interface (`code_01mb2efaxx6pzgj1`)
+
+- **Global Header & Monument Footer Contract (all site-owned routes, `main.js`, `scripts/build-docs.ts`):**
+  - Primary nav order across all site-owned headers: `Marketplace` (`/marketplace/`) -> `Services` (`/services/`) -> `Features` (`/#features`) -> `Architecture` (`/#architecture`) -> `Products` (`/products.html`, dropdown strictly listing `Memoria`, `Darkmatter`, `Decapod`, `Clack`, `Amnion`) -> `For teams` (`/enterprise/`) -> `Research` (`/research/`) -> `Docs` (`https://decapodlabs.ai/docs/`) -> `Pricing` (`/#pricing`), followed by GitHub icon, `Talk to us`, `Open Darkmatter`, and pure-CSS mobile drawer including both `Marketplace` and `Services`.
+  - Canonical 4-column monument footer (`Products`, `Platform` / `Platform & Services`, `Research`, `Trust & Agents`) including `/marketplace/`, `/services/`, and `/trust/index.html` across all primary public pages including `/marketplace/`, `/marketplace/creator/`, `/services/`, and `/clack/`.
+- **Services Storefront Routes & Modules (`/services/`, 11 `/services/<slug>/` routes, `/services/catalog.json`, `services/catalog.mjs`, `services/storefront.mjs`, `contact/booking.js`):**
+  - Publishes `GET /services/`, all 11 canonical `/services/<slug>/` pages with unique titles, descriptions, JSON-LD `OfferCatalog`/`Service` USD offers, `sitemap.xml` and `llms.txt` entries, and pinned SHA-384 SRI hashes on `/services/services.css` and `/services/storefront.mjs`.
+  - Exports `ALLOWED_CHECKOUT_RETURN_STATES`, `readServicesCatalog`, `findServiceOffer`, `formatUsdCents`, `describeOfferPurchaseGate`, `parseCheckoutReturnParams`, and `validateQuoteId` from `services/catalog.mjs`; `buildConsultationHref`, `evaluateAssessmentGateSubmission`, `filterOffersByTier`, and `normalizeLiveCatalogResponse` from `services/storefront.mjs`; and `resolveServiceInquiryParam` from `contact/booking.js`.
+- **Marketplace Routes (`/marketplace/`, `/marketplace/creator/`):**
+  - Renders the identical global `<header class="nav nav-obsidian">` and 4-column monument footer while hosting `#githubSignInBtn`, `#accountChip`, and `#launchPluginBtn` cleanly in `.launch-bar`, with refreshed SHA-384 SRI hashes on `marketplace/storefront.css` and `marketplace/creator/creator.css`.
+
 ## Canonical Research Publications Registry & Discovery Surfaces (`arch_01mb27g87dcgpnez`, `#386`)
 
 - **`GET /research/publications.json` (`research/publications.json`):**
@@ -883,8 +894,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c8e5cbb456f39f5622b629c2a5f4a0d5359a8a41441fe1bcfa051e4b5af6067e`
-- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (30 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `7a02f0db92b7dcb6237624e51263cab625a1bdec7e2f98753e9e601718b885e1`
+- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `services/` (16 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (32 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

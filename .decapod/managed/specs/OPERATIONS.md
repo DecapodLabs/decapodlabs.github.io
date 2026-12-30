@@ -1,5 +1,10 @@
 # Operations
 
+## Unified Services Storefront & Institutional Uplift Qualification (`code_01mb2efaxx6pzgj1`)
+
+- **Dual-Root Static Site Verification & Full 31-Suite Offline Deno Qualification (`scripts/check-site.ts`, `.decapod/config.toml`, `tests/services_storefront_test.ts`, `tests/nav_marketplace_eliteness_test.ts`, `tests/molecular_continuity_test.ts`, `tests/marketplace_storefront_appstore_test.ts`, `tests/research_publications_386_test.ts`):** Verify BOTH Pass 1 (accepted `origin/main` `scripts/check-site.ts`, `sri_verified: 4`) and Pass 2 (candidate `scripts/check-site.ts`, `documents: 30`, `marketplace_first_nav_docs: 16`, `services_offers: 11`, `sri_verified: 28`, `sitemap_urls: 89`) plus all 31 offline Deno test suites (`150/150` passing) with reconciled `[proof.required_profile].reviewed_sources_digest` in `.decapod/config.toml` and zero changes to `cloud-app-manifest.json`'s 106 portal files.
+- **Multi-Viewport Browser Visual Audit & Post-Deploy Live Verification:** Verify `/`, `/marketplace/`, `/services/`, and `/services/ai-readiness-assessment/` in real Headless Chrome CDP at `1440x900` and `390x844` confirming `0px` horizontal overflow, `0` console/page errors, and visually inspected screenshots. Qualify through containerized Dual-Root `decapod validate --verbose --format json` (`publication_ready: true`), merge into `main`, close superseded `#383` and `#384`, wait for `pages-build-deployment` + auto-triggered `Marketplace live-origin smoke check`, and verify live HTTP `200` on `/services/`, `/services/ai-readiness-assessment/`, and `/marketplace/`.
+
 ## Site-Wide Prelaunch Label Scrub Qualification (`code_01mb2393xkw7e445`)
 
 - **Offline Static, Deno & Gatekeeper Verification (`scripts/check-site.ts`, `tests/marketplace_storefront_appstore_test.ts`):** Verify untouched `scripts/check-site.ts` (Dual-Root Pass 1 + Pass 2 parity), all 28 offline Deno suites (`137/137` passing including the new site-wide zero-Prelaunch regression check), `decapod govern gatekeeper check` (`0` violations), containerized Dual-Root `decapod validate --verbose --format json` (`publication_ready: true`), merge into `main`, `pages-build-deployment` completion, and post-deploy `Marketplace live-origin smoke check`.
@@ -258,8 +263,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c8e5cbb456f39f5622b629c2a5f4a0d5359a8a41441fe1bcfa051e4b5af6067e`
-- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (30 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `7a02f0db92b7dcb6237624e51263cab625a1bdec7e2f98753e9e601718b885e1`
+- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `services/` (16 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (32 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

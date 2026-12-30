@@ -1,5 +1,11 @@
 # Intent
 
+## Services Storefront & Institutional Eliteness Uplift Unification (`code_01mb2efaxx6pzgj1`)
+
+Combine the Decapod Labs Services Storefront (`#383`) and Estate-Wide Institutional Eliteness Uplift (`#384`) cleanly atop `main` (`05b4e4b3`), preserving all landed Marketplace, Research, and portal invariants while unifying navigation, typography, contrast, and footers across `decapodlabs.ai`:
+- **First-Class `Services` Navigation & Complete 11-Offer Storefront (`/services/`, `services/<slug>/`, `services/{catalog.json,catalog.mjs,storefront.mjs,services.css}`, `contact/{index.html,booking.js}`, `sitemap.xml`, `llms.txt`, `scripts/build-docs.ts`):** Place `<a class="nav-services" href="/services/">Services</a>` directly after `Marketplace` across desktop headers, mobile drawers, zero-JS `/specs/` and Marketplace drawers, docs templates, and footers. Publish `/services/` plus all 11 canonical offer pages (`AI Readiness Assessment` `$7,500`, `Software Integrity Audit` `$15,000`, `Engineering Organization Assessment` `$25,000`, `Governed AI Adoption` `$35,000`, `Custom Intelligence Engineering` `From $50,000`, `Security & Governance Integration` `From $75,000`, `Enterprise AI Integration` `From $125,000`, `Engineering Transformation` `From $250,000`, `Fractional CTO` `From $20,000/mo`, `Embedded AI Engineering` `From $40,000/mo`, `Managed Engineering Capability` `From $100,000/mo`) with `decapod.services.catalog.v1`, fail-closed offline checkout gates (`live_checkout_enabled: false`), allowlisted `/contact/?service=<slug>` inquiry banners, and enterprise procurement/IP/BYOA/BYOH FAQ.
+- **Deduplicated `Products` Dropdown, Full Global Header/Footer on `/marketplace/` & `/marketplace/creator/`, and Institutional Contrast Polish (`styles.css`, `clack/{index.html,clack.css}`, `marketplace/{index.html,storefront.css}`, `marketplace/creator/{index.html,creator.css}`, `main.js`, primary HTML routes):** Remove duplicate `Marketplace` entries from every `Products` dropdown and mobile `COMPONENTS` drawer (keeping strictly Memoria, Darkmatter, Decapod, Clack, Amnion), render the full global `<header class="nav nav-obsidian">` (`Marketplace` -> `Services` -> `Features` -> `Architecture` -> `Products` -> `For teams` -> `Research` -> `Docs` -> `Pricing` + GitHub icon, `Talk to us`, `Open Darkmatter`, pure-CSS drawer) and canonical 4-column monument footer across all primary public routes including `/marketplace/` and `/marketplace/creator/` (with live GitHub Sign-In / `#accountChip` cleanly seated in the Marketplace command bar), enforce WCAG AAA `#7cc6e8` on `#06070a` dark-surface `.text-link` contrast, machined dark-glass `<code>` chips, `/contact/` booking embed corner clip, and `.nav-obsidian` header on `clack/index.html`, while preserving 100% of `Shattered Box` KMS/Pro, `oh-my-sandbox`, `Enable` free CTA, zero `Prelaunch`, `/research/` canonical publications registry + `ahr@decapodlabs.ai`, and all 106 `cloud-app-manifest.json` portal files.
+
 ## Canonical Research Publications Index, Archival v1 Lineage & alphaXiv Discovery (`arch_01mb27g87dcgpnez`, `#386`)
 
 Synchronize `decapodlabs.ai`'s research surfaces (`research/publications.json`, `research/index.html`, `research/research.css`, `decapod.html#research`, and `llms.txt`) with the canonical public corpus `DecapodLabs/research` (`registry/publications.json`, exported at commit `ff88726b046f04a75fb3b26d5f984555507e5fac`, institutional research contact `ahr@decapodlabs.ai`) while preserving 100% of historical archival access, existing site tests, zero `U+2014` em-dashes, zero AI-disclosure boilerplate, zero fabricated DOIs or placeholder alphaXiv URLs, untouched `assets/brand-provenance.json`, and all 106 SHA-256-pinned portal files in `cloud-app-manifest.json`:
@@ -766,7 +772,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 415 across `.github/` (3), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (340), `darkmatter-stage.js/` (1), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (10), `shared/` (2), `signup/` (1), `status/` (1), `tests/` (30), `trust/` (1), `whole-system/` (2)
+- Tracked significant codebase files: 433 across `.github/` (3), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (340), `darkmatter-stage.js/` (1), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (10), `services/` (16), `shared/` (2), `signup/` (1), `status/` (1), `tests/` (32), `trust/` (1), `whole-system/` (2)
 - Core modules: 0 | Workflows: 3 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -774,8 +780,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c8e5cbb456f39f5622b629c2a5f4a0d5359a8a41441fe1bcfa051e4b5af6067e`
-- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (30 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `7a02f0db92b7dcb6237624e51263cab625a1bdec7e2f98753e9e601718b885e1`
+- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `services/` (16 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (32 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
