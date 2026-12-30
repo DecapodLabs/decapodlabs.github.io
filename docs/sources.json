@@ -19,7 +19,7 @@
       "manifest": "docs/docs.json",
       "route": "/docs/decapod/",
       "status": "published",
-      "summary": "Repo-native governance kernel for AI coding agents: isolated workspaces, living specs, and commit-specific proof gates.",
+      "summary": "Industrial-grade, repo-native governance kernel operated autonomously by AI coding agents: shared intent, isolated custody, living specs, and commit-bound proof gates.",
       "fallback_url": "https://github.com/DecapodLabs/decapod"
     },
     {
@@ -28,7 +28,7 @@
       "manifest": "docs/docs.json",
       "route": "/docs/darkmatter/",
       "status": "published",
-      "summary": "Spatial software observatory and TUI for understanding system topology, change provenance, and fleet coherence.",
+      "summary": "Spatial engineering plane and TUI uniting spatial intent, system topology, change provenance, and fleet coherence.",
       "fallback_url": "https://decapodlabs.ai/darkmatter/"
     }
   ]

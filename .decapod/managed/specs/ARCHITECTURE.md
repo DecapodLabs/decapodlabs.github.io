@@ -302,7 +302,7 @@ The site serves the generated browser bundle for release `20261221-snapshot-sess
 
 ## Decapod book migration
 
-When Decapod master lacks `docs/docs.json`, `scripts/build-docs.ts` uses `scripts/decapod-book.json` and checks the chapter list against `docs/book/src/SUMMARY.md`. When upstream `docs/docs.json` is present (including `workflows/clean-clone-continuity.md` from `DecapodLabs/decapod#2618`), `scripts/build-docs.ts` reads the upstream manifest as primary and merges any fallback-manifest pages whose Markdown source exists in the upstream repository (such as `reference/nix.md`, linked from `scripts/decapod-overview.md`) so internal book links always resolve cleanly during `docs-publish.yml`. The portal renders its overview, configuration, task access and consumer validation guides from site Markdown. The same Markdown supplies article text, headings, snippets and search text. Other chapters come from the public checkout. The renderer preserves named anchors without injecting raw HTML, respects nested fences and wrapped list items, and keeps other products in search during partial builds.
+When Decapod master lacks `docs/docs.json`, `scripts/build-docs.ts` uses `scripts/decapod-book.json` and checks the chapter list against `docs/book/src/SUMMARY.md`. When upstream `docs/docs.json` is present (including `workflows/clean-clone-continuity.md` from `DecapodLabs/decapod#2618`), `scripts/build-docs.ts` reads the upstream manifest as primary and merges any fallback-manifest pages whose Markdown source exists in the upstream repository (such as `reference/nix.md`, linked from `scripts/decapod-overview.md`) so internal book links always resolve cleanly during `docs-publish.yml`. The portal renders its overview, configuration, task access and consumer validation guides from site Markdown. The same Markdown supplies article text, headings, snippets and search text. Quickstart and the single-agent and multi-agent guides use published HTML and matching search records. Other chapters come from the public checkout. The hub renderer combines the published introduction and portability section with product summaries from the registry and live guide counts and release badges. The renderer preserves named anchors without injecting raw HTML, respects nested fences and wrapped list items, and keeps other products in search during partial builds.
 
 ## Context governance at handoff (#264)
 
@@ -704,7 +704,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6d42263101df270211722fbba17e79aebb9f611b1d92b2fbd17e596edb4abde3`
+- Repository signal fingerprint: `48af4a0166e096418ede683f66eab01fc9f77521f4a68da53e4db1e73c73338e`
 - Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (16 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (34 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -384,7 +384,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6d42263101df270211722fbba17e79aebb9f611b1d92b2fbd17e596edb4abde3`
+- Repository signal fingerprint: `48af4a0166e096418ede683f66eab01fc9f77521f4a68da53e4db1e73c73338e`
 - Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (16 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (34 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -413,7 +413,7 @@ Public assurance sections on `/trust/`, `/decapod.html#security-assurance`, and 
 
 ## Documentation source disclosure
 
-`scripts/build-docs.ts` requires site approval for a public editor. Only the site book may select local Markdown. A missing book, missing selected Markdown file or ambiguous route stops the build. Imported chapter text can carry separate links, so `tests/publication_provenance_test.ts` also checks the exported guides, search index and site registry for source references before publication.
+`scripts/build-docs.ts` requires site approval for a public editor. Only the site book may select local Markdown. A missing book, missing selected Markdown file or ambiguous route stops the build. A retained HTML chapter must have the expected canonical URL, a public site editor and exactly one search record for that route, product and title. Only the site book may request retention. Imported chapter text can carry separate links, so `tests/publication_provenance_test.ts` also checks the exported guides, search index and site registry for source references before publication.
 
 ## Static asset integrity & zero-egress navigation boundary (arch_01m8z4ht88va7b64)
 

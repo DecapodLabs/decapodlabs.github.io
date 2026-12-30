@@ -2,6 +2,9 @@
   "schema_version": "1.0.0",
   "product": "decapod",
   "site_sources": {
+    "Quickstart": "published",
+    "Single-Agent Workflow": "published",
+    "Multi-Agent Coordination": "published",
     "Overview": "decapod-overview.md",
     "Config (config.toml)": "decapod-config.md",
     "Darkmatter Boundary": "decapod-task-access.md",

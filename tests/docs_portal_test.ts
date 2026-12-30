@@ -6,6 +6,7 @@ import {
   DECAPOD_SPONSOR_URL,
   extractCargoVersion,
   renderDecapodSponsor,
+  renderHub,
   renderHubCards,
   resolveDecapodSponsorVariant,
   type BuildIo,
@@ -13,6 +14,19 @@ import {
 import { checkDocsInputs } from "./support/docs-export.ts";
 
 Deno.test("documentation inputs require matching public routes or an exact reviewed export", checkDocsInputs);
+
+Deno.test("regeneration preserves the published hub guidance, product copy and continuity links", async () => {
+  const { products } = JSON.parse(await Deno.readTextFile("docs/sources.json"));
+  const entries = JSON.parse(await Deno.readTextFile("docs/search-index.json"));
+  const rendered = renderHub(renderHubCards(products, new Map(), entries));
+  const published = await Deno.readTextFile("docs/index.html");
+  const main = published.match(/<main id="main">[\s\S]*?<\/main>/)?.[0];
+  // A partial build has no upstream release versions. Guide counts still come from the index.
+  const withoutVersion = (html: string) => html.replace(/(<span class="docs-badge docs-badge-accent">)[^<]+/g, "$1");
+  if (!main || withoutVersion(rendered) !== withoutVersion(main)) throw new Error("Docs hub content differs after regeneration");
+  if (!rendered.includes('href="#right-to-leave"') || !rendered.includes('id="right-to-leave"') ||
+    !rendered.includes('href="/research/cases/right-to-leave/"')) throw new Error("Missing portability guide or case study");
+});
 
 Deno.test("unified docs hub and Memoria routes exist with canonical metadata and accessibility baseline", async () => {
   const requiredPages = [
@@ -260,6 +274,48 @@ Deno.test("site copy supplies the article and search together even when the upst
   throw new Error("Unexpected change of a site chapter route");
 });
 
+Deno.test("site HTML chapters keep their search records without upstream Markdown or a checkout", async () => {
+  const { products } = JSON.parse(await Deno.readTextFile("docs/sources.json"));
+  const source = products.find((p: { id: string }) => p.id === "decapod");
+  const book = JSON.parse(await Deno.readTextFile(source.fallback_manifest));
+  const previous: Parameters<typeof buildProduct>[3] = JSON.parse(await Deno.readTextFile("docs/search-index.json"));
+  for (const section of book.sections) {
+    section.pages = section.pages.filter((page: { title: string }) => book.site_sources[page.title] === "published");
+  }
+  book.site_sources = Object.fromEntries(Object.entries(book.site_sources).filter(([, file]) => file === "published"));
+  const render = async (records: typeof previous) => {
+    const search: typeof previous = [];
+    await buildProduct(source, "offline", source.fallback_manifest, search, {
+      previous: records, copyImages: false, fileExists: async () => false,
+      readTextFile: async (path) => {
+        if (path === source.fallback_manifest) return JSON.stringify(book);
+        if (path.endsWith("/SUMMARY.md")) return "";
+        if (path.startsWith("./docs/decapod/")) return await Deno.readTextFile(path);
+        throw new Error(`Unexpected input: ${path}`);
+      },
+      writeTextFile: async (path) => {
+        if (path !== "docs/decapod/llms.txt") throw new Error(`Unexpected write: ${path}`);
+      },
+    });
+    return search;
+  };
+  const search = await render(previous);
+  if (search.length !== 3 || search.some((entry) => !previous.includes(entry) ||
+    !entry.text.includes("Humans do not interface with Decapod.") ||
+    /decapod (?:govern artifacts checkpoint|workspace publish|todo done)/.test(entry.text))) {
+    throw new Error("Published guides and their search records must stay together");
+  }
+  for (const records of [[], [...previous, search[0]]]) {
+    try {
+      await render(records);
+    } catch (error) {
+      if (String(error).includes("Missing or mismatched published chapter")) continue;
+      throw error;
+    }
+    throw new Error("Missing or duplicate published search record passed");
+  }
+});
+
 Deno.test("checked-in guides publish only reviewed editor destinations", async () => {
   const index = JSON.parse(await Deno.readTextFile("docs/search-index.json"));
   const { products } = JSON.parse(await Deno.readTextFile("docs/sources.json"));
@@ -270,7 +326,7 @@ Deno.test("checked-in guides publish only reviewed editor destinations", async (
       if (book.site_sources[title]) siteFiles.set(book.route_base + (slug ? slug + "/" : ""), book.site_sources[title]);
     }
   }
-  if (siteFiles.size !== 4) throw new Error("Missing reviewed site chapters");
+  if (siteFiles.size !== 7) throw new Error("Missing reviewed site chapters");
   for (const { product, url } of index) {
     const html = await Deno.readTextFile(`.${url}index.html`);
     const edits = [...html.matchAll(/class="docs-edit-link" href="([^"]+)"/g)];
@@ -281,8 +337,9 @@ Deno.test("checked-in guides publish only reviewed editor destinations", async (
     }
     const { repo, branch, docs_root } = public_source;
     const siteFile = siteFiles.get(url);
+    const sitePath = siteFile === "published" ? `${url.slice(1)}index.html` : `scripts/${siteFile}`;
     const correct = siteFile
-      ? edits[0]?.[1] === `https://github.com/DecapodLabs/decapodlabs.github.io/edit/main/scripts/${siteFile}`
+      ? edits[0]?.[1] === `https://github.com/DecapodLabs/decapodlabs.github.io/edit/main/${sitePath}`
       : edits[0]?.[1].startsWith(`https://github.com/${repo}/edit/${branch}/${docs_root}/`);
     if (edits.length !== 1 || !correct) {
       throw new Error(`Missing or unexpected public editor on ${url}`);
