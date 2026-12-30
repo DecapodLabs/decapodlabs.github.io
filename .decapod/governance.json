@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "3f5d4756b1a7bed1c8bd57b1ef5c563f766b40ee",
+    "accepted_commit": "05b4e4b3f2a2937b7e862509c737519351c3afa0",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -175,14 +175,14 @@
     }
   },
   "change": {
-    "id": "change_01MB29PFXZNVC0RDTVMTHMNQDY",
-    "base_commit": "3f5d4756b1a7bed1c8bd57b1ef5c563f766b40ee",
+    "id": "change_01MB2EK1FES8VVFPKRWEC2VEVR",
+    "base_commit": "05b4e4b3f2a2937b7e862509c737519351c3afa0",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim_research_sync_ahr_386": {
-      "statement": "research/publications.json, research/index.html, decapod.html#research, and llms.txt match DecapodLabs/research@ff88726b exact PDF SHA-256 digests (DL-RES-001 18dd474c..., DL-RES-002 7c1f1f1a...), surface institutional contact ahr@decapodlabs.ai on /research/ and llms.txt, contain zero personal Gmail leaks, and pass all 141 Deno tests including #72 redaction scan.",
-      "falsifier": "Any SHA-256 mismatch, missing ahr@decapodlabs.ai, personal Gmail leak, or failure in scripts/check-site.ts, deno test, or decapod validate.",
+    "claim_research_pass2_sync_386": {
+      "statement": "research/publications.json, research/index.html, decapod.html#research, and llms.txt match DecapodLabs/research@b7473caa8deb4d53bf3d68df423a2e547c4e4619 Pass-2 monographs (DL-RES-001 37 pp SHA-256 674d7f45..., DL-RES-002 27 pp SHA-256 0b64dfee...) with accurate Pass-2 theorem/evidence summaries, ahr@decapodlabs.ai on /research/ and llms.txt, zero emails on decapod.html, zero U+2014, and zero AI-disclosure strings.",
+      "falsifier": "Any SHA-256 or page-count mismatch, missing Pass-2 summary marker, email PII on decapod.html, personal Gmail leak, or failure in check-site.ts, deno test, or decapod validate.",
       "status": "supported",
       "proof_refs": [
         "scripts/check-site.ts PASS; deno test --allow-read --allow-env --allow-net (141/141 PASS)"
@@ -191,13 +191,13 @@
   },
   "checkpoints": [
     {
-      "id": "chk_research_sync_ahr_386",
-      "summary": "Sync recompiled PDF SHA-256 digests and ahr@decapodlabs.ai research contact (#386 follow-up)",
-      "input_digest": "sha256:149a801464ba342661e3cbd79c52729b6fe5dca4039da1ff8a8c9bac86cafc6c"
+      "id": "chk_research_pass2_sync_386",
+      "summary": "Pass-2 final sync: DL-RES-001 (37 pp, 674d7f45...) and DL-RES-002 (27 pp, 0b64dfee...) from DecapodLabs/research@b7473caa (#386)",
+      "input_digest": "sha256:06dc4982d5ec22ca7c12d8fc4410f279ed841821bf849244946865b3d58415f9"
     }
   ],
   "intents": {
-    "intent:change_01MB29PFXZNVC0RDTVMTHMNQDY": {
+    "intent:change_01MB2EK1FES8VVFPKRWEC2VEVR": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -207,14 +207,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB29PFXZNVC0RDTVMTHMNQDY",
+      "id": "intent:change_01MB2EK1FES8VVFPKRWEC2VEVR",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Sync recompiled PDF SHA-256 digests and ahr@decapodlabs.ai contact for research index (#386 follow-up)",
-      "refined_intent": "Sync recompiled PDF SHA-256 digests and ahr@decapodlabs.ai contact for research index (#386 follow-up)",
+      "raw_intent": "Pass-2 sync for decapodlabs.ai research index: 37pp/27pp, SHA-256s, theorem summaries (#386)",
+      "refined_intent": "Pass-2 sync for decapodlabs.ai research index: 37pp/27pp, SHA-256s, theorem summaries (#386)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -227,7 +227,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Sync research/publications.json, research/index.html, decapod.html#research, llms.txt, and tests/research_publications_386_test.ts with DecapodLabs/research@ff88726b046f04a75fb3b26d5f984555507e5fac (PDF SHA-256s 18dd474c... and 7c1f1f1a...) and institutional research contact ahr@decapodlabs.ai while keeping decapod.html free of email PII per #72.",
+      "intent": "Sync research/publications.json, research/index.html, decapod.html#research, llms.txt, and tests/research_publications_386_test.ts with Pass-2 DecapodLabs/research@b7473caa8deb4d53bf3d68df423a2e547c4e4619 (DL-RES-001 37 pp SHA-256 674d7f45..., DL-RES-002 27 pp SHA-256 0b64dfee..., updated Pass-2 theorem and empirical summaries).",
       "phases": [],
       "proof_hooks": [
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
@@ -239,51 +239,51 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Follow-up sync updates PDF SHA-256 digests and surfaces institutional research contact ahr@decapodlabs.ai without changing site or validator architecture.",
-          "reviewed_code_fingerprint": "c8e5cbb456f39f5622b629c2a5f4a0d5359a8a41441fe1bcfa051e4b5af6067e",
-          "reviewed_diff_fingerprint": "1c3344b9ff07c2c10be02575b8556b921e29ab2e60628aacd3cd1dad857d7d62",
+          "reason": "Pass-2 monograph sync updates page counts, PDF SHA-256 digests, and card summaries without altering site or validator architecture.",
+          "reviewed_code_fingerprint": "81a156e6364ac43de6566de27e28379a5cf37c7541cf9c8cda6d006f9e082883",
+          "reviewed_diff_fingerprint": "6a8b46369535095609ea2a80661191b7840dd8a43706eace67e043f36baba533",
           "spec_material_hash": "209ada7d03b2152dbe6edf595039c7bca4fad5f27f1bc0851c52450a44177283"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated documented DL-RES-001/DL-RES-002 PDF SHA-256 digests (18dd474c..., 7c1f1f1a...) from DecapodLabs/research@ff88726b and institutional contact ahr@decapodlabs.ai.",
-          "reviewed_code_fingerprint": "c8e5cbb456f39f5622b629c2a5f4a0d5359a8a41441fe1bcfa051e4b5af6067e",
-          "reviewed_diff_fingerprint": "1c3344b9ff07c2c10be02575b8556b921e29ab2e60628aacd3cd1dad857d7d62",
-          "spec_material_hash": "40eacec1bf75015f8d5e8a7d5546cecfbf8d45e9d6d4c10baafa9b49cc7937ed"
+          "reason": "Synced Pass-2 DecapodLabs/research@b7473caa8deb4d53bf3d68df423a2e547c4e4619 page counts (37 pp / 27 pp), PDF SHA-256 digests (674d7f45... / 0b64dfee...), and Pass-2 theorem/evidence summaries across /research/, /decapod.html#research, and /llms.txt.",
+          "reviewed_code_fingerprint": "81a156e6364ac43de6566de27e28379a5cf37c7541cf9c8cda6d006f9e082883",
+          "reviewed_diff_fingerprint": "6a8b46369535095609ea2a80661191b7840dd8a43706eace67e043f36baba533",
+          "spec_material_hash": "3677a4f9f67c5f11d04742a3baaa018a1c71beaf258e4a2aab24c028677557fe"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Static GitHub Pages deployment and workflows unchanged.",
-          "reviewed_code_fingerprint": "c8e5cbb456f39f5622b629c2a5f4a0d5359a8a41441fe1bcfa051e4b5af6067e",
-          "reviewed_diff_fingerprint": "1c3344b9ff07c2c10be02575b8556b921e29ab2e60628aacd3cd1dad857d7d62",
+          "reviewed_code_fingerprint": "81a156e6364ac43de6566de27e28379a5cf37c7541cf9c8cda6d006f9e082883",
+          "reviewed_diff_fingerprint": "6a8b46369535095609ea2a80661191b7840dd8a43706eace67e043f36baba533",
           "spec_material_hash": "9c3a52da6f67c27f4f6fcbaa504ef8b03d21c567e4a8cec42d82d869bc78dc4e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Zero new network egress or scripts; kept decapod.html free of email PII per #72 redaction scan while surfacing mailto:ahr@decapodlabs.ai on /research/ and llms.txt and adding negative control rejecting personal Gmail.",
-          "reviewed_code_fingerprint": "c8e5cbb456f39f5622b629c2a5f4a0d5359a8a41441fe1bcfa051e4b5af6067e",
-          "reviewed_diff_fingerprint": "1c3344b9ff07c2c10be02575b8556b921e29ab2e60628aacd3cd1dad857d7d62",
+          "reason": "Zero new egress, scripts, or portal bundle edits; preserved ahr@decapodlabs.ai on /research/ and llms.txt, zero email PII on decapod.html per #72, and negative controls against personal Gmail and U+2014.",
+          "reviewed_code_fingerprint": "81a156e6364ac43de6566de27e28379a5cf37c7541cf9c8cda6d006f9e082883",
+          "reviewed_diff_fingerprint": "6a8b46369535095609ea2a80661191b7840dd8a43706eace67e043f36baba533",
           "spec_material_hash": "e3d2468740f4bb7b89ffb1ab6f36a93378740125bfb9ee191485c8e5bf472ac1"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Sync recompiled PDF SHA-256 digests and ahr@decapodlabs.ai contact for research index (#386 follow-up)",
+      "title": "Pass-2 sync for decapodlabs.ai research index: 37pp/27pp, SHA-256s, theorem summaries (#386)",
       "todo_ids": [
-        "arch_01mb29nd6m83dk4n"
+        "arch_01mb2ega1p2g584m"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798594918Z"
+      "updated_at": "1798600187Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:21afa7487b993e7e3a66a4a3dcd200e637170bfc6306506ba75c157d70a5eab2",
+      "artifact_hash": "sha256:80053845fd4e92d5372b46405ad2aa68c9d2b180ae699c14063ddf39c084805c",
       "checks": [
         {
           "name": "deno-test-suite",
@@ -299,20 +299,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB29PFXZNVC0RDTVMTHMNQDY",
+            "intent_id": "intent:change_01MB2EK1FES8VVFPKRWEC2VEVR",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB29PFXZNVC0RDTVMTHMNQDY",
+            "intent_id": "intent:change_01MB2EK1FES8VVFPKRWEC2VEVR",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB29PG2139Y467GR7E18H71D",
+            "detail": "trajectory:branch_01MB2EK1Q7JR4T3F72N0JX9GFA",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB29PFXZNVC0RDTVMTHMNQDY",
+            "intent_id": "intent:change_01MB2EK1FES8VVFPKRWEC2VEVR",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -321,10 +321,10 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB29PG2139Y467GR7E18H71D": {
+          "branch_01MB2EK1Q7JR4T3F72N0JX9GFA": {
             "evidence_only": true,
-            "id": "branch_01MB29PG2139Y467GR7E18H71D",
-            "intent_id": "intent:change_01MB29PFXZNVC0RDTVMTHMNQDY",
+            "id": "branch_01MB2EK1Q7JR4T3F72N0JX9GFA",
+            "intent_id": "intent:change_01MB2EK1FES8VVFPKRWEC2VEVR",
             "steps": [
               {
                 "action": "verification",
@@ -338,7 +338,7 @@
                   "tests/research_publications_386_test.ts",
                   ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/INTERFACES.md",
-                  "Synced DL-RES-001 (18dd474cfd56e070254ef2c40a57e02760960db00eb6424d5ce5f055db815bf8) and DL-RES-002 (7c1f1f1a98bb479bc8864ea92c10ea55389de32065de8d77a48fd6cd6141a2d3) from DecapodLabs/research@ff88726b046f04a75fb3b26d5f984555507e5fac; surfaced ahr@decapodlabs.ai on /research/ and llms.txt; scripts/check-site.ts and 141/141 Deno tests passed."
+                  "Pass-2 sync from DecapodLabs/research@b7473caa8deb4d53bf3d68df423a2e547c4e4619: DL-RES-001 37 pp (674d7f45...) and DL-RES-002 27 pp (0b64dfee...) plus Pass-2 theorem/evidence summaries synced across /research/, decapod.html, and llms.txt; scripts/check-site.ts and 141/141 Deno tests passed."
                 ],
                 "proof_refs": [
                   "static-source",
@@ -359,12 +359,12 @@
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
         "deno test --allow-read --allow-env --allow-net"
       ],
-      "destination": "Clean follow-up PR off origin/main (3f5d4756) syncing recompiled PDF SHA-256s and ahr@decapodlabs.ai contact (#386)",
+      "destination": "Clean Pass-2 follow-up PR off origin/main (05b4e4b3) syncing 37pp/27pp, PDF SHA-256s, and Pass-2 theorem/empirical summaries (#386)",
       "evidence": [
-        "Synced DL-RES-001 (18dd474cfd56e070254ef2c40a57e02760960db00eb6424d5ce5f055db815bf8) and DL-RES-002 (7c1f1f1a98bb479bc8864ea92c10ea55389de32065de8d77a48fd6cd6141a2d3) from DecapodLabs/research@ff88726b046f04a75fb3b26d5f984555507e5fac; surfaced ahr@decapodlabs.ai on /research/ and llms.txt; scripts/check-site.ts and 141/141 Deno tests passed."
+        "Pass-2 sync from DecapodLabs/research@b7473caa8deb4d53bf3d68df423a2e547c4e4619: DL-RES-001 37 pp (674d7f45...) and DL-RES-002 27 pp (0b64dfee...) plus Pass-2 theorem/evidence summaries synced across /research/, decapod.html, and llms.txt; scripts/check-site.ts and 141/141 Deno tests passed."
       ],
       "inspected_files": [],
-      "intent_id": "intent:change_01MB29PFXZNVC0RDTVMTHMNQDY",
+      "intent_id": "intent:change_01MB2EK1FES8VVFPKRWEC2VEVR",
       "modified_files": [
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
@@ -380,10 +380,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MB29PG2139Y467GR7E18H71D",
+      "run_id": "branch_01MB2EK1Q7JR4T3F72N0JX9GFA",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "arch_01mb29nd6m83dk4n",
+      "task_id": "arch_01mb2ega1p2g584m",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
