@@ -1,5 +1,14 @@
 # Intent
 
+## Canonical Research Publications Index, Archival v1 Lineage & alphaXiv Discovery (`arch_01mb27g87dcgpnez`, `#386`)
+
+Synchronize `decapodlabs.ai`'s research surfaces (`research/publications.json`, `research/index.html`, `research/research.css`, `decapod.html#research`, and `llms.txt`) with the canonical public corpus `DecapodLabs/research` (`registry/publications.json`, exported at commit `4dd5262`) while preserving 100% of historical archival access, existing site tests, zero `U+2014` em-dashes, zero AI-disclosure boilerplate, zero fabricated DOIs or placeholder alphaXiv URLs, untouched `assets/brand-provenance.json`, and all 106 SHA-256-pinned portal files in `cloud-app-manifest.json`:
+- **Canonical Site Registry Mirror (`research/publications.json`):** Publish the verbatim machine-readable registry for all 6 canonical studies (`DL-RES-001` through `DL-RES-006`) carrying exact PDF SHA-256 digests (`1fd3ec68577b9f068ce39007fa3413d422b0209333994523477b2b8ed66c0b4b` for `DL-RES-001`, 30 pages; `50be3e265dd163f67729325f501a3cd16e326d496f818e3a26ed7788947f534f` for `DL-RES-002`, 23 pages), BibTeX entries, corpus and source-repository links, archival v1 lineage (`d7ef845109e2093b113f0a6ba77b544ff7f12c1cc32e452d8091a40ce354c68d`), honest `peer_reviewed: false`, `doi: null`, `alphaxiv_url: null`, and explicit `planned_not_executed` status for `DL-RES-006`.
+- **Institutional Research Index (`research/index.html`, `research/research.css`):** Lead prominently with the two flagship formal monographs while strictly distinguishing Foundational Theory (`DL-RES-001`, *Accountable Agentic Engineering: Architectural Foundations of Cognitive Coherence in Autonomous Systems*, preserving full Archival v1 July 2026 *Accountable Agentic Execution* lineage) from General CS Architectural Theory & Ecosystem Empirical Proof (`DL-RES-002`, *Authority Is Not Intelligence: Architectural Independence in Autonomous Computational Systems*, preserving `#2694` open ruleset closure and negative/overhead results). Present the canonical `DecapodLabs/research` corpus and portfolio (`DL-RES-003`..`DL-RES-005` formalized dossiers plus `DL-RES-006` cross-host conformance protocol with OpenComputer strictly `planned_not_executed`), enrich Schema.org JSON-LD with `ScholarlyArticle` entries (zero fake DOIs), and retain `#evidence-ladder`, all 6 empirical case cards, archival reports, founder essays, official wordmarks, and `#researchShareLink` intact.
+- **Cross-Surface Alignment & Fail-Closed Regression Coverage (`decapod.html`, `llms.txt`, `tests/research_publications_386_test.ts`):** Align `decapod.html#research` and `llms.txt` (`
+
+## Research and applications`) onto `DL-RES-001`, `DL-RES-002`, `DecapodLabs/research`, `research/publications.json`, preserved Archival v1 lineage (retaining Study F hypothesis/protocol disclosures), and `planned_not_executed` OpenComputer status, backed by positive and fail-closed negative controls in `tests/research_publications_386_test.ts` plus real Headless Chrome visual/overflow verification at `1440x900` and `390x844`.
+
 ## Site-Wide Marketplace Copy Alignment & Stale Prelaunch Label Scrub (`code_01mb2393xkw7e445`)
 
 Replace all remaining stale `"Prelaunch"` Marketplace navigation, badge, kicker, bullet, command-palette, and mobile-drawer labels across `decapodlabs.ai` (`index.html`, `products.html`, `decapod.html`, `main.js`, and `research/cases/right-to-leave/index.html`) with crisp, accurate commercial framing (`Signed Official Decapod Plugins`, `DECAPOD MARKETPLACE · SIGNED BINARIES`, `OFFICIAL DECAPOD PLUGINS · SIGNED BINARIES`) matching the unified `/marketplace/` storefront while preserving honest `Coming soon` status for third-party publishing, zero `U+2014` em-dashes, untouched `scripts/check-site.ts` and `.decapod/config.toml`, and all 106 SHA-256-pinned portal files in `cloud-app-manifest.json`.
@@ -757,7 +766,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 414 across `.github/` (3), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (340), `darkmatter-stage.js/` (1), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (10), `shared/` (2), `signup/` (1), `status/` (1), `tests/` (29), `trust/` (1), `whole-system/` (2)
+- Tracked significant codebase files: 415 across `.github/` (3), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (340), `darkmatter-stage.js/` (1), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (10), `shared/` (2), `signup/` (1), `status/` (1), `tests/` (30), `trust/` (1), `whole-system/` (2)
 - Core modules: 0 | Workflows: 3 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -765,8 +774,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d1a281798a3094e356e3fabc464c7fed6909b40b8c10c42921c2902783adc318`
-- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (29 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `bb93f6feb7284b6436c9915bdc6388028196f12e7f7a4eba7519d96dcd42065b`
+- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (30 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

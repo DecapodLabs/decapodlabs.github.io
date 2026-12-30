@@ -1,0 +1,227 @@
+{
+  "schema_version": "1.0.0",
+  "derived_from": "https://github.com/DecapodLabs/research/blob/main/registry/publications.json",
+  "updated_at_utc": "2026-12-30T01:00:00Z",
+  "peer_review_notice": "Preprints and technical reports are not peer-reviewed journal or conference publications unless explicitly marked peer_reviewed: true.",
+  "studies": [
+    {
+      "study_id": "DL-RES-001",
+      "slug": "accountable-agentic-engineering",
+      "kind": "foundational_position",
+      "title": "Accountable Agentic Engineering: Architectural Foundations of Cognitive Coherence in Autonomous Systems",
+      "authors": [
+        "Alex H. Raber"
+      ],
+      "affiliation": "Decapod Labs",
+      "version": "2.0.0-preprint-candidate",
+      "status": "ready_for_author_review",
+      "status_label": "Preprint Candidate (Ready for Author Review)",
+      "peer_reviewed": false,
+      "date": "2026-12-29",
+      "abstract": "Contemporary architectures for autonomous artificial intelligence treat reasoning continuity as a property of individual sessions, expanding context windows, or long-lived conversational processes. Under realistic engineering conditions (long horizons, model turnover, harness heterogeneity, and concurrent modification of shared state), session-centered continuity collapses structurally. This paper establishes the architectural foundations of the computational organization of intelligence built on a contrary thesis: the architecture of autonomous intelligence must be designed for continuity of the undertaking, not continuity of intelligence. We demarcate this discipline from agent orchestration, tool connectivity, and authorization infrastructure; formalize the versioned governing state G_t = (I_t, K_t, A_t, T_t, E_t) over turning-over populations P_t = H_t U M_t; prove the orthogonality of Cognitive Coherence to consensus, consistency, alignment, and pointwise correctness; formalize Spatial Intent, Externally Mediated Metacognition, Epistemic Custody, Compositional Correctness, and Candidate-Bound Evidence; pair every formal proposition with an explicit Boundary of Validity and Counterexample; and ground the theory in version-pinned apparatus evidence from Decapod and Memoria.",
+      "doi": null,
+      "alphaxiv_url": null,
+      "alphaxiv_receipt_id": null,
+      "pdf_sha256": "1fd3ec68577b9f068ce39007fa3413d422b0209333994523477b2b8ed66c0b4b",
+      "pdf_pages": 30,
+      "bibtex": "@techreport{raber2026aae,\n  author      = {Raber, Alex H.},\n  title       = {Accountable Agentic Engineering: Architectural Foundations of Cognitive Coherence in Autonomous Systems},\n  institution = {Decapod Labs},\n  year        = {2026},\n  month       = dec,\n  url         = {https://github.com/DecapodLabs/research/tree/main/studies/DL-RES-001-accountable-agentic-engineering}\n}",
+      "evidence_tier": "Foundational Position + Apparatus Evidence (Tiers A-D)",
+      "links": {
+        "corpus_url": "https://github.com/DecapodLabs/research/tree/main/studies/DL-RES-001-accountable-agentic-engineering",
+        "source_repository": "https://github.com/DecapodLabs/accountable-agentic-execution",
+        "alphaxiv_url": null,
+        "pdf_url": "https://raw.githubusercontent.com/DecapodLabs/research/main/studies/DL-RES-001-accountable-agentic-engineering/Accountable_Agentic_Engineering.pdf",
+        "tex_url": "https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-001-accountable-agentic-engineering/Accountable_Agentic_Engineering.tex",
+        "bib_url": "https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-001-accountable-agentic-engineering/aae_references.bib",
+        "manifest_url": "https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-001-accountable-agentic-engineering/MANIFEST.json",
+        "citation_cff_url": "https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-001-accountable-agentic-engineering/CITATION.cff",
+        "reproducibility_manifest_url": "https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-001-accountable-agentic-engineering/REPRODUCIBILITY_MANIFEST.json"
+      },
+      "archival_predecessors": [
+        {
+          "label": "Archival v1 (July 2026)",
+          "title": "Intent, Custody, Trajectory, and Proof: Toward Accountable Execution in Agentic Software Engineering",
+          "date": "2026-07-13",
+          "archive_path": "studies/DL-RES-001-accountable-agentic-engineering/archive/v1/Accountable_Agentic_Execution.pdf",
+          "source_url": "https://github.com/DecapodLabs/accountable-agentic-execution/tree/archive/v1-accountable-agentic-execution",
+          "pdf_sha256": "d7ef845109e2093b113f0a6ba77b544ff7f12c1cc32e452d8091a40ce354c68d"
+        }
+      ]
+    },
+    {
+      "study_id": "DL-RES-002",
+      "slug": "authority-is-not-intelligence",
+      "kind": "empirical_companion",
+      "title": "Authority Is Not Intelligence: Architectural Independence in Autonomous Computational Systems",
+      "authors": [
+        "Alex H. Raber"
+      ],
+      "affiliation": "Decapod Labs",
+      "version": "1.0.0-preprint-candidate",
+      "status": "ready_for_author_review",
+      "status_label": "Preprint Candidate (Ready for Author Review)",
+      "peer_reviewed": false,
+      "date": "2026-12-30",
+      "abstract": "Contemporary autonomous systems routinely collapse four orthogonal computational concerns into a single model session, orchestration host, or tool-connectivity layer: Intelligence (I), Execution (X), Knowledge (K), and Authority (Phi). This paper establishes a general computer science architectural theory of architectural independence and governance invariance under computational substitution. We formalize a four-plane labeled transition system (I, X, K, Phi) coupled through an asymmetric bidirectional governance feedback loop, separate compatibility, composability, substitutability, and governance invariance using weak simulation and refinement mappings, prove sufficiency and impossibility theorems (Theorems 1 and 2), classify enforcement across five strictly ordered strata (S0 through S4), and construct six explicit counterexamples. Grounded in multi-stratum evidence across the Decapod Labs ecosystem -- strictly separating non-controlled routine heterogeneous engineering (OpenCode, Antigravity, Codex, Pincher v0.3.1) from controlled hash-pinned qualifications (Decapod v0.183.0-v0.201.2, Memoria v0.1.1-v0.3.0, unmodified Omnigent 0.27.0, rootless Podman oci_confined, and hosted GitHub Ruleset 30477505) -- we preserve every negative result, overhead trade-off (4.43x cost, 9.05x tokens, 5.59x wall-clock time on a trivial 20-line fixture), unavailable telemetry field, low-N boundary, and open administrative/multi-UID closure requirement.",
+      "doi": null,
+      "alphaxiv_url": null,
+      "alphaxiv_receipt_id": null,
+      "pdf_sha256": "50be3e265dd163f67729325f501a3cd16e326d496f818e3a26ed7788947f534f",
+      "pdf_pages": 23,
+      "bibtex": "@misc{raber2026authority,\n  author       = {Raber, Alex H.},\n  title        = {Authority Is Not Intelligence: Architectural Independence in Autonomous Computational Systems},\n  institution  = {Decapod Labs},\n  year         = {2026},\n  month        = dec,\n  url          = {https://github.com/DecapodLabs/research/tree/main/studies/DL-RES-002-authority-is-not-intelligence}\n}",
+      "evidence_tier": "Architectural Theory + Multi-Stratum Ecosystem Evidence (Tiers A-D)",
+      "links": {
+        "corpus_url": "https://github.com/DecapodLabs/research/tree/main/studies/DL-RES-002-authority-is-not-intelligence",
+        "source_repository": "https://github.com/DecapodLabs/decapod",
+        "alphaxiv_url": null,
+        "pdf_url": "https://raw.githubusercontent.com/DecapodLabs/research/main/studies/DL-RES-002-authority-is-not-intelligence/Authority_Is_Not_Intelligence.pdf",
+        "tex_url": "https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-002-authority-is-not-intelligence/Authority_Is_Not_Intelligence.tex",
+        "bib_url": "https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-002-authority-is-not-intelligence/references.bib",
+        "manifest_url": "https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-002-authority-is-not-intelligence/MANIFEST.json",
+        "citation_cff_url": "https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-002-authority-is-not-intelligence/CITATION.cff",
+        "reproducibility_manifest_url": "https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-002-authority-is-not-intelligence/REPRODUCIBILITY_MANIFEST.json"
+      },
+      "archival_predecessors": []
+    },
+    {
+      "study_id": "DL-RES-003",
+      "slug": "epistemic-custody-temporal-knowledge",
+      "kind": "portfolio_dossier",
+      "title": "Epistemic Custody, Temporal Knowledge, and Collective Cognitive Coherence",
+      "authors": [
+        "Alex H. Raber"
+      ],
+      "affiliation": "Decapod Labs",
+      "version": "0.1.0-formalized",
+      "status": "portfolio_formalized",
+      "status_label": "Portfolio Formalization",
+      "peer_reviewed": false,
+      "date": "2026-12-29",
+      "abstract": "Investigates why high-throughput, high-recall memory retrieval fails to sustain collective cognitive coherence across distributed fleets of transient agents. Formalizes five propositions over bitemporal Git-native epistemic graphs (retrieval-validity orthogonality, epistemic transition dominance over frequency, lineage-independence anti-echo collapse, bounded-context honesty with explicit truncation cursors, and strict knowledge-authority separation), grounded in Memoria v0.2.0-v0.3.0 benchmarks including the controlled memoria#230 negative result rejecting outcome-frequency reranking.",
+      "doi": null,
+      "alphaxiv_url": null,
+      "alphaxiv_receipt_id": null,
+      "pdf_sha256": null,
+      "pdf_pages": null,
+      "bibtex": null,
+      "evidence_tier": "Tier A / Tier C Synthetic & Deterministic Controls",
+      "links": {
+        "corpus_url": "https://github.com/DecapodLabs/research/tree/main/studies/DL-RES-003-epistemic-custody-temporal-knowledge",
+        "source_repository": "https://github.com/DecapodLabs/memoria",
+        "alphaxiv_url": null,
+        "pdf_url": null,
+        "tex_url": null,
+        "bib_url": null,
+        "manifest_url": "https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-003-epistemic-custody-temporal-knowledge/MANIFEST.json",
+        "citation_cff_url": "https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-003-epistemic-custody-temporal-knowledge/CITATION.cff",
+        "reproducibility_manifest_url": null
+      },
+      "archival_predecessors": []
+    },
+    {
+      "study_id": "DL-RES-004",
+      "slug": "spatial-intent-mediated-metacognition",
+      "kind": "portfolio_dossier",
+      "title": "Spatial Intent, Externally Mediated Metacognition, and Autonomous Engineering Judgment",
+      "authors": [
+        "Alex H. Raber"
+      ],
+      "affiliation": "Decapod Labs",
+      "version": "0.1.0-formalized",
+      "status": "portfolio_formalized",
+      "status_label": "Portfolio Formalization",
+      "peer_reviewed": false,
+      "date": "2026-12-29",
+      "abstract": "Formalizes Spatial Intent as a bounded state-space tuple I_t = <Omega_t, K_t, B_t, U_t> and Externally Mediated Metacognition strictly as an inspectable closed-loop protocol between transient model inference and an independent stateful governance kernel (with zero claims of machine consciousness or subjective awareness). Establishes four falsifiable propositions, catalogs negative-control overhead/timeout limits from real-host pilots, and defines a preregistered 4-arm matched-control evaluation protocol.",
+      "doi": null,
+      "alphaxiv_url": null,
+      "alphaxiv_receipt_id": null,
+      "pdf_sha256": null,
+      "pdf_pages": null,
+      "bibtex": null,
+      "evidence_tier": "Protocol + Negative-Control Pilot (Confirmatory Trials Unexecuted)",
+      "links": {
+        "corpus_url": "https://github.com/DecapodLabs/research/tree/main/studies/DL-RES-004-spatial-intent-mediated-metacognition",
+        "source_repository": "https://github.com/DecapodLabs/decapod",
+        "alphaxiv_url": null,
+        "pdf_url": null,
+        "tex_url": null,
+        "bib_url": null,
+        "manifest_url": "https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-004-spatial-intent-mediated-metacognition/MANIFEST.json",
+        "citation_cff_url": "https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-004-spatial-intent-mediated-metacognition/CITATION.cff",
+        "reproducibility_manifest_url": null
+      },
+      "archival_predecessors": []
+    },
+    {
+      "study_id": "DL-RES-005",
+      "slug": "compositional-correctness-delivery",
+      "kind": "portfolio_dossier",
+      "title": "Compositional Correctness and Evidence-Bound Software Delivery",
+      "authors": [
+        "Alex H. Raber"
+      ],
+      "affiliation": "Decapod Labs",
+      "version": "0.1.0-formalized",
+      "status": "portfolio_formalized",
+      "status_label": "Portfolio Formalization",
+      "peer_reviewed": false,
+      "date": "2026-12-29",
+      "abstract": "Examines why Git textual three-way mergeability and per-branch green CI fail to establish aggregate compositional correctness when autonomous coding agents operate concurrently against an advancing repository tip. Formalizes five structural laws covering semantic merge failure, exact candidate-base-policy-oracle evidence binding, shadow compatible batching under equal obligations, verifier mutation-sensitivity bounds, and verification economics per independently verified accepted contribution.",
+      "doi": null,
+      "alphaxiv_url": null,
+      "alphaxiv_receipt_id": null,
+      "pdf_sha256": null,
+      "pdf_pages": null,
+      "bibtex": null,
+      "evidence_tier": "Tier C Synthetic Controls + Hosted Invalidation Controls (Replay Open)",
+      "links": {
+        "corpus_url": "https://github.com/DecapodLabs/research/tree/main/studies/DL-RES-005-compositional-correctness-delivery",
+        "source_repository": "https://github.com/DecapodLabs/decapod",
+        "alphaxiv_url": null,
+        "pdf_url": null,
+        "tex_url": null,
+        "bib_url": null,
+        "manifest_url": "https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-005-compositional-correctness-delivery/MANIFEST.json",
+        "citation_cff_url": "https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-005-compositional-correctness-delivery/CITATION.cff",
+        "reproducibility_manifest_url": null
+      },
+      "archival_predecessors": []
+    },
+    {
+      "study_id": "DL-RES-006",
+      "slug": "independent-authority-host-conformance",
+      "kind": "protocol",
+      "title": "Independent Authority, Scoped Custody, and Cross-Host Conformance Protocol (Including OpenComputer Follow-On)",
+      "authors": [
+        "Alex H. Raber"
+      ],
+      "affiliation": "Decapod Labs",
+      "version": "0.1.0-protocol",
+      "status": "planned_not_executed",
+      "status_label": "Protocol / Planned (Not Executed)",
+      "peer_reviewed": false,
+      "date": "2026-12-29",
+      "abstract": "Defines a reusable, vendor-neutral cross-host conformance protocol for testing whether independent governance authority, scoped custody, and epistemic continuity persist across arbitrary third-party execution hosts without host-specific kernel adapters. Establishes a strict four-class enforcement hierarchy (E1 cooperative compliance through E4 independently administered remote enforcement), transport-versus-durability separation (DirectResponse vs. ServerReadback), frozen disposable fixtures, read-only external behavior oracles, and a five-state trial taxonomy. The planned comparative OpenComputer follow-on study (DecapodLabs/decapod#2855, #2852-#2854, memoria#306) is strictly planned_not_executed.",
+      "doi": null,
+      "alphaxiv_url": null,
+      "alphaxiv_receipt_id": null,
+      "pdf_sha256": null,
+      "pdf_pages": null,
+      "bibtex": null,
+      "evidence_tier": "Protocol Only (OpenComputer Planned / Not Executed)",
+      "links": {
+        "corpus_url": "https://github.com/DecapodLabs/research/tree/main/studies/DL-RES-006-independent-authority-host-conformance",
+        "source_repository": "https://github.com/DecapodLabs/decapod",
+        "alphaxiv_url": null,
+        "pdf_url": null,
+        "tex_url": null,
+        "bib_url": null,
+        "manifest_url": "https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-006-independent-authority-host-conformance/MANIFEST.json",
+        "citation_cff_url": "https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-006-independent-authority-host-conformance/CITATION.cff",
+        "reproducibility_manifest_url": null
+      },
+      "archival_predecessors": []
+    }
+  ]
+}
