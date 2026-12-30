@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "3380914895d9829c0798d21ec75f529e4f4481e7",
+    "accepted_commit": "3f5d4756b1a7bed1c8bd57b1ef5c563f766b40ee",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -175,37 +175,29 @@
     }
   },
   "change": {
-    "id": "change_01MB27HD1BTFJT4JCRDQV7VZPY",
-    "base_commit": "3380914895d9829c0798d21ec75f529e4f4481e7",
+    "id": "change_01MB29PFXZNVC0RDTVMTHMNQDY",
+    "base_commit": "3f5d4756b1a7bed1c8bd57b1ef5c563f766b40ee",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim_research_registry_parity_386": {
-      "statement": "research/publications.json faithfully mirrors the DecapodLabs/research canonical export for DL-RES-001 through DL-RES-006 with exact PDF SHA-256 digests, honest peer_reviewed: false, null doi/alphaxiv_url, archival v1 lineage, and planned_not_executed OpenComputer status.",
-      "falsifier": "JSON schema mismatch, missing study ID, wrong PDF SHA-256, fabricated DOI, placeholder alphaXiv URL, peer_reviewed: true, or U+2014 em-dash detected by tests/research_publications_386_test.ts.",
+    "claim_research_sync_ahr_386": {
+      "statement": "research/publications.json, research/index.html, decapod.html#research, and llms.txt match DecapodLabs/research@ff88726b exact PDF SHA-256 digests (DL-RES-001 18dd474c..., DL-RES-002 7c1f1f1a...), surface institutional contact ahr@decapodlabs.ai on /research/ and llms.txt, contain zero personal Gmail leaks, and pass all 141 Deno tests including #72 redaction scan.",
+      "falsifier": "Any SHA-256 mismatch, missing ahr@decapodlabs.ai, personal Gmail leak, or failure in scripts/check-site.ts, deno test, or decapod validate.",
       "status": "supported",
       "proof_refs": [
-        "deno test --allow-read --allow-env --allow-net (141 passed, 0 failed including tests/research_publications_386_test.ts)"
-      ]
-    },
-    "claim_research_surfaces_and_invariants_386": {
-      "statement": "research/index.html, decapod.html#research, and llms.txt prominently surface DL-RES-001, DL-RES-002, DL-RES-003..006, canonical DecapodLabs/research corpus, and Archival v1 lineage while preserving all existing site links, #evidence-ladder, brand invariants, mobile/desktop visual polish, and untouched cloud-app-manifest.json.",
-      "falsifier": "Any failure in scripts/check-site.ts, deno test suite, tests/research_publications_386_test.ts, or desktop/mobile headless Chrome visual/overflow checks.",
-      "status": "supported",
-      "proof_refs": [
-        "scripts/check-site.ts (18 docs, 1052 assets, 282 fragments); deno test (141/141); Headless Chrome 1440x900 & 390x844 (0px overflow, 0 errors)"
+        "scripts/check-site.ts PASS; deno test --allow-read --allow-env --allow-net (141/141 PASS)"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_research_site_386",
-      "summary": "Synchronize decapodlabs.ai research index with DecapodLabs/research canonical registry, archival v1 lineage, and alphaXiv discovery boundaries (#386)",
-      "input_digest": "sha256:f646e3a3f880a97344594321fc534151df6d1d5296499556635d2274a192eac4"
+      "id": "chk_research_sync_ahr_386",
+      "summary": "Sync recompiled PDF SHA-256 digests and ahr@decapodlabs.ai research contact (#386 follow-up)",
+      "input_digest": "sha256:149a801464ba342661e3cbd79c52729b6fe5dca4039da1ff8a8c9bac86cafc6c"
     }
   ],
   "intents": {
-    "intent:change_01MB27HD1BTFJT4JCRDQV7VZPY": {
+    "intent:change_01MB29PFXZNVC0RDTVMTHMNQDY": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -215,14 +207,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB27HD1BTFJT4JCRDQV7VZPY",
+      "id": "intent:change_01MB29PFXZNVC0RDTVMTHMNQDY",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Synchronize decapodlabs.ai research index with DecapodLabs/research canonical registry (#386)",
-      "refined_intent": "Synchronize decapodlabs.ai research index with DecapodLabs/research canonical registry (#386)",
+      "raw_intent": "Sync recompiled PDF SHA-256 digests and ahr@decapodlabs.ai contact for research index (#386 follow-up)",
+      "refined_intent": "Sync recompiled PDF SHA-256 digests and ahr@decapodlabs.ai contact for research index (#386 follow-up)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -231,71 +223,67 @@
     "plan": {
       "constraints": {
         "file_touch_budget": null,
-        "forbidden_paths": [
-          "assets/brand-provenance.json",
-          "cloud-app-manifest.json"
-        ]
+        "forbidden_paths": []
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish canonical Decapod Labs research registry (research/publications.json), rebuild research/index.html leading with DL-RES-001 and DL-RES-002 plus portfolio DL-RES-003..006 and preserved Archival v1 lineage, align decapod.html#research and llms.txt, add automated positive/negative regression suite tests/research_publications_386_test.ts, and verify visually across desktop 1440px and mobile 390px.",
+      "intent": "Sync research/publications.json, research/index.html, decapod.html#research, llms.txt, and tests/research_publications_386_test.ts with DecapodLabs/research@ff88726b046f04a75fb3b26d5f984555507e5fac (PDF SHA-256s 18dd474c... and 7c1f1f1a...) and institutional research contact ahr@decapodlabs.ai while keeping decapod.html free of email PII per #72.",
       "phases": [],
       "proof_hooks": [
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
         "deno test --allow-read --allow-env --allow-net",
-        "headless-chrome-visual-check:1440x900,390x844",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented static research/publications.json mirror, scoped research/research.css styling, cross-surface updates, and tests/research_publications_386_test.ts architecture.",
-          "reviewed_code_fingerprint": "bb93f6feb7284b6436c9915bdc6388028196f12e7f7a4eba7519d96dcd42065b",
-          "reviewed_diff_fingerprint": "0f9e9698ff3163afab5bb9541b3b327b37c29243558240f657f627297bceaf57",
+          "reason": "Follow-up sync updates PDF SHA-256 digests and surfaces institutional research contact ahr@decapodlabs.ai without changing site or validator architecture.",
+          "reviewed_code_fingerprint": "c8e5cbb456f39f5622b629c2a5f4a0d5359a8a41441fe1bcfa051e4b5af6067e",
+          "reviewed_diff_fingerprint": "1c3344b9ff07c2c10be02575b8556b921e29ab2e60628aacd3cd1dad857d7d62",
           "spec_material_hash": "209ada7d03b2152dbe6edf595039c7bca4fad5f27f1bc0851c52450a44177283"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented /research/publications.json, /research/, /decapod.html#research, /llms.txt, and #386 positive/negative verification contracts.",
-          "reviewed_code_fingerprint": "bb93f6feb7284b6436c9915bdc6388028196f12e7f7a4eba7519d96dcd42065b",
-          "reviewed_diff_fingerprint": "0f9e9698ff3163afab5bb9541b3b327b37c29243558240f657f627297bceaf57",
-          "spec_material_hash": "56c38e803254aace08816c887845a870dbe8a621eb3873095436fde0732e8141"
+          "reason": "Updated documented DL-RES-001/DL-RES-002 PDF SHA-256 digests (18dd474c..., 7c1f1f1a...) from DecapodLabs/research@ff88726b and institutional contact ahr@decapodlabs.ai.",
+          "reviewed_code_fingerprint": "c8e5cbb456f39f5622b629c2a5f4a0d5359a8a41441fe1bcfa051e4b5af6067e",
+          "reviewed_diff_fingerprint": "1c3344b9ff07c2c10be02575b8556b921e29ab2e60628aacd3cd1dad857d7d62",
+          "spec_material_hash": "40eacec1bf75015f8d5e8a7d5546cecfbf8d45e9d6d4c10baafa9b49cc7937ed"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Static GitHub Pages deployment and workflow operations unchanged; no new workflows or runtime dependencies introduced.",
-          "reviewed_code_fingerprint": "bb93f6feb7284b6436c9915bdc6388028196f12e7f7a4eba7519d96dcd42065b",
-          "reviewed_diff_fingerprint": "0f9e9698ff3163afab5bb9541b3b327b37c29243558240f657f627297bceaf57",
+          "reason": "Static GitHub Pages deployment and workflows unchanged.",
+          "reviewed_code_fingerprint": "c8e5cbb456f39f5622b629c2a5f4a0d5359a8a41441fe1bcfa051e4b5af6067e",
+          "reviewed_diff_fingerprint": "1c3344b9ff07c2c10be02575b8556b921e29ab2e60628aacd3cd1dad857d7d62",
           "spec_material_hash": "9c3a52da6f67c27f4f6fcbaa504ef8b03d21c567e4a8cec42d82d869bc78dc4e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Zero new network egress, zero inline scripts, zero portal bundle changes; CSP, brand provenance, and selective-disclosure boundaries unchanged.",
-          "reviewed_code_fingerprint": "bb93f6feb7284b6436c9915bdc6388028196f12e7f7a4eba7519d96dcd42065b",
-          "reviewed_diff_fingerprint": "0f9e9698ff3163afab5bb9541b3b327b37c29243558240f657f627297bceaf57",
+          "reason": "Zero new network egress or scripts; kept decapod.html free of email PII per #72 redaction scan while surfacing mailto:ahr@decapodlabs.ai on /research/ and llms.txt and adding negative control rejecting personal Gmail.",
+          "reviewed_code_fingerprint": "c8e5cbb456f39f5622b629c2a5f4a0d5359a8a41441fe1bcfa051e4b5af6067e",
+          "reviewed_diff_fingerprint": "1c3344b9ff07c2c10be02575b8556b921e29ab2e60628aacd3cd1dad857d7d62",
           "spec_material_hash": "e3d2468740f4bb7b89ffb1ab6f36a93378740125bfb9ee191485c8e5bf472ac1"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Synchronize decapodlabs.ai research index with DecapodLabs/research canonical registry (#386)",
+      "title": "Sync recompiled PDF SHA-256 digests and ahr@decapodlabs.ai contact for research index (#386 follow-up)",
       "todo_ids": [
-        "arch_01mb27g87dcgpnez"
+        "arch_01mb29nd6m83dk4n"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798593166Z"
+      "updated_at": "1798594918Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:2677415c09987782e05cbdc5494876242be8f0f12db99a532c7be66e2f27c629",
+      "artifact_hash": "sha256:21afa7487b993e7e3a66a4a3dcd200e637170bfc6306506ba75c157d70a5eab2",
       "checks": [
         {
           "name": "deno-test-suite",
@@ -304,14 +292,6 @@
         {
           "name": "static-source",
           "status": "passed"
-        },
-        {
-          "name": "visual-desktop-1440",
-          "status": "passed"
-        },
-        {
-          "name": "visual-mobile-390",
-          "status": "passed"
         }
       ],
       "current_phase": "verification",
@@ -319,20 +299,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB27HD1BTFJT4JCRDQV7VZPY",
+            "intent_id": "intent:change_01MB29PFXZNVC0RDTVMTHMNQDY",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB27HD1BTFJT4JCRDQV7VZPY",
+            "intent_id": "intent:change_01MB29PFXZNVC0RDTVMTHMNQDY",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB27HD4R25H2Y7QM2078XAHT",
+            "detail": "trajectory:branch_01MB29PG2139Y467GR7E18H71D",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB27HD1BTFJT4JCRDQV7VZPY",
+            "intent_id": "intent:change_01MB29PFXZNVC0RDTVMTHMNQDY",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -341,46 +321,28 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB27HD4R25H2Y7QM2078XAHT": {
+          "branch_01MB29PG2139Y467GR7E18H71D": {
             "evidence_only": true,
-            "id": "branch_01MB27HD4R25H2Y7QM2078XAHT",
-            "intent_id": "intent:change_01MB27HD1BTFJT4JCRDQV7VZPY",
+            "id": "branch_01MB29PG2139Y467GR7E18H71D",
+            "intent_id": "intent:change_01MB29PFXZNVC0RDTVMTHMNQDY",
             "steps": [
               {
                 "action": "verification",
                 "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "research/index.html",
-                  "decapod.html",
-                  "llms.txt",
-                  "styles.css",
-                  "scripts/check-site.ts",
-                  "tests/seo_discovery_201_test.ts",
-                  "tests/site_uplift_311_318_test.ts",
-                  "tests/brand_invariant_317_318_test.ts",
-                  "tests/publication_provenance_test.ts",
-                  "tests/molecular_continuity_test.ts",
-                  "tests/ai_native_interface_doctrine_test.ts",
-                  "tests/native_runtime_assurance_187_test.ts",
                   "research/publications.json",
-                  "research/research.css",
                   "research/index.html",
                   "decapod.html",
                   "llms.txt",
                   "tests/research_publications_386_test.ts",
                   ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
-                  "scripts/check-site.ts passed (18 docs, 1052 local assets, 282 fragments, 14 JSON-LD blocks, 77 sitemap URLs, 4 SRI verified)",
-                  "deno test --allow-read --allow-env --allow-net passed (141 passed, 0 failed across 29 test suites including tests/research_publications_386_test.ts)",
-                  "Headless Chrome verified /research/ at 1440x900 and 390x844 and /decapod.html#research at 1440x900 with 0px horizontal overflow, 0 broken images, and 0 console/page/HTTP errors"
+                  "Synced DL-RES-001 (18dd474cfd56e070254ef2c40a57e02760960db00eb6424d5ce5f055db815bf8) and DL-RES-002 (7c1f1f1a98bb479bc8864ea92c10ea55389de32065de8d77a48fd6cd6141a2d3) from DecapodLabs/research@ff88726b046f04a75fb3b26d5f984555507e5fac; surfaced ahr@decapodlabs.ai on /research/ and llms.txt; scripts/check-site.ts and 141/141 Deno tests passed."
                 ],
                 "proof_refs": [
                   "static-source",
-                  "deno-test-suite",
-                  "visual-desktop-1440",
-                  "visual-mobile-390"
+                  "deno-test-suite"
                 ],
                 "scope": [
                   "root"
@@ -395,39 +357,21 @@
       "declared_commands": [
         "decapod rpc --op specs.refresh",
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --allow-read --allow-env --allow-net",
-        "headless-chrome-cdp-visual-audit 1440x900 390x844"
+        "deno test --allow-read --allow-env --allow-net"
       ],
-      "destination": "PR referencing DecapodLabs/decapodlabs.github.io#386 with 100% passing checks and decapod validate",
+      "destination": "Clean follow-up PR off origin/main (3f5d4756) syncing recompiled PDF SHA-256s and ahr@decapodlabs.ai contact (#386)",
       "evidence": [
-        "Headless Chrome verified /research/ at 1440x900 and 390x844 and /decapod.html#research at 1440x900 with 0px horizontal overflow, 0 broken images, and 0 console/page/HTTP errors",
-        "deno test --allow-read --allow-env --allow-net passed (141 passed, 0 failed across 29 test suites including tests/research_publications_386_test.ts)",
-        "scripts/check-site.ts passed (18 docs, 1052 local assets, 282 fragments, 14 JSON-LD blocks, 77 sitemap URLs, 4 SRI verified)"
+        "Synced DL-RES-001 (18dd474cfd56e070254ef2c40a57e02760960db00eb6424d5ce5f055db815bf8) and DL-RES-002 (7c1f1f1a98bb479bc8864ea92c10ea55389de32065de8d77a48fd6cd6141a2d3) from DecapodLabs/research@ff88726b046f04a75fb3b26d5f984555507e5fac; surfaced ahr@decapodlabs.ai on /research/ and llms.txt; scripts/check-site.ts and 141/141 Deno tests passed."
       ],
-      "inspected_files": [
-        "decapod.html",
-        "llms.txt",
-        "research/index.html",
-        "scripts/check-site.ts",
-        "styles.css",
-        "tests/ai_native_interface_doctrine_test.ts",
-        "tests/brand_invariant_317_318_test.ts",
-        "tests/molecular_continuity_test.ts",
-        "tests/native_runtime_assurance_187_test.ts",
-        "tests/publication_provenance_test.ts",
-        "tests/seo_discovery_201_test.ts",
-        "tests/site_uplift_311_318_test.ts"
-      ],
-      "intent_id": "intent:change_01MB27HD1BTFJT4JCRDQV7VZPY",
+      "inspected_files": [],
+      "intent_id": "intent:change_01MB29PFXZNVC0RDTVMTHMNQDY",
       "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
         "decapod.html",
         "llms.txt",
         "research/index.html",
         "research/publications.json",
-        "research/research.css",
         "tests/research_publications_386_test.ts"
       ],
       "next_transitions": [
@@ -436,10 +380,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MB27HD4R25H2Y7QM2078XAHT",
+      "run_id": "branch_01MB29PG2139Y467GR7E18H71D",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "arch_01mb27g87dcgpnez",
+      "task_id": "arch_01mb29nd6m83dk4n",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
