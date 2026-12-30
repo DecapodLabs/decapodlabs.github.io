@@ -73,7 +73,7 @@ source = ".github/workflows/marketplace-live-smoke.yml"
 
 [proof.required_profile]
 id = "repo.pr-readiness.v1"
-reviewed_sources_digest = "sha256:30343fb5e4a2402dbc5db8e8fc8766e5459243ed028037109ee196b0ed2807cb"
+reviewed_sources_digest = "sha256:6d30c073cbe29775b290b4fdd47c27756d245d1469cd8a82b4b47b369b044f4a"
 
 [repo]
 architecture_direction = "Architecture is not established by repository shape; inspect entrypoints, components, and their interactions."

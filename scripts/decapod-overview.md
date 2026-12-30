@@ -1,18 +1,20 @@
 # Decapod
 
-Keep project rules, task ownership, and commit-bound verification in Git so coding agents can work safely across sessions. Describe a change, and your agent claims the task in an isolated Git worktree, checks the candidate commit against the repository’s rules, and leaves evidence you can follow in [Darkmatter](/darkmatter/) before publication.
+**Humans do not interface with Decapod.** Keep project rules, task ownership, and commit-bound verification in Git through an industrial-grade agent interface and autonomous governance kernel driver. You install the binary (or open Darkmatter), describe a change to your coding agent, and your agent autonomously claims the task in an isolated Git worktree, verifies the candidate commit against repository rules, and leaves evidence you can inspect in [Darkmatter](/darkmatter/), Git, or your pull request.
+
+[The right to leave](/docs/#right-to-leave) explains which records travel with a Git clone, which require the original workspace or authorized service, and what a provider switch cannot recover.
 
 ## Quick install
 
-Install Decapod with Homebrew (primary distribution for macOS Apple Silicon/Intel and Linux ARM64/x86_64), then initialize once from the root of your Git repository.
+Install Decapod with Homebrew (primary distribution for macOS Apple Silicon/Intel and Linux ARM64/x86_64) so your coding agents can drive it automatically. Humans never run `decapod` subcommands manually.
 
 ```sh
-brew install decapodlabs/tap/decapod && decapod init
+brew install decapodlabs/tap/decapod
 ```
 
-Secondary install options: Cargo (`cargo binstall decapod && decapod init` or `cargo install decapod --locked && decapod init`) and the [Nix guide](reference/nix.md). The [quickstart](quickstart.md) covers the SQLite prerequisite, setup prompts, and your first governed result.
+Secondary install options: Cargo (`cargo binstall decapod` or `cargo install decapod --locked`) and the [Nix guide](/docs/decapod/reference/nix/). The [quickstart](quickstart.md) covers the SQLite prerequisite, telling your agent `use decapod in this repo`, and reviewing your first governed result.
 
-Open Codex, Claude Code, Cursor, or Antigravity in the initialized repository. Decapod generates `AGENTS.md`, `CLAUDE.md`, `CODEX.md`, and `GEMINI.md` to tell your agent when to check a decision, create a workspace, and validate a commit. Try a task you can verify.
+Open Codex, Claude Code, Cursor, or Antigravity in your repository and tell your agent `use decapod in this repo`. Your agent initializes the repository entrypoints (`AGENTS.md`, `CLAUDE.md`, `CODEX.md`, and `GEMINI.md`) and drives the kernel autonomously at every decision, workspace, and validation boundary. Try a task you can verify:
 
 > **You:** Find a broken link in the README, fix it, and show me how you checked the destination.
 
@@ -24,11 +26,11 @@ Open Codex, Claude Code, Cursor, or Antigravity in the initialized repository. D
 
 ## Why metacognition?
 
-An agent can generate code quickly and still miss a decision from an earlier session. Decapod gives coding agents, including custom clients, a way to check their assumptions before editing and review evidence before shipping.
+An agent can generate code quickly and still miss a decision from an earlier session. Decapod gives coding agents, including custom clients, an autonomous kernel driver to check their assumptions before editing and verify evidence before shipping.
 
-1. The agent runs `decapod infer orientation` to recover the task and project context. The embedded [Constitution](concepts/constitution.md) and agent-maintained living specifications describe the project’s rules and intended behavior.
-2. The agent uses `decapod govern plan reflect` to [check the plan](concepts/convergence.md). It records decisions, changes, and checks in the repository’s [governance record](reference/governance-artifacts.md) so another agent can follow the work.
-3. The agent runs `decapod validate` on the candidate commit. A later commit needs fresh evidence. The [proof guide](concepts/proof.md) explains validation receipts, stale evidence, and recovery.
+1. **Orientation before edits:** Your agent queries the kernel to recover the task, embedded [Constitution](/docs/decapod/concepts/constitution/), and living specifications before modifying source files.
+2. **Bounded reflection & custody:** Your agent checks its plan against repository rules ([closed-loop convergence](/docs/decapod/concepts/convergence/)) and records decisions, changes, and checks in the [governance record](/docs/decapod/reference/governance-artifacts/) so any replacement agent can follow the work.
+3. **Commit-bound proof:** Your agent validates the exact candidate commit against the accepted target base. A later commit requires fresh evidence. The [proof guide](/docs/decapod/concepts/proof/) explains validation receipts, stale evidence, and recovery.
 
 ## Decapod Local and Darkmatter
 

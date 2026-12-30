@@ -676,6 +676,7 @@ export interface BuildIo {
   fileExists(path: string): Promise<boolean>;
   writeTextFile(path: string, content: string): Promise<void>;
   copyImages?: boolean;
+  previous?: SearchEntry[];
   verifiedImages?: Map<string, Uint8Array>;
 }
 
@@ -728,7 +729,8 @@ function renderEditor(source: SourceProduct, manifest: ProductManifest, page: Ma
 
   const owner = siteFile ? "DecapodLabs/decapodlabs.github.io" : target.repo;
   if (!isAllowedPublicEditRepo(owner)) return "";
-  const path = siteFile ? `main/scripts/${siteFile}` : `${target.branch}/${target.docs_root}/${page.file}`;
+  const path = siteFile === "published" ? `main/docs/${manifest.product}/${page.slug}/index.html`
+    : siteFile ? `main/scripts/${siteFile}` : `${target.branch}/${target.docs_root}/${page.file}`;
   const parts = path.split("/");
   if (parts.some((part) => !part || part === "." || part === ".." || part.includes("\\"))) return "";
   const url = `https://github.com/${owner}/edit/${parts.map(encodeURIComponent).join("/")}`;
@@ -805,14 +807,27 @@ export async function buildProduct(
 
   // Only the site's own book may select local copy. Match routes even if upstream renames a chapter.
   const siteFiles = new Map<string, string>();
+  const retained = new Map<string, SearchEntry>();
   if (siteBook?.site_sources) {
     const chapters = siteBook.sections.flatMap((section) => section.pages);
     for (const [title, file] of Object.entries(siteBook.site_sources)) {
       const chapter = chapters.find((page) => page.title === title);
-      if (!chapter || !/^decapod-[a-z0-9-]+\.md$/.test(file)) throw new Error(`Invalid site chapter: ${title}`);
+      if (!chapter || (file !== "published" && !/^decapod-[a-z0-9-]+\.md$/.test(file))) throw new Error(`Invalid site chapter: ${title}`);
       const matches = flatPages.filter(({ page }) => page.slug === chapter.slug || page.file === chapter.file);
       if (matches.length !== 1 || matches[0].page.slug !== chapter.slug || matches[0].page.file !== chapter.file) {
         throw new Error(`Missing or ambiguous site chapter: ${title}`);
+      }
+      if (file === "published") {
+        const { page, route } = matches[0];
+        const records = io.previous?.filter((entry) => entry.url === route);
+        const editor = renderEditor(source, manifest, page, file);
+        const html = await io.readTextFile(`.${route}index.html`);
+        if (records?.length !== 1 || records[0].product !== manifest.product || records[0].title !== title ||
+          !editor || !html.includes(editor) || !html.includes(`rel="canonical" href="${SITE_ORIGIN}${route}"`)) {
+          throw new Error(`Missing or mismatched published chapter: ${title}`);
+        }
+        retained.set(route, records[0]);
+        continue;
       }
       siteFiles.set(chapter.slug, file);
       fileToRoute.set(chapter.file.replace(/[^/]+$/, file), matches[0].route);
@@ -848,29 +863,14 @@ export async function buildProduct(
 
   for (let idx = 0; idx < flatPages.length; idx++) {
     const { section, page, route } = flatPages[idx];
+    const published = retained.get(route);
+    if (published) {
+      searchIndex.push(published);
+      continue;
+    }
     const mdPath = `${repoDir}/${manifest.docs_root}/${page.file}`;
     const siteFile = siteFiles.get(page.slug);
     let rawMd = await io.readTextFile(siteFile ? `scripts/${siteFile}` : mdPath);
-    if (
-      manifest.product === "decapod" &&
-      page.slug === "quickstart" &&
-      (!rawMd.includes("brew install decapodlabs/tap/decapod") ||
-        (rawMd.includes("cargo binstall decapod") &&
-          rawMd.indexOf("brew install decapodlabs/tap/decapod") >
-            rawMd.indexOf("cargo binstall decapod")))
-    ) {
-      if (!rawMd.includes("brew install decapodlabs/tap/decapod")) {
-        rawMd = rawMd.replace(
-          "Choose either prebuilt binary installation or building from source:",
-          "Install via Homebrew (primary distribution for macOS Apple Silicon/Intel and Linux ARM64/x86_64; no Rust toolchain required):\n\n```bash\nbrew install decapodlabs/tap/decapod\n```\n\nSecondary alternatives (Cargo or Nix; see [Nix Packaging](reference/nix.md)):",
-        );
-      } else {
-        rawMd = rawMd.replace(
-          /Choose a prebuilt binary \(Cargo `binstall` or Homebrew\) or build from source:\n\n```bash\n# Fastest when cargo-binstall is installed \(requires Rust\/Cargo \+ cargo-binstall\):\ncargo binstall decapod\n\n# Or install via Homebrew \(macOS \/ Linux\):\nbrew install decapodlabs\/tap\/decapod\n\n# Or compile directly from crates\.io with locked dependencies:\ncargo install decapod --locked\n```/,
-          "Install via Homebrew (primary distribution for macOS Apple Silicon/Intel and Linux ARM64/x86_64; no Rust toolchain required):\n\n```bash\n# Recommended: Homebrew (macOS / Linux)\nbrew install decapodlabs/tap/decapod\n\n# Or prebuilt binary via cargo-binstall (requires Rust/Cargo + cargo-binstall):\ncargo binstall decapod\n\n# Or compile directly from crates.io with locked dependencies:\ncargo install decapod --locked\n```",
-        );
-      }
-    }
     if (manifest.product === "memoria") {
       rawMd = rawMd.replaceAll("DecapodLabs/tap/memoria", "decapodlabs/tap/memoria");
     }
@@ -1059,6 +1059,69 @@ export function renderHubCards(
   }).join("");
 }
 
+export function renderHub(cardsHtml: string): string {
+  return `<main id="main">
+  <section class="docs-hub-hero" aria-labelledby="docsHubHeading">
+    <div class="wrap">
+      <p class="docs-eyebrow">DECAPOD LABS DOCUMENTATION</p>
+      <h1 id="docsHubHeading">Guides and reference for Decapod Labs tools.</h1>
+      <p class="docs-hub-lead">Lucid guides, workflows, and source-verified technical references for spatial intent, agent metacognition, and fleet coherence across Memoria, Decapod, and Darkmatter, built reproducibly with scoped offline search. <strong>Humans do not interface with Decapod:</strong> Decapod is an industrial-grade agent interface and autonomous governance kernel driver operated by your coding agents. Install the binary (or Darkmatter), tell your agent <code>use decapod in this repo</code>, and inspect outcomes in Darkmatter, Git, and PRs.</p>
+      <div class="docs-hub-actions">
+        <a class="btn btn-primary" href="/docs/memoria/">Start with Memoria →</a>
+        <a class="btn btn-ghost-dark" href="#right-to-leave">The right to leave →</a>
+        <button type="button" class="btn btn-ghost-dark" data-docs-search-open>Search all docs (/)</button>
+      </div>
+    </div>
+  </section>
+  <section class="wrap" aria-label="Product documentation directories">
+    <div class="docs-hub-grid">
+      ${cardsHtml}
+    </div>
+  </section>
+
+  <section class="wrap docs-prose" id="right-to-leave" aria-labelledby="docsRightToLeaveHeading" style="margin-top:3.5rem;margin-bottom:3.5rem;">
+    <p class="docs-eyebrow">PORTABILITY &amp; CONTINUITY</p>
+    <h2 id="docsRightToLeaveHeading">The right to leave</h2>
+    <p>You should be able to fire your AI provider mid-task, or stop using Decapod Labs tools altogether, without losing your committed knowledge, governance rules, or audit history. Because durable project state lives in Git, standard tools (<code>git log</code>, <code>git show</code>, <code>jq</code>, and plain text inspection) read the same committed record outside the original tool.</p>
+    <div class="docs-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>State boundary</th>
+            <th>Examples</th>
+            <th>Survives a clean clone or provider switch?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Committed repository records</strong></td>
+            <td>Git commits, <code>.decapod/governance.json</code>, living specs, and committed Memoria Git stores</td>
+            <td>Yes. Independently readable with <code>git</code>, <code>jq</code>, and plain text even without Decapod Labs binaries.</td>
+          </tr>
+          <tr>
+            <td><strong>Original workspace or authorized service</strong></td>
+            <td>Local <code>.decapod/data/decapod.db</code> leases, active worktrees, or enrolled Darkmatter Pro shared task state</td>
+            <td>Only in that original workspace or explicitly authorized service; never silently transferred by a clean clone.</td>
+          </tr>
+          <tr>
+            <td><strong>Never saved automatically</strong></td>
+            <td>Provider chat transcripts, uncommitted scratch edits, active session tokens, and unrecorded terminal thoughts</td>
+            <td>No. Switching providers never transfers uncommitted work or write authority.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><a href="/docs/decapod/workflows/clean-clone-continuity/">Decapod Clean-Clone Continuity Guide →</a> (what ships in Git vs. local runtime state and how replacement agents verify historical commits)</li>
+      <li><a href="/docs/memoria/">Memoria Portable Knowledge Guide →</a> (Git-native storage, backup, and migration across interchangeable agent librarians)</li>
+      <li><a href="/docs/darkmatter/first-investigation/">Darkmatter First Investigation →</a> and <a href="/docs/darkmatter/architecture/">Darkmatter Architecture →</a> (read-only local inspection and local vs. hosted boundaries)</li>
+      <li><a href="/research/cases/right-to-leave/">Reproducible Mid-Task Provider-Switch Case Study →</a> (observed clean-clone handoff with tool-free <code>git</code>/<code>jq</code> readback and negative controls)</li>
+      <li><a href="/trust/#procurement-data">Hosted Export &amp; Retention Limits →</a> (what Darkmatter Pro stores, how data is exported, and deletion boundaries)</li>
+    </ul>
+  </section>
+</main>`;
+}
+
 async function main() {
   const sourceOverrides = parseArgs(Deno.args);
   const config: SourcesConfig = JSON.parse(await Deno.readTextFile("docs/sources.json"));
@@ -1090,7 +1153,7 @@ async function main() {
     const upstream = repoDir && `${repoDir}/${product.manifest}`;
     const manifest = upstream && await fileExists(upstream) ? upstream : product.fallback_manifest;
     if (repoDir && manifest) {
-      const built = await buildProduct(product, repoDir, manifest, searchIndex);
+      const built = await buildProduct(product, repoDir, manifest, searchIndex, { ...defaultBuildIo, previous });
       builtProducts.set(product.id, built);
       console.log(`Built ${product.id}: ${built.pageCount} pages from ${repoDir}`);
     } else if (product.public_source && !await fileExists(`docs/${product.id}/index.html`)) {
@@ -1106,25 +1169,6 @@ async function main() {
   // Generate unified Docs Hub at /docs/index.html
   const cardsHtml = renderHubCards(config.products, builtProducts, searchIndex);
 
-  const hubBody = `<main id="main">
-  <section class="docs-hub-hero" aria-labelledby="docsHubHeading">
-    <div class="wrap">
-      <p class="docs-eyebrow">DECAPOD LABS DOCUMENTATION</p>
-      <h1 id="docsHubHeading">Guides and reference for Decapod Labs tools.</h1>
-      <p class="docs-hub-lead">Plain-English guides, workflows, and source-verified technical references for Memoria, Decapod, and Darkmatter, built reproducibly from each product repository with scoped offline search.</p>
-      <div class="docs-hub-actions">
-        <a class="btn btn-primary" href="/docs/memoria/">Start with Memoria →</a>
-        <button type="button" class="btn btn-ghost-dark" data-docs-search-open>Search all docs (/)</button>
-      </div>
-    </div>
-  </section>
-  <section class="wrap" aria-label="Product documentation directories">
-    <div class="docs-hub-grid">
-      ${cardsHtml}
-    </div>
-  </section>
-</main>`;
-
   await Deno.writeTextFile(
     "docs/index.html",
     wrapHtml({
@@ -1133,7 +1177,7 @@ async function main() {
       canonical: `${SITE_ORIGIN}/docs/`,
       activeProduct: "hub",
       showMobileMenu: false,
-      body: hubBody,
+      body: renderHub(cardsHtml),
       jsonLd: {
         "@context": "https://schema.org",
         "@type": "CollectionPage",

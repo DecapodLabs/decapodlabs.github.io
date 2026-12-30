@@ -103,7 +103,7 @@
 ## Design and product intent`.
 - **`GET /docs/#right-to-leave` & `GET /docs/search-index.json`:**
   - `GET /docs/#right-to-leave` publishes a three-row state-boundary table (committed Git records vs. original workspace/authorized service vs. never saved) and routes to `/docs/decapod/workflows/clean-clone-continuity/`, `/docs/memoria/`, `/docs/darkmatter/first-investigation/`, `/docs/darkmatter/architecture/`, `/research/cases/right-to-leave/`, and `/trust/#procurement-data`.
-  - `GET /docs/search-index.json` includes a `Docs Hub` entry for `"The right to leave"` targeting `/docs/#right-to-leave`.
+  - `GET /docs/search-index.json` indexes "The right to leave" under the Decapod overview, which links to `/docs/#right-to-leave`.
 - **`GET /research/cases/right-to-leave/`, `GET /research/`, & `GET /sitemap.xml`:**
   - Publishes the reproducible mid-task provider-switch case study (`decapod 0.206.0`, `memoria 0.5.5`, `git 2.54.0`, `jq 1.8.2`; `rev1` `d311269`, Memoria `22c7484`, `rev2` `48cf8ad`; `5/5` facts recovered, `0` restatements, `3/3` negative controls, tool-free `git`/`jq` inspection) with Marketplace-first navigation, official wordmarks, zero em-dashes, and indexation in `/research/` and `sitemap.xml`.
 - **Agent-Only Decapod Documentation Surface (`GET /decapod.html`, `/docs/decapod/`, `/docs/decapod/introduction/`, `/docs/decapod/quickstart/`, `/docs/decapod/mental-model/`, `/docs/decapod/workflows/single-agent/`, `/docs/decapod/workflows/multi-agent/`, `/docs/decapod/concepts/interoperability/`):**
@@ -464,7 +464,7 @@ The hub at `/docs/` links to `/docs/memoria/`, `/docs/decapod/` and `/docs/darkm
 
 Products without `public_source` retain existing pages, images and search records unless their `docs/sources.json` entry selects a `reviewed_export`. Its `revision` is the full lowercase commit ID and `digest` is the independently reviewed `sha256:` export digest. The corresponding directory is `docs-inputs/<product>/` with `portal-docs-export.manifest.json`, `docs/docs.json`, guide Markdown and referenced images. The registry cannot combine a reviewed export and a public checkout. The builder rejects a local product override via `--source`.
 
-`docs/sources.json` accepts an optional `public_source` object containing `repo` (GitHub owner and repository), `branch` and `docs_root`. Its absence or a mismatch suppresses the whole source footer. Top-level import fields, fallback links and publication status never enable editing. `tests/docs_portal_test.ts` checks the rendered guides and their editor destinations. In the local book, `site_sources` maps a local chapter title to a Markdown filename under `scripts/`. The upstream file and slug must match one chapter even if the upstream title changes.
+`docs/sources.json` accepts an optional `public_source` object containing `repo` (GitHub owner and repository), `branch` and `docs_root`. Its absence or a mismatch suppresses the whole source footer. Top-level import fields, fallback links and publication status never enable editing. `tests/docs_portal_test.ts` checks the rendered guides and their editor destinations. In the local book, `site_sources` maps a local chapter title to a Markdown filename under `scripts/` or to `published` for a site HTML page and its search record. The upstream file and slug must match one chapter even if the upstream title changes.
 
 - **Verification (`tests/docs_portal_test.ts`, `scripts/check-site.ts`):** Enforces canonical metadata, accessibility baseline, `Cargo.toml` badge overrides and non-Rust `manifest.badge` fallback via injectable `BuildIo`, zero external CDNs/analytics, zero links to `.decapod/managed/specs`, and valid search-index routes.
 - **Homepage integration (`index.html`):** Updates the Memoria spotlight `Read the docs` link to `/docs/memoria/`.
@@ -908,7 +908,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6d42263101df270211722fbba17e79aebb9f611b1d92b2fbd17e596edb4abde3`
+- Repository signal fingerprint: `48af4a0166e096418ede683f66eab01fc9f77521f4a68da53e4db1e73c73338e`
 - Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (16 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (34 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
