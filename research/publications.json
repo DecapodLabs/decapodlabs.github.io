@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "derived_from": "https://github.com/DecapodLabs/research/blob/main/registry/publications.json",
-  "updated_at_utc": "2026-12-30T01:00:00Z",
+  "updated_at_utc": "2026-12-30T01:35:00Z",
   "peer_review_notice": "Preprints and technical reports are not peer-reviewed journal or conference publications unless explicitly marked peer_reviewed: true.",
   "studies": [
     {
@@ -22,7 +22,7 @@
       "doi": null,
       "alphaxiv_url": null,
       "alphaxiv_receipt_id": null,
-      "pdf_sha256": "1fd3ec68577b9f068ce39007fa3413d422b0209333994523477b2b8ed66c0b4b",
+      "pdf_sha256": "18dd474cfd56e070254ef2c40a57e02760960db00eb6424d5ce5f055db815bf8",
       "pdf_pages": 30,
       "bibtex": "@techreport{raber2026aae,\n  author      = {Raber, Alex H.},\n  title       = {Accountable Agentic Engineering: Architectural Foundations of Cognitive Coherence in Autonomous Systems},\n  institution = {Decapod Labs},\n  year        = {2026},\n  month       = dec,\n  url         = {https://github.com/DecapodLabs/research/tree/main/studies/DL-RES-001-accountable-agentic-engineering}\n}",
       "evidence_tier": "Foundational Position + Apparatus Evidence (Tiers A-D)",
@@ -66,7 +66,7 @@
       "doi": null,
       "alphaxiv_url": null,
       "alphaxiv_receipt_id": null,
-      "pdf_sha256": "50be3e265dd163f67729325f501a3cd16e326d496f818e3a26ed7788947f534f",
+      "pdf_sha256": "7c1f1f1a98bb479bc8864ea92c10ea55389de32065de8d77a48fd6cd6141a2d3",
       "pdf_pages": 23,
       "bibtex": "@misc{raber2026authority,\n  author       = {Raber, Alex H.},\n  title        = {Authority Is Not Intelligence: Architectural Independence in Autonomous Computational Systems},\n  institution  = {Decapod Labs},\n  year         = {2026},\n  month        = dec,\n  url          = {https://github.com/DecapodLabs/research/tree/main/studies/DL-RES-002-authority-is-not-intelligence}\n}",
       "evidence_tier": "Architectural Theory + Multi-Stratum Ecosystem Evidence (Tiers A-D)",
