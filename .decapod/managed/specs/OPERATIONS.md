@@ -136,6 +136,8 @@ The current reviewed source inventory covers the added checks in scripts/check-s
 ## Unified Documentation Build & Publication (`.github/workflows/docs-publish.yml`, `#288`)
 
 - Reconcile `.decapod/config.toml` `reviewed_sources_digest` and `reviewed_commands_digest` for `scripts/build-docs.ts` and `.github/workflows/docs-publish.yml` (`source_coverage` entry `ci_only = true`).
+Edit site guides in `scripts/decapod-*.md` and review their selection in `scripts/decapod-book.json`. Rebuild the articles and search together, preserve existing fragment links and verify each editor opens the matching site source.
+
 Before adding `public_source` to `docs/sources.json`, confirm that a signed-out reader can open the repository and the documentation files at the configured branch. Remove the entry if visibility changes. Run the offline documentation tests in `.github/workflows/docs-publish.yml` against regenerated pages and search entries before publication.
 
 - `.github/workflows/docs-publish.yml` checks out `DecapodLabs/decapod` (`master`) and `DecapodLabs/memoria` (`main`) with non-cone sparse checkout (`sparse-checkout-cone-mode: false`) covering both `docs` and `Cargo.toml`, alongside other product guides. This guarantees `scripts/build-docs.ts` can read `[package]` or `[workspace.package]` semver versions from `Cargo.toml` on every scheduled run, `workflow_dispatch`, or `repository_dispatch` (`docs-updated`) release cut without requiring manual edits to `docs/docs.json`.
@@ -265,7 +267,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `2c6065c7c7e0439ad028ff221d144a500023bf8f8cfc1c5703576774f1ade30d`
+- Repository signal fingerprint: `6d42263101df270211722fbba17e79aebb9f611b1d92b2fbd17e596edb4abde3`
 - Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (16 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (34 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

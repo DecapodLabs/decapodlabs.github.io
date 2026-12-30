@@ -6,6 +6,8 @@ on:
     paths:
       - scripts/build-docs.ts
       - scripts/docs-export.ts
+      - scripts/decapod-book.json
+      - scripts/decapod-*.md
       - docs-inputs/**
       - docs/sources.json
       - docs/docs.css

@@ -184,6 +184,11 @@
       "id": "portal-inputs",
       "summary": "Verify local documentation inputs before rendering and retain previously published guides when no release is selected",
       "input_digest": "sha256:9aaa2a9622ef53816f29b89c4149a60f298f5dd4387a48a774a56097d80dd3c4"
+    },
+    {
+      "id": "portal-guides",
+      "summary": "Use reviewed site chapters for articles, search and editor destinations while retaining other published products",
+      "input_digest": "sha256:b20fa48f6823f1a0564dd7eaa6dd3f71f67329c3faf240cc29a6d26d5d9b84c1"
     }
   ],
   "intents": {
@@ -296,6 +301,50 @@
               "tests/docs_portal_test.ts",
               "tests/support/docs-export.ts"
             ]
+          },
+          {
+            "evidence": [],
+            "input_digest": "sha256:df7b77149e1b10196d947336dfdfb8feabdd50fb93189cb2214686819832b5fe",
+            "outcome": {
+              "challenge": null,
+              "completion_proven": false,
+              "context_digest": "sha256:4ecdff6f26a5a4719846550fe2b0fed0018cb8e1c546e88df18f7406d00eef9b",
+              "disposition": "proceed",
+              "execution_blocked": false,
+              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
+              "progress": "stagnant",
+              "reason": "no_outstanding_reflective_gap",
+              "remaining_rounds": 0,
+              "round": 3,
+              "schema_version": "decapod.reflection.v1",
+              "terminal": false,
+              "token": "sha256:c00e0a88ad6efacd735cc782f81d8a909d0e2577330ce44c0081e2a6fd2da423"
+            },
+            "pending_ids": [],
+            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "resolved_ids": [],
+            "submission_id": "curated",
+            "touched_paths": [
+              ".decapod/config.toml",
+              ".decapod/managed/specs/architecture.md",
+              ".decapod/managed/specs/interfaces.md",
+              ".decapod/managed/specs/operations.md",
+              ".decapod/managed/specs/security.md",
+              ".github/workflows/docs-publish.yml",
+              "docs/decapod/reference/config-toml/index.html",
+              "docs/decapod/reference/propodus/index.html",
+              "docs/decapod/reference/supabase-validation/index.html",
+              "docs/search-index.json",
+              "scripts/build-docs.ts",
+              "scripts/check-site.ts",
+              "scripts/decapod-book.json",
+              "scripts/decapod-config.md",
+              "scripts/decapod-task-access.md",
+              "scripts/decapod-validation.md",
+              "scripts/docs-export.ts",
+              "tests/docs_portal_test.ts",
+              "tests/support/docs-export.ts"
+            ]
           }
         ],
         "task_id": "docs_01mb2pxny66xsbpy"
@@ -305,34 +354,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verify local inputs before writing any rendered product and use the checked bytes throughout the build.",
-          "reviewed_code_fingerprint": "2c6065c7c7e0439ad028ff221d144a500023bf8f8cfc1c5703576774f1ade30d",
-          "reviewed_diff_fingerprint": "cf52819367c25d6779845b38e62bc288369aa13b037afe0e3d15ff6a1a744e01",
-          "spec_material_hash": "bfec5065e5961a9cd8ddb53f96774c73873c436c23b144572dd9b82f346cef23"
+          "reason": "Keep article text, search and editor source aligned for site chapters and verified exports.",
+          "reviewed_code_fingerprint": "6d42263101df270211722fbba17e79aebb9f611b1d92b2fbd17e596edb4abde3",
+          "reviewed_diff_fingerprint": "c820475a004ec5538cd44351085902f8b9e21fc77af374b8d8694a2f5deb1aeb",
+          "spec_material_hash": "ec79df9d632bff836bf11b10fdab607ba3cb0aac6d840b9b8a649326ae131db5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Specify the reviewed export pin, input directory, local search retention and source selection rules.",
-          "reviewed_code_fingerprint": "2c6065c7c7e0439ad028ff221d144a500023bf8f8cfc1c5703576774f1ade30d",
-          "reviewed_diff_fingerprint": "cf52819367c25d6779845b38e62bc288369aa13b037afe0e3d15ff6a1a744e01",
-          "spec_material_hash": "f80e149820b76256d020161e529cb88719d709bf0e509b0dc711d7bfbe19c52f"
+          "reason": "Define site chapter selection by local title, exact route and file alongside the product registry.",
+          "reviewed_code_fingerprint": "6d42263101df270211722fbba17e79aebb9f611b1d92b2fbd17e596edb4abde3",
+          "reviewed_diff_fingerprint": "c820475a004ec5538cd44351085902f8b9e21fc77af374b8d8694a2f5deb1aeb",
+          "spec_material_hash": "bcac680f203caa963b3b186797ee6ae5e310aa2a363158318c7ed0186ebd1296"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Document atomic adoption, Pages visibility, retained output reporting and recovery on stale or unapproved input.",
-          "reviewed_code_fingerprint": "2c6065c7c7e0439ad028ff221d144a500023bf8f8cfc1c5703576774f1ade30d",
-          "reviewed_diff_fingerprint": "cf52819367c25d6779845b38e62bc288369aa13b037afe0e3d15ff6a1a744e01",
-          "spec_material_hash": "5aed3ee061ec9711183270cb467e77b995a39bb0a4d84e5862cbe735b055cb41"
+          "reason": "Document site guide review, regeneration, compatibility links and editor checks.",
+          "reviewed_code_fingerprint": "6d42263101df270211722fbba17e79aebb9f611b1d92b2fbd17e596edb4abde3",
+          "reviewed_diff_fingerprint": "c820475a004ec5538cd44351085902f8b9e21fc77af374b8d8694a2f5deb1aeb",
+          "spec_material_hash": "311c6633ec2d19facb872ead8e71f90d4baf87bb53eb60ac5aeaebaa7139fadd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Require approved input membership and revision, keep editor links opt-in and reject unexpected source selection.",
-          "reviewed_code_fingerprint": "2c6065c7c7e0439ad028ff221d144a500023bf8f8cfc1c5703576774f1ade30d",
-          "reviewed_diff_fingerprint": "cf52819367c25d6779845b38e62bc288369aa13b037afe0e3d15ff6a1a744e01",
-          "spec_material_hash": "8213e1950c25dce7d36139d11c11eb5fcbc8ae7e4f57d2a48af1a1eca085e96d"
+          "reason": "Require site approval of local chapter sources and reject ambiguous routes.",
+          "reviewed_code_fingerprint": "6d42263101df270211722fbba17e79aebb9f611b1d92b2fbd17e596edb4abde3",
+          "reviewed_diff_fingerprint": "c820475a004ec5538cd44351085902f8b9e21fc77af374b8d8694a2f5deb1aeb",
+          "spec_material_hash": "63343f9f1de700738d6a4d4a440f1ccda326771727b50a30340ee48a95b5d5ce"
         }
       ],
       "state": "APPROVED",
@@ -343,13 +392,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798609169Z"
+      "updated_at": "1798610126Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:9e3d662965bbc4a691927eab41e48347e1d398320990a57412023848ab01ade2",
+      "artifact_hash": "sha256:287cc7d7e185f7f05f5dac692977a9fb938cf55c3625f3dcc6b2e36fc398f0ca",
       "checks": [
         {
           "name": "reviewed-command-inventory",
@@ -361,6 +410,10 @@
         },
         {
           "name": "unchanged-published-content",
+          "status": "passed"
+        },
+        {
+          "name": "unchanged-retained-content",
           "status": "passed"
         }
       ],
@@ -385,10 +438,17 @@
             "intent_id": "intent:change_01MB2PZHQQ4JB1ZVPQA4MTKC6T",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MB2PZHZV2B13RH485JXFSSXA",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MB2PZHQQ4JB1ZVPQA4MTKC6T",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB2PZHZV2B13RH485JXFSSXA": {
@@ -428,6 +488,47 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "git diff --cached --check",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "docs/sources.json",
+                  "docs/search-index.json",
+                  ".github/workflows/docs-publish.yml",
+                  "tests/docs_portal_test.ts",
+                  "scripts/build-docs.ts",
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".github/workflows/docs-publish.yml",
+                  "docs/decapod/reference/config-toml/index.html",
+                  "docs/decapod/reference/propodus/index.html",
+                  "docs/decapod/reference/supabase-validation/index.html",
+                  "docs/search-index.json",
+                  "scripts/build-docs.ts",
+                  "scripts/check-site.ts",
+                  "scripts/decapod-book.json",
+                  "scripts/decapod-config.md",
+                  "scripts/decapod-task-access.md",
+                  "scripts/decapod-validation.md",
+                  "scripts/docs-export.ts",
+                  "tests/docs_portal_test.ts",
+                  "tests/support/docs-export.ts"
+                ],
+                "proof_refs": [
+                  "unchanged-retained-content",
+                  "staged-diff",
+                  "reviewed-command-inventory"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -435,7 +536,8 @@
       },
       "declared_commands": [
         "git diff --cached --check",
-        "git diff --cached --exit-code -- docs docs-inputs"
+        "git diff --cached --exit-code -- docs docs-inputs",
+        "git diff --cached --exit-code -- docs/darkmatter docs-inputs"
       ],
       "destination": "pull request",
       "evidence": [],
@@ -454,8 +556,16 @@
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md",
         ".github/workflows/docs-publish.yml",
+        "docs/decapod/reference/config-toml/index.html",
+        "docs/decapod/reference/propodus/index.html",
+        "docs/decapod/reference/supabase-validation/index.html",
+        "docs/search-index.json",
         "scripts/build-docs.ts",
         "scripts/check-site.ts",
+        "scripts/decapod-book.json",
+        "scripts/decapod-config.md",
+        "scripts/decapod-task-access.md",
+        "scripts/decapod-validation.md",
         "scripts/docs-export.ts",
         "tests/docs_portal_test.ts",
         "tests/support/docs-export.ts"
