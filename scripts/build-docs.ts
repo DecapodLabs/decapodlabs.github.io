@@ -591,10 +591,15 @@ function wrapHtml(opts: {
 <meta property="og:title" content="${escapeHtml(opts.title)}">
 <meta property="og:description" content="${escapeHtml(opts.description)}">
 <meta property="og:url" content="${escapeHtml(opts.canonical)}">
-<meta property="og:image" content="${SITE_ORIGIN}/assets/social-preview.png?v=b130270d">
+<meta property="og:image" content="${SITE_ORIGIN}/assets/social-preview.png?v=20261229-lab">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Decapod Labs: Frontier intelligence lab for computational organization of autonomous intelligence.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escapeHtml(opts.title)}">
 <meta name="twitter:description" content="${escapeHtml(opts.description)}">
+<meta name="twitter:image" content="${SITE_ORIGIN}/assets/social-preview.png?v=20261229-lab">
+<meta name="twitter:image:alt" content="Decapod Labs: Frontier intelligence lab for computational organization of autonomous intelligence.">
 <link rel="canonical" href="${escapeHtml(opts.canonical)}">
 <link rel="icon" type="image/png" sizes="128x128" href="/assets/favicon.png?v=b130270d">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=b130270d">

@@ -1,5 +1,17 @@
 # Interfaces
 
+## Open Graph, Twitter Card & Social Preview Surface (`cicd_01mb24p8wt3hkcc6`)
+
+- **Generated `1200x630` PNG Social Card Endpoints (`scripts/generate-social.py`, `scripts/render-essay-bookplates.py`):**
+  - `GET /assets/social-preview.png?v=20261229-lab`: Universal canonical frontier intelligence lab card referenced across `/`, `/decapod.html`, `/products.html`, `/enterprise/`, `/assurance/`, `/trust/`, `/contact/`, `/films/`, `/status/`, `/specs/**`, `/research/benchmarks/`, `/research/cases/**`, and all `/docs/**` pages.
+  - `GET /assets/covers/research-social.png?v=20261229-lab`: Dedicated `/research/` card featuring the 5-tier Evidence Classification Ladder schematic.
+  - `GET /assets/covers/clack-social.png?v=20261229-lab`: Dedicated mascot-free `/clack/` card replacing `clack/siltwick.webp` in `og:image`, `twitter:image`, and JSON-LD `image` on `clack/index.html`.
+  - `GET /assets/covers/marketplace-social.png?v=20261229-lab`: Dedicated signed-plugin Marketplace card wired into newly added `og:*` and `twitter:*` tags on `/marketplace/` and `/marketplace/creator/` (preserving zero-egress CSP and SHA-384 SRI hashes).
+  - `GET /assets/tbop-social.png?v=20261229-lab`, `/assets/tecr-social.png?v=20261229-lab`, `/assets/covers/ltaw-social.png?v=20261229-lab`, `/assets/covers/tiai-social.png?v=20261229-lab`, `/assets/covers/trwa-social.png?v=20261229-lab`, `/assets/covers/teea-social.png?v=20261229-lab`: Unified Obsidian founder-essay monograph cards bound to `/tbop.html`, `/tecr.html`, `/ltaw/`, `/tiai.html`, `/trwa.html`, and `/teea.html`.
+  - Preserved custom `1200x630` cards: `GET /gate/gate-social.png` (`/gate/`) and `GET /research/rollback/rollback-social-1200x630.png` (`/research/rollback/` and `/research/rollback/brand/`).
+- **Documentation Generator Contract (`scripts/build-docs.ts`):** `wrapHtml()` emits `og:image` and `twitter:image` pointing to `https://decapodlabs.ai/assets/social-preview.png?v=20261229-lab` with `og:image:width="1200"`, `og:image:height="630"`, `og:image:alt`, and `twitter:image:alt`.
+- **Verification Surface (`tests/og_social_brand_test.ts`):** Exports `parsePngDimensions` and `auditPageSocialMetadata` and enforces complete `og:*`/`twitter:*` coverage, exact `1200x630` PNG headers, `?v=20261229-lab` cache-busting, removal of unreferenced `ltaw/clack.jpg`, retention of `clack/siltwick.webp` on disk for `products.html`, untouched `cloud-app-manifest.json` portal HTML, and fail-closed negative controls.
+
 ## Unified Global Navigation, Services Storefront & Marketplace Header/Footer Interface (`code_01mb2efaxx6pzgj1`)
 
 - **Global Header & Monument Footer Contract (all site-owned routes, `main.js`, `scripts/build-docs.ts`):**
@@ -14,7 +26,7 @@
 ## Canonical Research Publications Registry & Discovery Surfaces (`arch_01mb27g87dcgpnez`, `#386`)
 
 - **`GET /research/publications.json` (`research/publications.json`):**
-  - Serves `schema_version: "1.0.0"` derived verbatim from `https://github.com/DecapodLabs/research/blob/main/registry/publications.json` (`ff88726b046f04a75fb3b26d5f984555507e5fac`) covering `DL-RES-001` through `DL-RES-006`, with `peer_reviewed: false`, `doi: null`, `alphaxiv_url: null`, exact 64-hex PDF SHA-256 digests for `DL-RES-001` (`18dd474c...`, 30 pp) and `DL-RES-002` (`7c1f1f1a...`, 23 pp), archival v1 predecessor metadata (`d7ef8451...`, `archive/v1-accountable-agentic-execution`), BibTeX citations, institutional research contact `ahr@decapodlabs.ai` on public research surfaces, and `DL-RES-006` marked `planned_not_executed`.
+  - Serves `schema_version: "1.0.0"` derived verbatim from `https://github.com/DecapodLabs/research/blob/main/registry/publications.json` (`b7473caa8deb4d53bf3d68df423a2e547c4e4619`) covering `DL-RES-001` through `DL-RES-006`, with `peer_reviewed: false`, `doi: null`, `alphaxiv_url: null`, exact Pass-2 64-hex PDF SHA-256 digests for `DL-RES-001` (`674d7f45...`, 37 pp, 69 refs) and `DL-RES-002` (`0b64dfee...`, 27 pp, 45 refs), archival v1 predecessor metadata (`d7ef8451...`, `archive/v1-accountable-agentic-execution`), BibTeX citations, institutional research contact `ahr@decapodlabs.ai` on public research surfaces, and `DL-RES-006` marked `planned_not_executed`.
 - **`GET /research/` (`research/index.html`, `research/research.css`):**
   - Exposes static, script-independent flagship dossiers `#flagship-publications` (`#dl-res-001` with `#dl-res-001-archive-v1` Archival v1 July 2026 box and `#dl-res-002`), canonical corpus & portfolio `#research-portfolio` (`#dl-res-003`..`#dl-res-006`), `<link rel="alternate" type="application/json" href="/research/publications.json">`, and enriched `CollectionPage` + `ScholarlyArticle` Schema.org JSON-LD (zero fake DOIs or alphaXiv placeholders).
   - Preserves Marketplace-first header navigation, official `/assets/logo-b.png` wordmarks, `#evidence-ladder` (5 tiers), `#recorded-studies` (all 6 `.research-featured-card` entries including `/gate/` without `"GATE: "` prefix and `/research/cases/right-to-leave/`), archival portal links (`https://decapodlabs.ai/accountable-agentic-execution/`), `#essays`, `#company`, and `#researchShareLink`.
@@ -894,8 +906,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `7a02f0db92b7dcb6237624e51263cab625a1bdec7e2f98753e9e601718b885e1`
-- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `services/` (16 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (32 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `bd72dd0ef5391c63c27ea2955a91df67a83cc9811a88178ca387990b6ef21ea8`
+- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `services/` (16 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (33 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

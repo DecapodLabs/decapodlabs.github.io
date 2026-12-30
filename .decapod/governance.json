@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "05b4e4b3f2a2937b7e862509c737519351c3afa0",
+    "accepted_commit": "fd5714617cdf5b234f9cca24babe0ae7f3f9517f",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -175,31 +175,81 @@
     }
   },
   "change": {
-    "id": "change_01MB2EGSP65Y01CTC2FZWPYAQC",
-    "base_commit": "05b4e4b3f2a2937b7e862509c737519351c3afa0",
+    "id": "change_01MB24ZJYB32F0BHJH4WNCV55G",
+    "base_commit": "fd5714617cdf5b234f9cca24babe0ae7f3f9517f",
     "target_base": "origin/main"
-  },
-  "claims": {
-    "claim-combine-services-and-uplift": {
-      "statement": "All Services Storefront (#383) and Institutional Eliteness Uplift (#384) deliverables are unified atop main 05b4e4b3 with zero regressions to Shattered Box KMS/Pro, oh-my-sandbox, Enable free CTA, zero Prelaunch, Research publications registry/ahr@decapodlabs.ai, or the 106 cloud-app-manifest.json files; both Pass 1 and Pass 2 scripts/check-site.ts pass (28 SRI verified), all 31 Deno suites pass (150/150), and Headless Chrome confirms 0px overflow and 0 page errors across /, /marketplace/, /services/, and /services/ai-readiness-assessment/ at 1440x900 and 390x844.",
-      "falsifier": "Any failure in Pass 1 or Pass 2 scripts/check-site.ts, any of the 31 Deno test suites, SRI parity, em-dash/selective-disclosure scan, portal manifest integrity, Headless Chrome overflow/page-error checks, or containerized decapod validate.",
-      "status": "supported",
-      "proof_refs": [
-        "decapod validate --verbose --format json",
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. --allow-env tests/"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "checkpoint-combine-services-and-uplift",
-      "summary": "Unified PR #383 (Services Storefront) and PR #384 (Institutional Eliteness Uplift) atop main 05b4e4b3 with reconciled reviewed_sources_digest, refreshed SRI and living specs, 150/150 Deno tests passing, Pass 1 + Pass 2 check-site.ts passing, and 5 visually audited Chrome renders.",
-      "input_digest": "sha256:bb4ce1a658fd8ba6a2d2bea389c5ae5df608f82e8114e22cb5ad2ba7acc282fb"
+      "id": "chk_og_frontier_01",
+      "summary": "Upgrade all Open Graph and social preview cards to frontier intelligence lab identity, replace legacy mascot OG references, add tests/og_social_brand_test.ts, and update living specs",
+      "input_digest": "sha256:a3709a9b276282d42419dc50167bdc72e6a5f15877b44f5cb2fb689951cd0a5c",
+      "proof_refs": [
+        "deno run --allow-read scripts/check-site.ts",
+        "deno test --allow-read --allow-env --allow-net (139/139 passed)",
+        "visual verification of all 10 PNGs and 12-card contact sheet"
+      ]
+    },
+    {
+      "id": "chk_og_frontier_02",
+      "summary": "Reconcile proof.required_profile.reviewed_sources_digest for updated scripts/generate-social.py, scripts/render-essay-bookplates.py, and scripts/build-docs.ts",
+      "input_digest": "sha256:c75deaf07b0a7b3da8c54e2e9845f6ee2d5c4fb91f4167591edf4fda0666afe7",
+      "proof_refs": [
+        "decapod validate source inventory digest sha256:420d47026b856399a38b6108613da06fd23945ff74c5c16937d6395e41cc8d39"
+      ]
+    },
+    {
+      "id": "chk_og_frontier_03",
+      "summary": "Merge origin/main (PR #388) cleanly, reconcile governance lineage and living specs, and verify compatibility",
+      "input_digest": "sha256:6f05ab446a5797391c966cc37d461d9682793767dce68f854748e0199ced34c0",
+      "proof_refs": [
+        "decapod govern artifacts reconcile-merge + specs.refresh"
+      ]
+    },
+    {
+      "id": "chk_og_frontier_04",
+      "summary": "Record post-merge spec reviews bound to exact post-merge diff against origin/main (33809148)",
+      "input_digest": "sha256:55324414d24154995a93fd337453f17c359674f7dd7f7a273564877a011e6f68",
+      "proof_refs": [
+        "deno run --allow-read scripts/check-site.ts && deno test (140/140 passed)"
+      ]
+    },
+    {
+      "id": "chk_og_frontier_05",
+      "summary": "Merge origin/main (PR #390 research publications index) cleanly preserving both #390 research index and #389 frontier-lab OG imagery",
+      "input_digest": "sha256:6712548d5dfec57b2647e087f0212ba1ee84024025ac93fe24b854d473cbc364",
+      "proof_refs": [
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts && deno test (143/143 passed)"
+      ]
+    },
+    {
+      "id": "chk_og_frontier_06",
+      "summary": "Record post-merge canonical spec reviews bound to exact diff against origin/main (3f5d4756)",
+      "input_digest": "sha256:a93b4f4836bd7d724bf6d2a67f8ca3d1d6a422a685f3520b991f4da7c1dd1e6f",
+      "proof_refs": [
+        "deno test --allow-read --allow-env --allow-net (143/143 passed)"
+      ]
+    },
+    {
+      "id": "chk_og_frontier_07",
+      "summary": "Merge origin/main (PR #393 Services + Eliteness Uplift) and integrate PR #392 Pass-2 Research sync + ?v=20261229-lab OG tags on all 12 services HTML pages",
+      "input_digest": "sha256:98a8c2866d933a854c6e44251b25776d285462f607e74bae53eb78dc5242f37f",
+      "proof_refs": [
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts && deno test (152/152 passed)",
+        "reconciled proof.required_profile.reviewed_sources_digest sha256:be74663b7a21672792145eee8fa2115eff459663fcbea65c6533ede720acc203"
+      ]
+    },
+    {
+      "id": "chk_og_frontier_08",
+      "summary": "Record post-merge canonical spec reviews bound to exact combined diff against origin/main (2f52616e)",
+      "input_digest": "sha256:4843f3e055d9347a0297961b71944b3395a0e302d9ed3dd0cf99c0830bddfb38",
+      "proof_refs": [
+        "deno test --allow-read --allow-env --allow-net (152/152 passed)"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MB2EGSP65Y01CTC2FZWPYAQC": {
+    "intent:change_01MB24ZJYB32F0BHJH4WNCV55G": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -209,14 +259,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB2EGSP65Y01CTC2FZWPYAQC",
+      "id": "intent:change_01MB24ZJYB32F0BHJH4WNCV55G",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Combine PR #383 Services Storefront and PR #384 Institutional Eliteness Uplift atop main",
-      "refined_intent": "Combine PR #383 Services Storefront and PR #384 Institutional Eliteness Uplift atop main",
+      "raw_intent": "Upgrade all Open Graph and social preview imagery to frontier intelligence lab identity",
+      "refined_intent": "Upgrade all Open Graph and social preview imagery to frontier intelligence lab identity",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -229,100 +279,94 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Cleanly combine PR #383 (Services global nav, /services/ hub, 11 canonical offer pages, catalog/storefront/booking integration, sitemap/llms/check-site updates) and PR #384 (Products dropdown Marketplace deduplication, global obsidian header and 4-column monument footer on /marketplace/ and /marketplace/creator/, WCAG AAA dark-surface links, dark-glass code chips, clack nav-obsidian, booking corner clip) atop main 05b4e4b3 while preserving 100% of PRs #382, #385, #387, #388, #390, #391 and all 106 cloud-app-manifest.json portal files.",
+      "intent": "Upgrade all Open Graph and social preview imagery to frontier intelligence lab identity",
       "phases": [],
       "proof_hooks": [
-        "decapod validate",
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --no-remote --no-npm --allow-read=. --allow-env tests/"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for unified Services Storefront (#383) and Institutional Eliteness Uplift (#384) atop main 05b4e4b3 with reconciled reviewed_sources_digest and preserved portal/marketplace/research boundaries.",
-          "reviewed_code_fingerprint": "7a02f0db92b7dcb6237624e51263cab625a1bdec7e2f98753e9e601718b885e1",
-          "reviewed_diff_fingerprint": "a26ef897ed53cc56c57272ac78c477169b588d30b2a14a610c144835fcfda60d",
-          "spec_material_hash": "ed54295c88e7679bf6b534b71a7296c741ce12c706c58f42b3707d28d9b66168"
+          "reason": "Post-merge spec review against origin/main (2f52616e / PR #393) combining PR #389 OG pipeline (covering all 12 services HTML pages) and PR #392 Pass-2 research sync",
+          "reviewed_code_fingerprint": "bd72dd0ef5391c63c27ea2955a91df67a83cc9811a88178ca387990b6ef21ea8",
+          "reviewed_diff_fingerprint": "de9606d86fde0aebcf976bc8643a57514c14556ea2b40cf03b75d9ec44b71d1f",
+          "spec_material_hash": "53c093dd69e611f492aec5175c6c0cecf84bf96bcc3b583b2fd1115bced3640a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for unified Services Storefront (#383) and Institutional Eliteness Uplift (#384) atop main 05b4e4b3 with reconciled reviewed_sources_digest and preserved portal/marketplace/research boundaries.",
-          "reviewed_code_fingerprint": "7a02f0db92b7dcb6237624e51263cab625a1bdec7e2f98753e9e601718b885e1",
-          "reviewed_diff_fingerprint": "a26ef897ed53cc56c57272ac78c477169b588d30b2a14a610c144835fcfda60d",
-          "spec_material_hash": "5b5e862112b231e5173222755191937c8fbe55781b395d1dde1ee4536bdb0e9b"
+          "reason": "Post-merge spec review against origin/main (2f52616e / PR #393) preserving Services Storefront, PR #392 Pass-2 publications registry (37 pp / 27 pp), and PR #389 12-card OG surface",
+          "reviewed_code_fingerprint": "bd72dd0ef5391c63c27ea2955a91df67a83cc9811a88178ca387990b6ef21ea8",
+          "reviewed_diff_fingerprint": "de9606d86fde0aebcf976bc8643a57514c14556ea2b40cf03b75d9ec44b71d1f",
+          "spec_material_hash": "24d3ef9012319f51b9e781f4f528a95f122955274ddbf88b27e7e0032accf3b1"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md for unified Services Storefront (#383) and Institutional Eliteness Uplift (#384) atop main 05b4e4b3 with reconciled reviewed_sources_digest and preserved portal/marketplace/research boundaries.",
-          "reviewed_code_fingerprint": "7a02f0db92b7dcb6237624e51263cab625a1bdec7e2f98753e9e601718b885e1",
-          "reviewed_diff_fingerprint": "a26ef897ed53cc56c57272ac78c477169b588d30b2a14a610c144835fcfda60d",
+          "reason": "Post-merge spec review against origin/main (2f52616e); static-source proof and GitHub Pages workflows remain unchanged",
+          "reviewed_code_fingerprint": "bd72dd0ef5391c63c27ea2955a91df67a83cc9811a88178ca387990b6ef21ea8",
+          "reviewed_diff_fingerprint": "de9606d86fde0aebcf976bc8643a57514c14556ea2b40cf03b75d9ec44b71d1f",
           "spec_material_hash": "fffe7521b201dcf704c62d50d22cc5f19fbbb2821e8bcb57879076e719be85f6"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md for unified Services Storefront (#383) and Institutional Eliteness Uplift (#384) atop main 05b4e4b3 with reconciled reviewed_sources_digest and preserved portal/marketplace/research boundaries.",
-          "reviewed_code_fingerprint": "7a02f0db92b7dcb6237624e51263cab625a1bdec7e2f98753e9e601718b885e1",
-          "reviewed_diff_fingerprint": "a26ef897ed53cc56c57272ac78c477169b588d30b2a14a610c144835fcfda60d",
+          "reason": "Post-merge spec review against origin/main (2f52616e); Trust Contract 1.0.2, Creator CSP, SRI hashes, and 106-file cloud-app-manifest.json remain untouched",
+          "reviewed_code_fingerprint": "bd72dd0ef5391c63c27ea2955a91df67a83cc9811a88178ca387990b6ef21ea8",
+          "reviewed_diff_fingerprint": "de9606d86fde0aebcf976bc8643a57514c14556ea2b40cf03b75d9ec44b71d1f",
           "spec_material_hash": "a199b2f79da87d063405899cf7948d9cf163ea51827e21e141449cbf584a8ea9"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Combine Services Storefront (#383) and Institutional Eliteness Uplift (#384) atop main",
+      "title": "Upgrade all Open Graph and social preview imagery to frontier intelligence lab identity",
       "todo_ids": [
-        "code_01mb2efaxx6pzgj1"
+        "cicd_01mb24p8wt3hkcc6"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798600769Z"
+      "updated_at": "1798604268Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:f462cfe46b681dfbc8594d5efc23451afda880db9d25a0c5ae0b3756dbf8bf3e",
+      "artifact_hash": "sha256:c1744074950adade060b138934d529818e06e361148fd3189371fb0c021d7d21",
       "checks": [
         {
-          "name": "chrome_cdp_visual_audit",
+          "name": "check-site",
           "status": "passed"
         },
         {
-          "name": "deno_tests_150",
+          "name": "deno-test-139",
           "status": "passed"
         },
         {
-          "name": "pass1_check_site",
-          "status": "passed"
-        },
-        {
-          "name": "pass2_check_site",
+          "name": "visual-png-and-contact-sheet",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB2EGSP65Y01CTC2FZWPYAQC",
+            "intent_id": "intent:change_01MB24ZJYB32F0BHJH4WNCV55G",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB2EGSP65Y01CTC2FZWPYAQC",
+            "intent_id": "intent:change_01MB24ZJYB32F0BHJH4WNCV55G",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB2EGTA8TTJAXTJD88KHT4Q7",
+            "detail": "trajectory:branch_01MB24ZK5F4K5VZ2K5T8DE5515",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB2EGSP65Y01CTC2FZWPYAQC",
+            "intent_id": "intent:change_01MB24ZJYB32F0BHJH4WNCV55G",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -331,51 +375,42 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB2EGTA8TTJAXTJD88KHT4Q7": {
+          "branch_01MB24ZK5F4K5VZ2K5T8DE5515": {
             "evidence_only": true,
-            "id": "branch_01MB2EGTA8TTJAXTJD88KHT4Q7",
-            "intent_id": "intent:change_01MB2EGSP65Y01CTC2FZWPYAQC",
+            "id": "branch_01MB24ZK5F4K5VZ2K5T8DE5515",
+            "intent_id": "intent:change_01MB24ZJYB32F0BHJH4WNCV55G",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "verification",
+                "command": "uv run --with pillow python3 scripts/generate-social.py",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "marketplace/index.html",
-                  "marketplace/storefront.css",
-                  "marketplace/creator/index.html",
-                  "services/index.html",
-                  "styles.css",
-                  "main.js",
-                  "scripts/check-site.ts",
-                  "tests/services_storefront_test.ts",
-                  "tests/nav_marketplace_eliteness_test.ts",
-                  "index.html",
-                  "products.html",
-                  "decapod.html",
-                  "main.js",
-                  "styles.css",
-                  "marketplace/index.html",
-                  "marketplace/storefront.css",
-                  "marketplace/creator/index.html",
-                  "marketplace/creator/creator.css",
-                  "services/index.html",
-                  "services/catalog.json",
-                  "services/catalog.mjs",
-                  "services/storefront.mjs",
-                  "scripts/check-site.ts",
+                  "scripts/generate-social.py",
+                  "scripts/render-essay-bookplates.py",
                   "scripts/build-docs.ts",
-                  ".decapod/config.toml",
-                  "tests/services_storefront_test.ts",
-                  "tests/nav_marketplace_eliteness_test.ts",
-                  "tests/molecular_continuity_test.ts",
-                  "tests/marketplace_storefront_appstore_test.ts",
-                  "Pass 1 and Pass 2 scripts/check-site.ts passed (documents: 30, services_offers: 11, sri_verified: 28); 31 Deno suites 150/150 passed; Chrome CDP 0px overflow and 0 page errors across 8 viewports with 5 visually audited screenshots."
+                  "assets/brand-provenance.json",
+                  "cloud-app-manifest.json",
+                  "tests/brand_invariant_317_318_test.ts",
+                  "scripts/generate-social.py",
+                  "scripts/render-essay-bookplates.py",
+                  "scripts/build-docs.ts",
+                  "assets/social-preview.png",
+                  "assets/tbop-social.png",
+                  "assets/tecr-social.png",
+                  "assets/covers/research-social.png",
+                  "assets/covers/clack-social.png",
+                  "assets/covers/marketplace-social.png",
+                  "assets/covers/ltaw-social.png",
+                  "assets/covers/tiai-social.png",
+                  "assets/covers/trwa-social.png",
+                  "assets/covers/teea-social.png",
+                  "tests/og_social_brand_test.ts",
+                  "All 10 generated 1200x630 PNGs and 12-card 600x315 social-feed contact sheet visually verified via read_file; 139/139 Deno tests including tests/og_social_brand_test.ts, tests/brand_invariant_317_318_test.ts, and tests/publication_provenance_test.ts passed; scripts/check-site.ts passed; cloud-app-manifest.json 106/106 untouched"
                 ],
                 "proof_refs": [
-                  "pass1_check_site",
-                  "pass2_check_site",
-                  "deno_tests_150",
-                  "chrome_cdp_visual_audit"
+                  "check-site",
+                  "deno-test-139",
+                  "visual-png-and-contact-sheet"
                 ],
                 "scope": [
                   "root"
@@ -387,44 +422,39 @@
           }
         }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "deno run --allow-read scripts/check-site.ts",
+        "deno test --allow-read --allow-env --allow-net",
+        "uv run --with pillow python3 scripts/generate-social.py"
+      ],
       "destination": "pull request",
       "evidence": [
-        "Pass 1 and Pass 2 scripts/check-site.ts passed (documents: 30, services_offers: 11, sri_verified: 28); 31 Deno suites 150/150 passed; Chrome CDP 0px overflow and 0 page errors across 8 viewports with 5 visually audited screenshots."
+        "All 10 generated 1200x630 PNGs and 12-card 600x315 social-feed contact sheet visually verified via read_file; 139/139 Deno tests including tests/og_social_brand_test.ts, tests/brand_invariant_317_318_test.ts, and tests/publication_provenance_test.ts passed; scripts/check-site.ts passed; cloud-app-manifest.json 106/106 untouched"
       ],
       "inspected_files": [
-        "main.js",
-        "marketplace/creator/index.html",
-        "marketplace/index.html",
-        "marketplace/storefront.css",
-        "scripts/check-site.ts",
-        "services/index.html",
-        "styles.css",
-        "tests/nav_marketplace_eliteness_test.ts",
-        "tests/services_storefront_test.ts"
-      ],
-      "intent_id": "intent:change_01MB2EGSP65Y01CTC2FZWPYAQC",
-      "modified_files": [
-        ".decapod/config.toml",
-        "decapod.html",
-        "index.html",
-        "main.js",
-        "marketplace/creator/creator.css",
-        "marketplace/creator/index.html",
-        "marketplace/index.html",
-        "marketplace/storefront.css",
-        "products.html",
+        "assets/brand-provenance.json",
+        "cloud-app-manifest.json",
         "scripts/build-docs.ts",
-        "scripts/check-site.ts",
-        "services/catalog.json",
-        "services/catalog.mjs",
-        "services/index.html",
-        "services/storefront.mjs",
-        "styles.css",
-        "tests/marketplace_storefront_appstore_test.ts",
-        "tests/molecular_continuity_test.ts",
-        "tests/nav_marketplace_eliteness_test.ts",
-        "tests/services_storefront_test.ts"
+        "scripts/generate-social.py",
+        "scripts/render-essay-bookplates.py",
+        "tests/brand_invariant_317_318_test.ts"
+      ],
+      "intent_id": "intent:change_01MB24ZJYB32F0BHJH4WNCV55G",
+      "modified_files": [
+        "assets/covers/clack-social.png",
+        "assets/covers/ltaw-social.png",
+        "assets/covers/marketplace-social.png",
+        "assets/covers/research-social.png",
+        "assets/covers/teea-social.png",
+        "assets/covers/tiai-social.png",
+        "assets/covers/trwa-social.png",
+        "assets/social-preview.png",
+        "assets/tbop-social.png",
+        "assets/tecr-social.png",
+        "scripts/build-docs.ts",
+        "scripts/generate-social.py",
+        "scripts/render-essay-bookplates.py",
+        "tests/og_social_brand_test.ts"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -432,10 +462,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MB2EGTA8TTJAXTJD88KHT4Q7",
+      "run_id": "branch_01MB24ZK5F4K5VZ2K5T8DE5515",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01mb2efaxx6pzgj1",
+      "task_id": "cicd_01mb24p8wt3hkcc6",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

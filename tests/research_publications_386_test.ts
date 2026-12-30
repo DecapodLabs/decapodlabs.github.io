@@ -159,8 +159,8 @@ Deno.test('#386 Positive controls: research/publications.json matches canonical 
   assert(s1.title === 'Accountable Agentic Engineering: Architectural Foundations of Cognitive Coherence in Autonomous Systems', 'DL-RES-001 title mismatch');
   assert(s1.status === 'ready_for_author_review' && s1.peer_reviewed === false, 'DL-RES-001 status/peer_reviewed mismatch');
   assert(s1.doi === null && s1.alphaxiv_url === null, 'DL-RES-001 doi and alphaxiv_url must stay null');
-  assert(s1.pdf_sha256 === '18dd474cfd56e070254ef2c40a57e02760960db00eb6424d5ce5f055db815bf8', 'DL-RES-001 PDF SHA-256 mismatch');
-  assert(s1.pdf_pages === 30, 'DL-RES-001 page count must be 30');
+  assert(s1.pdf_sha256 === '674d7f45e65f40f8dc51fcb347fbd154e541fb9422369b681e03edaf50a0e1bc', 'DL-RES-001 PDF SHA-256 mismatch');
+  assert(s1.pdf_pages === 37, 'DL-RES-001 page count must be 37');
   assert(typeof s1.bibtex === 'string' && s1.bibtex.includes('@techreport{raber2026aae,'), 'DL-RES-001 BibTeX missing');
   assert(s1.archival_predecessors.length === 1, 'DL-RES-001 must retain Archival v1 predecessor');
   assert(
@@ -174,8 +174,8 @@ Deno.test('#386 Positive controls: research/publications.json matches canonical 
   assert(s2.title === 'Authority Is Not Intelligence: Architectural Independence in Autonomous Computational Systems', 'DL-RES-002 title mismatch');
   assert(s2.status === 'ready_for_author_review' && s2.peer_reviewed === false, 'DL-RES-002 status/peer_reviewed mismatch');
   assert(s2.doi === null && s2.alphaxiv_url === null, 'DL-RES-002 doi and alphaxiv_url must stay null');
-  assert(s2.pdf_sha256 === '7c1f1f1a98bb479bc8864ea92c10ea55389de32065de8d77a48fd6cd6141a2d3', 'DL-RES-002 PDF SHA-256 mismatch');
-  assert(s2.pdf_pages === 23, 'DL-RES-002 page count must be 23');
+  assert(s2.pdf_sha256 === '0b64dfee747ae00c7afcec37b8375d89ba891117fbd66a698905ca6411492166', 'DL-RES-002 PDF SHA-256 mismatch');
+  assert(s2.pdf_pages === 27, 'DL-RES-002 page count must be 27');
   assert(typeof s2.bibtex === 'string' && s2.bibtex.includes('@misc{raber2026authority,'), 'DL-RES-002 BibTeX missing');
 
   // DL-RES-003..005 portfolio formalizations
@@ -216,13 +216,26 @@ Deno.test('#386 Positive controls: research/index.html, decapod.html, and llms.t
     'DL-RES-001',
     'Accountable Agentic Engineering: Architectural Foundations of Cognitive Coherence in Autonomous Systems',
     'continuity of the undertaking, not continuity of intelligence',
-    '18dd474cfd56e070254ef2c40a57e02760960db00eb6424d5ce5f055db815bf8',
+    '37 pages',
+    'Read PDF (37 pp)',
+    'Riguet difunctionality',
+    '2D Epistemic Custody bilattice',
+    'CEGIS/OGIS',
+    '674d7f45e65f40f8dc51fcb347fbd154e541fb9422369b681e03edaf50a0e1bc',
     'd7ef845109e2093b113f0a6ba77b544ff7f12c1cc32e452d8091a40ce354c68d',
     'https://decapodlabs.ai/accountable-agentic-execution/',
     'https://github.com/DecapodLabs/accountable-agentic-execution/tree/archive/v1-accountable-agentic-execution',
     'DL-RES-002',
     'Authority Is Not Intelligence: Architectural Independence in Autonomous Computational Systems',
-    '7c1f1f1a98bb479bc8864ea92c10ea55389de32065de8d77a48fd6cd6141a2d3',
+    '27 pages',
+    'Read PDF (27 pp)',
+    '7-rule asynchronous',
+    'Switched-System Substitution-Invariance Refinement',
+    'Verifier-Gap Scaling Bound',
+    '5-Class Adversary Separation',
+    '96.1%',
+    '7 hosted refusal cases across 6 classes',
+    '0b64dfee747ae00c7afcec37b8375d89ba891117fbd66a698905ca6411492166',
     'mailto:ahr@decapodlabs.ai',
     'ahr@decapodlabs.ai',
     '30477505',
@@ -267,10 +280,14 @@ Deno.test('#386 Positive controls: research/index.html, decapod.html, and llms.t
   for (const required of [
     'DL-RES-001',
     'Accountable Agentic Engineering',
-    '18dd474cfd56e070254ef2c40a57e02760960db00eb6424d5ce5f055db815bf8',
+    '37 pages',
+    'Read PDF (37 pp)',
+    '674d7f45e65f40f8dc51fcb347fbd154e541fb9422369b681e03edaf50a0e1bc',
     'DL-RES-002',
     'Authority Is Not Intelligence',
-    '7c1f1f1a98bb479bc8864ea92c10ea55389de32065de8d77a48fd6cd6141a2d3',
+    '27 pages',
+    'Read PDF (27 pp)',
+    '0b64dfee747ae00c7afcec37b8375d89ba891117fbd66a698905ca6411492166',
     'https://github.com/DecapodLabs/research',
     '/research/publications.json',
     'https://decapodlabs.ai/accountable-agentic-execution/',
@@ -287,9 +304,11 @@ Deno.test('#386 Positive controls: research/index.html, decapod.html, and llms.t
     'https://decapodlabs.ai/research/publications.json',
     'ahr@decapodlabs.ai',
     'Accountable Agentic Engineering (DL-RES-001)',
-    '18dd474cfd56e070254ef2c40a57e02760960db00eb6424d5ce5f055db815bf8',
+    '37 pages',
+    '674d7f45e65f40f8dc51fcb347fbd154e541fb9422369b681e03edaf50a0e1bc',
     'Authority Is Not Intelligence (DL-RES-002)',
-    '7c1f1f1a98bb479bc8864ea92c10ea55389de32065de8d77a48fd6cd6141a2d3',
+    '27 pages',
+    '0b64dfee747ae00c7afcec37b8375d89ba891117fbd66a698905ca6411492166',
     'https://decapodlabs.ai/accountable-agentic-execution/',
     'archive/v1-accountable-agentic-execution',
     'planned_not_executed',
