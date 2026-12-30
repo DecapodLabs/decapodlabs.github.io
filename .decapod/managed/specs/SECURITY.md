@@ -2,7 +2,7 @@
 
 ## Local documentation exports
 
-Only regular files in an approved product directory may supply an export. Verify the full file list, byte counts, hashes, product route and revision against the site registry before rendering. Refuse links, unpinned inputs, conflicting source overrides and unexpected editor metadata. Export data cannot enable an editor or select a repository checkout.
+Only regular files in an approved product directory may supply an export. Verify the full file list, byte counts, hashes, product route and revision against the site registry before rendering. Refuse links, unpinned inputs, conflicting source overrides and unexpected editor metadata. Export data cannot enable an editor or select a repository checkout. The published Darkmatter input directory contains only the reviewed export manifest, product manifest, nine guides and three images. Review every file as public content, including metadata that the renderer does not display.
 
 ## Services Storefront Fail-Closed Gate, Strict CSP/SRI & Preserved Estate Boundaries (`code_01mb2efaxx6pzgj1`)
 

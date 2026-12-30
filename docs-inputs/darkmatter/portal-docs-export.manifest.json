@@ -1,0 +1,164 @@
+{
+  "schema_version": "darkmatter.portal_docs_export.v1",
+  "product": "darkmatter",
+  "revision": {
+    "commit_sha": "ec7e8a17c0d8f383f686b6807d8e3d31e66d7476",
+    "tree_sha": "b9b6cac86fdfd1a01c9ea553e73a1627a890e157",
+    "docs_tree_sha": "06fd140d8c1b99c663291d97eccba04cd0188fd8"
+  },
+  "source_manifest_path": "docs/docs.json",
+  "public_repo": "",
+  "public_branch": "",
+  "offline_renderable": true,
+  "repo_wide_access_required": false,
+  "export_digest": "sha256:0869bb4f220bddd79e544223eb7d38b5e432231f29c87850f0f4ad0f5e236975",
+  "docs_manifest": {
+    "export_path": "docs/docs.json",
+    "kind": "product_manifest",
+    "sha256": "324a3b50238a930a94d50d71819e7a12d4eb524edc77b803e728e93bc767945b",
+    "bytes": 3185
+  },
+  "pages": [
+    {
+      "slug": "",
+      "title": "Overview",
+      "section": "Start Here",
+      "source_file": "index.md",
+      "export_path": "docs/index.md",
+      "sha256": "58860a548996bcfbf45177f3571cbd4b760cb8617520d7b6ab42d16f87cd68be",
+      "bytes": 2544,
+      "referenced_assets": [
+        "docs/images/observatory.png"
+      ],
+      "editor_link": ""
+    },
+    {
+      "slug": "getting-started",
+      "title": "Installation \u0026 Quick Start",
+      "section": "Start Here",
+      "source_file": "getting-started.md",
+      "export_path": "docs/getting-started.md",
+      "sha256": "bbdbfa1e73118cce17074e07974d4043dc906d92eab0cea227e829b8906630ae",
+      "bytes": 4342,
+      "editor_link": ""
+    },
+    {
+      "slug": "first-investigation",
+      "title": "First Investigation",
+      "section": "Start Here",
+      "source_file": "first-investigation.md",
+      "export_path": "docs/first-investigation.md",
+      "sha256": "760eefb3a70387e7c1b96463490dc164caf6e34e180573ce3d9043fb1e211b43",
+      "bytes": 10974,
+      "editor_link": ""
+    },
+    {
+      "slug": "views-and-navigation",
+      "title": "Views \u0026 3D Navigation",
+      "section": "Using Darkmatter",
+      "source_file": "views-and-navigation.md",
+      "export_path": "docs/views-and-navigation.md",
+      "sha256": "35839e074475acefdf20f4e1efd231d63c1d901a3adf890aa1c3505719149109",
+      "bytes": 8840,
+      "referenced_assets": [
+        "docs/images/matrix.png",
+        "docs/images/spacetime.png"
+      ],
+      "editor_link": ""
+    },
+    {
+      "slug": "new-project",
+      "title": "Start a Local Project",
+      "section": "Using Darkmatter",
+      "source_file": "new-project.md",
+      "export_path": "docs/new-project.md",
+      "sha256": "3a1311de8ff8f9513a01cce96c20a575762bde4a9410f4a0c4a4e95a764fd249",
+      "bytes": 3453,
+      "editor_link": ""
+    },
+    {
+      "slug": "amnion-and-tui",
+      "title": "Amnion \u0026 Terminal Workspace (TUI)",
+      "section": "Using Darkmatter",
+      "source_file": "amnion-and-tui.md",
+      "export_path": "docs/amnion-and-tui.md",
+      "sha256": "5caf53a38e090640bace592a548cc3a5d669a0be95b81cea5cdb28f1cc9a240c",
+      "bytes": 2615,
+      "editor_link": ""
+    },
+    {
+      "slug": "teams-and-darkmatter-pro",
+      "title": "Local vs. Darkmatter Pro Teams",
+      "section": "Using Darkmatter",
+      "source_file": "teams-and-darkmatter-pro.md",
+      "export_path": "docs/teams-and-darkmatter-pro.md",
+      "sha256": "62993d2f35c2767d3fdf404c1c4d6f776823e4ca298d4e756d418654c6689a41",
+      "bytes": 3588,
+      "editor_link": ""
+    },
+    {
+      "slug": "architecture",
+      "title": "Architecture",
+      "section": "Reference",
+      "source_file": "architecture.md",
+      "export_path": "docs/architecture.md",
+      "sha256": "90749df3d1cf388866218f364bbbfa602f4a9ae5340f940336551908c6488c0f",
+      "bytes": 4917,
+      "editor_link": ""
+    },
+    {
+      "slug": "cli-and-troubleshooting",
+      "title": "CLI Reference \u0026 Troubleshooting",
+      "section": "Reference",
+      "source_file": "cli-and-troubleshooting.md",
+      "export_path": "docs/cli-and-troubleshooting.md",
+      "sha256": "b05c7039063c1d66b34ac986bcac01bb11d0bdf8e8231e19480b7b03f0fc9e94",
+      "bytes": 10789,
+      "editor_link": ""
+    }
+  ],
+  "assets": [
+    {
+      "export_path": "docs/images/matrix.png",
+      "media_type": "image/png",
+      "sha256": "8dc5bbf6cfb920178aa67929d59726a542e0f83327c3cd981397e6393dc8208c",
+      "bytes": 646265,
+      "referenced_by": [
+        "docs/views-and-navigation.md"
+      ]
+    },
+    {
+      "export_path": "docs/images/observatory.png",
+      "media_type": "image/png",
+      "sha256": "426d973ab1047e17237b3fd8482358595ca29bd53bd517a06233e1c92b2fdf8d",
+      "bytes": 807538,
+      "referenced_by": [
+        "docs/index.md"
+      ]
+    },
+    {
+      "export_path": "docs/images/spacetime.png",
+      "media_type": "image/png",
+      "sha256": "e30f34822ae029751929c6a16e629947a18c7bf0dd640cc90d7d8385a84a0272",
+      "bytes": 828170,
+      "referenced_by": [
+        "docs/views-and-navigation.md"
+      ]
+    }
+  ],
+  "verification": {
+    "redaction_clean": true,
+    "rules_evaluated": 15,
+    "excluded_file_count": 32,
+    "internal_locator_stripped": true,
+    "excluded_categories": [
+      "internal_locators",
+      "unrelated_docs_files",
+      "unreferenced_assets",
+      "source_history",
+      "git_metadata",
+      "decapod_state",
+      "secrets_and_local_paths"
+    ]
+  }
+}

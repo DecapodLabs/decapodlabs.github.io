@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "e326bf0f694f6f7e71614a285f36c4f0868f157b",
+    "accepted_commit": "9d296e4662af16b353091cf21ebd3e53864e0a6a",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -175,19 +175,24 @@
     }
   },
   "change": {
-    "id": "change_01MB2RNM6Y5KT9QRBXGHBCR09R",
-    "base_commit": "e326bf0f694f6f7e71614a285f36c4f0868f157b",
+    "id": "change_01MB2T1904HWJJ3A5PB18FNYV0",
+    "base_commit": "9d296e4662af16b353091cf21ebd3e53864e0a6a",
     "target_base": "origin/main"
   },
   "checkpoints": [
     {
-      "id": "portal-hub",
-      "summary": "Preserve the public portability guide and site chapters when rebuilding the portal",
-      "input_digest": "sha256:0e874bddd5dbb8497a36eb5fec9581d04174808a72b18550712278e9d0372f39"
+      "id": "portal-export",
+      "summary": "Pin the approved Darkmatter offline guides and confirm the exact export membership",
+      "input_digest": "sha256:7f31d7420c15d1175f3f90482db80500517d125fb6b6351a7e05a4c2f3ff06f2"
+    },
+    {
+      "id": "portal-export-review",
+      "summary": "Describe the reviewed guide source without unnecessary folder references and preserve the approved offline export",
+      "input_digest": "sha256:421944cd970906332e69700a619d742a8b9e4f431967892bf21bc076b83aef60"
     }
   ],
   "intents": {
-    "intent:change_01MB2RNM6Y5KT9QRBXGHBCR09R": {
+    "intent:change_01MB2T1904HWJJ3A5PB18FNYV0": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -197,14 +202,14 @@
         "docs"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB2RNM6Y5KT9QRBXGHBCR09R",
+      "id": "intent:change_01MB2T1904HWJJ3A5PB18FNYV0",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Preserve the documentation hub exit guide when publishing\n\nKeep the accepted public guide and fragment links in generated documentation. Verify the renderer and retain all existing disclosure checks.",
-      "refined_intent": "Preserve the documentation hub exit guide when publishing\n\nKeep the accepted public guide and fragment links in generated documentation. Verify the renderer and retain all existing disclosure checks.",
+      "raw_intent": "Publish the reviewed Darkmatter documentation export\n\nPin the approved offline guide set by revision and digest. Verify every input and preserve editor and disclosure checks.",
+      "refined_intent": "Publish the reviewed Darkmatter documentation export\n\nPin the approved offline guide set by revision and digest. Verify every input and preserve editor and disclosure checks.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -217,21 +222,21 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Render the accepted public hub including its portability section and links on every build. Keep product badges and counts dynamic. Compare the renderer output with the accepted hub and retain existing site checks.",
+      "intent": "Pin the exact approved offline documentation release by revision and digest. Verify the fourteen approved files and all existing site and publication checks.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "reflection": {
-        "custody_digest": "sha256:96a9eaec9b0e7bcb3c853a5aef0ec01a63bf0186cdca80fee2d31e8bb2a23d68",
+        "custody_digest": "sha256:65010a4653faa4e94e3922ae5b65ae1438e92094d6dd38eba9c8b4f696474278",
         "receipts": [
           {
             "evidence": [],
-            "input_digest": "sha256:8c3e9c233082270a73bac7cfcf943080478d2d1222a437d6a2a3e031e6abf084",
+            "input_digest": "sha256:40e5d1221498c3ee7aaaf014ba83f43ae889d7fa5c0ead63003f25c6199dd5f0",
             "outcome": {
               "challenge": null,
               "completion_proven": false,
-              "context_digest": "sha256:7b9cd2919d72a7d1c716823a210b18da5be123c3d5debe59e407bfd6de43ac74",
+              "context_digest": "sha256:b0fe0664f980152305b4b3c9eec640020e9a88ec34a4d46a1a2c001197e40620",
               "disposition": "proceed",
               "execution_blocked": false,
               "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
@@ -241,30 +246,41 @@
               "round": 1,
               "schema_version": "decapod.reflection.v1",
               "terminal": false,
-              "token": "sha256:581e3526dc277b9d5242ae7eade0c24b4d58b89a37b2120d5eba774566dc012d"
+              "token": "sha256:d7512a7eb47159399c09331aa53cf4f877f2b2e23089c85771ca0a02d2092f29"
             },
             "pending_ids": [],
             "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
             "resolved_ids": [],
             "submission_id": "initial",
             "touched_paths": [
-              ".decapod/config.toml",
               ".decapod/managed/specs/architecture.md",
               ".decapod/managed/specs/interfaces.md",
               ".decapod/managed/specs/operations.md",
               ".decapod/managed/specs/security.md",
-              "docs/sources.json",
-              "scripts/build-docs.ts",
-              "tests/docs_portal_test.ts"
+              "docs-inputs/darkmatter/docs/amnion-and-tui.md",
+              "docs-inputs/darkmatter/docs/architecture.md",
+              "docs-inputs/darkmatter/docs/cli-and-troubleshooting.md",
+              "docs-inputs/darkmatter/docs/docs.json",
+              "docs-inputs/darkmatter/docs/first-investigation.md",
+              "docs-inputs/darkmatter/docs/getting-started.md",
+              "docs-inputs/darkmatter/docs/images/matrix.png",
+              "docs-inputs/darkmatter/docs/images/observatory.png",
+              "docs-inputs/darkmatter/docs/images/spacetime.png",
+              "docs-inputs/darkmatter/docs/index.md",
+              "docs-inputs/darkmatter/docs/new-project.md",
+              "docs-inputs/darkmatter/docs/teams-and-darkmatter-pro.md",
+              "docs-inputs/darkmatter/docs/views-and-navigation.md",
+              "docs-inputs/darkmatter/portal-docs-export.manifest.json",
+              "docs/sources.json"
             ]
           },
           {
             "evidence": [],
-            "input_digest": "sha256:016afd9e4c17739e523511dcf74dc1935cf8fa18cff7f2357a062a30e7ad1fbb",
+            "input_digest": "sha256:6f9d5a1d86550289499e80d9f8e11a55c9c7cff9f0748a7bdc9d2d93add98b39",
             "outcome": {
               "challenge": null,
               "completion_proven": false,
-              "context_digest": "sha256:40d7e444aff30a43c327d48b9fc2d1031073b51e68ac1c5118643bea894b5668",
+              "context_digest": "sha256:5364d7909ee8b8c447f0e925ea7255867e642ca1cabae293256432ddab5842a7",
               "disposition": "proceed",
               "execution_blocked": false,
               "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
@@ -274,94 +290,142 @@
               "round": 2,
               "schema_version": "decapod.reflection.v1",
               "terminal": false,
-              "token": "sha256:5a0d06fab48942aaa571ec152930678cf7201965c5112efd9f436dd09895aeae"
+              "token": "sha256:a6478e4e86c45dedef106e86d63de4812152ed2e5d803ab0b95df2a0bfc71c59"
             },
             "pending_ids": [],
             "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
             "resolved_ids": [],
             "submission_id": "reviewed",
             "touched_paths": [
-              ".decapod/config.toml",
               ".decapod/managed/specs/architecture.md",
               ".decapod/managed/specs/interfaces.md",
               ".decapod/managed/specs/operations.md",
               ".decapod/managed/specs/security.md",
-              "docs/decapod/index.html",
-              "docs/decapod/quickstart/index.html",
-              "docs/decapod/workflows/multi-agent/index.html",
-              "docs/decapod/workflows/single-agent/index.html",
-              "docs/search-index.json",
-              "docs/sources.json",
-              "scripts/build-docs.ts",
-              "scripts/decapod-book.json",
-              "scripts/decapod-overview.md",
-              "tests/docs_portal_test.ts"
+              "docs-inputs/darkmatter/docs/amnion-and-tui.md",
+              "docs-inputs/darkmatter/docs/architecture.md",
+              "docs-inputs/darkmatter/docs/cli-and-troubleshooting.md",
+              "docs-inputs/darkmatter/docs/docs.json",
+              "docs-inputs/darkmatter/docs/first-investigation.md",
+              "docs-inputs/darkmatter/docs/getting-started.md",
+              "docs-inputs/darkmatter/docs/images/matrix.png",
+              "docs-inputs/darkmatter/docs/images/observatory.png",
+              "docs-inputs/darkmatter/docs/images/spacetime.png",
+              "docs-inputs/darkmatter/docs/index.md",
+              "docs-inputs/darkmatter/docs/new-project.md",
+              "docs-inputs/darkmatter/docs/teams-and-darkmatter-pro.md",
+              "docs-inputs/darkmatter/docs/views-and-navigation.md",
+              "docs-inputs/darkmatter/portal-docs-export.manifest.json",
+              "docs/sources.json"
+            ]
+          },
+          {
+            "evidence": [],
+            "input_digest": "sha256:5050fd03ddc3f5ac6128650b79fbe342de5c3f7b5dc408b458328414f75525de",
+            "outcome": {
+              "challenge": null,
+              "completion_proven": false,
+              "context_digest": "sha256:9c0fe2f349a6d7606cdf9e572d8a5802f79914471dd4a938931b0bce353e4ee8",
+              "disposition": "proceed",
+              "execution_blocked": false,
+              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
+              "progress": "stagnant",
+              "reason": "no_outstanding_reflective_gap",
+              "remaining_rounds": 0,
+              "round": 3,
+              "schema_version": "decapod.reflection.v1",
+              "terminal": false,
+              "token": "sha256:7dd14f4efca836be93cafd6ea782b147ee90cf0a50c632fb5eabdacedff4d20b"
+            },
+            "pending_ids": [],
+            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "resolved_ids": [],
+            "submission_id": "corrected",
+            "touched_paths": [
+              ".decapod/managed/specs/architecture.md",
+              ".decapod/managed/specs/interfaces.md",
+              ".decapod/managed/specs/operations.md",
+              ".decapod/managed/specs/security.md",
+              "docs-inputs/darkmatter/docs/amnion-and-tui.md",
+              "docs-inputs/darkmatter/docs/architecture.md",
+              "docs-inputs/darkmatter/docs/cli-and-troubleshooting.md",
+              "docs-inputs/darkmatter/docs/docs.json",
+              "docs-inputs/darkmatter/docs/first-investigation.md",
+              "docs-inputs/darkmatter/docs/getting-started.md",
+              "docs-inputs/darkmatter/docs/images/matrix.png",
+              "docs-inputs/darkmatter/docs/images/observatory.png",
+              "docs-inputs/darkmatter/docs/images/spacetime.png",
+              "docs-inputs/darkmatter/docs/index.md",
+              "docs-inputs/darkmatter/docs/new-project.md",
+              "docs-inputs/darkmatter/docs/teams-and-darkmatter-pro.md",
+              "docs-inputs/darkmatter/docs/views-and-navigation.md",
+              "docs-inputs/darkmatter/portal-docs-export.manifest.json",
+              "docs/sources.json"
             ]
           }
         ],
-        "task_id": "docs_01mb2rmkyszsbsme"
+        "task_id": "docs_01mb2t08kd1y84g6"
       },
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Generate the accepted hub using dynamic cards and preserve site chapters alongside their search entries.",
+          "reason": "Describe shared guide and search input without repeating the local folder name.",
           "reviewed_code_fingerprint": "48af4a0166e096418ede683f66eab01fc9f77521f4a68da53e4db1e73c73338e",
-          "reviewed_diff_fingerprint": "634ea792b569d430858ded30a561467243715e130abce4538ada17ec4da61492",
-          "spec_material_hash": "302710cfcd017c9b3445b021eab5e4e0ee1f79f16f57435dda743cfd0bef9141"
+          "reviewed_diff_fingerprint": "9e51e1b516707cbff7fa7d8f9090daa3e0058ee0ab1f529ae76a6398994cbb9d",
+          "spec_material_hash": "c600b13612bf14bbb7e25b5846dc53a863b6d99d441a802ccac24d54c2b935c1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Define the portability fragment, overview search link and site page selection.",
+          "reason": "Specify the local project guide route and reviewed input counts.",
           "reviewed_code_fingerprint": "48af4a0166e096418ede683f66eab01fc9f77521f4a68da53e4db1e73c73338e",
-          "reviewed_diff_fingerprint": "634ea792b569d430858ded30a561467243715e130abce4538ada17ec4da61492",
-          "spec_material_hash": "211ab5bd1bed426a974cc18f0bf7962c552d85bcf951125eb42e932efd3e96f0"
+          "reviewed_diff_fingerprint": "9e51e1b516707cbff7fa7d8f9090daa3e0058ee0ab1f529ae76a6398994cbb9d",
+          "spec_material_hash": "f662d13ce332c39ae91327c5e1f1ba161b54e95ddb35b79be0be7eaa5a39dec8"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Document hub and chapter maintenance including the paired HTML and search entries.",
+          "reason": "Describe the expected guide count, revision reporting and search checks on refresh.",
           "reviewed_code_fingerprint": "48af4a0166e096418ede683f66eab01fc9f77521f4a68da53e4db1e73c73338e",
-          "reviewed_diff_fingerprint": "634ea792b569d430858ded30a561467243715e130abce4538ada17ec4da61492",
-          "spec_material_hash": "edfdcbbbd444f7c53d97680b2a4529db5acfba009c12626d4a8b4f51aee9ce82"
+          "reviewed_diff_fingerprint": "9e51e1b516707cbff7fa7d8f9090daa3e0058ee0ab1f529ae76a6398994cbb9d",
+          "spec_material_hash": "953254bfbe9e58fe864b83bcc4881bc9b95f20404ff02659c10108e5bc78a45d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Require an approved canonical route, site editor and unique search record for each retained page.",
+          "reason": "Keep all public input files including the envelope inside the reviewed release boundary.",
           "reviewed_code_fingerprint": "48af4a0166e096418ede683f66eab01fc9f77521f4a68da53e4db1e73c73338e",
-          "reviewed_diff_fingerprint": "634ea792b569d430858ded30a561467243715e130abce4538ada17ec4da61492",
-          "spec_material_hash": "4e86a00dbefbbe16a72461d768b7318c2e19bee83f4478cd0a9d8e9747d07e4e"
+          "reviewed_diff_fingerprint": "9e51e1b516707cbff7fa7d8f9090daa3e0058ee0ab1f529ae76a6398994cbb9d",
+          "spec_material_hash": "520d7d77e834be77928e5b6127aabbc8f286da8a8758f3ffc3d5c4dba2c13dc5"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Preserve the documentation hub exit guide when publishing",
+      "title": "Publish the reviewed Darkmatter documentation export",
       "todo_ids": [
-        "docs_01mb2rmkyszsbsme"
+        "docs_01mb2t08kd1y84g6"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798610903Z"
+      "updated_at": "1798612368Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:57c42809b094f96d87607c64eeb518a6341eeb42b3afe2cf3c750be922bd963f",
+      "artifact_hash": "sha256:61fe45874dd237b1ed3d7ade0d9cedcb6eabe03e0f9339a5158815540e4ee911",
       "checks": [
         {
           "name": "reviewed-command-inventory",
           "status": "passed"
         },
         {
-          "name": "staged-diff",
+          "name": "reviewed-export-membership",
           "status": "passed"
         },
         {
-          "name": "unchanged-retained-content",
+          "name": "staged-diff",
           "status": "passed"
         }
       ],
@@ -370,32 +434,39 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB2RNM6Y5KT9QRBXGHBCR09R",
+            "intent_id": "intent:change_01MB2T1904HWJJ3A5PB18FNYV0",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB2RNM6Y5KT9QRBXGHBCR09R",
+            "intent_id": "intent:change_01MB2T1904HWJJ3A5PB18FNYV0",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB2RNMC5NZKT2BP3B719N8SH",
+            "detail": "trajectory:branch_01MB2T193PE23VHTV1P0K6FFC1",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB2RNM6Y5KT9QRBXGHBCR09R",
+            "intent_id": "intent:change_01MB2T1904HWJJ3A5PB18FNYV0",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MB2T193PE23VHTV1P0K6FFC1",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MB2T1904HWJJ3A5PB18FNYV0",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB2RNMC5NZKT2BP3B719N8SH": {
+          "branch_01MB2T193PE23VHTV1P0K6FFC1": {
             "evidence_only": true,
-            "id": "branch_01MB2RNMC5NZKT2BP3B719N8SH",
-            "intent_id": "intent:change_01MB2RNM6Y5KT9QRBXGHBCR09R",
+            "id": "branch_01MB2T193PE23VHTV1P0K6FFC1",
+            "intent_id": "intent:change_01MB2T1904HWJJ3A5PB18FNYV0",
             "steps": [
               {
                 "action": "trajectory.record",
@@ -407,24 +478,28 @@
                   ".github/workflows/docs-publish.yml",
                   "tests/docs_portal_test.ts",
                   "scripts/build-docs.ts",
-                  ".decapod/config.toml",
                   ".decapod/managed/specs/ARCHITECTURE.md",
                   ".decapod/managed/specs/INTERFACES.md",
                   ".decapod/managed/specs/OPERATIONS.md",
                   ".decapod/managed/specs/SECURITY.md",
-                  "docs/decapod/index.html",
-                  "docs/decapod/quickstart/index.html",
-                  "docs/decapod/workflows/multi-agent/index.html",
-                  "docs/decapod/workflows/single-agent/index.html",
-                  "docs/search-index.json",
                   "docs/sources.json",
-                  "scripts/build-docs.ts",
-                  "scripts/decapod-book.json",
-                  "scripts/decapod-overview.md",
-                  "tests/docs_portal_test.ts"
+                  "docs-inputs/darkmatter/docs/amnion-and-tui.md",
+                  "docs-inputs/darkmatter/docs/architecture.md",
+                  "docs-inputs/darkmatter/docs/cli-and-troubleshooting.md",
+                  "docs-inputs/darkmatter/docs/docs.json",
+                  "docs-inputs/darkmatter/docs/first-investigation.md",
+                  "docs-inputs/darkmatter/docs/getting-started.md",
+                  "docs-inputs/darkmatter/docs/images/matrix.png",
+                  "docs-inputs/darkmatter/docs/images/observatory.png",
+                  "docs-inputs/darkmatter/docs/images/spacetime.png",
+                  "docs-inputs/darkmatter/docs/index.md",
+                  "docs-inputs/darkmatter/docs/new-project.md",
+                  "docs-inputs/darkmatter/docs/teams-and-darkmatter-pro.md",
+                  "docs-inputs/darkmatter/docs/views-and-navigation.md",
+                  "docs-inputs/darkmatter/portal-docs-export.manifest.json"
                 ],
                 "proof_refs": [
-                  "unchanged-retained-content",
+                  "reviewed-export-membership",
                   "staged-diff",
                   "reviewed-command-inventory"
                 ],
@@ -433,6 +508,48 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "git diff --cached --check",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "tests/publication_provenance_test.ts",
+                  "docs/sources.json",
+                  "docs/search-index.json",
+                  ".github/workflows/docs-publish.yml",
+                  "tests/docs_portal_test.ts",
+                  "scripts/build-docs.ts",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  "docs/sources.json",
+                  "docs-inputs/darkmatter/docs/amnion-and-tui.md",
+                  "docs-inputs/darkmatter/docs/architecture.md",
+                  "docs-inputs/darkmatter/docs/cli-and-troubleshooting.md",
+                  "docs-inputs/darkmatter/docs/docs.json",
+                  "docs-inputs/darkmatter/docs/first-investigation.md",
+                  "docs-inputs/darkmatter/docs/getting-started.md",
+                  "docs-inputs/darkmatter/docs/images/matrix.png",
+                  "docs-inputs/darkmatter/docs/images/observatory.png",
+                  "docs-inputs/darkmatter/docs/images/spacetime.png",
+                  "docs-inputs/darkmatter/docs/index.md",
+                  "docs-inputs/darkmatter/docs/new-project.md",
+                  "docs-inputs/darkmatter/docs/teams-and-darkmatter-pro.md",
+                  "docs-inputs/darkmatter/docs/views-and-navigation.md",
+                  "docs-inputs/darkmatter/portal-docs-export.manifest.json"
+                ],
+                "proof_refs": [
+                  "reviewed-export-membership",
+                  "staged-diff",
+                  "reviewed-command-inventory"
+                ],
+                "scope": [
+                  "docs"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -440,7 +557,7 @@
       },
       "declared_commands": [
         "git diff --cached --check",
-        "git diff --cached --exit-code -- docs/darkmatter docs-inputs"
+        "git diff --cached --exit-code -- docs/darkmatter docs/search-index.json"
       ],
       "destination": "pull request",
       "evidence": [],
@@ -449,25 +566,30 @@
         "docs/search-index.json",
         "docs/sources.json",
         "scripts/build-docs.ts",
-        "tests/docs_portal_test.ts"
+        "tests/docs_portal_test.ts",
+        "tests/publication_provenance_test.ts"
       ],
-      "intent_id": "intent:change_01MB2RNM6Y5KT9QRBXGHBCR09R",
+      "intent_id": "intent:change_01MB2T1904HWJJ3A5PB18FNYV0",
       "modified_files": [
-        ".decapod/config.toml",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/OPERATIONS.md",
         ".decapod/managed/specs/SECURITY.md",
-        "docs/decapod/index.html",
-        "docs/decapod/quickstart/index.html",
-        "docs/decapod/workflows/multi-agent/index.html",
-        "docs/decapod/workflows/single-agent/index.html",
-        "docs/search-index.json",
-        "docs/sources.json",
-        "scripts/build-docs.ts",
-        "scripts/decapod-book.json",
-        "scripts/decapod-overview.md",
-        "tests/docs_portal_test.ts"
+        "docs-inputs/darkmatter/docs/amnion-and-tui.md",
+        "docs-inputs/darkmatter/docs/architecture.md",
+        "docs-inputs/darkmatter/docs/cli-and-troubleshooting.md",
+        "docs-inputs/darkmatter/docs/docs.json",
+        "docs-inputs/darkmatter/docs/first-investigation.md",
+        "docs-inputs/darkmatter/docs/getting-started.md",
+        "docs-inputs/darkmatter/docs/images/matrix.png",
+        "docs-inputs/darkmatter/docs/images/observatory.png",
+        "docs-inputs/darkmatter/docs/images/spacetime.png",
+        "docs-inputs/darkmatter/docs/index.md",
+        "docs-inputs/darkmatter/docs/new-project.md",
+        "docs-inputs/darkmatter/docs/teams-and-darkmatter-pro.md",
+        "docs-inputs/darkmatter/docs/views-and-navigation.md",
+        "docs-inputs/darkmatter/portal-docs-export.manifest.json",
+        "docs/sources.json"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -475,10 +597,10 @@
       "repo_scope": [
         "docs"
       ],
-      "run_id": "branch_01MB2RNMC5NZKT2BP3B719N8SH",
+      "run_id": "branch_01MB2T193PE23VHTV1P0K6FFC1",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01mb2rmkyszsbsme",
+      "task_id": "docs_01mb2t08kd1y84g6",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
