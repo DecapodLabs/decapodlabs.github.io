@@ -34,6 +34,8 @@
   <div class="wrap nav-content">
     <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
     <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
+      <a class="nav-marketplace" href="/marketplace/">Marketplace</a>
+      <a class="nav-services" href="/services/">Services</a>
       <a href="/#architecture">Architecture</a>
       <a href="/#features">Features</a>
       <div class="nav-dropdown">
@@ -101,7 +103,7 @@
   <div class="docs-nav-group">
     <p class="docs-nav-group-title">Using Darkmatter</p>
     <ul class="docs-nav-list">
-      <li><a href="/docs/darkmatter/views-and-navigation/">Views &amp; 3D Navigation</a></li><li><a href="/docs/darkmatter/amnion-and-tui/">Amnion &amp; Terminal Workspace (TUI)</a></li><li><a href="/docs/darkmatter/teams-and-darkmatter-pro/">Local vs. Darkmatter Pro Teams</a></li>
+      <li><a href="/docs/darkmatter/views-and-navigation/">Views &amp; 3D Navigation</a></li><li><a href="/docs/darkmatter/new-project/">Start a Local Project</a></li><li><a href="/docs/darkmatter/amnion-and-tui/">Amnion &amp; Terminal Workspace (TUI)</a></li><li><a href="/docs/darkmatter/teams-and-darkmatter-pro/">Local vs. Darkmatter Pro Teams</a></li>
     </ul>
   </div>
   <div class="docs-nav-group">
@@ -125,7 +127,7 @@
 <p><img src="/docs/darkmatter/assets/observatory.png" alt="Darkmatter Mesh showing Observatory Core, with two modules highlighted in a dependency cycle" loading="lazy"></p>
 <hr>
 <h2 id="what-git-and-decapod-each-show-you">What Git and Decapod Each Show You<a class="docs-anchor" href="#what-git-and-decapod-each-show-you" aria-label="Link to What Git and Decapod Each Show You">#</a></h2>
-<ul><li><strong>Git</strong> provides the files, commits, diffs, and structural dependency graph behind the map.</li><li><strong>Decapod</strong> adds the work behind those changes, original intent, agent activity, decisions, claims, and commit-bound verification records.</li></ul>
+<ul><li><strong>Git</strong> provides the files, commits, diffs, and structural dependency graph behind the map.</li><li><strong>Decapod</strong> adds the work behind those changes: original intent, agent activity, decisions, claims, and commit-bound verification records.</li></ul>
 <p>Darkmatter combines both into one workspace, available as:</p>
 <ol><li><strong>Native Mac app</strong> (<code>brew install decapodlabs/tap/darkmatter</code>, Apple silicon, macOS 14+)</li><li><strong>Browser workspace</strong> (<a href="https://decapodlabs.ai/darkmatter/" target="_blank" rel="noopener noreferrer">decapodlabs.ai/darkmatter/</a>)</li><li><strong>Read-only terminal UI</strong> (<code>darkmatter tui --repo .</code>)</li></ol>
 <hr>
@@ -133,7 +135,7 @@
 <div class="docs-table-wrap"><table><thead><tr><th>View</th><th>Shortcut</th><th>What It Answers</th></tr></thead><tbody><tr><td><strong>Mesh</strong></td><td><code>1</code></td><td>How are repositories and modules connected right now?</td></tr><tr><td><strong>Matrix</strong></td><td><code>2</code></td><td>Which modules depend on each other, and where are reciprocal cycles?</td></tr><tr><td><strong>Spacetime</strong></td><td><code>3</code></td><td>When did a dependency or architectural change appear across commits?</td></tr><tr><td><strong>Source</strong></td><td>Click module / commit</td><td>What exact import or patch introduced this change?</td></tr><tr><td><strong>Custody</strong></td><td>Open Custody</td><td>Which task, agent, and verification checks apply to this exact revision?</td></tr><tr><td><strong>TUI</strong></td><td><code>darkmatter tui</code></td><td>Inspect Overview, Capsules, Agents, Blockers, Specs, and Proofs in a terminal.</td></tr></tbody></table></div>
 <hr>
 <h2 id="where-to-go-next">Where to Go Next<a class="docs-anchor" href="#where-to-go-next" aria-label="Link to Where to Go Next">#</a></h2>
-<ul><li><strong>Install in 30 seconds:</strong> <a href="/docs/darkmatter/getting-started/">Installation &amp; Quick Start</a></li><li><strong>Run your first walkthrough:</strong> <a href="/docs/darkmatter/first-investigation/">First Investigation</a></li><li><strong>Master the controls:</strong> <a href="/docs/darkmatter/views-and-navigation/">Views &amp; 3D Navigation</a></li><li><strong>Use voice or terminal mode:</strong> <a href="/docs/darkmatter/amnion-and-tui/">Amnion &amp; Terminal Workspace (TUI)</a></li><li><strong>Collaborate with a team:</strong> <a href="/docs/darkmatter/teams-and-darkmatter-pro/">Local vs. Darkmatter Pro Teams</a></li><li><strong>Understand the internals:</strong> <a href="/docs/darkmatter/architecture/">Architecture</a></li><li><strong>Check CLI flags &amp; updates:</strong> <a href="/docs/darkmatter/cli-and-troubleshooting/">CLI Reference &amp; Troubleshooting</a></li></ul>
+<ul><li><strong>Install in 30 seconds:</strong> <a href="/docs/darkmatter/getting-started/">Installation &amp; Quick Start</a></li><li><strong>Run your first walkthrough:</strong> <a href="/docs/darkmatter/first-investigation/">First Investigation</a></li><li><strong>Verify portability without lock-in:</strong> <a href="/docs/darkmatter/first-investigation/#the-right-to-leave">The Right to Leave walkthrough</a></li><li><strong>Master the controls:</strong> <a href="/docs/darkmatter/views-and-navigation/">Views &amp; 3D Navigation</a></li><li><strong>Use voice or terminal mode:</strong> <a href="/docs/darkmatter/amnion-and-tui/">Amnion &amp; Terminal Workspace (TUI)</a></li><li><strong>Collaborate with a team:</strong> <a href="/docs/darkmatter/teams-and-darkmatter-pro/">Local vs. Darkmatter Pro Teams</a></li><li><strong>Understand the internals:</strong> <a href="/docs/darkmatter/architecture/">Architecture</a></li><li><strong>Check CLI flags &amp; updates:</strong> <a href="/docs/darkmatter/cli-and-troubleshooting/">CLI Reference &amp; Troubleshooting</a></li></ul>
     </div>
     <nav class="docs-pager" aria-label="Page navigation">
   
@@ -154,6 +156,7 @@
       <p>&copy; Decapod Labs. Documentation is built reproducibly from each product repository.</p>
     </div>
     <nav class="footer-links" aria-label="Footer">
+      <a href="/services/">Services</a>
       <a href="/docs/">Docs Hub</a>
       <a href="/docs/memoria/">Memoria</a>
       <a href="/docs/decapod/">Decapod</a>
