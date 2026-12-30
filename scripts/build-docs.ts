@@ -3,17 +3,19 @@
  * Decapod Labs Unified Documentation Builder
  *
  * Consumes repository-owned `docs/docs.json` manifests and Markdown sources
- * from product repositories (Memoria, Decapod, Darkmatter) and renders a
+ * from public repositories or reviewed local exports and renders a
  * static, zero-CDN, accessible documentation portal under `/docs/`.
  *
  * Usage:
  *   deno run --no-remote --no-npm --allow-read --allow-write scripts/build-docs.ts \
  *     --source memoria=/path/to/memoria \
- *     --source decapod=/path/to/decapod \
- *     --source darkmatter=/path/to/darkmatter
+ *     --source decapod=/path/to/decapod
  */
 
+import { prepareLocalDocs, type ExportPin } from "./docs-export.ts";
+
 interface SourceProduct {
+  reviewed_export?: ExportPin;
   id: string;
   public_source?: { repo: string; branch: string; docs_root: string };
   manifest: string;
@@ -57,6 +59,7 @@ interface ProductManifest {
   route_base: string;
   primary_cta?: { label: string; href: string };
   sections: ManifestSection[];
+  site_sources?: Record<string, string>;
   legacy_redirects?: Array<{ from: string; to: string }>;
 }
 
@@ -673,6 +676,7 @@ export interface BuildIo {
   fileExists(path: string): Promise<boolean>;
   writeTextFile(path: string, content: string): Promise<void>;
   copyImages?: boolean;
+  verifiedImages?: Map<string, Uint8Array>;
 }
 
 const defaultBuildIo: BuildIo = {
@@ -710,7 +714,7 @@ export function isAllowedPublicEditRepo(repo: string): boolean {
   return ALLOWED_PUBLIC_EDIT_REPOS.has(repo);
 }
 
-function renderEditor(source: SourceProduct, manifest: ProductManifest, page: ManifestPage, overview: boolean): string {
+function renderEditor(source: SourceProduct, manifest: ProductManifest, page: ManifestPage, siteFile?: string): string {
   // Public editing is opt-in on the site and restricted to explicitly allowlisted public repositories.
   const target = source.public_source;
   if (
@@ -722,9 +726,9 @@ function renderEditor(source: SourceProduct, manifest: ProductManifest, page: Ma
     manifest.default_branch !== target.branch || manifest.docs_root !== target.docs_root
   ) return "";
 
-  const owner = overview ? "DecapodLabs/decapodlabs.github.io" : target.repo;
+  const owner = siteFile ? "DecapodLabs/decapodlabs.github.io" : target.repo;
   if (!isAllowedPublicEditRepo(owner)) return "";
-  const path = overview ? "main/scripts/decapod-overview.md" : `${target.branch}/${target.docs_root}/${page.file}`;
+  const path = siteFile ? `main/scripts/${siteFile}` : `${target.branch}/${target.docs_root}/${page.file}`;
   const parts = path.split("/");
   if (parts.some((part) => !part || part === "." || part === ".." || part.includes("\\"))) return "";
   const url = `https://github.com/${owner}/edit/${parts.map(encodeURIComponent).join("/")}`;
@@ -760,16 +764,14 @@ export async function buildProduct(
     }
   }
 
+  let siteBook = manifestPath === source.fallback_manifest ? manifest : undefined;
   // Merge any fallback-manifest pages whose source file exists in the repo
   // (e.g. reference/nix.md linked from scripts/decapod-overview.md).
-  if (
-    source.fallback_manifest &&
-    manifestPath !== source.fallback_manifest &&
-    await io.fileExists(source.fallback_manifest)
-  ) {
+  if (source.fallback_manifest && manifestPath !== source.fallback_manifest) {
     const fallback: ProductManifest = JSON.parse(
       await io.readTextFile(source.fallback_manifest),
     );
+    siteBook = fallback;
     for (const fbSection of fallback.sections) {
       for (const fbPage of fbSection.pages) {
         if (fileToRoute.has(fbPage.file)) continue;
@@ -801,32 +803,54 @@ export async function buildProduct(
     }
   }
 
-  // Copy any docs/images assets if present in the product repo
+  // Only the site's own book may select local copy. Match routes even if upstream renames a chapter.
+  const siteFiles = new Map<string, string>();
+  if (siteBook?.site_sources) {
+    const chapters = siteBook.sections.flatMap((section) => section.pages);
+    for (const [title, file] of Object.entries(siteBook.site_sources)) {
+      const chapter = chapters.find((page) => page.title === title);
+      if (!chapter || !/^decapod-[a-z0-9-]+\.md$/.test(file)) throw new Error(`Invalid site chapter: ${title}`);
+      const matches = flatPages.filter(({ page }) => page.slug === chapter.slug || page.file === chapter.file);
+      if (matches.length !== 1 || matches[0].page.slug !== chapter.slug || matches[0].page.file !== chapter.file) {
+        throw new Error(`Missing or ambiguous site chapter: ${title}`);
+      }
+      siteFiles.set(chapter.slug, file);
+      fileToRoute.set(chapter.file.replace(/[^/]+$/, file), matches[0].route);
+    }
+  }
+
   const imageMap = new Map<string, string>();
-  if (io.copyImages !== false) {
+  const outAssetsDir = `docs/${manifest.product}/assets`;
+  const linkImage = (name: string) => {
+    for (const prefix of ["", "./", "../"]) {
+      imageMap.set(`${prefix}images/${name}`, `${manifest.route_base}assets/${name}`);
+    }
+  };
+  if (io.verifiedImages) {
+    for (const [name, bytes] of io.verifiedImages) {
+      await ensureDir(outAssetsDir);
+      await Deno.writeFile(`${outAssetsDir}/${name}`, bytes);
+      linkImage(name);
+    }
+  } else if (io.copyImages !== false) {
     const imagesDir = `${repoDir}/${manifest.docs_root}/images`;
     try {
-      const outAssetsDir = `docs/${manifest.product}/assets`;
       for await (const entry of Deno.readDir(imagesDir)) {
-        if (entry.isFile) {
-          await ensureDir(outAssetsDir);
-          await Deno.copyFile(`${imagesDir}/${entry.name}`, `${outAssetsDir}/${entry.name}`);
-          imageMap.set(`images/${entry.name}`, `${manifest.route_base}assets/${entry.name}`);
-          imageMap.set(`./images/${entry.name}`, `${manifest.route_base}assets/${entry.name}`);
-          imageMap.set(`../images/${entry.name}`, `${manifest.route_base}assets/${entry.name}`);
-        }
+        if (!entry.isFile) continue;
+        await ensureDir(outAssetsDir);
+        await Deno.copyFile(`${imagesDir}/${entry.name}`, `${outAssetsDir}/${entry.name}`);
+        linkImage(entry.name);
       }
-    } catch {
-      // No images directory
+    } catch (error) {
+      if (!(error instanceof Deno.errors.NotFound)) throw error;
     }
   }
 
   for (let idx = 0; idx < flatPages.length; idx++) {
     const { section, page, route } = flatPages[idx];
     const mdPath = `${repoDir}/${manifest.docs_root}/${page.file}`;
-    // The book cover is theme-specific HTML. Keep the guide in the portal's own format.
-    const overview = book && !page.slug;
-    let rawMd = await io.readTextFile(overview ? "scripts/decapod-overview.md" : mdPath);
+    const siteFile = siteFiles.get(page.slug);
+    let rawMd = await io.readTextFile(siteFile ? `scripts/${siteFile}` : mdPath);
     if (
       manifest.product === "decapod" &&
       page.slug === "quickstart" &&
@@ -911,7 +935,7 @@ ${manifest.sections.map((sec) => `
     </nav>
     <div class="docs-prose">
       ${contentHtml}
-    </div>${sponsorHtml ? `\n    ${sponsorHtml}` : ""}${renderEditor(source, manifest, page, overview)}
+    </div>${sponsorHtml ? `\n    ${sponsorHtml}` : ""}${renderEditor(source, manifest, page, siteFile)}
     ${pagerHtml}
   </article>
   ${tocHtml}
@@ -1044,7 +1068,24 @@ async function main() {
   const previous: SearchEntry[] = await fileExists("docs/search-index.json")
     ? JSON.parse(await Deno.readTextFile("docs/search-index.json"))
     : [];
+  const local = await prepareLocalDocs(config.products, previous, sourceOverrides);
   for (const product of config.products) {
+    const input = local.get(product.id);
+    if (input) {
+      const built = await buildProduct(product, ".", "./" + product.manifest, searchIndex, {
+        ...defaultBuildIo,
+        verifiedImages: input.images,
+        fileExists: async (path) => input.text.has(path.slice(2)),
+        readTextFile: async (path) => {
+          const value = input.text.get(path.slice(2));
+          if (value === undefined) throw Error("Unverified documentation path: " + path);
+          return value;
+        },
+      });
+      builtProducts.set(product.id, built);
+      console.log(`Built ${product.id}: ${built.pageCount} guides from verified export ${product.reviewed_export!.revision}.`);
+      continue;
+    }
     const repoDir = sourceOverrides.get(product.id);
     const upstream = repoDir && `${repoDir}/${product.manifest}`;
     const manifest = upstream && await fileExists(upstream) ? upstream : product.fallback_manifest;
@@ -1052,12 +1093,13 @@ async function main() {
       const built = await buildProduct(product, repoDir, manifest, searchIndex);
       builtProducts.set(product.id, built);
       console.log(`Built ${product.id}: ${built.pageCount} pages from ${repoDir}`);
-    } else if (!await fileExists(`docs/${product.id}/index.html`)) {
+    } else if (product.public_source && !await fileExists(`docs/${product.id}/index.html`)) {
       await writeBridgePage(product);
       console.log(`Generated bridge page for ${product.id} (no local manifest provided)`);
     } else {
-      searchIndex.push(...previous.filter((entry) => entry.product === product.id));
-      console.log(`Preserved existing docs/${product.id}/ output`);
+      const retained = previous.filter((entry) => entry.product === product.id);
+      searchIndex.push(...retained);
+      console.log(`Retained ${product.id}: ${retained.length} guides, assets and search entries unchanged. No source refresh.`);
     }
   }
 

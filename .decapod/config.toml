@@ -41,7 +41,7 @@ name = "static-source"
 required = true
 
 [proof.repository_contract]
-reviewed_commands_digest = "sha256:85289ad54ae28226aeeed59f9cf689bcaa36f6997ba7f09ee757ef88bef84bff"
+reviewed_commands_digest = "sha256:6e119707b7e6f567cc0d2732473e7407b5697d924c7f2999165f47641ec5adec"
 
 [proof.repository_contract.executions.static-source]
 directory = "."
@@ -62,7 +62,7 @@ source = ".github/workflows/site-bootstrap.yml"
 [[proof.repository_contract.source_coverage]]
 ci_only = true
 commands = []
-reason = "Cross-repository documentation publisher checks out DecapodLabs/memoria, DecapodLabs/decapod, and DecapodLabs/darkmatter in GitHub Actions to rebuild /docs/ and push updated static output."
+reason = "GitHub Actions checks out public Memoria and Decapod guides and publishes the rendered portal. Local checks verify retained guides and reviewed exports without publishing."
 source = ".github/workflows/docs-publish.yml"
 
 [[proof.repository_contract.source_coverage]]
@@ -73,7 +73,7 @@ source = ".github/workflows/marketplace-live-smoke.yml"
 
 [proof.required_profile]
 id = "repo.pr-readiness.v1"
-reviewed_sources_digest = "sha256:be74663b7a21672792145eee8fa2115eff459663fcbea65c6533ede720acc203"
+reviewed_sources_digest = "sha256:30343fb5e4a2402dbc5db8e8fc8766e5459243ed028037109ee196b0ed2807cb"
 
 [repo]
 architecture_direction = "Architecture is not established by repository shape; inspect entrypoints, components, and their interactions."

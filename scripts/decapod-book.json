@@ -1,6 +1,12 @@
 {
   "schema_version": "1.0.0",
   "product": "decapod",
+  "site_sources": {
+    "Overview": "decapod-overview.md",
+    "Config (config.toml)": "decapod-config.md",
+    "Darkmatter Boundary": "decapod-task-access.md",
+    "Supabase Consumer Validation": "decapod-validation.md"
+  },
   "title": "Decapod",
   "tagline": "Metacognition for AI coding agents.",
   "description": "Repo-native governance kernel for AI coding agents: isolated workspaces, living specifications, deterministic proof gates, and commit-anchored accountability.",

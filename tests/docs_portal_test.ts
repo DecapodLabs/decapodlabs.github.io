@@ -10,6 +10,9 @@ import {
   resolveDecapodSponsorVariant,
   type BuildIo,
 } from "../scripts/build-docs.ts";
+import { checkDocsInputs } from "./support/docs-export.ts";
+
+Deno.test("documentation inputs require matching public routes or an exact reviewed export", checkDocsInputs);
 
 Deno.test("unified docs hub and Memoria routes exist with canonical metadata and accessibility baseline", async () => {
   const requiredPages = [
@@ -221,9 +224,53 @@ Deno.test("only the site can authorize a public editor for the exact documentati
   }
 });
 
+Deno.test("site copy supplies the article and search together even when the upstream title changes", async () => {
+  const { products } = JSON.parse(await Deno.readTextFile("docs/sources.json"));
+  const source = products.find((p: { id: string }) => p.id === "decapod");
+  const render = async (slug: string) => {
+    let html = "";
+    const search: Parameters<typeof buildProduct>[3] = [];
+    await buildProduct(source, "product", "manifest", search, {
+      readTextFile: async (path) => {
+        if (path === "scripts/decapod-example.md") return "# Public chapter\n\nReviewed guidance";
+        const local = path === source.fallback_manifest;
+        if (!local && path !== "manifest") throw new Error(`Unexpected read: ${path}`);
+        const title = local ? "Chapter" : "Renamed";
+        return JSON.stringify({
+          product: "decapod", route_base: "/docs/decapod/", title: "Decapod", tagline: "Guide", description: "Guide",
+          repo: "https://github.com/DecapodLabs/decapod", default_branch: "master", docs_root: "docs/book/src",
+          sections: [{ title: "Guide", pages: [{ title, slug: local ? "guide" : slug, file: "guide.md" }] }],
+          site_sources: { [title]: local ? "decapod-example.md" : "decapod-other.md" },
+        });
+      },
+      fileExists: async () => false,
+      writeTextFile: async (path, content) => { if (path.endsWith("index.html")) html = content; },
+      copyImages: false,
+    });
+    if (!html.includes("Reviewed guidance") || !search[0].text.includes("Reviewed guidance") ||
+      !html.includes("/edit/main/scripts/decapod-example.md")) throw new Error("Mismatched chapter sources");
+  };
+  await render("guide");
+  try {
+    await render("moved");
+  } catch (error) {
+    if (String(error).includes("Missing or ambiguous site chapter")) return;
+    throw error;
+  }
+  throw new Error("Unexpected change of a site chapter route");
+});
+
 Deno.test("checked-in guides publish only reviewed editor destinations", async () => {
   const index = JSON.parse(await Deno.readTextFile("docs/search-index.json"));
   const { products } = JSON.parse(await Deno.readTextFile("docs/sources.json"));
+  const book = JSON.parse(await Deno.readTextFile("scripts/decapod-book.json"));
+  const siteFiles = new Map<string, string>();
+  for (const section of book.sections) {
+    for (const { title, slug } of section.pages) {
+      if (book.site_sources[title]) siteFiles.set(book.route_base + (slug ? slug + "/" : ""), book.site_sources[title]);
+    }
+  }
+  if (siteFiles.size !== 4) throw new Error("Missing reviewed site chapters");
   for (const { product, url } of index) {
     const html = await Deno.readTextFile(`.${url}index.html`);
     const edits = [...html.matchAll(/class="docs-edit-link" href="([^"]+)"/g)];
@@ -233,9 +280,11 @@ Deno.test("checked-in guides publish only reviewed editor destinations", async (
       continue;
     }
     const { repo, branch, docs_root } = public_source;
-    const expected = url === "/docs/decapod/" ? "DecapodLabs/decapodlabs.github.io/edit/main/scripts/decapod-overview.md"
-      : `${repo}/edit/${branch}/${docs_root}/`;
-    if (edits.length !== 1 || !edits[0][1].startsWith(`https://github.com/${expected}`)) {
+    const siteFile = siteFiles.get(url);
+    const correct = siteFile
+      ? edits[0]?.[1] === `https://github.com/DecapodLabs/decapodlabs.github.io/edit/main/scripts/${siteFile}`
+      : edits[0]?.[1].startsWith(`https://github.com/${repo}/edit/${branch}/${docs_root}/`);
+    if (edits.length !== 1 || !correct) {
       throw new Error(`Missing or unexpected public editor on ${url}`);
     }
   }
