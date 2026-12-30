@@ -34,6 +34,8 @@
   <div class="wrap nav-content">
     <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
     <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
+      <a class="nav-marketplace" href="/marketplace/">Marketplace</a>
+      <a class="nav-services" href="/services/">Services</a>
       <a href="/#architecture">Architecture</a>
       <a href="/#features">Features</a>
       <div class="nav-dropdown">
@@ -88,7 +90,7 @@
 <main id="main" class="docs-shell">
   <aside id="docs-sidebar" class="docs-sidebar" aria-label="Memoria navigation">
   <div class="docs-sidebar-head">
-    <p class="docs-sidebar-title"><span>Memoria</span><span class="docs-badge docs-badge-accent">v0.4.0</span></p>
+    <p class="docs-sidebar-title"><span>Memoria</span><span class="docs-badge docs-badge-accent">v0.5.6</span></p>
     <p class="docs-sidebar-tagline">Your second brain. Operated by your agents.</p>
   </div>
 
@@ -402,7 +404,7 @@ jq -n --argjson ev &quot;$OLD_EV&quot; --arg rev &quot;$OLD_REV&quot; '{evidence
   | memoria --store &quot;$WORK/third&quot; verify-provenance \
   | jq -e '.membership == &quot;trusted_snapshot&quot; and .currency == &quot;unknown&quot; and .current_applicability == &quot;current&quot;' &gt;/dev/null</code></pre></div>
 <h3 id="related-workflows-automated-verification-independent-benchmarks">Related Workflows, Automated Verification &amp; Independent Benchmarks<a class="docs-anchor" href="#related-workflows-automated-verification-independent-benchmarks" aria-label="Link to Related Workflows, Automated Verification &amp; Independent Benchmarks">#</a></h3>
-<ul><li><strong>Automated regression suites:</strong> <a href="../tests/sync.rs">dock_walkthrough</a> and <a href="../tests/verifiable_recall_and_walkthrough_167_173.rs">verifiable_recall_and_walkthrough_167_173.rs</a> replay the classification form, linked message/correction sequence, pending/resume flow, missing-grant denial, read-only MCP boundary, and <code>#167</code> signature/applicability checks against disposable bare remotes.</li><li><strong>Multilingual &amp; cross-client controls:</strong> <a href="../tests/cross_client_qualification.rs">cross_client_qualification.rs</a> compares graph routing against a Markdown list in six directed English, Spanish, and Chinese cases plus six absent-recipient probes per format.</li><li><strong>Selective publication &amp; shared brains:</strong> To publish one approved note from a private store to an independent public or restricted-group repository with zero private ancestry, or to collaborate across independently owned human stores, follow <a href="/docs/memoria/selective-publication-and-following/">Selective Publication &amp; Following</a> and <a href="/docs/memoria/shared-second-brains/">Shared Second Brains</a>.</li><li><strong>Independent qualification reports (kept strictly separate from walkthrough observations):</strong></li></ul>
+<ul><li><strong>Automated regression suites:</strong> <a href="../tests/sync.rs">dock_walkthrough</a> and <a href="../tests/recall/verifiable_recall_and_walkthrough_167_173.rs">verifiable_recall_and_walkthrough_167_173.rs</a> replay the classification form, linked message/correction sequence, pending/resume flow, missing-grant denial, read-only MCP boundary, and <code>#167</code> signature/applicability checks against disposable bare remotes.</li><li><strong>Multilingual &amp; cross-client controls:</strong> <a href="../tests/collaboration/cross_client_qualification.rs">cross_client_qualification.rs</a> compares graph routing against a Markdown list in six directed English, Spanish, and Chinese cases plus six absent-recipient probes per format.</li><li><strong>Selective publication &amp; shared brains:</strong> To publish one approved note from a private store to an independent public or restricted-group repository with zero private ancestry, or to collaborate across independently owned human stores, follow <a href="/docs/memoria/selective-publication-and-following/">Selective Publication &amp; Following</a> and <a href="/docs/memoria/shared-second-brains/">Shared Second Brains</a>.</li><li><strong>Independent qualification reports (kept strictly separate from walkthrough observations):</strong></li></ul>
 <ul><li><a href="benchmarks/issue-138-168-172-qualification.md">PRISM, Epistemic Reconciliation &amp; Multi-Client Recall Qualification</a></li><li><a href="benchmarks/issue-212-omnigent-qualification.md">Omnigent &amp; Native Stdio MCP Qualification</a></li><li><a href="benchmarks/scale-100k-qualification.md">100K Glacier Scale Qualification</a></li></ul>
     </div>
     <div class="docs-article-meta">
@@ -428,6 +430,7 @@ jq -n --argjson ev &quot;$OLD_EV&quot; --arg rev &quot;$OLD_REV&quot; '{evidence
       <p>&copy; Decapod Labs. Documentation is built reproducibly from each product repository.</p>
     </div>
     <nav class="footer-links" aria-label="Footer">
+      <a href="/services/">Services</a>
       <a href="/docs/">Docs Hub</a>
       <a href="/docs/memoria/">Memoria</a>
       <a href="/docs/decapod/">Decapod</a>

@@ -34,6 +34,8 @@
   <div class="wrap nav-content">
     <a href="/" class="brand" aria-label="Decapod Labs home"><img class="site-wordmark" src="/assets/logo-b.png?v=20261214-metacog" alt="Decapod Labs" width="420" height="140"></a>
     <nav class="nav-links nav-links-editorial" aria-label="Site navigation">
+      <a class="nav-marketplace" href="/marketplace/">Marketplace</a>
+      <a class="nav-services" href="/services/">Services</a>
       <a href="/#architecture">Architecture</a>
       <a href="/#features">Features</a>
       <div class="nav-dropdown">
@@ -88,7 +90,7 @@
 <main id="main" class="docs-shell">
   <aside id="docs-sidebar" class="docs-sidebar" aria-label="Memoria navigation">
   <div class="docs-sidebar-head">
-    <p class="docs-sidebar-title"><span>Memoria</span><span class="docs-badge docs-badge-accent">v0.4.0</span></p>
+    <p class="docs-sidebar-title"><span>Memoria</span><span class="docs-badge docs-badge-accent">v0.5.6</span></p>
     <p class="docs-sidebar-tagline">Your second brain. Operated by your agents.</p>
   </div>
 
@@ -133,7 +135,7 @@
 <hr>
 <h2 id="automated-verification-vs-real-client-capabilities">Automated Verification vs. Real Client Capabilities<a class="docs-anchor" href="#automated-verification-vs-real-client-capabilities" aria-label="Link to Automated Verification vs. Real Client Capabilities">#</a></h2>
 <p>Memoria's quickstart handoff (<a href="/docs/memoria/xkcd-quickstart/">First Task: Save &amp; Recall xkcd</a>) is verified by deterministic offline integration tests and clean-room standalone binary runs. Be clear on what those checks prove, and what depends on your specific AI client:</p>
-<ul><li><strong>What <code>tests/xkcd_quickstart_131.rs</code> proves deterministically (offline in CI):</strong></li></ul>
+<ul><li><strong>What <code>tests/cli_and_distribution/xkcd_quickstart_131.rs</code> proves deterministically (offline in CI):</strong></li></ul>
 <ul><li>Saving synthetic comic <code>N</code> into an isolated template-like store via <code>memoria capture</code> and <code>memoria sync</code>, with idempotent retry handling and zero accidental duplicates.</li><li>Switching the synthetic <code>&quot;latest&quot;</code> homepage to comic <code>N+1</code>, then having a fresh offline Reader B (clean checkout of <code>main</code>, no network, no shared chat history) recall comic <code>N</code> with exact citations (note ID, commit SHA, canonical URL, title, timestamp).</li><li>Saving comic <code>N+1</code> afterwards so both <code>N</code> and <code>N+1</code> remain cleanly distinguishable.</li><li>Five failure modes: unreadable bookmarks without invented summaries, denied writes, pending PRs invisible on <code>main</code> until merged, wrong repositories returning abstention, and revoked read access disclosing nothing.</li></ul>
 <ul><li><strong>What depends on your mobile, web, or desktop AI client (not tested on a physical phone by CI):</strong></li></ul>
 <ul><li>Whether your client can browse live URLs (web access), run local shell commands (<code>memoria</code> CLI), or authenticate to a private GitHub repository (<code>&lt;github-org&gt;/memoria</code>) with read/write grants.</li><li>If your client is read-only or cannot run local binaries, review the client capability matrix in <a href="/docs/memoria/xkcd-quickstart/#client-capabilities--honest-boundaries">First Task: Save &amp; Recall an xkcd Comic</a> or run the local CLI commands in <a href="/docs/memoria/getting-started/">5-Minute Getting Started</a>.</li></ul>
@@ -175,6 +177,7 @@
       <p>&copy; Decapod Labs. Documentation is built reproducibly from each product repository.</p>
     </div>
     <nav class="footer-links" aria-label="Footer">
+      <a href="/services/">Services</a>
       <a href="/docs/">Docs Hub</a>
       <a href="/docs/memoria/">Memoria</a>
       <a href="/docs/decapod/">Decapod</a>
