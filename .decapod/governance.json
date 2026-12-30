@@ -197,6 +197,14 @@
       "proof_refs": [
         "decapod validate source inventory digest sha256:420d47026b856399a38b6108613da06fd23945ff74c5c16937d6395e41cc8d39"
       ]
+    },
+    {
+      "id": "chk_og_frontier_03",
+      "summary": "Merge origin/main (PR #388) cleanly, reconcile governance lineage and living specs, and verify compatibility",
+      "input_digest": "sha256:6f05ab446a5797391c966cc37d461d9682793767dce68f854748e0199ced34c0",
+      "proof_refs": [
+        "decapod govern artifacts reconcile-merge + specs.refresh"
+      ]
     }
   ],
   "intents": {
@@ -240,33 +248,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Reconciled reviewed_sources_digest for updated scripts/generate-social.py, scripts/render-essay-bookplates.py, and scripts/build-docs.ts; architecture spec reflects 2x supersampled OG pipeline",
-          "reviewed_code_fingerprint": "64f62fd0313a6270e2c67c7140d1af9c79acd306239fb7f140b9ccea9786cb4e",
-          "reviewed_diff_fingerprint": "8490ae7a646a41cc0333abe38359ea17bdde071e1bc4f2011f6ea4c544b74a5f",
+          "reason": "Merged origin/main (PR #388) cleanly and refreshed specs; architecture spec reflects 2x supersampled frontier-lab OG pipeline",
+          "reviewed_code_fingerprint": "2b4c821206c7ee493b82ae811f0ea6fc93ba32badff011505cf63591aa3219fb",
+          "reviewed_diff_fingerprint": "f047e04180c07761e3d52d29bfc188451b8b6436b4836d8195f3d137ba76c451",
           "spec_material_hash": "8bae40c755d96095809ce6f628cea9f15fa61b76cacade48fdae1b4fcedaedec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Reconciled reviewed_sources_digest; interfaces spec reflects all 12 1200x630 OG cards, build-docs metadata contract, and tests/og_social_brand_test.ts",
-          "reviewed_code_fingerprint": "64f62fd0313a6270e2c67c7140d1af9c79acd306239fb7f140b9ccea9786cb4e",
-          "reviewed_diff_fingerprint": "8490ae7a646a41cc0333abe38359ea17bdde071e1bc4f2011f6ea4c544b74a5f",
-          "spec_material_hash": "8a98280d717f5f8485c1815499da05208e42d727eb14dc1b7296bde26b520ec7"
+          "reason": "Merged origin/main (PR #388) preserving both Shattered Box Pro/Enable CTA and frontier-lab OG social preview contracts",
+          "reviewed_code_fingerprint": "2b4c821206c7ee493b82ae811f0ea6fc93ba32badff011505cf63591aa3219fb",
+          "reviewed_diff_fingerprint": "f047e04180c07761e3d52d29bfc188451b8b6436b4836d8195f3d137ba76c451",
+          "spec_material_hash": "c0aedb13839f2f37e4a28cc104be309c56331ea9ec248d7e03b935e7e913b9b1"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reconciled reviewed_sources_digest only; existing site validation and GitHub Pages workflows remain unchanged",
-          "reviewed_code_fingerprint": "64f62fd0313a6270e2c67c7140d1af9c79acd306239fb7f140b9ccea9786cb4e",
-          "reviewed_diff_fingerprint": "8490ae7a646a41cc0333abe38359ea17bdde071e1bc4f2011f6ea4c544b74a5f",
+          "reason": "Merged origin/main cleanly; existing site validation and GitHub Pages workflows remain unchanged",
+          "reviewed_code_fingerprint": "2b4c821206c7ee493b82ae811f0ea6fc93ba32badff011505cf63591aa3219fb",
+          "reviewed_diff_fingerprint": "f047e04180c07761e3d52d29bfc188451b8b6436b4836d8195f3d137ba76c451",
           "spec_material_hash": "9c3a52da6f67c27f4f6fcbaa504ef8b03d21c567e4a8cec42d82d869bc78dc4e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reconciled reviewed_sources_digest only; Trust Contract 1.0.2, Creator CSP, SRI hashes, and 106-file cloud-app-manifest.json portal bundle remain untouched",
-          "reviewed_code_fingerprint": "64f62fd0313a6270e2c67c7140d1af9c79acd306239fb7f140b9ccea9786cb4e",
-          "reviewed_diff_fingerprint": "8490ae7a646a41cc0333abe38359ea17bdde071e1bc4f2011f6ea4c544b74a5f",
+          "reason": "Merged origin/main cleanly; Trust Contract 1.0.2, Creator CSP, SRI hashes, and 106-file cloud-app-manifest.json remain untouched",
+          "reviewed_code_fingerprint": "2b4c821206c7ee493b82ae811f0ea6fc93ba32badff011505cf63591aa3219fb",
+          "reviewed_diff_fingerprint": "f047e04180c07761e3d52d29bfc188451b8b6436b4836d8195f3d137ba76c451",
           "spec_material_hash": "e3d2468740f4bb7b89ffb1ab6f36a93378740125bfb9ee191485c8e5bf472ac1"
         }
       ],
@@ -278,7 +286,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798591142Z"
+      "updated_at": "1798591540Z"
     },
     "trajectory": {
       "active_boundaries": [

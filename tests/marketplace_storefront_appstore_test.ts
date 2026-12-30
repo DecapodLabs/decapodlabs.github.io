@@ -282,3 +282,57 @@ Deno.test('Site-wide public surfaces carry zero stale Prelaunch Marketplace labe
     assert(!text.includes('\u2014'), relPath + ' must contain zero U+2014 em-dashes');
   }
 });
+
+Deno.test('Shattered Box requires Darkmatter Pro and free plugins use Enable (never Buy now)', async () => {
+  const [html, indexJsonRaw] = await Promise.all([
+    Deno.readTextFile('marketplace/index.html'),
+    Deno.readTextFile('marketplace/index.json'),
+  ]);
+  const indexJson = JSON.parse(indexJsonRaw);
+
+  const sbStart = html.indexOf('data-plugin-id="official.shattered-box"');
+  const sbCard = html.slice(sbStart, html.indexOf('</article>', sbStart));
+  assert(sbCard.includes('data-access="darkmatter-pro"'), 'official.shattered-box card must set data-access="darkmatter-pro"');
+  assert(sbCard.includes('Requires Darkmatter Pro'), 'official.shattered-box card must display Requires Darkmatter Pro');
+  assert(!sbCard.includes('Works with Free GitHub Account'), 'official.shattered-box card must not display Works with Free GitHub Account');
+
+  const sbIdx = indexJson.informational_modules.find((m: { id: string }) => m.id === 'official.shattered-box');
+  assert(sbIdx && sbIdx.account_requirement === 'Requires Darkmatter Pro', 'marketplace/index.json must mark official.shattered-box as Requires Darkmatter Pro');
+
+  const starterStart = html.indexOf('data-plugin-id="official.handoff"');
+  const starterCard = html.slice(starterStart, html.indexOf('</article>', starterStart));
+  assert(starterCard.includes('>Enable</button>'), 'free starter card must use Enable CTA');
+  assert(!starterCard.includes('Buy now'), 'free starter card must never render Buy now');
+
+  const freeSignedOut = resolvePluginCardActionState('official.handoff', normalizeStorefrontState({ authenticated: false }), []);
+  assert(freeSignedOut && freeSignedOut.cta_label === 'Enable', 'free plugin unowned state must use Enable CTA');
+
+  const freeZeroCentsOffer = resolvePluginCardActionState(
+    'official.constitution',
+    normalizeStorefrontState({
+      authenticated: true,
+      github_login: 'builder',
+      offers: [{ plugin_id: 'official.constitution', net_monthly_cents: 0, list_monthly_cents: 0, checkout_allowed: true }],
+    }),
+    [],
+  );
+  assert(freeZeroCentsOffer && freeZeroCentsOffer.cta_label === 'Enable', '$0 live offer must use Enable CTA (never Buy now)');
+
+  const freeEnabled = resolvePluginCardActionState(
+    'official.handoff',
+    normalizeStorefrontState({
+      authenticated: true,
+      github_login: 'builder',
+      entitlements: [{ plugin_id: 'official.handoff', status: 'active' }],
+    }),
+    [],
+  );
+  assert(freeEnabled && freeEnabled.badge_text === 'Enabled' && freeEnabled.price_label === 'Enabled', 'active free plugin must display Enabled badge');
+
+  const sbAuthedNoPro = resolvePluginCardActionState(
+    'official.shattered-box',
+    normalizeStorefrontState({ authenticated: true, github_login: 'builder', darkmatter_pro_active: false }),
+    [],
+  );
+  assert(sbAuthedNoPro && sbAuthedNoPro.requires_pro_upgrade === true, 'official.shattered-box must require Darkmatter Pro when user lacks Pro');
+});
