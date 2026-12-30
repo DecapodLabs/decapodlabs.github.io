@@ -238,6 +238,14 @@
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts && deno test (152/152 passed)",
         "reconciled proof.required_profile.reviewed_sources_digest sha256:be74663b7a21672792145eee8fa2115eff459663fcbea65c6533ede720acc203"
       ]
+    },
+    {
+      "id": "chk_og_frontier_08",
+      "summary": "Record post-merge canonical spec reviews bound to exact combined diff against origin/main (2f52616e)",
+      "input_digest": "sha256:4843f3e055d9347a0297961b71944b3395a0e302d9ed3dd0cf99c0830bddfb38",
+      "proof_refs": [
+        "deno test --allow-read --allow-env --allow-net (152/152 passed)"
+      ]
     }
   ],
   "intents": {
@@ -281,34 +289,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Post-merge spec review against origin/main (3f5d4756 / PR #390); architecture preserves both canonical publications registry and 2x supersampled frontier-lab OG pipeline",
-          "reviewed_code_fingerprint": "dd58ec83b2563b69f9c3fa25c626c0aa9d41bd5859f425d2d8d69e41255eabf1",
-          "reviewed_diff_fingerprint": "d502f1aa504eef3c218d4ea7b12ef13ad9b0df05f0c693aa2b83e2a12ce9a9b0",
-          "spec_material_hash": "a00c15a2792e3c1057ad91bd3d3fe372f4b484f392393fc6967c5f233f70b860"
+          "reason": "Post-merge spec review against origin/main (2f52616e / PR #393) combining PR #389 OG pipeline (covering all 12 services HTML pages) and PR #392 Pass-2 research sync",
+          "reviewed_code_fingerprint": "bd72dd0ef5391c63c27ea2955a91df67a83cc9811a88178ca387990b6ef21ea8",
+          "reviewed_diff_fingerprint": "de9606d86fde0aebcf976bc8643a57514c14556ea2b40cf03b75d9ec44b71d1f",
+          "spec_material_hash": "53c093dd69e611f492aec5175c6c0cecf84bf96bcc3b583b2fd1115bced3640a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Post-merge spec review against origin/main (3f5d4756 / PR #390); interfaces preserve both research publications registry and all 12 1200x630 frontier-lab OG cards",
-          "reviewed_code_fingerprint": "dd58ec83b2563b69f9c3fa25c626c0aa9d41bd5859f425d2d8d69e41255eabf1",
-          "reviewed_diff_fingerprint": "d502f1aa504eef3c218d4ea7b12ef13ad9b0df05f0c693aa2b83e2a12ce9a9b0",
-          "spec_material_hash": "e2d9889ad4059328c9709c8903df2c2d26785c6e32fbddd7beff5abbb35f7ae4"
+          "reason": "Post-merge spec review against origin/main (2f52616e / PR #393) preserving Services Storefront, PR #392 Pass-2 publications registry (37 pp / 27 pp), and PR #389 12-card OG surface",
+          "reviewed_code_fingerprint": "bd72dd0ef5391c63c27ea2955a91df67a83cc9811a88178ca387990b6ef21ea8",
+          "reviewed_diff_fingerprint": "de9606d86fde0aebcf976bc8643a57514c14556ea2b40cf03b75d9ec44b71d1f",
+          "spec_material_hash": "24d3ef9012319f51b9e781f4f528a95f122955274ddbf88b27e7e0032accf3b1"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Post-merge spec review against origin/main (3f5d4756 / PR #390); static-source proof and GitHub Pages workflows remain unchanged",
-          "reviewed_code_fingerprint": "dd58ec83b2563b69f9c3fa25c626c0aa9d41bd5859f425d2d8d69e41255eabf1",
-          "reviewed_diff_fingerprint": "d502f1aa504eef3c218d4ea7b12ef13ad9b0df05f0c693aa2b83e2a12ce9a9b0",
-          "spec_material_hash": "9c3a52da6f67c27f4f6fcbaa504ef8b03d21c567e4a8cec42d82d869bc78dc4e"
+          "reason": "Post-merge spec review against origin/main (2f52616e); static-source proof and GitHub Pages workflows remain unchanged",
+          "reviewed_code_fingerprint": "bd72dd0ef5391c63c27ea2955a91df67a83cc9811a88178ca387990b6ef21ea8",
+          "reviewed_diff_fingerprint": "de9606d86fde0aebcf976bc8643a57514c14556ea2b40cf03b75d9ec44b71d1f",
+          "spec_material_hash": "fffe7521b201dcf704c62d50d22cc5f19fbbb2821e8bcb57879076e719be85f6"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Post-merge spec review against origin/main (3f5d4756 / PR #390); Trust Contract 1.0.2, Creator CSP, SRI hashes, and 106-file cloud-app-manifest.json remain untouched",
-          "reviewed_code_fingerprint": "dd58ec83b2563b69f9c3fa25c626c0aa9d41bd5859f425d2d8d69e41255eabf1",
-          "reviewed_diff_fingerprint": "d502f1aa504eef3c218d4ea7b12ef13ad9b0df05f0c693aa2b83e2a12ce9a9b0",
-          "spec_material_hash": "e3d2468740f4bb7b89ffb1ab6f36a93378740125bfb9ee191485c8e5bf472ac1"
+          "reason": "Post-merge spec review against origin/main (2f52616e); Trust Contract 1.0.2, Creator CSP, SRI hashes, and 106-file cloud-app-manifest.json remain untouched",
+          "reviewed_code_fingerprint": "bd72dd0ef5391c63c27ea2955a91df67a83cc9811a88178ca387990b6ef21ea8",
+          "reviewed_diff_fingerprint": "de9606d86fde0aebcf976bc8643a57514c14556ea2b40cf03b75d9ec44b71d1f",
+          "spec_material_hash": "a199b2f79da87d063405899cf7948d9cf163ea51827e21e141449cbf584a8ea9"
         }
       ],
       "state": "APPROVED",
@@ -319,7 +327,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798595658Z"
+      "updated_at": "1798604268Z"
     },
     "trajectory": {
       "active_boundaries": [
