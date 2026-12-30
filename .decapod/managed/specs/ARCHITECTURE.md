@@ -1,5 +1,13 @@
 # Architecture
 
+## Canonical Research Registry Mirror & Scoped Publication Surface (`arch_01mb27g87dcgpnez`, `#386`)
+
+- **Static Registry Synchronization (`research/publications.json`):** Stores the verbatim site export derived from `DecapodLabs/research/registry/publications.json` (`schema_version: "1.0.0"`, `studies: [DL-RES-001..DL-RES-006]`) directly under `/research/publications.json` with `<link rel="alternate" type="application/json" href="/research/publications.json">` discovery from `research/index.html`, ensuring script-independent static HTML rendering with zero client-side hydration failure modes or external runtime fetches.
+- **Scoped Institutional Monograph Styling (`research/research.css`, `research/index.html`):** Keeps global `styles.css?v=20261225-molecular` and `main.js?v=20261226-ainative` completely untouched by encapsulating flagship monograph dossier layouts (`.monograph-stack`, `.monograph-card`, `.monograph-card.is-empirical`, `.monograph-verify-strip`, `.monograph-bibtex`, `.monograph-archival-box`), corpus banner (`.research-corpus-panel`), and portfolio cards (`.portfolio-grid`, `.portfolio-card.is-planned`) in dedicated `research/research.css?v=20261230-386`. Harmonizes visually with Molecular Continuity tokens (Covalent Ember `#c23616` for Foundational Theory `DL-RES-001`, Neutrino Deep `#0b6688` for Architectural Theory & Ecosystem Proof `DL-RES-002`, warm archival `#faf6eb` for preserved July 2026 v1 lineage) while enforcing `overflow-wrap: anywhere` on 64-hex SHA-256 digests and `>= 44px` mobile touch targets for `0px` horizontal overflow across `1440x900` and `390x844`.
+- **Cross-Page Provenance & Fail-Closed Validator Architecture (`decapod.html`, `llms.txt`, `tests/research_publications_386_test.ts`):** Aligns `decapod.html` JSON-LD + `#research` (retaining `#accountable-agentic-execution` and Study F honesty alongside new `#authority-is-not-intelligence`) and `llms.txt` (`
+
+## Research and applications`), while `tests/research_publications_386_test.ts` exports `validatePublicationsRegistry()` verifying schema integrity, SHA-256 digests, archival lineage, non-peer-reviewed status, alphaXiv URL discipline, and zero `U+2014`/AI-disclosure/private-service leaks against 8 synthetic negative controls. Leaves `assets/brand-provenance.json`, `scripts/check-site.ts`, `.decapod/config.toml`, and all 106 `cloud-app-manifest.json` portal files byte-untouched.
+
 ## Site-Wide Marketplace Label Consistency (`code_01mb2393xkw7e445`)
 
 - **Shared Navigation, Hub & Interactive Drawer Copy Alignment (`index.html`, `products.html`, `decapod.html`, `main.js`, `research/cases/right-to-leave/index.html`):** Updates all 10 remaining `"Prelaunch"` Marketplace strings across desktop dropdown navigation, homepage `#marketplace` pill, `/products.html` hub badge and catalog note, `/decapod.html` section kicker, `main.js` `CMD_ITEMS` command palette and mobile drawer links, and `/research/cases/right-to-leave/` dropdown navigation without altering DOM structure, script logic, CSS, SRI hashes, `scripts/check-site.ts`, `.decapod/config.toml`, or any of the 106 `cloud-app-manifest.json` portal files.
@@ -682,8 +690,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d1a281798a3094e356e3fabc464c7fed6909b40b8c10c42921c2902783adc318`
-- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (29 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `bb93f6feb7284b6436c9915bdc6388028196f12e7f7a4eba7519d96dcd42065b`
+- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (30 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
