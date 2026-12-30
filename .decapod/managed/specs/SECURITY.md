@@ -1,5 +1,9 @@
 # Security
 
+## Unchanged Security, Privacy & Portal Custody Boundaries (`code_01mb2393xkw7e445`)
+
+- **Copy-Only Surface Alignment (`index.html`, `products.html`, `decapod.html`, `main.js`, `research/cases/right-to-leave/index.html`):** Replaces only stale `"Prelaunch"` Marketplace labels with accurate signed-binary commercial descriptions while preserving honest `Coming soon` third-party publishing notices, unchanged CSP/SRI policies, zero `U+2014` em-dashes, zero selective-disclosure leaks, zero Gatekeeper violations, untouched `scripts/check-site.ts` and `.decapod/config.toml`, and all 106 SHA-256-pinned `cloud-app-manifest.json` portal files byte-untouched.
+
 ## Unified Marketplace Surface Integrity & Preserved Security Boundaries (`feat_01mb1zk1n79c45eh`)
 
 - **Preserved CSP, SHA-384 SRI & Fail-Closed Auth/Catalog Custody (`marketplace/index.html`, `marketplace/storefront.css`, `marketplace/storefront.mjs`, `marketplace/index.json`):** Maintains identical `/marketplace/` CSP (`default-src 'none'; connect-src 'self' https://api.decapodlabs.ai; form-action 'self' https://api.decapodlabs.ai;`), refreshed exact SHA-384 SRI hashes on `storefront.css` and `storefront.mjs`, zero unsafe DOM sinks (`innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write`), zero `localStorage` usage, zero `U+2014` em-dashes, zero selective-disclosure leaks, unchanged S256 PKCE + single-use `login_nonce` verification, unchanged fail-closed `Purchased · Held` and static availability boundaries, unchanged `/marketplace/creator/` `connect-src 'none'` isolation, and all 106 SHA-256-pinned `cloud-app-manifest.json` portal files byte-untouched.
@@ -371,7 +375,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c4b9bb4215a727f0c2611ec9c7528c5d73e3d60941c591c76751e8a3329fde34`
+- Repository signal fingerprint: `c3faad9af6ade5d91cff31b7fe92d98e4d974dd134ba29884f27baab84fa11b9`
 - Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (29 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

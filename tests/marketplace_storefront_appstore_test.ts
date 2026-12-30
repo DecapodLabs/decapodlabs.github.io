@@ -266,3 +266,19 @@ Deno.test('Visible Marketplace storefront unifies Decapod Labs Obsidian + Swiss 
   assert(html.includes('Publish a Decapod plugin') && html.includes('Rust binary'), 'storefront must spotlight compiled platform-signed Rust binary Decapod plugins and publishing CTA');
   assert((html.match(/class="card-stage\s+/g) || []).length === 7, 'all 7 paid catalog cards must feature a bespoke visual product stage');
 });
+
+Deno.test('Site-wide public surfaces carry zero stale Prelaunch Marketplace labels', async () => {
+  const checkedPages = [
+    'index.html',
+    'products.html',
+    'decapod.html',
+    'main.js',
+    'marketplace/index.html',
+    'research/cases/right-to-leave/index.html',
+  ];
+  for (const relPath of checkedPages) {
+    const text = await Deno.readTextFile(relPath);
+    assert(!/\bprelaunch\b/i.test(text), relPath + ' must not contain stale Prelaunch Marketplace copy');
+    assert(!text.includes('\u2014'), relPath + ' must contain zero U+2014 em-dashes');
+  }
+});

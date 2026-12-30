@@ -1,5 +1,9 @@
 # Intent
 
+## Site-Wide Marketplace Copy Alignment & Stale Prelaunch Label Scrub (`code_01mb2393xkw7e445`)
+
+Replace all remaining stale `"Prelaunch"` Marketplace navigation, badge, kicker, bullet, command-palette, and mobile-drawer labels across `decapodlabs.ai` (`index.html`, `products.html`, `decapod.html`, `main.js`, and `research/cases/right-to-leave/index.html`) with crisp, accurate commercial framing (`Signed Official Decapod Plugins`, `DECAPOD MARKETPLACE · SIGNED BINARIES`, `OFFICIAL DECAPOD PLUGINS · SIGNED BINARIES`) matching the unified `/marketplace/` storefront while preserving honest `Coming soon` status for third-party publishing, zero `U+2014` em-dashes, untouched `scripts/check-site.ts` and `.decapod/config.toml`, and all 106 SHA-256-pinned portal files in `cloud-app-manifest.json`.
+
 ## Unified Decapod Labs Marketplace Design System, Shattered Box KMS Accuracy & `oh-my-sandbox` (`feat_01mb1zk1n79c45eh`)
 
 Unify `/marketplace/` into the exact shared `decapodlabs.ai` Obsidian Cinema + Swiss Gallery Ivory Paper visual identity while fixing `Shattered Box` product copy and adding `oh-my-sandbox` as a distinct Official Decapod Plugin, keeping zero-scroll above-the-fold commerce grip, live S256 PKCE GitHub OAuth, zero `U+2014` em-dashes, untouched `scripts/check-site.ts` and `.decapod/config.toml`, and all 106 SHA-256-pinned portal files in `cloud-app-manifest.json`:
@@ -761,7 +765,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c4b9bb4215a727f0c2611ec9c7528c5d73e3d60941c591c76751e8a3329fde34`
+- Repository signal fingerprint: `c3faad9af6ade5d91cff31b7fe92d98e4d974dd134ba29884f27baab84fa11b9`
 - Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (29 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

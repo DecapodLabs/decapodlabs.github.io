@@ -1,5 +1,9 @@
 # Operations
 
+## Site-Wide Prelaunch Label Scrub Qualification (`code_01mb2393xkw7e445`)
+
+- **Offline Static, Deno & Gatekeeper Verification (`scripts/check-site.ts`, `tests/marketplace_storefront_appstore_test.ts`):** Verify untouched `scripts/check-site.ts` (Dual-Root Pass 1 + Pass 2 parity), all 28 offline Deno suites (`137/137` passing including the new site-wide zero-Prelaunch regression check), `decapod govern gatekeeper check` (`0` violations), containerized Dual-Root `decapod validate --verbose --format json` (`publication_ready: true`), merge into `main`, `pages-build-deployment` completion, and post-deploy `Marketplace live-origin smoke check`.
+
 ## Unified Marketplace Design, Product-Accuracy & Multi-Viewport Qualification (`feat_01mb1zk1n79c45eh`)
 
 - **Zero-Drift Dual-Root Verification & Full 28-Suite Offline Deno Run (`scripts/check-site.ts`, `tests/marketplace_storefront_appstore_test.ts`, `tests/marketplace_preview_371_test.ts`):** Keep `scripts/check-site.ts` and `.decapod/config.toml` byte-untouched so Dual-Root Pass 1 (accepted `origin/main`) and Pass 2 (candidate) evaluate identical rules (`sri_verified: 4`, `marketplace_first_nav_docs: 15`, `javascript_compiled: true`). Verify all 28 offline Deno suites (`136/136` passing) and `decapod govern gatekeeper check` (`0` violations) asserting unified Obsidian + Swiss Gallery Paper tokens, circular `/assets/decapod-labs-mark.svg` emblem, `Shattered Box` KMS key-rotation accuracy (zero sandbox/egress/confinement), distinct `oh-my-sandbox` card/drawer/spotlight presence, and zero legacy/em-dash regressions.
@@ -254,7 +258,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c4b9bb4215a727f0c2611ec9c7528c5d73e3d60941c591c76751e8a3329fde34`
+- Repository signal fingerprint: `c3faad9af6ade5d91cff31b7fe92d98e4d974dd134ba29884f27baab84fa11b9`
 - Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (29 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1,5 +1,10 @@
 # Architecture
 
+## Site-Wide Marketplace Label Consistency (`code_01mb2393xkw7e445`)
+
+- **Shared Navigation, Hub & Interactive Drawer Copy Alignment (`index.html`, `products.html`, `decapod.html`, `main.js`, `research/cases/right-to-leave/index.html`):** Updates all 10 remaining `"Prelaunch"` Marketplace strings across desktop dropdown navigation, homepage `#marketplace` pill, `/products.html` hub badge and catalog note, `/decapod.html` section kicker, `main.js` `CMD_ITEMS` command palette and mobile drawer links, and `/research/cases/right-to-leave/` dropdown navigation without altering DOM structure, script logic, CSS, SRI hashes, `scripts/check-site.ts`, `.decapod/config.toml`, or any of the 106 `cloud-app-manifest.json` portal files.
+- **Permanent Site-Wide Regression Guard (`tests/marketplace_storefront_appstore_test.ts`):** Adds a Deno unit test asserting zero `Prelaunch` strings and zero `U+2014` em-dashes across `index.html`, `products.html`, `decapod.html`, `main.js`, `marketplace/index.html`, and `research/cases/right-to-leave/index.html`.
+
 ## Unified Obsidian Cinema + Swiss Gallery Paper Marketplace Architecture (`feat_01mb1zk1n79c45eh`)
 
 - **Shared `decapodlabs.ai` Surface Rhythm & Disciplined Schematic Sprite (`marketplace/index.html`, `marketplace/storefront.css`):** Aligns `/marketplace/` onto the exact site CSS tokens (`#06070a`/`#0b0d12` Obsidian Cinema, `#f8f6f1`/`#faf9f5` Swiss Gallery Paper, `/assets/decapod-labs-mark.svg` circular brand emblem via `::before` matching `styles.css`, self-hosted Geist & Geist Mono typography, and unified `.footer-monument`). Replaces multi-hue rainbow gradients with 7 machined dark-obsidian inline SVG schematic stages (`#stage-constitution`, `#stage-shattered-box` for rotating KMS key epochs and 2-of-3 quorum fingerprint checksum attestation, `#stage-oh-my-sandbox` for default-deny egress isolated sandbox runner chambers, `#stage-memory-pack`, `#stage-arch-review`, `#stage-fleet-ops`, `#stage-audit-vault`) rendered strictly in Warm Ivory, Covalent Ember, and Neutrino Silver-Blue. Balances the 7-card desktop grid cleanly by stretching a trailing single-card remainder (`data-grid-remainder="1"` + `.is-wide-orphan`) horizontally while reverting dynamically to 3-up rows on 3-card filtered views.
@@ -677,7 +682,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c4b9bb4215a727f0c2611ec9c7528c5d73e3d60941c591c76751e8a3329fde34`
+- Repository signal fingerprint: `c3faad9af6ade5d91cff31b7fe92d98e4d974dd134ba29884f27baab84fa11b9`
 - Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (29 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
