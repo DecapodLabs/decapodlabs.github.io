@@ -16,6 +16,8 @@ import {
   readServicesCatalog,
 } from '../services/catalog.mjs';
 import { verifyLaunch } from './check-launch.ts';
+import { checkDocsInputs } from '../tests/support/docs-export.ts';
+await checkDocsInputs();
 const origin = 'https://site.invalid';
 const publicOrigin = 'https://decapodlabs.ai';
 const documents = new Map<string, string[]>();

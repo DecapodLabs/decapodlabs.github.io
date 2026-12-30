@@ -10,6 +10,9 @@ import {
   resolveDecapodSponsorVariant,
   type BuildIo,
 } from "../scripts/build-docs.ts";
+import { checkDocsInputs } from "./support/docs-export.ts";
+
+Deno.test("documentation inputs require matching public routes or an exact reviewed export", checkDocsInputs);
 
 Deno.test("unified docs hub and Memoria routes exist with canonical metadata and accessibility baseline", async () => {
   const requiredPages = [

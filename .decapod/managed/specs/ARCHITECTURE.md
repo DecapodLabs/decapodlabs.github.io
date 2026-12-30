@@ -310,13 +310,15 @@ The homepage metacognition section links directly to the static release example 
 
 ## Unified Documentation Publisher & Static Portal (`#288`)
 
-`scripts/build-docs.ts` is a zero-dependency Deno 2.9.8 static generator that reads `docs/sources.json` and product-owned `docs/docs.json` manifests (`--source <product>=<path>`) to emit static HTML under `docs/`, `docs/memoria/`, `docs/decapod/`, and `docs/darkmatter/`, along with `docs/search-index.json`.
+`scripts/build-docs.ts` is a zero-dependency Deno 2.9.8 static generator that reads `docs/sources.json` and product-owned `docs/docs.json` manifests from public checkouts and approved local exports to emit static HTML under `docs/`, `docs/memoria/`, `docs/decapod/`, and `docs/darkmatter/`, along with `docs/search-index.json`.
+
+The portal builder checks local inputs before rendering any product. For an existing local guide set, the published HTML routes and search entries must match one to one and referenced product images must exist. For a pinned export, `scripts/docs-export.ts` verifies each member and reconstructs the v1 digest. The renderer consumes the same checked bytes for Markdown, product metadata and images. A failed check stops the build before any guide, asset or search output changes.
 
 `renderEditor` in `scripts/build-docs.ts` uses the optional `public_source` entry in the site registry. It compares the product, route, repository URL, branch and documentation root with the imported manifest before emitting an owner and editor together. It encodes each file path segment separately and omits links with empty or relative traversal segments. The book overview uses the site file that supplies its text. All checks run offline.
 
 - **Authoritative Cargo.toml Release Badge Resolution (`scripts/build-docs.ts`):** `extractCargoVersion` and `resolveProductBadge` inspect `<source>/Cargo.toml` for `[package] version = "X.Y.Z"` (falling back to `[workspace.package] version = "X.Y.Z"` when `[package]` inherits `version.workspace = true`, as in `DecapodLabs/memoria`). Whenever a valid semver version is present, `buildProduct` renders `"v" + version` on every product sidebar and on the `/docs/index.html` hub card (`renderHubCards`), overriding stale hardcoded `badge` strings in `docs/docs.json` (e.g., overriding `"v0.197"` with `"v0.200.0"`). Products without `Cargo.toml` use `manifest.badge`.
 - **Shared Theme & Accessibility (`docs/docs.css`, `docs/docs.js`):** Builds directly on `/styles.css` tokens (`#07080a` Obsidian header, `#fafaf8` Gallery Paper body, `#e54826` Precision Vermilion accents, self-hosted Geist & Geist Mono fonts), adding a sticky product switcher subbar, 3-column desktop reading shell collapsing to an accessible mobile drawer, copyable code blocks, conversational dialogue blockquotes, heading deep-link anchors, and an offline scoped search modal.
-- **Automated Cross-Repository Publication (`.github/workflows/docs-publish.yml`):** Checks out `DecapodLabs/memoria` and `DecapodLabs/decapod` via non-cone sparse checkout (`docs` and `Cargo.toml`, `sparse-checkout-cone-mode: false`) alongside the remaining product documentation, rebuilds `/docs/`, runs `scripts/check-site.ts` and `tests/docs_portal_test.ts`, and commits updated generated output to `main`.
+- **Automated Cross-Repository Publication (`.github/workflows/docs-publish.yml`):** Checks out `DecapodLabs/memoria` and `DecapodLabs/decapod` via non-cone sparse checkout (`docs` and `Cargo.toml`, `sparse-checkout-cone-mode: false`), checks all local documentation inputs before any writes, rebuilds `/docs/`, runs `scripts/check-site.ts` and `tests/docs_portal_test.ts`, and commits updated generated output to `main`.
 - **Verification & Privacy Preservation (`tests/docs_portal_test.ts`, `tests/trust_privacy_contract_test.ts`, `scripts/check-site.ts`):** Enforces canonical metadata, `sitemap.xml` alignment, accessibility baselines, Cargo.toml version override and non-Rust fallback behavior, zero external CDNs/trackers, and zero references to `.decapod/managed/specs`.
 
 ## Signed-Out Darkmatter Orientation & Optional `#97` Investigation Bundle (`#274`, `propodus@fe311628`)
@@ -702,8 +704,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bd72dd0ef5391c63c27ea2955a91df67a83cc9811a88178ca387990b6ef21ea8`
-- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `services/` (16 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (33 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `2c6065c7c7e0439ad028ff221d144a500023bf8f8cfc1c5703576774f1ade30d`
+- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (16 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (34 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

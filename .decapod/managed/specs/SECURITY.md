@@ -1,5 +1,9 @@
 # Security
 
+## Local documentation exports
+
+Only regular files in an approved product directory may supply an export. Verify the full file list, byte counts, hashes, product route and revision against the site registry before rendering. Refuse links, unpinned inputs, conflicting source overrides and unexpected editor metadata. Export data cannot enable an editor or select a repository checkout.
+
 ## Services Storefront Fail-Closed Gate, Strict CSP/SRI & Preserved Estate Boundaries (`code_01mb2efaxx6pzgj1`)
 
 - **Fail-Closed Services Checkout & Safe DOM Isolation (`services/catalog.json`, `services/catalog.mjs`, `services/storefront.mjs`, `contact/booking.js`, `services/**/*.html`):** All 12 `/services/` pages enforce strict CSP (`default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; frame-src https://calendar.google.com; connect-src 'self' https://api.decapodlabs.ai; form-action 'self' https://api.decapodlabs.ai; base-uri 'none'`), `<meta name="referrer" content="no-referrer">`, and pinned SHA-384 SRI digests on `services/services.css` and `services/storefront.mjs`. `services/catalog.mjs` and `services/storefront.mjs` forbid `innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write`/`eval`/`Function`, keep `live_checkout_enabled: false` fail-closed offline, reject malformed catalog payloads and private fields, never treat redirect query params (`?checkout=success`) as settled payment without authoritative verification, and scrub checkout return query params via `history.replaceState`. `contact/booking.js` strictly allowlists known service slugs and quote IDs before rendering via `textContent`.
@@ -380,8 +384,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bd72dd0ef5391c63c27ea2955a91df67a83cc9811a88178ca387990b6ef21ea8`
-- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (10 files), `services/` (16 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (33 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `2c6065c7c7e0439ad028ff221d144a500023bf8f8cfc1c5703576774f1ade30d`
+- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (16 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (34 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

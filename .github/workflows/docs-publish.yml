@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - scripts/build-docs.ts
+      - scripts/docs-export.ts
+      - docs-inputs/**
       - docs/sources.json
       - docs/docs.css
       - docs/docs.js
@@ -54,26 +56,17 @@ jobs:
             Cargo.toml
           sparse-checkout-cone-mode: false
 
-      - name: Checkout Darkmatter docs source
-        uses: actions/checkout@v4
-        with:
-          repository: DecapodLabs/darkmatter
-          ref: main
-          path: .docs-sources/darkmatter
-          sparse-checkout: |
-            docs
-
       - name: Setup Deno 2.9.8
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.9.8
 
       - name: Build unified documentation portal
+        shell: bash
         run: |
           deno run --no-remote --no-npm --allow-read --allow-write scripts/build-docs.ts \
             --source memoria=.docs-sources/memoria \
-            --source decapod=.docs-sources/decapod \
-            --source darkmatter=.docs-sources/darkmatter
+            --source decapod=.docs-sources/decapod | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Remove temporary source checkouts
         run: rm -rf .docs-sources

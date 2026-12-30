@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "fd5714617cdf5b234f9cca24babe0ae7f3f9517f",
+    "accepted_commit": "8d95f49468cd46bf4234f46fd8132574b4d38bb5",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -175,81 +175,19 @@
     }
   },
   "change": {
-    "id": "change_01MB24ZJYB32F0BHJH4WNCV55G",
-    "base_commit": "fd5714617cdf5b234f9cca24babe0ae7f3f9517f",
+    "id": "change_01MB2PZHQQ4JB1ZVPQA4MTKC6T",
+    "base_commit": "8d95f49468cd46bf4234f46fd8132574b4d38bb5",
     "target_base": "origin/main"
   },
   "checkpoints": [
     {
-      "id": "chk_og_frontier_01",
-      "summary": "Upgrade all Open Graph and social preview cards to frontier intelligence lab identity, replace legacy mascot OG references, add tests/og_social_brand_test.ts, and update living specs",
-      "input_digest": "sha256:a3709a9b276282d42419dc50167bdc72e6a5f15877b44f5cb2fb689951cd0a5c",
-      "proof_refs": [
-        "deno run --allow-read scripts/check-site.ts",
-        "deno test --allow-read --allow-env --allow-net (139/139 passed)",
-        "visual verification of all 10 PNGs and 12-card contact sheet"
-      ]
-    },
-    {
-      "id": "chk_og_frontier_02",
-      "summary": "Reconcile proof.required_profile.reviewed_sources_digest for updated scripts/generate-social.py, scripts/render-essay-bookplates.py, and scripts/build-docs.ts",
-      "input_digest": "sha256:c75deaf07b0a7b3da8c54e2e9845f6ee2d5c4fb91f4167591edf4fda0666afe7",
-      "proof_refs": [
-        "decapod validate source inventory digest sha256:420d47026b856399a38b6108613da06fd23945ff74c5c16937d6395e41cc8d39"
-      ]
-    },
-    {
-      "id": "chk_og_frontier_03",
-      "summary": "Merge origin/main (PR #388) cleanly, reconcile governance lineage and living specs, and verify compatibility",
-      "input_digest": "sha256:6f05ab446a5797391c966cc37d461d9682793767dce68f854748e0199ced34c0",
-      "proof_refs": [
-        "decapod govern artifacts reconcile-merge + specs.refresh"
-      ]
-    },
-    {
-      "id": "chk_og_frontier_04",
-      "summary": "Record post-merge spec reviews bound to exact post-merge diff against origin/main (33809148)",
-      "input_digest": "sha256:55324414d24154995a93fd337453f17c359674f7dd7f7a273564877a011e6f68",
-      "proof_refs": [
-        "deno run --allow-read scripts/check-site.ts && deno test (140/140 passed)"
-      ]
-    },
-    {
-      "id": "chk_og_frontier_05",
-      "summary": "Merge origin/main (PR #390 research publications index) cleanly preserving both #390 research index and #389 frontier-lab OG imagery",
-      "input_digest": "sha256:6712548d5dfec57b2647e087f0212ba1ee84024025ac93fe24b854d473cbc364",
-      "proof_refs": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts && deno test (143/143 passed)"
-      ]
-    },
-    {
-      "id": "chk_og_frontier_06",
-      "summary": "Record post-merge canonical spec reviews bound to exact diff against origin/main (3f5d4756)",
-      "input_digest": "sha256:a93b4f4836bd7d724bf6d2a67f8ca3d1d6a422a685f3520b991f4da7c1dd1e6f",
-      "proof_refs": [
-        "deno test --allow-read --allow-env --allow-net (143/143 passed)"
-      ]
-    },
-    {
-      "id": "chk_og_frontier_07",
-      "summary": "Merge origin/main (PR #393 Services + Eliteness Uplift) and integrate PR #392 Pass-2 Research sync + ?v=20261229-lab OG tags on all 12 services HTML pages",
-      "input_digest": "sha256:98a8c2866d933a854c6e44251b25776d285462f607e74bae53eb78dc5242f37f",
-      "proof_refs": [
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts && deno test (152/152 passed)",
-        "reconciled proof.required_profile.reviewed_sources_digest sha256:be74663b7a21672792145eee8fa2115eff459663fcbea65c6533ede720acc203"
-      ]
-    },
-    {
-      "id": "chk_og_frontier_08",
-      "summary": "Record post-merge canonical spec reviews bound to exact combined diff against origin/main (2f52616e)",
-      "input_digest": "sha256:4843f3e055d9347a0297961b71944b3395a0e302d9ed3dd0cf99c0830bddfb38",
-      "proof_refs": [
-        "deno test --allow-read --allow-env --allow-net (152/152 passed)"
-      ]
+      "id": "portal-inputs",
+      "summary": "Verify local documentation inputs before rendering and retain previously published guides when no release is selected",
+      "input_digest": "sha256:9aaa2a9622ef53816f29b89c4149a60f298f5dd4387a48a774a56097d80dd3c4"
     }
   ],
   "intents": {
-    "intent:change_01MB24ZJYB32F0BHJH4WNCV55G": {
+    "intent:change_01MB2PZHQQ4JB1ZVPQA4MTKC6T": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -259,14 +197,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB24ZJYB32F0BHJH4WNCV55G",
+      "id": "intent:change_01MB2PZHQQ4JB1ZVPQA4MTKC6T",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Upgrade all Open Graph and social preview imagery to frontier intelligence lab identity",
-      "refined_intent": "Upgrade all Open Graph and social preview imagery to frontier intelligence lab identity",
+      "raw_intent": "Verify approved documentation exports before rendering the public portal\n\nUse a pinned local documentation input for Darkmatter, reject missing, altered or stale inputs before rendering, preserve existing pages on refusal and keep the edit-link allowlist.",
+      "refined_intent": "Verify approved documentation exports before rendering the public portal\n\nUse a pinned local documentation input for Darkmatter, reject missing, altered or stale inputs before rendering, preserve existing pages on refusal and keep the edit-link allowlist.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -279,94 +217,172 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Upgrade all Open Graph and social preview imagery to frontier intelligence lab identity",
+      "intent": "Preserve public guides and matching search entries when no reviewed input is selected. Require exact revision, SHA-256 and file membership for local exports. Retain link policy and offline qualification.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
+      "reflection": {
+        "custody_digest": "sha256:86dce1474d3a8d97f74a61b3e9344d7764796d082c0a956107d2a2a93448e41e",
+        "receipts": [
+          {
+            "evidence": [],
+            "input_digest": "sha256:8845511ed3e19d7808bfb1821ac3853457cd8d8f9144a8d0de9d1795d4dffcaa",
+            "outcome": {
+              "challenge": null,
+              "completion_proven": false,
+              "context_digest": "sha256:7c4a0369014180e51929d18b0341ec41c2e217b11d89b7cf29a76a2de8b203cf",
+              "disposition": "proceed",
+              "execution_blocked": false,
+              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
+              "progress": "initial",
+              "reason": "no_outstanding_reflective_gap",
+              "remaining_rounds": 2,
+              "round": 1,
+              "schema_version": "decapod.reflection.v1",
+              "terminal": false,
+              "token": "sha256:be3eb7a0645763ef0930399e791083616b8a3f8e9a3e1f8b1ed27acf2d0755c0"
+            },
+            "pending_ids": [],
+            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "resolved_ids": [],
+            "submission_id": "initial",
+            "touched_paths": [
+              ".decapod/config.toml",
+              ".decapod/managed/specs/architecture.md",
+              ".decapod/managed/specs/interfaces.md",
+              ".decapod/managed/specs/operations.md",
+              ".decapod/managed/specs/security.md",
+              ".github/workflows/docs-publish.yml",
+              "scripts/build-docs.ts",
+              "scripts/check-site.ts",
+              "scripts/docs-export.ts",
+              "tests/docs_portal_test.ts",
+              "tests/support/docs-export.ts"
+            ]
+          },
+          {
+            "evidence": [],
+            "input_digest": "sha256:b5497b376b1adcdec40dc18294d005feca098654ae9076023583091f4e8a094a",
+            "outcome": {
+              "challenge": null,
+              "completion_proven": false,
+              "context_digest": "sha256:2c2593475cc4e4babb5afe7267e214ad8ed623e311425917ad09e7b12db6762f",
+              "disposition": "proceed",
+              "execution_blocked": false,
+              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
+              "progress": "stagnant",
+              "reason": "no_outstanding_reflective_gap",
+              "remaining_rounds": 1,
+              "round": 2,
+              "schema_version": "decapod.reflection.v1",
+              "terminal": false,
+              "token": "sha256:81938ee0d1e3ed641c536ee3a8757ecdcfb3333b23351a7e6ae066c76a103362"
+            },
+            "pending_ids": [],
+            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "resolved_ids": [],
+            "submission_id": "reviewed",
+            "touched_paths": [
+              ".decapod/config.toml",
+              ".decapod/managed/specs/architecture.md",
+              ".decapod/managed/specs/interfaces.md",
+              ".decapod/managed/specs/operations.md",
+              ".decapod/managed/specs/security.md",
+              ".github/workflows/docs-publish.yml",
+              "scripts/build-docs.ts",
+              "scripts/check-site.ts",
+              "scripts/docs-export.ts",
+              "tests/docs_portal_test.ts",
+              "tests/support/docs-export.ts"
+            ]
+          }
+        ],
+        "task_id": "docs_01mb2pxny66xsbpy"
+      },
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Post-merge spec review against origin/main (2f52616e / PR #393) combining PR #389 OG pipeline (covering all 12 services HTML pages) and PR #392 Pass-2 research sync",
-          "reviewed_code_fingerprint": "bd72dd0ef5391c63c27ea2955a91df67a83cc9811a88178ca387990b6ef21ea8",
-          "reviewed_diff_fingerprint": "de9606d86fde0aebcf976bc8643a57514c14556ea2b40cf03b75d9ec44b71d1f",
-          "spec_material_hash": "53c093dd69e611f492aec5175c6c0cecf84bf96bcc3b583b2fd1115bced3640a"
+          "reason": "Verify local inputs before writing any rendered product and use the checked bytes throughout the build.",
+          "reviewed_code_fingerprint": "2c6065c7c7e0439ad028ff221d144a500023bf8f8cfc1c5703576774f1ade30d",
+          "reviewed_diff_fingerprint": "cf52819367c25d6779845b38e62bc288369aa13b037afe0e3d15ff6a1a744e01",
+          "spec_material_hash": "bfec5065e5961a9cd8ddb53f96774c73873c436c23b144572dd9b82f346cef23"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Post-merge spec review against origin/main (2f52616e / PR #393) preserving Services Storefront, PR #392 Pass-2 publications registry (37 pp / 27 pp), and PR #389 12-card OG surface",
-          "reviewed_code_fingerprint": "bd72dd0ef5391c63c27ea2955a91df67a83cc9811a88178ca387990b6ef21ea8",
-          "reviewed_diff_fingerprint": "de9606d86fde0aebcf976bc8643a57514c14556ea2b40cf03b75d9ec44b71d1f",
-          "spec_material_hash": "24d3ef9012319f51b9e781f4f528a95f122955274ddbf88b27e7e0032accf3b1"
+          "reason": "Specify the reviewed export pin, input directory, local search retention and source selection rules.",
+          "reviewed_code_fingerprint": "2c6065c7c7e0439ad028ff221d144a500023bf8f8cfc1c5703576774f1ade30d",
+          "reviewed_diff_fingerprint": "cf52819367c25d6779845b38e62bc288369aa13b037afe0e3d15ff6a1a744e01",
+          "spec_material_hash": "f80e149820b76256d020161e529cb88719d709bf0e509b0dc711d7bfbe19c52f"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Post-merge spec review against origin/main (2f52616e); static-source proof and GitHub Pages workflows remain unchanged",
-          "reviewed_code_fingerprint": "bd72dd0ef5391c63c27ea2955a91df67a83cc9811a88178ca387990b6ef21ea8",
-          "reviewed_diff_fingerprint": "de9606d86fde0aebcf976bc8643a57514c14556ea2b40cf03b75d9ec44b71d1f",
-          "spec_material_hash": "fffe7521b201dcf704c62d50d22cc5f19fbbb2821e8bcb57879076e719be85f6"
+          "reason": "Document atomic adoption, Pages visibility, retained output reporting and recovery on stale or unapproved input.",
+          "reviewed_code_fingerprint": "2c6065c7c7e0439ad028ff221d144a500023bf8f8cfc1c5703576774f1ade30d",
+          "reviewed_diff_fingerprint": "cf52819367c25d6779845b38e62bc288369aa13b037afe0e3d15ff6a1a744e01",
+          "spec_material_hash": "5aed3ee061ec9711183270cb467e77b995a39bb0a4d84e5862cbe735b055cb41"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Post-merge spec review against origin/main (2f52616e); Trust Contract 1.0.2, Creator CSP, SRI hashes, and 106-file cloud-app-manifest.json remain untouched",
-          "reviewed_code_fingerprint": "bd72dd0ef5391c63c27ea2955a91df67a83cc9811a88178ca387990b6ef21ea8",
-          "reviewed_diff_fingerprint": "de9606d86fde0aebcf976bc8643a57514c14556ea2b40cf03b75d9ec44b71d1f",
-          "spec_material_hash": "a199b2f79da87d063405899cf7948d9cf163ea51827e21e141449cbf584a8ea9"
+          "reason": "Require approved input membership and revision, keep editor links opt-in and reject unexpected source selection.",
+          "reviewed_code_fingerprint": "2c6065c7c7e0439ad028ff221d144a500023bf8f8cfc1c5703576774f1ade30d",
+          "reviewed_diff_fingerprint": "cf52819367c25d6779845b38e62bc288369aa13b037afe0e3d15ff6a1a744e01",
+          "spec_material_hash": "8213e1950c25dce7d36139d11c11eb5fcbc8ae7e4f57d2a48af1a1eca085e96d"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Upgrade all Open Graph and social preview imagery to frontier intelligence lab identity",
+      "title": "Verify local documentation inputs before rendering",
       "todo_ids": [
-        "cicd_01mb24p8wt3hkcc6"
+        "docs_01mb2pxny66xsbpy"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798604268Z"
+      "updated_at": "1798609169Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:c1744074950adade060b138934d529818e06e361148fd3189371fb0c021d7d21",
+      "artifact_hash": "sha256:9e3d662965bbc4a691927eab41e48347e1d398320990a57412023848ab01ade2",
       "checks": [
         {
-          "name": "check-site",
+          "name": "reviewed-command-inventory",
           "status": "passed"
         },
         {
-          "name": "deno-test-139",
+          "name": "staged-diff",
           "status": "passed"
         },
         {
-          "name": "visual-png-and-contact-sheet",
+          "name": "unchanged-published-content",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB24ZJYB32F0BHJH4WNCV55G",
+            "intent_id": "intent:change_01MB2PZHQQ4JB1ZVPQA4MTKC6T",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB24ZJYB32F0BHJH4WNCV55G",
+            "intent_id": "intent:change_01MB2PZHQQ4JB1ZVPQA4MTKC6T",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB24ZK5F4K5VZ2K5T8DE5515",
+            "detail": "trajectory:branch_01MB2PZHZV2B13RH485JXFSSXA",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB24ZJYB32F0BHJH4WNCV55G",
+            "intent_id": "intent:change_01MB2PZHQQ4JB1ZVPQA4MTKC6T",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -375,42 +391,37 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB24ZK5F4K5VZ2K5T8DE5515": {
+          "branch_01MB2PZHZV2B13RH485JXFSSXA": {
             "evidence_only": true,
-            "id": "branch_01MB24ZK5F4K5VZ2K5T8DE5515",
-            "intent_id": "intent:change_01MB24ZJYB32F0BHJH4WNCV55G",
+            "id": "branch_01MB2PZHZV2B13RH485JXFSSXA",
+            "intent_id": "intent:change_01MB2PZHQQ4JB1ZVPQA4MTKC6T",
             "steps": [
               {
-                "action": "verification",
-                "command": "uv run --with pillow python3 scripts/generate-social.py",
+                "action": "trajectory.record",
+                "command": "git diff --cached --check",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "scripts/generate-social.py",
-                  "scripts/render-essay-bookplates.py",
+                  "docs/sources.json",
+                  "docs/search-index.json",
+                  ".github/workflows/docs-publish.yml",
+                  "tests/docs_portal_test.ts",
                   "scripts/build-docs.ts",
-                  "assets/brand-provenance.json",
-                  "cloud-app-manifest.json",
-                  "tests/brand_invariant_317_318_test.ts",
-                  "scripts/generate-social.py",
-                  "scripts/render-essay-bookplates.py",
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".github/workflows/docs-publish.yml",
                   "scripts/build-docs.ts",
-                  "assets/social-preview.png",
-                  "assets/tbop-social.png",
-                  "assets/tecr-social.png",
-                  "assets/covers/research-social.png",
-                  "assets/covers/clack-social.png",
-                  "assets/covers/marketplace-social.png",
-                  "assets/covers/ltaw-social.png",
-                  "assets/covers/tiai-social.png",
-                  "assets/covers/trwa-social.png",
-                  "assets/covers/teea-social.png",
-                  "tests/og_social_brand_test.ts",
-                  "All 10 generated 1200x630 PNGs and 12-card 600x315 social-feed contact sheet visually verified via read_file; 139/139 Deno tests including tests/og_social_brand_test.ts, tests/brand_invariant_317_318_test.ts, and tests/publication_provenance_test.ts passed; scripts/check-site.ts passed; cloud-app-manifest.json 106/106 untouched"
+                  "scripts/docs-export.ts",
+                  "scripts/check-site.ts",
+                  "tests/docs_portal_test.ts",
+                  "tests/support/docs-export.ts"
                 ],
                 "proof_refs": [
-                  "check-site",
-                  "deno-test-139",
-                  "visual-png-and-contact-sheet"
+                  "unchanged-published-content",
+                  "staged-diff",
+                  "reviewed-command-inventory"
                 ],
                 "scope": [
                   "root"
@@ -423,38 +434,31 @@
         }
       },
       "declared_commands": [
-        "deno run --allow-read scripts/check-site.ts",
-        "deno test --allow-read --allow-env --allow-net",
-        "uv run --with pillow python3 scripts/generate-social.py"
+        "git diff --cached --check",
+        "git diff --cached --exit-code -- docs docs-inputs"
       ],
       "destination": "pull request",
-      "evidence": [
-        "All 10 generated 1200x630 PNGs and 12-card 600x315 social-feed contact sheet visually verified via read_file; 139/139 Deno tests including tests/og_social_brand_test.ts, tests/brand_invariant_317_318_test.ts, and tests/publication_provenance_test.ts passed; scripts/check-site.ts passed; cloud-app-manifest.json 106/106 untouched"
-      ],
+      "evidence": [],
       "inspected_files": [
-        "assets/brand-provenance.json",
-        "cloud-app-manifest.json",
+        ".github/workflows/docs-publish.yml",
+        "docs/search-index.json",
+        "docs/sources.json",
         "scripts/build-docs.ts",
-        "scripts/generate-social.py",
-        "scripts/render-essay-bookplates.py",
-        "tests/brand_invariant_317_318_test.ts"
+        "tests/docs_portal_test.ts"
       ],
-      "intent_id": "intent:change_01MB24ZJYB32F0BHJH4WNCV55G",
+      "intent_id": "intent:change_01MB2PZHQQ4JB1ZVPQA4MTKC6T",
       "modified_files": [
-        "assets/covers/clack-social.png",
-        "assets/covers/ltaw-social.png",
-        "assets/covers/marketplace-social.png",
-        "assets/covers/research-social.png",
-        "assets/covers/teea-social.png",
-        "assets/covers/tiai-social.png",
-        "assets/covers/trwa-social.png",
-        "assets/social-preview.png",
-        "assets/tbop-social.png",
-        "assets/tecr-social.png",
+        ".decapod/config.toml",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        ".github/workflows/docs-publish.yml",
         "scripts/build-docs.ts",
-        "scripts/generate-social.py",
-        "scripts/render-essay-bookplates.py",
-        "tests/og_social_brand_test.ts"
+        "scripts/check-site.ts",
+        "scripts/docs-export.ts",
+        "tests/docs_portal_test.ts",
+        "tests/support/docs-export.ts"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -462,10 +466,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MB24ZK5F4K5VZ2K5T8DE5515",
+      "run_id": "branch_01MB2PZHZV2B13RH485JXFSSXA",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01mb24p8wt3hkcc6",
+      "task_id": "docs_01mb2pxny66xsbpy",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

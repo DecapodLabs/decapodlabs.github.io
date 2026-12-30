@@ -3,17 +3,19 @@
  * Decapod Labs Unified Documentation Builder
  *
  * Consumes repository-owned `docs/docs.json` manifests and Markdown sources
- * from product repositories (Memoria, Decapod, Darkmatter) and renders a
+ * from public repositories or reviewed local exports and renders a
  * static, zero-CDN, accessible documentation portal under `/docs/`.
  *
  * Usage:
  *   deno run --no-remote --no-npm --allow-read --allow-write scripts/build-docs.ts \
  *     --source memoria=/path/to/memoria \
- *     --source decapod=/path/to/decapod \
- *     --source darkmatter=/path/to/darkmatter
+ *     --source decapod=/path/to/decapod
  */
 
+import { prepareLocalDocs, type ExportPin } from "./docs-export.ts";
+
 interface SourceProduct {
+  reviewed_export?: ExportPin;
   id: string;
   public_source?: { repo: string; branch: string; docs_root: string };
   manifest: string;
@@ -673,6 +675,7 @@ export interface BuildIo {
   fileExists(path: string): Promise<boolean>;
   writeTextFile(path: string, content: string): Promise<void>;
   copyImages?: boolean;
+  verifiedImages?: Map<string, Uint8Array>;
 }
 
 const defaultBuildIo: BuildIo = {
@@ -801,23 +804,30 @@ export async function buildProduct(
     }
   }
 
-  // Copy any docs/images assets if present in the product repo
   const imageMap = new Map<string, string>();
-  if (io.copyImages !== false) {
+  const outAssetsDir = `docs/${manifest.product}/assets`;
+  const linkImage = (name: string) => {
+    for (const prefix of ["", "./", "../"]) {
+      imageMap.set(`${prefix}images/${name}`, `${manifest.route_base}assets/${name}`);
+    }
+  };
+  if (io.verifiedImages) {
+    for (const [name, bytes] of io.verifiedImages) {
+      await ensureDir(outAssetsDir);
+      await Deno.writeFile(`${outAssetsDir}/${name}`, bytes);
+      linkImage(name);
+    }
+  } else if (io.copyImages !== false) {
     const imagesDir = `${repoDir}/${manifest.docs_root}/images`;
     try {
-      const outAssetsDir = `docs/${manifest.product}/assets`;
       for await (const entry of Deno.readDir(imagesDir)) {
-        if (entry.isFile) {
-          await ensureDir(outAssetsDir);
-          await Deno.copyFile(`${imagesDir}/${entry.name}`, `${outAssetsDir}/${entry.name}`);
-          imageMap.set(`images/${entry.name}`, `${manifest.route_base}assets/${entry.name}`);
-          imageMap.set(`./images/${entry.name}`, `${manifest.route_base}assets/${entry.name}`);
-          imageMap.set(`../images/${entry.name}`, `${manifest.route_base}assets/${entry.name}`);
-        }
+        if (!entry.isFile) continue;
+        await ensureDir(outAssetsDir);
+        await Deno.copyFile(`${imagesDir}/${entry.name}`, `${outAssetsDir}/${entry.name}`);
+        linkImage(entry.name);
       }
-    } catch {
-      // No images directory
+    } catch (error) {
+      if (!(error instanceof Deno.errors.NotFound)) throw error;
     }
   }
 
@@ -1044,7 +1054,24 @@ async function main() {
   const previous: SearchEntry[] = await fileExists("docs/search-index.json")
     ? JSON.parse(await Deno.readTextFile("docs/search-index.json"))
     : [];
+  const local = await prepareLocalDocs(config.products, previous, sourceOverrides);
   for (const product of config.products) {
+    const input = local.get(product.id);
+    if (input) {
+      const built = await buildProduct(product, ".", "./" + product.manifest, searchIndex, {
+        ...defaultBuildIo,
+        verifiedImages: input.images,
+        fileExists: async (path) => input.text.has(path.slice(2)),
+        readTextFile: async (path) => {
+          const value = input.text.get(path.slice(2));
+          if (value === undefined) throw Error("Unverified documentation path: " + path);
+          return value;
+        },
+      });
+      builtProducts.set(product.id, built);
+      console.log(`Built ${product.id}: ${built.pageCount} guides from verified export ${product.reviewed_export!.revision}.`);
+      continue;
+    }
     const repoDir = sourceOverrides.get(product.id);
     const upstream = repoDir && `${repoDir}/${product.manifest}`;
     const manifest = upstream && await fileExists(upstream) ? upstream : product.fallback_manifest;
@@ -1052,12 +1079,13 @@ async function main() {
       const built = await buildProduct(product, repoDir, manifest, searchIndex);
       builtProducts.set(product.id, built);
       console.log(`Built ${product.id}: ${built.pageCount} pages from ${repoDir}`);
-    } else if (!await fileExists(`docs/${product.id}/index.html`)) {
+    } else if (product.public_source && !await fileExists(`docs/${product.id}/index.html`)) {
       await writeBridgePage(product);
       console.log(`Generated bridge page for ${product.id} (no local manifest provided)`);
     } else {
-      searchIndex.push(...previous.filter((entry) => entry.product === product.id));
-      console.log(`Preserved existing docs/${product.id}/ output`);
+      const retained = previous.filter((entry) => entry.product === product.id);
+      searchIndex.push(...retained);
+      console.log(`Retained ${product.id}: ${retained.length} guides, assets and search entries unchanged. No source refresh.`);
     }
   }
 
