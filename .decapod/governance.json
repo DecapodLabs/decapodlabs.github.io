@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "3f5d4756b1a7bed1c8bd57b1ef5c563f766b40ee",
+    "accepted_commit": "05b4e4b3f2a2937b7e862509c737519351c3afa0",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -175,29 +175,31 @@
     }
   },
   "change": {
-    "id": "change_01MB29PFXZNVC0RDTVMTHMNQDY",
-    "base_commit": "3f5d4756b1a7bed1c8bd57b1ef5c563f766b40ee",
+    "id": "change_01MB2EGSP65Y01CTC2FZWPYAQC",
+    "base_commit": "05b4e4b3f2a2937b7e862509c737519351c3afa0",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim_research_sync_ahr_386": {
-      "statement": "research/publications.json, research/index.html, decapod.html#research, and llms.txt match DecapodLabs/research@ff88726b exact PDF SHA-256 digests (DL-RES-001 18dd474c..., DL-RES-002 7c1f1f1a...), surface institutional contact ahr@decapodlabs.ai on /research/ and llms.txt, contain zero personal Gmail leaks, and pass all 141 Deno tests including #72 redaction scan.",
-      "falsifier": "Any SHA-256 mismatch, missing ahr@decapodlabs.ai, personal Gmail leak, or failure in scripts/check-site.ts, deno test, or decapod validate.",
+    "claim-combine-services-and-uplift": {
+      "statement": "All Services Storefront (#383) and Institutional Eliteness Uplift (#384) deliverables are unified atop main 05b4e4b3 with zero regressions to Shattered Box KMS/Pro, oh-my-sandbox, Enable free CTA, zero Prelaunch, Research publications registry/ahr@decapodlabs.ai, or the 106 cloud-app-manifest.json files; both Pass 1 and Pass 2 scripts/check-site.ts pass (28 SRI verified), all 31 Deno suites pass (150/150), and Headless Chrome confirms 0px overflow and 0 page errors across /, /marketplace/, /services/, and /services/ai-readiness-assessment/ at 1440x900 and 390x844.",
+      "falsifier": "Any failure in Pass 1 or Pass 2 scripts/check-site.ts, any of the 31 Deno test suites, SRI parity, em-dash/selective-disclosure scan, portal manifest integrity, Headless Chrome overflow/page-error checks, or containerized decapod validate.",
       "status": "supported",
       "proof_refs": [
-        "scripts/check-site.ts PASS; deno test --allow-read --allow-env --allow-net (141/141 PASS)"
+        "decapod validate --verbose --format json",
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+        "deno test --no-remote --no-npm --allow-read=. --allow-env tests/"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_research_sync_ahr_386",
-      "summary": "Sync recompiled PDF SHA-256 digests and ahr@decapodlabs.ai research contact (#386 follow-up)",
-      "input_digest": "sha256:149a801464ba342661e3cbd79c52729b6fe5dca4039da1ff8a8c9bac86cafc6c"
+      "id": "checkpoint-combine-services-and-uplift",
+      "summary": "Unified PR #383 (Services Storefront) and PR #384 (Institutional Eliteness Uplift) atop main 05b4e4b3 with reconciled reviewed_sources_digest, refreshed SRI and living specs, 150/150 Deno tests passing, Pass 1 + Pass 2 check-site.ts passing, and 5 visually audited Chrome renders.",
+      "input_digest": "sha256:bb4ce1a658fd8ba6a2d2bea389c5ae5df608f82e8114e22cb5ad2ba7acc282fb"
     }
   ],
   "intents": {
-    "intent:change_01MB29PFXZNVC0RDTVMTHMNQDY": {
+    "intent:change_01MB2EGSP65Y01CTC2FZWPYAQC": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -207,14 +209,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB29PFXZNVC0RDTVMTHMNQDY",
+      "id": "intent:change_01MB2EGSP65Y01CTC2FZWPYAQC",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Sync recompiled PDF SHA-256 digests and ahr@decapodlabs.ai contact for research index (#386 follow-up)",
-      "refined_intent": "Sync recompiled PDF SHA-256 digests and ahr@decapodlabs.ai contact for research index (#386 follow-up)",
+      "raw_intent": "Combine PR #383 Services Storefront and PR #384 Institutional Eliteness Uplift atop main",
+      "refined_intent": "Combine PR #383 Services Storefront and PR #384 Institutional Eliteness Uplift atop main",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -227,92 +229,100 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Sync research/publications.json, research/index.html, decapod.html#research, llms.txt, and tests/research_publications_386_test.ts with DecapodLabs/research@ff88726b046f04a75fb3b26d5f984555507e5fac (PDF SHA-256s 18dd474c... and 7c1f1f1a...) and institutional research contact ahr@decapodlabs.ai while keeping decapod.html free of email PII per #72.",
+      "intent": "Cleanly combine PR #383 (Services global nav, /services/ hub, 11 canonical offer pages, catalog/storefront/booking integration, sitemap/llms/check-site updates) and PR #384 (Products dropdown Marketplace deduplication, global obsidian header and 4-column monument footer on /marketplace/ and /marketplace/creator/, WCAG AAA dark-surface links, dark-glass code chips, clack nav-obsidian, booking corner clip) atop main 05b4e4b3 while preserving 100% of PRs #382, #385, #387, #388, #390, #391 and all 106 cloud-app-manifest.json portal files.",
       "phases": [],
       "proof_hooks": [
+        "decapod validate",
         "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --allow-read --allow-env --allow-net",
-        "decapod validate"
+        "deno test --no-remote --no-npm --allow-read=. --allow-env tests/"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Follow-up sync updates PDF SHA-256 digests and surfaces institutional research contact ahr@decapodlabs.ai without changing site or validator architecture.",
-          "reviewed_code_fingerprint": "c8e5cbb456f39f5622b629c2a5f4a0d5359a8a41441fe1bcfa051e4b5af6067e",
-          "reviewed_diff_fingerprint": "1c3344b9ff07c2c10be02575b8556b921e29ab2e60628aacd3cd1dad857d7d62",
-          "spec_material_hash": "209ada7d03b2152dbe6edf595039c7bca4fad5f27f1bc0851c52450a44177283"
+          "reason": "Updated ARCHITECTURE.md for unified Services Storefront (#383) and Institutional Eliteness Uplift (#384) atop main 05b4e4b3 with reconciled reviewed_sources_digest and preserved portal/marketplace/research boundaries.",
+          "reviewed_code_fingerprint": "7a02f0db92b7dcb6237624e51263cab625a1bdec7e2f98753e9e601718b885e1",
+          "reviewed_diff_fingerprint": "a26ef897ed53cc56c57272ac78c477169b588d30b2a14a610c144835fcfda60d",
+          "spec_material_hash": "ed54295c88e7679bf6b534b71a7296c741ce12c706c58f42b3707d28d9b66168"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated documented DL-RES-001/DL-RES-002 PDF SHA-256 digests (18dd474c..., 7c1f1f1a...) from DecapodLabs/research@ff88726b and institutional contact ahr@decapodlabs.ai.",
-          "reviewed_code_fingerprint": "c8e5cbb456f39f5622b629c2a5f4a0d5359a8a41441fe1bcfa051e4b5af6067e",
-          "reviewed_diff_fingerprint": "1c3344b9ff07c2c10be02575b8556b921e29ab2e60628aacd3cd1dad857d7d62",
-          "spec_material_hash": "40eacec1bf75015f8d5e8a7d5546cecfbf8d45e9d6d4c10baafa9b49cc7937ed"
+          "reason": "Updated INTERFACES.md for unified Services Storefront (#383) and Institutional Eliteness Uplift (#384) atop main 05b4e4b3 with reconciled reviewed_sources_digest and preserved portal/marketplace/research boundaries.",
+          "reviewed_code_fingerprint": "7a02f0db92b7dcb6237624e51263cab625a1bdec7e2f98753e9e601718b885e1",
+          "reviewed_diff_fingerprint": "a26ef897ed53cc56c57272ac78c477169b588d30b2a14a610c144835fcfda60d",
+          "spec_material_hash": "5b5e862112b231e5173222755191937c8fbe55781b395d1dde1ee4536bdb0e9b"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Static GitHub Pages deployment and workflows unchanged.",
-          "reviewed_code_fingerprint": "c8e5cbb456f39f5622b629c2a5f4a0d5359a8a41441fe1bcfa051e4b5af6067e",
-          "reviewed_diff_fingerprint": "1c3344b9ff07c2c10be02575b8556b921e29ab2e60628aacd3cd1dad857d7d62",
-          "spec_material_hash": "9c3a52da6f67c27f4f6fcbaa504ef8b03d21c567e4a8cec42d82d869bc78dc4e"
+          "reason": "Updated OPERATIONS.md for unified Services Storefront (#383) and Institutional Eliteness Uplift (#384) atop main 05b4e4b3 with reconciled reviewed_sources_digest and preserved portal/marketplace/research boundaries.",
+          "reviewed_code_fingerprint": "7a02f0db92b7dcb6237624e51263cab625a1bdec7e2f98753e9e601718b885e1",
+          "reviewed_diff_fingerprint": "a26ef897ed53cc56c57272ac78c477169b588d30b2a14a610c144835fcfda60d",
+          "spec_material_hash": "fffe7521b201dcf704c62d50d22cc5f19fbbb2821e8bcb57879076e719be85f6"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Zero new network egress or scripts; kept decapod.html free of email PII per #72 redaction scan while surfacing mailto:ahr@decapodlabs.ai on /research/ and llms.txt and adding negative control rejecting personal Gmail.",
-          "reviewed_code_fingerprint": "c8e5cbb456f39f5622b629c2a5f4a0d5359a8a41441fe1bcfa051e4b5af6067e",
-          "reviewed_diff_fingerprint": "1c3344b9ff07c2c10be02575b8556b921e29ab2e60628aacd3cd1dad857d7d62",
-          "spec_material_hash": "e3d2468740f4bb7b89ffb1ab6f36a93378740125bfb9ee191485c8e5bf472ac1"
+          "reason": "Updated SECURITY.md for unified Services Storefront (#383) and Institutional Eliteness Uplift (#384) atop main 05b4e4b3 with reconciled reviewed_sources_digest and preserved portal/marketplace/research boundaries.",
+          "reviewed_code_fingerprint": "7a02f0db92b7dcb6237624e51263cab625a1bdec7e2f98753e9e601718b885e1",
+          "reviewed_diff_fingerprint": "a26ef897ed53cc56c57272ac78c477169b588d30b2a14a610c144835fcfda60d",
+          "spec_material_hash": "a199b2f79da87d063405899cf7948d9cf163ea51827e21e141449cbf584a8ea9"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Sync recompiled PDF SHA-256 digests and ahr@decapodlabs.ai contact for research index (#386 follow-up)",
+      "title": "Combine Services Storefront (#383) and Institutional Eliteness Uplift (#384) atop main",
       "todo_ids": [
-        "arch_01mb29nd6m83dk4n"
+        "code_01mb2efaxx6pzgj1"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798594918Z"
+      "updated_at": "1798600769Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:21afa7487b993e7e3a66a4a3dcd200e637170bfc6306506ba75c157d70a5eab2",
+      "artifact_hash": "sha256:f462cfe46b681dfbc8594d5efc23451afda880db9d25a0c5ae0b3756dbf8bf3e",
       "checks": [
         {
-          "name": "deno-test-suite",
+          "name": "chrome_cdp_visual_audit",
           "status": "passed"
         },
         {
-          "name": "static-source",
+          "name": "deno_tests_150",
+          "status": "passed"
+        },
+        {
+          "name": "pass1_check_site",
+          "status": "passed"
+        },
+        {
+          "name": "pass2_check_site",
           "status": "passed"
         }
       ],
-      "current_phase": "verification",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB29PFXZNVC0RDTVMTHMNQDY",
+            "intent_id": "intent:change_01MB2EGSP65Y01CTC2FZWPYAQC",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB29PFXZNVC0RDTVMTHMNQDY",
+            "intent_id": "intent:change_01MB2EGSP65Y01CTC2FZWPYAQC",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB29PG2139Y467GR7E18H71D",
+            "detail": "trajectory:branch_01MB2EGTA8TTJAXTJD88KHT4Q7",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB29PFXZNVC0RDTVMTHMNQDY",
+            "intent_id": "intent:change_01MB2EGSP65Y01CTC2FZWPYAQC",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -321,28 +331,51 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB29PG2139Y467GR7E18H71D": {
+          "branch_01MB2EGTA8TTJAXTJD88KHT4Q7": {
             "evidence_only": true,
-            "id": "branch_01MB29PG2139Y467GR7E18H71D",
-            "intent_id": "intent:change_01MB29PFXZNVC0RDTVMTHMNQDY",
+            "id": "branch_01MB2EGTA8TTJAXTJD88KHT4Q7",
+            "intent_id": "intent:change_01MB2EGSP65Y01CTC2FZWPYAQC",
             "steps": [
               {
-                "action": "verification",
-                "command": "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "research/publications.json",
-                  "research/index.html",
+                  "marketplace/index.html",
+                  "marketplace/storefront.css",
+                  "marketplace/creator/index.html",
+                  "services/index.html",
+                  "styles.css",
+                  "main.js",
+                  "scripts/check-site.ts",
+                  "tests/services_storefront_test.ts",
+                  "tests/nav_marketplace_eliteness_test.ts",
+                  "index.html",
+                  "products.html",
                   "decapod.html",
-                  "llms.txt",
-                  "tests/research_publications_386_test.ts",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  "Synced DL-RES-001 (18dd474cfd56e070254ef2c40a57e02760960db00eb6424d5ce5f055db815bf8) and DL-RES-002 (7c1f1f1a98bb479bc8864ea92c10ea55389de32065de8d77a48fd6cd6141a2d3) from DecapodLabs/research@ff88726b046f04a75fb3b26d5f984555507e5fac; surfaced ahr@decapodlabs.ai on /research/ and llms.txt; scripts/check-site.ts and 141/141 Deno tests passed."
+                  "main.js",
+                  "styles.css",
+                  "marketplace/index.html",
+                  "marketplace/storefront.css",
+                  "marketplace/creator/index.html",
+                  "marketplace/creator/creator.css",
+                  "services/index.html",
+                  "services/catalog.json",
+                  "services/catalog.mjs",
+                  "services/storefront.mjs",
+                  "scripts/check-site.ts",
+                  "scripts/build-docs.ts",
+                  ".decapod/config.toml",
+                  "tests/services_storefront_test.ts",
+                  "tests/nav_marketplace_eliteness_test.ts",
+                  "tests/molecular_continuity_test.ts",
+                  "tests/marketplace_storefront_appstore_test.ts",
+                  "Pass 1 and Pass 2 scripts/check-site.ts passed (documents: 30, services_offers: 11, sri_verified: 28); 31 Deno suites 150/150 passed; Chrome CDP 0px overflow and 0 page errors across 8 viewports with 5 visually audited screenshots."
                 ],
                 "proof_refs": [
-                  "static-source",
-                  "deno-test-suite"
+                  "pass1_check_site",
+                  "pass2_check_site",
+                  "deno_tests_150",
+                  "chrome_cdp_visual_audit"
                 ],
                 "scope": [
                   "root"
@@ -354,25 +387,44 @@
           }
         }
       },
-      "declared_commands": [
-        "decapod rpc --op specs.refresh",
-        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts",
-        "deno test --allow-read --allow-env --allow-net"
-      ],
-      "destination": "Clean follow-up PR off origin/main (3f5d4756) syncing recompiled PDF SHA-256s and ahr@decapodlabs.ai contact (#386)",
+      "declared_commands": [],
+      "destination": "pull request",
       "evidence": [
-        "Synced DL-RES-001 (18dd474cfd56e070254ef2c40a57e02760960db00eb6424d5ce5f055db815bf8) and DL-RES-002 (7c1f1f1a98bb479bc8864ea92c10ea55389de32065de8d77a48fd6cd6141a2d3) from DecapodLabs/research@ff88726b046f04a75fb3b26d5f984555507e5fac; surfaced ahr@decapodlabs.ai on /research/ and llms.txt; scripts/check-site.ts and 141/141 Deno tests passed."
+        "Pass 1 and Pass 2 scripts/check-site.ts passed (documents: 30, services_offers: 11, sri_verified: 28); 31 Deno suites 150/150 passed; Chrome CDP 0px overflow and 0 page errors across 8 viewports with 5 visually audited screenshots."
       ],
-      "inspected_files": [],
-      "intent_id": "intent:change_01MB29PFXZNVC0RDTVMTHMNQDY",
+      "inspected_files": [
+        "main.js",
+        "marketplace/creator/index.html",
+        "marketplace/index.html",
+        "marketplace/storefront.css",
+        "scripts/check-site.ts",
+        "services/index.html",
+        "styles.css",
+        "tests/nav_marketplace_eliteness_test.ts",
+        "tests/services_storefront_test.ts"
+      ],
+      "intent_id": "intent:change_01MB2EGSP65Y01CTC2FZWPYAQC",
       "modified_files": [
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/config.toml",
         "decapod.html",
-        "llms.txt",
-        "research/index.html",
-        "research/publications.json",
-        "tests/research_publications_386_test.ts"
+        "index.html",
+        "main.js",
+        "marketplace/creator/creator.css",
+        "marketplace/creator/index.html",
+        "marketplace/index.html",
+        "marketplace/storefront.css",
+        "products.html",
+        "scripts/build-docs.ts",
+        "scripts/check-site.ts",
+        "services/catalog.json",
+        "services/catalog.mjs",
+        "services/index.html",
+        "services/storefront.mjs",
+        "styles.css",
+        "tests/marketplace_storefront_appstore_test.ts",
+        "tests/molecular_continuity_test.ts",
+        "tests/nav_marketplace_eliteness_test.ts",
+        "tests/services_storefront_test.ts"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -380,10 +432,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MB29PG2139Y467GR7E18H71D",
+      "run_id": "branch_01MB2EGTA8TTJAXTJD88KHT4Q7",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "arch_01mb29nd6m83dk4n",
+      "task_id": "code_01mb2efaxx6pzgj1",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

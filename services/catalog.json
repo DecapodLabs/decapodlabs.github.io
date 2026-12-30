@@ -1,0 +1,372 @@
+{
+  "schema": "decapod.services.catalog.v1",
+  "catalog_version": "services_2026_12_29_v1",
+  "currency": "USD",
+  "live_checkout_enabled": false,
+  "live_catalog_endpoint": "https://api.decapodlabs.ai/services/catalog",
+  "offers": [
+    {
+      "id": "svc.ai-readiness-assessment",
+      "slug": "ai-readiness-assessment",
+      "name": "AI Readiness Assessment",
+      "tier": "assessment",
+      "billing_model": "one_time",
+      "starting_price_cents": 750000,
+      "price_display": "$7,500",
+      "duration": "1 week",
+      "purchase_gate": "terms_and_capacity_confirmed",
+      "buyer_problem": "Fragmented Tooling",
+      "summary": "A focused 1-week technical baseline evaluating repository structure, test determinism, agent-harness ergonomics, and governance readiness before scaling AI-assisted delivery.",
+      "path": "/services/ai-readiness-assessment/",
+      "consultation_path": "/contact/?service=ai-readiness-assessment",
+      "direct_checkout_eligible": true,
+      "commitment_term": "Fixed-scope 1-week assessment",
+      "deliverables": [
+        "Written AI Readiness Scorecard covering repository hygiene, test determinism, and harness ergonomics",
+        "Prioritized 30/60/90-day remediation backlog tied to concrete repository paths and bottlenecks",
+        "Reference local-first BYOA/BYOH configuration blueprint for your existing coding agents",
+        "60-minute executive and engineering leadership readout session"
+      ],
+      "exclusions": [
+        "Production application code implementation or multi-repository migrations",
+        "Darkmatter Pro software licenses (contracted separately if selected)",
+        "Third-party compliance certifications or penetration testing"
+      ],
+      "acceptance_criteria": [
+        "All target repositories and engineering workflows specified in the intake brief are reviewed",
+        "Written scorecard and prioritized remediation plan delivered in Markdown and PDF",
+        "Live 60-minute readout completed with Q&A and documented next-step decisions"
+      ]
+    },
+    {
+      "id": "svc.software-integrity-audit",
+      "slug": "software-integrity-audit",
+      "name": "Software Integrity Audit",
+      "tier": "assessment",
+      "billing_model": "one_time",
+      "starting_price_cents": 1500000,
+      "price_display": "$15,000",
+      "duration": "2 weeks",
+      "purchase_gate": "terms_and_capacity_confirmed",
+      "buyer_problem": "Security & Governance",
+      "summary": "A 2-week deep architectural and verification audit identifying brittle contracts, silent failure modes, credential boundary leaks, and missing proof gates across critical codebases.",
+      "path": "/services/software-integrity-audit/",
+      "consultation_path": "/contact/?service=software-integrity-audit",
+      "direct_checkout_eligible": true,
+      "commitment_term": "Fixed-scope 2-week audit",
+      "deliverables": [
+        "Software Integrity Report classifying architectural drift, verification gaps, and boundary risks by severity",
+        "Reproducible proof-gap matrix mapping critical invariants to missing automated checks or negative controls",
+        "Concrete credential, egress, and execution-isolation boundary recommendations for agent and CI workflows",
+        "Remediation sequence and 90-minute technical walkthrough with engineering leadership"
+      ],
+      "exclusions": [
+        "Direct production patching or ongoing incident response staffing",
+        "Formal external SOC 2, ISO 27001, or regulatory certification sign-off",
+        "Darkmatter Pro subscription seats (licensed separately when needed)"
+      ],
+      "acceptance_criteria": [
+        "Critical repositories, build/CI contracts, and secret/egress boundaries in scope are audited",
+        "Every finding cites exact file paths, reproducible evidence, and a concrete verification strategy",
+        "Executive summary and detailed technical walkthrough delivered and reviewed with stakeholders"
+      ]
+    },
+    {
+      "id": "svc.engineering-org-assessment",
+      "slug": "engineering-organization-assessment",
+      "name": "Engineering Organization Assessment",
+      "tier": "assessment",
+      "billing_model": "one_time",
+      "starting_price_cents": 2500000,
+      "price_display": "$25,000",
+      "duration": "2-3 weeks",
+      "purchase_gate": "terms_and_capacity_confirmed",
+      "buyer_problem": "Engineering Capacity",
+      "summary": "A 2-3 week diagnostic across team topology, review bottlenecks, institutional knowledge retention, and delivery governance to unlock higher output without increasing rework.",
+      "path": "/services/engineering-organization-assessment/",
+      "consultation_path": "/contact/?service=engineering-organization-assessment",
+      "direct_checkout_eligible": true,
+      "commitment_term": "Fixed-scope 2-3 week diagnostic",
+      "deliverables": [
+        "Engineering Organization Diagnostic covering delivery throughput, review latency, and coordination friction",
+        "Institutional knowledge and handoff continuity map identifying single-point-of-failure risks",
+        "Operating model blueprint aligning human decision ownership with AI-assisted execution loops",
+        "Board-ready executive briefing and phased rollout roadmap across teams"
+      ],
+      "exclusions": [
+        "HR performance reviews, hiring agency services, or personnel restructuring execution",
+        "Full hands-on implementation across repositories (covered by Pilot or Custom engagements)",
+        "Software subscription fees or third-party vendor procurement"
+      ],
+      "acceptance_criteria": [
+        "Stakeholder interviews across engineering leadership and representative technical leads completed",
+        "Quantitative and structural workflow bottlenecks documented with actionable organizational recommendations",
+        "Executive briefing delivered and reviewed with CTO/VP Engineering sponsors"
+      ]
+    },
+    {
+      "id": "svc.governed-ai-adoption",
+      "slug": "governed-ai-adoption",
+      "name": "Governed AI Adoption",
+      "tier": "pilot",
+      "billing_model": "one_time",
+      "starting_price_cents": 3500000,
+      "price_display": "$35,000",
+      "duration": "30 days",
+      "purchase_gate": "qualified_pilot_sow",
+      "buyer_problem": "Fragmented Tooling",
+      "summary": "A structured 30-day (4-week) production pilot establishing governed multi-agent workflows, living specifications, isolated worktrees, and commit-bound verification on your core repositories.",
+      "path": "/services/governed-ai-adoption/",
+      "consultation_path": "/contact/?service=governed-ai-adoption",
+      "direct_checkout_eligible": false,
+      "commitment_term": "Qualified 30-day (4-week) fixed pilot SOW",
+      "deliverables": [
+        "Week 1: Repository baseline, BYOA/BYOH harness integration, and initial constitution/living spec alignment",
+        "Week 2: Isolated worktree custody, commit-bound proof gates, and Memoria institutional knowledge structure",
+        "Week 3: Guided production pull requests executed end-to-end with your engineers and existing coding agents",
+        "Week 4: Pilot measurement dossier, internal operating playbook, and scale-out readiness decision brief"
+      ],
+      "exclusions": [
+        "Unbounded staff augmentation or feature delivery outside the agreed pilot repositories",
+        "Custom model pretraining or proprietary foundation-model hosting",
+        "Optional Darkmatter Pro seats beyond local-first open-source tooling (contracted separately)"
+      ],
+      "acceptance_criteria": [
+        "Pilot SOW scope (1-3 target repositories and team cohort) executed across all four weekly milestones",
+        "Team engineers successfully steer coding agents through isolated worktrees and commit-bound checks",
+        "Reproducible pilot playbook and measured findings reviewed in closing checkpoint"
+      ]
+    },
+    {
+      "id": "svc.custom-intelligence-engineering",
+      "slug": "custom-intelligence-engineering",
+      "name": "Custom Intelligence Engineering",
+      "tier": "custom",
+      "billing_model": "negotiated",
+      "starting_price_cents": 5000000,
+      "price_display": "From $50,000",
+      "duration": "4-8 weeks",
+      "purchase_gate": "proposal_and_signed_sow",
+      "buyer_problem": "Custom Intelligence",
+      "summary": "Bespoke design and implementation of domain-specific agent workflows, evaluation harnesses, deterministic verifiers, and retrieval systems engineered inside your codebase.",
+      "path": "/services/custom-intelligence-engineering/",
+      "consultation_path": "/contact/?service=custom-intelligence-engineering",
+      "direct_checkout_eligible": false,
+      "commitment_term": "Scoped proposal and milestone SOW (4-8 weeks)",
+      "deliverables": [
+        "Technical architecture specification and failure-mode threat model for the custom system",
+        "Production-grade implementation committed directly to customer-owned repositories with full tests",
+        "Automated evaluation harness with positive and fail-closed negative controls",
+        "Operator documentation, runbooks, and full engineering handoff"
+      ],
+      "exclusions": [
+        "24/7 production on-call operations or managed hosting infrastructure (see Managed Engineering Capability)",
+        "Third-party LLM API token spend or cloud compute charges",
+        "Unscoped feature additions outside executed SOW change orders"
+      ],
+      "acceptance_criteria": [
+        "All SOW milestone deliverables merge cleanly with passing automated verification suites",
+        "Evaluation harness demonstrates repeatable behavior against agreed acceptance fixtures",
+        "Customer engineering team completes knowledge transfer and owns 100% of custom deliverables"
+      ]
+    },
+    {
+      "id": "svc.security-governance-integration",
+      "slug": "security-governance-integration",
+      "name": "Security & Governance Integration",
+      "tier": "custom",
+      "billing_model": "negotiated",
+      "starting_price_cents": 7500000,
+      "price_display": "From $75,000",
+      "duration": "6-10 weeks",
+      "purchase_gate": "proposal_and_signed_sow",
+      "buyer_problem": "Security & Governance",
+      "summary": "Hardened integration of confined execution profiles, cryptographic audit trails, policy-as-code gates, and local-first or air-gapped governance controls into enterprise SDLC pipelines.",
+      "path": "/services/security-governance-integration/",
+      "consultation_path": "/contact/?service=security-governance-integration",
+      "direct_checkout_eligible": false,
+      "commitment_term": "Scoped proposal and milestone SOW (6-10 weeks)",
+      "deliverables": [
+        "Execution confinement and secret-boundary architecture tailored to your CI, SCM, and host environment",
+        "Implemented policy-as-code governance gates, commit-bound proof wiring, and negative-control test suite",
+        "Local-first and air-gapped deployment verification covering egress boundaries and credential isolation",
+        "Security review packet and operational runbooks for platform and AppSec teams"
+      ],
+      "exclusions": [
+        "Third-party regulatory audit attestation or legal compliance counsel",
+        "Ongoing SOC monitoring or continuous red-team retainers",
+        "Hardware procurement or underlying cloud IAM restructuring outside SOW boundaries"
+      ],
+      "acceptance_criteria": [
+        "Configured confinement and verification gates reject intentional negative-control bypass attempts",
+        "Egress and credential isolation boundaries verified in customer staging or air-gapped environment",
+        "Security engineering handoff completed with reproducible verification documentation"
+      ]
+    },
+    {
+      "id": "svc.enterprise-ai-integration",
+      "slug": "enterprise-ai-integration",
+      "name": "Enterprise AI Integration",
+      "tier": "custom",
+      "billing_model": "negotiated",
+      "starting_price_cents": 12500000,
+      "price_display": "From $125,000",
+      "duration": "8-16 weeks",
+      "purchase_gate": "proposal_and_signed_sow",
+      "buyer_problem": "Institutional Knowledge",
+      "summary": "Multi-repository architecture and rollout uniting governed agent execution, cross-repo institutional knowledge graphs, CI/SCM integration, and custom internal extensions at organizational scale.",
+      "path": "/services/enterprise-ai-integration/",
+      "consultation_path": "/contact/?service=enterprise-ai-integration",
+      "direct_checkout_eligible": false,
+      "commitment_term": "Scoped proposal and milestone SOW (8-16 weeks)",
+      "deliverables": [
+        "Enterprise integration architecture spanning SCM, CI/CD, coding harnesses, and Git-native knowledge stores",
+        "Cross-repository institutional memory and living-specification rollout across agreed service domains",
+        "Custom internal extensions and policy adapters conforming to open verification contracts",
+        "Enablement workshops, internal champion training, and production handoff documentation"
+      ],
+      "exclusions": [
+        "Legacy ERP/CRM non-engineering business process consulting",
+        "Vendor-locked proprietary model hosting or third-party license reselling",
+        "Multi-year organizational change management outside defined SOW milestones"
+      ],
+      "acceptance_criteria": [
+        "All in-scope repositories and CI workflows pass automated governance and integration checks",
+        "Institutional knowledge stores demonstrate verified cross-session and cross-team recall",
+        "Internal platform champions trained and operating the integrated stack independently"
+      ]
+    },
+    {
+      "id": "svc.engineering-transformation",
+      "slug": "engineering-transformation",
+      "name": "Engineering Transformation",
+      "tier": "custom",
+      "billing_model": "negotiated",
+      "starting_price_cents": 25000000,
+      "price_display": "From $250,000",
+      "duration": "16-24 weeks",
+      "purchase_gate": "proposal_and_signed_sow",
+      "buyer_problem": "Engineering Capacity",
+      "summary": "A comprehensive 16-24 week multi-phase modernization program rebuilding architecture discipline, governed multi-agent engineering workflows, institutional memory, and verification standards across an organization.",
+      "path": "/services/engineering-transformation/",
+      "consultation_path": "/contact/?service=engineering-transformation",
+      "direct_checkout_eligible": false,
+      "commitment_term": "Multi-phase enterprise SOW (16-24 weeks)",
+      "deliverables": [
+        "Phase 1: Organization-wide technical baseline, target architecture blueprint, and governance charter",
+        "Phase 2: Production rollout across flagship repositories with custom verification and confinement gates",
+        "Phase 3: Cross-organization institutional knowledge foundation, playbooks, and enablement curriculum",
+        "Phase 4: Executive governance review, internal ownership transition, and post-handoff operating blueprint"
+      ],
+      "exclusions": [
+        "Outsourced permanent staffing replacement for customer engineering teams",
+        "Non-engineering corporate restructuring or M&A advisory",
+        "Third-party cloud, model-provider, or separate software seat subscriptions"
+      ],
+      "acceptance_criteria": [
+        "Each SOW phase sign-off met against mutually agreed engineering and verification milestones",
+        "Flagship teams operating governed workflows with documented commit-bound proof and knowledge continuity",
+        "Full IP, documentation, and operational ownership transitioned cleanly to internal leadership"
+      ]
+    },
+    {
+      "id": "svc.fractional-cto",
+      "slug": "fractional-cto",
+      "name": "Fractional CTO",
+      "tier": "recurring",
+      "billing_model": "recurring_monthly",
+      "starting_price_cents": 2000000,
+      "price_display": "From $20,000/mo",
+      "duration": "Quarterly minimum (3 mo)",
+      "purchase_gate": "signed_retainer_agreement",
+      "buyer_problem": "Technical Leadership",
+      "summary": "Ongoing executive engineering leadership providing architectural stewardship, AI strategy governance, critical design reviews, and technical diligence on a predictable quarterly retainer.",
+      "path": "/services/fractional-cto/",
+      "consultation_path": "/contact/?service=fractional-cto",
+      "direct_checkout_eligible": false,
+      "commitment_term": "Quarterly minimum (3 months); monthly billing under signed retainer agreement",
+      "deliverables": [
+        "Weekly executive and architecture leadership cadence with founders, engineering leads, or board sponsors",
+        "Written architecture decision reviews, roadmap risk evaluations, and build-vs-buy guidance",
+        "Hiring bar calibration, technical interviewing support, and engineering standards governance",
+        "Monthly executive summary covering architectural health, technical debt trajectory, and priority decisions"
+      ],
+      "exclusions": [
+        "Full-time day-to-day individual contributor feature coding (see Embedded AI Engineering)",
+        "Legal, accounting, or corporate fiduciary officer liability",
+        "Guaranteed 24/7 operational pager duty"
+      ],
+      "acceptance_criteria": [
+        "Retainer cadence, executive deliverables, and decision review SLAs defined in signed agreement",
+        "Monthly architectural review summaries delivered and reviewed with executive sponsor",
+        "Quarterly continuation or structured handoff review conducted prior to renewal window"
+      ]
+    },
+    {
+      "id": "svc.embedded-ai-engineering",
+      "slug": "embedded-ai-engineering",
+      "name": "Embedded AI Engineering",
+      "tier": "recurring",
+      "billing_model": "recurring_monthly",
+      "starting_price_cents": 4000000,
+      "price_display": "From $40,000/mo",
+      "duration": "Quarterly minimum (3 mo)",
+      "purchase_gate": "signed_retainer_agreement",
+      "buyer_problem": "Engineering Capacity",
+      "summary": "Senior hands-on AI systems and governance engineers embedded alongside your product and platform teams to ship complex repositories, build verification harnesses, and accelerate delivery cleanly.",
+      "path": "/services/embedded-ai-engineering/",
+      "consultation_path": "/contact/?service=embedded-ai-engineering",
+      "direct_checkout_eligible": false,
+      "commitment_term": "Quarterly minimum (3 months); monthly billing under signed retainer agreement",
+      "deliverables": [
+        "Direct production engineering contributions committed with living specs and automated tests",
+        "Continuous refinement of agent workflows, confinement boundaries, and verification pipelines",
+        "Paired architecture reviews and pull-request stewardship alongside your internal engineers",
+        "Bi-weekly progress and risk dossier tied strictly to merged commits and verified checks"
+      ],
+      "exclusions": [
+        "Unscoped 24/7 Tier-1 infrastructure operations or customer support desk staffing",
+        "Proprietary vendor lock-in frameworks outside customer-owned repositories",
+        "Third-party model token consumption or separate software seat fees"
+      ],
+      "acceptance_criteria": [
+        "Bi-weekly sprint goals and verification outputs reviewed with customer engineering owner",
+        "All merged code complies with repository quality, security, and documentation gates",
+        "Continuous knowledge transfer maintained in customer-owned Git repositories and Memoria stores"
+      ]
+    },
+    {
+      "id": "svc.managed-engineering-capability",
+      "slug": "managed-engineering-capability",
+      "name": "Managed Engineering Capability",
+      "tier": "recurring",
+      "billing_model": "recurring_monthly",
+      "starting_price_cents": 10000000,
+      "price_display": "From $100,000/mo",
+      "duration": "Annual minimum (12 mo)",
+      "purchase_gate": "signed_managed_agreement",
+      "buyer_problem": "Engineering Capacity",
+      "summary": "A dedicated, multi-disciplinary Decapod Labs engineering capability uniting technical leadership, custom systems delivery, governance stewardship, and continuous institutional memory under an annual agreement.",
+      "path": "/services/managed-engineering-capability/",
+      "consultation_path": "/contact/?service=managed-engineering-capability",
+      "direct_checkout_eligible": false,
+      "commitment_term": "Annual minimum (12 months); monthly billing under signed managed services agreement",
+      "deliverables": [
+        "Dedicated technical leadership plus senior systems, security, and AI governance engineering capacity",
+        "Continuous delivery of agreed roadmap streams with commit-bound proof and living specifications",
+        "Ongoing maintenance of custom internal extensions, verification harnesses, and knowledge continuity",
+        "Quarterly executive business and architecture reviews with measurable delivery and risk readouts"
+      ],
+      "exclusions": [
+        "Claims of uncontracted uptime guarantees or third-party cloud provider SLA warranties",
+        "Non-engineering IT helpdesk or corporate desktop administration",
+        "Unapproved scope expansion outside quarterly capacity allocations"
+      ],
+      "acceptance_criteria": [
+        "Annual master agreement and quarterly delivery charters signed and reviewed on schedule",
+        "All delivered software, specifications, and proof artifacts remain 100% customer-owned in customer Git",
+        "Structured exit and full knowledge-continuity handoff protocol maintained throughout the term"
+      ]
+    }
+  ]
+}

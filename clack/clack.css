@@ -16,12 +16,13 @@
   color: var(--clack-text);
 }
 
-.clack-site .nav {
+.clack-site .nav,
+.clack-site .nav.nav-obsidian {
   color: var(--clack-text);
-  background: rgba(7, 25, 32, 0.88);
+  background: rgba(7, 21, 28, 0.94);
   border-bottom-color: var(--clack-line);
-  -webkit-backdrop-filter: saturate(150%) blur(18px);
-  backdrop-filter: saturate(150%) blur(18px);
+  -webkit-backdrop-filter: saturate(160%) blur(20px);
+  backdrop-filter: saturate(160%) blur(20px);
 }
 
 .clack-site .nav-links a {
