@@ -205,6 +205,14 @@
       "proof_refs": [
         "decapod govern artifacts reconcile-merge + specs.refresh"
       ]
+    },
+    {
+      "id": "chk_og_frontier_04",
+      "summary": "Record post-merge spec reviews bound to exact post-merge diff against origin/main (33809148)",
+      "input_digest": "sha256:55324414d24154995a93fd337453f17c359674f7dd7f7a273564877a011e6f68",
+      "proof_refs": [
+        "deno run --allow-read scripts/check-site.ts && deno test (140/140 passed)"
+      ]
     }
   ],
   "intents": {
@@ -248,33 +256,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Merged origin/main (PR #388) cleanly and refreshed specs; architecture spec reflects 2x supersampled frontier-lab OG pipeline",
+          "reason": "Post-merge spec review against current origin/main (33809148); architecture reflects 2x supersampled frontier-lab OG pipeline",
           "reviewed_code_fingerprint": "2b4c821206c7ee493b82ae811f0ea6fc93ba32badff011505cf63591aa3219fb",
-          "reviewed_diff_fingerprint": "f047e04180c07761e3d52d29bfc188451b8b6436b4836d8195f3d137ba76c451",
+          "reviewed_diff_fingerprint": "aa9864272bee7023614fd9e87522bc87e765aa1b3917b462b8b98a09096d7c3d",
           "spec_material_hash": "8bae40c755d96095809ce6f628cea9f15fa61b76cacade48fdae1b4fcedaedec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Merged origin/main (PR #388) preserving both Shattered Box Pro/Enable CTA and frontier-lab OG social preview contracts",
+          "reason": "Post-merge spec review against current origin/main (33809148); interfaces preserve both Shattered Box Pro/Enable CTA and frontier-lab OG social preview contracts",
           "reviewed_code_fingerprint": "2b4c821206c7ee493b82ae811f0ea6fc93ba32badff011505cf63591aa3219fb",
-          "reviewed_diff_fingerprint": "f047e04180c07761e3d52d29bfc188451b8b6436b4836d8195f3d137ba76c451",
+          "reviewed_diff_fingerprint": "aa9864272bee7023614fd9e87522bc87e765aa1b3917b462b8b98a09096d7c3d",
           "spec_material_hash": "c0aedb13839f2f37e4a28cc104be309c56331ea9ec248d7e03b935e7e913b9b1"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Merged origin/main cleanly; existing site validation and GitHub Pages workflows remain unchanged",
+          "reason": "Post-merge spec review against current origin/main (33809148); site validation and GitHub Pages workflows remain unchanged",
           "reviewed_code_fingerprint": "2b4c821206c7ee493b82ae811f0ea6fc93ba32badff011505cf63591aa3219fb",
-          "reviewed_diff_fingerprint": "f047e04180c07761e3d52d29bfc188451b8b6436b4836d8195f3d137ba76c451",
+          "reviewed_diff_fingerprint": "aa9864272bee7023614fd9e87522bc87e765aa1b3917b462b8b98a09096d7c3d",
           "spec_material_hash": "9c3a52da6f67c27f4f6fcbaa504ef8b03d21c567e4a8cec42d82d869bc78dc4e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Merged origin/main cleanly; Trust Contract 1.0.2, Creator CSP, SRI hashes, and 106-file cloud-app-manifest.json remain untouched",
+          "reason": "Post-merge spec review against current origin/main (33809148); Trust Contract 1.0.2, Creator CSP, SRI hashes, and 106-file cloud-app-manifest.json remain untouched",
           "reviewed_code_fingerprint": "2b4c821206c7ee493b82ae811f0ea6fc93ba32badff011505cf63591aa3219fb",
-          "reviewed_diff_fingerprint": "f047e04180c07761e3d52d29bfc188451b8b6436b4836d8195f3d137ba76c451",
+          "reviewed_diff_fingerprint": "aa9864272bee7023614fd9e87522bc87e765aa1b3917b462b8b98a09096d7c3d",
           "spec_material_hash": "e3d2468740f4bb7b89ffb1ab6f36a93378740125bfb9ee191485c8e5bf472ac1"
         }
       ],
@@ -286,7 +294,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798591540Z"
+      "updated_at": "1798591619Z"
     },
     "trajectory": {
       "active_boundaries": [
