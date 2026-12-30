@@ -213,6 +213,14 @@
       "proof_refs": [
         "deno run --allow-read scripts/check-site.ts && deno test (140/140 passed)"
       ]
+    },
+    {
+      "id": "chk_og_frontier_05",
+      "summary": "Merge origin/main (PR #390 research publications index) cleanly preserving both #390 research index and #389 frontier-lab OG imagery",
+      "input_digest": "sha256:6712548d5dfec57b2647e087f0212ba1ee84024025ac93fe24b854d473cbc364",
+      "proof_refs": [
+        "deno run --no-remote --no-npm --allow-read=. scripts/check-site.ts && deno test (143/143 passed)"
+      ]
     }
   ],
   "intents": {

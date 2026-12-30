@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07090e">
 <title>Research | Decapod Labs</title>
-<meta name="description" content="Read Decapod Labs technical reports, recorded engineering cases, field studies, and founder essays.">
+<meta name="description" content="Canonical Decapod Labs research monographs, reproducible publication registry, evidence classification ladder, recorded engineering cases, and founder essays.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Decapod Labs">
 <meta property="og:title" content="Research | Decapod Labs">
-<meta property="og:description" content="Technical reports, recorded engineering cases, field studies, and founder essays.">
+<meta property="og:description" content="Canonical monographs (Accountable Agentic Engineering, Authority Is Not Intelligence), reproducible corpus, recorded engineering cases, and founder essays.">
 <meta property="og:url" content="https://decapodlabs.ai/research/">
 <meta property="og:image" content="https://decapodlabs.ai/assets/covers/research-social.png?v=20261229-lab">
 <meta property="og:image:width" content="1200">
@@ -17,14 +17,16 @@
 <meta property="og:image:alt" content="Decapod Labs Research: Architectural foundations of cognitive coherence, empirical qualification, and falsifiable engineering science.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Research | Decapod Labs">
-<meta name="twitter:description" content="Technical reports, recorded engineering cases, field studies, and founder essays.">
+<meta name="twitter:description" content="Canonical monographs, reproducible corpus, recorded engineering cases, and founder essays from Decapod Labs.">
 <meta name="twitter:image" content="https://decapodlabs.ai/assets/covers/research-social.png?v=20261229-lab">
 <meta name="twitter:image:alt" content="Decapod Labs Research: Architectural foundations of cognitive coherence, empirical qualification, and falsifiable engineering science.">
 <link rel="canonical" href="https://decapodlabs.ai/research/">
 <link rel="describedby" href="/llms.txt" type="text/plain">
+<link rel="alternate" type="application/json" href="/research/publications.json" title="Decapod Labs Canonical Publications Registry">
 <link rel="icon" type="image/png" sizes="128x128" href="/assets/favicon.png?v=b130270d">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=b130270d">
 <link rel="stylesheet" href="/styles.css?v=20261225-molecular&amp;mark=b130270d">
+<link rel="stylesheet" href="/research/research.css?v=20261230-386">
 <script src="/main.js?v=20261226-ainative&amp;mark=b130270d" defer></script>
 <script type="application/ld+json">
 {
@@ -32,7 +34,33 @@
   "@type": "CollectionPage",
   "name": "Research | Decapod Labs",
   "url": "https://decapodlabs.ai/research/",
-  "publisher": { "@id": "https://decapodlabs.ai/#organization" }
+  "publisher": { "@id": "https://decapodlabs.ai/#organization" },
+  "hasPart": [
+    {
+      "@type": "ScholarlyArticle",
+      "identifier": "DL-RES-001",
+      "headline": "Accountable Agentic Engineering: Architectural Foundations of Cognitive Coherence in Autonomous Systems",
+      "version": "2.0.0-preprint-candidate",
+      "datePublished": "2026-12-29",
+      "inLanguage": "en-US",
+      "author": { "@type": "Person", "name": "Alex H. Raber" },
+      "publisher": { "@id": "https://decapodlabs.ai/#organization" },
+      "url": "https://github.com/DecapodLabs/research/tree/main/studies/DL-RES-001-accountable-agentic-engineering",
+      "sameAs": "https://github.com/DecapodLabs/accountable-agentic-execution"
+    },
+    {
+      "@type": "ScholarlyArticle",
+      "identifier": "DL-RES-002",
+      "headline": "Authority Is Not Intelligence: Architectural Independence in Autonomous Computational Systems",
+      "version": "1.0.0-preprint-candidate",
+      "datePublished": "2026-12-30",
+      "inLanguage": "en-US",
+      "author": { "@type": "Person", "name": "Alex H. Raber" },
+      "publisher": { "@id": "https://decapodlabs.ai/#organization" },
+      "url": "https://github.com/DecapodLabs/research/tree/main/studies/DL-RES-002-authority-is-not-intelligence",
+      "sameAs": "https://github.com/DecapodLabs/decapod"
+    }
+  ]
 }
 </script>
 </head>
@@ -86,13 +114,258 @@
 <main id="main">
   <section class="research-cover" aria-labelledby="researchPageHeading">
     <div class="research-cover-inner">
-      <p class="hero-kicker"><span class="hero-kicker-dot" aria-hidden="true"></span>EMPIRICAL STUDIES · PROTOCOLS · FOUNDER ESSAYS</p>
+      <p class="hero-kicker"><span class="hero-kicker-dot" aria-hidden="true"></span>CANONICAL PUBLICATIONS · EMPIRICAL STUDIES · FOUNDER ESSAYS</p>
       <h1 id="researchPageHeading">Research</h1>
-      <p class="research-cover-lead">We study how agent metacognition, shared intent, custody, and commit-bound proof unlock fleet coherence across ambitious software systems. Every study, negative control, offline replay, and essay below binds directly to inspectable repository artifacts.</p>
+      <p class="research-cover-lead">Formal foundations of cognitive coherence, architectural independence between intelligence and authority, epistemic custody, and commit-bound proof. Every monograph, negative control, offline replay, and essay binds directly to versioned repository artifacts.</p>
+      <div class="research-cover-corpus">
+        <div class="research-cover-links">
+          <a href="https://github.com/DecapodLabs/research" target="_blank" rel="noopener noreferrer">DecapodLabs/research ↗</a>
+          <a href="/research/publications.json">publications.json</a>
+        </div>
+        <div class="research-cover-jumps" aria-label="Research sections">
+          <a href="#flagship-publications">Monographs</a>
+          <a href="#research-portfolio">Portfolio</a>
+          <a href="#evidence-ladder">Evidence Ladder</a>
+          <a href="#recorded-studies">Studies</a>
+          <a href="#essays">Essays</a>
+        </div>
+      </div>
     </div>
   </section>
 
   <div class="research-index-wrap" id="research">
+    <section class="research-monographs-section" id="flagship-publications" aria-labelledby="monographsHeading">
+      <div class="research-section-intro">
+        <p class="kicker">CANONICAL MONOGRAPHS · PREPRINT CANDIDATES</p>
+        <h2 id="monographsHeading">Foundational Theory &amp; Architectural Proof</h2>
+        <p>Two companion formal monographs define the Decapod Labs research program while keeping foundational disciplinary framing strictly distinct from general computer science architectural theory and multi-stratum ecosystem evidence.</p>
+      </div>
+
+      <p class="research-epistemic-note"><strong>Publication &amp; Peer-Review Boundary:</strong> Preprints and technical reports listed here are not peer-reviewed journal or conference publications unless explicitly marked <code>peer_reviewed: true</code>. Verified alphaXiv URLs will appear strictly upon verified publication; platform screening is not peer review.</p>
+
+      <div class="monograph-stack">
+        <article class="monograph-card" id="dl-res-001" aria-labelledby="dlRes001Title">
+          <div class="monograph-badges">
+            <span class="monograph-id">DL-RES-001</span>
+            <span class="monograph-kind">Foundational Position Paper</span>
+            <span class="monograph-status">Preprint Candidate (Ready for Author Review)</span>
+            <span class="monograph-peer">peer_reviewed: false</span>
+          </div>
+          <h3 id="dlRes001Title">Accountable Agentic Engineering: Architectural Foundations of Cognitive Coherence in Autonomous Systems</h3>
+          <p class="monograph-byline">Alex H. Raber · Decapod Labs · December 29, 2026 · v2.0.0-preprint-candidate · 30 pages · alphaXiv submission pending author approval</p>
+
+          <blockquote class="monograph-thesis">
+            <strong>Foundational Thesis</strong>
+            The architecture of autonomous intelligence must be designed for continuity of the undertaking, not continuity of intelligence.
+          </blockquote>
+
+          <p class="monograph-abstract">Contemporary architectures for autonomous artificial intelligence treat reasoning continuity as a property of individual sessions, expanding context windows, or long-lived conversational processes. Under realistic engineering conditions (long horizons, model turnover, harness heterogeneity, and concurrent modification of shared state), session-centered continuity collapses structurally. This paper establishes the architectural foundations of the computational organization of intelligence: formalizing the versioned governing state <code>G_t = (I_t, K_t, A_t, T_t, E_t)</code> over turning-over populations <code>P_t = H_t U M_t</code>, proving the orthogonality of Cognitive Coherence to consensus, consistency, alignment, and pointwise correctness, formalizing Spatial Intent, Externally Mediated Metacognition, Epistemic Custody, Compositional Correctness, and Candidate-Bound Evidence, pairing every formal proposition with an explicit Boundary of Validity and Counterexample, and grounding the theory in version-pinned apparatus evidence from Decapod and Memoria.</p>
+
+          <div class="monograph-breakdown">
+            <div class="monograph-subpanel">
+              <h4>Discipline Demarcation</h4>
+              <p>Separates the <strong>Computational Organization of Intelligence</strong> from <em>Agent Orchestration</em> (workflow control), <em>Tool Connectivity</em> (protocol plumbing), and <em>Authorization Infrastructure</em> (access control), isolating durable undertaking state from transient inference.</p>
+            </div>
+            <div class="monograph-subpanel">
+              <h4>Formal Primitives &amp; Falsifiability</h4>
+              <p>Defines <code>G_t = (I_t, K_t, A_t, T_t, E_t)</code> across turning-over human and model populations, binds every theorem to explicit counterexamples and validity boundaries, and ties apparatus claims to pinned Decapod and Memoria artifacts.</p>
+            </div>
+          </div>
+
+          <div class="monograph-actions" aria-label="DL-RES-001 publication artifacts">
+            <a class="monograph-btn-primary" href="https://raw.githubusercontent.com/DecapodLabs/research/main/studies/DL-RES-001-accountable-agentic-engineering/Accountable_Agentic_Engineering.pdf" target="_blank" rel="noopener noreferrer">Read PDF (30 pp) ↗</a>
+            <a class="monograph-artifact-link" href="https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-001-accountable-agentic-engineering/Accountable_Agentic_Engineering.tex" target="_blank" rel="noopener noreferrer">LaTeX Source</a>
+            <a class="monograph-artifact-link" href="https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-001-accountable-agentic-engineering/aae_references.bib" target="_blank" rel="noopener noreferrer">Bibliography (.bib)</a>
+            <a class="monograph-artifact-link" href="https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-001-accountable-agentic-engineering/REPRODUCIBILITY_MANIFEST.json" target="_blank" rel="noopener noreferrer">Reproducibility Manifest</a>
+            <a class="monograph-artifact-link" href="https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-001-accountable-agentic-engineering/CITATION.cff" target="_blank" rel="noopener noreferrer">CITATION.cff</a>
+            <a class="monograph-artifact-link" href="https://github.com/DecapodLabs/research/tree/main/studies/DL-RES-001-accountable-agentic-engineering" target="_blank" rel="noopener noreferrer">Corpus Directory</a>
+            <a class="monograph-artifact-link" href="https://github.com/DecapodLabs/accountable-agentic-execution" target="_blank" rel="noopener noreferrer">Source Repo</a>
+          </div>
+
+          <div class="monograph-verify-strip">
+            <div class="monograph-verify-row">
+              <span class="monograph-verify-label">PDF SHA-256:</span>
+              <code class="monograph-hash">1fd3ec68577b9f068ce39007fa3413d422b0209333994523477b2b8ed66c0b4b</code>
+            </div>
+            <div class="monograph-verify-row">
+              <span><span class="monograph-verify-label">Evidence Tier:</span> Foundational Position + Apparatus Evidence (Tiers A-D)</span>
+              <span><span class="monograph-verify-label">DOI:</span> none</span>
+              <span><span class="monograph-verify-label">alphaXiv:</span> pending author approval</span>
+            </div>
+          </div>
+
+          <details class="monograph-bibtex">
+            <summary>BibTeX citation (DL-RES-001)</summary>
+            <pre><code>@techreport{raber2026aae,
+  author      = {Raber, Alex H.},
+  title       = {Accountable Agentic Engineering: Architectural Foundations of Cognitive Coherence in Autonomous Systems},
+  institution = {Decapod Labs},
+  year        = {2026},
+  month       = dec,
+  url         = {https://github.com/DecapodLabs/research/tree/main/studies/DL-RES-001-accountable-agentic-engineering}
+}</code></pre>
+          </details>
+
+          <aside class="monograph-archival-box" id="dl-res-001-archive-v1" aria-labelledby="dlRes001ArchiveHeading">
+            <p class="monograph-archival-kicker">Archival v1 (July 2026) · Preserved Historical Lineage</p>
+            <h4 id="dlRes001ArchiveHeading">Intent, Custody, Trajectory, and Proof: Toward Accountable Execution in Agentic Software Engineering</h4>
+            <p>The July 13, 2026 first edition (<em>Accountable Agentic Execution</em>) remains preserved intact for historical citation and provenance verification. Study F in the source benchmark suite remains hypothesis/protocol until matched runs exist.</p>
+            <div class="monograph-archival-links">
+              <a href="https://decapodlabs.ai/accountable-agentic-execution/" target="_blank" rel="noopener noreferrer">Archival v1 Portal (decapodlabs.ai/accountable-agentic-execution/) ↗</a>
+              <a href="https://github.com/DecapodLabs/accountable-agentic-execution/tree/archive/v1-accountable-agentic-execution" target="_blank" rel="noopener noreferrer">Git Archive Branch (archive/v1) ↗</a>
+              <a href="https://raw.githubusercontent.com/DecapodLabs/research/main/studies/DL-RES-001-accountable-agentic-engineering/archive/v1/Accountable_Agentic_Execution.pdf" target="_blank" rel="noopener noreferrer">Archival v1 PDF ↗</a>
+            </div>
+            <div class="monograph-verify-row">
+              <span class="monograph-verify-label">Archival v1 PDF SHA-256:</span>
+              <code class="monograph-hash">d7ef845109e2093b113f0a6ba77b544ff7f12c1cc32e452d8091a40ce354c68d</code>
+            </div>
+          </aside>
+        </article>
+
+        <article class="monograph-card is-empirical" id="dl-res-002" aria-labelledby="dlRes002Title">
+          <div class="monograph-badges">
+            <span class="monograph-id">DL-RES-002</span>
+            <span class="monograph-kind">Architectural Theory &amp; Ecosystem Proof</span>
+            <span class="monograph-status">Preprint Candidate (Ready for Author Review)</span>
+            <span class="monograph-peer">peer_reviewed: false</span>
+          </div>
+          <h3 id="dlRes002Title">Authority Is Not Intelligence: Architectural Independence in Autonomous Computational Systems</h3>
+          <p class="monograph-byline">Alex H. Raber · Decapod Labs · December 30, 2026 · v1.0.0-preprint-candidate · 23 pages · alphaXiv submission pending author approval</p>
+
+          <blockquote class="monograph-thesis">
+            <strong>Four-Plane Architectural Independence</strong>
+            Separates Intelligence (<code>I</code>), Execution (<code>X</code>), Knowledge (<code>K</code>), and Authority (<code>Phi</code>) as a four-plane labeled transition system coupled through an asymmetric bidirectional governance feedback loop.
+          </blockquote>
+
+          <p class="monograph-abstract">Contemporary autonomous systems routinely collapse four orthogonal computational concerns into a single model session, orchestration host, or tool-connectivity layer: Intelligence (<code>I</code>), Execution (<code>X</code>), Knowledge (<code>K</code>), and Authority (<code>Phi</code>). This paper establishes a general computer science architectural theory of architectural independence and governance invariance under computational substitution. We formalize <code>(I, X, K, Phi)</code> with weak simulation and refinement mappings separating compatibility, composability, substitutability, and governance invariance, prove sufficiency and impossibility theorems (Theorems 1 and 2), classify enforcement across five strictly ordered strata (<code>S0</code> through <code>S4</code>), and construct six explicit counterexamples grounded in multi-stratum ecosystem evidence.</p>
+
+          <div class="monograph-breakdown">
+            <div class="monograph-subpanel">
+              <h4>Multi-Stratum Ecosystem Evidence</h4>
+              <p>Strictly separates non-controlled routine heterogeneous engineering (OpenCode, Antigravity, Codex, Pincher v0.3.1) from controlled hash-pinned qualifications across Decapod (v0.183.0-v0.201.2), Memoria (v0.1.1-v0.3.0), unmodified Omnigent 0.27.0, rootless Podman <code>oci_confined</code>, and hosted GitHub Ruleset <code>30477505</code>.</p>
+            </div>
+            <div class="monograph-subpanel">
+              <h4>Preserved Limits &amp; Open Boundaries</h4>
+              <p>Preserves every negative result, measured overhead trade-off (<code>4.43x</code> cost, <code>9.05x</code> tokens, <code>5.59x</code> wall-clock time on a trivial 20-line fixture), unavailable telemetry field, low-N boundary, and open administrative/multi-UID ruleset closure (<a href="https://github.com/DecapodLabs/decapod/issues/2694" target="_blank" rel="noopener noreferrer">decapod#2694 ↗</a>).</p>
+            </div>
+          </div>
+
+          <div class="monograph-actions" aria-label="DL-RES-002 publication artifacts">
+            <a class="monograph-btn-primary" href="https://raw.githubusercontent.com/DecapodLabs/research/main/studies/DL-RES-002-authority-is-not-intelligence/Authority_Is_Not_Intelligence.pdf" target="_blank" rel="noopener noreferrer">Read PDF (23 pp) ↗</a>
+            <a class="monograph-artifact-link" href="https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-002-authority-is-not-intelligence/Authority_Is_Not_Intelligence.tex" target="_blank" rel="noopener noreferrer">LaTeX Source</a>
+            <a class="monograph-artifact-link" href="https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-002-authority-is-not-intelligence/references.bib" target="_blank" rel="noopener noreferrer">Bibliography (.bib)</a>
+            <a class="monograph-artifact-link" href="https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-002-authority-is-not-intelligence/REPRODUCIBILITY_MANIFEST.json" target="_blank" rel="noopener noreferrer">Reproducibility Manifest</a>
+            <a class="monograph-artifact-link" href="https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-002-authority-is-not-intelligence/CITATION.cff" target="_blank" rel="noopener noreferrer">CITATION.cff</a>
+            <a class="monograph-artifact-link" href="https://github.com/DecapodLabs/research/tree/main/studies/DL-RES-002-authority-is-not-intelligence" target="_blank" rel="noopener noreferrer">Corpus Directory</a>
+            <a class="monograph-artifact-link" href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">Source Repo (Decapod)</a>
+          </div>
+
+          <div class="monograph-verify-strip">
+            <div class="monograph-verify-row">
+              <span class="monograph-verify-label">PDF SHA-256:</span>
+              <code class="monograph-hash">50be3e265dd163f67729325f501a3cd16e326d496f818e3a26ed7788947f534f</code>
+            </div>
+            <div class="monograph-verify-row">
+              <span><span class="monograph-verify-label">Evidence Tier:</span> Architectural Theory + Multi-Stratum Ecosystem Evidence (Tiers A-D)</span>
+              <span><span class="monograph-verify-label">DOI:</span> none</span>
+              <span><span class="monograph-verify-label">alphaXiv:</span> pending author approval</span>
+            </div>
+          </div>
+
+          <details class="monograph-bibtex">
+            <summary>BibTeX citation (DL-RES-002)</summary>
+            <pre><code>@misc{raber2026authority,
+  author       = {Raber, Alex H.},
+  title        = {Authority Is Not Intelligence: Architectural Independence in Autonomous Computational Systems},
+  institution  = {Decapod Labs},
+  year         = {2026},
+  month        = dec,
+  url          = {https://github.com/DecapodLabs/research/tree/main/studies/DL-RES-002-authority-is-not-intelligence}
+}</code></pre>
+          </details>
+        </article>
+      </div>
+    </section>
+
+    <section class="research-portfolio-section" id="research-portfolio" aria-labelledby="portfolioHeading">
+      <div class="research-corpus-panel">
+        <p class="kicker">CANONICAL PUBLIC CORPUS &amp; REGISTRY</p>
+        <h2 id="portfolioHeading">Research Corpus &amp; Portfolio (DL-RES-003 through DL-RES-006)</h2>
+        <p>The authoritative registry lives in <code>DecapodLabs/research</code> (<code>registry/publications.json</code>) and mirrors cleanly to <code>/research/publications.json</code> on this site. Verified alphaXiv preprint URLs will be added strictly upon verified publication; screening is not peer review.</p>
+        <div class="research-corpus-actions">
+          <a href="https://github.com/DecapodLabs/research" target="_blank" rel="noopener noreferrer">Open DecapodLabs/research ↗</a>
+          <a href="https://github.com/DecapodLabs/research/blob/main/registry/publications.json" target="_blank" rel="noopener noreferrer">Canonical registry/publications.json ↗</a>
+          <a href="/research/publications.json">Site mirror (/research/publications.json) →</a>
+        </div>
+      </div>
+
+      <div class="portfolio-grid">
+        <article class="portfolio-card" id="dl-res-003" aria-labelledby="dlRes003Title">
+          <div class="portfolio-card-head">
+            <span class="monograph-id">DL-RES-003</span>
+            <span class="portfolio-badge-formal">Portfolio Formalization</span>
+          </div>
+          <h3 id="dlRes003Title">Epistemic Custody, Temporal Knowledge, and Collective Cognitive Coherence</h3>
+          <p>Formalizes five propositions over bitemporal Git-native epistemic graphs (retrieval-validity orthogonality, epistemic transition dominance over frequency, lineage-independence anti-echo collapse, bounded-context honesty with explicit truncation cursors, and strict knowledge-authority separation), grounded in Memoria v0.2.x-v0.3.0 benchmarks including the controlled <code>memoria#230</code> negative result rejecting outcome-frequency reranking.</p>
+          <p class="portfolio-tier">v0.1.0-formalized · Tier A / Tier C Synthetic &amp; Deterministic Controls · peer_reviewed: false</p>
+          <div class="portfolio-links">
+            <a href="https://github.com/DecapodLabs/research/tree/main/studies/DL-RES-003-epistemic-custody-temporal-knowledge" target="_blank" rel="noopener noreferrer">Corpus ↗</a>
+            <a href="https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-003-epistemic-custody-temporal-knowledge/MANIFEST.json" target="_blank" rel="noopener noreferrer">MANIFEST.json</a>
+            <a href="https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-003-epistemic-custody-temporal-knowledge/CITATION.cff" target="_blank" rel="noopener noreferrer">CITATION.cff</a>
+            <a href="https://github.com/DecapodLabs/memoria" target="_blank" rel="noopener noreferrer">Source (Memoria)</a>
+          </div>
+        </article>
+
+        <article class="portfolio-card" id="dl-res-004" aria-labelledby="dlRes004Title">
+          <div class="portfolio-card-head">
+            <span class="monograph-id">DL-RES-004</span>
+            <span class="portfolio-badge-formal">Portfolio Formalization</span>
+          </div>
+          <h3 id="dlRes004Title">Spatial Intent, Externally Mediated Metacognition, and Autonomous Engineering Judgment</h3>
+          <p>Formalizes Spatial Intent as a bounded state-space tuple <code>I_t = &lt;Omega_t, K_t, B_t, U_t&gt;</code> and Externally Mediated Metacognition strictly as an inspectable closed-loop protocol between transient inference and an independent stateful governance kernel (with zero claims of machine consciousness or subjective awareness). Catalogs negative-control pilot limits and defines a preregistered 4-arm matched-control protocol (confirmatory trials unexecuted).</p>
+          <p class="portfolio-tier">v0.1.0-formalized · Protocol + Negative-Control Pilot · peer_reviewed: false</p>
+          <div class="portfolio-links">
+            <a href="https://github.com/DecapodLabs/research/tree/main/studies/DL-RES-004-spatial-intent-mediated-metacognition" target="_blank" rel="noopener noreferrer">Corpus ↗</a>
+            <a href="https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-004-spatial-intent-mediated-metacognition/MANIFEST.json" target="_blank" rel="noopener noreferrer">MANIFEST.json</a>
+            <a href="https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-004-spatial-intent-mediated-metacognition/CITATION.cff" target="_blank" rel="noopener noreferrer">CITATION.cff</a>
+            <a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">Source (Decapod)</a>
+          </div>
+        </article>
+
+        <article class="portfolio-card" id="dl-res-005" aria-labelledby="dlRes005Title">
+          <div class="portfolio-card-head">
+            <span class="monograph-id">DL-RES-005</span>
+            <span class="portfolio-badge-formal">Portfolio Formalization</span>
+          </div>
+          <h3 id="dlRes005Title">Compositional Correctness and Evidence-Bound Software Delivery</h3>
+          <p>Examines why textual three-way Git mergeability and per-branch green CI fail to establish aggregate compositional correctness when concurrent autonomous agents advance a shared repository tip. Formalizes five structural laws covering semantic merge failure, exact candidate-base-policy-oracle evidence binding, shadow compatible batching under equal obligations, verifier mutation-sensitivity bounds, and verification economics.</p>
+          <p class="portfolio-tier">v0.1.0-formalized · Tier C Synthetic Controls + Hosted Invalidation Controls · peer_reviewed: false</p>
+          <div class="portfolio-links">
+            <a href="https://github.com/DecapodLabs/research/tree/main/studies/DL-RES-005-compositional-correctness-delivery" target="_blank" rel="noopener noreferrer">Corpus ↗</a>
+            <a href="https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-005-compositional-correctness-delivery/MANIFEST.json" target="_blank" rel="noopener noreferrer">MANIFEST.json</a>
+            <a href="https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-005-compositional-correctness-delivery/CITATION.cff" target="_blank" rel="noopener noreferrer">CITATION.cff</a>
+            <a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">Source (Decapod)</a>
+          </div>
+        </article>
+
+        <article class="portfolio-card is-planned" id="dl-res-006" aria-labelledby="dlRes006Title">
+          <div class="portfolio-card-head">
+            <span class="monograph-id">DL-RES-006</span>
+            <span class="portfolio-badge-planned">Protocol / Planned (Not Executed)</span>
+          </div>
+          <h3 id="dlRes006Title">Independent Authority, Scoped Custody, and Cross-Host Conformance Protocol (Including OpenComputer Follow-On)</h3>
+          <p>Defines a vendor-neutral cross-host conformance protocol testing whether independent governance authority, scoped custody, and epistemic continuity persist across third-party hosts without host-specific kernel adapters (<code>E1</code>-<code>E4</code> enforcement hierarchy, <code>DirectResponse</code> vs <code>ServerReadback</code>, frozen fixtures, and read-only behavior oracles). The comparative OpenComputer follow-on study (<code>DecapodLabs/decapod#2855</code>, <code>#2852-#2854</code>, <code>memoria#306</code>) is strictly <code>planned_not_executed</code>; zero OpenComputer empirical claims are made.</p>
+          <p class="portfolio-tier">v0.1.0-protocol · Protocol Only (OpenComputer Planned / Not Executed) · peer_reviewed: false</p>
+          <div class="portfolio-links">
+            <a href="https://github.com/DecapodLabs/research/tree/main/studies/DL-RES-006-independent-authority-host-conformance" target="_blank" rel="noopener noreferrer">Corpus ↗</a>
+            <a href="https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-006-independent-authority-host-conformance/MANIFEST.json" target="_blank" rel="noopener noreferrer">MANIFEST.json</a>
+            <a href="https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-006-independent-authority-host-conformance/CITATION.cff" target="_blank" rel="noopener noreferrer">CITATION.cff</a>
+            <a href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer">Source (Decapod)</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <section class="dl-evidence-ladder" id="evidence-ladder" aria-labelledby="evidenceLadderHeading">
       <div class="dl-evidence-ladder-head">
         <p class="kicker">EVIDENCE CLASSIFICATION LADDER</p>
@@ -133,56 +406,59 @@
       </ol>
     </section>
 
-    <div class="research-featured-grid">
-      <article class="research-featured-card" aria-labelledby="gateFeaturedHeading">
-        <p class="kicker">Third-party host composition · Dec 24, 2026</p>
-        <h2 id="gateFeaturedHeading"><a href="/gate/">Governance Across Transient Execution</a></h2>
-        <p>2/2 native Omnigent harnesses (Codex, OpenCode) passed an external oracle under Decapod 0.199.0 with zero integration code, cold Antigravity handoff, and 201/201 Memoria checks. Not a Databricks endorsement.</p>
-        <a class="research-card-link" href="/gate/">Read essay &amp; reports →</a>
-      </article>
+    <div id="recorded-studies">
+      <p class="research-subsection-kicker">EMPIRICAL CASES, BENCHMARKS &amp; OFFLINE REPLAYS</p>
+      <div class="research-featured-grid">
+        <article class="research-featured-card" aria-labelledby="gateFeaturedHeading">
+          <p class="kicker">Third-party host composition · Dec 24, 2026</p>
+          <h2 id="gateFeaturedHeading"><a href="/gate/">Governance Across Transient Execution</a></h2>
+          <p>2/2 native Omnigent harnesses (Codex, OpenCode) passed an external oracle under Decapod 0.199.0 with zero integration code, cold Antigravity handoff, and 201/201 Memoria checks. Not a Databricks endorsement.</p>
+          <a class="research-card-link" href="/gate/">Read essay &amp; reports →</a>
+        </article>
 
-      <article class="research-featured-card" aria-labelledby="benchmarkSuiteHeading">
-        <p class="kicker">Reproducible evaluations &amp; controls</p>
-        <h2 id="benchmarkSuiteHeading"><a href="/research/benchmarks/">Verification &amp; Policy Benchmark</a></h2>
-        <p>Rollback policy trials and 4 controller-enforced forge admission negative controls derived from pinned JSON artifacts.</p>
-        <a class="research-card-link" href="/research/benchmarks/">Inspect benchmark →</a>
-      </article>
+        <article class="research-featured-card" aria-labelledby="benchmarkSuiteHeading">
+          <p class="kicker">Reproducible evaluations &amp; controls</p>
+          <h2 id="benchmarkSuiteHeading"><a href="/research/benchmarks/">Verification &amp; Policy Benchmark</a></h2>
+          <p>Rollback policy trials and 4 controller-enforced forge admission negative controls derived from pinned JSON artifacts.</p>
+          <a class="research-card-link" href="/research/benchmarks/">Inspect benchmark →</a>
+        </article>
 
-      <article class="research-featured-card" aria-labelledby="rollbackStudy">
-        <p class="kicker">Synthetic filesystem study</p>
-        <h2 id="rollbackStudy"><a href="/research/rollback/">The last rollback</a></h2>
-        <p>Two cleanup decisions rely on each other's rollback copy. Compare three policies offline with byte-for-byte restore verification.</p>
-        <a class="research-card-link" href="/research/rollback/">Open offline replay →</a>
-      </article>
+        <article class="research-featured-card" aria-labelledby="rollbackStudy">
+          <p class="kicker">Synthetic filesystem study</p>
+          <h2 id="rollbackStudy"><a href="/research/rollback/">The last rollback</a></h2>
+          <p>Two cleanup decisions rely on each other's rollback copy. Compare three policies offline with byte-for-byte restore verification.</p>
+          <a class="research-card-link" href="/research/rollback/">Open offline replay →</a>
+        </article>
 
-      <article class="research-featured-card" aria-labelledby="recordedCase">
-        <p class="kicker">Recorded case study</p>
-        <h2 id="recordedCase"><a href="/decapod.html#proof">The first check failed</a></h2>
-        <p>An agent repaired a seeded authorization defect and passed fresh validation on the revised commit. Unmerged PR fixture.</p>
-        <a class="research-card-link" href="/decapod.html#recorded-run">Inspect checks &amp; revisions →</a>
-      </article>
+        <article class="research-featured-card" aria-labelledby="recordedCase">
+          <p class="kicker">Recorded case study</p>
+          <h2 id="recordedCase"><a href="/decapod.html#proof">The first check failed</a></h2>
+          <p>An agent repaired a seeded authorization defect and passed fresh validation on the revised commit. Unmerged PR fixture.</p>
+          <a class="research-card-link" href="/decapod.html#recorded-run">Inspect checks &amp; revisions →</a>
+        </article>
 
-      <article class="research-featured-card" aria-labelledby="authCaseHeading">
-        <p class="kicker">Admission narrative</p>
-        <h2 id="authCaseHeading"><a href="/research/cases/authorization-repair/">Authorization Repair Case Study</a></h2>
-        <p>Candidate SHAs, exit codes, receipt digests, and 4 invalidation controls from <code>pi-1758-20261117-01</code>.</p>
-        <a class="research-card-link" href="/research/cases/authorization-repair/">Read case study →</a>
-      </article>
+        <article class="research-featured-card" aria-labelledby="authCaseHeading">
+          <p class="kicker">Admission narrative</p>
+          <h2 id="authCaseHeading"><a href="/research/cases/authorization-repair/">Authorization Repair Case Study</a></h2>
+          <p>Candidate SHAs, exit codes, receipt digests, and 4 invalidation controls from <code>pi-1758-20261117-01</code>.</p>
+          <a class="research-card-link" href="/research/cases/authorization-repair/">Read case study →</a>
+        </article>
 
-      <article class="research-featured-card" aria-labelledby="rtlCaseHeading">
-        <p class="kicker">Clean-clone continuity exercise · Dec 29, 2026</p>
-        <h2 id="rtlCaseHeading"><a href="/research/cases/right-to-leave/">The Right to Leave: Mid-Task Provider Switch</a></h2>
-        <p>Fire Provider A mid-task, inspect committed <code>.decapod/governance.json</code> and Memoria records with plain <code>git</code> and <code>jq</code>, and resume on a clean clone in Provider B with 0 restatements and 3/3 negative controls.</p>
-        <a class="research-card-link" href="/research/cases/right-to-leave/">Read case study →</a>
-      </article>
+        <article class="research-featured-card" aria-labelledby="rtlCaseHeading">
+          <p class="kicker">Clean-clone continuity exercise · Dec 29, 2026</p>
+          <h2 id="rtlCaseHeading"><a href="/research/cases/right-to-leave/">The Right to Leave: Mid-Task Provider Switch</a></h2>
+          <p>Fire Provider A mid-task, inspect committed <code>.decapod/governance.json</code> and Memoria records with plain <code>git</code> and <code>jq</code>, and resume on a clean clone in Provider B with 0 restatements and 3/3 negative controls.</p>
+          <a class="research-card-link" href="/research/cases/right-to-leave/">Read case study →</a>
+        </article>
+      </div>
     </div>
 
     <section class="research-catalog-section" aria-labelledby="reportsHeading">
-      <h2 id="reportsHeading">Reports and field studies</h2>
+      <h2 id="reportsHeading">Archival portals, reports, and field studies</h2>
       <dl class="research-index-list">
         <div>
-          <dt><a href="https://decapodlabs.ai/accountable-agentic-execution/">Accountable Agentic Execution</a></dt>
-          <dd>Technical report and pre-results protocol on verifying delegated engineering.</dd>
+          <dt><a href="https://decapodlabs.ai/accountable-agentic-execution/">Accountable Agentic Execution (Archival v1 / Source Portal)</a></dt>
+          <dd>Preserved July 2026 v1 portal and pre-results evaluation protocol. Superseded by <a href="#dl-res-001">DL-RES-001 (Accountable Agentic Engineering, v2)</a> while retaining full archival access.</dd>
         </div>
         <div>
           <dt><a href="https://github.com/DecapodLabs/decapod/blob/a2d7266db2c63fea15f86c2de75a84f2cb55e8f3/docs/research/host-outcome-pilot/sec12-host-activation-2026-11-26.md">Agent-Host Activation Pilot</a></dt>
@@ -199,7 +475,7 @@
       </dl>
     </section>
 
-    <section class="research-catalog-section" aria-labelledby="essaysHeading">
+    <section class="research-catalog-section" id="essays" aria-labelledby="essaysHeading">
       <h2 id="essaysHeading">Founder essays</h2>
       <dl class="research-index-list">
         <div><dt><a href="/gate/">Governance Across Transient Execution</a></dt><dd>Omnigent 0.27.0, Decapod 0.199.0, and Memoria with zero integration code.</dd></div>
