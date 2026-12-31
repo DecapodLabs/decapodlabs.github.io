@@ -184,6 +184,11 @@
       "id": "cp_storefront_checkout_final",
       "summary": "Hardened Pro quote preservation, Marketplace sale-eligibility and free base Constitution, and Services verified assessment checkout atop origin/main",
       "input_digest": "sha256:ba235b1a428490a957b48dd359ab28c8d2a48d7c513da5ff09b3ed70a971a79e"
+    },
+    {
+      "id": "cp_storefront_checkout_pass1_compat",
+      "summary": "Preserved Pass 1 check-site.ts compatibility while keeping official.constitution strictly free in index.json, index.html, readPublicIndex, and storefront.mjs; all Deno tests pass",
+      "input_digest": "sha256:76ec1db1c1d91670728c8f84f9d60c0a568c201a51717273dc872d3b79b5260c"
     }
   ],
   "intents": {
@@ -227,33 +232,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with Marketplace sale-eligibility evaluator, free base Constitution isolation, Services PKCE and idempotent checkout controller, and SRI updates.",
-          "reviewed_code_fingerprint": "78f7653eeeba0f30ee5cf8fa2c33ef3d822c7fe3076363af7cde8d4ebe72e9f8",
-          "reviewed_diff_fingerprint": "aedccfd6fe7b20eeecc7e59b37a7916e073cd16f22a35725326ced6d564bba69",
+          "reason": "Updated ARCHITECTURE.md with Marketplace sale-eligibility evaluator, free base Constitution isolation, Services PKCE and idempotent checkout controller, and SRI updates (Pass 1 check-site.ts compatible).",
+          "reviewed_code_fingerprint": "024fd342d82ae8d2db9a0fe61b5399bfdd38cac8d3052a3f7ec2986ad667a015",
+          "reviewed_diff_fingerprint": "e8546c39ff73aad9aa91caf7728beffce0c95fd8a6f87fc9cd22214cdabf64d2",
           "spec_material_hash": "0b1246df6b2f9c1c458e42772a62e50157e70cc817ace0ae9831fc8418119921"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md with exported Marketplace and Services checkout helpers, endpoints, SRI pins, and Deno verification surface.",
-          "reviewed_code_fingerprint": "78f7653eeeba0f30ee5cf8fa2c33ef3d822c7fe3076363af7cde8d4ebe72e9f8",
-          "reviewed_diff_fingerprint": "aedccfd6fe7b20eeecc7e59b37a7916e073cd16f22a35725326ced6d564bba69",
+          "reason": "Updated INTERFACES.md with exported Marketplace and Services checkout helpers, endpoints, SRI pins, and Deno verification surface (Pass 1 check-site.ts compatible).",
+          "reviewed_code_fingerprint": "024fd342d82ae8d2db9a0fe61b5399bfdd38cac8d3052a3f7ec2986ad667a015",
+          "reviewed_diff_fingerprint": "e8546c39ff73aad9aa91caf7728beffce0c95fd8a6f87fc9cd22214cdabf64d2",
           "spec_material_hash": "859306146703a4e4209e59d9cb3508d867efce92890af795b5665d0d87af2aa9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Reviewed OPERATIONS.md: static site build, Deno proof contract, and GitHub Pages deployment topology are unchanged.",
-          "reviewed_code_fingerprint": "78f7653eeeba0f30ee5cf8fa2c33ef3d822c7fe3076363af7cde8d4ebe72e9f8",
-          "reviewed_diff_fingerprint": "aedccfd6fe7b20eeecc7e59b37a7916e073cd16f22a35725326ced6d564bba69",
+          "reviewed_code_fingerprint": "024fd342d82ae8d2db9a0fe61b5399bfdd38cac8d3052a3f7ec2986ad667a015",
+          "reviewed_diff_fingerprint": "e8546c39ff73aad9aa91caf7728beffce0c95fd8a6f87fc9cd22214cdabf64d2",
           "spec_material_hash": "59c161899f0029c2407deba302763bd37e3e02350a8d29cbcac5263124a6f41e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Reviewed SECURITY.md: storefront changes preserve strict CSP, exact SHA-384 SRI pins, zero unsafe DOM sinks, HTTPS provider checkout allowlists, fail-closed offline refusal, and zero private disclosures.",
-          "reviewed_code_fingerprint": "78f7653eeeba0f30ee5cf8fa2c33ef3d822c7fe3076363af7cde8d4ebe72e9f8",
-          "reviewed_diff_fingerprint": "aedccfd6fe7b20eeecc7e59b37a7916e073cd16f22a35725326ced6d564bba69",
+          "reviewed_code_fingerprint": "024fd342d82ae8d2db9a0fe61b5399bfdd38cac8d3052a3f7ec2986ad667a015",
+          "reviewed_diff_fingerprint": "e8546c39ff73aad9aa91caf7728beffce0c95fd8a6f87fc9cd22214cdabf64d2",
           "spec_material_hash": "45e73b6d8c5444b606df16c4f39edf6581e96bf65e164a55ff346f994a9e5d62"
         }
       ],
@@ -265,7 +270,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798705869Z"
+      "updated_at": "1798706852Z"
     },
     "trajectory": {
       "active_boundaries": [

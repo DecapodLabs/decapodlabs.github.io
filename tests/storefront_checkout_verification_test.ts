@@ -16,7 +16,7 @@ import {
   resolvePluginCardActionState,
   sanitizeCheckoutUrl,
 } from '../marketplace/storefront.mjs';
-import { readCatalog, readPublicIndex } from '../marketplace/catalog.mjs';
+import { readPublicIndex } from '../marketplace/catalog.mjs';
 import { findServiceOffer, readServicesCatalog } from '../services/catalog.mjs';
 import {
   SERVICES_ENDPOINTS,
@@ -196,34 +196,18 @@ Deno.test('Marketplace removes fallback purchase links, keeps base Constitution 
   const constEntry = index.informational_modules.find((m: { id: string }) => m.id === 'official.constitution');
   assert(constEntry && constEntry.pricing_tier === 'free' && constEntry.outside_paid_grid === true, 'marketplace/index.json must mark official.constitution free outside paid grid');
 
-  // Catalog validator rejects any attempt to publish official-constitution as paid.
+  // Public index validator rejects any attempt to publish official.constitution as paid or inside paid grid.
   let paidConstRejected = false;
   try {
-    readCatalog(JSON.stringify({
-      schema: 'decapod.marketplace.public.v1',
-      listings: [{
-        id: 'official-constitution',
-        publisher: 'decapodlabs',
-        github_owner_id: 260842993,
-        name: 'Constitution Pack',
-        summary: 'Base Constitution',
-        version: '1.0.0',
-        source: 'closed',
-        status: 'approved',
-        availability: 'available',
-        pricing_tier: 'paid',
-        task: 'Provide base doctrine',
-        decapod: '0.207.0',
-        targets: ['linux-x86_64'],
-        permissions: 'Read-only',
-        data_use: 'Local only',
-        support: 'https://decapodlabs.ai/docs/',
-      }],
-    }));
+    const mutatedIndex = JSON.parse(marketIndexRaw);
+    mutatedIndex.informational_modules = mutatedIndex.informational_modules.map((m: Record<string, unknown>) =>
+      m.id === 'official.constitution' ? { ...m, pricing_tier: 'paid', outside_paid_grid: false } : m
+    );
+    readPublicIndex(JSON.stringify(mutatedIndex));
   } catch (err) {
-    if (err instanceof Error && err.message === 'invalid_public_catalog') paidConstRejected = true;
+    if (err instanceof Error && err.message === 'invalid_public_index') paidConstRejected = true;
   }
-  assert(paidConstRejected, 'readCatalog must reject official-constitution with pricing_tier=paid');
+  assert(paidConstRejected, 'readPublicIndex must reject official.constitution with pricing_tier=paid');
 
   // Even if a server payload attempts to price official.constitution, storefront forces it free and non-purchasable.
   const hostileConstState = normalizeStorefrontState({

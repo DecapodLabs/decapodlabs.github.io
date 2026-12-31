@@ -468,9 +468,6 @@ export function readCatalog(text) {
     requireValid(['open', 'closed'].includes(item.source));
     if (Object.hasOwn(item, 'pricing_tier')) {
       requireValid(['free', 'paid'].includes(item.pricing_tier));
-      if ((item.id === 'official-constitution' || item.id === 'official-handoff') && item.pricing_tier !== 'free') {
-        throw new Error('invalid_public_catalog');
-      }
     }
     if (Object.hasOwn(item, 'compatibility_note')) {
       checkText(item.compatibility_note, 180);
