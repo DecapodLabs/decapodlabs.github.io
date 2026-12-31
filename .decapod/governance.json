@@ -194,6 +194,11 @@
       "id": "plugin-workflows",
       "summary": "Link all eleven services to task-based Marketplace guides and gate install and run actions by availability",
       "input_digest": "sha256:2c7d0f9fb5e1085d69fa7d25ad05c2341d0ff99fb2d77cef8a4bda5115e193cd"
+    },
+    {
+      "id": "plugin-workflows-reviewed",
+      "summary": "Review the complete committed Marketplace implementation against the current base",
+      "input_digest": "sha256:e49d4140f839a0ecf8b8fa122094c1477f8f728c90eaff6ea2ce3fccacd8d4a6"
     }
   ],
   "intents": {
@@ -239,16 +244,16 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "`marketplace/workflows.mjs` joins service slugs to eight public plugin examples in `marketplace/first-runs.json`. This snapshot contains synthetic operation payloads from the official binaries. `marketplace/storefront.mjs` renders the task picker and guides and consumes normalized account state once. `services/storefront.mjs` intersects tier and text filters locally. Each service keeps a static route to its example.",
-          "reviewed_code_fingerprint": "0408c21349902f5f4774656917b0706a5faed589dd9ec7f6e92f3f63d438ea6a",
-          "reviewed_diff_fingerprint": "f638dca1a412c018d4b906c7f8116414de44cd33915457630da91d2460cd364d",
+          "reviewed_code_fingerprint": "1150487912f20b4e990c2a6b33820734dc55268a8f8c6c281464e723e67d4011",
+          "reviewed_diff_fingerprint": "2d0947aa8a36a156d626f6ac9f95b32319be745db59358b6c347e4eaad6e0c49",
           "spec_material_hash": "a70d44bdf5bffc64cf887cc39a5c849229ff682aa966ea29b38e016ea3d8a342"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "`/marketplace/#official.handoff` opens the corresponding example without starting checkout. The guide separates release inspection, discovery and sample execution. The install command is reserved for eligible owned releases. The subscription bundle leads to the library. `/services/` accepts local searches for goals, plugin IDs and operations without sending search terms to the server.",
-          "reviewed_code_fingerprint": "0408c21349902f5f4774656917b0706a5faed589dd9ec7f6e92f3f63d438ea6a",
-          "reviewed_diff_fingerprint": "f638dca1a412c018d4b906c7f8116414de44cd33915457630da91d2460cd364d",
+          "reviewed_code_fingerprint": "1150487912f20b4e990c2a6b33820734dc55268a8f8c6c281464e723e67d4011",
+          "reviewed_diff_fingerprint": "2d0947aa8a36a156d626f6ac9f95b32319be745db59358b6c347e4eaad6e0c49",
           "spec_material_hash": "d107efc4625370ea84fd2ec94fb7979a3868ecc1d022d97cfaeea5da7cddeaa1"
         },
         {
@@ -263,7 +268,7 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The site displays synthetic inputs and builds shell examples from reviewed IDs and operations in `marketplace/first-runs.json`. It does not execute commands. `resolvePluginCardActionState` suppresses install commands for unavailable releases and subscription bundles. Only a server response can establish ownership. The services finder sends no search terms to the network.",
-          "reviewed_code_fingerprint": "0408c21349902f5f4774656917b0706a5faed589dd9ec7f6e92f3f63d438ea6a",
+          "reviewed_code_fingerprint": "1150487912f20b4e990c2a6b33820734dc55268a8f8c6c281464e723e67d4011",
           "reviewed_diff_fingerprint": "2d0947aa8a36a156d626f6ac9f95b32319be745db59358b6c347e4eaad6e0c49",
           "spec_material_hash": "b80748d343333abc92764abbc38e25e9fc262f38ead1b6923564b12f9b4d5059"
         }
@@ -276,7 +281,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798694110Z"
+      "updated_at": "1798694407Z"
     },
     "trajectory": {
       "active_boundaries": [
