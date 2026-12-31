@@ -180,6 +180,14 @@
     "target_base": "origin/main"
   },
   "claims": {
+    "pilot-handoff": {
+      "statement": "Visitors can compare an original handoff to a one-word edit on the adoption page without installing a plugin. The original matches and the edit fails.",
+      "falsifier": "An altered report matches, the reference fails, or the demo initiates plugin execution or checkout.",
+      "status": "supported",
+      "proof_refs": [
+        "deno test --allow-read=. tests/plugin_workflows_test.ts"
+      ]
+    },
     "plugin-workflows": {
       "statement": "All eleven service pages link to reviewed Marketplace examples. Held releases suppress the guided install and run actions.",
       "falsifier": "A service links to a missing example or a held release offers a runnable guide.",
@@ -214,6 +222,11 @@
       "id": "plugin-workflows-pinned-review",
       "summary": "Bind Marketplace reviews to the pinned project toolchain",
       "input_digest": "sha256:798ba37ed7a3846720787047352740c1bce6b9fa82e91fe4271d16e6a7745fd1"
+    },
+    {
+      "id": "adoption-handoff",
+      "summary": "Demonstrate a one-word handoff edit on the adoption page and link from the Marketplace",
+      "input_digest": "sha256:9fdb47a8efb9b1f0b2652106881c0c992107acc353d95bf2d5b0f46fb69b36dd"
     }
   ],
   "intents": {
@@ -258,34 +271,34 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "`marketplace/workflows.mjs` joins service slugs to eight public plugin examples in `marketplace/first-runs.json`. This snapshot contains synthetic operation payloads from the official binaries. `marketplace/storefront.mjs` renders the task picker and guides and consumes normalized account state once. `services/storefront.mjs` intersects tier and text filters locally. Each service keeps a static route to its example.",
-          "reviewed_code_fingerprint": "1150487912f20b4e990c2a6b33820734dc55268a8f8c6c281464e723e67d4011",
-          "reviewed_diff_fingerprint": "0f0185bba372c3e0a17a5f0cbd73ee6e79ab9d3bcc143e30156d472fc297ac1e",
-          "spec_material_hash": "a70d44bdf5bffc64cf887cc39a5c849229ff682aa966ea29b38e016ea3d8a342"
+          "reason": "`marketplace/workflows.mjs` joins service slugs to eight public plugin examples in `marketplace/first-runs.json`. This snapshot contains synthetic operation payloads from the official binaries. `marketplace/storefront.mjs` renders the task picker and guides and consumes normalized account state once. `services/storefront.mjs` intersects tier and text filters locally. Each service keeps a static route to its example. The adoption page loads a separate integrity-pinned module with synthetic Handoff Markdown and a recorded digest. It computes SHA-256 in the browser and displays the two reports in turn.",
+          "reviewed_code_fingerprint": "eba485db0022e42da78a874bf080175e80f8fb1b1c171a6b45f9d40926c4eb00",
+          "reviewed_diff_fingerprint": "b7ede2537f2635beec48e76aa8aba15cda221f5d5bec8780a4ba2d35f53388ff",
+          "spec_material_hash": "a096f32f15ea586ab573fe518313f6fb770e323f7f480ee0774faf78561d229a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "`/marketplace/#official.handoff` opens the corresponding example without starting checkout. The guide separates release inspection, discovery and sample execution. The install command is reserved for eligible owned releases. The subscription bundle leads to the library. `/services/` accepts local searches for goals, plugin IDs and operations without sending search terms to the server.",
-          "reviewed_code_fingerprint": "1150487912f20b4e990c2a6b33820734dc55268a8f8c6c281464e723e67d4011",
-          "reviewed_diff_fingerprint": "0f0185bba372c3e0a17a5f0cbd73ee6e79ab9d3bcc143e30156d472fc297ac1e",
-          "spec_material_hash": "d107efc4625370ea84fd2ec94fb7979a3868ecc1d022d97cfaeea5da7cddeaa1"
+          "reason": "`/marketplace/#official.handoff` opens the corresponding example without starting checkout. The guide separates release inspection, discovery and sample execution. The install command is reserved for eligible owned releases. The subscription bundle leads to the library. `/services/` accepts local searches for goals, plugin IDs and operations without sending search terms to the server. The Handoff guide links to `/services/governed-ai-adoption/#one-word-test`. The reader can edit one word, compare the checksums and restore the original without an account.",
+          "reviewed_code_fingerprint": "eba485db0022e42da78a874bf080175e80f8fb1b1c171a6b45f9d40926c4eb00",
+          "reviewed_diff_fingerprint": "b7ede2537f2635beec48e76aa8aba15cda221f5d5bec8780a4ba2d35f53388ff",
+          "spec_material_hash": "5d01270cddf9463b069821dabf1dfcb5f9d654dd2cad167dff3da9a9bf14b7e0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Marketplace examples use the existing distribution and runtime channels. There are no new deployments, scheduled jobs, configuration switches, or infrastructure prerequisites.",
-          "reviewed_code_fingerprint": "1150487912f20b4e990c2a6b33820734dc55268a8f8c6c281464e723e67d4011",
-          "reviewed_diff_fingerprint": "0f0185bba372c3e0a17a5f0cbd73ee6e79ab9d3bcc143e30156d472fc297ac1e",
+          "reason": "The static handoff comparison uses the same site delivery, local review, and service qualification path. No new deployment, runtime service, or configuration is needed.",
+          "reviewed_code_fingerprint": "eba485db0022e42da78a874bf080175e80f8fb1b1c171a6b45f9d40926c4eb00",
+          "reviewed_diff_fingerprint": "b7ede2537f2635beec48e76aa8aba15cda221f5d5bec8780a4ba2d35f53388ff",
           "spec_material_hash": "953254bfbe9e58fe864b83bcc4881bc9b95f20404ff02659c10108e5bc78a45d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The site displays synthetic inputs and builds shell examples from reviewed IDs and operations in `marketplace/first-runs.json`. It does not execute commands. `resolvePluginCardActionState` suppresses install commands for unavailable releases and subscription bundles. Only a server response can establish ownership. The services finder sends no search terms to the network.",
-          "reviewed_code_fingerprint": "1150487912f20b4e990c2a6b33820734dc55268a8f8c6c281464e723e67d4011",
-          "reviewed_diff_fingerprint": "0f0185bba372c3e0a17a5f0cbd73ee6e79ab9d3bcc143e30156d472fc297ac1e",
-          "spec_material_hash": "b80748d343333abc92764abbc38e25e9fc262f38ead1b6923564b12f9b4d5059"
+          "reason": "The site displays synthetic inputs and builds shell examples from reviewed IDs and operations in `marketplace/first-runs.json`. It does not execute commands. `resolvePluginCardActionState` suppresses install commands for unavailable releases and subscription bundles. Only a server response can establish ownership. The services finder sends no search terms to the network. The pilot replay compares a fixed synthetic report locally. A match cannot establish authorship, passing tests or release approval. If the browser lacks Web Crypto the page shows a static example.",
+          "reviewed_code_fingerprint": "eba485db0022e42da78a874bf080175e80f8fb1b1c171a6b45f9d40926c4eb00",
+          "reviewed_diff_fingerprint": "b7ede2537f2635beec48e76aa8aba15cda221f5d5bec8780a4ba2d35f53388ff",
+          "spec_material_hash": "7d43b3937c81dd2c3e18ca354dcf1ca22e63b630b1ed71c1fe286b1e4a063606"
         }
       ],
       "state": "DONE",
@@ -296,16 +309,20 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798695103Z"
+      "updated_at": "1798697339Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:5de53290a280a83be3a048d82d1143a23932fb5376c3dbdc8134652b192ef4a0",
+      "artifact_hash": "sha256:292311e1fb64ddf0076d83941ac9d2cf2f8cfeb9674361000d858a0df0ab859f",
       "checks": [
         {
           "name": "orientation",
+          "status": "passed"
+        },
+        {
+          "name": "pilot_handoff",
           "status": "passed"
         },
         {
@@ -341,10 +358,17 @@
             "intent_id": "intent:change_01MB57CJRY2TRC0M493HFTTBCA",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MB57CK15239VBM0RMNACTZBT",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MB57CJRY2TRC0M493HFTTBCA",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB57CK15239VBM0RMNACTZBT": {
@@ -429,17 +453,42 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "deno test --allow-read=. tests/",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "services/services.css",
+                  "marketplace/storefront.mjs",
+                  "services/governed-ai-adoption/handoff.mjs",
+                  "services/governed-ai-adoption/index.html",
+                  "marketplace/storefront.mjs",
+                  "tests/plugin_workflows_test.ts",
+                  "All 160 Deno tests passed. The Handoff guide opens the pilot replay. The original matched, the one-word edit yielded the recorded digest mismatch and restore matched at both widths. Synthetic data, no live orders."
+                ],
+                "proof_refs": [
+                  "pilot_handoff"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "tool": "Headless Chrome test at widths 1280 and 390",
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [
-        "deno test --allow-read=. --no-remote --no-npm tests/"
+        "deno test --allow-read=. --no-remote --no-npm tests/",
+        "deno test --allow-read=. tests/"
       ],
       "destination": "pull request",
       "evidence": [
-        "159 website tests passed. The eight public examples match the official SDK. Tested service search and deep links at desktop and mobile widths."
+        "159 website tests passed. The eight public examples match the official SDK. Tested service search and deep links at desktop and mobile widths.",
+        "All 160 Deno tests passed. The Handoff guide opens the pilot replay. The original matched, the one-word edit yielded the recorded digest mismatch and restore matched at both widths. Synthetic data, no live orders."
       ],
       "inspected_files": [
         "marketplace/catalog.mjs",
@@ -482,6 +531,7 @@
         "services/engineering-transformation/index.html",
         "services/enterprise-ai-integration/index.html",
         "services/fractional-cto/index.html",
+        "services/governed-ai-adoption/handoff.mjs",
         "services/governed-ai-adoption/index.html",
         "services/index.html",
         "services/managed-engineering-capability/index.html",
@@ -502,7 +552,9 @@
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
       "task_id": "cicd_01mb57a5rb58qcdv",
-      "tool_calls": [],
+      "tool_calls": [
+        "Headless Chrome test at widths 1280 and 390"
+      ],
       "unresolved_assumptions": []
     }
   }

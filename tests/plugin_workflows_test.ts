@@ -54,3 +54,20 @@ Deno.test('An account record without release state cannot advertise an installat
     check(state?.owned_count === 1 && !action?.install_cmd && !action?.can_purchase, 'unconfirmed release');
   }
 });
+
+Deno.test('The pilot replays the Handoff example locally and detects a one-word edit', async () => {
+  const { compareHandoff } = await import('../services/governed-ai-adoption/handoff.mjs');
+  const original = await compareHandoff(false);
+  const edited = await compareHandoff(true);
+  check(original.matches && !edited.matches && edited.reference === original.digest, 'digest comparison');
+  check(edited.digest === '5598d3204f5dab8d96d7b565145379ecba8143d782bce31602bb63020c7046a6', 'recorded edit');
+  check(edited.report === original.report.replace('Guest checkout is untested.', 'Guest checkout is verified.'), 'one change');
+  check((await compareHandoff(false)).matches && original.report.includes('grants_readiness=false'), 'restore');
+  const page = await Deno.readTextFile('services/governed-ai-adoption/index.html');
+  const store = await Deno.readTextFile('marketplace/storefront.mjs');
+  check(store.includes('/services/governed-ai-adoption/#one-word-test') && page.includes('id="one-word-test"'), 'guide link');
+  const src = 'services/governed-ai-adoption/handoff.mjs';
+  const hash = await crypto.subtle.digest('SHA-384', await Deno.readFile(src));
+  const integrity = 'sha384-' + btoa(String.fromCharCode(...new Uint8Array(hash)));
+  check(page.includes('src="/' + src + '" integrity="' + integrity + '"'), 'demo module integrity');
+});

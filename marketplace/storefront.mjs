@@ -1745,6 +1745,11 @@ function mountStorefront() {
     }
 
     host.append(element('h3', guide.title), element('p', guide.description));
+    if (id === 'official.handoff') {
+      const demo = element('a', 'Try the one-word test in your browser →');
+      demo.href = '/services/governed-ai-adoption/#one-word-test';
+      host.append(demo);
+    }
     command('Inspect the release', guide.inspect);
     if (!action.cta_disabled) {
       host.append(element('p', 'Use a configured Decapod Marketplace and the same GitHub account. After installation, run these commands in your project. Decapod checks access on each run.'));

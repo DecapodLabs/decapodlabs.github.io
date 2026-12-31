@@ -2,7 +2,7 @@
 
 ## Marketplace plugin workflows
 
-Visitors can choose a concrete engineering task before signing in, inspect a matching plugin and find the related service. The eleven services remain available independently of plugin purchases. A sample request makes no claim about release availability or a local installation.
+Visitors can choose a concrete engineering task before signing in, inspect a matching plugin and find the related service. The eleven services remain available independently of plugin purchases. A sample request makes no claim about release availability or a local installation. A visitor can test a specific handoff claim on the pilot page before sharing any project details.
 
 ## Frontier Intelligence Lab Open Graph & Social Preview Imagery Upgrade (`cicd_01mb24p8wt3hkcc6`)
 
@@ -783,7 +783,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 437 across `.github/` (3), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (340), `darkmatter-stage.js/` (1), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (11), `services/` (16), `shared/` (2), `signup/` (1), `status/` (1), `tests/` (35), `trust/` (1), `whole-system/` (2)
+- Tracked significant codebase files: 438 across `.github/` (3), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (340), `darkmatter-stage.js/` (1), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (11), `services/` (17), `shared/` (2), `signup/` (1), `status/` (1), `tests/` (35), `trust/` (1), `whole-system/` (2)
 - Core modules: 0 | Workflows: 3 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -791,8 +791,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1150487912f20b4e990c2a6b33820734dc55268a8f8c6c281464e723e67d4011`
-- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (16 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (35 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `eba485db0022e42da78a874bf080175e80f8fb1b1c171a6b45f9d40926c4eb00`
+- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (35 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
