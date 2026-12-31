@@ -27,7 +27,7 @@
   <link rel="alternate" type="application/json" href="/marketplace/index.json" title="Decapod Marketplace Public Index">
   <link rel="icon" type="image/png" href="/assets/favicon.png?v=b130270d">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=b130270d">
-  <link rel="stylesheet" href="/marketplace/storefront.css" integrity="sha384-WO9GL1PKFTB3qvF207vQzvFp3ZjGfcasByWI4UDqYNudmNt6WRkftTyUyDOD80W4" crossorigin="anonymous">
+  <link rel="stylesheet" href="/marketplace/storefront.css" integrity="sha384-U+DlOBcsi7EoJH/PWMx4D1VN5ycQyahjeSF+npNPZrfQ/5LDdPPdfgoLDa9RiSLP" crossorigin="anonymous">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Decapod Marketplace | Official Decapod Plugins","url":"https://decapodlabs.ai/marketplace/","description":"Official Decapod Plugins for spatial intent, agent metacognition, KMS signing attestation, isolated sandboxing, and fleet coherence."}</script>
 </head>
 <body class="marketplace-page">
@@ -552,9 +552,20 @@
     <div class="gallery-floor">
       <div class="wrap store-body">
         <section class="catalog" id="catalog" aria-labelledby="catalogHeading">
+          <div class="workflow-picker" id="workflowPicker" hidden>
+            <div>
+              <label for="workflowGoal">What do you want to do?</label>
+              <select id="workflowGoal"></select>
+            </div>
+            <div class="workflow-match" aria-live="polite">
+              <strong id="workflowName"></strong>
+              <p id="workflowSummary"></p>
+            </div>
+            <button type="button" id="workflowPreview">View example <span aria-hidden="true">↗</span></button>
+          </div>
           <div class="catalog-header-row">
             <h2 id="catalogHeading" class="floor-heading">All Official Plugins</h2>
-            <p id="status" class="filter-status" role="status">8 Official Decapod Plugins · Signed via decapod ext</p>
+            <p id="status" class="filter-status" role="status">8 Official Decapod Plugins · Explore by task</p>
           </div>
 
           <noscript>
@@ -783,7 +794,7 @@
           </div>
         </section>
 
-        <!-- INCLUDED FREE STARTER BAR (Outside Paid Grid on Crisp Architectural Paper) -->
+        <!-- Free starter outside paid grid -->
         <section class="starter-section" id="starterPlugin" aria-labelledby="starterHeading">
           <article class="starter-card" data-plugin-id="official.handoff" data-categories="governance" data-access="free-github" data-title="Handoff &amp; Continuity" data-search="handoff continuity free starter summarize supplied evidence session notes governance">
             <div class="starter-left">
@@ -798,7 +809,7 @@
                   <h3 id="starterHeading">Handoff &amp; Continuity</h3>
                   <span class="verified-mark" title="Official Decapod Labs"><svg width="15" height="15" aria-hidden="true"><use href="#icon-verified"/></svg></span>
                 </div>
-                <p class="starter-tagline">Summarizes supplied evidence into structured cross-session handoff notes without modifying workspace state. Free first-party release (outside paid grid).</p>
+                <p class="starter-tagline">Summarizes supplied evidence from commits, receipts and open risks into a cited handoff for the next engineer. Free first-party release (outside paid grid).</p>
               </div>
             </div>
 
@@ -831,7 +842,7 @@
                 <span class="eyebrow">Official All-Access · Darkmatter Pro</span>
               </div>
               <h2 id="allAccessHeading">Official All-Access</h2>
-              <p>Unlock every Official Decapod Plugin under one GitHub account with signed binary sync via <code>decapod ext</code>. Darkmatter Pro unlocks shared Memoria and automatic 20% off monthly subscriptions.</p>
+              <p>Unlock every Official Decapod Plugin under one GitHub account with signed binary sync via <code>decapod marketplace</code>. Darkmatter Pro unlocks shared Memoria and automatic 20% off monthly subscriptions.</p>
               <div class="all-access-actions">
                 <a class="btn-ember-glow" id="allAccessBuyBtn" href="https://api.decapodlabs.ai/auth?provider=github&amp;return_to=https%3A%2F%2Fdecapodlabs.ai%2Fmarketplace%2F%3Fbuy%3Dofficial.all-access" data-open-all-access="official.all-access">Get All-Access <span aria-hidden="true">→</span></a>
                 <a class="btn-hairline-dark" href="/pricing/">Darkmatter Pro <span aria-hidden="true">→</span></a>
@@ -849,7 +860,7 @@
             <ol class="creator-flywheel">
               <li><strong>01</strong><span>Build a Rust binary Decapod plugin</span></li>
               <li><strong>02</strong><span>Automated security vetting, testing &amp; platform signing</span></li>
-              <li><strong>03</strong><span>Earn monthly subscriptions via <code>decapod ext</code></span></li>
+              <li><strong>03</strong><span>Earn monthly subscriptions via <code>decapod marketplace</code></span></li>
             </ol>
             <div class="publish-actions">
               <a class="btn-ivory" href="/marketplace/creator/">+ Publish a Decapod plugin <span aria-hidden="true">→</span></a>
@@ -895,8 +906,8 @@
               <h3>Zero-Compiler Verified Binary Flow</h3>
               <ol class="spec-steps">
                 <li><strong>1. Sign in with GitHub</strong> Authenticate once to link purchases, active entitlements, and Darkmatter Pro 20% savings.</li>
-                <li><strong>2. Resolve via <code>decapod ext</code></strong> Download the exact OS/arch signed binary and verify its SHA-256 digest automatically.</li>
-                <li><strong>3. Offline-verifiable receipts</strong> Reinstall across machines with local cryptographic receipts and zero compiler toolchain.</li>
+                <li><strong>2. Install via <code>decapod marketplace</code></strong> Download the exact OS/arch signed binary and verify its SHA-256 digest automatically.</li>
+                <li><strong>3. Offline-verifiable receipts</strong> Check a receipt with <code>decapod marketplace verify-receipt</code>. On a new machine, sign in and use <code>decapod marketplace restore</code>.</li>
               </ol>
             </div>
 
@@ -945,7 +956,7 @@
           <span class="ownership-pill" id="drawerStatusPill" hidden></span>
           <span class="drawer-price-display" id="drawerPriceLabel">20% off with Darkmatter Pro</span>
         </div>
-        <p class="drawer-action-copy" id="drawerActionCopy">Instant sync to your Decapod CLI and Darkmatter library. Darkmatter Pro members save 20% automatically.</p>
+        <p class="drawer-action-copy" id="drawerActionCopy">Install through Decapod and inspect the release in Darkmatter. Darkmatter Pro members save 20% automatically.</p>
 
         <a class="btn-ink btn-full" id="drawerGithubBtn" href="https://api.decapodlabs.ai/auth?provider=github&amp;return_to=https%3A%2F%2Fdecapodlabs.ai%2Fmarketplace%2F">
           <svg width="16" height="16" aria-hidden="true"><use href="#icon-github"/></svg>
@@ -957,12 +968,14 @@
         <a class="btn-hairline-paper btn-full" id="drawerUpgradeProLink" href="/pricing/" hidden>Upgrade to Darkmatter Pro →</a>
 
         <div class="drawer-install-bar" id="drawerInstallBar" hidden>
-          <code id="drawerInstallCmd">decapod ext install official.constitution</code>
+          <code id="drawerInstallCmd"></code>
           <button type="button" class="btn-copy-id" id="drawerCopyInstallBtn">Copy</button>
         </div>
 
         <p class="drawer-feedback-note" id="drawerFeedbackNote" role="status" hidden></p>
       </div>
+
+      <section class="drawer-section plugin-guide" id="pluginGuide" aria-label="Plugin workflow" hidden></section>
 
       <div class="drawer-section">
         <h3>What it unlocks</h3>
@@ -1047,6 +1060,6 @@
     </div>
   </footer>
 
-  <script type="module" src="/marketplace/storefront.mjs" integrity="sha384-SlL1wpdFw3Id71lVfFzdvP+85mXwS7jCqhO9j5azYAz/do+FpAhP2cINM0czIy1G" crossorigin="anonymous"></script>
+  <script type="module" src="/marketplace/storefront.mjs" integrity="sha384-tAOcJsg3ZoAU9paSV2KKZcGsNfli3IHTtsHyvADUjhh9TVtQ5Jr5DS7Z8y68oSYA" crossorigin="anonymous"></script>
 </body>
 </html>

@@ -27,7 +27,7 @@ export const AVAILABILITY_METADATA = Object.freeze({
   available: Object.freeze({
     state: 'available',
     label: 'Verified release',
-    summary: 'Reviewed release metadata is listed; installation still requires signed digest verification through decapod ext and any paid tier requires an authoritative server offer.',
+    summary: 'Reviewed release metadata is listed; installation still requires signed digest verification through decapod marketplace and any paid tier requires an authoritative server offer.',
     can_install: false,
     can_purchase: false,
     requires_authoritative_offer: true,

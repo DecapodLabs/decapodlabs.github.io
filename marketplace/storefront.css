@@ -2243,3 +2243,54 @@ button { font: inherit; }
   .starter-flow-visual { flex-wrap: wrap; justify-content: center; }
   .footer-monument { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Task discovery and the corresponding local CLI example. */
+.workflow-picker {
+  display: grid;
+  grid-template-columns: minmax(230px, 1fr) 1.5fr auto;
+  align-items: center;
+  gap: 16px 28px;
+  padding: 20px 24px;
+  margin-bottom: 32px;
+  background: var(--milk);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+}
+.workflow-picker label, .plugin-guide strong {
+  font: 600 12px var(--font-mono);
+}
+.workflow-picker select, .workflow-picker button {
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  padding: 0 14px;
+  font: inherit;
+  cursor: pointer;
+}
+.workflow-picker select {
+  width: 100%;
+  display: block;
+  margin-top: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--paper);
+  color: var(--ink);
+}
+.workflow-picker button {
+  background: var(--obsidian);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+}
+.workflow-picker button:hover { background: #b93316; }
+.workflow-match p, .plugin-guide p {
+  margin: 4px 0 0;
+  color: var(--ink-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.plugin-guide { display: grid; gap: 10px; min-width: 0; }
+.plugin-guide .drawer-cli-bar { min-width: 0; align-items: start; }
+.plugin-guide code { overflow-wrap: anywhere; line-height: 1.55; }
+.plugin-guide a { color: #ad331c; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 800px) {
+  .workflow-picker { grid-template-columns: minmax(0, 1fr); padding: 18px; }
+}

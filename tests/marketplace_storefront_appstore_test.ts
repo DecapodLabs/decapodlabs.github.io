@@ -188,7 +188,7 @@ Deno.test('Storefront wires live PKCE GitHub OAuth, Edge account/marketplace end
   assert(authedLive !== null && authedLive.authenticated === true && authedLive.owned_count === 2, 'live authenticated state must normalize cleanly');
 
   const ownedAction = resolvePluginCardActionState('official.constitution', authedLive, []);
-  assert(ownedAction !== null && ownedAction.badge_text === 'Purchased' && ownedAction.cta_label === 'Install' && ownedAction.install_cmd === 'decapod ext install official.constitution', 'purchased plugin must show Purchased + decapod ext install');
+  assert(ownedAction !== null && ownedAction.badge_text === 'Purchased' && ownedAction.cta_label === 'Install' && ownedAction.install_cmd === 'decapod marketplace install official.constitution', 'purchased plugin must show Purchased + decapod marketplace install');
 
   const heldAction = resolvePluginCardActionState('official.shattered-box', authedLive, []);
   assert(heldAction !== null && heldAction.badge_text === 'Purchased · Held' && heldAction.cta_disabled === true && heldAction.can_install === false, 'held purchased plugin must stay disabled');
