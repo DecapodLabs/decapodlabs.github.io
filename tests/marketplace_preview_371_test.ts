@@ -139,7 +139,7 @@ Deno.test('Missing, pending, unavailable, incompatible, and withdrawn releases n
   }]))[0];
   const paidRelease = readCatalog(packCatalog([{
     ...baseListing,
-    id: 'official-constitution',
+    id: 'official-arch-review',
     publisher: 'decapodlabs',
     github_owner_id: 260842993,
     source: 'closed',
@@ -155,7 +155,7 @@ Deno.test('Missing, pending, unavailable, incompatible, and withdrawn releases n
 
   const partitioned = partitionVerifiedListings([freeRelease, paidRelease, withdrawnRelease]);
   assert(partitioned.verified_free.length === 1 && partitioned.verified_free[0].id === 'official-handoff', 'verified free release must partition outside paid grid');
-  assert(partitioned.verified_paid.length === 1 && partitioned.verified_paid[0].id === 'official-constitution', 'verified paid release stays in paid partition');
+  assert(partitioned.verified_paid.length === 1 && partitioned.verified_paid[0].id === 'official-arch-review', 'verified paid release stays in paid partition');
   assert(partitioned.non_installable.length === 1 && partitioned.non_installable[0].id === 'recalled-skill', 'withdrawn release stays non-installable');
 });
 
@@ -422,7 +422,7 @@ Deno.test('Security-hold availability excludes held revisions, enforces zero aut
   }]))[0];
   const heldPaidRelease = readCatalog(packCatalog([{
     ...baseListing,
-    id: 'official-constitution',
+    id: 'official-arch-review',
     version: '2.0.0',
     publisher: 'decapodlabs',
     github_owner_id: 260842993,
@@ -445,10 +445,10 @@ Deno.test('Security-hold availability excludes held revisions, enforces zero aut
   };
 
   const filtered = filterEligibleCatalogListings([freeRelease, heldPaidRelease], {
-    'official-constitution@2.0.0': authorityRecord,
+    'official-arch-review@2.0.0': authorityRecord,
   });
   assert(filtered.eligible.length === 1 && filtered.eligible[0].id === 'official-handoff', 'held revision must leave eligible catalog immediately');
-  assert(filtered.held_or_unavailable.length === 1 && filtered.held_or_unavailable[0].id === 'official-constitution', 'held revision must appear in held_or_unavailable notices');
+  assert(filtered.held_or_unavailable.length === 1 && filtered.held_or_unavailable[0].id === 'official-arch-review', 'held revision must appear in held_or_unavailable notices');
   const heldEntry = filtered.held_or_unavailable[0];
   assert(
     heldEntry.public_state === 'unavailable' &&
@@ -532,9 +532,9 @@ Deno.test('Storefront GitHub OAuth handoff, Buy now, Purchased, Pro 20% discount
   assert(marketHtml.includes('Sign in with GitHub') && marketHtml.includes('Buy now') && marketHtml.includes('Enable'), 'storefront must present Sign in with GitHub, Buy now, and Enable CTAs');
 
   // OAuth start URL encodes safe https://decapodlabs.ai/marketplace/?buy=<plugin_id> inside return_to on live /auth?provider=github, rejecting foreign redirect or unknown plugin IDs.
-  const buyUrl = new URL(buildGithubStartUrl('official.constitution', '/marketplace/'));
+  const buyUrl = new URL(buildGithubStartUrl('official.arch-review', '/marketplace/'));
   assert(buyUrl.origin === 'https://api.decapodlabs.ai' && buyUrl.pathname === '/auth' && buyUrl.searchParams.get('provider') === 'github', 'OAuth start must target live api.decapodlabs.ai/auth?provider=github');
-  assert(buyUrl.searchParams.get('return_to') === 'https://decapodlabs.ai/marketplace/?buy=official.constitution', 'OAuth start must encode buy intent cleanly inside canonical return_to');
+  assert(buyUrl.searchParams.get('return_to') === 'https://decapodlabs.ai/marketplace/?buy=official.arch-review', 'OAuth start must encode buy intent cleanly inside canonical return_to');
 
   const safeFallbackUrl = new URL(buildGithubStartUrl('evil.plugin', 'https://evil.example/steal'));
   assert(safeFallbackUrl.searchParams.get('return_to') === 'https://decapodlabs.ai/marketplace/' && !safeFallbackUrl.searchParams.has('buy'), 'OAuth builder must fail closed on foreign return_to and unknown plugin IDs');
@@ -547,9 +547,9 @@ Deno.test('Storefront GitHub OAuth handoff, Buy now, Purchased, Pro 20% discount
     github_login: 'octobuilder',
     darkmatter_pro_active: true,
     purchased: [
-      { id: 'official.constitution', entitlement_status: 'active', release_state: 'available' },
+      { id: 'official.arch-review', entitlement_status: 'active', release_state: 'available' },
       { id: 'official.shattered-box', entitlement_status: 'active', release_state: 'held' },
-      { id: 'official.arch-review', entitlement_status: 'revoked', release_state: 'available' },
+      { id: 'official.audit-vault', entitlement_status: 'revoked', release_state: 'available' },
     ],
     offers: {
       'official.memory-pack': {
@@ -567,17 +567,20 @@ Deno.test('Storefront GitHub OAuth handoff, Buy now, Purchased, Pro 20% discount
   });
   if (!proSession) throw new Error('marketplace_preview_371_failed: valid Pro session must normalize cleanly');
   assert(proSession.github_login === 'octobuilder' && proSession.darkmatter_pro_active === true, 'valid Pro session must normalize cleanly');
-  assert(proSession.owned_count === 2 && !Object.hasOwn(proSession.owned, 'official.arch-review'), 'revoked entitlements must be excluded from owned set');
+  assert(proSession.owned_count === 2 && !Object.hasOwn(proSession.owned, 'official.audit-vault'), 'revoked entitlements must be excluded from owned set');
   assert(proSession.offers['official.fleet-ops'].checkout_url === null, 'foreign checkout URL must be rejected fail-closed');
 
-  // Card states: signed-out Buy now vs Free starter vs Purchased (Install) vs Purchased-Held (disabled) vs dynamic 20% Pro quote.
-  const signedOutPaid = resolvePluginCardActionState('official.constitution', null, []);
-  assert(signedOutPaid !== null && signedOutPaid.cta_label === 'Buy now' && signedOutPaid.can_purchase === false, 'signed-out paid card shows Buy now while static preview stays non-charging');
+  // Card states: signed-out non-eligible Inspect vs Free starter/Constitution vs Purchased (Install) vs Purchased-Held (disabled) vs dynamic 20% Pro quote.
+  const signedOutPaid = resolvePluginCardActionState('official.arch-review', null, []);
+  assert(signedOutPaid !== null && signedOutPaid.cta_label === 'Inspect' && signedOutPaid.can_purchase === false && signedOutPaid.sale_eligible === false, 'signed-out paid card without proven sale eligibility renders Inspect with no purchase link');
+
+  const freeConstitution = resolvePluginCardActionState('official.constitution', null, []);
+  assert(freeConstitution !== null && freeConstitution.cta_label === 'Enable' && freeConstitution.badge_text === 'Free' && freeConstitution.can_purchase === false, 'base Constitution is always Free / Enable and never sold');
 
   const freeStarter = resolvePluginCardActionState('official.handoff', null, []);
   assert(freeStarter !== null && freeStarter.cta_label === 'Enable' && freeStarter.badge_text === 'Free', 'official.handoff renders Free / Enable');
 
-  const ownedActive = resolvePluginCardActionState('official.constitution', proSession, []);
+  const ownedActive = resolvePluginCardActionState('official.arch-review', proSession, []);
   assert(ownedActive !== null && ownedActive.badge_text === 'Purchased' && ownedActive.cta_label === 'Install' && ownedActive.can_purchase === false, 'owned plugin renders Purchased + Install and never offers duplicate purchase');
 
   const ownedHeld = resolvePluginCardActionState('official.shattered-box', proSession, []);

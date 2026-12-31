@@ -366,7 +366,7 @@ for (const state of ['pending', 'unavailable', 'incompatible', 'withdrawn'] as c
   }
 }
 const freeVerifiedSample = readCatalog(pack([{ ...official, id: 'official-handoff', availability: 'available', pricing_tier: 'free' }]))[0];
-const paidVerifiedSample = readCatalog(pack([{ ...official, id: 'official-constitution', availability: 'available', pricing_tier: 'paid' }]))[0];
+const paidVerifiedSample = readCatalog(pack([{ ...official, id: 'official-arch-review', availability: 'available', pricing_tier: 'paid' }]))[0];
 const partitioned = partitionVerifiedListings([freeVerifiedSample, paidVerifiedSample]);
 if (partitioned.verified_free.length !== 1 || partitioned.verified_free[0].id !== 'official-handoff' || partitioned.verified_paid.length !== 1) {
   throw Error('free_release_not_separated_outside_paid_grid');
@@ -390,7 +390,7 @@ try {
 }
 if (!autoRelistRejected) throw Error('security_hold_auto_relist_was_admitted');
 const heldFilter = filterEligibleCatalogListings([freeVerifiedSample, paidVerifiedSample], {
-  'official-constitution@1.0.0': {
+  'official-arch-review@1.0.0': {
     state: 'held',
     safe_prior_versions: [{
       version: '0.9.0',

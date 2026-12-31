@@ -468,6 +468,9 @@ export function readCatalog(text) {
     requireValid(['open', 'closed'].includes(item.source));
     if (Object.hasOwn(item, 'pricing_tier')) {
       requireValid(['free', 'paid'].includes(item.pricing_tier));
+      if ((item.id === 'official-constitution' || item.id === 'official-handoff') && item.pricing_tier !== 'free') {
+        throw new Error('invalid_public_catalog');
+      }
     }
     if (Object.hasOwn(item, 'compatibility_note')) {
       checkText(item.compatibility_note, 180);
@@ -561,7 +564,8 @@ export function readPublicIndex(text) {
     }
     if (!['free', 'paid'].includes(mod.pricing_tier)) throw new Error('invalid_public_index');
     if (typeof mod.outside_paid_grid !== 'boolean') throw new Error('invalid_public_index');
-    if (mod.id === 'official.handoff' && (mod.pricing_tier !== 'free' || mod.outside_paid_grid !== true)) {
+    if ((mod.id === 'official.handoff' || mod.id === 'official.constitution') &&
+        (mod.pricing_tier !== 'free' || mod.outside_paid_grid !== true)) {
       throw new Error('invalid_public_index');
     }
   }

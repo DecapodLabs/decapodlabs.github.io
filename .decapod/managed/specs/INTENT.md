@@ -1,5 +1,12 @@
 # Intent
 
+## Storefront Checkout Hardening: Pro Quote Preservation, Marketplace Sale Eligibility & Free Base Constitution, and Services Verified Assessment Checkout (`code_01mb5ev8xvm5bpqs`)
+
+Harden all three public `decapodlabs.ai` storefront purchase entry points while preserving offline fail-closed safety, zero `U+2014` em-dashes, zero private identifiers, exact SHA-384 SRI pins, and all 106 SHA-256-pinned portal files in `cloud-app-manifest.json`:
+- **Darkmatter Pro Mixed-Seat Quote Preservation (`index.html`, `shared/pricing-catalog.js`, `cloud-flow.js`, `pricing.js`, `admin/admin.js`, `tests/storefront_checkout_verification_test.ts`):** Verify and enforce that a signed-out mixed-seat quote (1 repository x 2 Contributors + 1 Observer = `$120.00/mo` or `$1,324.80/yr`) initiated via `Get Darkmatter Pro` is preserved losslessly across GitHub OAuth sign-in, server quote validation, verified HTTPS Stripe Checkout handoff (including `/g/pay/`), and return status polling with duplicate-checkout prevention.
+- **Marketplace Sale-Eligibility Gate & Strictly Free Base Constitution (`marketplace/storefront.mjs`, `marketplace/catalog.mjs`, `marketplace/index.html`, `marketplace/index.json`, `scripts/check-site.ts`):** Remove all static fallback `?buy=` purchase links from `marketplace/index.html` and gate every Marketplace purchase action behind `evaluateMarketplaceSaleEligibility()` requiring a published eligible release, current non-expired quote, authorized price, and working server-created payment path; accept verified HTTPS provider URLs including Stripe `/g/pay/` without assuming a fixed path prefix; and enforce `official.constitution` (base Constitution) as strictly free outside `#officialPlugins` (`ALWAYS_FREE_PLUGIN_IDS`, `isAlwaysFreePlugin`, catalog/index validators, and storefront action resolver) so it is never offered for purchase.
+- **Services Verified Assessment Checkout (`services/storefront.mjs`, `services/catalog.mjs`, 12 `/services/` HTML documents, `tests/storefront_checkout_verification_test.ts`):** Preserve fail-closed offline and closed-capacity refusal (`Proceed to verified checkout` stays disabled when live availability or capacity is unavailable), and replace the eligible assessment submit handler's contact redirect with `createServicesCheckoutController()` wiring authenticated quote retrieval (`validateServerServiceQuote`), real server-created Stripe Checkout or hosted invoice handoff (`isAllowedServiceCheckoutUrl`), GitHub PKCE login preservation, cancel/expiry handling, bounded pending status polling, dropped browser return recovery, and single-purchase idempotency across page reload and double-click while keeping Contact as an explicit alternative for unqualified inquiries.
+
 ## Omnigent evidence
 
 A reader checking the Omnigent qualification must be able to move from DL-RES-002 to the published replay, archived reports and clean-clone continuity guide without access to the original workstation. Separate historical observations from repeatable controls and name missing evidence.
@@ -787,7 +794,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 441 across `.github/` (4), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (340), `darkmatter-stage.js/` (1), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (11), `services/` (17), `shared/` (2), `signup/` (1), `status/` (1), `tests/` (37), `trust/` (1), `whole-system/` (2)
+- Tracked significant codebase files: 442 across `.github/` (4), `README.md/` (1), `admin/` (6), `cloud-flow.js/` (1), `contact/` (1), `darkmatter/` (340), `darkmatter-stage.js/` (1), `docs/` (1), `evidence/` (4), `main.js/` (1), `media/` (6), `metrics/` (1), `orbit.js/` (1), `pricing.js/` (1), `scripts/` (11), `services/` (17), `shared/` (2), `signup/` (1), `status/` (1), `tests/` (38), `trust/` (1), `whole-system/` (2)
 - Core modules: 0 | Workflows: 4 | Integration targets: 0
 <!-- decapod:codebase-contract:end -->
 
@@ -795,8 +802,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c06536d429076a23ab9e0f653f6a77553d8c2c412eb17c42061a0407f8ee63cf`
-- Significant implementation surfaces: `.github/` (4 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (37 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `78f7653eeeba0f30ee5cf8fa2c33ef3d822c7fe3076363af7cde8d4ebe72e9f8`
+- Significant implementation surfaces: `.github/` (4 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (38 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

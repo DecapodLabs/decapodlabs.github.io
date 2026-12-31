@@ -1,5 +1,17 @@
 # Interfaces
 
+## Hardened Storefront Checkout Contracts (`code_01mb5ev8xvm5bpqs`)
+
+- **Marketplace Storefront Exports & HTML Surface (`marketplace/storefront.mjs`, `marketplace/catalog.mjs`, `marketplace/index.html`, `marketplace/index.json`):**
+  - Exports `ALWAYS_FREE_PLUGIN_IDS`, `isAlwaysFreePlugin`, `sanitizeCheckoutUrl`, and `evaluateMarketplaceSaleEligibility` alongside existing storefront helpers.
+  - `#officialPlugins` contains strictly the 6 paid Official plugins (`official.shattered-box`, `official.oh-my-sandbox`, `official.memory-pack`, `official.arch-review`, `official.fleet-ops`, `official.audit-vault`) with non-purchasable `Inspect` buttons in static HTML and zero fallback `?buy=` hrefs; `#starterPlugin` holds both `official.constitution` and `official.handoff` outside the paid grid with `Enable` CTAs.
+  - `sanitizeCheckoutUrl` accepts verified HTTPS URLs on `checkout.stripe.com`, `invoice.stripe.com`, `billing.stripe.com`, `pay.stripe.com`, and `api.decapodlabs.ai` across any path prefix including `/g/pay/`.
+- **Services Assessment Checkout Exports & Endpoints (`services/storefront.mjs`, `services/catalog.mjs`):**
+  - Exports `SERVICES_API_ORIGIN`, `SERVICES_SITE_ORIGIN`, `SERVICES_ENDPOINTS` (`/services/catalog`, `/auth`, `/auth/v1/token?grant_type=pkce`, `/services/checkout/quote`, `/services/checkout/session`, `/services/checkout/status`), `TRUSTED_SERVICE_CHECKOUT_HOSTS`, `isAllowedServiceCheckoutUrl`, `sanitizeServiceCheckoutUrl`, `deriveServiceIdempotencyKey`, `buildServicesGithubStartUrl`, `extractServicesAuthBootstrapParams`, `validateServerServiceQuote`, and `createServicesCheckoutController`.
+  - Preserves `/contact/?service=<slug>` as an explicit alternative link for unqualified inquiries while routing verified eligible assessment submissions strictly through authenticated quote verification and server-created Checkout or hosted invoice handoff.
+  - Refreshes SHA-384 `integrity` attributes on `marketplace/storefront.mjs` (`marketplace/index.html`) and `services/storefront.mjs` (`services/index.html` plus all 11 `services/<slug>/index.html` pages).
+- **Verification Surface (`tests/storefront_checkout_verification_test.ts`, `tests/marketplace_storefront_appstore_test.ts`, `tests/marketplace_preview_371_test.ts`, `scripts/check-site.ts`):** Verifies all Pro, Marketplace, and Services checkout contracts offline with zero modifications to `cloud-app-manifest.json`.
+
 ## Omnigent evidence
 
 The stable entry point /research/#omnigent-reproduction links the reproduction guide, SHA256SUMS and manifest to the reviewed Decapod and Memoria reports. Readers can choose the pinned continuity chapter or the current /docs/decapod/workflows/clean-clone-continuity/ route. The original report links remain in the essay’s historical evidence list. DL-RES-001 v1 citations pair the research archive PDF digest with its pinned bytes and distinguish the separate portal edition.
@@ -916,8 +928,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `c06536d429076a23ab9e0f653f6a77553d8c2c412eb17c42061a0407f8ee63cf`
-- Significant implementation surfaces: `.github/` (4 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (37 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `78f7653eeeba0f30ee5cf8fa2c33ef3d822c7fe3076363af7cde8d4ebe72e9f8`
+- Significant implementation surfaces: `.github/` (4 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (38 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
