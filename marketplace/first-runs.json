@@ -1,0 +1,123 @@
+{
+  "official.handoff": {
+    "title": "Compile a release handoff",
+    "description": "Turn a commit and its task into a cited handoff with an offline proof.",
+    "method": "observe_delta",
+    "operation": "handoff.compile",
+    "params": {
+      "repo": "example/store",
+      "branch": "release",
+      "task_id": "demo-42",
+      "original_intent": "Keep cart items after refresh",
+      "commits": [
+        {
+          "sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "subject": "Persist cart items"
+        }
+      ]
+    }
+  },
+  "official.constitution": {
+    "title": "Find relevant guidance",
+    "description": "Search the installed corpus for guidance on verification.",
+    "method": "observe_delta",
+    "operation": "constitution.search",
+    "params": {
+      "query": "verification",
+      "limit": 3
+    }
+  },
+  "official.arch-review": {
+    "title": "Repair a code tour",
+    "description": "Compare a saved tour stop with a moved function and review the suggested line change.",
+    "method": "observe_delta",
+    "operation": "arch.check_flight_path",
+    "params": {
+      "tour_id": "checkout",
+      "stops": [
+        {
+          "stop_id": "cart",
+          "path": "cart.go",
+          "symbol": "Save",
+          "expected_line_start": 1,
+          "expected_line_end": 1
+        }
+      ],
+      "files": {
+        "cart.go": "package cart\n\nfunc Save() {}"
+      }
+    }
+  },
+  "official.memory-pack": {
+    "title": "Learn from a recurring fix",
+    "description": "Rank preventive checks from previous corrections in the checkout workflow.",
+    "method": "observe_delta",
+    "operation": "memory.correction_guidance",
+    "params": {
+      "scope": "checkout",
+      "records": [
+        {
+          "correction_id": "fix-7",
+          "category": "state",
+          "resolved_fix": "Test cart persistence after refresh",
+          "recurrence_count": 2
+        }
+      ]
+    }
+  },
+  "official.fleet-ops": {
+    "title": "Plan a retry",
+    "description": "Check a retry against a deadline and cost limit without dispatching work.",
+    "method": "observe_delta",
+    "operation": "fleet.evaluate_retry_budget",
+    "params": {
+      "policy": {
+        "run_id": "demo",
+        "step_id": "build",
+        "max_logical_attempts": 3,
+        "deadline_unix_ms": 5000,
+        "budget_units_total": 10,
+        "cost_per_call_units": 2
+      },
+      "now_unix_ms": 1000
+    }
+  },
+  "official.audit-vault": {
+    "title": "Compare two control reviews",
+    "description": "See which controls changed between two sets of evidence.",
+    "method": "observe_delta",
+    "operation": "audit.diff_controls",
+    "params": {
+      "previous": [
+        {
+          "control_id": "CI",
+          "status": "exception"
+        }
+      ],
+      "current": [
+        {
+          "control_id": "CI",
+          "status": "satisfied"
+        }
+      ]
+    }
+  },
+  "official.shattered-box": {
+    "title": "Review offline limits",
+    "description": "See which verification steps can run offline and where live authority is required.",
+    "method": "observe_delta",
+    "operation": "shattered_box.offline_limits",
+    "params": {}
+  },
+  "official.oh-my-sandbox": {
+    "title": "Preview a workload profile",
+    "description": "Generate a proposed profile with a memory limit and execution deadline.",
+    "method": "observe_delta",
+    "operation": "sandbox.chamber_profile",
+    "params": {
+      "workload_name": "docs-preview",
+      "max_memory_mb": 128,
+      "max_wall_ms": 5000
+    }
+  }
+}

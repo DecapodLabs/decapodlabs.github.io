@@ -1,3 +1,4 @@
+import { pluginGuide } from './workflows.mjs';
 import {
   AVAILABILITY_METADATA,
   describeListingActionability,
@@ -55,7 +56,7 @@ const OFFICIAL_PLUGIN_CATALOG = Object.freeze({
     summary: 'Ship every coding agent with the full 241-node doctrine corpus, security playbooks, and zero-drift rule packs.',
     highlights: [
       'Full 241-node doctrine corpus packaged as a signed, offline-ready extension',
-      'Architecture, security, and delivery playbooks resolved cleanly via decapod ext',
+      'Architecture, security, and delivery playbooks resolved cleanly via decapod marketplace',
       'Composable rule packs keep multi-agent workspaces aligned without manual prompts',
     ],
     chips: ['decapod.plugin.rpc.v1', '241 doctrine nodes', 'Read-only confinement', 'grants_readiness: false'],
@@ -185,13 +186,13 @@ const OFFICIAL_PLUGIN_CATALOG = Object.freeze({
     access: 'free-github',
     accessLabel: 'Works with Free GitHub Account',
     pricing: 'free',
-    summary: 'Summarizes supplied evidence into structured cross-session handoff notes without modifying workspace state. Free first-party release (outside paid grid).',
+    summary: 'Summarizes supplied evidence into structured cross-session handoff notes without modifying workspace state. The starter is free with GitHub.',
     highlights: [
       'Summarizes supplied evidence into crisp cross-session handoff notes',
       'Read-only confinement: never modifies workspace files, branches, or git state',
       'Included free first-party starter kept outside the paid plugin grid',
     ],
-    chips: ['Included free starter', 'Read-only evidence', 'Outside paid grid', 'grants_readiness: false'],
+    chips: ['Included free starter', 'Read-only evidence', 'Offline proof', 'grants_readiness: false'],
   }),
   'official.all-access': Object.freeze({
     id: 'official.all-access',
@@ -199,18 +200,18 @@ const OFFICIAL_PLUGIN_CATALOG = Object.freeze({
     icon: '#icon-constitution',
     stage: '#stage-constitution',
     accent: 'ember',
-    hudPills: ['ALL OFFICIAL PLUGINS', '20% OFF PRO', 'DECAPOD EXT'],
+    hudPills: ['ALL OFFICIAL PLUGINS', '20% OFF PRO', 'DECAPOD MARKETPLACE'],
     categoryLabel: 'Complete Official Suite',
     access: 'free-github',
     accessLabel: 'Works with Free GitHub Account',
     pricing: 'paid',
-    summary: 'Unlock every paid Official Decapod Plugin under one subscription with automatic signed binary resolution via decapod ext and 20% Darkmatter Pro savings.',
+    summary: 'Unlock every paid Official Decapod Plugin under one subscription with signed releases available through Decapod and 20% Darkmatter Pro savings.',
     highlights: [
       'Covers every Official Decapod Plugin under one unified GitHub entitlement',
-      'Automatic signed binary installation and cross-device receipt restore via decapod ext',
+      'Restore each eligible plugin on another device with Decapod',
       'Darkmatter Pro subscribers receive automatic 20% off monthly billing',
     ],
-    chips: ['All Official plugins', 'decapod ext', '20% off with Pro', 'grants_readiness: false'],
+    chips: ['All Official plugins', 'decapod marketplace', '20% off with Pro', 'grants_readiness: false'],
   }),
 });
 
@@ -437,6 +438,7 @@ export function normalizeEdgeMarketplaceState(parts = {}) {
     darkmatter_pro_active: darkmatterProActive,
     pro_discount_pct: darkmatterProActive ? 20 : 0,
     purchased: purchasedEntries,
+    release_states: catalog?.release_states,
     offers: offersSource,
     stripe_mode: catalog && typeof catalog.stripe_mode === 'string' ? catalog.stripe_mode : 'test',
     live_sale_approved: Boolean(catalog && catalog.live_sale_approved === true),
@@ -562,7 +564,7 @@ export function normalizeStorefrontState(payload) {
         if (!entry || typeof entry !== 'object') continue;
         const pid = typeof entry.plugin_id === 'string' ? entry.plugin_id.trim() : '';
         if (!pid || entry.active === false) continue;
-        const relState = normalizeReleaseState(entry.release_state || releaseStates[pid]);
+        const relState = normalizeReleaseState(entry.release_state || releaseStates[pid] || offers[pid]?.release_state);
         const isHeld = relState === 'held' || relState === 'permanently_revoked' || relState === 'withdrawn';
         owned[pid] = Object.freeze({
           plugin_id: pid,
@@ -583,7 +585,7 @@ export function normalizeStorefrontState(payload) {
       if (typeof entry === 'string' && entry.trim()) {
         const pid = entry.trim();
         if (!Object.hasOwn(owned, pid)) {
-          const relState = normalizeReleaseState(releaseStates[pid] || (offers[pid] ? offers[pid].release_state : 'available'));
+          const relState = normalizeReleaseState(releaseStates[pid] || (offers[pid] ? offers[pid].release_state : 'unpublished'));
           const isHeld = relState === 'held' || relState === 'permanently_revoked' || relState === 'withdrawn';
           owned[pid] = Object.freeze({
             plugin_id: pid,
@@ -610,7 +612,7 @@ export function normalizeStorefrontState(payload) {
           plugin_id: pid,
           status,
           held: isHeld,
-          release_state: normalizeReleaseState(entry.release_state || (isHeld ? 'held' : 'available')),
+          release_state: normalizeReleaseState(entry.release_state || releaseStates[pid] || offers[pid]?.release_state || (isHeld ? 'held' : 'unpublished')),
           scope: typeof entry.scope === 'string' ? entry.scope : 'individual',
           grant_source: typeof entry.grant_source === 'string' ? entry.grant_source : 'entitlement',
           installed_version: typeof entry.version === 'string' ? entry.version : null,
@@ -658,8 +660,8 @@ export function normalizeAuthoritativeSession(payload) {
 }
 
 export function resolvePluginCardActionState(pluginId, storefrontState, catalogListings = []) {
+  if (!Object.hasOwn(OFFICIAL_PLUGIN_CATALOG, pluginId)) return null;
   const meta = OFFICIAL_PLUGIN_CATALOG[pluginId];
-  if (!meta) return null;
 
   const isAuthenticated = Boolean(storefrontState && storefrontState.authenticated);
   const ownedEntry = isAuthenticated && storefrontState.owned && Object.hasOwn(storefrontState.owned, pluginId)
@@ -675,15 +677,20 @@ export function resolvePluginCardActionState(pluginId, storefrontState, catalogL
     ? catalogListings.find(item => item && (item.id === normalizedSlug || item.id === pluginId))
     : null;
   const hasPublishedCatalogRelease = Boolean(publishedMatch && publishedMatch.availability === 'available');
-  const backendReleaseAvailable = Boolean(offer && offer.release_state === 'available');
-  const backendReleaseHeld = Boolean(offer && (offer.release_state === 'held' || offer.release_state === 'permanently_revoked'));
+  const isFreeOffer = meta.pricing === 'free' || Boolean(offer && offer.net_monthly_cents === 0);
+  const bundle = pluginId === 'official.all-access';
+  const states = [offer?.release_state, ownedEntry?.release_state, storefrontState?.release_states?.[pluginId]].filter(Boolean);
+  const blocked = states.some(state => state !== 'available') ||
+    Boolean(publishedMatch && !hasPublishedCatalogRelease);
+  const available = !blocked && states.includes('available');
 
-  if (ownedEntry && ownedEntry.held) {
+  if (ownedEntry?.held || blocked) {
+    const held = ownedEntry?.held || states.some(s => s === 'held' || s === 'permanently_revoked');
     return Object.freeze({
-      mode: 'owned_held',
-      badge_text: 'Purchased · Held',
+      mode: ownedEntry && held ? 'owned_held' : 'unavailable',
+      badge_text: ownedEntry && held ? 'Purchased · Held' : (ownedEntry && isFreeOffer ? 'Enabled' : 'Unavailable'),
       badge_class: 'pill-held',
-      cta_label: 'Temporarily held',
+      cta_label: isFreeOffer && !ownedEntry ? 'Enable' : 'View details',
       cta_class: 'btn-held-disabled',
       cta_disabled: true,
       can_checkout_live: false,
@@ -691,39 +698,36 @@ export function resolvePluginCardActionState(pluginId, storefrontState, catalogL
       can_install_now: false,
       can_install: false,
       requires_pro_upgrade: false,
-      price_label: 'Purchased · Held during review',
+      price_label: ownedEntry && isFreeOffer && !held ? 'Enabled' : 'Release unavailable',
       has_quote: false,
       install_cmd: null,
       checkout_url: null,
-      block_reason: 'release_held',
+      block_reason: offer?.block_reason || (ownedEntry?.held ? 'release_held' : 'release_unavailable'),
     });
   }
-
-  const isFreeOffer = meta.pricing === 'free' || Boolean(offer && offer.net_monthly_cents === 0);
 
   if (ownedEntry && ownedEntry.status === 'active') {
     return Object.freeze({
       mode: 'owned_active',
       badge_text: isFreeOffer ? 'Enabled' : 'Purchased',
       badge_class: 'pill-purchased',
-      cta_label: 'Install',
+      cta_label: bundle ? 'View library' : 'Install',
       cta_class: 'btn-install-owned',
       cta_disabled: false,
       can_checkout_live: false,
       can_purchase: false,
-      can_install_now: true,
-      can_install: true,
+      can_install_now: available && !bundle,
+      can_install: available && !bundle,
       requires_pro_upgrade: false,
       price_label: isFreeOffer ? 'Enabled' : 'Purchased',
       has_quote: false,
-      install_cmd: 'decapod ext install ' + pluginId,
+      install_cmd: available && !bundle ? 'decapod marketplace install ' + pluginId : null,
       checkout_url: null,
       block_reason: '',
     });
   }
 
   if (isFreeOffer) {
-    const installReady = hasPublishedCatalogRelease || backendReleaseAvailable;
     return Object.freeze({
       mode: 'free',
       badge_text: 'Free',
@@ -733,12 +737,12 @@ export function resolvePluginCardActionState(pluginId, storefrontState, catalogL
       cta_disabled: false,
       can_checkout_live: false,
       can_purchase: false,
-      can_install_now: installReady,
-      can_install: installReady,
+      can_install_now: false,
+      can_install: false,
       requires_pro_upgrade: false,
       price_label: 'Included free with GitHub',
       has_quote: false,
-      install_cmd: 'decapod ext install ' + pluginId,
+      install_cmd: null,
       checkout_url: null,
       block_reason: '',
     });
@@ -764,7 +768,7 @@ export function resolvePluginCardActionState(pluginId, storefrontState, catalogL
   const canCheckoutLive = Boolean(
     isAuthenticated &&
     !requiresProUpgrade &&
-    !backendReleaseHeld &&
+    available &&
     (
       (offer && offer.checkout_allowed === true) ||
       (offer && offer.checkout_url && hasPublishedCatalogRelease)
@@ -889,7 +893,7 @@ function setSvgUseHref(useEl, href) {
 
 function copyTextSafe(text) {
   if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-    return navigator.clipboard.writeText(text).catch(() => false);
+    return navigator.clipboard.writeText(text).then(() => true, () => false);
   }
   return Promise.resolve(false);
 }
@@ -1272,12 +1276,14 @@ function mountStorefront() {
 
   async function executeStorefrontCheckout(pluginId) {
     if (checkoutBusy) return;
+    const action = resolvePluginCardActionState(pluginId, storefrontState, loadedListings);
+    if (!action || action.cta_disabled || action.mode === 'owned_active' || action.requires_pro_upgrade) return;
     if (!sessionCredentials || !sessionCredentials.access_token) {
       await beginGithubSignIn(pluginId);
       return;
     }
     checkoutBusy = true;
-    const isFreePlugin = Boolean(OFFICIAL_PLUGIN_CATALOG[pluginId] && OFFICIAL_PLUGIN_CATALOG[pluginId].pricing === 'free');
+    const isFreePlugin = action.mode === 'free';
     if (drawerCheckoutBtn) {
       drawerCheckoutBtn.disabled = true;
       drawerCheckoutBtn.textContent = isFreePlugin ? 'Claiming starter…' : 'Preparing checkout…';
@@ -1341,7 +1347,7 @@ function mountStorefront() {
         if (isFreePlugin || data.claimed === true) {
           const refreshedState = await fetchLiveStorefrontState().catch(() => null);
           if (refreshedState) applyStorefrontState(refreshedState);
-          showDrawerFeedback('Starter linked to your GitHub account. Use decapod ext install to sync locally.');
+          showDrawerFeedback('Starter linked to your GitHub account. Check your CLI library for compatible releases.');
           return;
         }
         const netText = formatUsdCents(data.net_monthly_cents) || 'authoritative rate';
@@ -1365,7 +1371,7 @@ function mountStorefront() {
         } catch {
           // Ignore refresh failure.
         }
-        showDrawerFeedback('Already purchased on your GitHub account. Use decapod ext install to sync locally.');
+        showDrawerFeedback('Already purchased on your GitHub account. Check your CLI library for compatible releases.');
         return;
       }
       if (resp.status === 402 || errCode === 'DARKMATTER_PRO_REQUIRED') {
@@ -1483,7 +1489,7 @@ function mountStorefront() {
         priceEl.textContent = action.has_quote
           ? action.price_label
           : (action.mode === 'owned_active'
-            ? 'Purchased · Ready via decapod ext'
+            ? 'Purchased · In your library'
             : (action.mode === 'owned_held'
               ? 'Purchased · Temporarily held'
               : (action.mode === 'free'
@@ -1534,7 +1540,7 @@ function mountStorefront() {
     if (spotlightTagline) spotlightTagline.textContent = meta.summary;
     if (spotlightStatus && action) {
       if (action.mode === 'owned_active') {
-        spotlightStatus.textContent = 'Purchased · Active via decapod ext';
+        spotlightStatus.textContent = 'Purchased · In your library';
       } else if (action.mode === 'owned_held') {
         spotlightStatus.textContent = 'Purchased · Temporarily held';
       } else {
@@ -1575,7 +1581,8 @@ function mountStorefront() {
       const id = card.dataset.pluginId || '';
       const categories = (card.dataset.categories || '').split(/\s+/).filter(Boolean);
       const isOwned = Boolean(authed && storefrontState.owned && Object.hasOwn(storefrontState.owned, id));
-      const haystack = (card.dataset.search || card.textContent || '').toLowerCase();
+      const guide = pluginGuide(id);
+      const haystack = [card.dataset.search, id, guide?.title, guide?.operation, guide?.service].join(' ').toLowerCase();
       const categoryMatch = activeCategory === 'all' || categories.includes(activeCategory);
       const ownedMatch = !purchasedOnly || isOwned;
       const queryMatch = !query || haystack.includes(query);
@@ -1628,7 +1635,7 @@ function mountStorefront() {
           ? 'Sign in with GitHub to view purchased plugins'
           : '0 matching plugins';
       } else if (activeCategory === 'all' && !purchasedOnly && !query) {
-        status.textContent = visibleCount + ' Official Decapod Plugins · Verified via decapod ext';
+        status.textContent = visibleCount + ' Official Decapod Plugins · Explore by task';
       } else {
         const parts = ['Showing ' + visibleCount + ' of ' + allPluginCards.length];
         if (activeCategory !== 'all') parts.push(catLabel);
@@ -1695,6 +1702,69 @@ function mountStorefront() {
     results.replaceChildren(frag);
   }
 
+  const picker = document.getElementById('workflowPicker');
+  const goal = document.getElementById('workflowGoal');
+  const preview = document.getElementById('workflowPreview');
+  if (picker && goal && preview) {
+    for (const id of Object.keys(OFFICIAL_PLUGIN_CATALOG)) {
+      const guide = pluginGuide(id);
+      if (!guide) continue;
+      const option = element('option', guide.title);
+      option.value = id;
+      goal.append(option);
+    }
+    function updateMatch() {
+      document.getElementById('workflowName').textContent = OFFICIAL_PLUGIN_CATALOG[goal.value].name;
+      document.getElementById('workflowSummary').textContent = pluginGuide(goal.value).description;
+    }
+    goal.value = 'official.handoff';
+    goal.addEventListener('change', updateMatch);
+    preview.addEventListener('click', () => openPluginDrawer(goal.value, preview));
+    updateMatch();
+    picker.hidden = false;
+  }
+
+  function renderGuide(id, action) {
+    const host = document.getElementById('pluginGuide');
+    if (!host) return;
+    const guide = pluginGuide(id);
+    host.replaceChildren();
+    host.hidden = !guide;
+    if (!guide) return;
+
+    function command(label, text) {
+      const bar = element('div', '', 'drawer-cli-bar');
+      const button = element('button', 'Copy', 'btn-copy-id');
+      button.type = 'button';
+      button.setAttribute('aria-label', 'Copy ' + label.toLowerCase());
+      button.addEventListener('click', async () => {
+        button.textContent = await copyTextSafe(text) ? 'Copied' : 'Select text';
+      });
+      bar.append(element('code', text), button);
+      host.append(element('strong', label), bar);
+    }
+
+    host.append(element('h3', guide.title), element('p', guide.description));
+    if (id === 'official.handoff') {
+      const demo = element('a', 'Try the one-word test in your browser →');
+      demo.href = '/services/governed-ai-adoption/#one-word-test';
+      host.append(demo);
+    }
+    command('Inspect the release', guide.inspect);
+    if (!action.cta_disabled) {
+      host.append(element('p', 'Use a configured Decapod Marketplace and the same GitHub account. After installation, run these commands in your project. Decapod checks access on each run.'));
+      command('Check installed operations', guide.discover);
+      command('Try sample data in a POSIX shell', guide.run);
+    }
+    const dm = element('a', 'Darkmatter');
+    dm.href = '/darkmatter/';
+    const inspect = element('p');
+    inspect.append('In ', dm, ', open Shop with the same GitHub account to review the installation and project settings. Use Decapod to verify the receipt from a run.');
+    const help = element('a', 'Get help with ' + guide.service + ' →');
+    help.href = guide.servicePath;
+    host.append(inspect, help);
+  }
+
   function renderDrawerContent(pluginId) {
     const meta = OFFICIAL_PLUGIN_CATALOG[pluginId];
     const action = resolvePluginCardActionState(pluginId, storefrontState, loadedListings);
@@ -1709,6 +1779,7 @@ function mountStorefront() {
       drawerAccessBadge.className = 'tier-tag' + (meta.access === 'darkmatter-pro' ? ' tier-pro' : '');
     }
     if (drawerSummary) drawerSummary.textContent = meta.summary;
+    renderGuide(pluginId, action);
     if (drawerCliId) drawerCliId.textContent = meta.id;
     if (drawerCopyBtn) drawerCopyBtn.textContent = 'Copy ID';
     if (drawerCopyInstallBtn) drawerCopyInstallBtn.textContent = 'Copy';
@@ -1746,25 +1817,30 @@ function mountStorefront() {
     }
     if (drawerUpgradeProLink) drawerUpgradeProLink.hidden = true;
     if (drawerInstallBar) drawerInstallBar.hidden = true;
+    if (drawerInstallCmd) drawerInstallCmd.textContent = '';
 
-    if (action.mode === 'owned_held') {
+    if (action.mode === 'unavailable') {
+      if (drawerActionCopy) drawerActionCopy.textContent = 'This release is unavailable. Check the listing again before acquiring or installing it.';
+    } else if (action.mode === 'owned_held') {
       if (drawerActionCopy) {
-        drawerActionCopy.textContent = 'Owned by @' + storefrontState.github_login + ', currently under a temporary security hold. Installation and renewal are paused until review finishes.';
+        drawerActionCopy.textContent = 'Owned by @' + storefrontState.github_login + '. This release is unavailable for installation. Check the library for updates.';
       }
     } else if (action.mode === 'owned_active') {
       if (drawerActionCopy) {
-        drawerActionCopy.textContent = 'Active in your Decapod CLI and Darkmatter library for @' + storefrontState.github_login + '.';
+        drawerActionCopy.textContent = meta.id === 'official.all-access'
+          ? 'Run decapod marketplace library to find the individual plugins included with your account.'
+          : 'Sign in to the CLI with decapod marketplace login as @' + storefrontState.github_login + ', then install on this device.';
       }
-      if (drawerInstallBar && drawerInstallCmd) {
-        drawerInstallCmd.textContent = action.install_cmd || ('decapod ext install ' + meta.id);
+      if (action.install_cmd && drawerInstallBar && drawerInstallCmd) {
+        drawerInstallCmd.textContent = action.install_cmd;
         drawerInstallBar.hidden = false;
       }
     } else if (!authed) {
       // Single crisp, inviting action block when signed out; zero demoralizing dead boxes.
       if (drawerActionCopy) {
         drawerActionCopy.textContent = meta.pricing === 'free'
-          ? 'Included free with any GitHub account. Instant sync to your Decapod CLI and Darkmatter library.'
-          : 'Instant sync to your Decapod CLI and Darkmatter library. Darkmatter Pro members save 20% automatically.';
+          ? 'Included free with any GitHub account. Install through Decapod and inspect the release in Darkmatter.'
+          : 'Install through Decapod and inspect the release in Darkmatter. Darkmatter Pro members save 20% automatically.';
       }
       if (drawerGithubBtn) {
         drawerGithubBtn.href = buildGithubStartUrl(meta.id);
@@ -1777,16 +1853,12 @@ function mountStorefront() {
       }
     } else if (meta.pricing === 'free' || action.mode === 'free') {
       if (drawerActionCopy) {
-        drawerActionCopy.textContent = 'Signed in as @' + storefrontState.github_login + '. Included free outside the paid grid.';
+        drawerActionCopy.textContent = 'Signed in as @' + storefrontState.github_login + '. Claim this plugin before installing it.';
       }
       if (sessionCredentials && sessionCredentials.mode === 'pkce' && drawerCheckoutBtn) {
         drawerCheckoutBtn.hidden = false;
         drawerCheckoutBtn.disabled = false;
         drawerCheckoutBtn.textContent = 'Enable';
-      }
-      if (drawerInstallBar && drawerInstallCmd) {
-        drawerInstallCmd.textContent = 'decapod ext install ' + meta.id;
-        drawerInstallBar.hidden = false;
       }
     } else if (action.requires_pro_upgrade) {
       if (drawerActionCopy) {
@@ -1797,7 +1869,7 @@ function mountStorefront() {
       if (drawerActionCopy) {
         drawerActionCopy.textContent = storefrontState.darkmatter_pro_active
           ? 'Signed in as @' + storefrontState.github_login + ' with Darkmatter Pro (20% discount applied automatically).'
-          : 'Signed in as @' + storefrontState.github_login + '. Verified entitlement syncs instantly to your Decapod CLI and Darkmatter library.';
+          : 'Signed in as @' + storefrontState.github_login + '. Use the same account in Decapod and Darkmatter.';
       }
       if (drawerCheckoutBtn) {
         drawerCheckoutBtn.hidden = false;
@@ -1822,12 +1894,13 @@ function mountStorefront() {
   }
 
   function openPluginDrawer(pluginId, triggerEl = null) {
-    if (!OFFICIAL_PLUGIN_CATALOG[pluginId] || !drawer || !drawerBackdrop) return;
+    if (!Object.hasOwn(OFFICIAL_PLUGIN_CATALOG, pluginId) || !drawer || !drawerBackdrop) return;
     lastTriggerEl = triggerEl || document.activeElement;
     activeDrawerPluginId = pluginId;
     renderDrawerContent(pluginId);
 
     drawer.hidden = false;
+    drawer.scrollTop = 0;
     drawerBackdrop.hidden = false;
     document.body.classList.add('drawer-open');
     if (drawerCloseBtn) drawerCloseBtn.focus();
@@ -1843,7 +1916,8 @@ function mountStorefront() {
   }
 
   function applyStorefrontState(nextState) {
-    storefrontState = nextState ? normalizeStorefrontState(nextState) : null;
+    // Both transports already normalize the library. Parsing it twice loses owned entries.
+    storefrontState = nextState;
     renderAccountHeader();
     renderAllCards();
     setSpotlight(activeSpotlightId);
@@ -1894,6 +1968,7 @@ function mountStorefront() {
     setSpotlight(activeSpotlightId);
     filterPluginCards();
     renderCatalogListings(loadedListings);
+    if (activeDrawerPluginId) renderDrawerContent(activeDrawerPluginId);
   }
 
   // Wire Category & Purchased Filters
@@ -2057,15 +2132,13 @@ function mountStorefront() {
   if (drawerBackdrop) drawerBackdrop.addEventListener('click', closePluginDrawer);
   if (drawerCopyBtn && drawerCliId) {
     drawerCopyBtn.addEventListener('click', async () => {
-      await copyTextSafe(drawerCliId.textContent || '');
-      drawerCopyBtn.textContent = 'Copied';
+      drawerCopyBtn.textContent = await copyTextSafe(drawerCliId.textContent || '') ? 'Copied' : 'Select text';
       setTimeout(() => { if (drawerCopyBtn) drawerCopyBtn.textContent = 'Copy ID'; }, 1400);
     });
   }
   if (drawerCopyInstallBtn && drawerInstallCmd) {
     drawerCopyInstallBtn.addEventListener('click', async () => {
-      await copyTextSafe(drawerInstallCmd.textContent || '');
-      drawerCopyInstallBtn.textContent = 'Copied';
+      drawerCopyInstallBtn.textContent = await copyTextSafe(drawerInstallCmd.textContent || '') ? 'Copied' : 'Select text';
       setTimeout(() => { if (drawerCopyInstallBtn) drawerCopyInstallBtn.textContent = 'Copy'; }, 1400);
     });
   }
@@ -2074,6 +2147,18 @@ function mountStorefront() {
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && drawer && !drawer.hidden) {
       closePluginDrawer();
+      return;
+    }
+    if (drawer && !drawer.hidden) {
+      if (event.key === 'Tab') {
+        const controls = [...drawer.querySelectorAll('a[href], button:not([disabled])')].filter(node => node.getClientRects().length);
+        const first = controls[0];
+        const last = controls.at(-1);
+        if (first && last && document.activeElement === (event.shiftKey ? first : last)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        }
+      }
       return;
     }
     if (event.key === '/' && search && document.activeElement !== search &&
@@ -2086,7 +2171,7 @@ function mountStorefront() {
   // Auto-open deep-linked plugin drawer or developer-spec section
   function checkHashNavigation() {
     const hash = window.location.hash.replace(/^#/, '');
-    if (hash && !hash.includes('=') && OFFICIAL_PLUGIN_CATALOG[hash]) {
+    if (hash && !hash.includes('=') && Object.hasOwn(OFFICIAL_PLUGIN_CATALOG, hash)) {
       openPluginDrawer(hash);
       return;
     }
@@ -2204,8 +2289,8 @@ function mountStorefront() {
 
   // Expose read-only inspection & deterministic test harness hook
   globalThis.__DECAPOD_MARKETPLACE_STORE = Object.freeze({
-    applyState: (payload) => applyStorefrontState(payload),
-    applyAuthoritativeSession: (payload) => applyStorefrontState(payload),
+    applyState: (payload) => applyStorefrontState(normalizeStorefrontState(payload)),
+    applyAuthoritativeSession: (payload) => applyStorefrontState(normalizeStorefrontState(payload)),
     setAccessTokenForTest: (token, mode = 'proxy') => {
       sessionCredentials = token ? { mode, access_token: String(token), refresh_token: null, session_id: null } : null;
     },

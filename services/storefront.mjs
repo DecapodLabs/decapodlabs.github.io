@@ -1,3 +1,4 @@
+import { relatedWorkflow } from '../marketplace/workflows.mjs';
 // Progressive enhancement for Decapod Labs Services storefront and offer pages.
 // Strict DOM construction using document.createElement and textContent only.
 
@@ -203,6 +204,12 @@ function renderAvailabilityStatus(bannerEl, badgeEl, copyEl, liveState) {
   }
 }
 
+export function serviceMatches(cardTier, text, tier, query) {
+  if (tier !== 'all' && tier !== cardTier) return false;
+  const normalized = text.toLowerCase().replace(/[-.]/g, ' ');
+  return query.trim().toLowerCase().split(/[.\s-]+/).every(term => normalized.includes(term));
+}
+
 function wireTierFilters() {
   const filterGroup = document.getElementById('servicesTierFilters');
   const grid = document.getElementById('servicesCatalogGrid');
@@ -213,13 +220,27 @@ function wireTierFilters() {
   const cards = Array.from(grid.querySelectorAll('[data-service-tier]'));
   if (!buttons.length || !cards.length) return;
 
+  const input = document.getElementById('serviceQuery');
+  const finder = document.getElementById('serviceFinder');
+  const clear = document.getElementById('clearServices');
+  let selected = 'all';
+  const rows = cards.map(card => {
+    const workflow = relatedWorkflow(card.dataset.serviceSlug);
+    const actions = card.querySelector('.svc-offer-actions');
+    if (workflow && actions) {
+      const link = el('a', 'Plugin example · ' + workflow.title + ' ↗', 'svc-example-link');
+      link.href = workflow.href;
+      actions.before(link);
+    }
+    return { card, text: [card.textContent, workflow?.id, workflow?.operation, workflow?.description].join(' ') };
+  });
+
   function applyFilter(tier, moveFocus) {
+    selected = tier;
     let visible = 0;
-    for (const card of cards) {
-      const cardTier = card.getAttribute('data-service-tier') || '';
-      const match = tier === 'all' || cardTier === tier;
-      card.hidden = !match;
-      if (match) visible++;
+    for (const { card, text } of rows) {
+      card.hidden = !serviceMatches(card.dataset.serviceTier, text, tier, input?.value || '');
+      if (!card.hidden) visible++;
     }
     for (const btn of buttons) {
       const active = btn.getAttribute('data-tier-filter') === tier;
@@ -228,10 +249,32 @@ function wireTierFilters() {
       if (active && moveFocus) btn.focus();
     }
     if (statusEl) {
-      const label = tier === 'all'
-        ? 'Showing all ' + visible + ' canonical services.'
-        : 'Showing ' + visible + ' ' + tier + (visible === 1 ? ' service.' : ' services.');
-      statusEl.textContent = label;
+      statusEl.textContent = visible
+        ? 'Showing ' + visible + ' of ' + cards.length + ' services.'
+        : 'No matches. Try a different goal or clear the filters.';
+    }
+  }
+
+  if (input && finder && clear) {
+    finder.hidden = false;
+    input.addEventListener('input', () => applyFilter(selected, false));
+    clear.addEventListener('click', () => {
+      input.value = '';
+      applyFilter('all', false);
+      input.focus();
+    });
+    for (const problem of document.querySelectorAll('.svc-problem-card')) {
+      const topic = problem.querySelector('h3')?.textContent;
+      if (!topic) continue;
+      const link = el('a', 'See matching services ↓', 'svc-example-link');
+      link.href = '#catalog';
+      link.setAttribute('aria-label', 'See services for ' + topic);
+      link.addEventListener('click', () => {
+        input.value = topic;
+        applyFilter('all', false);
+        input.focus({ preventScroll: true });
+      });
+      problem.append(link);
     }
   }
 

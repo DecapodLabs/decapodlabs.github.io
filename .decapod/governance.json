@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "9d296e4662af16b353091cf21ebd3e53864e0a6a",
+    "accepted_commit": "7087eec2469254733e2a1c1367870207d05f3606",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -175,41 +175,79 @@
     }
   },
   "change": {
-    "id": "change_01MB2T1904HWJJ3A5PB18FNYV0",
-    "base_commit": "9d296e4662af16b353091cf21ebd3e53864e0a6a",
+    "id": "change_01MB57CJRY2TRC0M493HFTTBCA",
+    "base_commit": "7087eec2469254733e2a1c1367870207d05f3606",
     "target_base": "origin/main"
+  },
+  "claims": {
+    "pilot-handoff": {
+      "statement": "Visitors can compare an original handoff to a one-word edit on the adoption page without installing a plugin. The original matches and the edit fails.",
+      "falsifier": "An altered report matches, the reference fails, or the demo initiates plugin execution or checkout.",
+      "status": "supported",
+      "proof_refs": [
+        "deno test --allow-read=. tests/plugin_workflows_test.ts"
+      ]
+    },
+    "plugin-workflows": {
+      "statement": "All eleven service pages link to reviewed Marketplace examples. Held releases suppress the guided install and run actions.",
+      "falsifier": "A service links to a missing example or a held release offers a runnable guide.",
+      "status": "supported",
+      "proof_refs": [
+        "deno test --allow-read=. --no-remote --no-npm tests/"
+      ]
+    }
   },
   "checkpoints": [
     {
-      "id": "portal-export",
-      "summary": "Pin the approved Darkmatter offline guides and confirm the exact export membership",
-      "input_digest": "sha256:7f31d7420c15d1175f3f90482db80500517d125fb6b6351a7e05a4c2f3ff06f2"
+      "id": "plugin-workflows",
+      "summary": "Link all eleven services to task-based Marketplace guides and gate install and run actions by availability",
+      "input_digest": "sha256:2c7d0f9fb5e1085d69fa7d25ad05c2341d0ff99fb2d77cef8a4bda5115e193cd"
     },
     {
-      "id": "portal-export-review",
-      "summary": "Describe the reviewed guide source without unnecessary folder references and preserve the approved offline export",
-      "input_digest": "sha256:421944cd970906332e69700a619d742a8b9e4f431967892bf21bc076b83aef60"
+      "id": "plugin-workflows-reviewed",
+      "summary": "Review the complete committed Marketplace implementation against the current base",
+      "input_digest": "sha256:e49d4140f839a0ecf8b8fa122094c1477f8f728c90eaff6ea2ce3fccacd8d4a6"
+    },
+    {
+      "id": "plugin-workflows-complete",
+      "summary": "Review the complete Marketplace change against the current base",
+      "input_digest": "sha256:d66d2d2796d3c838e00e6813df28628b0b243e411135d4e4815cfd656b544dcb"
+    },
+    {
+      "id": "plugin-workflows-pinned",
+      "summary": "Align the generated Marketplace proof metadata with the repository release",
+      "input_digest": "sha256:12797d4e65166a3e50682556e1c934f038c7fb53592d4209de2473e3af92556f"
+    },
+    {
+      "id": "plugin-workflows-pinned-review",
+      "summary": "Bind Marketplace reviews to the pinned project toolchain",
+      "input_digest": "sha256:798ba37ed7a3846720787047352740c1bce6b9fa82e91fe4271d16e6a7745fd1"
+    },
+    {
+      "id": "adoption-handoff",
+      "summary": "Demonstrate a one-word handoff edit on the adoption page and link from the Marketplace",
+      "input_digest": "sha256:9fdb47a8efb9b1f0b2652106881c0c992107acc353d95bf2d5b0f46fb69b36dd"
     }
   ],
   "intents": {
-    "intent:change_01MB2T1904HWJJ3A5PB18FNYV0": {
+    "intent:change_01MB57CJRY2TRC0M493HFTTBCA": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "docs"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB2T1904HWJJ3A5PB18FNYV0",
+      "id": "intent:change_01MB57CJRY2TRC0M493HFTTBCA",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish the reviewed Darkmatter documentation export\n\nPin the approved offline guide set by revision and digest. Verify every input and preserve editor and disclosure checks.",
-      "refined_intent": "Publish the reviewed Darkmatter documentation export\n\nPin the approved offline guide set by revision and digest. Verify every input and preserve editor and disclosure checks.",
+      "raw_intent": "Connect service selection and marketplace plugin guides with real Decapod commands and Darkmatter workflows\n\nlets make a huge push on the marketplace and our services pages, and the actual marketplace plugins, as far as enabling plugin utilization into decapod and darkamtter, etc...",
+      "refined_intent": "Connect service selection and marketplace plugin guides with real Decapod commands and Darkmatter workflows\n\nlets make a huge push on the marketplace and our services pages, and the actual marketplace plugins, as far as enabling plugin utilization into decapod and darkamtter, etc...",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -222,210 +260,73 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Pin the exact approved offline documentation release by revision and digest. Verify the fourteen approved files and all existing site and publication checks.",
+      "intent": "Connect service selection and marketplace plugin guides with real Decapod commands and Darkmatter workflows\n\nlets make a huge push on the marketplace and our services pages, and the actual marketplace plugins, as far as enabling plugin utilization into decapod and darkamtter, etc...",
       "phases": [],
       "proof_hooks": [
+        "deno test --allow-read=. tests/plugin_workflows_test.ts",
         "decapod validate"
       ],
-      "reflection": {
-        "custody_digest": "sha256:65010a4653faa4e94e3922ae5b65ae1438e92094d6dd38eba9c8b4f696474278",
-        "receipts": [
-          {
-            "evidence": [],
-            "input_digest": "sha256:40e5d1221498c3ee7aaaf014ba83f43ae889d7fa5c0ead63003f25c6199dd5f0",
-            "outcome": {
-              "challenge": null,
-              "completion_proven": false,
-              "context_digest": "sha256:b0fe0664f980152305b4b3c9eec640020e9a88ec34a4d46a1a2c001197e40620",
-              "disposition": "proceed",
-              "execution_blocked": false,
-              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
-              "progress": "initial",
-              "reason": "no_outstanding_reflective_gap",
-              "remaining_rounds": 2,
-              "round": 1,
-              "schema_version": "decapod.reflection.v1",
-              "terminal": false,
-              "token": "sha256:d7512a7eb47159399c09331aa53cf4f877f2b2e23089c85771ca0a02d2092f29"
-            },
-            "pending_ids": [],
-            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-            "resolved_ids": [],
-            "submission_id": "initial",
-            "touched_paths": [
-              ".decapod/managed/specs/architecture.md",
-              ".decapod/managed/specs/interfaces.md",
-              ".decapod/managed/specs/operations.md",
-              ".decapod/managed/specs/security.md",
-              "docs-inputs/darkmatter/docs/amnion-and-tui.md",
-              "docs-inputs/darkmatter/docs/architecture.md",
-              "docs-inputs/darkmatter/docs/cli-and-troubleshooting.md",
-              "docs-inputs/darkmatter/docs/docs.json",
-              "docs-inputs/darkmatter/docs/first-investigation.md",
-              "docs-inputs/darkmatter/docs/getting-started.md",
-              "docs-inputs/darkmatter/docs/images/matrix.png",
-              "docs-inputs/darkmatter/docs/images/observatory.png",
-              "docs-inputs/darkmatter/docs/images/spacetime.png",
-              "docs-inputs/darkmatter/docs/index.md",
-              "docs-inputs/darkmatter/docs/new-project.md",
-              "docs-inputs/darkmatter/docs/teams-and-darkmatter-pro.md",
-              "docs-inputs/darkmatter/docs/views-and-navigation.md",
-              "docs-inputs/darkmatter/portal-docs-export.manifest.json",
-              "docs/sources.json"
-            ]
-          },
-          {
-            "evidence": [],
-            "input_digest": "sha256:6f9d5a1d86550289499e80d9f8e11a55c9c7cff9f0748a7bdc9d2d93add98b39",
-            "outcome": {
-              "challenge": null,
-              "completion_proven": false,
-              "context_digest": "sha256:5364d7909ee8b8c447f0e925ea7255867e642ca1cabae293256432ddab5842a7",
-              "disposition": "proceed",
-              "execution_blocked": false,
-              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
-              "progress": "stagnant",
-              "reason": "no_outstanding_reflective_gap",
-              "remaining_rounds": 1,
-              "round": 2,
-              "schema_version": "decapod.reflection.v1",
-              "terminal": false,
-              "token": "sha256:a6478e4e86c45dedef106e86d63de4812152ed2e5d803ab0b95df2a0bfc71c59"
-            },
-            "pending_ids": [],
-            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-            "resolved_ids": [],
-            "submission_id": "reviewed",
-            "touched_paths": [
-              ".decapod/managed/specs/architecture.md",
-              ".decapod/managed/specs/interfaces.md",
-              ".decapod/managed/specs/operations.md",
-              ".decapod/managed/specs/security.md",
-              "docs-inputs/darkmatter/docs/amnion-and-tui.md",
-              "docs-inputs/darkmatter/docs/architecture.md",
-              "docs-inputs/darkmatter/docs/cli-and-troubleshooting.md",
-              "docs-inputs/darkmatter/docs/docs.json",
-              "docs-inputs/darkmatter/docs/first-investigation.md",
-              "docs-inputs/darkmatter/docs/getting-started.md",
-              "docs-inputs/darkmatter/docs/images/matrix.png",
-              "docs-inputs/darkmatter/docs/images/observatory.png",
-              "docs-inputs/darkmatter/docs/images/spacetime.png",
-              "docs-inputs/darkmatter/docs/index.md",
-              "docs-inputs/darkmatter/docs/new-project.md",
-              "docs-inputs/darkmatter/docs/teams-and-darkmatter-pro.md",
-              "docs-inputs/darkmatter/docs/views-and-navigation.md",
-              "docs-inputs/darkmatter/portal-docs-export.manifest.json",
-              "docs/sources.json"
-            ]
-          },
-          {
-            "evidence": [],
-            "input_digest": "sha256:5050fd03ddc3f5ac6128650b79fbe342de5c3f7b5dc408b458328414f75525de",
-            "outcome": {
-              "challenge": null,
-              "completion_proven": false,
-              "context_digest": "sha256:9c0fe2f349a6d7606cdf9e572d8a5802f79914471dd4a938931b0bce353e4ee8",
-              "disposition": "proceed",
-              "execution_blocked": false,
-              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
-              "progress": "stagnant",
-              "reason": "no_outstanding_reflective_gap",
-              "remaining_rounds": 0,
-              "round": 3,
-              "schema_version": "decapod.reflection.v1",
-              "terminal": false,
-              "token": "sha256:7dd14f4efca836be93cafd6ea782b147ee90cf0a50c632fb5eabdacedff4d20b"
-            },
-            "pending_ids": [],
-            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-            "resolved_ids": [],
-            "submission_id": "corrected",
-            "touched_paths": [
-              ".decapod/managed/specs/architecture.md",
-              ".decapod/managed/specs/interfaces.md",
-              ".decapod/managed/specs/operations.md",
-              ".decapod/managed/specs/security.md",
-              "docs-inputs/darkmatter/docs/amnion-and-tui.md",
-              "docs-inputs/darkmatter/docs/architecture.md",
-              "docs-inputs/darkmatter/docs/cli-and-troubleshooting.md",
-              "docs-inputs/darkmatter/docs/docs.json",
-              "docs-inputs/darkmatter/docs/first-investigation.md",
-              "docs-inputs/darkmatter/docs/getting-started.md",
-              "docs-inputs/darkmatter/docs/images/matrix.png",
-              "docs-inputs/darkmatter/docs/images/observatory.png",
-              "docs-inputs/darkmatter/docs/images/spacetime.png",
-              "docs-inputs/darkmatter/docs/index.md",
-              "docs-inputs/darkmatter/docs/new-project.md",
-              "docs-inputs/darkmatter/docs/teams-and-darkmatter-pro.md",
-              "docs-inputs/darkmatter/docs/views-and-navigation.md",
-              "docs-inputs/darkmatter/portal-docs-export.manifest.json",
-              "docs/sources.json"
-            ]
-          }
-        ],
-        "task_id": "docs_01mb2t08kd1y84g6"
-      },
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Describe shared guide and search input without repeating the local folder name.",
-          "reviewed_code_fingerprint": "48af4a0166e096418ede683f66eab01fc9f77521f4a68da53e4db1e73c73338e",
-          "reviewed_diff_fingerprint": "9e51e1b516707cbff7fa7d8f9090daa3e0058ee0ab1f529ae76a6398994cbb9d",
-          "spec_material_hash": "c600b13612bf14bbb7e25b5846dc53a863b6d99d441a802ccac24d54c2b935c1"
+          "reason": "`marketplace/workflows.mjs` joins service slugs to eight public plugin examples in `marketplace/first-runs.json`. This snapshot contains synthetic operation payloads from the official binaries. `marketplace/storefront.mjs` renders the task picker and guides and consumes normalized account state once. `services/storefront.mjs` intersects tier and text filters locally. Each service keeps a static route to its example. The adoption page loads a separate integrity-pinned module with synthetic Handoff Markdown and a recorded digest. It computes SHA-256 in the browser and displays the two reports in turn.",
+          "reviewed_code_fingerprint": "eba485db0022e42da78a874bf080175e80f8fb1b1c171a6b45f9d40926c4eb00",
+          "reviewed_diff_fingerprint": "b7ede2537f2635beec48e76aa8aba15cda221f5d5bec8780a4ba2d35f53388ff",
+          "spec_material_hash": "a096f32f15ea586ab573fe518313f6fb770e323f7f480ee0774faf78561d229a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Specify the local project guide route and reviewed input counts.",
-          "reviewed_code_fingerprint": "48af4a0166e096418ede683f66eab01fc9f77521f4a68da53e4db1e73c73338e",
-          "reviewed_diff_fingerprint": "9e51e1b516707cbff7fa7d8f9090daa3e0058ee0ab1f529ae76a6398994cbb9d",
-          "spec_material_hash": "f662d13ce332c39ae91327c5e1f1ba161b54e95ddb35b79be0be7eaa5a39dec8"
+          "reason": "`/marketplace/#official.handoff` opens the corresponding example without starting checkout. The guide separates release inspection, discovery and sample execution. The install command is reserved for eligible owned releases. The subscription bundle leads to the library. `/services/` accepts local searches for goals, plugin IDs and operations without sending search terms to the server. The Handoff guide links to `/services/governed-ai-adoption/#one-word-test`. The reader can edit one word, compare the checksums and restore the original without an account.",
+          "reviewed_code_fingerprint": "eba485db0022e42da78a874bf080175e80f8fb1b1c171a6b45f9d40926c4eb00",
+          "reviewed_diff_fingerprint": "b7ede2537f2635beec48e76aa8aba15cda221f5d5bec8780a4ba2d35f53388ff",
+          "spec_material_hash": "5d01270cddf9463b069821dabf1dfcb5f9d654dd2cad167dff3da9a9bf14b7e0"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Describe the expected guide count, revision reporting and search checks on refresh.",
-          "reviewed_code_fingerprint": "48af4a0166e096418ede683f66eab01fc9f77521f4a68da53e4db1e73c73338e",
-          "reviewed_diff_fingerprint": "9e51e1b516707cbff7fa7d8f9090daa3e0058ee0ab1f529ae76a6398994cbb9d",
+          "reason": "The static handoff comparison uses the same site delivery, local review, and service qualification path. No new deployment, runtime service, or configuration is needed.",
+          "reviewed_code_fingerprint": "eba485db0022e42da78a874bf080175e80f8fb1b1c171a6b45f9d40926c4eb00",
+          "reviewed_diff_fingerprint": "b7ede2537f2635beec48e76aa8aba15cda221f5d5bec8780a4ba2d35f53388ff",
           "spec_material_hash": "953254bfbe9e58fe864b83bcc4881bc9b95f20404ff02659c10108e5bc78a45d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Keep all public input files including the envelope inside the reviewed release boundary.",
-          "reviewed_code_fingerprint": "48af4a0166e096418ede683f66eab01fc9f77521f4a68da53e4db1e73c73338e",
-          "reviewed_diff_fingerprint": "9e51e1b516707cbff7fa7d8f9090daa3e0058ee0ab1f529ae76a6398994cbb9d",
-          "spec_material_hash": "520d7d77e834be77928e5b6127aabbc8f286da8a8758f3ffc3d5c4dba2c13dc5"
+          "reason": "The site displays synthetic inputs and builds shell examples from reviewed IDs and operations in `marketplace/first-runs.json`. It does not execute commands. `resolvePluginCardActionState` suppresses install commands for unavailable releases and subscription bundles. Only a server response can establish ownership. The services finder sends no search terms to the network. The pilot replay compares a fixed synthetic report locally. A match cannot establish authorship, passing tests or release approval. If the browser lacks Web Crypto the page shows a static example.",
+          "reviewed_code_fingerprint": "eba485db0022e42da78a874bf080175e80f8fb1b1c171a6b45f9d40926c4eb00",
+          "reviewed_diff_fingerprint": "b7ede2537f2635beec48e76aa8aba15cda221f5d5bec8780a4ba2d35f53388ff",
+          "spec_material_hash": "7d43b3937c81dd2c3e18ca354dcf1ca22e63b630b1ed71c1fe286b1e4a063606"
         }
       ],
-      "state": "APPROVED",
+      "state": "DONE",
       "stop_conditions": [],
-      "title": "Publish the reviewed Darkmatter documentation export",
+      "title": "Connect service selection and marketplace plugin guides with real Decapod commands and Darkmatter workflows",
       "todo_ids": [
-        "docs_01mb2t08kd1y84g6"
+        "cicd_01mb57a5rb58qcdv"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798612368Z"
+      "updated_at": "1798697339Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:61fe45874dd237b1ed3d7ade0d9cedcb6eabe03e0f9339a5158815540e4ee911",
+      "artifact_hash": "sha256:292311e1fb64ddf0076d83941ac9d2cf2f8cfeb9674361000d858a0df0ab859f",
       "checks": [
         {
-          "name": "reviewed-command-inventory",
+          "name": "orientation",
           "status": "passed"
         },
         {
-          "name": "reviewed-export-membership",
+          "name": "pilot_handoff",
           "status": "passed"
         },
         {
-          "name": "staged-diff",
+          "name": "plugin-workflows",
           "status": "passed"
         }
       ],
@@ -434,121 +335,146 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB2T1904HWJJ3A5PB18FNYV0",
+            "intent_id": "intent:change_01MB57CJRY2TRC0M493HFTTBCA",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB2T1904HWJJ3A5PB18FNYV0",
+            "intent_id": "intent:change_01MB57CJRY2TRC0M493HFTTBCA",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB2T193PE23VHTV1P0K6FFC1",
+            "detail": "trajectory:branch_01MB57CK15239VBM0RMNACTZBT",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB2T1904HWJJ3A5PB18FNYV0",
+            "intent_id": "intent:change_01MB57CJRY2TRC0M493HFTTBCA",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           },
           {
-            "detail": "trajectory:branch_01MB2T193PE23VHTV1P0K6FFC1",
+            "detail": "trajectory:branch_01MB57CK15239VBM0RMNACTZBT",
             "event_id": "event:5",
-            "intent_id": "intent:change_01MB2T1904HWJJ3A5PB18FNYV0",
+            "intent_id": "intent:change_01MB57CJRY2TRC0M493HFTTBCA",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MB57CK15239VBM0RMNACTZBT",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MB57CJRY2TRC0M493HFTTBCA",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB2T193PE23VHTV1P0K6FFC1": {
+          "branch_01MB57CK15239VBM0RMNACTZBT": {
             "evidence_only": true,
-            "id": "branch_01MB2T193PE23VHTV1P0K6FFC1",
-            "intent_id": "intent:change_01MB2T1904HWJJ3A5PB18FNYV0",
+            "id": "branch_01MB57CK15239VBM0RMNACTZBT",
+            "intent_id": "intent:change_01MB57CJRY2TRC0M493HFTTBCA",
             "steps": [
               {
                 "action": "trajectory.record",
-                "command": "git diff --cached --check",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "docs/sources.json",
-                  "docs/search-index.json",
-                  ".github/workflows/docs-publish.yml",
-                  "tests/docs_portal_test.ts",
-                  "scripts/build-docs.ts",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  "docs/sources.json",
-                  "docs-inputs/darkmatter/docs/amnion-and-tui.md",
-                  "docs-inputs/darkmatter/docs/architecture.md",
-                  "docs-inputs/darkmatter/docs/cli-and-troubleshooting.md",
-                  "docs-inputs/darkmatter/docs/docs.json",
-                  "docs-inputs/darkmatter/docs/first-investigation.md",
-                  "docs-inputs/darkmatter/docs/getting-started.md",
-                  "docs-inputs/darkmatter/docs/images/matrix.png",
-                  "docs-inputs/darkmatter/docs/images/observatory.png",
-                  "docs-inputs/darkmatter/docs/images/spacetime.png",
-                  "docs-inputs/darkmatter/docs/index.md",
-                  "docs-inputs/darkmatter/docs/new-project.md",
-                  "docs-inputs/darkmatter/docs/teams-and-darkmatter-pro.md",
-                  "docs-inputs/darkmatter/docs/views-and-navigation.md",
-                  "docs-inputs/darkmatter/portal-docs-export.manifest.json"
+                  "marketplace/storefront.mjs",
+                  "services/storefront.mjs"
                 ],
                 "proof_refs": [
-                  "reviewed-export-membership",
-                  "staged-diff",
-                  "reviewed-command-inventory"
+                  "orientation"
                 ],
                 "scope": [
-                  "docs"
+                  "root"
                 ],
                 "sequence": 4,
                 "validation_findings": []
               },
               {
                 "action": "trajectory.record",
-                "command": "git diff --cached --check",
+                "command": "deno test --allow-read=. --no-remote --no-npm tests/",
                 "custody_event_id": "event:5",
                 "observations": [
-                  "tests/publication_provenance_test.ts",
-                  "docs/sources.json",
-                  "docs/search-index.json",
-                  ".github/workflows/docs-publish.yml",
-                  "tests/docs_portal_test.ts",
-                  "scripts/build-docs.ts",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  "docs/sources.json",
-                  "docs-inputs/darkmatter/docs/amnion-and-tui.md",
-                  "docs-inputs/darkmatter/docs/architecture.md",
-                  "docs-inputs/darkmatter/docs/cli-and-troubleshooting.md",
-                  "docs-inputs/darkmatter/docs/docs.json",
-                  "docs-inputs/darkmatter/docs/first-investigation.md",
-                  "docs-inputs/darkmatter/docs/getting-started.md",
-                  "docs-inputs/darkmatter/docs/images/matrix.png",
-                  "docs-inputs/darkmatter/docs/images/observatory.png",
-                  "docs-inputs/darkmatter/docs/images/spacetime.png",
-                  "docs-inputs/darkmatter/docs/index.md",
-                  "docs-inputs/darkmatter/docs/new-project.md",
-                  "docs-inputs/darkmatter/docs/teams-and-darkmatter-pro.md",
-                  "docs-inputs/darkmatter/docs/views-and-navigation.md",
-                  "docs-inputs/darkmatter/portal-docs-export.manifest.json"
+                  "marketplace/catalog.mjs",
+                  "marketplace/first-runs.json",
+                  "marketplace/index.html",
+                  "marketplace/index.json",
+                  "marketplace/storefront.css",
+                  "marketplace/storefront.mjs",
+                  "marketplace/workflows.mjs",
+                  "services/ai-readiness-assessment/index.html",
+                  "services/custom-intelligence-engineering/index.html",
+                  "services/embedded-ai-engineering/index.html",
+                  "services/engineering-organization-assessment/index.html",
+                  "services/engineering-transformation/index.html",
+                  "services/enterprise-ai-integration/index.html",
+                  "services/fractional-cto/index.html",
+                  "services/governed-ai-adoption/index.html",
+                  "services/index.html",
+                  "services/managed-engineering-capability/index.html",
+                  "services/security-governance-integration/index.html",
+                  "services/services.css",
+                  "services/software-integrity-audit/index.html",
+                  "services/storefront.mjs",
+                  "tests/marketplace_storefront_appstore_test.ts",
+                  "tests/plugin_workflows_test.ts",
+                  "marketplace/catalog.mjs",
+                  "marketplace/first-runs.json",
+                  "marketplace/index.html",
+                  "marketplace/index.json",
+                  "marketplace/storefront.css",
+                  "marketplace/storefront.mjs",
+                  "marketplace/workflows.mjs",
+                  "services/ai-readiness-assessment/index.html",
+                  "services/custom-intelligence-engineering/index.html",
+                  "services/embedded-ai-engineering/index.html",
+                  "services/engineering-organization-assessment/index.html",
+                  "services/engineering-transformation/index.html",
+                  "services/enterprise-ai-integration/index.html",
+                  "services/fractional-cto/index.html",
+                  "services/governed-ai-adoption/index.html",
+                  "services/index.html",
+                  "services/managed-engineering-capability/index.html",
+                  "services/security-governance-integration/index.html",
+                  "services/services.css",
+                  "services/software-integrity-audit/index.html",
+                  "services/storefront.mjs",
+                  "tests/marketplace_storefront_appstore_test.ts",
+                  "tests/plugin_workflows_test.ts",
+                  "159 website tests passed. The eight public examples match the official SDK. Tested service search and deep links at desktop and mobile widths."
                 ],
                 "proof_refs": [
-                  "reviewed-export-membership",
-                  "staged-diff",
-                  "reviewed-command-inventory"
+                  "plugin-workflows"
                 ],
                 "scope": [
-                  "docs"
+                  "root"
                 ],
                 "sequence": 5,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "deno test --allow-read=. tests/",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "services/services.css",
+                  "marketplace/storefront.mjs",
+                  "services/governed-ai-adoption/handoff.mjs",
+                  "services/governed-ai-adoption/index.html",
+                  "marketplace/storefront.mjs",
+                  "tests/plugin_workflows_test.ts",
+                  "All 160 Deno tests passed. The Handoff guide opens the pilot replay. The original matched, the one-word edit yielded the recorded digest mismatch and restore matched at both widths. Synthetic data, no live orders."
+                ],
+                "proof_refs": [
+                  "pilot_handoff"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "tool": "Headless Chrome test at widths 1280 and 390",
                 "validation_findings": []
               }
             ]
@@ -556,52 +482,79 @@
         }
       },
       "declared_commands": [
-        "git diff --cached --check",
-        "git diff --cached --exit-code -- docs/darkmatter docs/search-index.json"
+        "deno test --allow-read=. --no-remote --no-npm tests/",
+        "deno test --allow-read=. tests/"
       ],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        ".github/workflows/docs-publish.yml",
-        "docs/search-index.json",
-        "docs/sources.json",
-        "scripts/build-docs.ts",
-        "tests/docs_portal_test.ts",
-        "tests/publication_provenance_test.ts"
+      "evidence": [
+        "159 website tests passed. The eight public examples match the official SDK. Tested service search and deep links at desktop and mobile widths.",
+        "All 160 Deno tests passed. The Handoff guide opens the pilot replay. The original matched, the one-word edit yielded the recorded digest mismatch and restore matched at both widths. Synthetic data, no live orders."
       ],
-      "intent_id": "intent:change_01MB2T1904HWJJ3A5PB18FNYV0",
+      "inspected_files": [
+        "marketplace/catalog.mjs",
+        "marketplace/first-runs.json",
+        "marketplace/index.html",
+        "marketplace/index.json",
+        "marketplace/storefront.css",
+        "marketplace/storefront.mjs",
+        "marketplace/workflows.mjs",
+        "services/ai-readiness-assessment/index.html",
+        "services/custom-intelligence-engineering/index.html",
+        "services/embedded-ai-engineering/index.html",
+        "services/engineering-organization-assessment/index.html",
+        "services/engineering-transformation/index.html",
+        "services/enterprise-ai-integration/index.html",
+        "services/fractional-cto/index.html",
+        "services/governed-ai-adoption/index.html",
+        "services/index.html",
+        "services/managed-engineering-capability/index.html",
+        "services/security-governance-integration/index.html",
+        "services/services.css",
+        "services/software-integrity-audit/index.html",
+        "services/storefront.mjs",
+        "tests/marketplace_storefront_appstore_test.ts",
+        "tests/plugin_workflows_test.ts"
+      ],
+      "intent_id": "intent:change_01MB57CJRY2TRC0M493HFTTBCA",
       "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".decapod/managed/specs/SECURITY.md",
-        "docs-inputs/darkmatter/docs/amnion-and-tui.md",
-        "docs-inputs/darkmatter/docs/architecture.md",
-        "docs-inputs/darkmatter/docs/cli-and-troubleshooting.md",
-        "docs-inputs/darkmatter/docs/docs.json",
-        "docs-inputs/darkmatter/docs/first-investigation.md",
-        "docs-inputs/darkmatter/docs/getting-started.md",
-        "docs-inputs/darkmatter/docs/images/matrix.png",
-        "docs-inputs/darkmatter/docs/images/observatory.png",
-        "docs-inputs/darkmatter/docs/images/spacetime.png",
-        "docs-inputs/darkmatter/docs/index.md",
-        "docs-inputs/darkmatter/docs/new-project.md",
-        "docs-inputs/darkmatter/docs/teams-and-darkmatter-pro.md",
-        "docs-inputs/darkmatter/docs/views-and-navigation.md",
-        "docs-inputs/darkmatter/portal-docs-export.manifest.json",
-        "docs/sources.json"
+        "marketplace/catalog.mjs",
+        "marketplace/first-runs.json",
+        "marketplace/index.html",
+        "marketplace/index.json",
+        "marketplace/storefront.css",
+        "marketplace/storefront.mjs",
+        "marketplace/workflows.mjs",
+        "services/ai-readiness-assessment/index.html",
+        "services/custom-intelligence-engineering/index.html",
+        "services/embedded-ai-engineering/index.html",
+        "services/engineering-organization-assessment/index.html",
+        "services/engineering-transformation/index.html",
+        "services/enterprise-ai-integration/index.html",
+        "services/fractional-cto/index.html",
+        "services/governed-ai-adoption/handoff.mjs",
+        "services/governed-ai-adoption/index.html",
+        "services/index.html",
+        "services/managed-engineering-capability/index.html",
+        "services/security-governance-integration/index.html",
+        "services/services.css",
+        "services/software-integrity-audit/index.html",
+        "services/storefront.mjs",
+        "tests/marketplace_storefront_appstore_test.ts",
+        "tests/plugin_workflows_test.ts"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "docs"
+        "root"
       ],
-      "run_id": "branch_01MB2T193PE23VHTV1P0K6FFC1",
+      "run_id": "branch_01MB57CK15239VBM0RMNACTZBT",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01mb2t08kd1y84g6",
-      "tool_calls": [],
+      "task_id": "cicd_01mb57a5rb58qcdv",
+      "tool_calls": [
+        "Headless Chrome test at widths 1280 and 390"
+      ],
       "unresolved_assumptions": []
     }
   }

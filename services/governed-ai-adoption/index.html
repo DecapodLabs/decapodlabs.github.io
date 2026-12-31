@@ -29,9 +29,10 @@
 <link rel="icon" type="image/png" sizes="128x128" href="/assets/favicon.png?v=b130270d">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=b130270d">
 <link rel="stylesheet" href="/styles.css?v=20261225-molecular&amp;mark=b130270d">
-<link rel="stylesheet" href="/services/services.css" integrity="sha384-SipRlcg7o9uD2uyIJ34hEG/fitNL0iVosHmfNE42BWXPkNhkIrt1exlW5uAgx6xQ" crossorigin="anonymous">
+<link rel="stylesheet" href="/services/services.css" integrity="sha384-l3qXvAnMWJxYbSFAQqmAe2qBfpL3sX9po3ooJ+A4O/as5fDZuXaYk8dP3qsiEU3V" crossorigin="anonymous">
 <script src="/main.js?v=20261226-ainative&amp;mark=b130270d" defer></script>
-<script type="module" src="/services/storefront.mjs" integrity="sha384-sawr58vFrbArqYxEqUGDzo48sGbk2b10dGk3iziT2aGtaAjQyEtDa4wELYwqhjYY" crossorigin="anonymous"></script>
+<script type="module" src="/services/storefront.mjs" integrity="sha384-0QswJk9Gvl7Z4NgFHkdPc1McjHMbtj2hSyTgq3g3x9oBuqze/I8eAJW9KkmUd478" crossorigin="anonymous"></script>
+<script type="module" src="/services/governed-ai-adoption/handoff.mjs" integrity="sha384-NenKPgcxCPEjQ1fDeoBXSN2QK6rk7H1peofXzRMBexaggfIf0VVF6cF+702OG/os" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -121,13 +122,13 @@
           <span aria-hidden="true">/</span>
           <span aria-current="page">Governed AI Adoption</span>
         </nav>
-        <p class="svc-eyebrow">30-DAY PILOT · FRAGMENTED TOOLING</p>
+        <p class="svc-eyebrow">30-DAY PILOT · 1–3 REPOSITORIES</p>
         <h1 id="offerHeroHeading">Governed AI Adoption</h1>
-        <p class="svc-hero-lead">A structured 30-day (4-week) production pilot establishing governed multi-agent workflows, living specifications, isolated worktrees, and commit-bound verification on your core repositories.</p>
+        <p class="svc-hero-lead">Bring the last pull request your team had to investigate. In 30 days, we’ll help your reviewers find the original decision, identify the exact commit and repeat the checks with your existing coding agents.</p>
         <div class="svc-hero-actions">
-          <a class="svc-btn-primary" href="/contact/?service=governed-ai-adoption">Inquire about this engagement</a>
+          <a class="svc-btn-primary" href="/contact/?service=governed-ai-adoption">Scope a pilot</a>
           <a class="svc-btn-secondary" href="#qualification-gate">Qualification &amp; purchase gate</a>
-          <a class="svc-btn-secondary" href="/services/">All 11 services</a>
+          <a class="svc-btn-secondary" href="#one-word-test">Try the one-word test</a>
         </div>
       </div>
 
@@ -157,23 +158,50 @@
     </div>
   </section>
 
+  <section class="svc-band svc-band-paper" id="one-word-test" aria-labelledby="handoffHeading">
+    <div class="wrap">
+      <div class="svc-detail-grid">
+        <div class="svc-section-head">
+          <span class="svc-section-kicker">Try it here · Synthetic example</span>
+          <h2 id="handoffHeading">Would you catch a one-word edit?</h2>
+          <p>An agent fixed the cart. Did anyone test guest checkout?</p>
+          <p><strong>Memoria</strong> recovered a proposed note with the open risk. <strong>Darkmatter</strong> matched the checkout component to the Git revision. The <a class="svc-link-inline" href="/marketplace/#official.handoff">Decapod Handoff plugin</a> detected the edit offline.</p>
+          <p>Your browser checks the report against its saved checksum. A match can’t prove the code works or approve a release.</p>
+          <p><a class="svc-link-inline" href="/contact/?service=governed-ai-adoption">Talk through a handoff from your team →</a></p>
+        </div>
+        <article class="svc-detail-card">
+          <span class="svc-section-kicker">Handoff · CART-42 · c09afb925211</span>
+          <h3>Guest checkout is <mark id="handoffWord">untested</mark>.</h3>
+          <button type="button" class="svc-btn-primary" id="editHandoff" hidden>Change to “verified”</button>
+          <p id="handoffVerdict" role="status">The original report matched. Changing “untested” to “verified” changed the checksum.</p>
+          <details id="handoffEvidence" hidden>
+            <summary>Compare checksums and inspect the report</summary>
+            <p>Recorded SHA-256</p><code id="handoffReference"></code>
+            <p>Displayed SHA-256</p><code id="handoffDigest"></code>
+            <pre id="handoffMarkdown"></pre>
+          </details>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <section class="svc-band" aria-labelledby="problemScopeHeading">
     <div class="wrap">
       <div class="svc-section-head">
         <p class="svc-section-kicker">PROBLEM &amp; TECHNICAL SCOPE</p>
-        <h2 id="problemScopeHeading">Built to resolve Fragmented Tooling with measurable artifacts.</h2>
+        <h2 id="problemScopeHeading">How your team will run the pilot</h2>
       </div>
 
       <div class="svc-detail-grid">
         <article class="svc-detail-card">
-          <h2>Buyer problem addressed</h2>
-          <p>Most AI coding pilots stall at ad-hoc individual experimentation because teams lack shared specifications, isolated execution boundaries, and commit-bound verification. Engineers need a structured 30-day path that proves governed multi-agent delivery on real production work.</p>
+          <h2>Where reviews slow down</h2>
+          <p>When an agent hands off a patch, the reviewer may have to piece together chat history, tickets and CI logs. We’ll trace a recent review together, then measure how long it takes the next engineer to recover the decision and rerun the checks.</p>
           <p><strong>Commitment model:</strong> Qualified 30-day (4-week) fixed pilot SOW.</p>
         </article>
 
         <article class="svc-detail-card">
-          <h2>Scope &amp; core workstreams</h2>
-          <p>Executed as a tightly structured 30-day (4-week) engagement on 1-3 target repositories with a dedicated cohort of your engineers:</p>
+          <h2>Your 30 days</h2>
+          <p>Your engineers work with us on one to three repositories.</p>
           <ul class="svc-clean-list">
             <li>Week 1 (Baseline &amp; Rules): Repository readiness baseline, BYOA/BYOH harness integration, and living spec seeding</li>
             <li>Week 2 (Custody &amp; Proof): Isolated Git worktree custody, commit-bound verification gates, and Git-native Memoria memory setup</li>
@@ -257,6 +285,14 @@
         <h2 id="relatedServicesHeading">Adjacent services in the Decapod Labs catalog.</h2>
       </div>
 
+      <aside class="svc-plugin-example" aria-label="Related Marketplace example">
+        <div>
+          <span class="svc-section-kicker">OPTIONAL PLUGIN · OH MY SANDBOX</span>
+          <h3>Preview a workload profile</h3>
+          <p>Generate a proposed profile with a memory limit and execution deadline. Plugin access is separate from this engagement.</p>
+        </div>
+        <a class="svc-btn-paper" href="/marketplace/#official.oh-my-sandbox">View Decapod example ↗</a>
+      </aside>
       <div class="svc-related-grid">
         <article class="svc-related-card">
           <div class="svc-offer-meta-top">

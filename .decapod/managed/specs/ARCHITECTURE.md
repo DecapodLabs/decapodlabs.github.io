@@ -1,5 +1,9 @@
 # Architecture
 
+## Marketplace plugin workflows
+
+`marketplace/workflows.mjs` joins service slugs to eight public plugin examples in `marketplace/first-runs.json`. This snapshot contains synthetic operation payloads from the official binaries. `marketplace/storefront.mjs` renders the task picker and guides and consumes normalized account state once. `services/storefront.mjs` intersects tier and text filters locally. Each service keeps a static route to its example. The adoption page loads a separate integrity-pinned module with synthetic Handoff Markdown and a recorded digest. It computes SHA-256 in the browser and displays the two reports in turn.
+
 ## Deterministic Frontier-Lab Open Graph Rendering & Social Metadata Architecture (`cicd_01mb24p8wt3hkcc6`)
 
 - **2x Supersampled Architectural Vector Pipeline (`scripts/generate-social.py`, `scripts/render-essay-bookplates.py`):** Verifies exact SHA-256 digests of canonical `assets/logo-b.png` (`59ffd1da...`) and `assets/decapod-labs-mark.png` (`d0616553...`) against both pinned script constants and `assets/brand-provenance.json` before rendering. Draws Obsidian architectural frames, precision corner reticles, coordinate grids, orbital lattices, 5-tier evidence strata, macOS diff-custody schematics, signed extension capsule matrices, and bespoke essay geometric motifs at 2x resolution (`2400x1260`) downsampled via Lanczos onto `1200x630` RGB PNG canvases, paired with hinted FreeType typography (`assets/fonts/Lato-*.ttf` and system/DejaVu monospace fallback) and zero substitute `draw.text("DECAPOD LABS")` wordmarks. Visual inspection confirmed `assets/icons/clack.png` depicts an illustrated crab, so `assets/covers/clack-social.png` composes canonical `logo-b.png` + `decapod-labs-mark.png` + an architectural macOS multi-agent diff-review workstation panel while leaving `assets/icons/clack.png` and `clack/siltwick.webp` untouched on disk.
@@ -704,8 +708,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `48af4a0166e096418ede683f66eab01fc9f77521f4a68da53e4db1e73c73338e`
-- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (16 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (34 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `eba485db0022e42da78a874bf080175e80f8fb1b1c171a6b45f9d40926c4eb00`
+- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (35 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

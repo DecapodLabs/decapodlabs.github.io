@@ -29,9 +29,9 @@
 <link rel="icon" type="image/png" sizes="128x128" href="/assets/favicon.png?v=b130270d">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=b130270d">
 <link rel="stylesheet" href="/styles.css?v=20261225-molecular&amp;mark=b130270d">
-<link rel="stylesheet" href="/services/services.css" integrity="sha384-SipRlcg7o9uD2uyIJ34hEG/fitNL0iVosHmfNE42BWXPkNhkIrt1exlW5uAgx6xQ" crossorigin="anonymous">
+<link rel="stylesheet" href="/services/services.css" integrity="sha384-l3qXvAnMWJxYbSFAQqmAe2qBfpL3sX9po3ooJ+A4O/as5fDZuXaYk8dP3qsiEU3V" crossorigin="anonymous">
 <script src="/main.js?v=20261226-ainative&amp;mark=b130270d" defer></script>
-<script type="module" src="/services/storefront.mjs" integrity="sha384-sawr58vFrbArqYxEqUGDzo48sGbk2b10dGk3iziT2aGtaAjQyEtDa4wELYwqhjYY" crossorigin="anonymous"></script>
+<script type="module" src="/services/storefront.mjs" integrity="sha384-0QswJk9Gvl7Z4NgFHkdPc1McjHMbtj2hSyTgq3g3x9oBuqze/I8eAJW9KkmUd478" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -125,8 +125,8 @@
     <div class="wrap svc-hero-grid">
       <div>
         <p class="svc-eyebrow">DECAPOD LABS SERVICES · ENGINEERING &amp; GOVERNANCE</p>
-        <h1 id="servicesHeroHeading">Engineering services for accountable AI software delivery.</h1>
-        <p class="svc-hero-lead">Move from fragmented agent experiments to disciplined, verifiable engineering execution. Every engagement is structured around concrete repository deliverables, clear acceptance criteria, BYOA/BYOH interoperability, and 100% customer ownership of custom code and institutional knowledge.</p>
+        <h1 id="servicesHeroHeading">Bring AI into your engineering workflow.</h1>
+        <p class="svc-hero-lead">Find the gaps in your delivery process, run a pilot on one repository, or bring in engineers to build alongside your team. Keep your coding agents, infrastructure and custom code.</p>
         <div class="svc-hero-actions">
           <a class="svc-btn-primary" href="#catalog">Explore all 11 services</a>
           <a class="svc-btn-secondary" href="#procurement-faq">Procurement, Security &amp; IP FAQ</a>
@@ -135,7 +135,7 @@
       </div>
 
       <aside class="svc-hero-ledger" aria-label="Services commercial posture">
-        <h2>Commercial &amp; Operating Boundaries</h2>
+        <h2>How engagements work</h2>
         <ul class="svc-ledger-list">
           <li><strong>Catalog scope</strong><span>11 fixed, custom &amp; recurring offers</span></li>
           <li><strong>Software separation</strong><span>Decapod &amp; Memoria stay free local OSS</span></li>
@@ -214,11 +214,16 @@
   <section class="svc-band svc-band-paper" id="catalog" aria-labelledby="catalogHeading">
     <div class="wrap">
       <div class="svc-section-head">
-        <p class="svc-section-kicker">CANONICAL SERVICE CATALOG · 11 OFFERS</p>
-        <h2 id="catalogHeading">Transparent starting prices, explicit gates, and concrete deliverables.</h2>
-        <p>Filter by engagement model or open any individual service specification to inspect exact scope, exclusions, qualification gates, acceptance criteria, and IP boundaries.</p>
+        <p class="svc-section-kicker">SERVICE CATALOG · 11 ENGAGEMENTS</p>
+        <h2 id="catalogHeading">Compare scope, price and timing.</h2>
+        <p>Search by goal, filter by engagement type or explore a related plugin. Services and software are available separately.</p>
       </div>
 
+      <div class="svc-search" id="serviceFinder" hidden>
+        <label for="serviceQuery">Find a service</label>
+        <input type="search" id="serviceQuery" placeholder="Search by goal, service or plugin" aria-controls="servicesCatalogGrid">
+        <button type="button" class="svc-filter-btn" id="clearServices">Clear filters</button>
+      </div>
       <div class="svc-filter-bar">
         <div id="servicesTierFilters" class="svc-filter-group" role="group" aria-label="Filter services by engagement tier">
           <button type="button" class="svc-filter-btn is-active" data-tier-filter="all" aria-pressed="true" aria-controls="servicesCatalogGrid">All (11)</button>
@@ -227,7 +232,7 @@
           <button type="button" class="svc-filter-btn" data-tier-filter="custom" aria-pressed="false" aria-controls="servicesCatalogGrid">Custom Engineering (4)</button>
           <button type="button" class="svc-filter-btn" data-tier-filter="recurring" aria-pressed="false" aria-controls="servicesCatalogGrid">Recurring Leadership &amp; Capability (3)</button>
         </div>
-        <p id="servicesFilterStatus" class="svc-filter-status" role="status" aria-live="polite">Showing all 11 canonical services.</p>
+        <p id="servicesFilterStatus" class="svc-filter-status" role="status" aria-live="polite">Showing all 11 services.</p>
       </div>
 
       <div id="servicesCatalogGrid" class="svc-catalog-grid">

@@ -16,7 +16,7 @@
     {
       "state": "available",
       "label": "Verified release",
-      "summary": "Reviewed release metadata is listed; binary acquisition requires decapod ext signature verification and paid actions require an authoritative matching offer.",
+      "summary": "Reviewed release metadata is listed; binary acquisition requires decapod marketplace signature verification and paid actions require an authoritative matching offer.",
       "can_install": false,
       "can_purchase": false
     },
