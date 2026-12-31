@@ -200,6 +200,15 @@
         "tests/docs_portal_test.ts",
         "tests/portable_links_test.ts"
       ]
+    },
+    {
+      "id": "omni-links-release",
+      "summary": "Align the four governed website entrypoints with Decapod 0.207.0",
+      "input_digest": "sha256:0dcbba23e17a91887a1469af873e5f6f61a6f576379bbe72bc7bcbac7f21fe28",
+      "proof_refs": [
+        "tests/docs_portal_test.ts",
+        "tests/portable_links_test.ts"
+      ]
     }
   ],
   "intents": {
@@ -246,7 +255,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "The portal links the reviewed repository objects directly, while rewriteLink resolves out-of-book Memoria source citations.",
           "reviewed_code_fingerprint": "bec82aaa9515329c91cd3e4cba18bc5f81874d58b9f2eac75eddae3734ef3a8d",
-          "reviewed_diff_fingerprint": "1edf03e3455479e8401f86d42c024f32952a362702c0d8e93e96197cff806fb1",
+          "reviewed_diff_fingerprint": "53cc551b94e1f032630f809dbdd33823f4ffb15ef074f5ae1492dc3dd4a6d7a4",
           "spec_material_hash": "62bfbe06980ca95ae6a41890359c8d4dbc104534eaffd889697194858d1460c3"
         },
         {
@@ -254,7 +263,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "The stable research fragment connects readers to the packet, checksums, reports and pinned and current continuity guides.",
           "reviewed_code_fingerprint": "bec82aaa9515329c91cd3e4cba18bc5f81874d58b9f2eac75eddae3734ef3a8d",
-          "reviewed_diff_fingerprint": "1edf03e3455479e8401f86d42c024f32952a362702c0d8e93e96197cff806fb1",
+          "reviewed_diff_fingerprint": "53cc551b94e1f032630f809dbdd33823f4ffb15ef074f5ae1492dc3dd4a6d7a4",
           "spec_material_hash": "2b2de44072649c008bdddab4fe6afb9f4290edc79a4c4d6c0864b40658e81954"
         },
         {
@@ -262,7 +271,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "The new read-only CI workflow checks pull requests and main. The publisher also runs the portable link check before writing updated docs.",
           "reviewed_code_fingerprint": "bec82aaa9515329c91cd3e4cba18bc5f81874d58b9f2eac75eddae3734ef3a8d",
-          "reviewed_diff_fingerprint": "1edf03e3455479e8401f86d42c024f32952a362702c0d8e93e96197cff806fb1",
+          "reviewed_diff_fingerprint": "53cc551b94e1f032630f809dbdd33823f4ffb15ef074f5ae1492dc3dd4a6d7a4",
           "spec_material_hash": "59c161899f0029c2407deba302763bd37e3e02350a8d29cbcac5263124a6f41e"
         },
         {
@@ -270,7 +279,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "No credentialed fetch or executable reference resolution is needed. The scanner permits only the exact two historical data files by path and digest.",
           "reviewed_code_fingerprint": "bec82aaa9515329c91cd3e4cba18bc5f81874d58b9f2eac75eddae3734ef3a8d",
-          "reviewed_diff_fingerprint": "1edf03e3455479e8401f86d42c024f32952a362702c0d8e93e96197cff806fb1",
+          "reviewed_diff_fingerprint": "53cc551b94e1f032630f809dbdd33823f4ffb15ef074f5ae1492dc3dd4a6d7a4",
           "spec_material_hash": "45e73b6d8c5444b606df16c4f39edf6581e96bf65e164a55ff346f994a9e5d62"
         }
       ],
@@ -282,14 +291,14 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798702971Z"
+      "updated_at": "1798703273Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch",
         "Public evidence only. Preserve the byte-pinned portal export and archived control records. Hosted agent sessions remain historical."
       ],
-      "artifact_hash": "sha256:19095835b26a9e2e7ea0b324a6253b4168de2c016d23540e3ea3810df5c247c9",
+      "artifact_hash": "sha256:003e68f7a395a10b377815e69475f4f02c74c666c1ba1a5d525e756aaf845a11",
       "checks": [
         {
           "name": "bundle-integrity",
@@ -297,6 +306,14 @@
         },
         {
           "name": "confidentiality",
+          "status": "passed"
+        },
+        {
+          "name": "public-pages",
+          "status": "passed"
+        },
+        {
+          "name": "rendered-documentation",
           "status": "passed"
         },
         {
@@ -329,10 +346,17 @@
             "intent_id": "intent:change_01MB5FSFQ7B23HS953HYC47GCK",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MB5FSG2PB7CVB716KG98TNKH",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MB5FSFQ7B23HS953HYC47GCK",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB5FSG2PB7CVB716KG98TNKH": {
@@ -371,15 +395,43 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "deno test --no-remote --no-npm --allow-read=. tests/",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "AGENTS.md",
+                  "GEMINI.md",
+                  "CODEX.md",
+                  "CLAUDE.md",
+                  "All 164 repository tests passed. Rendering from clean public Decapod and Memoria candidate clones produced 59 guides. All 27 selected publication and documentation checks passed with those pages, and 155 external content destinations returned 200.",
+                  "Initial validation flagged the inherited release pin. Generated the four canonical entrypoints using Decapod 0.207.0 and refreshed the manifest. Exact workbranch validation remains required."
+                ],
+                "proof_refs": [
+                  "public-pages",
+                  "rendered-documentation"
+                ],
+                "scope": [
+                  "Website, docs generation, publication checks and evidence links",
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "decapod validate",
+        "deno test --no-remote --no-npm --allow-read=. tests/"
+      ],
       "destination": "pull request",
       "evidence": [
+        "All 164 repository tests passed. Rendering from clean public Decapod and Memoria candidate clones produced 59 guides. All 27 selected publication and documentation checks passed with those pages, and 155 external content destinations returned 200.",
         "Independently downloaded 17 files at research 58cee336. All checksums and both replay modes passed from fresh disposable directories, including the rejected baseline, synthetic correction and three native store clones.",
+        "Initial validation flagged the inherited release pin. Generated the four canonical entrypoints using Decapod 0.207.0 and refreshed the manifest. Exact workbranch validation remains required.",
         "The first full suite identified an ambiguous portal locator. Linking the public preview with the immutable parent manifest restored the confidentiality check without editing the gate.",
         "The signed-out baseline crawl found six missing source destinations and one generated fragment mismatch. Two unavailable historical temporary arguments are identified by original receipt digest in docs/provenance-projections.md."
       ],
@@ -392,6 +444,10 @@
       "intent_id": "intent:change_01MB5FSFQ7B23HS953HYC47GCK",
       "modified_files": [
         ".github/workflows/public-evidence.yml",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "CODEX.md",
+        "GEMINI.md",
         "gate/index.html",
         "llms.txt",
         "research/index.html",
