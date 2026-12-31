@@ -196,13 +196,14 @@ memoria --store ./memoria setup</code></pre></div>
 <hr>
 <h2 id="building-the-standalone-binary-from-source">Building the Standalone Binary From Source<a class="docs-anchor" href="#building-the-standalone-binary-from-source" aria-label="Link to Building the Standalone Binary From Source">#</a></h2>
 <p>If you are building from source on macOS or Linux (requires Git and Rust 2021 edition):</p>
-<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>git clone https://github.com/DecapodLabs/memoria.git /tmp/memoria-src
-cd /tmp/memoria-src
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>source_dir=&quot;$(mktemp -d)&quot;
+git clone https://github.com/DecapodLabs/memoria.git &quot;$source_dir&quot;
+cd &quot;$source_dir&quot;
 cargo build --release --locked
 mkdir -p ~/.local/bin
 cp target/release/memoria ~/.local/bin/memoria
-memoria --version</code></pre></div>
-<p>After copying <code>memoria</code> into <code>~/.local/bin/memoria</code>, you can delete <code>/tmp/memoria-src</code>, the binary has zero runtime dependency on Cargo, Rust, or the source checkout.</p>
+~/.local/bin/memoria --version</code></pre></div>
+<p>Once you verify the installed binary, leave the temporary directory. You can delete the checkout at <code>&quot;$source_dir&quot;</code>. The binary runs independently of Cargo, Rust and the source checkout.</p>
 <hr>
 <h2 id="global-store-selection">Global Store Selection<a class="docs-anchor" href="#global-store-selection" aria-label="Link to Global Store Selection">#</a></h2>
 <p>Run <code>memoria</code> from any directory without <code>cd</code>:</p>
