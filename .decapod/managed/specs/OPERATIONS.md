@@ -1,5 +1,9 @@
 # Operations
 
+## Omnigent evidence
+
+When updating the reproduction citations, verify each immutable target and its checksums anonymously before changing the study card, essay and discovery guide. Keep the reviewed Memoria source revision in scripts/build-docs.ts and docs/memoria/examples/index.html aligned. The public-evidence workflow runs offline checks on pull requests and main pushes. The scheduled docs publisher also checks regenerated links before committing.
+
 ## Unified Services Storefront & Institutional Uplift Qualification (`code_01mb2efaxx6pzgj1`)
 
 - **Dual-Root Static Site Verification & Full 31-Suite Offline Deno Qualification (`scripts/check-site.ts`, `.decapod/config.toml`, `tests/services_storefront_test.ts`, `tests/nav_marketplace_eliteness_test.ts`, `tests/molecular_continuity_test.ts`, `tests/marketplace_storefront_appstore_test.ts`, `tests/research_publications_386_test.ts`):** Verify BOTH Pass 1 (accepted `origin/main` `scripts/check-site.ts`, `sri_verified: 4`) and Pass 2 (candidate `scripts/check-site.ts`, `documents: 30`, `marketplace_first_nav_docs: 16`, `services_offers: 11`, `sri_verified: 28`, `sitemap_urls: 89`) plus all 31 offline Deno test suites (`150/150` passing) with reconciled `[proof.required_profile].reviewed_sources_digest` in `.decapod/config.toml` and zero changes to `cloud-app-manifest.json`'s 106 portal files.
@@ -262,15 +266,15 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Operational/deployment/workflow surfaces (3): `.github/workflows/docs-publish.yml`, `.github/workflows/marketplace-live-smoke.yml`, `.github/workflows/site-bootstrap.yml`
+- Operational/deployment/workflow surfaces (4): `.github/workflows/docs-publish.yml`, `.github/workflows/marketplace-live-smoke.yml`, `.github/workflows/public-evidence.yml`, `.github/workflows/site-bootstrap.yml`
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `eba485db0022e42da78a874bf080175e80f8fb1b1c171a6b45f9d40926c4eb00`
-- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (35 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `c06536d429076a23ab9e0f653f6a77553d8c2c412eb17c42061a0407f8ee63cf`
+- Significant implementation surfaces: `.github/` (4 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (37 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

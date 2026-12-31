@@ -17,7 +17,9 @@ import {
 } from '../services/catalog.mjs';
 import { verifyLaunch } from './check-launch.ts';
 import { checkDocsInputs } from '../tests/support/docs-export.ts';
+import { checkPublicLinks } from '../tests/support/portable-links.ts';
 await checkDocsInputs();
+const publicLinks = await checkPublicLinks();
 const origin = 'https://site.invalid';
 const publicOrigin = 'https://decapodlabs.ai';
 const documents = new Map<string, string[]>();
@@ -605,4 +607,4 @@ if (!tamperedRejected) throw Error('creator_tampered_draft_was_admitted');
 for (const script of ['main.js', 'pricing.js']) new Function(await Deno.readTextFile(script));
 if (!localAssets || !anchors) throw Error('unexpected_document_shape');
 await verifyLaunch();
-console.log(JSON.stringify({scope:'static_source',documents:checkedDocs.length,marketplace_first_nav_docs:marketplaceNavDocs.length,services_offers:servicesCatalog.offers.length,local_assets:localAssets,fragment_links:anchors,json_ld_blocks:jsonLdBlocks,sitemap_urls:sitemapUrls.length,sri_verified:sriVerifiedCount + servicesSriCount,javascript_compiled:true,fragment_resolution_controls:4,hosted_purchase_verified:false}));
+console.log(JSON.stringify({scope:'static_source',publicLinks,documents:checkedDocs.length,marketplace_first_nav_docs:marketplaceNavDocs.length,services_offers:servicesCatalog.offers.length,local_assets:localAssets,fragment_links:anchors,json_ld_blocks:jsonLdBlocks,sitemap_urls:sitemapUrls.length,sri_verified:sriVerifiedCount + servicesSriCount,javascript_compiled:true,fragment_resolution_controls:4,hosted_purchase_verified:false}));

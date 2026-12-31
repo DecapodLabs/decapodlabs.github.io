@@ -644,3 +644,30 @@ Deno.test("#320 Decapod docs render responsive GitHub Sponsors card and button w
     }
   }
 });
+
+Deno.test("Memoria keeps portal fragments and resolves evidence outside the book to reviewed source", async () => {
+  const { products } = JSON.parse(await Deno.readTextFile("docs/sources.json"));
+  const source = products.find((p: { id: string }) => p.id === "memoria");
+  const manifest = {
+    product: "memoria", route_base: "/docs/memoria/", title: "Memoria", tagline: "Guide", description: "Guide",
+    repo: "https://github.com/DecapodLabs/memoria", default_branch: "main", docs_root: "docs",
+    sections: [{ title: "Guide", pages: [{ title: "Guide", slug: "", file: "examples.md" }] }],
+  };
+  const guide = [
+    "# Guide", "## Clients & Boundaries", "[section](examples.md#clients--boundaries)",
+    "[report](benchmarks/issue-212-omnigent-qualification.md#scope)",
+    "[test](../tests/sync.rs)",
+  ].join("\n\n");
+  let page = "";
+  await buildProduct(source, "product", "manifest", [], {
+    readTextFile: async (path) => path === "manifest" ? JSON.stringify(manifest) : guide,
+    fileExists: async () => false,
+    writeTextFile: async (_, content) => { page = content; },
+    copyImages: false,
+  });
+  const published = await Deno.readTextFile("docs/memoria/examples/index.html");
+  const root = published.match(/https:\/\/github\.com\/DecapodLabs\/memoria\/blob\/[a-f0-9]{40}\//)?.[0];
+  if (!root || !page.includes(`href="${root}docs/benchmarks/issue-212-omnigent-qualification.md#scope"`) ||
+    !page.includes(`href="${root}tests/sync.rs"`) || !page.includes('href="/docs/memoria/#clients-boundaries"') ||
+    !page.includes('id="clients-boundaries"')) throw Error("Broken rendered Memoria citation");
+});

@@ -1,5 +1,9 @@
 # Interfaces
 
+## Omnigent evidence
+
+The stable entry point /research/#omnigent-reproduction links the reproduction guide, SHA256SUMS and manifest to the reviewed Decapod and Memoria reports. Readers can choose the pinned continuity chapter or the current /docs/decapod/workflows/clean-clone-continuity/ route. The original report links remain in the essay’s historical evidence list. DL-RES-001 v1 citations pair the research archive PDF digest with its pinned bytes and distinguish the separate portal edition.
+
 ## Marketplace plugin workflows
 
 `/marketplace/#official.handoff` opens the corresponding example without starting checkout. The guide separates release inspection, discovery and sample execution. The install command is reserved for eligible owned releases. The subscription bundle leads to the library. `/services/` accepts local searches for goals, plugin IDs and operations without sending search terms to the server. The Handoff guide links to `/services/governed-ai-adoption/#one-word-test`. The reader can edit one word, compare the checksums and restore the original without an account.
@@ -912,8 +916,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `eba485db0022e42da78a874bf080175e80f8fb1b1c171a6b45f9d40926c4eb00`
-- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (35 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `c06536d429076a23ab9e0f653f6a77553d8c2c412eb17c42061a0407f8ee63cf`
+- Significant implementation surfaces: `.github/` (4 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (37 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
