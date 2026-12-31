@@ -211,6 +211,14 @@ Deno.test('#386 Positive controls: research/index.html, decapod.html, and llms.t
     assert(!PERSONAL_GMAIL_MARKER.test(content), `${label} must contain zero personal gmail addresses`);
   }
 
+  // The separately hosted portal serves a different v1 edition. Tie the
+  // original PDF digest to the archived bytes on every citation surface.
+  const v1Pdf = "https://raw.githubusercontent.com/DecapodLabs/research/b7473caa8deb4d53bf3d68df423a2e547c4e4619/studies/DL-RES-001-accountable-agentic-engineering/archive/v1/Accountable_Agentic_Execution.pdf";
+  for (const page of [researchHtml, decapodHtml, llmsTxt]) {
+    assert(page.includes(v1Pdf), "Missing the archived DL-RES-001 v1 PDF");
+    assert(!page.includes("decapodlabs.ai/accountable-agentic-execution/Accountable_Agentic_Execution.pdf"), "Wrong edition for v1 digest");
+  }
+
   // research/index.html flagship monographs, archival v1 lineage, portfolio, and JSON-LD
   for (const required of [
     'DL-RES-001',
