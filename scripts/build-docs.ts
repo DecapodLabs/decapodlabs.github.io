@@ -199,7 +199,17 @@ function rewriteLink(
   }
   const normalized = normalizeRelativePath(currentFileDir, rawPath);
   if (fileToRoute.has(normalized)) {
-    return fileToRoute.get(normalized)! + (hash ? `#${hash}` : "");
+    // GitHub keeps consecutive hyphens for punctuation. Our slugify
+    // collapses them in rendered headings.
+    return fileToRoute.get(normalized)! + (hash ? `#${hash.replace(/-+/g, "-")}` : "");
+  }
+  // These Memoria references live outside the published chapters. Resolve
+  // against the reviewed source tree, preserving links to individual tests.
+  if (routeBase === "/docs/memoria/") {
+    const source = normalizeRelativePath("docs/" + currentFileDir, rawPath);
+    if (/^(?:docs\/benchmarks\/[\w-]+\.md|tests\/(?:[\w-]+\/)*[\w-]+\.rs)$/.test(source)) {
+      return "https://github.com/DecapodLabs/memoria/blob/3d395119a70fbc6f83109d0556bbc32a04fdd3c3/" + source + (hash ? `#${hash}` : "");
+    }
   }
   if (rawPath.endsWith("/")) {
     const candidate = rawPath.replace(/\/$/, "");

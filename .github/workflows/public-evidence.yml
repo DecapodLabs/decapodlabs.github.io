@@ -1,0 +1,23 @@
+name: Public evidence and documentation links
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.9.8
+      - name: Verify public documents, evidence links and renderer controls
+        run: deno test --no-remote --no-npm --allow-read=. tests/portable_links_test.ts tests/docs_portal_test.ts tests/research_publications_386_test.ts tests/publication_provenance_test.ts

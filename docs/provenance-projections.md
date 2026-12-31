@@ -6,6 +6,21 @@
 
 ---
 
+## Historical evidence limits
+
+The [Decapod 0.201.2 preview](https://decapodlabs.ai/darkmatter/preview/decapodlabs-decapod-v0.201.2.json) retains its [archived portal digest](https://github.com/DecapodLabs/decapodlabs.github.io/blob/e6b53ec5fd8968403c4c795f26656f99555148d8/cloud-app-manifest.json#L38) with SHA-256 `92806e502750f0fe5895a26b673456a16355d8a4b288d72ad5674ea411f228a2`.
+Its open claim `claim:config-and-policy-authority` retains one workstation-only
+reference copied from the [source record](https://github.com/DecapodLabs/decapod/blob/024c69f8447de8643626b7e54ae5c0f50a8b764c/.decapod/governance.json#L253).
+The referenced temporary evidence was unavailable. The record documents the
+claim's origin only and supplies no proof. This separate historical snapshot is
+outside the [Omnigent reproduction bundle](https://decapodlabs.ai/research/#omnigent-reproduction).
+
+An [archived command receipt](https://github.com/DecapodLabs/decapodlabs.github.io/blob/e6b53ec5fd8968403c4c795f26656f99555148d8/evidence/pi-1758-20261117-01/fixture-ledger.json#L14694-L14695)
+for the separate #1758 case records a temporary proof argument.
+The original temporary file was unavailable. The [published record](https://github.com/DecapodLabs/decapodlabs.github.io/blob/e6b53ec5fd8968403c4c795f26656f99555148d8/evidence/pi-1758-20261117-01/publication-record.json#L147-L152)
+identifies the baseline outputs. It does not establish byte identity with that file.
+The receipt retains its original SHA-256 `908e7979526ef101675e2b22864159fae56f98edd09be917f6f36ea1f73aaf12`.
+
 ## 1. Inventory of Published Proof, Case-Study, and Metrics Artifacts
 
 | Surface / Path | Artifact Kind | Canonical Source Reference | Generation / Schema Version | Freshness & Admission Scope |

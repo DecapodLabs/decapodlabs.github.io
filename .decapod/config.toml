@@ -41,7 +41,7 @@ name = "static-source"
 required = true
 
 [proof.repository_contract]
-reviewed_commands_digest = "sha256:6e119707b7e6f567cc0d2732473e7407b5697d924c7f2999165f47641ec5adec"
+reviewed_commands_digest = "sha256:5e99b014a8486d9a66a595864414e851b6b82b960c94b5135745a5de84006d28"
 
 [proof.repository_contract.executions.static-source]
 directory = "."
@@ -71,9 +71,15 @@ commands = []
 reason = "Post-deploy read-only synthetic smoke workflow runs in GitHub Actions after pages-build-deployment completes (or via workflow_dispatch) to verify live https://decapodlabs.ai/marketplace/ SRI parity, hygiene, onboarding config, and two-hop PKCE GitHub OAuth 302 redirects without mutating state; offline validation verifies all positive and negative assertions via tests/marketplace_live_smoke_380_test.ts."
 source = ".github/workflows/marketplace-live-smoke.yml"
 
+[[proof.repository_contract.source_coverage]]
+ci_only = true
+commands = []
+reason = "Read-only GitHub PR and main tests exercise the public content checker, portal renderer, citation and publication contracts. The static-source command also runs the public content checker offline."
+source = ".github/workflows/public-evidence.yml"
+
 [proof.required_profile]
 id = "repo.pr-readiness.v1"
-reviewed_sources_digest = "sha256:6d30c073cbe29775b290b4fdd47c27756d245d1469cd8a82b4b47b369b044f4a"
+reviewed_sources_digest = "sha256:07d3e4b65128d97fcd3a9e5b29c2d5429b7f84d30dd499d09da0546480e0e4de"
 
 [repo]
 architecture_direction = "Architecture is not established by repository shape; inspect entrypoints, components, and their interactions."

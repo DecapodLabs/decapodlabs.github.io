@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "7087eec2469254733e2a1c1367870207d05f3606",
+    "accepted_commit": "e6b53ec5fd8968403c4c795f26656f99555148d8",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -175,62 +175,35 @@
     }
   },
   "change": {
-    "id": "change_01MB57CJRY2TRC0M493HFTTBCA",
-    "base_commit": "7087eec2469254733e2a1c1367870207d05f3606",
+    "id": "change_01MB5FSFQ7B23HS953HYC47GCK",
+    "base_commit": "e6b53ec5fd8968403c4c795f26656f99555148d8",
     "target_base": "origin/main"
   },
   "claims": {
-    "pilot-handoff": {
-      "statement": "Visitors can compare an original handoff to a one-word edit on the adoption page without installing a plugin. The original matches and the edit fails.",
-      "falsifier": "An altered report matches, the reference fails, or the demo initiates plugin execution or checkout.",
+    "public-reproduction": {
+      "statement": "The public Omnigent guide, essay and study cite reviewed reports, a versioned research packet and the clean-clone workflow. The website now checks links before docs publication.",
+      "falsifier": "A listed citation disagrees, a generated benchmark or test link is unresolved, or a new workstation proof path passes the site check.",
       "status": "supported",
       "proof_refs": [
-        "deno test --allow-read=. tests/plugin_workflows_test.ts"
-      ]
-    },
-    "plugin-workflows": {
-      "statement": "All eleven service pages link to reviewed Marketplace examples. Held releases suppress the guided install and run actions.",
-      "falsifier": "A service links to a missing example or a held release offers a runnable guide.",
-      "status": "supported",
-      "proof_refs": [
-        "deno test --allow-read=. --no-remote --no-npm tests/"
+        "docs/provenance-projections.md",
+        "tests/docs_portal_test.ts",
+        "tests/portable_links_test.ts"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "plugin-workflows",
-      "summary": "Link all eleven services to task-based Marketplace guides and gate install and run actions by availability",
-      "input_digest": "sha256:2c7d0f9fb5e1085d69fa7d25ad05c2341d0ff99fb2d77cef8a4bda5115e193cd"
-    },
-    {
-      "id": "plugin-workflows-reviewed",
-      "summary": "Review the complete committed Marketplace implementation against the current base",
-      "input_digest": "sha256:e49d4140f839a0ecf8b8fa122094c1477f8f728c90eaff6ea2ce3fccacd8d4a6"
-    },
-    {
-      "id": "plugin-workflows-complete",
-      "summary": "Review the complete Marketplace change against the current base",
-      "input_digest": "sha256:d66d2d2796d3c838e00e6813df28628b0b243e411135d4e4815cfd656b544dcb"
-    },
-    {
-      "id": "plugin-workflows-pinned",
-      "summary": "Align the generated Marketplace proof metadata with the repository release",
-      "input_digest": "sha256:12797d4e65166a3e50682556e1c934f038c7fb53592d4209de2473e3af92556f"
-    },
-    {
-      "id": "plugin-workflows-pinned-review",
-      "summary": "Bind Marketplace reviews to the pinned project toolchain",
-      "input_digest": "sha256:798ba37ed7a3846720787047352740c1bce6b9fa82e91fe4271d16e6a7745fd1"
-    },
-    {
-      "id": "adoption-handoff",
-      "summary": "Demonstrate a one-word handoff edit on the adoption page and link from the Marketplace",
-      "input_digest": "sha256:9fdb47a8efb9b1f0b2652106881c0c992107acc353d95bf2d5b0f46fb69b36dd"
+      "id": "omni-links-primary",
+      "summary": "Connect Omnigent evidence and continuity documentation, repair generated Memoria links and check public citations across the site",
+      "input_digest": "sha256:5a45bea68cf57c109983e3a08422a615d59a65a136dca2f8a40f8ca644331486",
+      "proof_refs": [
+        "tests/docs_portal_test.ts",
+        "tests/portable_links_test.ts"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MB57CJRY2TRC0M493HFTTBCA": {
+    "intent:change_01MB5FSFQ7B23HS953HYC47GCK": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -240,14 +213,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB57CJRY2TRC0M493HFTTBCA",
+      "id": "intent:change_01MB5FSFQ7B23HS953HYC47GCK",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Connect service selection and marketplace plugin guides with real Decapod commands and Darkmatter workflows\n\nlets make a huge push on the marketplace and our services pages, and the actual marketplace plugins, as far as enabling plugin utilization into decapod and darkamtter, etc...",
-      "refined_intent": "Connect service selection and marketplace plugin guides with real Decapod commands and Darkmatter workflows\n\nlets make a huge push on the marketplace and our services pages, and the actual marketplace plugins, as far as enabling plugin utilization into decapod and darkamtter, etc...",
+      "raw_intent": "Repair Omnigent public evidence links and guard published site\n\nSite-wide research and public document link audit, immutable citations, proof references, publication guard and regression checks for Decapod #2862.",
+      "refined_intent": "Repair Omnigent public evidence links and guard published site\n\nSite-wide research and public document link audit, immutable citations, proof references, publication guard and regression checks for Decapod #2862.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -260,10 +233,10 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Connect service selection and marketplace plugin guides with real Decapod commands and Darkmatter workflows\n\nlets make a huge push on the marketplace and our services pages, and the actual marketplace plugins, as far as enabling plugin utilization into decapod and darkamtter, etc...",
+      "intent": "Make the Omnigent 0.199 qualification reproducible from public website sources. Pin versioned evidence and reports, connect clean clone instructions, close broken benchmark links and stop publishing workstation-only references. Verify generated pages, checked-in data and anonymous deployed content.",
       "phases": [],
       "proof_hooks": [
-        "deno test --allow-read=. tests/plugin_workflows_test.ts",
+        "deno test --no-remote --no-npm --allow-read=. tests/portable_links_test.ts tests/docs_portal_test.ts tests/research_publications_386_test.ts tests/publication_provenance_test.ts",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
@@ -271,62 +244,67 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "`marketplace/workflows.mjs` joins service slugs to eight public plugin examples in `marketplace/first-runs.json`. This snapshot contains synthetic operation payloads from the official binaries. `marketplace/storefront.mjs` renders the task picker and guides and consumes normalized account state once. `services/storefront.mjs` intersects tier and text filters locally. Each service keeps a static route to its example. The adoption page loads a separate integrity-pinned module with synthetic Handoff Markdown and a recorded digest. It computes SHA-256 in the browser and displays the two reports in turn.",
-          "reviewed_code_fingerprint": "eba485db0022e42da78a874bf080175e80f8fb1b1c171a6b45f9d40926c4eb00",
-          "reviewed_diff_fingerprint": "b7ede2537f2635beec48e76aa8aba15cda221f5d5bec8780a4ba2d35f53388ff",
-          "spec_material_hash": "a096f32f15ea586ab573fe518313f6fb770e323f7f480ee0774faf78561d229a"
+          "reason": "The portal links the reviewed repository objects directly, while rewriteLink resolves out-of-book Memoria source citations.",
+          "reviewed_code_fingerprint": "bec82aaa9515329c91cd3e4cba18bc5f81874d58b9f2eac75eddae3734ef3a8d",
+          "reviewed_diff_fingerprint": "1edf03e3455479e8401f86d42c024f32952a362702c0d8e93e96197cff806fb1",
+          "spec_material_hash": "62bfbe06980ca95ae6a41890359c8d4dbc104534eaffd889697194858d1460c3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "`/marketplace/#official.handoff` opens the corresponding example without starting checkout. The guide separates release inspection, discovery and sample execution. The install command is reserved for eligible owned releases. The subscription bundle leads to the library. `/services/` accepts local searches for goals, plugin IDs and operations without sending search terms to the server. The Handoff guide links to `/services/governed-ai-adoption/#one-word-test`. The reader can edit one word, compare the checksums and restore the original without an account.",
-          "reviewed_code_fingerprint": "eba485db0022e42da78a874bf080175e80f8fb1b1c171a6b45f9d40926c4eb00",
-          "reviewed_diff_fingerprint": "b7ede2537f2635beec48e76aa8aba15cda221f5d5bec8780a4ba2d35f53388ff",
-          "spec_material_hash": "5d01270cddf9463b069821dabf1dfcb5f9d654dd2cad167dff3da9a9bf14b7e0"
+          "reason": "The stable research fragment connects readers to the packet, checksums, reports and pinned and current continuity guides.",
+          "reviewed_code_fingerprint": "bec82aaa9515329c91cd3e4cba18bc5f81874d58b9f2eac75eddae3734ef3a8d",
+          "reviewed_diff_fingerprint": "1edf03e3455479e8401f86d42c024f32952a362702c0d8e93e96197cff806fb1",
+          "spec_material_hash": "2b2de44072649c008bdddab4fe6afb9f4290edc79a4c4d6c0864b40658e81954"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The static handoff comparison uses the same site delivery, local review, and service qualification path. No new deployment, runtime service, or configuration is needed.",
-          "reviewed_code_fingerprint": "eba485db0022e42da78a874bf080175e80f8fb1b1c171a6b45f9d40926c4eb00",
-          "reviewed_diff_fingerprint": "b7ede2537f2635beec48e76aa8aba15cda221f5d5bec8780a4ba2d35f53388ff",
-          "spec_material_hash": "953254bfbe9e58fe864b83bcc4881bc9b95f20404ff02659c10108e5bc78a45d"
+          "reason": "The new read-only CI workflow checks pull requests and main. The publisher also runs the portable link check before writing updated docs.",
+          "reviewed_code_fingerprint": "bec82aaa9515329c91cd3e4cba18bc5f81874d58b9f2eac75eddae3734ef3a8d",
+          "reviewed_diff_fingerprint": "1edf03e3455479e8401f86d42c024f32952a362702c0d8e93e96197cff806fb1",
+          "spec_material_hash": "59c161899f0029c2407deba302763bd37e3e02350a8d29cbcac5263124a6f41e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The site displays synthetic inputs and builds shell examples from reviewed IDs and operations in `marketplace/first-runs.json`. It does not execute commands. `resolvePluginCardActionState` suppresses install commands for unavailable releases and subscription bundles. Only a server response can establish ownership. The services finder sends no search terms to the network. The pilot replay compares a fixed synthetic report locally. A match cannot establish authorship, passing tests or release approval. If the browser lacks Web Crypto the page shows a static example.",
-          "reviewed_code_fingerprint": "eba485db0022e42da78a874bf080175e80f8fb1b1c171a6b45f9d40926c4eb00",
-          "reviewed_diff_fingerprint": "b7ede2537f2635beec48e76aa8aba15cda221f5d5bec8780a4ba2d35f53388ff",
-          "spec_material_hash": "7d43b3937c81dd2c3e18ca354dcf1ca22e63b630b1ed71c1fe286b1e4a063606"
+          "reason": "No credentialed fetch or executable reference resolution is needed. The scanner permits only the exact two historical data files by path and digest.",
+          "reviewed_code_fingerprint": "bec82aaa9515329c91cd3e4cba18bc5f81874d58b9f2eac75eddae3734ef3a8d",
+          "reviewed_diff_fingerprint": "1edf03e3455479e8401f86d42c024f32952a362702c0d8e93e96197cff806fb1",
+          "spec_material_hash": "45e73b6d8c5444b606df16c4f39edf6581e96bf65e164a55ff346f994a9e5d62"
         }
       ],
-      "state": "DONE",
+      "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Connect service selection and marketplace plugin guides with real Decapod commands and Darkmatter workflows",
+      "title": "Repair Omnigent public evidence links and guard published site",
       "todo_ids": [
-        "cicd_01mb57a5rb58qcdv"
+        "bugs_01mb5fqaq8mtb33v"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798697339Z"
+      "updated_at": "1798702971Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Current claimed task and isolated work branch",
+        "Public evidence only. Preserve the byte-pinned portal export and archived control records. Hosted agent sessions remain historical."
       ],
-      "artifact_hash": "sha256:292311e1fb64ddf0076d83941ac9d2cf2f8cfeb9674361000d858a0df0ab859f",
+      "artifact_hash": "sha256:19095835b26a9e2e7ea0b324a6253b4168de2c016d23540e3ea3810df5c247c9",
       "checks": [
         {
-          "name": "orientation",
+          "name": "bundle-integrity",
           "status": "passed"
         },
         {
-          "name": "pilot_handoff",
+          "name": "confidentiality",
           "status": "passed"
         },
         {
-          "name": "plugin-workflows",
+          "name": "replay-native",
+          "status": "passed"
+        },
+        {
+          "name": "signed-out-crawl",
           "status": "passed"
         }
       ],
@@ -335,226 +313,105 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB57CJRY2TRC0M493HFTTBCA",
+            "intent_id": "intent:change_01MB5FSFQ7B23HS953HYC47GCK",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB57CJRY2TRC0M493HFTTBCA",
+            "intent_id": "intent:change_01MB5FSFQ7B23HS953HYC47GCK",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB57CK15239VBM0RMNACTZBT",
+            "detail": "trajectory:branch_01MB5FSG2PB7CVB716KG98TNKH",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB57CJRY2TRC0M493HFTTBCA",
+            "intent_id": "intent:change_01MB5FSFQ7B23HS953HYC47GCK",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MB57CK15239VBM0RMNACTZBT",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MB57CJRY2TRC0M493HFTTBCA",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01MB57CK15239VBM0RMNACTZBT",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01MB57CJRY2TRC0M493HFTTBCA",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB57CK15239VBM0RMNACTZBT": {
+          "branch_01MB5FSG2PB7CVB716KG98TNKH": {
             "evidence_only": true,
-            "id": "branch_01MB57CK15239VBM0RMNACTZBT",
-            "intent_id": "intent:change_01MB57CJRY2TRC0M493HFTTBCA",
+            "id": "branch_01MB5FSG2PB7CVB716KG98TNKH",
+            "intent_id": "intent:change_01MB5FSFQ7B23HS953HYC47GCK",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "marketplace/storefront.mjs",
-                  "services/storefront.mjs"
+                  "README.md",
+                  ".github/workflows/docs-publish.yml",
+                  "cloud-app-manifest.json",
+                  "docs/provenance-projections.md",
+                  "scripts/build-docs.ts",
+                  "scripts/check-site.ts",
+                  "research/index.html",
+                  "gate/index.html",
+                  "llms.txt",
+                  "tests/portable_links_test.ts",
+                  "tests/support/portable-links.ts",
+                  ".github/workflows/public-evidence.yml",
+                  "The signed-out baseline crawl found six missing source destinations and one generated fragment mismatch. Two unavailable historical temporary arguments are identified by original receipt digest in docs/provenance-projections.md.",
+                  "Independently downloaded 17 files at research 58cee336. All checksums and both replay modes passed from fresh disposable directories, including the rejected baseline, synthetic correction and three native store clones.",
+                  "The first full suite identified an ambiguous portal locator. Linking the public preview with the immutable parent manifest restored the confidentiality check without editing the gate."
                 ],
                 "proof_refs": [
-                  "orientation"
+                  "signed-out-crawl",
+                  "bundle-integrity",
+                  "replay-native",
+                  "confidentiality"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
                 "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "deno test --allow-read=. --no-remote --no-npm tests/",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "marketplace/catalog.mjs",
-                  "marketplace/first-runs.json",
-                  "marketplace/index.html",
-                  "marketplace/index.json",
-                  "marketplace/storefront.css",
-                  "marketplace/storefront.mjs",
-                  "marketplace/workflows.mjs",
-                  "services/ai-readiness-assessment/index.html",
-                  "services/custom-intelligence-engineering/index.html",
-                  "services/embedded-ai-engineering/index.html",
-                  "services/engineering-organization-assessment/index.html",
-                  "services/engineering-transformation/index.html",
-                  "services/enterprise-ai-integration/index.html",
-                  "services/fractional-cto/index.html",
-                  "services/governed-ai-adoption/index.html",
-                  "services/index.html",
-                  "services/managed-engineering-capability/index.html",
-                  "services/security-governance-integration/index.html",
-                  "services/services.css",
-                  "services/software-integrity-audit/index.html",
-                  "services/storefront.mjs",
-                  "tests/marketplace_storefront_appstore_test.ts",
-                  "tests/plugin_workflows_test.ts",
-                  "marketplace/catalog.mjs",
-                  "marketplace/first-runs.json",
-                  "marketplace/index.html",
-                  "marketplace/index.json",
-                  "marketplace/storefront.css",
-                  "marketplace/storefront.mjs",
-                  "marketplace/workflows.mjs",
-                  "services/ai-readiness-assessment/index.html",
-                  "services/custom-intelligence-engineering/index.html",
-                  "services/embedded-ai-engineering/index.html",
-                  "services/engineering-organization-assessment/index.html",
-                  "services/engineering-transformation/index.html",
-                  "services/enterprise-ai-integration/index.html",
-                  "services/fractional-cto/index.html",
-                  "services/governed-ai-adoption/index.html",
-                  "services/index.html",
-                  "services/managed-engineering-capability/index.html",
-                  "services/security-governance-integration/index.html",
-                  "services/services.css",
-                  "services/software-integrity-audit/index.html",
-                  "services/storefront.mjs",
-                  "tests/marketplace_storefront_appstore_test.ts",
-                  "tests/plugin_workflows_test.ts",
-                  "159 website tests passed. The eight public examples match the official SDK. Tested service search and deep links at desktop and mobile widths."
-                ],
-                "proof_refs": [
-                  "plugin-workflows"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "trajectory.record",
-                "command": "deno test --allow-read=. tests/",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "services/services.css",
-                  "marketplace/storefront.mjs",
-                  "services/governed-ai-adoption/handoff.mjs",
-                  "services/governed-ai-adoption/index.html",
-                  "marketplace/storefront.mjs",
-                  "tests/plugin_workflows_test.ts",
-                  "All 160 Deno tests passed. The Handoff guide opens the pilot replay. The original matched, the one-word edit yielded the recorded digest mismatch and restore matched at both widths. Synthetic data, no live orders."
-                ],
-                "proof_refs": [
-                  "pilot_handoff"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 6,
-                "tool": "Headless Chrome test at widths 1280 and 390",
-                "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [
-        "deno test --allow-read=. --no-remote --no-npm tests/",
-        "deno test --allow-read=. tests/"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "159 website tests passed. The eight public examples match the official SDK. Tested service search and deep links at desktop and mobile widths.",
-        "All 160 Deno tests passed. The Handoff guide opens the pilot replay. The original matched, the one-word edit yielded the recorded digest mismatch and restore matched at both widths. Synthetic data, no live orders."
+        "Independently downloaded 17 files at research 58cee336. All checksums and both replay modes passed from fresh disposable directories, including the rejected baseline, synthetic correction and three native store clones.",
+        "The first full suite identified an ambiguous portal locator. Linking the public preview with the immutable parent manifest restored the confidentiality check without editing the gate.",
+        "The signed-out baseline crawl found six missing source destinations and one generated fragment mismatch. Two unavailable historical temporary arguments are identified by original receipt digest in docs/provenance-projections.md."
       ],
       "inspected_files": [
-        "marketplace/catalog.mjs",
-        "marketplace/first-runs.json",
-        "marketplace/index.html",
-        "marketplace/index.json",
-        "marketplace/storefront.css",
-        "marketplace/storefront.mjs",
-        "marketplace/workflows.mjs",
-        "services/ai-readiness-assessment/index.html",
-        "services/custom-intelligence-engineering/index.html",
-        "services/embedded-ai-engineering/index.html",
-        "services/engineering-organization-assessment/index.html",
-        "services/engineering-transformation/index.html",
-        "services/enterprise-ai-integration/index.html",
-        "services/fractional-cto/index.html",
-        "services/governed-ai-adoption/index.html",
-        "services/index.html",
-        "services/managed-engineering-capability/index.html",
-        "services/security-governance-integration/index.html",
-        "services/services.css",
-        "services/software-integrity-audit/index.html",
-        "services/storefront.mjs",
-        "tests/marketplace_storefront_appstore_test.ts",
-        "tests/plugin_workflows_test.ts"
+        ".github/workflows/docs-publish.yml",
+        "README.md",
+        "cloud-app-manifest.json",
+        "docs/provenance-projections.md"
       ],
-      "intent_id": "intent:change_01MB57CJRY2TRC0M493HFTTBCA",
+      "intent_id": "intent:change_01MB5FSFQ7B23HS953HYC47GCK",
       "modified_files": [
-        "marketplace/catalog.mjs",
-        "marketplace/first-runs.json",
-        "marketplace/index.html",
-        "marketplace/index.json",
-        "marketplace/storefront.css",
-        "marketplace/storefront.mjs",
-        "marketplace/workflows.mjs",
-        "services/ai-readiness-assessment/index.html",
-        "services/custom-intelligence-engineering/index.html",
-        "services/embedded-ai-engineering/index.html",
-        "services/engineering-organization-assessment/index.html",
-        "services/engineering-transformation/index.html",
-        "services/enterprise-ai-integration/index.html",
-        "services/fractional-cto/index.html",
-        "services/governed-ai-adoption/handoff.mjs",
-        "services/governed-ai-adoption/index.html",
-        "services/index.html",
-        "services/managed-engineering-capability/index.html",
-        "services/security-governance-integration/index.html",
-        "services/services.css",
-        "services/software-integrity-audit/index.html",
-        "services/storefront.mjs",
-        "tests/marketplace_storefront_appstore_test.ts",
-        "tests/plugin_workflows_test.ts"
+        ".github/workflows/public-evidence.yml",
+        "gate/index.html",
+        "llms.txt",
+        "research/index.html",
+        "scripts/build-docs.ts",
+        "scripts/check-site.ts",
+        "tests/portable_links_test.ts",
+        "tests/support/portable-links.ts"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
+        "Website, docs generation, publication checks and evidence links",
         "root"
       ],
-      "run_id": "branch_01MB57CK15239VBM0RMNACTZBT",
+      "run_id": "branch_01MB5FSG2PB7CVB716KG98TNKH",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01mb57a5rb58qcdv",
-      "tool_calls": [
-        "Headless Chrome test at widths 1280 and 390"
-      ],
+      "task_id": "bugs_01mb5fqaq8mtb33v",
+      "tool_calls": [],
       "unresolved_assumptions": []
     }
   }

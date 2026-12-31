@@ -1,5 +1,11 @@
 # Validation
 
+## Portable evidence and continuity
+
+Readers must be able to check the published Omnigent qualification from a clean machine. The research page, essay and machine-readable guide link the versioned bundle and both qualification reports to the same reviewed commits. The documentation renderer resolves Memoria benchmark and test citations outside its published chapters against the reviewed tree. Chapter links use the same punctuation rules as rendered headings.
+
+The offline site check scans public text for workstation paths and verifies the documentation and research pages' local links and fragments before documentation publication. The public evidence workflow runs on every pull request and main push. Two byte-identical historical exports preserve unavailable temporary references documented in `docs/provenance-projections.md`. A different file or digest receives no exception. The offline check cannot attest remote availability, hosted agents, or deployed bytes.
+
 ## Private-Origin Docs Edit-Link Guard & Permanent Human-CLI-Strip Regression Verification (`feat_01mb1wq1rz5ec3cv`)
 
 - **Guard 1 (`scripts/build-docs.ts`, `tests/everyday_prompts_faq_306_test.ts`):** `renderEditor` enforces explicit `ALLOWED_PUBLIC_EDIT_REPOS` (`isAllowedPublicEditRepo`) fail-closed allowlisting (`DecapodLabs/decapod`, `DecapodLabs/memoria`, `DecapodLabs/decapodlabs.github.io`, `DecapodLabs/darkmatter-releases`) so upstream private-repo slugs can never emit public `Edit on GitHub` links; automated estate test scans all rendered `docs/**/*.html` confirming zero private-origin edit or source-tree links.
@@ -321,7 +327,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Contract Snapshot
 
-- CI workflows (3): `.github/workflows/docs-publish.yml`, `.github/workflows/marketplace-live-smoke.yml`, `.github/workflows/site-bootstrap.yml`
+- CI workflows (4): `.github/workflows/docs-publish.yml`, `.github/workflows/marketplace-live-smoke.yml`, `.github/workflows/public-evidence.yml`, `.github/workflows/site-bootstrap.yml`
 - Integration test targets (0): none detected
 <!-- decapod:codebase-contract:end -->
 
@@ -329,8 +335,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `eba485db0022e42da78a874bf080175e80f8fb1b1c171a6b45f9d40926c4eb00`
-- Significant implementation surfaces: `.github/` (3 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (35 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `bec82aaa9515329c91cd3e4cba18bc5f81874d58b9f2eac75eddae3734ef3a8d`
+- Significant implementation surfaces: `.github/` (4 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (37 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
