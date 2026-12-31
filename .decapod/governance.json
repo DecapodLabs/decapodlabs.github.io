@@ -199,6 +199,11 @@
       "id": "plugin-workflows-reviewed",
       "summary": "Review the complete committed Marketplace implementation against the current base",
       "input_digest": "sha256:e49d4140f839a0ecf8b8fa122094c1477f8f728c90eaff6ea2ce3fccacd8d4a6"
+    },
+    {
+      "id": "plugin-workflows-complete",
+      "summary": "Review the complete Marketplace change against the current base",
+      "input_digest": "sha256:d66d2d2796d3c838e00e6813df28628b0b243e411135d4e4815cfd656b544dcb"
     }
   ],
   "intents": {
@@ -273,7 +278,7 @@
           "spec_material_hash": "b80748d343333abc92764abbc38e25e9fc262f38ead1b6923564b12f9b4d5059"
         }
       ],
-      "state": "EXECUTING",
+      "state": "DONE",
       "stop_conditions": [],
       "title": "Connect service selection and marketplace plugin guides with real Decapod commands and Darkmatter workflows",
       "todo_ids": [
@@ -281,7 +286,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798694407Z"
+      "updated_at": "1798694568Z"
     },
     "trajectory": {
       "active_boundaries": [
