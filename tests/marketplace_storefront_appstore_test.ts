@@ -60,12 +60,17 @@ Deno.test('Storefront wires live PKCE GitHub OAuth, Edge account/marketplace end
   assert(staticStartUrl.searchParams.get('return_to') === 'https://decapodlabs.ai/marketplace/?buy=official.shattered-box', 'return_to must embed canonical https://decapodlabs.ai/marketplace/?buy=<id>');
   assert(!staticStartUrl.searchParams.has('buy'), 'buy must be embedded inside return_to');
 
-  const pkceStartUrl = new URL(buildGithubStartUrl('official.constitution', '/marketplace/', { nonce, codeChallenge: challenge }));
+  const pkceStartUrl = new URL(buildGithubStartUrl('official.arch-review', '/marketplace/', { nonce, codeChallenge: challenge }));
   assert(pkceStartUrl.pathname === '/auth' && pkceStartUrl.searchParams.get('provider') === 'github', 'PKCE start URL must hit live /auth?provider=github');
   assert(pkceStartUrl.searchParams.get('code_challenge') === challenge && pkceStartUrl.searchParams.get('code_challenge_method') === 's256', 'PKCE start URL must attach S256 code_challenge');
   const parsedReturnTo = new URL(pkceStartUrl.searchParams.get('return_to') || '');
   assert(parsedReturnTo.origin === 'https://decapodlabs.ai' && parsedReturnTo.pathname === '/marketplace/', 'PKCE return_to must target canonical /marketplace/');
-  assert(parsedReturnTo.searchParams.get('login_nonce') === nonce && parsedReturnTo.searchParams.get('buy') === 'official.constitution', 'PKCE return_to must preserve login_nonce and buy intent');
+  assert(parsedReturnTo.searchParams.get('login_nonce') === nonce && parsedReturnTo.searchParams.get('buy') === 'official.arch-review', 'PKCE return_to must preserve login_nonce and buy intent');
+
+  // Base Constitution is strictly free and must never emit a ?buy= purchase parameter.
+  const constitutionStartUrl = new URL(buildGithubStartUrl('official.constitution', '/marketplace/', { nonce, codeChallenge: challenge }));
+  const constitutionReturnTo = new URL(constitutionStartUrl.searchParams.get('return_to') || '');
+  assert(!constitutionReturnTo.searchParams.has('buy'), 'base Constitution must never emit a buy query parameter');
 
   // Callback parsing for live PKCE ?code=&login_nonce= AND #auth_code= compatibility.
   const pkceBoot = extractAuthBootstrapParams('?code=pkce_code_42&login_nonce=' + nonce + '&buy=official.memory-pack', '');
@@ -110,10 +115,10 @@ Deno.test('Storefront wires live PKCE GitHub OAuth, Edge account/marketplace end
     github_login: 'spoofed_user',
     darkmatter_pro_active: true,
     pro_discount_pct: 0,
-    purchased: ['official.constitution'],
+    purchased: ['official.arch-review'],
     offers: [
       {
-        plugin_id: 'official.constitution',
+        plugin_id: 'official.arch-review',
         scope: 'individual',
         list_monthly_cents: 1900,
         pro_discount_cents: 0,
@@ -128,11 +133,11 @@ Deno.test('Storefront wires live PKCE GitHub OAuth, Edge account/marketplace end
   });
   assert(anonLive !== null && anonLive.authenticated === false, 'authenticated:false must never authenticate even if github_login is present');
   assert(anonLive.owned_count === 0, 'unauthenticated state must never grant owned entitlements');
-  assert(anonLive.offers['official.constitution'].net_monthly_cents === 1900, 'anonymous live offer quote must be preserved');
+  assert(anonLive.offers['official.arch-review'].net_monthly_cents === 1900, 'anonymous live offer quote must be preserved');
   assert(normalizeAuthoritativeSession({ authenticated: false, github_login: 'spoof' }) === null, 'normalizeAuthoritativeSession must return null when authenticated is false');
 
-  const anonCard = resolvePluginCardActionState('official.constitution', anonLive, []);
-  assert(anonCard !== null && anonCard.cta_label === 'Buy now' && anonCard.price_label === '$' + '19/mo' && anonCard.has_quote === true, 'anonymous card must render live server quote with Buy now');
+  const anonCard = resolvePluginCardActionState('official.arch-review', anonLive, []);
+  assert(anonCard !== null && anonCard.cta_label === 'Buy now' && anonCard.price_label === '$' + '19/mo' && anonCard.has_quote === true, 'anonymous card with proven sale eligibility must render live server quote with Buy now');
 
   // Authenticated live storefront state with offers array + purchased_entries + Pro 20% discount + held release.
   const authedLive = normalizeStorefrontState({
@@ -141,14 +146,14 @@ Deno.test('Storefront wires live PKCE GitHub OAuth, Edge account/marketplace end
     github_login: 'octobuilder',
     darkmatter_pro_active: true,
     pro_discount_pct: 20,
-    purchased: ['official.constitution', 'official.shattered-box'],
+    purchased: ['official.arch-review', 'official.shattered-box'],
     purchased_entries: [
-      { plugin_id: 'official.constitution', scope: 'individual', grant_source: 'entitlement', active: true, release_state: 'available' },
+      { plugin_id: 'official.arch-review', scope: 'individual', grant_source: 'entitlement', active: true, release_state: 'available' },
       { plugin_id: 'official.shattered-box', scope: 'individual', grant_source: 'entitlement', active: true, release_state: 'held' },
     ],
     offers: [
       {
-        plugin_id: 'official.constitution',
+        plugin_id: 'official.arch-review',
         scope: 'individual',
         list_monthly_cents: 1900,
         pro_discount_cents: 380,
@@ -187,8 +192,8 @@ Deno.test('Storefront wires live PKCE GitHub OAuth, Edge account/marketplace end
   });
   assert(authedLive !== null && authedLive.authenticated === true && authedLive.owned_count === 2, 'live authenticated state must normalize cleanly');
 
-  const ownedAction = resolvePluginCardActionState('official.constitution', authedLive, []);
-  assert(ownedAction !== null && ownedAction.badge_text === 'Purchased' && ownedAction.cta_label === 'Install' && ownedAction.install_cmd === 'decapod marketplace install official.constitution', 'purchased plugin must show Purchased + decapod marketplace install');
+  const ownedAction = resolvePluginCardActionState('official.arch-review', authedLive, []);
+  assert(ownedAction !== null && ownedAction.badge_text === 'Purchased' && ownedAction.cta_label === 'Install' && ownedAction.install_cmd === 'decapod marketplace install official.arch-review', 'purchased plugin must show Purchased + decapod marketplace install');
 
   const heldAction = resolvePluginCardActionState('official.shattered-box', authedLive, []);
   assert(heldAction !== null && heldAction.badge_text === 'Purchased · Held' && heldAction.cta_disabled === true && heldAction.can_install === false, 'held purchased plugin must stay disabled');
@@ -223,16 +228,16 @@ Deno.test('Visible Marketplace storefront unifies Decapod Labs Obsidian + Swiss 
   assert(!/\b(?:unavailable|preview|informational|scaffolding|revenue split|cut)\b|15%|85%/i.test(visibleText), 'visible storefront above collapsed developer-spec must contain zero internal plumbing, cut percentages, informational, unavailable, or preview copy');
   assert(!/Signed release pending|Checkout opens on signed release/i.test(html), 'demoralizing signed-release-pending dead box must be removed from drawer');
 
-  // Verify layout architecture: 7 paid cards inside #officialPlugins (including Shattered Box AND oh-my-sandbox), official.handoff visually outside in #starterPlugin.
+  // Verify layout architecture: 6 paid cards inside #officialPlugins (including Shattered Box AND oh-my-sandbox), official.constitution and official.handoff visually outside in #starterPlugin.
   const paidGridStart = html.indexOf('id="officialPlugins"');
   const starterStart = html.indexOf('id="starterPlugin"');
   assert(paidGridStart !== -1 && starterStart !== -1 && starterStart > paidGridStart, '#starterPlugin must sit cleanly outside #officialPlugins');
   const paidGridHtml = html.slice(paidGridStart, starterStart);
   const paidCardIds = [...paidGridHtml.matchAll(/data-plugin-id="([^"]+)"/g)].map(m => m[1]);
-  assert(paidCardIds.length === 7 && !paidCardIds.includes('official.handoff'), 'paid grid must hold strictly the 7 paid Official plugins');
+  assert(paidCardIds.length === 6 && !paidCardIds.includes('official.handoff') && !paidCardIds.includes('official.constitution'), 'paid grid must hold strictly the 6 paid Official plugins with base Constitution and Handoff kept free outside');
   assert(paidCardIds.includes('official.shattered-box') && paidCardIds.includes('official.oh-my-sandbox'), 'paid grid must distinguish Shattered Box and oh-my-sandbox');
   const starterHtml = html.slice(starterStart, html.indexOf('</section>', starterStart));
-  assert(starterHtml.includes('data-plugin-id="official.handoff"'), 'official.handoff must live in the dedicated #starterPlugin free band outside the paid grid');
+  assert(starterHtml.includes('data-plugin-id="official.handoff"') && starterHtml.includes('data-plugin-id="official.constitution"'), 'official.constitution and official.handoff must live in the dedicated #starterPlugin free band outside the paid grid');
   assert(!html.includes('id="collections"'), 'redundant Curated Collections row must stay removed');
 
   // Product accuracy: Shattered Box = rotating KMS signing keys for cryptographic fingerprint checksums (zero sandbox/egress/confinement), oh-my-sandbox = distinct isolated sandbox runner.
@@ -264,7 +269,7 @@ Deno.test('Visible Marketplace storefront unifies Decapod Labs Obsidian + Swiss 
   assert(!/\bskill(?:s|\.md)?\b/i.test(html), 'marketplace/index.html must use Decapod plugins exclusively with zero skill/SKILL.md mentions');
   assert(!/\bskill(?:s|\.md)?\b/i.test(js), 'marketplace/storefront.mjs must use Decapod plugins exclusively with zero skill/SKILL.md mentions');
   assert(html.includes('Publish a Decapod plugin') && html.includes('Rust binary'), 'storefront must spotlight compiled platform-signed Rust binary Decapod plugins and publishing CTA');
-  assert((html.match(/class="card-stage\s+/g) || []).length === 7, 'all 7 paid catalog cards must feature a bespoke visual product stage');
+  assert((html.match(/class="card-stage\s+/g) || []).length === 6, 'all 6 paid catalog cards must feature a bespoke visual product stage');
 });
 
 Deno.test('Site-wide public surfaces carry zero stale Prelaunch Marketplace labels', async () => {

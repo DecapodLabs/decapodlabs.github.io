@@ -262,7 +262,7 @@ export function describeOfferPurchaseGate(offer, liveState = null) {
   const offerCheckoutEnabled = Boolean(
     liveCheckoutEnabled &&
       offer.direct_checkout_eligible === true &&
-      (!liveOffer || liveOffer.checkout_enabled !== false),
+      (!liveOffer || (liveOffer.checkout_enabled !== false && liveOffer.capacity_open !== false)),
   );
 
   let checkoutBlockedReason = '';

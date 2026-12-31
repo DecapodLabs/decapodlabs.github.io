@@ -34,6 +34,23 @@ export const AUTH_ENDPOINTS = Object.freeze({
   storefrontCheckout: API_ORIGIN + STOREFRONT_CHECKOUT_PATH,
 });
 
+export const ALWAYS_FREE_PLUGIN_IDS = Object.freeze([
+  'official.constitution',
+  'official.handoff',
+]);
+
+export function isAlwaysFreePlugin(pluginId) {
+  return typeof pluginId === 'string' && ALWAYS_FREE_PLUGIN_IDS.includes(pluginId.trim());
+}
+
+const TRUSTED_CHECKOUT_HOSTS = Object.freeze([
+  'checkout.stripe.com',
+  'invoice.stripe.com',
+  'billing.stripe.com',
+  'pay.stripe.com',
+  'api.decapodlabs.ai',
+]);
+
 const CATEGORY_LABELS = Object.freeze({
   all: 'All plugins',
   governance: 'Governance',
@@ -48,18 +65,18 @@ const OFFICIAL_PLUGIN_CATALOG = Object.freeze({
     icon: '#icon-constitution',
     stage: '#stage-constitution',
     accent: 'ember',
-    hudPills: ['241 NODES', 'PRE-INFERENCE GATE ACTIVE', '0 DRIFT'],
-    categoryLabel: 'Governance · Architecture',
+    hudPills: ['241 NODES', 'INCLUDED FREE', '0 DRIFT'],
+    categoryLabel: 'Included Free · Governance',
     access: 'free-github',
-    accessLabel: 'Works with Free GitHub Account',
-    pricing: 'paid',
-    summary: 'Ship every coding agent with the full 241-node doctrine corpus, security playbooks, and zero-drift rule packs.',
+    accessLabel: 'Included Free with Decapod',
+    pricing: 'free',
+    summary: 'Ship every coding agent with the full 241-node doctrine corpus, security playbooks, and zero-drift rule packs. Base Constitution is strictly free and never sold.',
     highlights: [
-      'Full 241-node doctrine corpus packaged as a signed, offline-ready extension',
+      'Full 241-node doctrine corpus packaged as a signed, offline-ready free extension',
       'Architecture, security, and delivery playbooks resolved cleanly via decapod marketplace',
       'Composable rule packs keep multi-agent workspaces aligned without manual prompts',
     ],
-    chips: ['decapod.plugin.rpc.v1', '241 doctrine nodes', 'Read-only confinement', 'grants_readiness: false'],
+    chips: ['Included free', 'decapod.plugin.rpc.v1', '241 doctrine nodes', 'Read-only confinement', 'grants_readiness: false'],
   }),
   'official.shattered-box': Object.freeze({
     id: 'official.shattered-box',
@@ -312,7 +329,7 @@ export function buildGithubStartUrl(pluginId = '', returnTo = '/marketplace/', p
     returnUrl.searchParams.set('login_nonce', pkce.nonce);
   }
   const cleanId = typeof pluginId === 'string' ? pluginId.trim() : '';
-  if (cleanId && Object.hasOwn(OFFICIAL_PLUGIN_CATALOG, cleanId)) {
+  if (cleanId && Object.hasOwn(OFFICIAL_PLUGIN_CATALOG, cleanId) && !isAlwaysFreePlugin(cleanId)) {
     returnUrl.searchParams.set('buy', cleanId);
   }
   const params = new URLSearchParams();
@@ -459,13 +476,15 @@ function normalizeReleaseState(raw) {
   return 'unpublished';
 }
 
-function sanitizeCheckoutUrl(raw) {
-  if (typeof raw !== 'string') return null;
+export function sanitizeCheckoutUrl(raw) {
+  if (typeof raw !== 'string' || !raw || raw.length > 4096 || /[\s\u0000-\u001f\u007f]/.test(raw)) {
+    return null;
+  }
   try {
     const parsed = new URL(raw);
-    if (parsed.protocol !== 'https:') return null;
+    if (parsed.protocol !== 'https:' || parsed.username || parsed.password) return null;
     const host = parsed.hostname.toLowerCase();
-    if (host === 'checkout.stripe.com' || host === 'api.decapodlabs.ai') {
+    if (TRUSTED_CHECKOUT_HOSTS.includes(host)) {
       return parsed.toString();
     }
   } catch {
@@ -476,36 +495,51 @@ function sanitizeCheckoutUrl(raw) {
 
 function normalizeOfferRecord(raw, proActive = false) {
   if (!raw || typeof raw !== 'object') return null;
-  const listMonthlyCents = Number.isInteger(raw.list_monthly_cents)
-    ? raw.list_monthly_cents
-    : (Number.isInteger(raw.monthly_price_cents)
-      ? raw.monthly_price_cents
-      : (Number.isInteger(raw.monthly_cents) ? raw.monthly_cents : null));
-  const netMonthlyCents = Number.isInteger(raw.net_monthly_cents)
-    ? raw.net_monthly_cents
-    : (proActive && Number.isInteger(raw.pro_discounted_cents)
-      ? raw.pro_discounted_cents
-      : (Number.isInteger(raw.monthly_cents) ? raw.monthly_cents : listMonthlyCents));
-  const proDiscountCents = Number.isInteger(raw.pro_discount_cents)
-    ? raw.pro_discount_cents
-    : (listMonthlyCents !== null && netMonthlyCents !== null ? Math.max(0, listMonthlyCents - netMonthlyCents) : 0);
-  const checkoutUrl = sanitizeCheckoutUrl(raw.checkout_url);
+  const pluginId = typeof raw.plugin_id === 'string' ? raw.plugin_id.trim() : '';
+  const alwaysFree = isAlwaysFreePlugin(pluginId);
+  const listMonthlyCents = alwaysFree
+    ? 0
+    : (Number.isInteger(raw.list_monthly_cents)
+      ? raw.list_monthly_cents
+      : (Number.isInteger(raw.monthly_price_cents)
+        ? raw.monthly_price_cents
+        : (Number.isInteger(raw.monthly_cents) ? raw.monthly_cents : null)));
+  const netMonthlyCents = alwaysFree
+    ? 0
+    : (Number.isInteger(raw.net_monthly_cents)
+      ? raw.net_monthly_cents
+      : (proActive && Number.isInteger(raw.pro_discounted_cents)
+        ? raw.pro_discounted_cents
+        : (Number.isInteger(raw.monthly_cents) ? raw.monthly_cents : listMonthlyCents)));
+  const proDiscountCents = alwaysFree
+    ? 0
+    : (Number.isInteger(raw.pro_discount_cents)
+      ? raw.pro_discount_cents
+      : (listMonthlyCents !== null && netMonthlyCents !== null ? Math.max(0, listMonthlyCents - netMonthlyCents) : 0));
+  const checkoutUrl = alwaysFree ? null : sanitizeCheckoutUrl(raw.checkout_url);
   const releaseState = normalizeReleaseState(raw.release_state);
+  const quoteExpiresAt = typeof raw.quote_expires_at === 'string' && raw.quote_expires_at.trim()
+    ? raw.quote_expires_at.trim()
+    : null;
+  const priceAuthorized = alwaysFree ? false : raw.price_authorized !== false;
 
   return Object.freeze({
-    plugin_id: typeof raw.plugin_id === 'string' ? raw.plugin_id.trim() : '',
+    plugin_id: pluginId,
     scope: typeof raw.scope === 'string' && raw.scope.trim() ? raw.scope.trim() : 'individual',
     list_monthly_cents: listMonthlyCents,
     pro_discount_cents: proDiscountCents,
     net_monthly_cents: netMonthlyCents,
     monthly_cents: netMonthlyCents,
-    requires_darkmatter_pro: raw.requires_darkmatter_pro === true,
+    requires_darkmatter_pro: alwaysFree ? false : raw.requires_darkmatter_pro === true,
     release_state: releaseState,
     purchased: raw.purchased === true,
-    checkout_allowed: raw.checkout_allowed === true,
+    checkout_allowed: alwaysFree ? false : raw.checkout_allowed === true,
     block_reason: typeof raw.block_reason === 'string' ? raw.block_reason.trim() : '',
-    pro_discount_applied: raw.pro_discount_applied === true || proDiscountCents > 0,
+    pro_discount_applied: alwaysFree ? false : (raw.pro_discount_applied === true || proDiscountCents > 0),
     checkout_url: checkoutUrl,
+    quote_id: typeof raw.quote_id === 'string' && raw.quote_id.trim() ? raw.quote_id.trim() : null,
+    quote_expires_at: quoteExpiresAt,
+    price_authorized: priceAuthorized,
   });
 }
 
@@ -647,6 +681,69 @@ export function normalizeStorefrontState(payload) {
     release_states: Object.freeze(releaseStates),
     stripe_mode: typeof payload.stripe_mode === 'string' ? payload.stripe_mode : 'test',
     live_sale_approved: payload.live_sale_approved === true,
+    live_sale_explicitly_disabled: payload.live_sale_approved === false,
+  });
+}
+
+/**
+ * Verifies provider-backed sale eligibility before exposing any purchase link or checkout action.
+ * Requires: not an always-free plugin, published eligible release, current quote,
+ * authorized price, and a working server-created payment path.
+ */
+export function evaluateMarketplaceSaleEligibility(pluginId, offer, storefrontState, catalogListings = [], nowMs = Date.now()) {
+  const reasons = [];
+  if (isAlwaysFreePlugin(pluginId)) {
+    reasons.push('always_free_plugin');
+    return Object.freeze({
+      eligible: false,
+      reasons: Object.freeze(reasons),
+      published_release: false,
+      current_quote: false,
+      authorized_price: false,
+      payment_path_ready: false,
+      checkout_url: null,
+    });
+  }
+
+  const normalizedSlug = typeof pluginId === 'string' ? pluginId.replace(/\./g, '-') : '';
+  const publishedMatch = Array.isArray(catalogListings)
+    ? catalogListings.find(item => item && (item.id === normalizedSlug || item.id === pluginId))
+    : null;
+  const hasPublishedCatalogRelease = Boolean(publishedMatch && publishedMatch.availability === 'available');
+  const backendReleaseAvailable = Boolean(offer && offer.release_state === 'available');
+  const backendReleaseBlocked = Boolean(
+    offer && (offer.release_state === 'held' || offer.release_state === 'permanently_revoked' ||
+      offer.release_state === 'withdrawn' || offer.release_state === 'unpublished' ||
+      offer.release_state === 'pending' || offer.release_state === 'unavailable'),
+  );
+  const publishedRelease = Boolean(!backendReleaseBlocked && (backendReleaseAvailable || hasPublishedCatalogRelease));
+  if (!publishedRelease) reasons.push('release_not_eligible');
+
+  const quoteExpiryMs = offer && offer.quote_expires_at ? Date.parse(offer.quote_expires_at) : null;
+  const quoteNotExpired = quoteExpiryMs === null || (Number.isFinite(quoteExpiryMs) && quoteExpiryMs > nowMs);
+  const currentQuote = Boolean(offer && Number.isInteger(offer.net_monthly_cents) && offer.net_monthly_cents > 0 && quoteNotExpired);
+  if (!currentQuote) reasons.push(quoteNotExpired ? 'missing_current_quote' : 'quote_expired');
+
+  const authorizedPrice = Boolean(offer && offer.price_authorized !== false && Number.isInteger(offer.net_monthly_cents) && offer.net_monthly_cents > 0);
+  if (!authorizedPrice) reasons.push('price_not_authorized');
+
+  const safeCheckoutUrl = offer ? sanitizeCheckoutUrl(offer.checkout_url) : null;
+  const liveSaleDisabled = Boolean(storefrontState && storefrontState.live_sale_explicitly_disabled === true);
+  const paymentPathReady = Boolean(
+    !liveSaleDisabled &&
+    offer &&
+    (offer.checkout_allowed === true || (Boolean(safeCheckoutUrl) && hasPublishedCatalogRelease)),
+  );
+  if (!paymentPathReady) reasons.push('payment_path_unavailable');
+
+  return Object.freeze({
+    eligible: reasons.length === 0,
+    reasons: Object.freeze(reasons),
+    published_release: publishedRelease,
+    current_quote: currentQuote,
+    authorized_price: authorizedPrice,
+    payment_path_ready: paymentPathReady,
+    checkout_url: reasons.length === 0 ? safeCheckoutUrl : null,
   });
 }
 
@@ -677,7 +774,7 @@ export function resolvePluginCardActionState(pluginId, storefrontState, catalogL
     ? catalogListings.find(item => item && (item.id === normalizedSlug || item.id === pluginId))
     : null;
   const hasPublishedCatalogRelease = Boolean(publishedMatch && publishedMatch.availability === 'available');
-  const isFreeOffer = meta.pricing === 'free' || Boolean(offer && offer.net_monthly_cents === 0);
+  const isFreeOffer = isAlwaysFreePlugin(pluginId) || meta.pricing === 'free' || Boolean(offer && offer.net_monthly_cents === 0);
   const bundle = pluginId === 'official.all-access';
   const states = [offer?.release_state, ownedEntry?.release_state, storefrontState?.release_states?.[pluginId]].filter(Boolean);
   const blocked = states.some(state => state !== 'available') ||
@@ -693,6 +790,7 @@ export function resolvePluginCardActionState(pluginId, storefrontState, catalogL
       cta_label: isFreeOffer && !ownedEntry ? 'Enable' : 'View details',
       cta_class: 'btn-held-disabled',
       cta_disabled: true,
+      sale_eligible: false,
       can_checkout_live: false,
       can_purchase: false,
       can_install_now: false,
@@ -714,6 +812,7 @@ export function resolvePluginCardActionState(pluginId, storefrontState, catalogL
       cta_label: bundle ? 'View library' : 'Install',
       cta_class: 'btn-install-owned',
       cta_disabled: false,
+      sale_eligible: false,
       can_checkout_live: false,
       can_purchase: false,
       can_install_now: available && !bundle,
@@ -735,12 +834,13 @@ export function resolvePluginCardActionState(pluginId, storefrontState, catalogL
       cta_label: 'Enable',
       cta_class: 'btn-get-free',
       cta_disabled: false,
+      sale_eligible: false,
       can_checkout_live: false,
       can_purchase: false,
       can_install_now: false,
       can_install: false,
       requires_pro_upgrade: false,
-      price_label: 'Included free with GitHub',
+      price_label: pluginId === 'official.constitution' ? 'Included free with Decapod' : 'Included free with GitHub',
       has_quote: false,
       install_cmd: null,
       checkout_url: null,
@@ -765,23 +865,22 @@ export function resolvePluginCardActionState(pluginId, storefrontState, catalogL
     (offer && offer.block_reason === 'DARKMATTER_PRO_REQUIRED') ||
     (meta.access === 'darkmatter-pro' && !proActive)
   );
+  const eligibility = evaluateMarketplaceSaleEligibility(pluginId, offer, storefrontState, catalogListings);
   const canCheckoutLive = Boolean(
     isAuthenticated &&
     !requiresProUpgrade &&
     available &&
-    (
-      (offer && offer.checkout_allowed === true) ||
-      (offer && offer.checkout_url && hasPublishedCatalogRelease)
-    ),
+    eligibility.eligible,
   );
 
   return Object.freeze({
     mode: 'paid_unowned',
     badge_text: '',
     badge_class: '',
-    cta_label: 'Buy now',
-    cta_class: 'btn-buy-now',
+    cta_label: eligibility.eligible ? 'Buy now' : 'Inspect',
+    cta_class: eligibility.eligible ? 'btn-buy-now' : 'btn-inspect-only',
     cta_disabled: false,
+    sale_eligible: eligibility.eligible,
     can_checkout_live: canCheckoutLive,
     can_purchase: canCheckoutLive,
     can_install_now: false,
@@ -790,8 +889,8 @@ export function resolvePluginCardActionState(pluginId, storefrontState, catalogL
     price_label: priceLabel,
     has_quote: hasQuote,
     install_cmd: null,
-    checkout_url: canCheckoutLive && offer ? offer.checkout_url : null,
-    block_reason: offer ? offer.block_reason : '',
+    checkout_url: canCheckoutLive ? eligibility.checkout_url : null,
+    block_reason: (offer && offer.block_reason) || (eligibility.reasons[0] || ''),
   });
 }
 
@@ -1276,14 +1375,22 @@ function mountStorefront() {
 
   async function executeStorefrontCheckout(pluginId) {
     if (checkoutBusy) return;
-    const action = resolvePluginCardActionState(pluginId, storefrontState, loadedListings);
-    if (!action || action.cta_disabled || action.mode === 'owned_active' || action.requires_pro_upgrade) return;
+    const isFreePlugin = isAlwaysFreePlugin(pluginId) || Boolean(OFFICIAL_PLUGIN_CATALOG[pluginId] && OFFICIAL_PLUGIN_CATALOG[pluginId].pricing === 'free');
+    const actionState = resolvePluginCardActionState(pluginId, storefrontState, loadedListings);
+    if (!actionState || actionState.cta_disabled || actionState.mode === 'owned_active' || actionState.requires_pro_upgrade) return;
+    if (!isFreePlugin && !actionState.sale_eligible) {
+      showDrawerFeedback('Sale eligibility is not yet verified for this plugin. No charge was created.', true);
+      return;
+    }
     if (!sessionCredentials || !sessionCredentials.access_token) {
-      await beginGithubSignIn(pluginId);
+      await beginGithubSignIn(isFreePlugin ? '' : pluginId);
+      return;
+    }
+    if (!isFreePlugin && !actionState.can_checkout_live) {
+      showDrawerFeedback('Checkout is currently gated until release eligibility and pricing are verified.', true);
       return;
     }
     checkoutBusy = true;
-    const isFreePlugin = action.mode === 'free';
     if (drawerCheckoutBtn) {
       drawerCheckoutBtn.disabled = true;
       drawerCheckoutBtn.textContent = isFreePlugin ? 'Claiming starter…' : 'Preparing checkout…';
@@ -1339,10 +1446,12 @@ function mountStorefront() {
 
       const data = await resp.json().catch(() => ({}));
       if (resp.status === 200 && data && (data.ok === true || data.claimed === true || data.checkout_url)) {
-        const safeUrl = sanitizeCheckoutUrl(data.checkout_url);
-        if (safeUrl && data.live_sale_approved !== false) {
-          window.location.assign(safeUrl);
-          return;
+        if (!isFreePlugin) {
+          const safeUrl = sanitizeCheckoutUrl(data.checkout_url);
+          if (safeUrl && data.live_sale_approved !== false) {
+            window.location.assign(safeUrl);
+            return;
+          }
         }
         if (isFreePlugin || data.claimed === true) {
           const refreshedState = await fetchLiveStorefrontState().catch(() => null);
@@ -1419,7 +1528,10 @@ function mountStorefront() {
     if (purchasedFilterBtn) purchasedFilterBtn.classList.toggle('has-items', ownedCount > 0);
 
     if (allAccessBuyBtn) {
-      allAccessBuyBtn.href = authed ? '#official.all-access' : buildGithubStartUrl('official.all-access');
+      const allAccessAction = resolvePluginCardActionState('official.all-access', storefrontState, loadedListings);
+      allAccessBuyBtn.href = (!authed && allAccessAction && allAccessAction.sale_eligible)
+        ? buildGithubStartUrl('official.all-access')
+        : '#official.all-access';
     }
   }
 
@@ -1456,7 +1568,7 @@ function mountStorefront() {
         cta.textContent = action.cta_label;
         cta.className = 'card-action-btn ' + action.cta_class;
         if (cta instanceof HTMLAnchorElement) {
-          cta.href = authed ? '#' + id : buildGithubStartUrl(id);
+          cta.href = (!authed && action.sale_eligible) ? buildGithubStartUrl(id) : '#' + id;
           cta.setAttribute('aria-disabled', String(action.cta_disabled));
         } else if (cta instanceof HTMLButtonElement) {
           cta.disabled = action.cta_disabled;
@@ -1510,7 +1622,7 @@ function mountStorefront() {
             : (action.mode === 'free' ? 'btn-free-pill' : 'btn-buy-pill'));
         cta.className = 'rail-cta ' + pillClass;
         if (cta instanceof HTMLAnchorElement) {
-          cta.href = authed ? '#' + id : buildGithubStartUrl(id);
+          cta.href = (!authed && action.sale_eligible) ? buildGithubStartUrl(id) : '#' + id;
           cta.setAttribute('aria-disabled', String(action.cta_disabled));
         } else if (cta instanceof HTMLButtonElement) {
           cta.disabled = action.cta_disabled;
@@ -1556,7 +1668,7 @@ function mountStorefront() {
       spotlightPrimaryAction.classList.toggle('is-owned', action.mode === 'owned_active');
       spotlightPrimaryAction.classList.toggle('is-disabled', action.cta_disabled);
       if (spotlightPrimaryAction instanceof HTMLAnchorElement) {
-        spotlightPrimaryAction.href = (!isAuthenticated() && action.mode === 'paid_unowned')
+        spotlightPrimaryAction.href = (!isAuthenticated() && action.mode === 'paid_unowned' && action.sale_eligible)
           ? buildGithubStartUrl(meta.id)
           : '#' + meta.id;
       }
@@ -1591,7 +1703,7 @@ function mountStorefront() {
       card.classList.remove('is-wide-orphan');
       if (visible) {
         visibleCount++;
-        if (id === 'official.handoff') {
+        if (isAlwaysFreePlugin(id)) {
           starterVisible = true;
         } else {
           paidVisibleCards.push(card);
@@ -1836,20 +1948,41 @@ function mountStorefront() {
         drawerInstallBar.hidden = false;
       }
     } else if (!authed) {
-      // Single crisp, inviting action block when signed out; zero demoralizing dead boxes.
-      if (drawerActionCopy) {
-        drawerActionCopy.textContent = meta.pricing === 'free'
-          ? 'Included free with any GitHub account. Install through Decapod and inspect the release in Darkmatter.'
-          : 'Install through Decapod and inspect the release in Darkmatter. Darkmatter Pro members save 20% automatically.';
-      }
-      if (drawerGithubBtn) {
-        drawerGithubBtn.href = buildGithubStartUrl(meta.id);
-        drawerGithubBtn.hidden = false;
-      }
-      if (drawerGithubBtnLabel) {
-        drawerGithubBtnLabel.textContent = (meta.pricing === 'free' || action.mode === 'free')
-          ? 'Enable with GitHub'
-          : 'Continue with GitHub to buy';
+      if (meta.pricing === 'free' || action.mode === 'free') {
+        if (drawerActionCopy) {
+          drawerActionCopy.textContent = meta.id === 'official.constitution'
+            ? 'Included free with Decapod. Install through Decapod and inspect the release in Darkmatter without purchase.'
+            : 'Included free with any GitHub account. Install through Decapod and inspect the release in Darkmatter.';
+        }
+        if (drawerGithubBtn) {
+          drawerGithubBtn.href = buildGithubStartUrl('');
+          drawerGithubBtn.hidden = false;
+        }
+        if (drawerGithubBtnLabel) {
+          drawerGithubBtnLabel.textContent = 'Enable with GitHub';
+        }
+      } else if (action.sale_eligible) {
+        if (drawerActionCopy) {
+          drawerActionCopy.textContent = 'Install through Decapod and inspect the release in Darkmatter. Darkmatter Pro members save 20% automatically.';
+        }
+        if (drawerGithubBtn) {
+          drawerGithubBtn.href = buildGithubStartUrl(meta.id);
+          drawerGithubBtn.hidden = false;
+        }
+        if (drawerGithubBtnLabel) {
+          drawerGithubBtnLabel.textContent = 'Continue with GitHub to buy';
+        }
+      } else {
+        if (drawerActionCopy) {
+          drawerActionCopy.textContent = 'Sign in with GitHub to check account eligibility and verified release availability. Purchase opens only when provider-backed sale eligibility is confirmed.';
+        }
+        if (drawerGithubBtn) {
+          drawerGithubBtn.href = buildGithubStartUrl('');
+          drawerGithubBtn.hidden = false;
+        }
+        if (drawerGithubBtnLabel) {
+          drawerGithubBtnLabel.textContent = 'Sign in with GitHub';
+        }
       }
     } else if (meta.pricing === 'free' || action.mode === 'free') {
       if (drawerActionCopy) {
@@ -1865,6 +1998,14 @@ function mountStorefront() {
         drawerActionCopy.textContent = 'Signed in as @' + storefrontState.github_login + '. This plugin builds on shared Memoria and Darkmatter Pro (includes automatic 20% off Official plugins).';
       }
       if (drawerUpgradeProLink) drawerUpgradeProLink.hidden = false;
+    } else if (!action.can_checkout_live) {
+      if (drawerActionCopy) {
+        drawerActionCopy.textContent = 'Signed in as @' + storefrontState.github_login + '. Online purchase opens once a verified release, current quote, authorized price, and server checkout path are active.';
+      }
+      if (drawerCheckoutBtn) {
+        drawerCheckoutBtn.hidden = true;
+        drawerCheckoutBtn.disabled = true;
+      }
     } else {
       if (drawerActionCopy) {
         drawerActionCopy.textContent = storefrontState.darkmatter_pro_active
@@ -2012,7 +2153,8 @@ function mountStorefront() {
     spotlightPrimaryAction.addEventListener('click', event => {
       event.preventDefault();
       const id = spotlightPrimaryAction.dataset.openPlugin || activeSpotlightId;
-      if (isAuthenticated() || (OFFICIAL_PLUGIN_CATALOG[id] && OFFICIAL_PLUGIN_CATALOG[id].pricing === 'free')) {
+      const action = resolvePluginCardActionState(id, storefrontState, loadedListings);
+      if (isAuthenticated() || isAlwaysFreePlugin(id) || !action || !action.sale_eligible) {
         openPluginDrawer(id, spotlightPrimaryAction);
       } else {
         beginGithubSignIn(id);
@@ -2022,7 +2164,8 @@ function mountStorefront() {
   if (allAccessBuyBtn) {
     allAccessBuyBtn.addEventListener('click', event => {
       event.preventDefault();
-      if (isAuthenticated()) {
+      const action = resolvePluginCardActionState('official.all-access', storefrontState, loadedListings);
+      if (isAuthenticated() || !action || !action.sale_eligible) {
         openPluginDrawer('official.all-access', allAccessBuyBtn);
       } else {
         beginGithubSignIn('official.all-access');
@@ -2038,7 +2181,8 @@ function mountStorefront() {
       cta.addEventListener('click', event => {
         event.stopPropagation();
         event.preventDefault();
-        if (isAuthenticated() || (OFFICIAL_PLUGIN_CATALOG[id] && OFFICIAL_PLUGIN_CATALOG[id].pricing === 'free')) {
+        const action = resolvePluginCardActionState(id, storefrontState, loadedListings);
+        if (isAuthenticated() || isAlwaysFreePlugin(id) || !action || !action.sale_eligible) {
           openPluginDrawer(id, cta);
         } else {
           beginGithubSignIn(id);
@@ -2062,7 +2206,8 @@ function mountStorefront() {
       cta.addEventListener('click', event => {
         event.stopPropagation();
         event.preventDefault();
-        if (isAuthenticated() || (OFFICIAL_PLUGIN_CATALOG[id] && OFFICIAL_PLUGIN_CATALOG[id].pricing === 'free')) {
+        const action = resolvePluginCardActionState(id, storefrontState, loadedListings);
+        if (isAuthenticated() || isAlwaysFreePlugin(id) || !action || !action.sale_eligible) {
           openPluginDrawer(id, cta);
         } else {
           beginGithubSignIn(id);

@@ -561,7 +561,8 @@ export function readPublicIndex(text) {
     }
     if (!['free', 'paid'].includes(mod.pricing_tier)) throw new Error('invalid_public_index');
     if (typeof mod.outside_paid_grid !== 'boolean') throw new Error('invalid_public_index');
-    if (mod.id === 'official.handoff' && (mod.pricing_tier !== 'free' || mod.outside_paid_grid !== true)) {
+    if ((mod.id === 'official.handoff' || mod.id === 'official.constitution') &&
+        (mod.pricing_tier !== 'free' || mod.outside_paid_grid !== true)) {
       throw new Error('invalid_public_index');
     }
   }
