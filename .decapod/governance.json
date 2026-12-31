@@ -204,6 +204,11 @@
       "id": "plugin-workflows-complete",
       "summary": "Review the complete Marketplace change against the current base",
       "input_digest": "sha256:d66d2d2796d3c838e00e6813df28628b0b243e411135d4e4815cfd656b544dcb"
+    },
+    {
+      "id": "plugin-workflows-pinned",
+      "summary": "Align the generated Marketplace proof metadata with the repository release",
+      "input_digest": "sha256:12797d4e65166a3e50682556e1c934f038c7fb53592d4209de2473e3af92556f"
     }
   ],
   "intents": {
