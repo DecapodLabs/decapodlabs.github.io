@@ -199,6 +199,15 @@
         "tests/marketplace_access_test.ts",
         "tests/publication_provenance_test.ts"
       ]
+    },
+    {
+      "id": "keep-capability-title",
+      "summary": "Restore the accepted Decapod capability title and retain the short setup prompt for first-time users.",
+      "input_digest": "sha256:a12232210dc3d520d29458d5451b6bf9d4d8e82651cbc5e454eb0ff5a94f4ad9",
+      "proof_refs": [
+        "index.html",
+        "scripts/check-site.ts"
+      ]
     }
   ],
   "intents": {
@@ -357,11 +366,19 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:a13994e11649e574cfc0fc49539ba14552effc2411b692f589a461d35347ab68",
+      "artifact_hash": "sha256:c49b1c830159aab2f19669e8261126bd3db30e6236bc447cb4dbb4721580b122",
       "checks": [
         {
           "name": "account_digests",
           "status": "passed"
+        },
+        {
+          "name": "corrected_homepage_chrome",
+          "status": "passed"
+        },
+        {
+          "name": "initial_accepted_verifier",
+          "status": "failed"
         },
         {
           "name": "js_disabled_keyboard",
@@ -369,6 +386,10 @@
         },
         {
           "name": "phone_desktop",
+          "status": "passed"
+        },
+        {
+          "name": "restored_heading",
           "status": "passed"
         },
         {
@@ -397,10 +418,17 @@
             "intent_id": "intent:change_01MB87M102PX4Q1HZ6T6N8Y83K",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MB87M1A0PXGYASW98JGXWPWF",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MB87M102PX4Q1HZ6T6N8Y83K",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB87M1A0PXGYASW98JGXWPWF": {
@@ -436,22 +464,47 @@
                 "validation_findings": [
                   "A preview does not authorize a repository. An account link does not grant access or submit a payment. Protected customer journeys remain unverified."
                 ]
+              },
+              {
+                "action": "trajectory.record",
+                "command": "decapod validate --format json",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "scripts/check-site.ts",
+                  "index.html",
+                  "Decapod rejected the first candidate at the accepted static-source check. The previous title Fleet Coherence & Accountable Execution is required. Restored it and kept the practical coding-agent guidance immediately below. The accepted verifier and its required phrases are unchanged. Rechecked the corrected homepage at 390 and 1280 pixels with no state or referrer on the launch request."
+                ],
+                "proof_refs": [
+                  "initial_accepted_verifier",
+                  "restored_heading",
+                  "corrected_homepage_chrome"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": [
+                  "Run a fresh Decapod validation on the corrected commit before publication."
+                ]
               }
             ]
           }
         }
       },
       "declared_commands": [
+        "decapod validate --format json",
         "deno test --no-remote --no-npm --allow-read=. tests"
       ],
       "destination": "pull request",
       "evidence": [
+        "Decapod rejected the first candidate at the accepted static-source check. The previous title Fleet Coherence & Accountable Execution is required. Restored it and kept the practical coding-agent guidance immediately below. The accepted verifier and its required phrases are unchanged. Rechecked the corrected homepage at 390 and 1280 pixels with no state or referrer on the launch request.",
         "Refreshed the earlier website proposal after acceptance of the Marketplace access verifier. All 173 offline tests passed. HTML and accessibility labels were checked on 107 site-owned pages. At widths 390 and 1280 the 18 sampled site views have no retired labels or horizontal overflow. Chrome sent the exact Studio URL without a referrer. Six views per width also passed signed out with scripting disabled. All 106 account source digests matched."
       ],
       "inspected_files": [
         ".decapod/config.toml",
         "cloud-app-manifest.json",
-        "marketplace/index.html"
+        "marketplace/index.html",
+        "scripts/check-site.ts"
       ],
       "intent_id": "intent:change_01MB87M102PX4Q1HZ6T6N8Y83K",
       "modified_files": [
@@ -470,7 +523,8 @@
       "run_id": "branch_01MB87M1A0PXGYASW98JGXWPWF",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [
-        "A preview does not authorize a repository. An account link does not grant access or submit a payment. Protected customer journeys remain unverified."
+        "A preview does not authorize a repository. An account link does not grant access or submit a payment. Protected customer journeys remain unverified.",
+        "Run a fresh Decapod validation on the corrected commit before publication."
       ],
       "task_id": "code_01mb86ykjn2nfkyz",
       "tool_calls": [],
