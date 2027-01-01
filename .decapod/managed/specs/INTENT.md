@@ -1,5 +1,9 @@
 # Intent
 
+## DL-RES-008 Governance Is All You Need Publication Listing (`code_01mb9sk6cxkk0ac6`, `#412`)
+
+Publish the first public preprint entry for **Governance Is All You Need (`DL-RES-008`)** across `decapodlabs.ai` (`research/publications.json`, `research/index.html`, `decapod.html`, `llms.txt`, and `tests/research_publications_386_test.ts`) strictly through the repository's authorized Decapod governance path against the private sidecar state store (`decapodlabs.github.io.decapod`), with zero validation bypass, zero U+2014 em-dashes, zero edition/revised/predecessor framing, and exact artifact correspondence to `DecapodLabs/research` PR `#18` (`c5a2cf153eb261b87baffbd5283cac45f4f55439`, 18-page PDF SHA-256 `067dd63671f438cc62698873445f8ba2f354a3586c8d97f12124cc908f6e3fec`, `peer_reviewed: false`, `doi: null`, `alphaxiv_url: null`). Keep all existing `DL-RES-001`..`DL-RES-006` entries, archival lineage, brand provenance, and all 106 `cloud-app-manifest.json` portal files intact.
+
 ## First Investigation
 
 The First Investigation guide lets a signed-out reader compare E02 with E03 and recognize missing evidence. A phone user can swipe to the missing controls. The desktop examples require a separate local package. Committed records remain readable in Git without that package or a Studio login.
@@ -818,7 +822,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5925023eb76f1b93b8d4bfd3b5a722a18596244db45eadf14d5d65eefad23232`
+- Repository signal fingerprint: `8e65a4d588ca2c3ff1f1e4b534818594cd090cb581bbd2dcd8b9b37ceb6e0633`
 - Significant implementation surfaces: `.github/` (4 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (40 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

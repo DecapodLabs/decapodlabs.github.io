@@ -1,5 +1,11 @@
 # Interfaces
 
+## DL-RES-008 Publication Discovery Endpoints (`code_01mb9sk6cxkk0ac6`, `#412`)
+
+- `GET /research/publications.json`: Exposes `DL-RES-008` (`Governance Is All You Need`, January 1, 2027, 18 pages, PDF SHA-256 `067dd63671f438cc62698873445f8ba2f354a3586c8d97f12124cc908f6e3fec`, `status: "ready_for_author_review"`, `peer_reviewed: false`, `doi: null`, `alphaxiv_url: null`, `archival_predecessors: []`) alongside `DL-RES-001`..`DL-RES-006`.
+- `GET /research/#dl-res-008`: Renders the static monograph dossier, BibTeX citation (`@techreport{raber2027governance}`), SHA-256 strip, `Read PDF (18 pp)` link, and `Source and reproducible experiments` link to `DecapodLabs/research/tree/main/studies/DL-RES-008-governance-is-all-you-need`.
+- `GET /decapod.html#governance-is-all-you-need` and `GET /llms.txt`: Surface synchronized `DL-RES-008` summaries, digests, and honest non-peer-reviewed and `not_run` boundaries verified offline by `tests/research_publications_386_test.ts` and `scripts/check-site.ts`.
+
 ## First Investigation
 
 Preserve both First Investigation addresses and all ten heading identifiers. The browser steps precede the optional Apple silicon package instructions. Keep a direct link to the right-to-leave section and show the Git commands for the selected revision, including the tracked governance document and specifications.
@@ -948,7 +954,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5925023eb76f1b93b8d4bfd3b5a722a18596244db45eadf14d5d65eefad23232`
+- Repository signal fingerprint: `8e65a4d588ca2c3ff1f1e4b534818594cd090cb581bbd2dcd8b9b37ceb6e0633`
 - Significant implementation surfaces: `.github/` (4 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (40 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
