@@ -79,7 +79,7 @@ source = ".github/workflows/public-evidence.yml"
 
 [proof.required_profile]
 id = "repo.pr-readiness.v1"
-reviewed_sources_digest = "sha256:07d3e4b65128d97fcd3a9e5b29c2d5429b7f84d30dd499d09da0546480e0e4de"
+reviewed_sources_digest = "sha256:85b820731f59db34be21eba63f296f9cee601bdd05ef59eba0206a28633538b3"
 
 [repo]
 architecture_direction = "Architecture is not established by repository shape; inspect entrypoints, components, and their interactions."

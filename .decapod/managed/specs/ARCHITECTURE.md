@@ -1,5 +1,9 @@
 # Architecture
 
+## Marketplace membership checks
+
+The offline verifier in `scripts/check-site.ts` calls `checkMarketplaceAccess` with the homepage and storefront HTML. It examines each plugin card by its official identifier. The visible name can change across site releases while the Pro access key, free GitHub tier and discount remain fixed.
+
 ## Storefront Checkout Verification, Sale-Eligibility Gating & Services Assessment Controller (`code_01mb5ev8xvm5bpqs`)
 
 - **Marketplace Free Base Constitution & Provider-Backed Sale Eligibility (`marketplace/storefront.mjs`, `marketplace/catalog.mjs`, `marketplace/index.html`, `marketplace/index.json`):** Moves `official.constitution` out of `#officialPlugins` into `#starterPlugin` alongside `official.handoff`, marks `official.constitution` as `pricing_tier: "free"` and `outside_paid_grid: true` in `marketplace/index.json`, rejects `pricing_tier: "paid"` for `official-constitution` and `official-handoff` in `readCatalog()`/`readPublicIndex()`, and enforces `ALWAYS_FREE_PLUGIN_IDS` inside `normalizeOfferRecord()`, `buildGithubStartUrl()`, `resolvePluginCardActionState()`, and `executeStorefrontCheckout()`. Removes all static fallback `?buy=` purchase links from `marketplace/index.html`, replaces unverified card CTAs with `Inspect`, and requires `evaluateMarketplaceSaleEligibility()` (published eligible release, non-expired quote with positive cents, authorized price, and working server-created payment path) plus HTTPS `sanitizeCheckoutUrl()` (`checkout.stripe.com`, `invoice.stripe.com`, `billing.stripe.com`, `pay.stripe.com`, `api.decapodlabs.ai` with any path including `/g/pay/`) before exposing `Buy now` or initiating checkout.
@@ -718,8 +722,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `024fd342d82ae8d2db9a0fe61b5399bfdd38cac8d3052a3f7ec2986ad667a015`
-- Significant implementation surfaces: `.github/` (4 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (38 files), `trust/` (1 files), `whole-system/` (2 files)
+- Repository signal fingerprint: `ae9c7eae51301f115edcae4b420075c0c8a26957b6dbe9c19d32edcba2daa880`
+- Significant implementation surfaces: `.github/` (4 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (40 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
