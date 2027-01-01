@@ -702,6 +702,7 @@ Deno.test("First Investigation separates browser metadata, local examples and co
       for (const label of [
         "Observatory Core (Preview)", "E02", "20000000", "E03", "30000000", "Return to HEAD",
         "Metadata view", "Dependencies unavailable", "2 missing", "incomplete", "Inspect Governance",
+        "swipe the bottom row", "8 modules · 20000000", "10 modules · 30000000",
       ]) {
         if (!text.includes(label)) throw Error("Missing sample boundary " + label + " at " + url);
       }
@@ -712,9 +713,14 @@ Deno.test("First Investigation separates browser metadata, local examples and co
     for (const label of [
       'href="https://abaxistudio.com/"', 'id="the-right-to-leave"', "$LOCAL_HOST", "--repo . --read-only",
       "1000001", "2000002", "3000003", "5000005", "arch_01dm_topo01", "8f4c2a1d3493", "842cb988339a",
-      "GitHub", "git log -n 5 --oneline", "git show", ".decapod/governance.json", "deployment record",
+      "Apple silicon", "macOS 14", "Continue with GitHub", "A read-only launch does not unlock a project.",
+      "git log -n 5 --oneline", "git show COMMIT_SHA:.decapod/governance.json", "deployment record",
+      "git ls-tree -r COMMIT_SHA -- .decapod/managed/specs", "Git and a text editor",
     ]) {
       if (!html.includes(label)) throw Error("Missing inspection or evidence boundary " + label + " at " + url);
+    }
+    if (html.indexOf("Disconnected · Exploration Preview") > html.indexOf("$LOCAL_HOST")) {
+      throw Error("Browser walkthrough should precede local prerequisites at " + url);
     }
     if (html.includes("<td>None.</td><td>None.</td>")) throw Error("Unconditional desktop access at " + url);
   }

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "b2ca69491a03a158bbe970c917ec350d80aee82f",
+    "accepted_commit": "7a6e810f503da9e6bd580488733e597936ebcc45",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -175,36 +175,34 @@
     }
   },
   "change": {
-    "id": "change_01MB92B3PVNV8FAHK9YJC69TM5",
-    "base_commit": "b2ca69491a03a158bbe970c917ec350d80aee82f",
+    "id": "change_01MB9EAZ09XZMESRWY7MTTHJD6",
+    "base_commit": "7a6e810f503da9e6bd580488733e597936ebcc45",
     "target_base": "origin/main"
   },
   "claims": {
-    "account-alias": {
-      "statement": "Fresh account and cloud alias addresses open ABAXI Studio Settings. Fresh product addresses open Studio. Protected handoffs remain first-party and the clean 106-file release preserves the reference repository evidence and separate Marketplace.",
-      "falsifier": "A plain alias opens another preview, protected data reaches a different origin, an active checkout or invitation breaks, or any managed byte, record or storefront falls outside the reviewed publication.",
+    "reviewed-guide": {
+      "statement": "Both published addresses and indexed search follow the reviewed signed-out example. Local inspection prerequisites and Git access remain distinct. The approved document paths, evidence and account files are intact.",
+      "falsifier": "An export digest or browser label differs, a previous section disappears, an account is required to inspect committed Git files, or account and storefront ownership changes.",
       "status": "supported",
       "proof_refs": [
-        "tests/commercial_convergence_test.ts",
-        "tests/darkmatter_ux_274_test.ts",
+        "tests/docs_portal_test.ts",
         "tests/publication_provenance_test.ts"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "account-alias",
-      "summary": "Publish the verified 106-file receiver, use Settings for a fresh cloud account address and preserve active first-party handoffs.",
-      "input_digest": "sha256:d76474cd68eb494439d429d0bb07a65af7ffbc0a028c910ef42f0b48e7dd577a",
+      "id": "reviewed-guide",
+      "summary": "Use the approved First Investigation chapter, require the correct Mac package for local examples and retain bookmarks and Git inspection.",
+      "input_digest": "sha256:c76eccb6e35b0a421f05156036de4c51a45cf6db6fd8124bf95ba557a5e2c0e0",
       "proof_refs": [
-        "tests/commercial_convergence_test.ts",
-        "tests/darkmatter_ux_274_test.ts",
+        "tests/docs_portal_test.ts",
         "tests/publication_provenance_test.ts"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MB92B3PVNV8FAHK9YJC69TM5": {
+    "intent:change_01MB9EAZ09XZMESRWY7MTTHJD6": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -214,14 +212,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB92B3PVNV8FAHK9YJC69TM5",
+      "id": "intent:change_01MB9EAZ09XZMESRWY7MTTHJD6",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Open ABAXI Studio Settings from the older cloud account alias\n\nPublish the clean reviewed 106-file account release after owner approval. Keep fresh product links and the two account aliases pointed to ABAXI Studio. Preserve first-party continuations, review the explicit release contract, retain reference data and leave Marketplace unchanged. Verify both hosted and offline transitions and compare all published bytes.",
-      "refined_intent": "Open ABAXI Studio Settings from the older cloud account alias\n\nPublish the clean reviewed 106-file account release after owner approval. Keep fresh product links and the two account aliases pointed to ABAXI Studio. Preserve first-party continuations, review the explicit release contract, retain reference data and leave Marketplace unchanged. Verify both hosted and offline transitions and compare all published bytes.",
+      "raw_intent": "Adopt the reviewed First Investigation guide\n\nVerify the reviewed chapter against the deployed Studio preview and the previous pinned documentation. Preserve both guide URLs, all section links, asset custody, sign-in boundaries, and the read-only Git path. Clarify local installation requirements while removing obsolete presentation code only after parity. Rebuild and check live search and browser behavior.",
+      "refined_intent": "Adopt the reviewed First Investigation guide\n\nVerify the reviewed chapter against the deployed Studio preview and the previous pinned documentation. Preserve both guide URLs, all section links, asset custody, sign-in boundaries, and the read-only Git path. Clarify local installation requirements while removing obsolete presentation code only after parity. Rebuild and check live search and browser behavior.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -231,29 +229,29 @@
       "constraints": {
         "file_touch_budget": null,
         "forbidden_paths": [
-          "docs-inputs",
-          "marketplace"
+          "marketplace",
+          "cloud-app-manifest.json"
         ]
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Admit only the next reviewed 106-file account release from accepted clean source. Check all nine fresh entry forms, both historical and current purchase contracts, active requests and reloads. Preserve every published reference, protected origin, account hash and independent storefront. Check served bytes and browser behavior after deployment.",
+      "intent": "Accept only the reviewed fourteen-file guide package with its exact new pin. Verify heading and navigation parity at both addresses before removing transitional copy. Clarify the packaged host requirements and the separate right to inspect committed records with Git. Rebuild the index, test and verify actual published content. Preserve the account profile and Marketplace.",
       "phases": [],
       "proof_hooks": [
         "decapod validate",
         "deno test --no-remote --no-npm --allow-read=. tests",
-        "Compare all 106 hashes, protected reloads offline and clean plain entry destinations in fresh browsers at two widths."
+        "Check all pin and export hashes, prior sections, public page bodies and browser interactions."
       ],
       "reflection": {
-        "custody_digest": "sha256:69c51359196f2bb6fefd0f32b7f6cf0438e92659d5156cd9b7604338e0cd6cac",
+        "custody_digest": "sha256:76e0c18b389a550953a8ab7876d9b1468802a62e9e806522fead8e74f23e578c",
         "receipts": [
           {
             "evidence": [],
-            "input_digest": "sha256:c8a625d8a5b8affad948e59a797b7f63fe9cdc96b734762480753039d1d2b4af",
+            "input_digest": "sha256:36026f0b392889ffed87d348c6ba332303874d7d4309df6c746564e0abe326d6",
             "outcome": {
               "challenge": null,
               "completion_proven": false,
-              "context_digest": "sha256:9336fa4b3b217534987e19f3f9efbd31afeaeccd517af4d051f44838861c9e82",
+              "context_digest": "sha256:4932b935a3acd6cba92cb103639363ad7132d266680c1c86db518693a9af8de3",
               "disposition": "proceed",
               "execution_blocked": false,
               "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
@@ -263,43 +261,30 @@
               "round": 1,
               "schema_version": "decapod.reflection.v1",
               "terminal": false,
-              "token": "sha256:580a53c83cbda2cc3d1c2792c09532628dfabdf62d1661636f96da1fdfa2e019"
+              "token": "sha256:b4130fdf43ace46f68acf8410f14d393e6f4941205c3b767fc00207b12e26d4e"
             },
             "pending_ids": [],
             "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
             "resolved_ids": [],
-            "submission_id": "account-alias",
+            "submission_id": "reviewed-guide",
             "touched_paths": [
-              "404.html",
-              "admin/admin.js",
-              "admin/darkmatter-repository.js",
-              "admin/darkmatter-superstructure-adapter.js",
-              "admin/index.html",
-              "cloud-app-manifest.json",
-              "cloud-flow.js",
-              "cloud/admin/index.html",
-              "cloud/index.html",
-              "darkmatter/index.html",
-              "docs/cloud-app-publication.md",
-              "metrics/index.html",
-              "pricing.html",
-              "pricing.js",
-              "pricing/index.html",
-              "signup/index.html",
-              "tests/brand_invariant_317_318_test.ts",
-              "tests/commercial_convergence_test.ts",
-              "tests/darkmatter_ux_274_test.ts",
-              "tests/og_social_brand_test.ts",
-              "tests/publication_provenance_test.ts"
+              "docs-inputs/darkmatter/docs/first-investigation.md",
+              "docs-inputs/darkmatter/portal-docs-export.manifest.json",
+              "docs/abaxi-studio/first-investigation/index.html",
+              "docs/darkmatter/first-investigation/index.html",
+              "docs/search-index.json",
+              "docs/sources.json",
+              "scripts/build-docs.ts",
+              "tests/docs_portal_test.ts"
             ]
           },
           {
             "evidence": [],
-            "input_digest": "sha256:0a73c4045557dca0703ccc009dceb3139379b7e4f1ce5125cfa297c6392c9eb8",
+            "input_digest": "sha256:91384621762eb80dd5f7c1cfe8ea1181e0b88b7309f4cace7cc0f2b6b6b1b1f5",
             "outcome": {
               "challenge": null,
               "completion_proven": false,
-              "context_digest": "sha256:6f31b555402cad19c11da4bc1b89f96748c1b6094e005705fd69c0e2da5a93f7",
+              "context_digest": "sha256:e2a4304e1ddc1ffe4139242be3d1ee9cf90e2bfe4f8f629428a6aba32bdd14cf",
               "disposition": "proceed",
               "execution_blocked": false,
               "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
@@ -309,112 +294,99 @@
               "round": 2,
               "schema_version": "decapod.reflection.v1",
               "terminal": false,
-              "token": "sha256:b47fb527feaf17ea62a69e36706ec9188080f324217c62212778cdf2ef6c54f7"
+              "token": "sha256:54356e7af7ba0ea90395cf3d1d1090f98f11532ba0e52d7f73424962e202512c"
             },
             "pending_ids": [],
             "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
             "resolved_ids": [],
-            "submission_id": "review-alias-rollout",
+            "submission_id": "adopt-reviewed-guide",
             "touched_paths": [
-              "404.html",
-              "admin/admin.js",
-              "admin/darkmatter-repository.js",
-              "admin/darkmatter-superstructure-adapter.js",
-              "admin/index.html",
-              "cloud-app-manifest.json",
-              "cloud-flow.js",
-              "cloud/admin/index.html",
-              "cloud/index.html",
-              "darkmatter/index.html",
-              "docs/cloud-app-publication.md",
-              "metrics/index.html",
-              "pricing.html",
-              "pricing.js",
-              "pricing/index.html",
-              "signup/index.html",
-              "tests/brand_invariant_317_318_test.ts",
-              "tests/commercial_convergence_test.ts",
-              "tests/darkmatter_ux_274_test.ts",
-              "tests/og_social_brand_test.ts",
-              "tests/publication_provenance_test.ts"
+              "docs-inputs/darkmatter/docs/first-investigation.md",
+              "docs-inputs/darkmatter/portal-docs-export.manifest.json",
+              "docs/abaxi-studio/first-investigation/index.html",
+              "docs/darkmatter/first-investigation/index.html",
+              "docs/search-index.json",
+              "docs/sources.json",
+              "scripts/build-docs.ts",
+              "tests/docs_portal_test.ts"
             ]
           }
         ],
-        "task_id": "code_01mb929qp5dxvsjp"
+        "task_id": "fend_01mb9e9hdh2q2emj"
       },
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Describe both account addresses, the earlier product bookmark and the clean 106-file boundary. Preserve the separate storefront and previously delivered reference snapshots.",
-          "reviewed_code_fingerprint": "df0e617e55cbbc7d86d76cd40239ecaa42425c4bc6bd832981b23d84cfb85d14",
-          "reviewed_diff_fingerprint": "acfa3a2ed244df1a3720b5f884f0c94fb117e0442dfb529b9aa869e83452c91d",
-          "spec_material_hash": "2080aea0fbb0682bc7d858d82737c9dcf2e49044200f5e73366daa70bd3650d5"
+          "reason": "The independently verified fourteen-file publication now supplies the full walkthrough. Retire the interim replacement and keep only package and command guidance in the renderer.",
+          "reviewed_code_fingerprint": "5925023eb76f1b93b8d4bfd3b5a722a18596244db45eadf14d5d65eefad23232",
+          "reviewed_diff_fingerprint": "5f3933aba31c6191146b6dcdfe96a0bbb40f7b6430118a946e20aabd132d272f",
+          "spec_material_hash": "c1d5d30cacdcf33befc0a04f4bd2f98175d2669f05be7be0bb9924cef58c71bd"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Fresh account and cloud alias paths use the same clean Settings link. Both team-sharing disclosure URLs and protected returns remain first-party.",
-          "reviewed_code_fingerprint": "df0e617e55cbbc7d86d76cd40239ecaa42425c4bc6bd832981b23d84cfb85d14",
-          "reviewed_diff_fingerprint": "acfa3a2ed244df1a3720b5f884f0c94fb117e0442dfb529b9aa869e83452c91d",
-          "spec_material_hash": "585fc56c8264368dcea7ed06d02d304aec8c34c097c7602fea9564e989a9ef11"
+          "reason": "Preserve all ten heading anchors, both guide addresses and canonical search. Keep Git inspection accessible without viewer activation.",
+          "reviewed_code_fingerprint": "5925023eb76f1b93b8d4bfd3b5a722a18596244db45eadf14d5d65eefad23232",
+          "reviewed_diff_fingerprint": "5f3933aba31c6191146b6dcdfe96a0bbb40f7b6430118a946e20aabd132d272f",
+          "spec_material_hash": "5489425713e585668f432e44d3346d50046594caded97777a5fce87be323c5db"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Check both account paths, the clean product entry, history restoration and all release hashes. Keep the verified predecessor for rollback and separate browser proof from customer authentication.",
-          "reviewed_code_fingerprint": "df0e617e55cbbc7d86d76cd40239ecaa42425c4bc6bd832981b23d84cfb85d14",
-          "reviewed_diff_fingerprint": "acfa3a2ed244df1a3720b5f884f0c94fb117e0442dfb529b9aa869e83452c91d",
-          "spec_material_hash": "969529fbcb013c9c5a6e58ed75d06c5ff115e912479dcd788279f86c32043387"
+          "reason": "Document independent package digest and rendering checks, closed-session inspection and public mobile and redirect verification before release.",
+          "reviewed_code_fingerprint": "5925023eb76f1b93b8d4bfd3b5a722a18596244db45eadf14d5d65eefad23232",
+          "reviewed_diff_fingerprint": "5f3933aba31c6191146b6dcdfe96a0bbb40f7b6430118a946e20aabd132d272f",
+          "spec_material_hash": "3583fca14c24dbdb7c5706c3ee1b2c609d3f4881a2ed9fbbe80fc8b8576d5bf0"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Document all nine fresh entries and the narrowly typed account reload marker. Any query or fragment still prevents automatic navigation to another origin.",
-          "reviewed_code_fingerprint": "df0e617e55cbbc7d86d76cd40239ecaa42425c4bc6bd832981b23d84cfb85d14",
-          "reviewed_diff_fingerprint": "acfa3a2ed244df1a3720b5f884f0c94fb117e0442dfb529b9aa869e83452c91d",
+          "reason": "The import retains the reviewed offline format and full redaction checks. No public editor links, account access, credentials, provider state or authorization changed.",
+          "reviewed_code_fingerprint": "5925023eb76f1b93b8d4bfd3b5a722a18596244db45eadf14d5d65eefad23232",
+          "reviewed_diff_fingerprint": "5f3933aba31c6191146b6dcdfe96a0bbb40f7b6430118a946e20aabd132d272f",
           "spec_material_hash": "490fc1f0832d166f73dd3db79303d9c09af7de22f7a30d6e7fc12696ca36e87a"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Open ABAXI Studio Settings from both account addresses",
+      "title": "Use the reviewed ABAXI Studio investigation guide",
       "todo_ids": [
-        "code_01mb929qp5dxvsjp"
+        "fend_01mb9e9hdh2q2emj"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798823902Z"
+      "updated_at": "1798834869Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:5372a502e6c254e8d258c9a7479a19e0e92e11f86bd2014fb3894160e970238a",
+      "artifact_hash": "sha256:eed4816d1df5da6bc38b0b7e89dff214ae559960efc3984708d7a6b39cc9395d",
       "checks": [
         {
-          "name": "account_inventory",
+          "name": "account_custody",
           "status": "passed"
         },
         {
-          "name": "commercial_intents",
+          "name": "export_digests",
           "status": "passed"
         },
         {
-          "name": "old_release",
+          "name": "git_inspection",
           "status": "passed"
         },
         {
-          "name": "portal_routes",
+          "name": "phone_swipes",
           "status": "passed"
         },
         {
-          "name": "reference_snapshots",
+          "name": "section_parity",
           "status": "passed"
         },
         {
-          "name": "storefront_custody",
+          "name": "site_tests",
           "status": "passed"
         }
       ],
@@ -423,20 +395,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB92B3PVNV8FAHK9YJC69TM5",
+            "intent_id": "intent:change_01MB9EAZ09XZMESRWY7MTTHJD6",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB92B3PVNV8FAHK9YJC69TM5",
+            "intent_id": "intent:change_01MB9EAZ09XZMESRWY7MTTHJD6",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB92B3STCN0KBSXAQ2BFXK40",
+            "detail": "trajectory:branch_01MB9EAZ3HZ95CCBWV1RVAEVKN",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB92B3PVNV8FAHK9YJC69TM5",
+            "intent_id": "intent:change_01MB9EAZ09XZMESRWY7MTTHJD6",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -445,56 +417,43 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB92B3STCN0KBSXAQ2BFXK40": {
+          "branch_01MB9EAZ3HZ95CCBWV1RVAEVKN": {
             "evidence_only": true,
-            "id": "branch_01MB92B3STCN0KBSXAQ2BFXK40",
-            "intent_id": "intent:change_01MB92B3PVNV8FAHK9YJC69TM5",
+            "id": "branch_01MB9EAZ3HZ95CCBWV1RVAEVKN",
+            "intent_id": "intent:change_01MB9EAZ09XZMESRWY7MTTHJD6",
             "steps": [
               {
                 "action": "trajectory.record",
-                "command": "deno test --no-remote --no-npm --allow-read=. tests",
+                "command": "deno run --no-remote --no-npm scripts/build-docs.ts using reviewed source pins",
                 "custody_event_id": "event:4",
                 "observations": [
                   ".decapod/config.toml",
-                  "scripts/check-site.ts",
-                  "docs/cloud-app-publication.md",
+                  "scripts/docs-export.ts",
                   "cloud-app-manifest.json",
-                  "cloud-flow.js",
-                  "cloud/index.html",
-                  "pricing.html",
-                  "pricing/index.html",
-                  "pricing.js",
-                  "signup/index.html",
-                  "cloud/admin/index.html",
-                  "admin/index.html",
-                  "darkmatter/index.html",
-                  "admin/admin.js",
-                  "admin/darkmatter-superstructure-adapter.js",
-                  "admin/darkmatter-repository.js",
-                  "metrics/index.html",
-                  "404.html",
-                  "tests/publication_provenance_test.ts",
-                  "tests/brand_invariant_317_318_test.ts",
-                  "tests/darkmatter_ux_274_test.ts",
-                  "tests/commercial_convergence_test.ts",
-                  "tests/og_social_brand_test.ts",
-                  "docs/cloud-app-publication.md",
-                  "All 178 tests passed independently against each account release. Confirmed all 106 predecessor digests, all 106 accepted digests, a matching clean release manifest, exactly 14 asset changes and a separate rollback copy. The prior public URLs and all 35 header cases passed before integration. Offline Chrome at two widths verified 62 guest and protected views, 46 initial and 46 restored flows plus six first-load and reload disclosure comparisons. Site-owned Marketplace remains unchanged."
+                  "docs/sources.json",
+                  "docs-inputs/darkmatter/docs/first-investigation.md",
+                  "docs-inputs/darkmatter/portal-docs-export.manifest.json",
+                  "scripts/build-docs.ts",
+                  "docs/abaxi-studio/first-investigation/index.html",
+                  "docs/darkmatter/first-investigation/index.html",
+                  "docs/search-index.json",
+                  "tests/docs_portal_test.ts",
+                  "Both approved packages match all fourteen files and exact aggregate digests, with just the chapter and its manifest changed. Verified the new input against the prior renderer first. All 178 tests pass before and after retiring the interim copy. Both published paths retain ten headings, seventeen identifiers and all existing links. Two builds reproduced the same outputs with only the chapter changing in the 59-entry search index. Checked 24 local Chrome views, the 26-touch signed-out phone sequence on the live sample and Git inspection of the accepted governance document and eight spec entries. The 106 published account files and Marketplace stay unchanged."
                 ],
                 "proof_refs": [
-                  "account_inventory",
-                  "old_release",
-                  "portal_routes",
-                  "reference_snapshots",
-                  "commercial_intents",
-                  "storefront_custody"
+                  "export_digests",
+                  "section_parity",
+                  "site_tests",
+                  "account_custody",
+                  "phone_swipes",
+                  "git_inspection"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
                 "validation_findings": [
-                  "The direct cloud alias has never been a documented team-sharing link. Preserve the two supported disclosure links exactly. Synthetic browser and static proof cannot attest authenticated customer actions."
+                  "Read-only local commands cannot establish account access. The public browser sample cannot verify a deployment. Check navigation and actual served digests separately after publication."
                 ]
               }
             ]
@@ -502,40 +461,29 @@
         }
       },
       "declared_commands": [
-        "deno test --no-remote --no-npm --allow-read=. tests"
+        "deno run --no-remote --no-npm scripts/build-docs.ts using reviewed source pins",
+        "deno test --no-remote --no-npm --allow-read=. tests",
+        "git ls-tree -r 7a6e810f503da9e6bd580488733e597936ebcc45 -- .decapod/managed/specs"
       ],
       "destination": "pull request",
       "evidence": [
-        "All 178 tests passed independently against each account release. Confirmed all 106 predecessor digests, all 106 accepted digests, a matching clean release manifest, exactly 14 asset changes and a separate rollback copy. The prior public URLs and all 35 header cases passed before integration. Offline Chrome at two widths verified 62 guest and protected views, 46 initial and 46 restored flows plus six first-load and reload disclosure comparisons. Site-owned Marketplace remains unchanged."
+        "Both approved packages match all fourteen files and exact aggregate digests, with just the chapter and its manifest changed. Verified the new input against the prior renderer first. All 178 tests pass before and after retiring the interim copy. Both published paths retain ten headings, seventeen identifiers and all existing links. Two builds reproduced the same outputs with only the chapter changing in the 59-entry search index. Checked 24 local Chrome views, the 26-touch signed-out phone sequence on the live sample and Git inspection of the accepted governance document and eight spec entries. The 106 published account files and Marketplace stay unchanged."
       ],
       "inspected_files": [
         ".decapod/config.toml",
-        "docs/cloud-app-publication.md",
-        "scripts/check-site.ts"
-      ],
-      "intent_id": "intent:change_01MB92B3PVNV8FAHK9YJC69TM5",
-      "modified_files": [
-        "404.html",
-        "admin/admin.js",
-        "admin/darkmatter-repository.js",
-        "admin/darkmatter-superstructure-adapter.js",
-        "admin/index.html",
         "cloud-app-manifest.json",
-        "cloud-flow.js",
-        "cloud/admin/index.html",
-        "cloud/index.html",
-        "darkmatter/index.html",
-        "docs/cloud-app-publication.md",
-        "metrics/index.html",
-        "pricing.html",
-        "pricing.js",
-        "pricing/index.html",
-        "signup/index.html",
-        "tests/brand_invariant_317_318_test.ts",
-        "tests/commercial_convergence_test.ts",
-        "tests/darkmatter_ux_274_test.ts",
-        "tests/og_social_brand_test.ts",
-        "tests/publication_provenance_test.ts"
+        "scripts/docs-export.ts"
+      ],
+      "intent_id": "intent:change_01MB9EAZ09XZMESRWY7MTTHJD6",
+      "modified_files": [
+        "docs-inputs/darkmatter/docs/first-investigation.md",
+        "docs-inputs/darkmatter/portal-docs-export.manifest.json",
+        "docs/abaxi-studio/first-investigation/index.html",
+        "docs/darkmatter/first-investigation/index.html",
+        "docs/search-index.json",
+        "docs/sources.json",
+        "scripts/build-docs.ts",
+        "tests/docs_portal_test.ts"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -543,12 +491,12 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MB92B3STCN0KBSXAQ2BFXK40",
+      "run_id": "branch_01MB9EAZ3HZ95CCBWV1RVAEVKN",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [
-        "The direct cloud alias has never been a documented team-sharing link. Preserve the two supported disclosure links exactly. Synthetic browser and static proof cannot attest authenticated customer actions."
+        "Read-only local commands cannot establish account access. The public browser sample cannot verify a deployment. Check navigation and actual served digests separately after publication."
       ],
-      "task_id": "code_01mb929qp5dxvsjp",
+      "task_id": "fend_01mb9e9hdh2q2emj",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
