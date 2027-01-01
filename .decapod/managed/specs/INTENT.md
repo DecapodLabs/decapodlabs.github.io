@@ -14,7 +14,7 @@ Visitors opening the current guide links and Markdown downloads see ABAXI Studio
 
 ## ABAXI Studio on the company website
 
-Visitors can open the ABAXI Studio preview without signing in, see a dependency cycle in the sample and understand when a local host is required. People open Settings inside ABAXI Studio. Existing bookmarks lead to the same product. People returning from checkout, accepting an invitation or choosing a plan keep their account context on the original origin, including after a same-tab refresh. The website launch leaves all existing customer records, billing, roles and payment processing intact. Committed evidence and specifications remain independently readable in Git. A clone excludes hosted history and separate local stores.
+Visitors can open the ABAXI Studio preview without signing in, see a dependency cycle in the sample and understand when a local host is required. People open Settings inside ABAXI Studio. A fresh visit to either account bookmark opens these settings. The former product bookmark opens Studio. The company site no longer presents a second demo on those routes. People returning from checkout, accepting an invitation or choosing a plan keep their account context on the original origin, including after a same-tab refresh. The website launch leaves all existing customer records, billing, roles and payment processing intact. Committed evidence and specifications remain independently readable in Git. A clone excludes hosted history and separate local stores.
 
 ## Storefront Checkout Hardening: Pro Quote Preservation, Marketplace Sale Eligibility & Free Base Constitution, and Services Verified Assessment Checkout (`code_01mb5ev8xvm5bpqs`)
 
@@ -818,7 +818,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f0716d86786b4e0c3b07812961490fb89b786285aab6145002d98dbcafb78fa7`
+- Repository signal fingerprint: `df0e617e55cbbc7d86d76cd40239ecaa42425c4bc6bd832981b23d84cfb85d14`
 - Significant implementation surfaces: `.github/` (4 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (40 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

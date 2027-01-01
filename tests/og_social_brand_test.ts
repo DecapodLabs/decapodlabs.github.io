@@ -305,7 +305,7 @@ Deno.test('All site-owned HTML pages ship complete, mascot-free 1200x630 frontie
   // Compare the account portal against its published release.
   const dmHtml = await Deno.readTextFile('darkmatter/index.html');
   const release = JSON.parse(await Deno.readTextFile('cloud-app-manifest.json')).asset_release;
-  if (release === '20261231-abaxi-studio-portal-1') {
+  if (release === '20261231-abaxi-studio-portal-1' || release === '20270101-abaxi-studio-portal-2') {
     assert(dmHtml.includes('<link rel="canonical" href="https://abaxistudio.com/">') &&
       dmHtml.includes('<meta name="robots" content="noindex,nofollow">') &&
       !extractMeta(dmHtml, 'property', 'og:image') && !extractMeta(dmHtml, 'name', 'twitter:image'),

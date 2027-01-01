@@ -1,7 +1,7 @@
 (function (root, createFlow) {
   "use strict";
 
-  var ASSET_RELEASE = "20261231-abaxi-studio-portal-1";
+  var ASSET_RELEASE = "20270101-abaxi-studio-portal-2";
   // An outstanding desktop or cached web client can still hold the original
   // contract. Give each generation its own discovery cache and tab protocol.
   root.DecapodCloudFlow = createFlow(root, "20261225-darkmatter-153-pricing-polish", "/darkmatter/", "darkmatter_pro");

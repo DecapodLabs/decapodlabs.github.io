@@ -101,7 +101,8 @@
     // A scrubbed same-tab reload is still an account transaction. A new
     // visit to the same bare path has no such history entry.
     if (loc.pathname === "/admin/" && state && state.abaxiAccount === true) return null;
-    if (["/admin", "/admin/", "/admin/index.html"].includes(loc.pathname)) {
+    if (["/admin", "/admin/", "/admin/index.html",
+      "/cloud/admin", "/cloud/admin/", "/cloud/admin/index.html"].includes(loc.pathname)) {
       return "https://abaxistudio.com/#settings";
     }
     return null;

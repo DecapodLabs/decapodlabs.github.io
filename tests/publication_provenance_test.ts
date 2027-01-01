@@ -20,7 +20,8 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   assert(manifest.version === 1, 'manifest version === 1');
   assert(manifest.product === 'decapod-cloud-web', 'manifest product === decapod-cloud-web');
   assert(manifest.contract_version === 1, 'manifest contract_version === 1');
-  const isStudio = manifest.asset_release === '20261231-abaxi-studio-portal-1';
+  const hasSettingsAlias = manifest.asset_release === '20270101-abaxi-studio-portal-2';
+  const isStudio = manifest.asset_release === '20261231-abaxi-studio-portal-1' || hasSettingsAlias;
   assert(isStudio ? manifest.publication_profile === 'abaxi-identity'
     : manifest.asset_release === '20261225-darkmatter-153-pricing-polish' && manifest.publication_profile === undefined,
     'expected the reviewed 106-file account bundle for this release');
@@ -174,6 +175,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   for (const legacyPath of ['cloud/index.html', 'signup/index.html']) {
     const html = await Deno.readTextFile(legacyPath);
     assert(html.includes('<meta name="robots" content="noindex,nofollow">'), `${legacyPath} must declare noindex,nofollow as legacy handoff route`);
+    if (hasSettingsAlias) assert(!html.includes('darkmatter-public-preview'), 'protected account pages must not request a public demo');
     assert(html.includes(accountCanonical), `${legacyPath} must use the correct account origin and path`);
     assert(!/<meta[^>]+http-equiv=["']refresh["']/i.test(html), `${legacyPath} must not use meta-refresh redirect (must preserve query/hash via legacy-handoff.js)`);
     assert(html.includes(`/shared/legacy-handoff.js?v=${manifest.asset_release}`), `${legacyPath} must load versioned shared/legacy-handoff.js`);
@@ -221,11 +223,13 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     }
     const { studioLaunchTarget } = runtime.DecapodAdminApp as { studioLaunchTarget: (url: URL, history?: unknown) => string | null };
     const root = 'https://abaxistudio.com/';
-    for (const entry of ['/darkmatter', '/admin']) {
+    const entries = ['/darkmatter', '/admin'];
+    if (hasSettingsAlias) entries.push('/cloud/admin');
+    for (const entry of entries) {
       for (const ending of ['', '/', '/index.html']) {
         const url = new URL(entry + ending, 'https://decapodlabs.ai');
-        assert(studioLaunchTarget(url) === (entry === '/admin' ? root + '#settings' : root), 'fixed product or settings destination');
-        const fresh = entry === '/admin' ? root + '#settings' : root;
+        const fresh = entry === '/darkmatter' ? root : root + '#settings';
+        assert(studioLaunchTarget(url) === fresh, 'fixed product or settings destination for ' + url.pathname);
         for (const state of [null, {}, { abaxiAccount: false }, { abaxiAccount: 'true' }]) {
           assert(studioLaunchTarget(url, state) === fresh, 'unrelated history must preserve plain entry behavior');
         }
@@ -259,6 +263,7 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   for (const legacyAdminPath of ['cloud/admin/index.html', 'admin/index.html']) {
     const html = await Deno.readTextFile(legacyAdminPath);
     assert(html.includes('<meta name="robots" content="noindex,nofollow">'), `${legacyAdminPath} must declare noindex,nofollow`);
+    if (hasSettingsAlias) assert(!html.includes('darkmatter-public-preview'), 'protected account pages must not request a public demo');
     assert(html.includes(accountCanonical), `${legacyAdminPath} must use the correct account origin and path`);
   }
 
@@ -359,11 +364,13 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     assert(parsed.repository === expectedRepo && /^[a-f0-9]{40}$/.test(parsed.commit || ''), `public estate snapshot metadata valid for ${rel}`);
   }
   assert(
-    dmIndexHtml.includes('<meta name="darkmatter-public-preview" content="decapodlabs-estate">') &&
+    (hasSettingsAlias
+      ? !dmIndexHtml.includes('darkmatter-public-preview')
+      : dmIndexHtml.includes('<meta name="darkmatter-public-preview" content="decapodlabs-estate">')) &&
       !dmIndexHtml.includes('id="dm-preview-estate-dock"') &&
       !dmIndexHtml.includes('id="dm-preview-orientation-bar"') &&
       !dmIndexHtml.includes('id="dm-account-dock"'),
-    'darkmatter/index.html must default to the public Decapod Labs engineering estate and omit retired loose floating docks for Local == Webapp HUD parity',
+    'retain the reviewed preview selection for each account release and omit retired floating docks',
   );
   assert(!dmAdapterJs.includes('\u2014') && !/\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write|localStorage|serviceWorker)\b/.test(dmAdapterJs), 'admin/darkmatter-superstructure-adapter.js must contain zero unsafe DOM sinks, storage, or em-dashes');
 

@@ -14,7 +14,7 @@ Use /docs/abaxi-studio/teams-and-pro/ for the team guide and /trust/abaxi-studio
 
 ## ABAXI Studio on the company website
 
-`https://abaxistudio.com/` opens sample exploration without URL state. Ordinary account links open `https://abaxistudio.com/#settings`. New Pro links use `/admin/?intent=onboard&purchase_contract=v1&source=web`. The same first-party order flow reads `purchase_contract=darkmatter_pro` from previous links and validates seat quantities, repositories and billing. The `marketplace_plugin` contract retains its own identifier and scope. Both team-sharing entry points show the disclosure before requesting service access. Existing entry routes, callbacks and invitation fragments remain usable on the original origin. `marketplace/storefront.mjs` rejects repeated or unsupported purchase scopes without falling back to an individual sale or erasing a valid sign-in return. `tests/marketplace_storefront_appstore_test.ts` exercises that boundary. `tests/docs_portal_test.ts` checks old bookmarks, account links and the local host distinction.
+`https://abaxistudio.com/` opens sample exploration without URL state. Ordinary account links open `https://abaxistudio.com/#settings`. With no query, fragment or resumable transaction, `/admin` and `/cloud/admin` open Settings. The bare path, slash and explicit index forms all follow that rule. The corresponding former product forms open the clean Studio URL. New Pro links use `/admin/?intent=onboard&purchase_contract=v1&source=web`. The same first-party order flow reads `purchase_contract=darkmatter_pro` from previous links and validates seat quantities, repositories and billing. The `marketplace_plugin` contract retains its own identifier and scope. The two supported team-sharing entries at `/admin/#feature=team-sharing` and `/darkmatter/#feature=team-sharing` show the disclosure before requesting service access and retain it across reload. Existing entry routes, callbacks and invitation fragments remain usable on the original origin. `marketplace/storefront.mjs` rejects repeated or unsupported purchase scopes without falling back to an individual sale or erasing a valid sign-in return. `tests/marketplace_storefront_appstore_test.ts` exercises that boundary. `tests/docs_portal_test.ts` checks old bookmarks, account links and the local host distinction.
 
 ## Marketplace membership checks
 
@@ -948,7 +948,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f0716d86786b4e0c3b07812961490fb89b786285aab6145002d98dbcafb78fa7`
+- Repository signal fingerprint: `df0e617e55cbbc7d86d76cd40239ecaa42425c4bc6bd832981b23d84cfb85d14`
 - Significant implementation surfaces: `.github/` (4 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (40 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

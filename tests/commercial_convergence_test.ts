@@ -12,8 +12,8 @@ async function portalContract() {
   if (asset_release === '20261225-darkmatter-153-pricing-polish' && publication_profile === undefined) {
     return { path: '/darkmatter/', purchaseContract: 'darkmatter_pro', flowName: 'DecapodCloudFlow', handoffName: 'buildDarkmatterHandoffTarget' } as const;
   }
-  assert(asset_release === '20261231-abaxi-studio-portal-1' && publication_profile === 'abaxi-identity', 'unrecognized portal contract');
-  return { path: '/admin/', purchaseContract: 'v1', flowName: 'AbaxiCloudFlow', handoffName: 'buildAccountHandoffTarget' } as const;
+  assert((asset_release === '20261231-abaxi-studio-portal-1' || asset_release === '20270101-abaxi-studio-portal-2') && publication_profile === 'abaxi-identity', 'unrecognized portal contract');
+  return { release: asset_release, path: '/admin/', purchaseContract: 'v1', flowName: 'AbaxiCloudFlow', handoffName: 'buildAccountHandoffTarget' } as const;
 }
 
 async function loadScript<T>(path: string, exportName: string, extraGlobals: Record<string, unknown> = {}): Promise<T> {
@@ -197,7 +197,7 @@ Deno.test('cloud-flow.js accepts source=desktop plus canonical and legacy deskto
   const prior = await loadScript<CloudFlowApi>('cloud-flow.js', 'DecapodCloudFlow');
   assert(prior.ASSET_RELEASE === '20261225-darkmatter-153-pricing-polish', 'retain the historical client release');
   if (expected.flowName === 'AbaxiCloudFlow') {
-    assert(flow.ASSET_RELEASE === '20261231-abaxi-studio-portal-1', 'new client has a separate runtime release');
+    assert(flow.ASSET_RELEASE === expected.release, 'new client has a separate runtime release');
   }
   const oldOrder = new URL(prior.buildPurchaseHandoffUrl({ source: 'desktop', seats: 6, observers: 2, billing: 'year' }));
   assert(oldOrder.origin === 'https://decapodlabs.ai' && oldOrder.pathname === '/darkmatter/', 'previous client URL');

@@ -2,7 +2,7 @@
 
 ## First-party account receiver
 
-`tests/publication_provenance_test.ts` requires a clean account release and checks that the two fresh entry routes have fixed Studio destinations. Query and fragment state stay at the original origin. The typed history marker on the normalized account path prevents dropping a pending action on refresh. Browser state cannot authorize a purchase, repository or team grant. `tests/trust_privacy_contract_test.ts` retains the existing nine guarantees and distinguishes an observed Clack website delivery discrepancy from account behavior.
+`tests/publication_provenance_test.ts` requires a clean account release and checks that all nine fresh entry forms have fixed Studio destinations. Only a boolean marker on the normalized account path can resume a scrubbed entry. The cloud alias itself never grants that exception. Query and fragment state stay at the original origin. The typed history marker on the normalized account path prevents dropping a pending action on refresh. Browser state cannot authorize a purchase, repository or team grant. `tests/trust_privacy_contract_test.ts` retains the existing nine guarantees and distinguishes an observed Clack website delivery discrepancy from account behavior.
 
 ## Omnigent evidence
 
@@ -396,7 +396,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f0716d86786b4e0c3b07812961490fb89b786285aab6145002d98dbcafb78fa7`
+- Repository signal fingerprint: `df0e617e55cbbc7d86d76cd40239ecaa42425c4bc6bd832981b23d84cfb85d14`
 - Significant implementation surfaces: `.github/` (4 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (40 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
