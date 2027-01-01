@@ -2,7 +2,7 @@
 
 ## First Investigation
 
-The First Investigation guide should let a signed-out reader compare two sample revisions, spot missing evidence and check a real commit in Git. A sample cannot establish that their own project shipped.
+The First Investigation guide lets a signed-out reader compare E02 with E03 and recognize missing evidence. A phone user can swipe to the missing controls. The desktop examples require a separate local package. Committed records remain readable in Git without that package or a Studio login.
 
 ## Shared social preview
 
@@ -818,7 +818,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `df0e617e55cbbc7d86d76cd40239ecaa42425c4bc6bd832981b23d84cfb85d14`
+- Repository signal fingerprint: `5925023eb76f1b93b8d4bfd3b5a722a18596244db45eadf14d5d65eefad23232`
 - Significant implementation surfaces: `.github/` (4 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (40 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -2,7 +2,7 @@
 
 ## First Investigation
 
-The guide renderer adapts the reviewed First Investigation walkthrough for the hosted sample. It preserves local commands and fixture identifiers. Page text and search use the same Markdown. Reassess the adaptation when the product export changes.
+The signed-out walkthrough, gesture instructions, fixture identifiers and Git commands come from the reviewed documentation export. The renderer checks the revision and digest before it adds the Mac package prerequisites and a note for readers landing directly on the portability section. Both browser addresses and search share one source.
 
 ## Shared social preview
 
@@ -738,7 +738,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `df0e617e55cbbc7d86d76cd40239ecaa42425c4bc6bd832981b23d84cfb85d14`
+- Repository signal fingerprint: `5925023eb76f1b93b8d4bfd3b5a722a18596244db45eadf14d5d65eefad23232`
 - Significant implementation surfaces: `.github/` (4 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (40 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

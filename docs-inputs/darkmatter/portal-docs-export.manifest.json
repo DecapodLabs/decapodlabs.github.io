@@ -2,16 +2,16 @@
   "schema_version": "darkmatter.portal_docs_export.v1",
   "product": "darkmatter",
   "revision": {
-    "commit_sha": "ec7e8a17c0d8f383f686b6807d8e3d31e66d7476",
-    "tree_sha": "b9b6cac86fdfd1a01c9ea553e73a1627a890e157",
-    "docs_tree_sha": "06fd140d8c1b99c663291d97eccba04cd0188fd8"
+    "commit_sha": "94da0cfbd1b9f9b8d5e609f7f36c5b39ec922944",
+    "tree_sha": "5fc43669f32689c0dab95aa09ae9809ea4e3912c",
+    "docs_tree_sha": "875400d48e8dd780884a23f6d69f8489f91639b3"
   },
   "source_manifest_path": "docs/docs.json",
   "public_repo": "",
   "public_branch": "",
   "offline_renderable": true,
   "repo_wide_access_required": false,
-  "export_digest": "sha256:0869bb4f220bddd79e544223eb7d38b5e432231f29c87850f0f4ad0f5e236975",
+  "export_digest": "sha256:5cb7d160002bc841be2bfa3ba4e30779fff220e62f18c3c0c2e7e44957c852f2",
   "docs_manifest": {
     "export_path": "docs/docs.json",
     "kind": "product_manifest",
@@ -48,8 +48,8 @@
       "section": "Start Here",
       "source_file": "first-investigation.md",
       "export_path": "docs/first-investigation.md",
-      "sha256": "760eefb3a70387e7c1b96463490dc164caf6e34e180573ce3d9043fb1e211b43",
-      "bytes": 10974,
+      "sha256": "609ad50b7785c4558efb44b90619acd6498b2d789fb620813acc8fe54d2efd31",
+      "bytes": 9161,
       "editor_link": ""
     },
     {
