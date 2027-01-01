@@ -2,13 +2,14 @@ import { checkMarketplaceAccess } from './support/marketplace-access.ts';
 
 Deno.test('every Marketplace access tier and discount matches its homepage plan', async () => {
   const store = await Deno.readTextFile('marketplace/index.html');
-  for (const plan of ['Darkmatter Pro', 'Abaxi Studio Pro']) {
+  for (const plan of ['Darkmatter Pro', 'ABAXI Studio Pro']) {
     const home = '<h3>' + plan + '</h3>';
-    const fixture = store.replaceAll(/Darkmatter Pro|Abaxi Studio Pro/g, plan);
+    const fixture = store.replaceAll(/Darkmatter Pro|ABAXI Studio Pro/g, plan);
     checkMarketplaceAccess(home, fixture);
-    const other = plan === 'Darkmatter Pro' ? 'Abaxi Studio Pro' : 'Darkmatter Pro';
+    const other = plan === 'Darkmatter Pro' ? 'ABAXI Studio Pro' : 'Darkmatter Pro';
     for (const changed of [
       fixture.replace('Requires ' + plan, 'Requires ' + other),
+      fixture.replace('Requires ' + plan, 'Requires Abaxi Studio Pro'),
       fixture.replace('20% off with ' + plan, '20% off with ' + other),
       fixture.replace('20% off with ' + plan, '10% off with ' + plan),
       fixture.replace('data-access="darkmatter-pro"', 'data-access="free-github"'),

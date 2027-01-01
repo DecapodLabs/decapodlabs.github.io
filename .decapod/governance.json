@@ -205,6 +205,14 @@
       "proof_refs": [
         "tests/marketplace_access_test.ts"
       ]
+    },
+    {
+      "id": "verify-offer-spelling",
+      "summary": "Require exact ABAXI Studio membership naming. Recheck 168 tests with 16 negative controls.",
+      "input_digest": "sha256:30b39a7f8aec44f0a42645e76e28429c84f6581810a257e78bd90121ec27db17",
+      "proof_refs": [
+        "tests/marketplace_access_test.ts"
+      ]
     }
   ],
   "intents": {
@@ -303,6 +311,34 @@
               "tests/marketplace_access_test.ts",
               "tests/support/marketplace-access.ts"
             ]
+          },
+          {
+            "evidence": [],
+            "input_digest": "sha256:0c4c6a2be5758d55a1397a9d9b04ed80b59889c1f336e206670392602c96d88a",
+            "outcome": {
+              "challenge": null,
+              "completion_proven": false,
+              "context_digest": "sha256:56365f80436913884e86f38d91e5abfca31b70627e94f6ff41d5cc51a44238d0",
+              "disposition": "proceed",
+              "execution_blocked": false,
+              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
+              "progress": "stagnant",
+              "reason": "no_outstanding_reflective_gap",
+              "remaining_rounds": 0,
+              "round": 3,
+              "schema_version": "decapod.reflection.v1",
+              "terminal": false,
+              "token": "sha256:4ac4349e43c4e83686e5a90944e8edf8a640c887e3f4f71f89e910b34149903d"
+            },
+            "pending_ids": [],
+            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "resolved_ids": [],
+            "submission_id": "offer-casing-reviewed",
+            "touched_paths": [
+              "scripts/check-site.ts",
+              "tests/marketplace_access_test.ts",
+              "tests/support/marketplace-access.ts"
+            ]
           }
         ],
         "task_id": "code_01mb85n2xt293yqa"
@@ -313,32 +349,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documents the per-card access checker, homepage identity and stable eligibility inputs.",
-          "reviewed_code_fingerprint": "ae9c7eae51301f115edcae4b420075c0c8a26957b6dbe9c19d32edcba2daa880",
-          "reviewed_diff_fingerprint": "d42810463b9ffd7f801734e889b1726f38dc544afcfeb6d871e7b5476ffae29b",
+          "reviewed_code_fingerprint": "537d8590f87115fa811dcbf5fa6e100ba2e308c1079d697cfca2b3a2eed362f5",
+          "reviewed_diff_fingerprint": "872e51eeeb6947d08e2620489bdbe148ac9ce66e484d5298b1aa52c809d0caf9",
           "spec_material_hash": "d5a105fb0136d39e34dac582b73f71e3e34e1bdbcb1ec96b456c944cb9da54ec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Binds the plan heading to each membership label without changing account or catalog contracts.",
-          "reviewed_code_fingerprint": "ae9c7eae51301f115edcae4b420075c0c8a26957b6dbe9c19d32edcba2daa880",
-          "reviewed_diff_fingerprint": "d42810463b9ffd7f801734e889b1726f38dc544afcfeb6d871e7b5476ffae29b",
+          "reviewed_code_fingerprint": "537d8590f87115fa811dcbf5fa6e100ba2e308c1079d697cfca2b3a2eed362f5",
+          "reviewed_diff_fingerprint": "872e51eeeb6947d08e2620489bdbe148ac9ce66e484d5298b1aa52c809d0caf9",
           "spec_material_hash": "3ee4da426d1970e83f505eb8262251b104796422ef651a29f2978aee8ca88cd3"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "The required static-source invocation, Deno suite and live Marketplace operation are unchanged.",
-          "reviewed_code_fingerprint": "ae9c7eae51301f115edcae4b420075c0c8a26957b6dbe9c19d32edcba2daa880",
-          "reviewed_diff_fingerprint": "d42810463b9ffd7f801734e889b1726f38dc544afcfeb6d871e7b5476ffae29b",
+          "reviewed_code_fingerprint": "537d8590f87115fa811dcbf5fa6e100ba2e308c1079d697cfca2b3a2eed362f5",
+          "reviewed_diff_fingerprint": "872e51eeeb6947d08e2620489bdbe148ac9ce66e484d5298b1aa52c809d0caf9",
           "spec_material_hash": "59c161899f0029c2407deba302763bd37e3e02350a8d29cbcac5263124a6f41e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "The verifier reads static HTML locally. No runtime files, authorization, SRI, CSP or credentials change.",
-          "reviewed_code_fingerprint": "ae9c7eae51301f115edcae4b420075c0c8a26957b6dbe9c19d32edcba2daa880",
-          "reviewed_diff_fingerprint": "d42810463b9ffd7f801734e889b1726f38dc544afcfeb6d871e7b5476ffae29b",
+          "reviewed_code_fingerprint": "537d8590f87115fa811dcbf5fa6e100ba2e308c1079d697cfca2b3a2eed362f5",
+          "reviewed_diff_fingerprint": "872e51eeeb6947d08e2620489bdbe148ac9ce66e484d5298b1aa52c809d0caf9",
           "spec_material_hash": "45e73b6d8c5444b606df16c4f39edf6581e96bf65e164a55ff346f994a9e5d62"
         }
       ],
@@ -350,13 +386,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798792225Z"
+      "updated_at": "1798793159Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:7735f0e42972e771a8e16272965635a848676ca742e2961899ba8cd6c2a8b9e8",
+      "artifact_hash": "sha256:2813614e8bdfdbd713f5899758c47fcba09343ce8c884b81d64364d3667468c0",
       "checks": [
         {
           "name": "site_tests",
@@ -384,10 +420,17 @@
             "intent_id": "intent:change_01MB85QR95WJ3ZTFYZ6B3D4J12",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MB85QRDAW3K61NF44VCFZKAB",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MB85QR95WJ3ZTFYZ6B3D4J12",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MB85QRDAW3K61NF44VCFZKAB": {
@@ -418,6 +461,30 @@
                 "validation_findings": [
                   "A single global text match cannot prove each card uses the right access tier. Keep the verification on each card."
                 ]
+              },
+              {
+                "action": "trajectory.record",
+                "command": "deno test --no-remote --no-npm --allow-read=. tests",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "index.html",
+                  "marketplace/index.html",
+                  ".decapod/config.toml",
+                  "scripts/check-site.ts",
+                  "tests/marketplace_access_test.ts",
+                  "tests/support/marketplace-access.ts",
+                  "168 tests passed with the unchanged homepage and eight storefront cards. Both plan names and sixteen negative controls are exercised by tests/marketplace_access_test.ts."
+                ],
+                "proof_refs": [
+                  "site_tests"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": [
+                  "The approved product spelling is ABAXI Studio. Reject any other capitalization in the customer-facing offer names."
+                ]
               }
             ]
           }
@@ -428,7 +495,8 @@
       ],
       "destination": "pull request",
       "evidence": [
-        "168 tests passed with the unchanged homepage and eight storefront cards. Both plan names and fourteen negative controls are exercised by tests/marketplace_access_test.ts."
+        "168 tests passed with the unchanged homepage and eight storefront cards. Both plan names and fourteen negative controls are exercised by tests/marketplace_access_test.ts.",
+        "168 tests passed with the unchanged homepage and eight storefront cards. Both plan names and sixteen negative controls are exercised by tests/marketplace_access_test.ts."
       ],
       "inspected_files": [
         ".decapod/config.toml",
@@ -450,7 +518,8 @@
       "run_id": "branch_01MB85QRDAW3K61NF44VCFZKAB",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [
-        "A single global text match cannot prove each card uses the right access tier. Keep the verification on each card."
+        "A single global text match cannot prove each card uses the right access tier. Keep the verification on each card.",
+        "The approved product spelling is ABAXI Studio. Reject any other capitalization in the customer-facing offer names."
       ],
       "task_id": "code_01mb85n2xt293yqa",
       "tool_calls": [],

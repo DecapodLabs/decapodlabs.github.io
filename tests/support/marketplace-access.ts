@@ -1,6 +1,6 @@
 // Only the public name changes. Access keys and eligibility stay the same.
 export function checkMarketplaceAccess(home: string, storefront: string) {
-  const plans = [...home.matchAll(/<h3>(Darkmatter Pro|Abaxi Studio Pro)<\/h3>/g)];
+  const plans = [...home.matchAll(/<h3>(Darkmatter Pro|ABAXI Studio Pro)<\/h3>/g)];
   if (plans.length !== 1) throw Error('missing_or_ambiguous_home_plan');
   const plan = plans[0][1];
   const pro = new Set(['shattered-box', 'memory-pack', 'fleet-ops', 'audit-vault']);
