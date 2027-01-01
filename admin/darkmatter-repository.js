@@ -1,5 +1,5 @@
 // Browser-direct GitHub observations are independent of the published mesh and database.
-import { createGitEvidenceReader } from './darkmatter-git-evidence.js?v=20261225-darkmatter-153-pricing-polish';
+import { createGitEvidenceReader } from './darkmatter-git-evidence.js?v=20261231-abaxi-studio-portal-1';
 
 const SHA = /^[a-f0-9]{40}$/;
 const PAGE = 30;

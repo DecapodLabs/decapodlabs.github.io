@@ -6,7 +6,7 @@ The docs renderer projects the approved export onto /docs/abaxi-studio/. The ups
 
 ## ABAXI Studio on the company website
 
-The homepage and Products page share an approved Studio symbol, stacked wordmark and disconnected sample screenshot. Public links use the fixed product origin. The site still owns `marketplace/index.html` and its storefront modules. `scripts/build-docs.ts` applies `guideCopy` only after the selected product input has been loaded and verified, then renders pages and scoped search from the same copy. The display layer preserves existing page IDs and aliases while keeping the native command and repository names intact. The 106-entry manifest remains an independent, clean-source account release. No site script synthesizes account pages or changes their hashes.
+The homepage and Products page share an approved Studio symbol, stacked wordmark and disconnected sample screenshot. Public links use the fixed product origin. The site still owns `marketplace/index.html` and its storefront modules. `scripts/build-docs.ts` applies `guideCopy` only after the selected product input has been loaded and verified, then renders pages and scoped search from the same copy. The display layer preserves existing page IDs and aliases while keeping the native command and repository names intact. The independently published 106-entry `abaxi-identity` manifest supplies stable and revision-specific account assets. The site takes the entire approved inventory, with no storefront replacements. In `admin/admin.js`, `studioLaunchTarget` checks query, fragment and browser history before applying a fixed location. Account state stays on the original origin. The receiver strips account parameters and marks the current history entry so a reload can resume without forwarding anything to the product origin.
 
 ## Marketplace membership checks
 
@@ -730,7 +730,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a79b6a21f16549950830f3411b509259ad98f095082844ab0f975bb6cdb27e83`
+- Repository signal fingerprint: `32d61de2ed567e999e90fb21e22ef6b639c738a33a079db118d04805998c71f3`
 - Significant implementation surfaces: `.github/` (4 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (40 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

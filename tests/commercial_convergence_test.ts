@@ -342,9 +342,9 @@ Deno.test('Public purchasing estimator calculates golden 5x6=30 seats (USD 1,500
 
 Deno.test('All site-owned ABAXI Studio Pro CTAs carry explicit purchase intent with zero disabled prepaid or Propodus leaks', async () => {
   const canonicalProHtmlHref =
-    'https://decapodlabs.ai/admin/?intent=onboard&amp;purchase_contract=darkmatter_pro&amp;source=web&amp;seats=1&amp;billing=month';
+    'https://decapodlabs.ai/admin/?intent=onboard&amp;purchase_contract=v1&amp;source=web&amp;seats=1&amp;billing=month';
   const canonicalProJsUrl =
-    'https://decapodlabs.ai/admin/?intent=onboard&purchase_contract=darkmatter_pro&source=web&seats=1&billing=month';
+    'https://decapodlabs.ai/admin/?intent=onboard&purchase_contract=v1&source=web&seats=1&billing=month';
 
   const [indexHtml, enterpriseHtml, productsHtml, contactHtml, researchHtml, mainJs, adminJs, llmsTxt, pubDoc, checkSiteTs] =
     await Promise.all([
@@ -498,4 +498,14 @@ Deno.test('/trust/index.html covers enterprise procurement, permission boundarie
   assert(!/\bpropodus\b/i.test(trustHtml), '/trust/index.html must contain zero Propodus internal leaks');
   // Zero fabricated certification claims
   assert(!/\bSOC\s*2\s+certified\b|\bISO\s*27001\s+certified\b|\bHIPAA\s+compliant\b|\b99\.9+%\s+SLA\b/i.test(trustHtml), 'must not claim fabricated certifications or SLAs');
+});
+
+Deno.test('newly published Studio plan links use the supported neutral handoff alias only', async () => {
+  for (const page of ['index.html', 'products.html', 'contact/index.html', 'enterprise/index.html',
+    'films/index.html', 'research/index.html', 'main.js', 'docs/abaxi-studio/teams-and-pro/index.html', 'docs/darkmatter/teams-and-darkmatter-pro/index.html']) {
+    const source = (await Deno.readTextFile(page)).replaceAll('&amp;', '&');
+    assert(source.includes('https://decapodlabs.ai/admin/?intent=onboard&purchase_contract=v1&source=web'),
+      page + ' must provide the current same-origin plan link');
+    assert(!source.includes('purchase_contract=darkmatter_pro'), page + ' must not generate legacy orders');
+  }
 });

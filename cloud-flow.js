@@ -1,7 +1,26 @@
-(function (root) {
+(function (root, createFlow) {
   "use strict";
 
-  var ASSET_RELEASE = "20261225-darkmatter-153-pricing-polish";
+  var ASSET_RELEASE = "20261231-abaxi-studio-portal-1";
+  // An outstanding desktop or cached web client can still hold the original
+  // contract. Give each generation its own discovery cache and tab protocol.
+  root.DecapodCloudFlow = createFlow(root, "20261225-darkmatter-153-pricing-polish", "/darkmatter/", "darkmatter_pro");
+  root.AbaxiCloudFlow = createFlow(root, ASSET_RELEASE, "/admin/", "v1");
+
+  var is404Page = typeof document !== "undefined" && document.body && (
+    (typeof document.body.getAttribute === "function" && document.body.getAttribute("data-decapod-404") === "true") ||
+    (document.body.dataset && (document.body.dataset["decapod-404"] === "true" || document.body.dataset.decapod404 === "true"))
+  );
+  if (is404Page && typeof location !== "undefined") {
+    var deepParsed = root.AbaxiCloudFlow.parseAdminRoute(location.pathname || "/", "");
+    if (deepParsed && deepParsed.status === "valid" && deepParsed.source === "path" && deepParsed.org) {
+      var handoff404 = root.AbaxiCloudFlow.buildAccountHandoffTarget(location, { orgSlug: deepParsed.org });
+      location.replace(handoff404.target);
+    }
+  }
+})(typeof globalThis !== "undefined" ? globalThis : window, function (root, ASSET_RELEASE, accountPath, purchaseContract) {
+  "use strict";
+
   var CONTRACT_VERSION = 1;
   var RUNTIME_CONFIG_CACHE_TTL_SEC = 300;
   var LEGACY_HANDOFF_QUERY_PARAMS = Object.freeze([
@@ -32,7 +51,10 @@
     "decision_id",
     "request_id",
     "intent",
-    "purchase_contract"
+    "purchase_contract",
+    "plugin_id",
+    "scope",
+    "pro_discount"
   ]);
   var inFlightDiscoveryByFetch = typeof WeakMap === "function" ? new WeakMap() : null;
   var SUPPORTED_API_CONTRACT_MAJORS = Object.freeze([1]);
@@ -187,8 +209,8 @@
 
   function buildCanonicalDarkmatterPath(orgSlug) {
     var parsed = parseOrgSlug(orgSlug);
-    if (!parsed) return "/darkmatter/";
-    return "/darkmatter/?org=" + encodeURIComponent(parsed.slug);
+    if (!parsed) return accountPath;
+    return accountPath + "?org=" + encodeURIComponent(parsed.slug);
   }
 
   function extractSafeHandoffFragment(rawHash) {
@@ -258,7 +280,7 @@
 
     var fragCheck = extractSafeHandoffFragment(hashStr);
     var qs = out.toString();
-    var target = "/darkmatter/" + (qs ? ("?" + qs) : "") + fragCheck.fragment;
+    var target = accountPath + (qs ? ("?" + qs) : "") + fragCheck.fragment;
     return {
       target: target,
       rejectedHostileFragment: fragCheck.hostile,
@@ -268,11 +290,8 @@
   }
 
   function buildAdminBrowserPath(currentPathname, orgSlug) {
-    var basePrefix = typeof currentPathname === "string" && currentPathname.startsWith("/darkmatter")
-      ? "/darkmatter/"
-      : (typeof currentPathname === "string" && currentPathname.startsWith("/cloud/admin")
-        ? "/cloud/admin/"
-        : "/admin/");
+    var basePrefix = typeof currentPathname === "string" && currentPathname.startsWith("/cloud/admin/")
+      ? "/cloud/admin/" : "/admin/";
     var parsed = parseOrgSlug(orgSlug);
     if (!parsed) return basePrefix;
     var isSubpathMode = typeof currentPathname === "string" &&
@@ -301,6 +320,10 @@
 
   function formatOrganizationDisplayName(org) {
     if (!org || typeof org !== "object" || Array.isArray(org)) return "";
+    // Translate only the former default label on a billing workspace.
+    if (isPurchaseFirstBillingOrganization(org) &&
+        (!org.scm_owner_slug || org.scm_owner_slug === "Darkmatter Pro Workspace") &&
+        org.workspace_label === "Darkmatter Pro Workspace") return "ABAXI Studio Pro Workspace";
     if (typeof org.scm_owner_slug === "string") {
       var slug = org.scm_owner_slug.trim();
       if (slug && !isObsoleteBootstrapOrgId(slug) && !/^github-org:/i.test(slug) && !UUID_PATTERN.test(slug)) {
@@ -314,7 +337,7 @@
           return label;
         }
       }
-      return "Darkmatter Pro Workspace";
+      return "ABAXI Studio Pro Workspace";
     }
     return "";
   }
@@ -510,6 +533,7 @@
       "/signup", "/signup/", "/signup/index.html",
       "/pricing", "/pricing/", "/pricing/index.html", "/pricing.html",
       "/cloud", "/cloud/", "/cloud/index.html",
+      "/admin", "/admin/", "/admin/index.html",
       "/cloud/admin", "/cloud/admin/", "/cloud/admin/index.html",
       "/darkmatter", "/darkmatter/", "/darkmatter/index.html"
     ]);
@@ -923,13 +947,13 @@
   function buildPurchaseHandoffUrl(options) {
     var opts = options || {};
     var origin = opts.origin || CANONICAL_SITE_ORIGIN;
-    var base = sanitizeReturnUrl(origin + "/darkmatter/", origin, ["/darkmatter/"]);
+    var base = sanitizeReturnUrl(origin + accountPath, origin, [accountPath]);
     if (!base) {
       throw new Error("hostile_return_url");
     }
     var url = new URL(base);
     url.searchParams.set("intent", "onboard");
-    url.searchParams.set("purchase_contract", "darkmatter_pro");
+    url.searchParams.set("purchase_contract", purchaseContract);
     var repoVal = opts.repo || opts.repository;
     if (repoVal) {
       var parsed = parseRepoSlug(repoVal);
@@ -1504,7 +1528,7 @@
         kind: "temporarily_unavailable",
         code: rawCode || (isBusy ? "rate_limited" : "service_unavailable"),
         title: isBusy ? "Temporarily busy" : "Temporarily unavailable",
-        message: (isBusy ? "Requests are temporarily rate limited." : "Darkmatter is temporarily unavailable.") + waitNote + " No duplicate action is needed.",
+        message: (isBusy ? "Requests are temporarily rate limited." : "ABAXI Studio is temporarily unavailable.") + waitNote + " No duplicate action is needed.",
         retryable: true,
         retryAfterSec: retryAfterSec,
         allowDuplicateSubmit: false,
@@ -2006,7 +2030,7 @@
     };
   }
 
-  root.DecapodCloudFlow = Object.freeze({
+  return Object.freeze({
     ASSET_RELEASE: ASSET_RELEASE,
     CONTRACT_VERSION: CONTRACT_VERSION,
     SUPPORTED_API_CONTRACT_MAJORS: SUPPORTED_API_CONTRACT_MAJORS,
@@ -2038,6 +2062,7 @@
     buildAdminBrowserPath: buildAdminBrowserPath,
     buildCanonicalDarkmatterPath: buildCanonicalDarkmatterPath,
     buildDarkmatterHandoffTarget: buildDarkmatterHandoffTarget,
+    buildAccountHandoffTarget: buildDarkmatterHandoffTarget,
     LEGACY_HANDOFF_QUERY_PARAMS: LEGACY_HANDOFF_QUERY_PARAMS,
     RUNTIME_CONFIG_CACHE_TTL_SEC: RUNTIME_CONFIG_CACHE_TTL_SEC,
     isObsoleteBootstrapOrgId: isObsoleteBootstrapOrgId,
@@ -2077,16 +2102,4 @@
     randomSecret: randomSecret,
     sha256Base64Url: sha256Base64Url
   });
-
-  var is404Page = typeof document !== "undefined" && document.body && (
-    (typeof document.body.getAttribute === "function" && document.body.getAttribute("data-decapod-404") === "true") ||
-    (document.body.dataset && (document.body.dataset["decapod-404"] === "true" || document.body.dataset.decapod404 === "true"))
-  );
-  if (is404Page && typeof location !== "undefined") {
-    var deepParsed = parseAdminRoute(location.pathname || "/", "");
-    if (deepParsed && deepParsed.status === "valid" && deepParsed.source === "path" && deepParsed.org) {
-      var handoff404 = buildDarkmatterHandoffTarget(location, { orgSlug: deepParsed.org });
-      location.replace(handoff404.target);
-    }
-  }
-})(typeof globalThis !== "undefined" ? globalThis : window);
+});

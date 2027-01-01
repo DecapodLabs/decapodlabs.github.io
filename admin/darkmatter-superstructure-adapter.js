@@ -9,16 +9,16 @@
  * projection epochs and explicit source-unavailable disclosures for source, diff, and symbols.
  */
 
-import { createBrowserGitHubWorkspace, openGitHubRepository } from './darkmatter-repository.js?v=20261225-darkmatter-153-pricing-polish';
+import { createBrowserGitHubWorkspace, openGitHubRepository } from './darkmatter-repository.js?v=20261231-abaxi-studio-portal-1';
 import {
   compareTrackedContext,
   corroborateTrackedWithDatabase,
   resolveTrackedAssociations,
-} from './darkmatter-git-evidence.js?v=20261225-darkmatter-153-pricing-polish';
+} from './darkmatter-git-evidence.js?v=20261231-abaxi-studio-portal-1';
 
 export const SUPERSTRUCTURE_HOST_CONTRACT = 'darkmatter.superstructure.host.v1';
 export const EXPECTED_SUPERSTRUCTURE_VERSION = '5.0.0';
-export const CLOUD_SOURCE_UNAVAILABLE_DISCLOSURE = 'Source unavailable on Darkmatter: this source-free surface never stores or transmits file contents, commit patches, or symbol indexes. Open the repository in local Darkmatter Desktop to read source, diffs, and symbols.';
+export const CLOUD_SOURCE_UNAVAILABLE_DISCLOSURE = 'Source unavailable on ABAXI Studio: this source-free surface never stores or transmits file contents, commit patches, or symbol indexes. Open the repository in a local workspace to read source, diffs, and symbols.';
 export const EXPECTED_ENGINE_CONTRACT = Object.freeze({
   engine_id: 'darkmatter.superstructure.webgl2.pbr.v1',
   renderer_family: 'cook_torrance_ggx_pbr_superstructure',
@@ -1355,7 +1355,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
   }
 
   const capabilityBoundary = (parityApi && parityApi.HOSTED_CAPABILITY_BOUNDARY) ||
-    'Darkmatter on the web provides source-free structural and governance inspection only; local execution, filesystem access, and provider model runs remain in local Darkmatter.';
+    'ABAXI Studio on the web provides source-free structural and governance inspection only; local execution, filesystem access, and provider model runs remain in a local workspace.';
 
   const capabilities = Object.freeze({
     local_execution_available: false,
@@ -1433,7 +1433,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
         generated_at: new Date().toISOString(),
         source: {
           mode: 'cloud',
-          repository: String(ctx.organizationLabel || 'Darkmatter'),
+          repository: String(ctx.organizationLabel || 'ABAXI Studio'),
           freshness: 'live',
           watermark: '0',
           read_only: true,
@@ -2545,7 +2545,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
       status: 'unavailable',
       observation_status: 'incomplete_observation',
       unavailable: true,
-      reason: 'Supervisory re-entry observation is unavailable in Darkmatter on the web.',
+      reason: 'Supervisory re-entry observation is unavailable in ABAXI Studio on the web.',
     };
   }
 
@@ -3845,7 +3845,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
     return `E${String(idx + 1).padStart(2, '0')} · ${day}`;
   }
 
-  const CLOUD_EPOCH_DISCLOSURE = 'Darkmatter epochs are the published source-free structural projections for this repository, not full commit-level Git history. Full-history epochs require local Darkmatter Desktop.';
+  const CLOUD_EPOCH_DISCLOSURE = 'ABAXI Studio epochs are the published source-free structural projections for this repository, not full commit-level Git history. Full-history epochs require a local workspace.';
 
   function epochCoverage(status, extra = {}) {
     const missingPreds = Array.isArray(extra?.missing_predecessors) ? extra.missing_predecessors.filter(Boolean) : [];
@@ -4232,10 +4232,10 @@ export function createCloudSourceFreeAdapter(options = {}) {
         component_ids: Array.isArray(rev.touched_components) ? rev.touched_components : [],
       }));
       const aheadNote = ghHistory.commits_ahead_of_projection === 0
-        ? 'Recent commit activity window read directly from GitHub in browser memory (separate from published structural projections). Zero source bytes sent to Darkmatter servers.'
+        ? 'Recent commit activity window read directly from GitHub in browser memory (separate from published structural projections). Zero source bytes sent to ABAXI Studio servers.'
         : (mf?.commit_sha
-          ? `Recent commit activity window read directly from GitHub in browser memory (${ghHistory.latest_github_short} vs structural projection ${mf.commit_sha.slice(0, 7)}). Structural membership requires an independently published projection. Zero source bytes sent to Darkmatter servers.`
-          : 'Recent commit activity window read directly from GitHub in browser memory. Zero source bytes sent to Darkmatter servers.');
+          ? `Recent commit activity window read directly from GitHub in browser memory (${ghHistory.latest_github_short} vs structural projection ${mf.commit_sha.slice(0, 7)}). Structural membership requires an independently published projection. Zero source bytes sent to ABAXI Studio servers.`
+          : 'Recent commit activity window read directly from GitHub in browser memory. Zero source bytes sent to ABAXI Studio servers.');
       return {
         schema_version: 'darkmatter.workspace.epochs.v1',
         repository: mf?.repository || ghHistory.slug || String(repoId || ''),
@@ -4562,7 +4562,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
       ));
       const ghDisclosure = archTransform
         ? 'Epoch commit activity read from GitHub in browser memory; structural comparison derived strictly from independently published structural projections.'
-        : 'Epoch commit activity read directly from GitHub in browser memory. No published structural projection exists for this revision; component membership, historical sizes, and ratios remain undetermined. Zero source bytes sent to Darkmatter servers.';
+        : 'Epoch commit activity read directly from GitHub in browser memory. No published structural projection exists for this revision; component membership, historical sizes, and ratios remain undetermined. Zero source bytes sent to ABAXI Studio servers.';
       return {
         schema_version: 'darkmatter.workspace.epoch_detail.v1',
         repo_key: (headMf && headMf.repository) || ghHistory.slug || String(repoId || ''),
@@ -4690,8 +4690,8 @@ export function createCloudSourceFreeAdapter(options = {}) {
   function getCapabilities() {
     return {
       surface: 'cloud_hosted',
-      label: browserSourceEnabled ? 'Darkmatter · Read-Only' : 'Darkmatter · Source-Free Read-Only',
-      shortLabel: 'Darkmatter',
+      label: browserSourceEnabled ? 'ABAXI Studio · Read-Only' : 'ABAXI Studio · Source-Free Read-Only',
+      shortLabel: 'ABAXI Studio',
       detail: capabilityBoundary,
       sourceFree: true,
       browserSourceAvailable: browserSourceEnabled,
@@ -5420,7 +5420,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
         scope: 'cloud_bounded',
         recorded_snapshots: recordedShas.length,
         local_git_required: true,
-        disclosure: 'Temporal Pareto Drift requires at least 2 recorded hosted structural projection snapshots for this repository. Arbitrary commit-level Git temporal drift requires local Desktop Darkmatter.',
+        disclosure: 'Temporal Pareto Drift requires at least 2 recorded hosted structural projection snapshots for this repository. Arbitrary commit-level Git temporal drift requires a local workspace.',
       };
     }
     const matchesRecorded = (revStr) => {
@@ -5436,7 +5436,7 @@ export function createCloudSourceFreeAdapter(options = {}) {
         scope: 'cloud_bounded',
         recorded_snapshots: recordedShas.length,
         local_git_required: true,
-        disclosure: 'Selected commit pair is not recorded as separate hosted structural projection snapshots. Arbitrary commit-level Git temporal drift requires local Desktop Darkmatter.',
+        disclosure: 'Selected commit pair is not recorded as separate hosted structural projection snapshots. Arbitrary commit-level Git temporal drift requires a local workspace.',
       };
     }
     // Both endpoints are backed by recorded hosted structural projection snapshots:
@@ -7939,7 +7939,7 @@ export const DECAPODLABS_PREVIEW_CATALOG = Object.freeze([
     tag: 'main@b17b2731',
     tier: 'Micro',
     language: 'ruby',
-    tagline: 'Official Homebrew distribution formulas for Darkmatter, Decapod, and Memoria',
+    tagline: 'Official Homebrew formulas for Decapod and Memoria',
     commit: 'b17b2731d3559f87f2bb21296c8a1cb6ee22dbae',
     tree: '773c59c13a597337660a4d909d0eeb665d0b9f27',
     producerVersion: 'darkmatter/5.2.10',
@@ -8001,15 +8001,15 @@ export const PUBLIC_PREVIEW_ESTATES = Object.freeze({
     label: 'Decapod Labs',
     shortLabel: 'Decapod Labs',
     eyebrow: 'Decapod Labs Public Estate · 9 Repos',
-    disclosure: 'Pinned public Decapod Labs repositories exported by darkmatter/5.2.10 (manifold-v3.1). Static modules, recorded edges, and recent commit windows reflect committed public GitHub history; private repositories, live agent execution, and custody remain outside this preview. DecapodLabs/chela (1a5542ff) contains only LICENSE and has no analyzable source projection.',
-    defaultEntry: DECAPODLABS_PREVIEW_CATALOG[0],
+    disclosure: 'Pinned public Decapod Labs repositories. Static modules, recorded edges, and recent commit windows reflect committed public GitHub history; private repositories, live agent execution, and custody remain outside this preview. DecapodLabs/chela (1a5542ff) contains only LICENSE and has no analyzable source projection.',
+    defaultEntry: DECAPODLABS_PREVIEW_CATALOG[1],
     catalog: DECAPODLABS_PREVIEW_CATALOG,
     byRepo: DECAPODLABS_PREVIEW_BY_REPO,
     unavailableRepositories: DECAPODLABS_UNAVAILABLE_PUBLIC_REPOS,
     unavailableByRepo: DECAPODLABS_UNAVAILABLE_BY_REPO,
     organizationDisplayNames: Object.freeze({ DecapodLabs: 'Decapod Labs' }),
-    upstreamUrl: `https://github.com/${DECAPODLABS_PREVIEW_CATALOG[0].repository}/tree/${DECAPODLABS_PREVIEW_CATALOG[0].commit}`,
-    upstreamAriaLabel: `Open ${DECAPODLABS_PREVIEW_CATALOG[0].repository} ${DECAPODLABS_PREVIEW_CATALOG[0].tag} on GitHub`,
+    upstreamUrl: `https://github.com/${DECAPODLABS_PREVIEW_CATALOG[1].repository}/tree/${DECAPODLABS_PREVIEW_CATALOG[1].commit}`,
+    upstreamAriaLabel: `Open ${DECAPODLABS_PREVIEW_CATALOG[1].repository} ${DECAPODLABS_PREVIEW_CATALOG[1].tag} on GitHub`,
   }),
   public: Object.freeze({
     id: 'public',
@@ -8599,7 +8599,7 @@ export async function loadSharedSuperstructureBundle(options = {}) {
     return cachedRuntimePromise;
   }
   const loader = async () => {
-    const flow = typeof globalThis !== 'undefined' ? globalThis.DecapodCloudFlow : null;
+    const flow = typeof globalThis !== 'undefined' ? globalThis.AbaxiCloudFlow : null;
     const versionSuffix = (typeof window !== 'undefined' && flow && flow.ASSET_RELEASE)
       ? `?v=${encodeURIComponent(flow.ASSET_RELEASE)}`
       : '';

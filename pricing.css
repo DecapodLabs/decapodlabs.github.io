@@ -233,6 +233,10 @@
   color: #7ab8ff;
 }
 
+.est-hero .est-eyebrow {
+  text-transform: none;
+}
+
 .est-eyebrow-mark {
   display: block;
   width: 20px;

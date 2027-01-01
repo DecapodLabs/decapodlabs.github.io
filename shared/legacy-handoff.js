@@ -29,7 +29,10 @@
     "decision_id",
     "request_id",
     "intent",
-    "purchase_contract"
+    "purchase_contract",
+    "plugin_id",
+    "scope",
+    "pro_discount"
   ]);
 
   var HOSTILE_FRAGMENT_KEYS = Object.freeze([
@@ -70,7 +73,7 @@
     return { fragment: "", rejectedHostileFragment: false };
   }
 
-  function buildDarkmatterHandoffTarget(loc) {
+  function buildHandoffTarget(loc, accountPath) {
     var pathname = (loc && typeof loc.pathname === "string" && loc.pathname) ? loc.pathname : "/";
     var search = (loc && typeof loc.search === "string") ? loc.search : "";
     var hash = (loc && typeof loc.hash === "string") ? loc.hash : "";
@@ -116,7 +119,7 @@
 
     var fragInfo = extractSafeFragment(hash);
     var qs = out.toString();
-    var target = "/darkmatter/" + (qs ? ("?" + qs) : "") + fragInfo.fragment;
+    var target = accountPath + (qs ? ("?" + qs) : "") + fragInfo.fragment;
 
     return {
       target: target,
@@ -126,11 +129,19 @@
     };
   }
 
+  function buildDarkmatterHandoffTarget(loc) {
+    return buildHandoffTarget(loc, "/darkmatter/");
+  }
+
+  function buildAccountHandoffTarget(loc) {
+    return buildHandoffTarget(loc, "/admin/");
+  }
+
   function executeLegacyHandoff(loc) {
     var targetLoc = loc || (typeof location !== "undefined" ? location : null);
     if (!targetLoc || typeof targetLoc.replace !== "function") return null;
-    var result = buildDarkmatterHandoffTarget(targetLoc);
-    if (typeof result.target !== "string" || !result.target.startsWith("/darkmatter/")) {
+    var result = buildAccountHandoffTarget(targetLoc);
+    if (typeof result.target !== "string" || !result.target.startsWith("/admin/")) {
       return null;
     }
     targetLoc.replace(result.target);
@@ -141,6 +152,7 @@
     ALLOWED_QUERY_PARAMS: ALLOWED_QUERY_PARAMS,
     HOSTILE_FRAGMENT_KEYS: HOSTILE_FRAGMENT_KEYS,
     buildDarkmatterHandoffTarget: buildDarkmatterHandoffTarget,
+    buildAccountHandoffTarget: buildAccountHandoffTarget,
     executeLegacyHandoff: executeLegacyHandoff
   });
 

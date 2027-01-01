@@ -64,7 +64,7 @@
       var notice = doc.createElement("p");
       notice.setAttribute("role", "status");
       notice.className = "local-auth-handoff";
-      notice.textContent = "Returning to Darkmatter on this Mac...";
+      notice.textContent = "Returning to the desktop app on this Mac...";
       host.textContent = "";
       host.appendChild(notice);
     } catch (_) { /* navigation proceeds regardless */ }
@@ -88,6 +88,34 @@
       runLocalAuthHandoff(location, document)) {
     root.DecapodAdminApp = Object.freeze({ computeLocalAuthHandoff: computeLocalAuthHandoff, localAuthHandoff: true });
     return;
+  }
+
+  function isCleanLegacyEntry(loc) {
+    return Boolean(loc && ["/darkmatter", "/darkmatter/", "/darkmatter/index.html"].includes(loc.pathname) &&
+      !loc.search && !loc.hash);
+  }
+
+  function studioLaunchTarget(loc, state) {
+    if (!loc || loc.search || loc.hash) return null;
+    if (isCleanLegacyEntry(loc)) return "https://abaxistudio.com/";
+    // A scrubbed same-tab reload is still an account transaction. A new
+    // visit to the same bare path has no such history entry.
+    if (loc.pathname === "/admin/" && state && state.abaxiAccount === true) return null;
+    if (["/admin", "/admin/", "/admin/index.html"].includes(loc.pathname)) {
+      return "https://abaxistudio.com/#settings";
+    }
+    return null;
+  }
+
+  // Keep every account input on the first-party callback origin. No state
+  // crosses to Studio, even when a link carries only an invitation fragment.
+  if (typeof document !== "undefined" && typeof location !== "undefined" &&
+      root.location === location && typeof location.replace === "function") {
+    var launchTarget = studioLaunchTarget(location, root.history && root.history.state);
+    if (launchTarget) {
+      location.replace(launchTarget);
+      return;
+    }
   }
 
   // Hosted Darkmatter GitHub profile sync (best effort, Migration 129).
@@ -131,7 +159,7 @@
       seatsLabel: "Contributor seats",
       badgeLabel: "Contributor",
       accessLabel: "Contributor access",
-      summary: "Contributor: agent and team write and execution access in Darkmatter and Decapod. Each seat adds shared organization capacity."
+      summary: "Contributor: agent and team write and execution access in ABAXI Studio and Decapod. Each seat adds shared organization capacity."
     }),
     overseer: Object.freeze({
       id: "overseer",
@@ -141,7 +169,7 @@
       seatsLabel: "Observer seats",
       badgeLabel: "Observer",
       accessLabel: "Observer access",
-      summary: "Observer: read-only shared inspection in Darkmatter. Explore architecture, trace history, and investigate governance without agent execution or repository writes."
+      summary: "Observer: read-only shared inspection in ABAXI Studio. Explore architecture, trace history, and investigate governance without agent execution or repository writes."
     })
   });
 
@@ -602,7 +630,7 @@
     var rawStage = String(inp.stage || "billing_settings").trim().toLowerCase();
     var stage = SUPPORT_STAGES.has(rawStage) ? rawStage : "billing_settings";
 
-    var rawRelease = String(inp.assetRelease || (root.DecapodCloudFlow && root.DecapodCloudFlow.ASSET_RELEASE) || "").trim();
+    var rawRelease = String(inp.assetRelease || (root.AbaxiCloudFlow && root.AbaxiCloudFlow.ASSET_RELEASE) || "").trim();
     var assetRelease = ASSET_RELEASE_SAFE_RX.test(rawRelease) ? rawRelease : "unknown";
 
     var rawTs = typeof inp.timestamp === "string" ? inp.timestamp.trim() : "";
@@ -612,7 +640,7 @@
     var recoveryAction = SUPPORT_RECOVERY_ACTIONS[category] || SUPPORT_RECOVERY_ACTIONS.sync_failure;
 
     var lines = [
-      "Decapod Darkmatter Support Receipt (Redacted)",
+      "ABAXI Studio Support Receipt (Redacted)",
       "support_reference: " + referenceId,
       "category: " + category,
       "stage: " + stage,
@@ -1145,7 +1173,7 @@
 
   function createAdminController(deps) {
     var d = deps || {};
-    var flow = Object.prototype.hasOwnProperty.call(d, "flow") ? d.flow : root.DecapodCloudFlow;
+    var flow = Object.prototype.hasOwnProperty.call(d, "flow") ? d.flow : root.AbaxiCloudFlow;
     var darkmatterApi = Object.prototype.hasOwnProperty.call(d, "darkmatter") ? d.darkmatter : root.Darkmatter;
     var darkmatterPollIntervalMs = typeof d.darkmatterPollIntervalMs === "number"
       ? d.darkmatterPollIntervalMs
@@ -1318,10 +1346,6 @@
     var bootPillTimer = null;
     var bootPillDelayMs = typeof d.bootPillDelayMs === "number" ? d.bootPillDelayMs : 180;
     var embeddedSettingsSubview = null;
-    var filmHoverOpenTimer = null;
-    var filmHoverCloseTimer = null;
-    var filmPinnedByClick = false;
-    var filmPointerInside = false;
     var demoHoverOpenTimer = null;
     var demoHoverCloseTimer = null;
     var demoPinnedByClick = false;
@@ -1336,6 +1360,7 @@
     var constellationPollIntervalMs = typeof d.constellationPollIntervalMs === "number" ? d.constellationPollIntervalMs : 25000;
     var incomingOnboardingIntent = null;
     var incomingCheckoutReturn = null;
+    var accountSignInNote = "";
     var onboardingState = {
       step: "verify",
       organizationId: null,
@@ -1446,7 +1471,68 @@
       return Boolean(hasUnifiedDarkmatterStage());
     }
 
+    // The shared renderer is a pinned export. Only adapt the portal's own
+    // controls, keeping button events, repository identities and evidence intact.
+    var studioObserver = null;
+    function disconnectStudioControls() {
+      if (studioObserver) studioObserver.disconnect();
+      studioObserver = null;
+    }
+
+    function syncStudioControls() {
+      disconnectStudioControls();
+      var mount = byId("admin-darkmatter-mount");
+      var link = byId("admin-brand-link");
+      if (!mount || !link || !mount.querySelectorAll || !link.querySelector) return;
+      var symbol = link.querySelector("svg");
+      var brand = mount.querySelector("#btn-brand");
+      if (brand && symbol && brand.querySelector(".brand-name")) {
+        brand.replaceChildren(symbol.cloneNode(true));
+        brand.setAttribute("aria-label", "ABAXI Studio repositories");
+      }
+      var controlledNames = ".dm-stage,#dm-2d-canvas,#stage-grid,#btn-pro-discovery-open,#btn-pro-discovery-dismiss";
+      mount.querySelectorAll(controlledNames).forEach(function (node) {
+        var name = node.getAttribute("aria-label");
+        if (name && name.includes("Darkmatter")) node.setAttribute("aria-label", name.replace("Darkmatter", "ABAXI Studio"));
+      });
+
+      var labels = [
+        "#btn-pro-discovery-open > span", ".dm-pro-status-pill", ".dm-pro-discovery-copy",
+        ".dm-pro-discovery-card .pop-label", "[data-pro-discovery-action]", "[data-pro-action]",
+        ".dm-pro-activation-label", ".dm-pro-auth-line", ".dm-pro-boundary-note",
+        ".dm-settings-tab", ".dm-settings-heading", ".dm-pro-header-row > div.dm-settings-card-title",
+        ".dm-pro-settings > p", ".dm-account-sync-line", ".dm-amnion-unavail > p",
+        "[data-settings-action] .host-menu-detail"
+      ].join(",");
+      var menus = "#popover-host-menu,#popover-estate,#settings-modal,#dm-drawer-amnion,#dm-pro-discovery-pill";
+      var panels = mount.querySelectorAll(menus);
+      function refreshControls() {
+        panels.forEach(function (panel) {
+          var settings = panel.querySelector('[data-host-action="open_settings"] .host-menu-label');
+          if (settings && settings.textContent === "Organization Admin") settings.textContent = "Organization settings";
+          panel.querySelectorAll(labels).forEach(function (node) {
+            if (!node.childElementCount && /\bDarkmatter\b/.test(node.textContent)) {
+              node.textContent = node.textContent.replace(/\bDarkmatter\b/g, "ABAXI Studio");
+            }
+          });
+        });
+      }
+      refreshControls();
+      if (!win || !win.MutationObserver) return;
+      var host = mount.querySelector(".dm-workspace-host");
+      studioObserver = new win.MutationObserver(function (changes) {
+        if (changes.some(function (change) { return change.target === host; })) syncStudioControls();
+        else refreshControls();
+      });
+      if (host) studioObserver.observe(host, { childList: true });
+      // Never observe the scene, editor, agent stream or document body.
+      panels.forEach(function (panel) {
+        studioObserver.observe(panel, { childList: true, subtree: true });
+      });
+    }
+
     function syncLegacyTopbarVisibility() {
+      syncStudioControls();
       var brand = byId("btn-brand");
       if (brand && hasUnifiedDarkmatterStage()) brand.title = "Explore repositories";
       var topbar = byId("admin-topbar");
@@ -1652,7 +1738,7 @@
             skewBlocked = true;
             skewReason = "multi_tab_release_skew";
             if (teamSharingDisclosureOpen) return;
-            handleExpiredOrRevokedSession("A newer release of Darkmatter is active in another tab. Reload to continue safely.", false);
+            handleExpiredOrRevokedSession("A newer release of ABAXI Studio is active in another tab. Reload to continue safely.", false);
           },
           onAuthInvalidated: function (msg) {
             if (msg && msg.projectOrigin && profile && msg.projectOrigin !== profile.projectOrigin) return;
@@ -1992,6 +2078,7 @@
     }
 
     function unmountDarkmatter() {
+      disconnectStudioControls();
       disposeGitView();
       observationPipeline.purgeAll();
       if (cloudAdapter && typeof cloudAdapter.resetProtectedState === "function") {
@@ -2096,7 +2183,7 @@
       var trigger = doc.activeElement;
       var offer = canOfferTeamSharing();
       var review = requestConfirm("Share with team",
-        (offer ? "Personal work is free. Darkmatter Pro covers access to your team’s hosted workspace. " : "") +
+        (offer ? "Personal work is free. ABAXI Studio Pro covers access to your team’s hosted workspace. " : "") +
         "Teammates and their agents can review the same tasks, decisions, and verification history. " +
         "In the sample project, the UTC check failed on revision A and passed on revision B. A check that never ran has no result. " +
         "Review repository access before connecting. Opening setup shares no work.",
@@ -2252,10 +2339,10 @@
         options.replaceChildren();
         learn = sample = null;
         var local = doc.createElement("a");
-        local.href = "https://decapodlabs.ai/products.html#darkmatter";
+        local.href = "https://abaxistudio.com/";
         local.target = "_blank";
         local.rel = "noopener noreferrer";
-        local.textContent = "Install Darkmatter locally (free, unlimited)";
+        local.textContent = "Open ABAXI Studio";
         options.appendChild(local);
         if (sharingRepo && canOfferTeamSharing()) {
           var selected = sharingRepo;
@@ -2265,7 +2352,7 @@
           sample.hidden = true;
           sample.id = "dm-sharing-example";
           sample.textContent = "In a sample project, a teammate and their agent can see why the team chose UTC and how the check failed on revision A and passed on B. " +
-            "Personal work is free. Darkmatter Pro covers access to your team’s hosted workspace.";
+            "Personal work is free. ABAXI Studio Pro covers access to your team’s hosted workspace.";
           learn = action("Paid team sharing · Learn more", function () {
             sample.hidden = !sample.hidden;
             learn.setAttribute("aria-expanded", String(!sample.hidden));
@@ -2567,7 +2654,7 @@
         };
       }
       return {
-        displayName: "Darkmatter",
+        displayName: "ABAXI Studio",
         handle: "",
         subtitle: activePreviewEstate === "decapodlabs"
           ? "Decapod Labs Public Estate · 9 repos"
@@ -2578,29 +2665,6 @@
         signedIn: false,
         triggerLabel: "Sign in"
       };
-    }
-
-    function openHostFilmPopover() {
-      var filmPanel = byId("dm-preview-film-popover");
-      if (!filmPanel) return;
-      hidePopoverIfOpen(byId("dm-preview-access-popover"));
-      hidePopoverIfOpen(byId("dm-preview-investigation-popover"));
-      openPreviewPopover(filmPanel);
-    }
-
-    function openHostLocalInstallPopover() {
-      var accessPanel = byId("dm-preview-access-popover");
-      if (accessPanel) {
-        hidePopoverIfOpen(byId("dm-preview-film-popover"));
-        hidePopoverIfOpen(byId("dm-preview-investigation-popover"));
-        openPreviewPopover(accessPanel);
-      }
-      var localPop = byId("dm-local-install-popover");
-      var localTrig = byId("dm-local-install-trigger");
-      if (localPop) localPop.hidden = false;
-      if (localTrig && typeof localTrig.setAttribute === "function") {
-        localTrig.setAttribute("aria-expanded", "true");
-      }
     }
 
     function openHostInvestigationPopover() {
@@ -2743,23 +2807,15 @@
         });
         actions.push({
           id: "start_darkmatter_pro",
-          label: "Start Darkmatter Pro ($50/mo)",
+          label: "Start ABAXI Studio Pro ($50/mo)",
           detail: "Shared team custody per enrolled repo",
           onSelect: openHostProPurchaseFlow
         });
-        if (byId("dm-preview-film-popover")) {
-          actions.push({
-            id: "watch_darkmatter_film",
-            label: "Watch Darkmatter film",
-            detail: "Product overview",
-            onSelect: openHostFilmPopover
-          });
-        }
         actions.push({
-          id: "install_local_desktop",
-          label: "Run locally (Free)",
-          detail: "brew install decapodlabs/tap/darkmatter",
-          onSelect: openHostLocalInstallPopover
+          id: "open_abaxi_studio",
+          label: "Open ABAXI Studio",
+          detail: "abaxistudio.com",
+          onSelect: function () { navigateFn("https://abaxistudio.com/"); }
         });
         if (byId("dm-preview-investigation-popover")) {
           actions.push({
@@ -2772,7 +2828,7 @@
         actions.push({
           id: "compare_plans",
           label: "Compare plans",
-          detail: "Free local vs. Darkmatter Pro pricing",
+          detail: "Free local vs. ABAXI Studio Pro pricing",
           onSelect: function () {
             if (typeof navigateFn === "function") navigateFn("/pricing/");
             else if (win && win.location) win.location.href = "/pricing/";
@@ -2816,20 +2872,6 @@
       }
     }
 
-    function clearFilmHoverOpenTimer() {
-      if (filmHoverOpenTimer !== null) {
-        clearTimeoutFn(filmHoverOpenTimer);
-        filmHoverOpenTimer = null;
-      }
-    }
-
-    function clearFilmHoverCloseTimer() {
-      if (filmHoverCloseTimer !== null) {
-        clearTimeoutFn(filmHoverCloseTimer);
-        filmHoverCloseTimer = null;
-      }
-    }
-
     function clearDemoHoverOpenTimer() {
       if (demoHoverOpenTimer !== null) {
         clearTimeoutFn(demoHoverOpenTimer);
@@ -2845,15 +2887,11 @@
     }
 
     function clearAllHoverTimers() {
-      clearFilmHoverOpenTimer();
-      clearFilmHoverCloseTimer();
       clearDemoHoverOpenTimer();
       clearDemoHoverCloseTimer();
     }
 
     function resetPreviewHoverState() {
-      filmPinnedByClick = false;
-      filmPointerInside = false;
       demoPinnedByClick = false;
       demoPointerInside = false;
     }
@@ -2983,9 +3021,20 @@
       superstructureReadyListenerBound = false;
     }
 
+    function isTeamSharingEntry(href) {
+      return href === siteOrigin() + "/admin/#feature=team-sharing" ||
+        href === siteOrigin() + "/darkmatter/#feature=team-sharing";
+    }
+
     function bindWindowEvents() {
       unbindWindowEvents();
       if (win && typeof win.addEventListener === "function") {
+        addManagedWindowListener(win, "hashchange", function () {
+          // A fragment jump in an open dashboard skips boot. Enter the same
+          // isolated disclosure as a fresh visit before resolving the account.
+          if (!teamSharingDisclosureOpen && isTeamSharingEntry(winLocation.href) &&
+              typeof winLocation.reload === "function") winLocation.reload();
+        });
         addManagedWindowListener(win, "popstate", function () {
           var currentlySignedIn = Boolean(
             !skewBlocked &&
@@ -3809,7 +3858,7 @@
       var params = new URLSearchParams();
       params.set("estate", normalized);
       if (repoId) params.set("repo", repoId);
-      return "/darkmatter/?" + params.toString();
+      return "/admin/?" + params.toString();
     }
 
     function syncPreviewUrlState(estateId, repoId, historyMode) {
@@ -3879,31 +3928,17 @@
       if (demoLead) {
         demoLead.textContent = isPublicOther
           ? "Explore an established engineering estate of 18 real open-source repositories across 11 organizations, including uber-go, hashicorp, kubernetes, and live governed DecapodLabs snapshots. Your own workspace begins with a single repository."
-          : "Explore the actual public Decapod Labs engineering estate (Darkmatter, Decapod, Memoria, Pincher, Amnion, Dactyl, site, tap, and benchmarks, including live Custody proofs on decapod and dactyl) exported by darkmatter/5.2.10. Switch anytime to 18 public repos across uber-go, hashicorp, and kubernetes.";
+          : "Explore public Decapod Labs repositories and review recorded evidence for Decapod and Dactyl.";
       }
       if (demoCoverage) {
         demoCoverage.textContent = isPublicOther
           ? "Coverage: 18 pinned public repositories across 11 organizations with static module graphs, live Custody proofs on DecapodLabs/decapod & dactyl, and SHA-256 verified source snapshots."
-          : "Coverage: 9 verified public Decapod Labs repositories with pinned darkmatter/5.2.10 source projections and recent commit windows (plus live Custody proofs on decapod & dactyl). DecapodLabs/chela (1a5542ff) contains only LICENSE (0 source modules) and is omitted rather than fabricated.";
+          : "Coverage: 9 verified public Decapod Labs repositories with pinned source projections and recent commit windows (plus live Custody proofs on decapod & dactyl). DecapodLabs/chela (1a5542ff) contains only LICENSE (0 source modules) and is omitted rather than fabricated.";
       }
       if (demoSwitchBtn) {
         demoSwitchBtn.textContent = isPublicOther
           ? "Return to Decapod Labs estate \u2192"
           : "Explore other public estates \u2192";
-      }
-      var upstreamLink = byId("dm-preview-upstream-link");
-      if (upstreamLink) {
-        if (isPublicOther) {
-          upstreamLink.href = "https://github.com/uber-go/ratelimit/tree/61eed72d6bdef7c5f51be1c7ae7c824750f53efe";
-          if (typeof upstreamLink.setAttribute === "function") {
-            upstreamLink.setAttribute("aria-label", "Open uber-go/ratelimit v0.3.1 on GitHub");
-          }
-        } else {
-          upstreamLink.href = "https://github.com/DecapodLabs/darkmatter/tree/03065f23aa04fda358c802d15f75c8f092920ba8";
-          if (typeof upstreamLink.setAttribute === "function") {
-            upstreamLink.setAttribute("aria-label", "Open DecapodLabs/darkmatter main@03065f23 on GitHub");
-          }
-        }
       }
     }
 
@@ -4073,7 +4108,7 @@
                 authenticated: Boolean(!skewBlocked && session && currentUser),
                 sessionEpoch: sessionEpoch,
                 organizationId: activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : "",
-                organizationLabel: activeOrg ? (activeOrg.scm_owner_slug || "Organization") : "Darkmatter",
+                organizationLabel: activeOrg ? (activeOrg.scm_owner_slug || "Organization") : "ABAXI Studio",
                 repositories: buildAuthorizedDarkmatterRepositories(),
                 allOrganizations: fullCatalog.organizations,
                 allRepositories: fullCatalog.repositories,
@@ -4308,7 +4343,7 @@
             workspace: hasUnifiedDarkmatterStage() ? true : undefined,
             initialView: shouldLandInConstellation ? "galaxy" : undefined,
             mode: nextMode,
-            title: "Darkmatter",
+            title: "ABAXI Studio",
             theme: currentTheme,
             repositories: repos,
             selectedRepoId: shouldLandInConstellation ? null : chosenRepoId,
@@ -4430,7 +4465,7 @@
       var mountScopeEpoch = workspaceScopeEpoch;
       var mountOrgSignal = orgAbortController ? orgAbortController.signal : null;
       var mountActiveOrgId = activeOrg ? (activeOrg.cloud_org_id || activeOrg.id) : null;
-      var mountOrgLabel = activeOrg ? (activeOrg.scm_owner_slug || "Organization") : "Darkmatter";
+      var mountOrgLabel = activeOrg ? (activeOrg.scm_owner_slug || "Organization") : "ABAXI Studio";
 
       async function requestRepositorySnapshot(repoId, signal) {
         var options = { sessionEpoch: mountSessionEpoch, signal: signal };
@@ -4655,7 +4690,7 @@
       try {
         darkmatterHandle = darkmatterApi.mount(mountEl, {
           mode: "cloud",
-          title: "Darkmatter",
+          title: "ABAXI Studio",
           theme: currentTheme,
           cloudParity: cloudParityApi,
           onThemeChange: function (nextTheme) {
@@ -4954,7 +4989,7 @@
               status: "unavailable",
               observation_status: "incomplete_observation",
               unavailable: true,
-              reason: "Supervisory re-entry observation is unavailable in Darkmatter on the web."
+              reason: "Supervisory re-entry observation is unavailable in ABAXI Studio on the web."
             };
           },
           getGovernanceDecisions: function (repoId) {
@@ -5358,6 +5393,9 @@
     function clearAllSessionState(keepBanner, clearReason) {
       pendingProfileSyncProviderToken = null;
       profileSyncAfterSignIn = false;
+      incomingCheckoutReturn = null;
+      accountSignInNote = "";
+      storeRemove("checkout_resume");
       invalidateOnboardingQuote();
       sessionEpoch++;
       workspaceScopeEpoch++;
@@ -5627,7 +5665,7 @@
       var billing = (src.billing === "year" || src.billing === "annual") ? "year" : "month";
       var singleRepo = typeof src.repo === "string" && src.repo.trim() ? src.repo.trim() : "";
       var source = src.source || (stored && stored.source) || "pricing";
-      var purchaseContract = src.purchaseContract || "darkmatter_pro";
+      var purchaseContract = src.purchaseContract === "v1" ? "darkmatter_pro" : (src.purchaseContract || "darkmatter_pro");
       var workspaceLabel = typeof src.workspaceLabel === "string" ? src.workspaceLabel.trim() : "";
       var hydrationNotice = typeof src.hydrationNotice === "string" && src.hydrationNotice.trim()
         ? src.hydrationNotice.trim()
@@ -6320,8 +6358,8 @@
       var signedOutActions = byId("dm-purchase-signed-out-actions");
       var signedInActions = byId("dm-purchase-signed-in-actions");
 
-      if (eyebrowEl) eyebrowEl.textContent = signedInMode ? "Darkmatter Pro · Checkout" : "Darkmatter Pro · Team Plan";
-      if (headingEl) headingEl.textContent = signedInMode ? "Confirm your order" : "Start your Darkmatter Pro workspace";
+      if (eyebrowEl) eyebrowEl.textContent = signedInMode ? "ABAXI Studio Pro · Checkout" : "ABAXI Studio Pro · Team Plan";
+      if (headingEl) headingEl.textContent = signedInMode ? "Confirm your order" : "Start your ABAXI Studio Pro workspace";
       if (cadenceBadge) {
         cadenceBadge.textContent = est.isYear ? "Annual (Save 8%)" : "Monthly";
         cadenceBadge.hidden = signedInMode;
@@ -6659,6 +6697,10 @@
       }
       var gate = byId("admin-auth-gate");
       var accessPanel = byId("dm-preview-access-popover");
+      if (accessPanel && accessPanel.setAttribute && accessPanel.removeAttribute) {
+        if (accountSignInNote && !signedIn) accessPanel.setAttribute("data-account-entry", "true");
+        else accessPanel.removeAttribute("data-account-entry");
+      }
       var unifiedNativeHud = Boolean(hasUnifiedDarkmatterStage() && isSharedSuperstructureActive());
       if (signedIn || showPurchasePanel) hidePopoverIfOpen(accessPanel);
       var filmDock = byId("dm-preview-film-dock");
@@ -6704,7 +6746,7 @@
       if (noteEl) {
         noteEl.textContent = skewBlocked
           ? "A newer version is available. Reload this page before signing in."
-          : "";
+          : (signedIn ? "" : accountSignInNote);
       }
       recordFlashSignals();
       publishLifecycleTelemetry();
@@ -7027,7 +7069,7 @@
           setStatus(
             dStatus === "incompatible"
               ? "Please reload this page to continue with the latest release." + (dRef ? " " + dRef : "")
-              : "Darkmatter is currently unavailable. Please reload shortly." + (dRef ? " " + dRef : ""),
+              : "ABAXI Studio is currently unavailable. Please reload shortly." + (dRef ? " " + dRef : ""),
             true
           );
           return false;
@@ -7055,6 +7097,7 @@
         var nonce = flow.randomSecret();
         var challenge = await flow.sha256Base64Url(verifier);
         var origin = siteOrigin();
+        // Preserve the registered OAuth URL while old callbacks remain active.
         var canonicalCallbackPath = "/darkmatter/";
         var returnTarget = new URL(origin + canonicalCallbackPath);
         returnTarget.searchParams.set("login_nonce", nonce);
@@ -7078,6 +7121,9 @@
         };
         if (requestedTeamOptions && kind === "sign_in" && !repoVerification) {
           flowRecord.feature = "team-sharing";
+        } else if (incomingCheckoutReturn && kind === "sign_in" && !repoVerification) {
+          flowRecord.checkout_return = incomingCheckoutReturn;
+          flowRecord.onboarding_intent = null;
         }
 
         if (kind === "link") {
@@ -7447,7 +7493,7 @@
       } else {
         pendingStepupProvider = null;
         heading.textContent = "Link your GitHub account";
-        msg.textContent = "Connect a verified GitHub account to administer your Darkmatter organization.";
+        msg.textContent = "Connect a verified GitHub account to administer your ABAXI Studio organization.";
         if (linkActions) linkActions.hidden = false;
         if (qActions) qActions.hidden = true;
       }
@@ -7489,14 +7535,12 @@
       if (hasUnifiedDarkmatterStage()) {
         var canonicalDm = typeof flow.buildCanonicalDarkmatterPath === "function"
           ? flow.buildCanonicalDarkmatterPath(slug)
-          : (slug ? "/darkmatter/?org=" + encodeURIComponent(slug) : "/darkmatter/");
+          : (slug ? "/admin/?org=" + encodeURIComponent(slug) : "/admin/");
         winHistory.replaceState(null, "", canonicalDm);
         return;
       }
       var curPath = (winLocation && typeof winLocation.pathname === "string") ? winLocation.pathname : "/admin/";
-      var basePrefix = curPath.indexOf("/darkmatter") === 0
-        ? "/darkmatter/"
-        : (curPath.indexOf("/cloud/admin") === 0 ? "/cloud/admin/" : "/admin/");
+      var basePrefix = curPath.indexOf("/cloud/admin") === 0 ? "/cloud/admin/" : "/admin/";
       var nextPath = flow.buildAdminBrowserPath(
         routeMode === "path" && slug ? basePrefix + slug : basePrefix,
         slug
@@ -7613,7 +7657,7 @@
             : (b.paid_until && Date.parse(b.paid_until) <= nowSec() * 1000 ? "Expired" : (totalCap > 0 ? "Active" : "No plan"));
         }
         if (subMetaEl) {
-          var cadLabel = b.cadence === "year" ? "Annual plan" : (b.cadence === "month" ? "Monthly plan" : "Activate from Signup");
+          var cadLabel = b.cadence === "year" ? "Annual plan" : (b.cadence === "month" ? "Monthly plan" : "Choose a plan");
           var until = typeof b.paid_until === "string" && Number.isFinite(Date.parse(b.paid_until))
             ? " · through " + new Date(b.paid_until).toISOString().slice(0, 10)
             : "";
@@ -7774,7 +7818,7 @@
         titleEl.textContent = "Organization ready for setup";
         noteEl.textContent = orgProjects.length === 0
           ? "Enroll a repository in Repositories or add seats when your team is ready."
-          : "Repositories are enrolled with 0 purchased seats. Add contributor capacity from Signup when ready.";
+          : "Repositories are enrolled with 0 purchased seats. Add contributor seats when ready.";
         if (linkEl) {
           var buildBuyLink = typeof flow.buildPurchaseHandoffUrl === "function" ? flow.buildPurchaseHandoffUrl : flow.buildSignupHandoffUrl;
           linkEl.href = buildBuyLink({
@@ -8104,7 +8148,7 @@
                 dropUserBtn.onclick = withOrgLock(async function (ctx) {
                   var ok = await requestConfirm(
                     "Drop user from organization",
-                    "Dropping " + whoLabel + " immediately revokes Darkmatter access across the organization. Active-month billing continues through the end of your current period with no mid-cycle refund."
+                    "Dropping " + whoLabel + " immediately revokes ABAXI Studio access across the organization. Active-month billing continues through the end of your current period with no mid-cycle refund."
                   );
                   if (!ok) return;
                   await edgePost("billing-manage", {
@@ -9090,7 +9134,7 @@
                 revokeMemBtn.onclick = withOrgLock(async function (activeCtx) {
                   var ok = await requestConfirm(
                     "Drop user from organization",
-                    "Dropping " + memberDisplayName(entry) + " immediately revokes Darkmatter access across the organization. Active-month billing continues through the end of your current period with no mid-cycle refund."
+                    "Dropping " + memberDisplayName(entry) + " immediately revokes ABAXI Studio access across the organization. Active-month billing continues through the end of your current period with no mid-cycle refund."
                   );
                   if (!ok) return;
                   await edgePost("billing-manage", {
@@ -10137,7 +10181,7 @@
           if (state.risk_hold) statusEl.textContent = "Review your payment method in Manage Subscription.";
           else if (expired) statusEl.textContent = "This subscription has ended. Renew to restore hosted access.";
           else if (pendingBillingOrder) statusEl.textContent = "A subscription change is pending.";
-          else statusEl.textContent = hasSeats ? "Your Darkmatter subscription is active." : "No active repository subscription yet.";
+          else statusEl.textContent = hasSeats ? "Your ABAXI Studio subscription is active." : "No active repository subscription yet.";
         }
         if (metaList) metaList.hidden = !hasSeats;
         if (cadenceEl) cadenceEl.textContent = cadenceLabel;
@@ -10353,7 +10397,7 @@
                 if (!isActiveContext(ctx) || myDevGen !== devicesGeneration) return;
                 var ok = await requestConfirm(
                   isRelay ? "Revoke SDLC relay key" : "Revoke CLI device",
-                  "Revoke \"" + label + "\"? It will immediately lose Darkmatter access."
+                  "Revoke \"" + label + "\"? It will immediately lose ABAXI Studio access."
                 );
                 if (!ok) return;
                 if (!isActiveContext(ctx) || myDevGen !== devicesGeneration) return;
@@ -11378,18 +11422,18 @@
     function formatAuthorityBasisLabel(basis) {
       if (basis === "verified_repo_admin") return "Verified repo admin";
       if (basis === "delegated_repo_lead") return "Delegated repo lead";
-      if (basis === "cloud_session") return "Scoped Darkmatter session";
+      if (basis === "cloud_session") return "Scoped ABAXI Studio session";
       return "GitHub admin verification on submit";
     }
 
     var CANONICAL_GOV_INBOX_STATES = {
       autonomous_remediation: {
         label: "Autonomous remediation",
-        summary: "Completed autonomously under scoped Darkmatter session with no mandatory human approval."
+        summary: "Completed autonomously under scoped ABAXI Studio session with no mandatory human approval."
       },
       authoritative_pending_proof: {
         label: "Pending authoritative proof",
-        summary: "Admitted under scoped Darkmatter session and awaiting independent accepted-reference proof."
+        summary: "Admitted under scoped ABAXI Studio session and awaiting independent accepted-reference proof."
       },
       denied_or_invalid: {
         label: "Denied or invalid",
@@ -12034,8 +12078,8 @@
       var trimmed = typeof rawReason === "string" ? rawReason.trim() : "";
       var authorized = decisionAction === "authorize";
       var reason = trimmed || (authorized
-        ? "Authorized via Darkmatter governance consent"
-        : "Denied via Darkmatter governance consent");
+        ? "Authorized via ABAXI Studio governance consent"
+        : "Denied via ABAXI Studio governance consent");
       var mySessionEpoch = sessionEpoch;
       var attempt = governanceDecisionAttempts.get(item.request_id);
       if (attempt && (attempt.action !== decisionAction || attempt.reason !== reason || attempt.project_id !== item.project_id)) {
@@ -12205,7 +12249,7 @@
 
       var hasDarkmatterSurface = Boolean((byId("dm-stage-host") || byId("admin-darkmatter-mount")) && (getSuperstructureRuntime() || darkmatterApi));
       var heading = byId("admin-heading");
-      if (heading) heading.textContent = hasDarkmatterSurface ? "Darkmatter" : "Your repositories";
+      if (heading) heading.textContent = hasDarkmatterSurface ? "ABAXI Studio" : "Your repositories";
       var rawProjects = Array.isArray(accountData.project_details) && accountData.project_details.length
         ? accountData.project_details
         : (Array.isArray(accountData.projects) ? accountData.projects : []);
@@ -12992,7 +13036,7 @@
       var renewalEl = byId("admin-exp-renewal");
       if (renewalEl) renewalEl.textContent = "";
       if (capEl && seatRole === "overseer") {
-        capEl.textContent = "Full exploration in Darkmatter · No additional shared capacity.";
+        capEl.textContent = "Full exploration in ABAXI Studio · No additional shared capacity.";
       } else if (capEl && deltaSeats > 0) {
         capEl.textContent = "Includes +" + (deltaSeats * 400).toLocaleString("en-US") + " MiB storage · +" +
           (deltaSeats * 4).toLocaleString("en-US") + " GiB transfer · +" +
@@ -14698,7 +14742,7 @@
       }
       var eyebrowEl = byId("dm-onboard-eyebrow");
       if (eyebrowEl) {
-        eyebrowEl.textContent = stepName === "purchase" ? "Darkmatter Pro" : "Workspace setup";
+        eyebrowEl.textContent = stepName === "purchase" ? "ABAXI Studio Pro" : "Workspace setup";
       }
       var headingEl = byId("dm-onboard-heading");
       if (headingEl) {
@@ -15464,7 +15508,7 @@
           var payerOrg = adminOrgs.find(function (o) {
             return o && (o.id === payload.organization_id || o.cloud_org_id === payload.organization_id);
           }) || activeOrg;
-          var payerLabel = payerOrg ? orgDisplayName(payerOrg) : "Darkmatter Pro Workspace";
+          var payerLabel = payerOrg ? orgDisplayName(payerOrg) : "ABAXI Studio Pro Workspace";
           detailsEl.textContent = displayQty + " " + roleLabel.toLowerCase() + " " + (displayQty === 1 ? "seat" : "seats") +
             " · One seat per person per repository · Workspace: " + payerLabel +
             " · USD " + formatModalMoney(quoted.unit_cents) + " per seat for the term" +
@@ -16226,10 +16270,10 @@
         cloud_org_id: cloudOrgId,
         scm_provider: res.scm_provider || null,
         scm_owner_id: null,
-        scm_owner_slug: res.workspace_label || "Darkmatter Pro Workspace",
+        scm_owner_slug: res.workspace_label || "ABAXI Studio Pro Workspace",
         scm_bound: res.scm_bound === true,
         billing_workspace: true,
-        workspace_label: res.workspace_label || "Darkmatter Pro Workspace",
+        workspace_label: res.workspace_label || "ABAXI Studio Pro Workspace",
         billing_status: res.billing_status || "unconfigured",
         purchased_contributor_capacity: Number(res.purchased_contributor_capacity || 0),
         purchased_overseer_capacity: Number(res.purchased_overseer_capacity || 0),
@@ -16332,14 +16376,14 @@
             if (expectedCadence !== plan.billing) {
               targetDisclosures.push(
                 orgDisplayName(targetOrgObj) + " is billed " + (expectedCadence === "year" ? "annually" : "monthly") +
-                ". Adding seats matches its active billing cycle, or choose \"Start a new Darkmatter Pro workspace\" to pick a different cycle."
+                ". Adding seats matches its active billing cycle, or choose \"Start a new ABAXI Studio Pro workspace\" to pick a different cycle."
               );
             }
             if (plan.overseerSeats > 0) {
               targetDisclosures.push(
                 "Adding capacity to " + orgDisplayName(targetOrgObj) + " quotes your " + plan.seats +
                 " new Contributor " + (plan.seats === 1 ? "seat" : "seats") +
-                ". Add Observer seats per repository in Settings -> Billing, or choose \"Start a new Darkmatter Pro workspace\" to purchase Contributors and Observers together."
+                ". Add Observer seats per repository in Settings -> Billing, or choose \"Start a new ABAXI Studio Pro workspace\" to purchase Contributors and Observers together."
               );
             }
             var preservedAllocs = [];
@@ -16402,9 +16446,9 @@
               if (subEl) subEl.textContent = "--";
               if (taxEl) taxEl.textContent = "--";
               if (detailsEl) {
-                detailsEl.textContent = "Your workspace already has an active Darkmatter Pro subscription. Manage seats in Settings -> Billing or select \"Add this capacity to an existing organization\" above.";
+                detailsEl.textContent = "Your workspace already has an active ABAXI Studio Pro subscription. Manage seats in Settings -> Billing or select \"Add this capacity to an existing organization\" above.";
               }
-              setUnifiedPurchaseStatus("Your workspace already has an active Darkmatter Pro subscription. Manage seats in Settings -> Billing or connect your repositories.", false);
+              setUnifiedPurchaseStatus("Your workspace already has an active ABAXI Studio Pro subscription. Manage seats in Settings -> Billing or connect your repositories.", false);
               syncPurchaseFirstCheckoutButton();
               return null;
             }
@@ -16493,7 +16537,7 @@
         onboardingState.purchaseQuote = quoted;
         var wsObj = targetOrgObj || adminOrgs.find(function (o) { return o && o.id === targetOrgId; }) || activeOrg;
         var wsName = targetChoice === "new_workspace"
-          ? ((plan.workspaceLabel && plan.workspaceLabel.trim()) || (wsObj ? orgDisplayName(wsObj) : "Darkmatter Pro Workspace"))
+          ? ((plan.workspaceLabel && plan.workspaceLabel.trim()) || (wsObj ? orgDisplayName(wsObj) : "ABAXI Studio Pro Workspace"))
           : (wsObj ? orgDisplayName(wsObj) : "Existing organization");
         onboardingState.purchaseQuoteMeta = {
           targetMode: targetMode,
@@ -16680,7 +16724,7 @@
               availableReservedSeats: Number(res.available_reserved_seats || q.quantity || 0),
               availableReservedOverseerSeats: Number(res.available_reserved_overseer_seats || q.overseer_quantity || 0),
               targetRepo: (onboardingState.purchasePlan && onboardingState.purchasePlan.repo) || "",
-              summaryText: "Your Darkmatter Pro seats are active and ready."
+              summaryText: "Your ABAXI Studio Pro seats are active and ready."
             }
           });
           return;
@@ -16771,7 +16815,7 @@
             if (contribSeats > 0) seatParts.push(contribSeats + " Contributor " + (contribSeats === 1 ? "seat" : "seats"));
             if (obsSeats > 0) seatParts.push(obsSeats + " Observer " + (obsSeats === 1 ? "seat" : "seats"));
             if (slots > 0) seatParts.push(slots + " repository " + (slots === 1 ? "slot" : "slots"));
-            entSeatsEl.textContent = seatParts.length ? ("Verified paid capacity: " + seatParts.join(" · ")) : "Verified paid Darkmatter Pro entitlement active.";
+            entSeatsEl.textContent = seatParts.length ? ("Verified paid capacity: " + seatParts.join(" · ")) : "Verified paid ABAXI Studio Pro entitlement active.";
           }
           if (entRenewalEl) {
             var renewalStr = typeof info.paidUntil === "string" && info.paidUntil.length >= 10
@@ -16898,7 +16942,7 @@
       if (manageUsersBtn) manageUsersBtn.hidden = readOnly === true;
       var sumEl = byId("dm-onboard-ready-summary");
       if (sumEl) {
-        sumEl.textContent = summaryText || "Your repositories are authorized on Darkmatter.";
+        sumEl.textContent = summaryText || "Your repositories are authorized on ABAXI Studio.";
       }
       var badgeEl = byId("dm-onboard-ready-badge");
       if (badgeEl) {
@@ -17335,7 +17379,7 @@
           setCheckoutReconcileState("active");
           updatePollingStepsUi("done");
           clearPendingPurchaseIntentStorage();
-          showOnboardingReady("Your Darkmatter Pro seats are active and verified on the server.", false, {
+          showOnboardingReady("Your ABAXI Studio Pro seats are active and verified on the server.", false, {
             organizationId: (activeOrg && activeOrg.cloud_org_id) || orgToCheck,
             reservations: Array.isArray(billingStatus.reservations) ? billingStatus.reservations : [],
             availableRepositorySlots: availSlots,
@@ -17412,6 +17456,15 @@
       var actor = currentUser && currentUser.id;
       var expectedTarget = readCheckoutTarget(actor, continuationRef);
       if (expectedTarget && expectedTarget.continuation !== continuationRef) expectedTarget = null;
+      var pinned = storeGet("onboarding_checkout_target", 1024);
+      var targets = storeGet("onboarding_checkout_targets", 16384);
+      if (!expectedTarget && ((pinned && pinned.continuation === continuationRef && pinned.actor !== actor) ||
+          (targets && targets[continuationRef] && targets[continuationRef].actor !== actor))) {
+        onboardingState.continuation = null;
+        setOnboardingStep("verify");
+        setOnboardingStatus("Sign in with the account you used at checkout to review this order.", true);
+        return;
+      }
       var expectsOverseer = expectedTarget && expectedTarget.seatRole === "overseer";
       var expectsPurchaseFirst = Boolean(expectedTarget && expectedTarget.purchaseFirst === true);
       function hasPairedOverseerTarget() {
@@ -17605,11 +17658,14 @@
             if (backBtn) backBtn.hidden = false;
             return;
           }
-          restoreOnboardingDraft();
+          var restoredDraft = restoreOnboardingDraft();
+          var notice = lastSt === "checkout_expired" ? "Checkout expired." :
+            (lastSt === "checkout_canceled" ? "Checkout was canceled." : "Checkout did not confirm payment.");
           setOnboardingStep("verify");
           setOnboardingStatus(targetMismatch
             ? "Checkout could not confirm the selected repository. Review the order before continuing."
-            : "Checkout did not confirm payment. Your repository and seat selection were preserved; review the order before trying again.", targetMismatch);
+            : notice + (restoredDraft ? " Your repository and seat selection were restored." : "") +
+              " Review the order before trying again.", targetMismatch);
           return;
         }
         if (outcome && outcome.outcome === "ready") {
@@ -17635,7 +17691,7 @@
             ? "Read-only repository access is ready."
             : (res.project_id
                 ? (resolveProjectLabel(res.project_id) + " is active and ready.")
-                : "Payment verified with Stripe. Your Darkmatter Pro seats are active.");
+                : "Payment verified with Stripe. Your ABAXI Studio Pro seats are active.");
           showOnboardingReady(readySummary, readOnly, {
             organizationId: settledOrgId,
             projectId: res.project_id || (expectedTarget && expectedTarget.projectId) || null,
@@ -17674,7 +17730,7 @@
         }
         if (paidActivationPending) {
           if (headingEl) headingEl.textContent = "Payment confirmed -- completing activation";
-          if (msgEl) msgEl.textContent = "Your payment is confirmed. Darkmatter is finishing organization provisioning, repository authorization, and seat assignment. Do not start a duplicate purchase.";
+          if (msgEl) msgEl.textContent = "Your payment is confirmed. ABAXI Studio is finishing organization provisioning, repository authorization, and seat assignment. Do not start a duplicate purchase.";
           if (detailEl && pollProg) detailEl.textContent = pollProg.summary;
           if (retryBtn) {
             retryBtn.textContent = "Resume activation check";
@@ -17774,6 +17830,9 @@
         pollOnboardingContinuation(opts.continuation, opts.checkout === "canceled", false).catch(function () {});
       } else if (opts.checkout === "returned" || opts.checkout === "success" || opts.checkout === "paid") {
         reconcileCheckoutWithoutContinuation(opts.checkout).catch(function () {});
+      } else if (opts.checkout === "unavailable") {
+        setOnboardingStep("verify");
+        setOnboardingStatus("Order status is unavailable from this link. Review your account before trying again.", true);
       } else if (opts.checkout === "canceled") {
         var preservedPlan = onboardingState.purchasePlan || readPendingPurchaseIntentStorage();
         if (preservedPlan && byId("dm-purchase-panel") && !onboardingState.purchaseFallbackToVerify && opts.embedInSettings !== true) {
@@ -17793,7 +17852,7 @@
           setOnboardingStatus("Checkout confirmation is unavailable. Review the order before trying again.", false);
         }
       } else if (opts.step === "ready" && opts.guidedMeta) {
-        showOnboardingReady(opts.guidedMeta.summaryText || "Your Darkmatter Pro seats are active.", false, opts.guidedMeta);
+        showOnboardingReady(opts.guidedMeta.summaryText || "Your ABAXI Studio Pro seats are active.", false, opts.guidedMeta);
       } else if (opts.step === "ready" && opts.overseerStep) {
         showOnboardingReady(
           "Contributor seats are active and will not be charged again. Complete your remaining Observer seats below.",
@@ -17900,7 +17959,7 @@
               error && (error.status === 429 || code === "rate_limited") ? "Rate limited" : (error && error.status >= 500 ? "Connection issue" : "Access restricted"),
               "Organization unavailable",
               error && error.status >= 500
-                ? "Could not reach Darkmatter to verify your organization access."
+                ? "Could not reach ABAXI Studio to verify your organization access."
                 : "You do not hold an administrator role for this organization.",
               orgErrRef || "",
               adminOrgs.length > 0,
@@ -18220,9 +18279,9 @@
             isObsolete ? "Obsolete workspace" : "Access restricted",
             isObsolete ? "This bootstrap workspace is no longer active" : "Organization access denied",
             isObsolete
-              ? "Legacy personal bootstrap links have been retired. Open one of your verified organizations or connect a repository directly in Darkmatter."
+              ? "Legacy personal bootstrap links have been retired. Open one of your verified organizations or connect a repository directly in ABAXI Studio."
               : "You do not hold an administrator grant for the requested organization.",
-            adminOrgs.length ? "Switch to one of your administered organizations below." : "Connect a repository you administer to activate Darkmatter.",
+            adminOrgs.length ? "Switch to one of your administered organizations below." : "Connect a repository you administer to activate ABAXI Studio.",
             adminOrgs.length > 0
           );
           setStatus(isObsolete ? "Obsolete bootstrap workspace is unavailable." : "Access denied for requested organization.", true);
@@ -18366,6 +18425,39 @@
       return details;
     }
 
+    function checkedReturn(value) {
+      if (value && value.checkout === "unavailable" && value.continuation === null) return { checkout: "unavailable", continuation: null };
+      if (!value || !["canceled", "returned", "success", "paid"].includes(value.checkout)) return null;
+      if (value.continuation !== null && (typeof value.continuation !== "string" ||
+          !flow.CONTINUATION_PATTERN.test(value.continuation))) return null;
+      return { checkout: value.checkout, continuation: value.continuation };
+    }
+
+    function accountHistoryState(checkout) {
+      var state = { abaxiAccount: true };
+      if (incomingOnboardingIntent && incomingOnboardingIntent.isPurchaseFirst) state.purchase = true;
+      if (checkout) {
+        // Keep only a random lookup key in browser history. Never put an
+        // order reference, account identifier or authorization in that entry.
+        state.resume = flow.randomSecret();
+        try {
+          storeSet("checkout_resume", { key: state.resume, checkout: checkout, expires: nowSec() + 900 });
+        } catch (_) {
+          // An exhausted tab store must never prevent URL scrubbing.
+        }
+      }
+      return state;
+    }
+
+    function resumeCheckout(state) {
+      var saved = storeGet("checkout_resume", 512);
+      if (!saved || typeof state.resume !== "string" || saved.key !== state.resume ||
+          !Number.isSafeInteger(saved.expires) || saved.expires <= nowSec() || saved.expires > nowSec() + 900) {
+        return null;
+      }
+      return checkedReturn(saved.checkout);
+    }
+
     async function processIncomingUrlAndSession(expectedSessionEpoch) {
       var mySessionEpoch = typeof expectedSessionEpoch === "number" ? expectedSessionEpoch : sessionEpoch;
       var reqOpts = {
@@ -18408,12 +18500,24 @@
       var contractParam = String(query.get("purchase_contract") || "").trim().toLowerCase();
       var hasExplicitPurchaseContract = contractParam === "darkmatter_pro" || contractParam === "v1";
 
-      if (checkoutParam === "returned" && parsedContParam.valid) {
-        incomingCheckoutReturn = { checkout: "returned", continuation: parsedContParam.continuation };
-      } else if (checkoutParam === "returned" || checkoutParam === "success" || checkoutParam === "paid") {
-        incomingCheckoutReturn = { checkout: checkoutParam, continuation: parsedContParam.valid ? parsedContParam.continuation : null };
-      } else if (checkoutParam === "canceled") {
-        incomingCheckoutReturn = { checkout: "canceled", continuation: parsedContParam.continuation };
+      var entryState = winHistory && winHistory.state;
+      var accountReload = currentUrl.pathname === "/admin/" && !currentUrl.search && !rawHash && entryState && entryState.abaxiAccount === true;
+      if (accountReload && entryState.resume) {
+        incomingCheckoutReturn = resumeCheckout(entryState);
+        if (!incomingCheckoutReturn) {
+          accountSignInNote = "Order link expired. Sign in to review your account.";
+          incomingCheckoutReturn = { checkout: "unavailable", continuation: null };
+        }
+      } else if (query.has("checkout")) {
+        if (query.getAll("checkout").length === 1 && parsedContParam.status !== "invalid") {
+          incomingCheckoutReturn = checkedReturn({ checkout: checkoutParam, continuation: parsedContParam.continuation || null });
+        }
+        // A malformed or shortened link is never evidence of a payment or a
+        // cancellation. Do not fall through to order creation or reconciliation.
+        if (!incomingCheckoutReturn) {
+          accountSignInNote = "Order status is unavailable from this link. Sign in to review your account.";
+          incomingCheckoutReturn = { checkout: "unavailable", continuation: null };
+        }
       } else if (intentParam === "onboard" || hasExplicitPurchaseContract || parsedRepoParam.valid || parsedSourceParam.source === "cli" || parsedSourceParam.source === "desktop" || parsedSourceParam.source === "agent") {
         var parsedObsParam = typeof flow.parseObserverParam === "function" ? flow.parseObserverParam(query) : { valid: false, observers: null };
         var parsedOverseerSeats = (parsedPurchase && parsedPurchase.observers !== null)
@@ -18449,7 +18553,7 @@
               billing: resolvedBilling,
               repo: resolvedRepoSlug,
               source: resolvedSource || "pricing",
-              purchaseContract: hasExplicitPurchaseContract ? contractParam : "darkmatter_pro",
+              purchaseContract: "darkmatter_pro",
               allocations: matchingStoredAllocs
             }, { useStorageFallback: false })
           : null;
@@ -18458,7 +18562,7 @@
           : {
               step: "verify",
               isPurchaseFirst: false,
-              purchaseContract: hasExplicitPurchaseContract ? contractParam : null,
+              purchaseContract: hasExplicitPurchaseContract ? "darkmatter_pro" : null,
               repo: resolvedRepoSlug,
               repos: urlReposCount,
               source: resolvedSource,
@@ -18515,7 +18619,7 @@
         setBanner(
           "invalid",
           requestedObsoleteBootstrap ? "Obsolete bootstrap workspace" : "Invalid organization link",
-          adminOrgs.length ? "Select one of your verified organizations below." : "Connect a verified repository in Darkmatter."
+          adminOrgs.length ? "Select one of your verified organizations below." : "Connect a verified repository in ABAXI Studio."
         );
       } else if ((query.has("code") || query.has("error")) && pendingFlowBeforeScrub &&
                  typeof pendingFlowBeforeScrub.requested_org === "string" &&
@@ -18527,10 +18631,11 @@
         setBanner(null);
       }
 
-      if (!requestedTeamOptions && !incomingOnboardingIntent && pendingFlowBeforeScrub && pendingFlowBeforeScrub.onboarding_intent) {
+      if (!requestedTeamOptions && !incomingCheckoutReturn && !incomingOnboardingIntent && pendingFlowBeforeScrub && pendingFlowBeforeScrub.onboarding_intent) {
         incomingOnboardingIntent = pendingFlowBeforeScrub.onboarding_intent;
       }
-      if (!requestedTeamOptions && !incomingOnboardingIntent && !incomingCheckoutReturn && query.has("code")) {
+      if (!requestedTeamOptions && !incomingOnboardingIntent && !incomingCheckoutReturn && query.has("code") &&
+          !(pendingFlowBeforeScrub && pendingFlowBeforeScrub.checkout_return)) {
         var storedAfterAuth = readPendingPurchaseIntentStorage();
         if (storedAfterAuth) {
           incomingOnboardingIntent = buildOnboardingIntentFromPlan(normalizePurchasePlanFromIntent(storedAfterAuth, { useStorageFallback: false }));
@@ -18584,16 +18689,16 @@
         !requestedTeamOptions &&
         !hasSensitiveQuery &&
         routeCheck.status !== "invalid" &&
-        currentUrl.pathname.indexOf("/darkmatter") === 0 &&
+        (currentUrl.pathname.indexOf("/admin/") === 0 || currentUrl.pathname.indexOf("/darkmatter/") === 0) &&
         (previewDeepLink.hasExplicitEstate || previewDeepLink.repoId)
       );
 
-      // Normalize /admin/ or /cloud/admin/ URLs IN-PLACE to /darkmatter/ via history.replaceState (zero full-page reload!).
+      // Normalize compatibility URLs in place to /admin/ via history.replaceState (zero full-page reload!).
       var needsUrlNormalization = Boolean(
         (currentUrl.search && !preservePublicPreviewUrl) ||
         currentUrl.hash ||
         routeCheck.status === "invalid" ||
-        (hasUnifiedDarkmatterStage() && (currentUrl.pathname.indexOf("/admin") === 0 || currentUrl.pathname.indexOf("/cloud/admin") === 0))
+        (hasUnifiedDarkmatterStage() && (currentUrl.pathname.indexOf("/darkmatter") === 0 || currentUrl.pathname.indexOf("/cloud/admin") === 0))
       );
       if (needsUrlNormalization && winHistory && typeof winHistory.replaceState === "function") {
         var cleanOrg = routeCheck.status === "valid" ? routeCheck.org : null;
@@ -18602,9 +18707,11 @@
           : (hasUnifiedDarkmatterStage()
               ? (typeof flow.buildCanonicalDarkmatterPath === "function"
                   ? flow.buildCanonicalDarkmatterPath(cleanOrg)
-                  : (cleanOrg ? "/darkmatter/?org=" + encodeURIComponent(cleanOrg) : "/darkmatter/"))
+                  : (cleanOrg ? "/admin/?org=" + encodeURIComponent(cleanOrg) : "/admin/"))
               : flow.buildAdminBrowserPath(currentUrl.pathname, cleanOrg));
-        winHistory.replaceState(null, "", cleanPath);
+        var state = incomingCheckoutReturn || incomingOnboardingIntent || invId || adminInvId || govReqParam || query.has("code")
+          ? accountHistoryState(incomingCheckoutReturn) : null;
+        winHistory.replaceState(state, "", cleanPath);
       }
 
       if (!hostileFragment && (canResume || canRefreshStored || hasCallback) && !await ensureAuthProfile(mySessionEpoch)) return;
@@ -18657,9 +18764,9 @@
             requestedObsoleteBootstrap ? "Obsolete workspace" : "Invalid organization link",
             requestedObsoleteBootstrap ? "This bootstrap workspace is no longer active" : "Organization could not be found",
             requestedObsoleteBootstrap
-              ? "Legacy personal bootstrap links have been retired. Open one of your verified organizations or connect a repository in Darkmatter."
+              ? "Legacy personal bootstrap links have been retired. Open one of your verified organizations or connect a repository in ABAXI Studio."
               : "The requested organization link is malformed.",
-            adminOrgs.length ? "Choose one of your administered organizations below." : "Connect a verified repository in Darkmatter.",
+            adminOrgs.length ? "Choose one of your administered organizations below." : "Connect a verified repository in ABAXI Studio.",
             adminOrgs.length > 0
           );
         } else {
@@ -18761,6 +18868,11 @@
         if (requestedTeamOptions) {
           incomingOnboardingIntent = null;
           pendingGovernanceDeepLink = null;
+        } else if (pendingFlow.kind === "sign_in" && !pendingFlow.verification_account_id && pendingFlow.checkout_return) {
+          var knownCallback = !rawHash && Array.from(query.keys()).length === 2 && currentUrl.pathname === "/darkmatter/";
+          incomingCheckoutReturn = (knownCallback && checkedReturn(pendingFlow.checkout_return)) ||
+            { checkout: "unavailable", continuation: null };
+          incomingOnboardingIntent = null;
         }
         session = {
           access_token: exchanged.access_token,
@@ -18821,18 +18933,19 @@
           }, reqOpts);
           if (mySessionEpoch !== sessionEpoch) return;
         }
-        // ZERO full-page reload on PKCE completion: continue directly in-place and ensure canonical /darkmatter/ URL!
+        // ZERO full-page reload on PKCE completion: continue directly in-place and ensure canonical /admin/ URL!
         if (winHistory && typeof winHistory.replaceState === "function") {
           var postAuthCanonical = typeof flow.buildCanonicalDarkmatterPath === "function"
             ? flow.buildCanonicalDarkmatterPath(requestedOrgLocator)
-            : (requestedOrgLocator ? "/darkmatter/?org=" + encodeURIComponent(requestedOrgLocator) : "/darkmatter/");
-          winHistory.replaceState(null, "", postAuthCanonical);
+            : (requestedOrgLocator ? "/admin/?org=" + encodeURIComponent(requestedOrgLocator) : "/admin/");
+          winHistory.replaceState(accountHistoryState(incomingCheckoutReturn), "", postAuthCanonical);
         }
       }
 
       if (mySessionEpoch !== sessionEpoch) return;
       if (!session) {
-        if (!incomingOnboardingIntent && !incomingCheckoutReturn && !requestedTeamOptions &&
+        if (!incomingOnboardingIntent && !incomingCheckoutReturn && !requestedTeamOptions && !accountSignInNote &&
+            !invId && !adminInvId && !govReqParam && (!accountReload || entryState.purchase === true) &&
             !onboardingState.purchasePanelDismissed && !requestedOrgLocator &&
             !query.has("code") && !query.has("error") && !fragment.has("error")) {
           var restoredSignedOutPurchase = readPendingPurchaseIntentStorage();
@@ -18843,10 +18956,23 @@
             incomingOnboardingIntent = buildOnboardingIntentFromPlan(restoredSignedOutPlan);
           }
         }
+        if (incomingCheckoutReturn && !accountSignInNote) {
+          accountSignInNote = incomingCheckoutReturn.checkout === "unavailable"
+            ? "Order status is unavailable from this link. Sign in to review your account."
+            : "Sign in with the account you used at checkout to check your order.";
+        } else if (!accountSignInNote && (invId || adminInvId || govReqParam || requestedOrgLocator ||
+                   requestedTeamOptions || accountReload || incomingOnboardingIntent && !incomingOnboardingIntent.isPurchaseFirst)) {
+          accountSignInNote = "Sign in to continue to your account.";
+        }
         transitionBootState("unauthenticated_preview");
         syncAuthGateUi();
-        var signInTrigger = requestedTeamOptions && doc.querySelector && doc.querySelector(".dm-preview-access-trigger");
-        if (signInTrigger) signInTrigger.focus();
+        if (accountSignInNote && !(incomingOnboardingIntent && incomingOnboardingIntent.isPurchaseFirst)) {
+          var gate = byId("admin-auth-gate");
+          if (gate) gate.hidden = false;
+          openPreviewPopover(byId("dm-preview-access-popover"));
+          var signInTrigger = byId("admin-auth-github");
+          if (signInTrigger && !signInTrigger.disabled && !signInTrigger.hidden && signInTrigger.focus) signInTrigger.focus();
+        }
         return;
       }
       syncAuthGateUi();
@@ -19004,9 +19130,7 @@
       }
 
       var accessPanel = byId("dm-preview-access-popover");
-      var filmDock = byId("dm-preview-film-dock");
       var filmPlayer = byId("dm-preview-film-popover");
-      var filmFrame = byId("dm-preview-film-frame");
       var demoDock = byId("dm-preview-demo-dock");
       var demoPopover = byId("dm-preview-demo-popover");
       var orientationBar = byId("dm-preview-orientation-bar");
@@ -19222,95 +19346,6 @@
         };
       }
 
-      if (filmPlayer && filmFrame) {
-        function scheduleFilmHoverClose() {
-          clearFilmHoverCloseTimer();
-          if (filmPinnedByClick || !isPopoverOpen(filmPlayer)) return;
-          filmHoverCloseTimer = setTimeoutFn(function () {
-            filmHoverCloseTimer = null;
-            if (filmPointerInside || filmPinnedByClick) return;
-            // Keep open once the user clicks into the YouTube player to watch.
-            if (doc && doc.activeElement && filmFrame.contains && filmFrame.contains(doc.activeElement)) return;
-            hidePopoverIfOpen(filmPlayer);
-          }, 320);
-        }
-        addManagedListener(filmPlayer, "toggle", function (event) {
-          if (event && event.newState === "closed") {
-            filmPinnedByClick = false;
-            filmPointerInside = false;
-            clearFilmHoverOpenTimer();
-            clearFilmHoverCloseTimer();
-            filmFrame.replaceChildren();
-          } else {
-            clearDemoHoverOpenTimer();
-            clearDemoHoverCloseTimer();
-            demoPinnedByClick = false;
-            demoPointerInside = false;
-            hidePopoverIfOpen(demoPopover);
-            hidePopoverIfOpen(accessPanel);
-            hidePopoverIfOpen(investigationPopover);
-            var player = doc.createElement("iframe");
-            player.title = "Darkmatter film";
-            player.referrerPolicy = "strict-origin";
-            player.allow = "encrypted-media; picture-in-picture";
-            player.allowFullscreen = true;
-            // Load thumbnail ready-to-play (no autoplay) so hovering reveals the video pane cleanly and the user presses play in the player.
-            player.src = "https://www.youtube-nocookie.com/embed/W18x8oClXEk?playsinline=1&rel=0";
-            filmFrame.replaceChildren(player);
-          }
-        });
-        if (filmDock && typeof filmDock.addEventListener === "function") {
-          var onFilmDockPointerEnter = function (ev) {
-            if (ev && ev.pointerType === "touch") return;
-            if (filmDock.hidden) return;
-            filmPointerInside = true;
-            clearDemoHoverOpenTimer();
-            clearFilmHoverCloseTimer();
-            clearFilmHoverOpenTimer();
-            if (isPopoverOpen(filmPlayer)) return;
-            filmHoverOpenTimer = setTimeoutFn(function () {
-              filmHoverOpenTimer = null;
-              if (!filmPointerInside || filmDock.hidden) return;
-              if (typeof filmPlayer.showPopover === "function" && !isPopoverOpen(filmPlayer)) {
-                try { filmPlayer.showPopover(); } catch (_) {}
-              }
-            }, 160);
-          };
-          filmDock.addEventListener("pointerenter", onFilmDockPointerEnter);
-          trackManagedListener(managedListeners, filmDock, "pointerenter", onFilmDockPointerEnter);
-          addManagedListener(filmDock, "pointerleave", function (ev) {
-            if (ev && ev.pointerType === "touch") return;
-            filmPointerInside = false;
-            clearFilmHoverOpenTimer();
-            scheduleFilmHoverClose();
-          });
-          addManagedListener(filmDock, "click", function (ev) {
-            clearFilmHoverOpenTimer();
-            clearFilmHoverCloseTimer();
-            if (isPopoverOpen(filmPlayer)) {
-              if (!filmPinnedByClick) {
-                if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
-                filmPinnedByClick = true;
-                return;
-              }
-              filmPinnedByClick = false;
-              return;
-            }
-            filmPinnedByClick = true;
-          });
-        }
-        addManagedListener(filmPlayer, "pointerenter", function (ev) {
-          if (ev && ev.pointerType === "touch") return;
-          filmPointerInside = true;
-          clearFilmHoverCloseTimer();
-        });
-        addManagedListener(filmPlayer, "pointerleave", function (ev) {
-          if (ev && ev.pointerType === "touch") return;
-          filmPointerInside = false;
-          scheduleFilmHoverClose();
-        });
-      }
-
       if (demoPopover) {
         function scheduleDemoHoverClose() {
           clearDemoHoverCloseTimer();
@@ -19328,10 +19363,6 @@
             clearDemoHoverCloseTimer();
             clearDemoHoverOpenTimer();
           } else {
-            clearFilmHoverOpenTimer();
-            clearFilmHoverCloseTimer();
-            filmPinnedByClick = false;
-            filmPointerInside = false;
             hidePopoverIfOpen(filmPlayer);
             hidePopoverIfOpen(accessPanel);
             hidePopoverIfOpen(investigationPopover);
@@ -19342,7 +19373,6 @@
             if (ev && ev.pointerType === "touch") return;
             if (demoDock.hidden) return;
             demoPointerInside = true;
-            clearFilmHoverOpenTimer();
             clearDemoHoverCloseTimer();
             clearDemoHoverOpenTimer();
             if (isPopoverOpen(demoPopover)) return;
@@ -20074,7 +20104,7 @@
             availableReservedSeats: Number(orgWithSlots.available_reserved_seats || orgWithSlots.purchased_contributor_capacity || 0),
             availableReservedOverseerSeats: Number(orgWithSlots.available_reserved_overseer_seats || orgWithSlots.purchased_overseer_capacity || 0),
             nextStep: "enroll_repository",
-            summaryText: "Your Darkmatter Pro seats are active on " + orgDisplayName(orgWithSlots) + ". Connect a repository below to activate your paid slot."
+            summaryText: "Your ABAXI Studio Pro seats are active on " + orgDisplayName(orgWithSlots) + ". Connect a repository below to activate your paid slot."
           }
         });
       };
@@ -20712,7 +20742,7 @@
             if (inMemoryProviderToken) reqBody.provider_token = inMemoryProviderToken;
           } else if (recipientUuid) {
             if (!flow.UUID_PATTERN.test(recipientUuid)) {
-              if (statusEl) statusEl.textContent = "Enter a valid Darkmatter Account ID or GitHub username.";
+              if (statusEl) statusEl.textContent = "Enter a valid ABAXI Studio Account ID or GitHub username.";
               return;
             }
             reqBody = {
@@ -21543,7 +21573,7 @@
           var proj = orgProjects.find(function (p) { return p.project_id === selectedRepoProjectId; });
           var label = proj ? (proj.name || proj.project_id) : "this repository";
           if (noticeEl) {
-            noticeEl.textContent = "Dropping " + label + " immediately revokes Darkmatter access for all assigned users. Active-month billing continues through the end of your current period with no mid-cycle refund, and your seat count will automatically drop at next renewal.";
+            noticeEl.textContent = "Dropping " + label + " immediately revokes ABAXI Studio access for all assigned users. Active-month billing continues through the end of your current period with no mid-cycle refund, and your seat count will automatically drop at next renewal.";
           }
           if (statusEl) statusEl.textContent = "";
           if (panel) panel.hidden = false;
@@ -21591,6 +21621,49 @@
       }
     }
 
+    // A Marketplace link can never become a Pro seat order. Eligibility, price,
+    // discounts and payment remain with the authenticated storefront.
+    function renderPluginReview(url) {
+      var query = url.searchParams;
+      var plugin = query.get("plugin_id") || "";
+      var scope = query.get("scope");
+      var valid = query.get("purchase_contract") === "marketplace_plugin" &&
+        query.get("intent") === "onboard" && !url.hash &&
+        /^[a-z0-9][a-z0-9._-]{1,63}$/.test(plugin) &&
+        ["individual", "repo_team", "org"].includes(scope) &&
+        Array.from(query.keys()).every(function (key) {
+          return ["intent", "purchase_contract", "plugin_id", "scope", "billing", "pro_discount", "source"].includes(key) &&
+            query.getAll(key).length === 1;
+        }) && (!query.has("billing") || query.get("billing") === "month") &&
+        (!query.has("source") || query.get("source") === "marketplace") &&
+        (!query.has("pro_discount") || ["0", "1"].includes(query.get("pro_discount")));
+      if (winHistory && typeof winHistory.replaceState === "function") {
+        winHistory.replaceState(null, "", "/admin/");
+      }
+      var panel = doc.createElement("section");
+      panel.className = "ds-card dm-glass-card admin-narrow-card dm-centered-overlay";
+      panel.setAttribute("aria-labelledby", "plugin-review-title");
+      var title = doc.createElement("h1");
+      title.id = "plugin-review-title";
+      title.className = "ds-title";
+      title.tabIndex = -1;
+      title.textContent = "Review your plugin";
+      var detail = doc.createElement("p");
+      detail.className = "ds-copy";
+      detail.textContent = !valid ? "This plugin link is incomplete or invalid. No order was started." :
+        plugin + " (" + scope + "). " + (scope === "individual" ?
+          "Review availability and pricing in Marketplace." :
+          "This purchase scope is unavailable online. No order was started.");
+      var link = doc.createElement("a");
+      link.className = "ds-btn ds-btn-primary";
+      link.href = valid && scope === "individual" ? "/marketplace/?buy=" + encodeURIComponent(plugin) : "https://abaxistudio.com/#settings";
+      link.rel = "noreferrer";
+      link.textContent = valid && scope === "individual" ? "Review in Marketplace" : "Open Studio settings";
+      [title, detail, link].forEach(function (node) { panel.appendChild(node); });
+      byId("admin-app").replaceChildren(panel);
+      title.focus();
+    }
+
     function renderTeamSharingDisclosure(host, launchUrl) {
       var panel = doc.createElement("section");
       panel.className = "ds-card dm-glass-card admin-narrow-card dm-centered-overlay";
@@ -21604,7 +21677,7 @@
 
       var description = doc.createElement("p");
       description.className = "ds-copy";
-      description.textContent = "Personal work is free. With Darkmatter Pro, you pay for access to your team’s hosted workspace. Teammates and their agents can see the same tasks, decisions, and verification history.";
+      description.textContent = "Personal work is free. With ABAXI Studio Pro, you pay for access to your team’s hosted workspace. Teammates and their agents can see the same tasks, decisions, and verification history.";
 
       var sampleTitle = doc.createElement("h2");
       sampleTitle.className = "ds-section-title";
@@ -21622,7 +21695,7 @@
       next.textContent = "View team options";
       var workspace = Array.from(host.childNodes);
       next.onclick = function () {
-        if (winLocation.href !== launchUrl && winLocation.href !== siteOrigin() + "/darkmatter/") return;
+        if (winLocation.href !== launchUrl && winLocation.href !== siteOrigin() + "/admin/") return;
         next.onclick = null;
         host.replaceChildren.apply(host, workspace);
         teamSharingDisclosureOpen = false;
@@ -21662,10 +21735,20 @@
         return;
       }
 
-      var teamSharingUrl = siteOrigin() + "/darkmatter/#feature=team-sharing";
-      if (!requestedTeamOptions && winLocation.href === teamSharingUrl) {
-        if (winHistory && typeof winHistory.replaceState === "function") {
-          winHistory.replaceState(null, "", "/darkmatter/");
+      var entry = new URL(winLocation.href);
+      if (entry.searchParams.has("plugin_id") || entry.searchParams.getAll("purchase_contract").some(function (value) {
+        return value.trim().toLowerCase() === "marketplace_plugin";
+      })) {
+        renderPluginReview(entry);
+        return;
+      }
+
+      var teamSharingUrl = winLocation.href;
+      var sharingReload = teamSharingUrl === siteOrigin() + "/admin/" && winHistory && winHistory.state &&
+        winHistory.state.abaxiAccount === true && winHistory.state.feature === "team-sharing";
+      if (!requestedTeamOptions && (isTeamSharingEntry(teamSharingUrl) || sharingReload)) {
+        if (!sharingReload && winHistory && typeof winHistory.replaceState === "function") {
+          winHistory.replaceState({ abaxiAccount: true, feature: "team-sharing" }, "", "/admin/");
         }
         renderTeamSharingDisclosure(byId("admin-app"), teamSharingUrl);
         return;
@@ -21712,7 +21795,7 @@
         transitionBootState("recoverable_unavailable");
         try { syncAuthGateUi(); } catch (_) {}
         var initRef = formatSupportRef(error, null);
-        setStatus("Could not load Darkmatter." + (initRef ? " " + initRef : ""), true);
+        setStatus("Could not load ABAXI Studio." + (initRef ? " " + initRef : ""), true);
       } finally {
         clearBootPillTimer();
       }
@@ -22243,6 +22326,8 @@
     deriveBillingLifecycleView: deriveBillingLifecycleView,
     buildClientSupportReceipt: buildClientSupportReceipt,
     validateInvestigationEvidenceRecord: validateInvestigationEvidenceRecord,
+    isCleanLegacyEntry: isCleanLegacyEntry,
+    studioLaunchTarget: studioLaunchTarget,
     computeLocalAuthHandoff: computeLocalAuthHandoff,
     runLocalAuthHandoff: runLocalAuthHandoff,
     collectHostedImportedRepositories: collectHostedImportedRepositories,

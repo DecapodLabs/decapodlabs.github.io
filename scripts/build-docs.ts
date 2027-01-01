@@ -653,7 +653,7 @@ function guideCopy(markdown: string, product: string, slug: string): string {
   } else if (slug === "teams-and-darkmatter-pro") {
     copy = copy
       .replace(/^1\. \*\*Plan seats in Desktop or Web:.*$/m,
-        "1. **Plan seats:** Open [ABAXI Studio Pro checkout](https://decapodlabs.ai/admin/?intent=onboard&purchase_contract=darkmatter_pro&source=web). Review your existing access before placing an order.")
+        "1. **Plan seats:** Open [ABAXI Studio Pro checkout](https://decapodlabs.ai/admin/?intent=onboard&purchase_contract=v1&source=web). Review your existing access before placing an order.")
       .replace(/^3\. \*\*Connect & activate in-app:.*$/m,
         "3. **Check access:** Return to [your account](https://abaxistudio.com/#settings) and confirm the shared repository and assigned seats. A return from checkout does not establish payment or grant access.");
   }

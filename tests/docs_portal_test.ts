@@ -682,7 +682,7 @@ Deno.test("Published studio documentation keeps onboarding on the account origin
     }
   }
   const team = await Deno.readTextFile("docs/abaxi-studio/teams-and-pro/index.html");
-  if (!team.includes('href="https://decapodlabs.ai/admin/?intent=onboard&amp;purchase_contract=darkmatter_pro&amp;source=web"') ||
+  if (!team.includes('href="https://decapodlabs.ai/admin/?intent=onboard&amp;purchase_contract=v1&amp;source=web"') ||
       !team.includes(">ABAXI Studio Pro checkout</a>") || team.includes("https://abaxistudio.com/?intent=")) {
     throw new Error("Account handoff must stay on the existing account origin");
   }

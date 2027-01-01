@@ -66,7 +66,7 @@ Deno.test('Pro checkout preserves signed-out mixed-seat quote (1 repo x 2 Contri
 
   // 1. Homepage Get ABAXI Studio Pro links directly into /admin/ purchase-first contract.
   assert(
-    indexHtml.includes('href="https://decapodlabs.ai/admin/?intent=onboard&amp;purchase_contract=darkmatter_pro&amp;source=web&amp;seats=1&amp;billing=month">Get ABAXI Studio Pro'),
+    indexHtml.includes('href="https://decapodlabs.ai/admin/?intent=onboard&amp;purchase_contract=v1&amp;source=web&amp;seats=1&amp;billing=month">Get ABAXI Studio Pro'),
     'homepage Get ABAXI Studio Pro CTA must target /admin/ purchase-first onboarding',
   );
 

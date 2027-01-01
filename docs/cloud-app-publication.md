@@ -2,9 +2,13 @@
 
 Public Studio links open `https://abaxistudio.com/` without carrying the current query, fragment or referral. The sample in `assets/abaxi-studio-preview.png` shows the disconnected Observatory Core preview. A local host and repository authorization are separate from account sign-in.
 
-[Studio settings](https://abaxistudio.com/#settings) open without account data. Protected account, checkout and invitation links stay on `https://decapodlabs.ai/`. Use `/admin/` for account actions and `https://decapodlabs.ai/pricing/` for the public seat estimator. Keep the previous application page available on its original origin for existing sessions and links. A link or a return from checkout grants no access.
+Fresh visits to the former product and account URLs open [ABAXI Studio](https://abaxistudio.com/) and [Settings](https://abaxistudio.com/#settings), respectively. The account receiver handles checkout, callbacks and invitations on `https://decapodlabs.ai/`. A same-tab reload can resume an account flow after the browser clears the URL. A blanket host redirect would discard that state. A link or checkout return grants no access.
+
+New Pro links use `/admin/?intent=onboard&purchase_contract=v1&source=web`. Keep the original Pro reader for saved links and the independent Marketplace contract for plugin purchases. The [seat estimator](https://decapodlabs.ai/pricing/) shows the public quote. Only the account service can confirm a purchase.
 
 The website consumes a complete, clean-source account release. Verify all 106 destinations against `cloud-app-manifest.json`, including the shared presentation manifest, stable modules and revision-specific copies. Keep older revision-specific assets available for open sessions. The independent storefront under `/marketplace/` belongs to this website. Verify its integrity attributes separately.
+
+Check the served bytes at each manifest path after publication. Compare the manifest itself with the approved export. Check both slash variants of each entry and the explicit index file. Protected and retired documents must be non-cacheable and excluded from indexing. The public Pricing page stays indexable. If the release fails, restore the previous verified manifest, matching files, website links and route policy together. Preserve the callbacks and previously published versioned assets.
 
 The generated owner metrics page uses the managed control plane for configuration, PKCE sign-in and authenticated metrics requests. Its HTML pins the metrics script through the digest recorded in the same manifest.
 

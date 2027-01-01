@@ -115,3 +115,18 @@ Deno.test('Site footers link cleanly to /trust/index.html across all pages', asy
     assert(html.includes('Trust &amp; Privacy'), `${page} footer must label Trust & Privacy cleanly`);
   }
 });
+
+Deno.test('Trust explains ABAXI Studio account settings and keeps the scope of its guarantees visible', async () => {
+  for (const path of ['trust/index.html', 'trust/abaxi-studio-pro-evaluation-brief.md',
+    'trust/darkmatter-pro-evaluation-brief.md', 'docs/website-egress-inventory.md']) {
+    const source = await Deno.readTextFile(path);
+    assert(source.includes('signup and account settings in ABAXI Studio'), path + ' describes the account controls');
+    assert(!/\bSignup\b|ABAXI Studio Admin|, (?:and |or )?Admin\b/.test(source), path + ' names no standalone account app');
+    assert(source.includes('/clack/*') && source.includes('Web Analytics'), path + ' accounts for the hosting rule');
+  }
+  const html = await Deno.readTextFile('trust/index.html');
+  assert(html.includes('href="https://abaxistudio.com/#settings" rel="noreferrer"'), 'use the clean settings destination');
+  assert((html.match(/class="trust-invariant"/g) ?? []).length === 9 &&
+    html.includes('Zero browser fingerprinting, zero third-party analytics, zero ad pixels, zero cross-tenant correlation.'),
+    'keep all nine guarantees including invariant 07');
+});
