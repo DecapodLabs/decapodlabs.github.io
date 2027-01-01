@@ -23,6 +23,8 @@ const assert = (cond: unknown, msg: string) => {
 
 const SITE_ORIGIN = 'https://decapodlabs.ai';
 const CACHE_BUST_VERSION = '20261229-lab';
+const SHARED_CARD_SHA256 = '77be5fde439e8e60f460eae067711dba58b59a8374e8c3f5ce2928dccd8ef7a0';
+const SHARED_CARD_VERSION = SHARED_CARD_SHA256.slice(0, 12);
 
 // Redirect stubs and interactive iframe/replay helpers that intentionally omit full chrome.
 const NON_CHROME_HTML_STUBS = new Set([
@@ -135,8 +137,9 @@ export function auditPageSocialMetadata(
       errors.push(`${relPath}: ${label} must be a PNG card, got ${diskPath}`);
     }
     if (!PRESERVED_UNVERSIONED_CARDS.has(diskPath)) {
-      if (parsed.searchParams.get('v') !== CACHE_BUST_VERSION) {
-        errors.push(`${relPath}: ${label} missing cache-busting ?v=${CACHE_BUST_VERSION} (${url})`);
+      const expectedVersion = diskPath === 'assets/social-preview.png' ? SHARED_CARD_VERSION : CACHE_BUST_VERSION;
+      if (parsed.searchParams.get('v') !== expectedVersion) {
+        errors.push(`${relPath}: ${label} missing cache-busting ?v=${expectedVersion} (${url})`);
       }
     }
   }
@@ -152,6 +155,10 @@ export function auditPageSocialMetadata(
   }
 
   for (const { field, value } of extractJsonLdImageRefs(html)) {
+    if (value.startsWith(`${SITE_ORIGIN}/assets/social-preview.png`) &&
+      value !== `${SITE_ORIGIN}/assets/social-preview.png?v=${SHARED_CARD_VERSION}`) {
+      errors.push(`${relPath}: stale JSON-LD ${field} for shared preview`);
+    }
     if (LEGACY_MASCOT_URL_RE.test(value)) {
       errors.push(`${relPath}: JSON-LD ${field} references legacy mascot artwork: ${value}`);
     }
@@ -159,6 +166,33 @@ export function auditPageSocialMetadata(
 
   return { errors, localImagePaths };
 }
+
+Deno.test('Shared preview matches the reviewed ABAXI Studio card and rejects stale metadata', async () => {
+  const renderer = await Deno.readTextFile('scripts/generate-social.py');
+  assert(renderer.includes('footer_left="ABAXI Studio  ·  DECAPOD  ·  MEMORIA  ·  RESEARCH"'), 'wrong shared card footer');
+  const bytes = await Deno.readFile('assets/social-preview.png');
+  const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  const digest = Array.from(hash, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  assert(digest === SHARED_CARD_SHA256, 'review the rendered shared card and update its version');
+
+  const decapod = await Deno.readTextFile('decapod.html');
+  const staleJson = decapod.replace(`"image": "${SITE_ORIGIN}/assets/social-preview.png?v=${SHARED_CARD_VERSION}"`,
+    `"image": "${SITE_ORIGIN}/assets/social-preview.png?v=${CACHE_BUST_VERSION}"`);
+  assert(auditPageSocialMetadata('decapod.html', staleJson).errors.some((e) => e.includes('stale JSON-LD image')),
+    'a stale shared preview in structured metadata must fail');
+
+  for (const path of ['index.html', 'docs/index.html']) {
+    const html = await Deno.readTextFile(path);
+    for (const alt of [extractMeta(html, 'property', 'og:image:alt'), extractMeta(html, 'name', 'twitter:image:alt')]) {
+      assert(alt?.includes('Decapod Labs') && alt.includes('ABAXI Studio'), `${path}: missing company or product in image alt`);
+    }
+    const stale = html.replaceAll(`social-preview.png?v=${SHARED_CARD_VERSION}`, `social-preview.png?v=${CACHE_BUST_VERSION}`);
+    const { errors } = auditPageSocialMetadata(path, stale);
+    for (const tag of ['og:image', 'twitter:image']) {
+      assert(errors.some((e) => e.includes(`${tag} missing cache-busting ?v=${SHARED_CARD_VERSION}`)), `${path}: stale ${tag} accepted`);
+    }
+  }
+});
 
 Deno.test('All site-owned HTML pages ship complete, mascot-free 1200x630 frontier-lab OG and Twitter metadata', async () => {
   const cloudManifest = JSON.parse(await Deno.readTextFile('cloud-app-manifest.json')) as {
@@ -211,7 +245,7 @@ Deno.test('All site-owned HTML pages ship complete, mascot-free 1200x630 frontie
 
   // Verify dedicated route-to-card bindings and scripts/build-docs.ts parity.
   const routeExpectations: Array<[string, string]> = [
-    ['index.html', `https://decapodlabs.ai/assets/social-preview.png?v=${CACHE_BUST_VERSION}`],
+    ['index.html', `https://decapodlabs.ai/assets/social-preview.png?v=${SHARED_CARD_VERSION}`],
     ['research/index.html', `https://decapodlabs.ai/assets/covers/research-social.png?v=${CACHE_BUST_VERSION}`],
     ['clack/index.html', `https://decapodlabs.ai/assets/covers/clack-social.png?v=${CACHE_BUST_VERSION}`],
     ['marketplace/index.html', `https://decapodlabs.ai/assets/covers/marketplace-social.png?v=${CACHE_BUST_VERSION}`],
@@ -225,8 +259,8 @@ Deno.test('All site-owned HTML pages ship complete, mascot-free 1200x630 frontie
     ['gate/index.html', 'https://decapodlabs.ai/gate/gate-social.png'],
     ['research/rollback/index.html', 'https://decapodlabs.ai/research/rollback/rollback-social-1200x630.png'],
     ['research/rollback/brand/index.html', 'https://decapodlabs.ai/research/rollback/rollback-social-1200x630.png'],
-    ['research/cases/right-to-leave/index.html', `https://decapodlabs.ai/assets/social-preview.png?v=${CACHE_BUST_VERSION}`],
-    ['docs/index.html', `https://decapodlabs.ai/assets/social-preview.png?v=${CACHE_BUST_VERSION}`],
+    ['research/cases/right-to-leave/index.html', `https://decapodlabs.ai/assets/social-preview.png?v=${SHARED_CARD_VERSION}`],
+    ['docs/index.html', `https://decapodlabs.ai/assets/social-preview.png?v=${SHARED_CARD_VERSION}`],
   ];
   for (const [docPath, expectedImg] of routeExpectations) {
     const html = await Deno.readTextFile(docPath);
@@ -240,7 +274,7 @@ Deno.test('All site-owned HTML pages ship complete, mascot-free 1200x630 frontie
   // Verify scripts/build-docs.ts emits matching versioned OG + Twitter tags.
   const buildDocsSrc = await Deno.readTextFile('scripts/build-docs.ts');
   for (const req of [
-    `assets/social-preview.png?v=${CACHE_BUST_VERSION}`,
+    `assets/social-preview.png?v=${SHARED_CARD_VERSION}`,
     'property="og:image:width" content="1200"',
     'property="og:image:height" content="630"',
     'property="og:image:alt"',
@@ -323,7 +357,7 @@ Deno.test('Negative controls reject mascot OG URLs, crab alt text, missing socia
   </head></html>`;
   const unversionedAudit = auditPageSocialMetadata('synthetic-unversioned.html', unversionedHtml);
   assert(
-    unversionedAudit.errors.some((e) => e.includes(`missing cache-busting ?v=${CACHE_BUST_VERSION}`)),
+    unversionedAudit.errors.some((e) => e.includes(`missing cache-busting ?v=${SHARED_CARD_VERSION}`)),
     `negative control must reject missing cache-busting query string: ${JSON.stringify(unversionedAudit.errors)}`,
   );
 

@@ -376,7 +376,7 @@ def render_universal_card(
         fonts,
         kicker="FRONTIER INTELLIGENCE LAB",
         kicker_dot_color=VERMILION,
-        footer_left="DECAPOD  ·  DARKMATTER  ·  MEMORIA  ·  RESEARCH",
+        footer_left="ABAXI Studio  ·  DECAPOD  ·  MEMORIA  ·  RESEARCH",
         footer_url="decapodlabs.ai",
     )
 

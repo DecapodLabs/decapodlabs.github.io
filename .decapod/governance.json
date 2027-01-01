@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "09333f067e060456b4eb7b073cd1702eda5e88b2",
+    "accepted_commit": "496f6092a2a5683fe14d4e2d2426e686a0ce2689",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -175,34 +175,35 @@
     }
   },
   "change": {
-    "id": "change_01MB8ME04TV854BBV88GBRKTA3",
-    "base_commit": "09333f067e060456b4eb7b073cd1702eda5e88b2",
+    "id": "change_01MB8TYNN9R9GBDS004Q0D5GJN",
+    "base_commit": "496f6092a2a5683fe14d4e2d2426e686a0ce2689",
     "target_base": "origin/main"
   },
   "claims": {
-    "account-profile": {
-      "statement": "All 106 source digests match. Only fresh, state-free entries switch product origins. Same-tab pending orders and team disclosures survive reload. Existing structured order links remain accepted. The Marketplace is unchanged.",
-      "falsifier": "A destination digest differs, an invitation or purchase field crosses origins, or an existing order fails first-party routing.",
+    "shared-preview": {
+      "statement": "All shared website preview URLs use the approved ABAXI Studio card. The dedicated cards, Marketplace and account files stay unchanged.",
+      "falsifier": "The generated card contains a retired product name, a page still advertises the prior shared version or any specialized card or account file changes.",
       "status": "supported",
       "proof_refs": [
-        "tests/commercial_convergence_test.ts",
+        "tests/docs_portal_test.ts",
+        "tests/og_social_brand_test.ts",
         "tests/publication_provenance_test.ts"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "account-release",
-      "summary": "Publish the complete verified ABAXI Studio account release, preserve existing handoffs and direct fresh account visits to Settings.",
-      "input_digest": "sha256:38dd0e139e2c7d7312c7ceab7bb6a342241f85cd7ae6cdb1c0675a28056c0ccd",
+      "id": "shared-preview",
+      "summary": "Regenerate the shared preview with ABAXI Studio, version its metadata and preserve dedicated cards, customer handoffs and storefront ownership.",
+      "input_digest": "sha256:a7a402b53aa5127bb3e812fa5f76bba999071fb6525bc9b65360d17bd8abb640",
       "proof_refs": [
-        "tests/commercial_convergence_test.ts",
+        "tests/og_social_brand_test.ts",
         "tests/publication_provenance_test.ts"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MB8ME04TV854BBV88GBRKTA3": {
+    "intent:change_01MB8TYNN9R9GBDS004Q0D5GJN": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -212,14 +213,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB8ME04TV854BBV88GBRKTA3",
+      "id": "intent:change_01MB8TYNN9R9GBDS004Q0D5GJN",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Deliver verified ABAXI Studio account settings and compatible order handoffs\n\nUse only a complete approved account publication. Preserve existing account, invitation and payment links and retain same-origin state on reload. Keep the Marketplace unchanged. Verify live, browser, and publication evidence.",
-      "refined_intent": "Deliver verified ABAXI Studio account settings and compatible order handoffs\n\nUse only a complete approved account publication. Preserve existing account, invitation and payment links and retain same-origin state on reload. Keep the Marketplace unchanged. Verify live, browser, and publication evidence.",
+      "raw_intent": "Verify and ship corrected ABAXI Studio previews and guide discovery metadata\n\nRecover only the authored website and guide preview changes after the previous review exhausted its budget. Correct product text in the existing shared social graphic renderer, refresh its generated output and checked Open Graph and Twitter references. Preserve the approved brand assets, desktop and phone appearance, specialized cards, account publication and independent Marketplace.",
+      "refined_intent": "Verify and ship corrected ABAXI Studio previews and guide discovery metadata\n\nRecover only the authored website and guide preview changes after the previous review exhausted its budget. Correct product text in the existing shared social graphic renderer, refresh its generated output and checked Open Graph and Twitter references. Preserve the approved brand assets, desktop and phone appearance, specialized cards, account publication and independent Marketplace.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -229,30 +230,29 @@
       "constraints": {
         "file_touch_budget": null,
         "forbidden_paths": [
-          "marketplace/index.html",
-          "marketplace/storefront.mjs",
-          "marketplace/storefront.css"
+          "marketplace",
+          "cloud-app-manifest.json"
         ]
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Publish all 106 externally maintained website files from a clean, accepted release. Route only state-free visits to the Studio or Settings. Preserve account access, first-party checkout, invitations, callback state, team sharing, historical purchase links and scoped Marketplace handoffs. Use the Studio Settings label for account actions and retain the existing Trust contract. Do not infer payment or authorization from navigation, and do not access real customer sessions.",
+      "intent": "Regenerate only the shared preview from the existing renderer and approved Decapod Labs artwork. Refresh its website and docs references including the generated plain-text Decapod guide index. Preserve account and Marketplace ownership and specialized cards.",
       "phases": [],
       "proof_hooks": [
         "decapod validate",
         "deno test --no-remote --no-npm --allow-read=. tests",
-        "Check exactly 106 release digests and no Marketplace mutations. Exercise guest navigation and both order generations in clean browsers and verify the served profile."
+        "Compare preview text, image digest and published metadata with source on desktop and mobile."
       ],
       "reflection": {
-        "custody_digest": "sha256:bd80fe2f010a919a653ae2c2aed9455d4bad16d147342b274ee2340684df0f21",
+        "custody_digest": "sha256:09be542f42214c30648b58a6a642305aa28fe5ef6012829d9d79ea9f94eb5dfe",
         "receipts": [
           {
             "evidence": [],
-            "input_digest": "sha256:924f629edabbbcd19b65eb4757d3e131db8ad2cf7ffe71b23836dd1fe3df42da",
+            "input_digest": "sha256:0d05130aa84059d4aa8d30d8411fc141fe0c25becbe59096e1821dd86bc6cc03",
             "outcome": {
               "challenge": null,
               "completion_proven": false,
-              "context_digest": "sha256:d6cd9b4959141066ce787792b731c960b94c2f3afb68f9eb7adfaf394ed7bf6c",
+              "context_digest": "sha256:e134f046677a9ad4d499681382cc72c19fba964a15b789549da2067950e9ab15",
               "disposition": "proceed",
               "execution_blocked": false,
               "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
@@ -262,31 +262,29 @@
               "round": 1,
               "schema_version": "decapod.reflection.v1",
               "terminal": false,
-              "token": "sha256:e1927eb64d9b66ac8a035086e6eb10b604e3dda9ed85bf95026aba428d3e0a98"
+              "token": "sha256:534723f7329d6d620f6cf9f18ac0666616c7588f79203d9bdf591476b409888f"
             },
             "pending_ids": [],
             "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
             "resolved_ids": [],
-            "submission_id": "approved-profile",
+            "submission_id": "shared-card",
             "touched_paths": [
-              "admin/index.html",
-              "cloud-app-manifest.json",
-              "docs/website-egress-inventory.md",
+              "assets/social-preview.png",
+              "docs/decapod/llms.txt",
               "index.html",
-              "pricing.html",
               "scripts/build-docs.ts",
-              "tests/commercial_convergence_test.ts",
-              "tests/publication_provenance_test.ts",
-              "trust/index.html"
+              "scripts/generate-social.py",
+              "tests/docs_portal_test.ts",
+              "tests/og_social_brand_test.ts"
             ]
           },
           {
             "evidence": [],
-            "input_digest": "sha256:c47c0a800c2f38af8bc9f586714c0c57545f5610b673c6e8757525ce64e92e03",
+            "input_digest": "sha256:708963d982e4dd7a7c13edb559dbd2c492ef3e580caab2547eccdb5ea8051f51",
             "outcome": {
               "challenge": null,
               "completion_proven": false,
-              "context_digest": "sha256:5a835a6a34a92e13d84e817488db1ff7e54c0a55efae665d6a0172c7fa4e505c",
+              "context_digest": "sha256:698e3ca63e58b141cb92e874ad9d179c234c6b406d3c0735ec58288bc7ac8389",
               "disposition": "proceed",
               "execution_blocked": false,
               "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
@@ -296,84 +294,87 @@
               "round": 2,
               "schema_version": "decapod.reflection.v1",
               "terminal": false,
-              "token": "sha256:d401239279a1e539935b849ef73447398d87c424cb9fd47d4149e4b3bd611d1a"
+              "token": "sha256:ccdb8e934a2519f9d77d107434ed16c05305876a042fd5182a51623cf4a4c8ed"
             },
             "pending_ids": [],
             "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
             "resolved_ids": [],
-            "submission_id": "account-review",
+            "submission_id": "review-shared-card",
             "touched_paths": [
-              "admin/admin.js",
-              "cloud-app-manifest.json",
+              "assets/social-preview.png",
+              "docs/decapod/llms.txt",
+              "docs/index.html",
+              "index.html",
               "scripts/build-docs.ts",
-              "tests/publication_provenance_test.ts",
-              "trust/index.html"
+              "scripts/generate-social.py",
+              "tests/docs_portal_test.ts",
+              "tests/og_social_brand_test.ts"
             ]
           }
         ],
-        "task_id": "code_01mb8mckg35z7tkq"
+        "task_id": "fend_01mb8tx6axd0yb7e"
       },
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "A complete release owns the 106 verified account files. Launch selection uses the current URL and entry-specific browser history. The storefront retains independent authority.",
-          "reviewed_code_fingerprint": "32d61de2ed567e999e90fb21e22ef6b639c738a33a079db118d04805998c71f3",
-          "reviewed_diff_fingerprint": "b029b7c08c676d53a801ff7db6d95be242c618751e25960b5d5ce8f882ae4c3b",
-          "spec_material_hash": "3b975379c94f625fc8728da5bda94592fc5b894f395bbcb50c1d83dec1899a8e"
+          "reason": "The shared card uses the company artwork and the product name in its footer. The docs renderer updates retained chapters, regenerated pages and the generated guide index.",
+          "reviewed_code_fingerprint": "656def71eb79b45a7c30d14ad47091e781bcc4e595aee3fe1cafc526fa9bcd87",
+          "reviewed_diff_fingerprint": "d31ce08b824c36f4730a66c6096b2251f7b8bcd29138a71a94d8ca256dfa8a2f",
+          "spec_material_hash": "c447acb52014ba6840ec97d3c6d72c4ab3d9a50145fd14f12cb04f9701a45f9e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Fresh product and account links have fixed destinations. Pro links use the current handoff while both order generations, shared seats and independent Marketplace contracts remain covered.",
-          "reviewed_code_fingerprint": "32d61de2ed567e999e90fb21e22ef6b639c738a33a079db118d04805998c71f3",
-          "reviewed_diff_fingerprint": "b029b7c08c676d53a801ff7db6d95be242c618751e25960b5d5ce8f882ae4c3b",
-          "spec_material_hash": "85cf1487faa493be6785abd4d0f49181dff33ae7687032d42f46ec409ea77695"
+          "reason": "Versioned social metadata references the reviewed shared PNG. Keep existing chapter URLs, dedicated cover versions and the plain path available.",
+          "reviewed_code_fingerprint": "656def71eb79b45a7c30d14ad47091e781bcc4e595aee3fe1cafc526fa9bcd87",
+          "reviewed_diff_fingerprint": "d31ce08b824c36f4730a66c6096b2251f7b8bcd29138a71a94d8ca256dfa8a2f",
+          "spec_material_hash": "4871b0f110c5f424516250ca23396e6021e1c96db435a568a9154d1faabefbb7"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Review the served manifest, matching 106 digests, cache and indexing controls, protected reloads and rollback to the predecessor together. Separate browser evidence from actual account and payment evidence.",
-          "reviewed_code_fingerprint": "32d61de2ed567e999e90fb21e22ef6b639c738a33a079db118d04805998c71f3",
-          "reviewed_diff_fingerprint": "b029b7c08c676d53a801ff7db6d95be242c618751e25960b5d5ce8f882ae4c3b",
-          "spec_material_hash": "07d6d0591800177004b3e9cd46db49c5d04b5e066ff840d185c63d2adfa3a485"
+          "reason": "Document the Linux text rendering requirements and checks for matching prior bytes, all cards, generated guide and agent metadata and deployed assets.",
+          "reviewed_code_fingerprint": "656def71eb79b45a7c30d14ad47091e781bcc4e595aee3fe1cafc526fa9bcd87",
+          "reviewed_diff_fingerprint": "d31ce08b824c36f4730a66c6096b2251f7b8bcd29138a71a94d8ca256dfa8a2f",
+          "spec_material_hash": "e703bfbb2c5bb77945a5725e4288cd0c24abf27c6dbfba4a5e6e96613fa848c7"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Only fresh state-free entries launch the product. Protected URL data does not leave its origin. Account access and settlement require service verification. The Trust contract retains all nine guarantees.",
-          "reviewed_code_fingerprint": "32d61de2ed567e999e90fb21e22ef6b639c738a33a079db118d04805998c71f3",
-          "reviewed_diff_fingerprint": "b029b7c08c676d53a801ff7db6d95be242c618751e25960b5d5ce8f882ae4c3b",
+          "reason": "This change is limited to a static shared preview and its metadata. It makes no changes to access policy, account handoffs, external dependencies or stored data.",
+          "reviewed_code_fingerprint": "656def71eb79b45a7c30d14ad47091e781bcc4e595aee3fe1cafc526fa9bcd87",
+          "reviewed_diff_fingerprint": "d31ce08b824c36f4730a66c6096b2251f7b8bcd29138a71a94d8ca256dfa8a2f",
           "spec_material_hash": "4f84ea9f057e7971fab008bc8002f4a802ba729c736f34d6f0bb139bfa3d5abe"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Receive existing account links and open ABAXI Studio for guest visits",
+      "title": "Correct the product name embedded in website social previews",
       "todo_ids": [
-        "code_01mb8mckg35z7tkq"
+        "fend_01mb8tx6axd0yb7e"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798808981Z"
+      "updated_at": "1798814483Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:0003ac08068df55734d8ad30fa0db9b92293b86588cae44b66eadb58b56eebb5",
+      "artifact_hash": "sha256:d183ff8c0acf7bc9f2bbe29ac5ea5c72a96194d915d9bb0eda3961d727cbb3ce",
       "checks": [
         {
           "name": "account_profile",
           "status": "passed"
         },
         {
-          "name": "compatibility",
+          "name": "guide_index",
           "status": "passed"
         },
         {
-          "name": "mobile_reload",
+          "name": "shared_card",
           "status": "passed"
         },
         {
@@ -390,64 +391,89 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB8ME04TV854BBV88GBRKTA3",
+            "intent_id": "intent:change_01MB8TYNN9R9GBDS004Q0D5GJN",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB8ME04TV854BBV88GBRKTA3",
+            "intent_id": "intent:change_01MB8TYNN9R9GBDS004Q0D5GJN",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB8ME082GBJW30E42T5ZBH69",
+            "detail": "trajectory:branch_01MB8TYNS4MBQ0MSMF084T7R62",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB8ME04TV854BBV88GBRKTA3",
+            "intent_id": "intent:change_01MB8TYNN9R9GBDS004Q0D5GJN",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MB8TYNS4MBQ0MSMF084T7R62",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MB8TYNN9R9GBDS004Q0D5GJN",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB8ME082GBJW30E42T5ZBH69": {
+          "branch_01MB8TYNS4MBQ0MSMF084T7R62": {
             "evidence_only": true,
-            "id": "branch_01MB8ME082GBJW30E42T5ZBH69",
-            "intent_id": "intent:change_01MB8ME04TV854BBV88GBRKTA3",
+            "id": "branch_01MB8TYNS4MBQ0MSMF084T7R62",
+            "intent_id": "intent:change_01MB8TYNN9R9GBDS004Q0D5GJN",
             "steps": [
               {
                 "action": "trajectory.record",
-                "command": "deno test --no-remote --no-npm --allow-read=. tests",
                 "custody_event_id": "event:4",
                 "observations": [
                   ".decapod/config.toml",
                   ".decapod/managed/Dockerfile.decapod",
-                  "docs/cloud-app-publication.md",
-                  "tests/publication_provenance_test.ts",
-                  "cloud-app-manifest.json",
-                  "admin/admin.js",
-                  "main.js",
+                  ".github/workflows/site-bootstrap.yml",
                   "scripts/build-docs.ts",
-                  "tests/commercial_convergence_test.ts",
-                  "tests/publication_provenance_test.ts",
-                  "trust/index.html",
-                  "175 tests passed on the prior account inventory and 176 on the replacement. The verified export, installed files and previous rollback inventory each match their 106 digests. New and older order links, canceled checkout, team disclosure, settings and narrow and desktop viewports were checked in isolated browsers. The alternate account mirror still renders a preview on a fresh visit and requires a follow-up release. No live credentials, payments or account mutations."
+                  "scripts/generate-social.py",
+                  "Recovery from unmerged df9bf0525caf0ecc67344f3d17fa43982e1e8a31. All scope remains the shared preview and generated product discovery metadata. Earlier final spec review was stale and the previous reflection budget was exhausted. Carry only the authored source. Prove the newly rendered outputs on the accepted base from scratch."
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "command": "python3.12 scripts/generate-social.py --skip-bookplates",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".decapod/config.toml",
+                  "assets/brand-provenance.json",
+                  "cloud-app-manifest.json",
+                  "scripts/generate-social.py",
+                  "assets/social-preview.png",
+                  "index.html",
+                  "scripts/build-docs.ts",
+                  "docs/index.html",
+                  "tests/og_social_brand_test.ts",
+                  "docs/decapod/llms.txt",
+                  "tests/docs_portal_test.ts",
+                  "Recovered authored source from unmerged df9bf0525caf0ecc67344f3d17fa43982e1e8a31 and regenerated the artifact, 69 guides and agent index. Linux text rendering reproduced all four baseline cards exactly. Only the shared image footer changed. All twelve cards passed the name check. A second guide build produced unchanged bytes. All 177 tests pass. The 97 website page bodies and 106 account digests remain unchanged."
                 ],
                 "proof_refs": [
                   "site_tests",
                   "account_profile",
-                  "compatibility",
-                  "mobile_reload",
+                  "shared_card",
+                  "guide_index",
                   "storefront_custody"
                 ],
                 "scope": [
                   "root"
                 ],
-                "sequence": 4,
+                "sequence": 5,
                 "validation_findings": [
-                  "Never replace the independent storefront with a full-site export. Keep callbacks on the first-party receiver. Browser navigation cannot prove customer access or provider settlement."
+                  "A stopped review cannot establish proof. Verify the recovered candidate against current main and inspect published bytes separately."
                 ]
               }
             ]
@@ -455,27 +481,33 @@
         }
       },
       "declared_commands": [
-        "deno test --no-remote --no-npm --allow-read=. tests"
+        "deno test --no-remote --no-npm --allow-read=. tests",
+        "python3.12 scripts/generate-social.py --skip-bookplates"
       ],
       "destination": "pull request",
       "evidence": [
-        "175 tests passed on the prior account inventory and 176 on the replacement. The verified export, installed files and previous rollback inventory each match their 106 digests. New and older order links, canceled checkout, team disclosure, settings and narrow and desktop viewports were checked in isolated browsers. The alternate account mirror still renders a preview on a fresh visit and requires a follow-up release. No live credentials, payments or account mutations."
+        "Recovered authored source from unmerged df9bf0525caf0ecc67344f3d17fa43982e1e8a31 and regenerated the artifact, 69 guides and agent index. Linux text rendering reproduced all four baseline cards exactly. Only the shared image footer changed. All twelve cards passed the name check. A second guide build produced unchanged bytes. All 177 tests pass. The 97 website page bodies and 106 account digests remain unchanged.",
+        "Recovery from unmerged df9bf0525caf0ecc67344f3d17fa43982e1e8a31. All scope remains the shared preview and generated product discovery metadata. Earlier final spec review was stale and the previous reflection budget was exhausted. Carry only the authored source. Prove the newly rendered outputs on the accepted base from scratch."
       ],
       "inspected_files": [
         ".decapod/config.toml",
         ".decapod/managed/Dockerfile.decapod",
-        "docs/cloud-app-publication.md",
-        "tests/publication_provenance_test.ts"
-      ],
-      "intent_id": "intent:change_01MB8ME04TV854BBV88GBRKTA3",
-      "modified_files": [
-        "admin/admin.js",
+        ".github/workflows/site-bootstrap.yml",
+        "assets/brand-provenance.json",
         "cloud-app-manifest.json",
-        "main.js",
         "scripts/build-docs.ts",
-        "tests/commercial_convergence_test.ts",
-        "tests/publication_provenance_test.ts",
-        "trust/index.html"
+        "scripts/generate-social.py"
+      ],
+      "intent_id": "intent:change_01MB8TYNN9R9GBDS004Q0D5GJN",
+      "modified_files": [
+        "assets/social-preview.png",
+        "docs/decapod/llms.txt",
+        "docs/index.html",
+        "index.html",
+        "scripts/build-docs.ts",
+        "scripts/generate-social.py",
+        "tests/docs_portal_test.ts",
+        "tests/og_social_brand_test.ts"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -483,12 +515,12 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MB8ME082GBJW30E42T5ZBH69",
+      "run_id": "branch_01MB8TYNS4MBQ0MSMF084T7R62",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [
-        "Never replace the independent storefront with a full-site export. Keep callbacks on the first-party receiver. Browser navigation cannot prove customer access or provider settlement."
+        "A stopped review cannot establish proof. Verify the recovered candidate against current main and inspect published bytes separately."
       ],
-      "task_id": "code_01mb8mckg35z7tkq",
+      "task_id": "fend_01mb8tx6axd0yb7e",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

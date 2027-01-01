@@ -25,8 +25,8 @@
 - [Model Context Protocol (MCP)](https://decapodlabs.ai/docs/decapod/concepts/mcp/): Operating Decapod over MCP.
 - [Config (config.toml)](https://decapodlabs.ai/docs/decapod/reference/config-toml/): Complete reference for .decapod/config.toml.
 - [CLI Reference](https://decapodlabs.ai/docs/decapod/reference/cli/): Command-line reference for the decapod binary.
-- [Darkmatter Boundary](https://decapodlabs.ai/docs/decapod/reference/propodus/): Boundary between Decapod Local and hosted Darkmatter coordination.
-- [Managed Cloud Projects](https://decapodlabs.ai/docs/decapod/reference/cloud-projects/): Managing hosted Darkmatter cloud repositories.
+- [ABAXI Studio Boundary](https://decapodlabs.ai/docs/decapod/reference/propodus/): Boundary between Decapod Local and hosted ABAXI Studio coordination.
+- [Managed Cloud Projects](https://decapodlabs.ai/docs/decapod/reference/cloud-projects/): Managing hosted ABAXI Studio cloud repositories.
 - [Cloud Todo Recovery](https://decapodlabs.ai/docs/decapod/reference/cloud-todo-recovery/): Recovering and reconciling cloud task projections.
 - [Supabase Consumer Validation](https://decapodlabs.ai/docs/decapod/reference/supabase-validation/): Validation contracts for hosted Supabase consumers.
 - [Gatekeeper Source Context](https://decapodlabs.ai/docs/decapod/reference/gatekeeper-context/): Source context and gatekeeper verification boundaries.

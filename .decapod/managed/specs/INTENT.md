@@ -1,5 +1,9 @@
 # Intent
 
+## Shared social preview
+
+When people share the website and its guides, the company mark belongs to Decapod Labs and the product name reads ABAXI Studio. Update the shared card and its website metadata together. Leave the original SVGs, independent storefront, dedicated artwork and 106 account files intact.
+
 ## Public guide addresses
 
 Visitors opening the current guide links and Markdown downloads see ABAXI Studio addresses. People using bookmarks keep the same content, including heading fragments, without requiring JavaScript.
@@ -27,8 +31,8 @@ Visitors can choose a concrete engineering task before signing in, inspect a mat
 
 Upgrade every Open Graph and social preview image across `decapodlabs.ai` so shared links on every site-owned route reflect the current Decapod Labs frontier intelligence lab identity, replace legacy mascot and cottage-garden bookplate imagery, preserve canonical brand provenance, and ship deterministic visual and automated regression verification:
 - **Cohesive 1200x630 Obsidian Frontier-Lab Card Suite (`scripts/generate-social.py`, `scripts/render-essay-bookplates.py`):** Render 10 deterministic `1200x630` PNG cards using SHA-256-verified canonical `assets/logo-b.png` and `assets/decapod-labs-mark.png` (2x supersampled architectural vector geometry on `#070a10` / `#0c111a` Obsidian surfaces with Warm Ivory `#f8f6ef`, Covalent Ember `#ff5a36`, and Neutrino Sky `#7dd3fc`): universal `assets/social-preview.png`, dedicated `assets/covers/research-social.png` (`/research/`), dedicated mascot-free `assets/covers/clack-social.png` (`/clack/`, excluding `clack/siltwick.webp` and the cartoon-crab `assets/icons/clack.png`), dedicated `assets/covers/marketplace-social.png` (`/marketplace/` and `/marketplace/creator/`), and six unified Obsidian founder-essay monographs (`assets/tbop-social.png`, `assets/tecr-social.png`, `assets/covers/ltaw-social.png`, `assets/covers/tiai-social.png`, `assets/covers/trwa-social.png`, `assets/covers/teea-social.png`), while preserving mascot-free `gate/gate-social.png` and `research/rollback/rollback-social-1200x630.png`.
-- **Complete Site-Owned Social Metadata, Cache-Busting & Legacy Mascot Removal (`clack/index.html`, `marketplace/index.html`, `marketplace/creator/index.html`, `research/index.html`, `research/rollback/brand/index.html`, `films/index.html`, founder essays, `scripts/build-docs.ts`, `docs/**/*.html`, `ltaw/clack.jpg`):** Replace legacy `clack/siltwick.webp` and crab alt text on `clack/index.html` while keeping `clack/siltwick.webp` on disk for `products.html`; add full `og:*` and `twitter:*` metadata to `/marketplace/`, `/marketplace/creator/`, `/research/rollback/brand/`, `/films/`, and all 59 generated `/docs/**` pages; standardize `?v=20261229-lab` cache-busting across updated cards and `scripts/build-docs.ts`; remove unreferenced legacy chibi crab `ltaw/clack.jpg`; and keep all `assets/brand-provenance.json` canonical assets and all 106 `cloud-app-manifest.json` portal-owned files byte-untouched.
-- **Permanent Automated Social Brand Gate (`tests/og_social_brand_test.ts`):** Verify positive controls across all 88 site-owned non-stub HTML documents (exact `1200x630` PNG headers, complete `og:*`/`twitter:*` fields, cache-busting `?v=20261229-lab`, zero legacy mascot URLs or crab/mascot alt text) paired with fail-closed negative controls and direct visual inspection of every rendered card and a 12-card social-feed contact sheet.
+- **Complete Site-Owned Social Metadata, Cache-Busting & Legacy Mascot Removal (`clack/index.html`, `marketplace/index.html`, `marketplace/creator/index.html`, `research/index.html`, `research/rollback/brand/index.html`, `films/index.html`, founder essays, `scripts/build-docs.ts`, `docs/**/*.html`, `ltaw/clack.jpg`):** Replace legacy `clack/siltwick.webp` and crab alt text on `clack/index.html` while keeping `clack/siltwick.webp` on disk for `products.html`; add full `og:*` and `twitter:*` metadata to `/marketplace/`, `/marketplace/creator/`, `/research/rollback/brand/`, `/films/`, and all 59 generated `/docs/**` pages; keep `?v=20261229-lab` on dedicated covers and use the shared card digest prefix on all pages using that image; remove unreferenced legacy chibi crab `ltaw/clack.jpg`; and keep all `assets/brand-provenance.json` canonical assets and all 106 `cloud-app-manifest.json` portal-owned files byte-untouched.
+- **Permanent Automated Social Brand Gate (`tests/og_social_brand_test.ts`):** Verify positive controls across all 88 site-owned non-stub HTML documents (exact `1200x630` PNG headers, complete `og:*`/`twitter:*` fields, the expected version for each card, zero legacy mascot URLs or crab/mascot alt text) paired with fail-closed negative controls and direct visual inspection of every rendered card and a 12-card social-feed contact sheet.
 
 ## Services Storefront & Institutional Eliteness Uplift Unification (`code_01mb2efaxx6pzgj1`)
 
@@ -810,7 +814,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `32d61de2ed567e999e90fb21e22ef6b639c738a33a079db118d04805998c71f3`
+- Repository signal fingerprint: `656def71eb79b45a7c30d14ad47091e781bcc4e595aee3fe1cafc526fa9bcd87`
 - Significant implementation surfaces: `.github/` (4 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (40 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
