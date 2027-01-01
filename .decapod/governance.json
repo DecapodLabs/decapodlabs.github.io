@@ -197,6 +197,14 @@
       "proof_refs": [
         "tests/marketplace_access_test.ts"
       ]
+    },
+    {
+      "id": "offers-verified-profile",
+      "summary": "Bind the managed projection to the reviewed static source inventory refreshed by Decapod.",
+      "input_digest": "sha256:ef2c07a88e1897245ba3575bce92ef4bf46a0058bbd46fdcb050f7f5d985deef",
+      "proof_refs": [
+        "tests/marketplace_access_test.ts"
+      ]
     }
   ],
   "intents": {
