@@ -1,4 +1,4 @@
-// Deterministic verification & negative-control suite for the Darkmatter Pro
+// Deterministic verification & negative-control suite for the ABAXI Studio Pro
 // downloadable/shareable procurement evaluation packet, UI controls, print CSS,
 // and multi-viewport UX polish across /trust/, /enterprise/, /status/, and /contact/.
 
@@ -49,7 +49,7 @@ Deno.test('Downloadable /trust/darkmatter-pro-evaluation-brief.md matches author
 
   // Authoritative commercial & pricing terms aligned with /trust/ and /enterprise/
   for (const required of [
-    'Darkmatter Pro',
+    'ABAXI Studio Pro',
     'Decapod Labs',
     'https://decapodlabs.ai/contact/',
     'https://decapodlabs.ai/pricing/',
@@ -61,7 +61,7 @@ Deno.test('Downloadable /trust/darkmatter-pro-evaluation-brief.md matches author
     '$20/mo',
     '$220.80/yr',
     '8%',
-    'Darkmatter Local',
+    'ABAXI Studio Local',
     '$0',
     'Unlimited local repositories',
     'Zero per-agent fees',
@@ -176,7 +176,7 @@ Deno.test('/trust/index.html, /enterprise/index.html, and /contact/index.html ex
       `${doc} must include accessible live status region for packet actions`,
     );
     assert(
-      html.includes('<script src="/trust/procurement-packet.js?v=20261225-proc" defer></script>'),
+      html.includes('<script src="/trust/procurement-packet.js?v=20261225-proc&amp;abaxi=590a55ebeb" defer></script>'),
       `${doc} must load same-origin /trust/procurement-packet.js via defer script tag`,
     );
     assert(!/\bonclick\s*=/i.test(html), `${doc} must not use inline onclick handlers (CSP hygiene)`);
@@ -220,14 +220,14 @@ Deno.test('trust/procurement-packet.js enforces safe same-origin paths, clipboar
 
   // Clipboard API path
   let captured = '';
-  const clipRes = await api.copyTextWithFallback('Darkmatter Pro Brief', null, {
+  const clipRes = await api.copyTextWithFallback('ABAXI Studio Pro Brief', null, {
     clipboard: {
       writeText: async (txt: string) => {
         captured = txt;
       },
     },
   });
-  assert(clipRes.ok && clipRes.method === 'clipboard' && captured === 'Darkmatter Pro Brief', 'Clipboard API copy succeeds');
+  assert(clipRes.ok && clipRes.method === 'clipboard' && captured === 'ABAXI Studio Pro Brief', 'Clipboard API copy succeeds');
 
   // execCommand fallback when Clipboard API rejects
   let fallbackValue = '';

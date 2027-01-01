@@ -10,8 +10,8 @@
 //   and embedded public dollar list prices on marketing pages.
 //
 // Retained promises & current destinations:
-// - Canonical navigation & Darkmatter links, 4 local install methods with main.js switcher behavior,
-//   free-local vs paid-team-sharing separation on index.html and products.html, Darkmatter-first
+// - Canonical navigation & ABAXI Studio links, 5 local install methods with main.js switcher behavior,
+//   free-local vs paid-team-sharing separation on index.html and products.html, ABAXI Studio-first
 //   product ordering, recorded Pi repair seeded/unmerged disclosure linking `/decapod.html#proof`,
 //   no autoplay media, responsive + reduced-motion CSS, retained evidence JSON files and
 //   `DecapodSiteWalkthrough` helpers with positive/missing/tampered negative controls, and
@@ -190,7 +190,7 @@ function verifyHomepageNavDarkmatterAndNoAutoplay(indexHtml: string) {
     'href="/#architecture">Architecture</a>',
     'href="/#features">Features</a>',
     'href="/products.html" class="nav-dropdown-trigger"',
-    'href="https://decapodlabs.ai/darkmatter/"',
+    'href="https://abaxistudio.com/"',
     'href="https://decapodlabs.ai/docs/">Docs</a>',
     'href="/#pricing">Pricing</a>',
     'href="https://github.com/DecapodLabs/decapod"',
@@ -201,16 +201,17 @@ function verifyHomepageNavDarkmatterAndNoAutoplay(indexHtml: string) {
   const hero = indexHtml.match(/<section\b[^>]*class="hero-stage"[^>]*>[\s\S]*?<\/section>/)?.[0];
   assert(hero, 'index.html has hero section');
   for (const required of [
-    'href="#pricing">Darkmatter Pro ($50/mo) <span aria-hidden="true">→</span></a>',
-    'href="https://decapodlabs.ai/darkmatter/">Open in browser <span aria-hidden="true">→</span></a>',
+    'href="#pricing">ABAXI Studio Pro ($50/mo) <span aria-hidden="true">→</span></a>',
+    'href="https://abaxistudio.com/">Open ABAXI Studio <span aria-hidden="true">↗</span></a>',
     'href="/contact/" data-dl-talk-trigger>Talk to us <span aria-hidden="true">→</span></a>',
-    'brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter',
+    'src="/assets/abaxi-studio-wordmark.svg"',
   ]) {
     assert(hero!.includes(required), `index.html hero missing CTA destination: ${required}`);
   }
 
   const dmFilm = indexHtml.match(/<section\b[^>]*\bid="darkmatter-film"[^>]*>[\s\S]*?<\/section>/)?.[0];
-  assert(dmFilm && dmFilm.includes('https://www.youtube-nocookie.com/embed/'), 'index.html #darkmatter-film embeds privacy-enhanced YouTube player');
+  assert(dmFilm?.includes('/assets/abaxi-studio-preview.png') && dmFilm.includes('Observatory Core is sample data.') &&
+    !dmFilm.includes('<iframe') && !indexHtml.includes('W18x8oClXEk'), 'the Studio example must show the current preview with sample disclosure');
 
   // No autoplay on video/audio elements or YouTube embed query string.
   assert(!/<(?:video|audio)\b[^>]*\bautoplay\b/i.test(indexHtml), 'index.html must not autoplay video/audio');
@@ -221,14 +222,13 @@ function verifyHomepageLocalInstallMarkup(indexHtml: string) {
   for (const required of [
     'id="quickstart"',
     'id="install"',
-    'id="installBrew"',
     'id="installHomebrew"',
     'id="installMemoria"',
     'id="installBinstall"',
     'id="installCargo"',
     'id="installNix"',
-    'class="install-method is-active" id="installBrew" aria-pressed="true">Darkmatter Brew</button>',
-    'id="installCommand">brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter</code>',
+    'class="install-method is-active" id="installHomebrew" aria-pressed="true">Decapod Brew</button>',
+    'id="installCommand">brew install DecapodLabs/tap/decapod</code>',
     'id="copyBtn"',
     'id="copyStatus"',
     'id="installSource" href="https://github.com/DecapodLabs/homebrew-tap"',
@@ -243,34 +243,34 @@ function verifyHomepageLocalInstallMarkup(indexHtml: string) {
   const cargoIdx = indexHtml.indexOf('id="installCargo"');
   const nixIdx = indexHtml.indexOf('id="installNix"');
   assert(
-    brewIdx > 0 && homebrewIdx > brewIdx && memoriaIdx > homebrewIdx && binstallIdx > memoriaIdx && cargoIdx > binstallIdx && nixIdx > cargoIdx,
-    'index.html #quickstart must order Darkmatter Brew, Decapod Brew, Memoria Brew, Cargo binstall, Cargo source, Nix + Cachix',
+    brewIdx === -1 && homebrewIdx > 0 && memoriaIdx > homebrewIdx && binstallIdx > memoriaIdx && cargoIdx > binstallIdx && nixIdx > cargoIdx,
+    'index.html #quickstart must order Decapod Brew, Memoria Brew, Cargo binstall, Cargo source, Nix + Cachix',
   );
 }
 
 function verifyLocalFreeVsPaidTeamSeparation(indexHtml: string, productsHtml: string) {
   // Homepage hero console & #architecture LOCAL AND TEAM ACCESS
   for (const required of [
-    'Use Darkmatter and agent-operated Decapod <strong>free locally</strong> with multiple agents.',
+    'Use Decapod and Memoria <strong>free locally</strong> with multiple agents.',
     'Paid team access lets people and their agents share the same repository record.',
     'Free local use.',
     'Unlimited local repositories and multiple agents offline with no account or signup.',
-    'Darkmatter Pro for shared team custody.',
-    'href="/#pricing">Darkmatter Pro</a>',
+    'ABAXI Studio Pro for shared team custody.',
+    'href="/#pricing">ABAXI Studio Pro</a>',
   ]) {
     assert(indexHtml.includes(required), `index.html missing free-local vs paid-team separation: ${required}`);
   }
 
-  // Products page preserves Darkmatter -> Decapod -> Clack ordering and free-local vs paid-team clarity.
+  // Products page preserves ABAXI Studio -> Decapod -> Clack ordering and free-local vs paid-team clarity.
   const dmCardIdx = productsHtml.indexOf('id="darkmatter"');
   const decCardIdx = productsHtml.indexOf('id="decapod"');
   const clackCardIdx = productsHtml.indexOf('id="clack"');
-  assert(dmCardIdx > 0 && decCardIdx > dmCardIdx && clackCardIdx > decCardIdx, 'products.html must order Darkmatter, Decapod, Clack');
+  assert(dmCardIdx > 0 && decCardIdx > dmCardIdx && clackCardIdx > decCardIdx, 'products.html must order ABAXI Studio, Decapod, Clack');
 
   for (const required of [
-    'Free locally; paid access is required for hosted team custody.',
+    'Local use is free. Teams pay for shared repository access.',
     'Decapod Local is free forever.',
-    'href="https://decapodlabs.ai/darkmatter/"',
+    'href="https://abaxistudio.com/"',
     'href="/decapod.html#proof"',
     'href="/trust/index.html"',
   ]) {
@@ -279,15 +279,15 @@ function verifyLocalFreeVsPaidTeamSeparation(indexHtml: string, productsHtml: st
 
   const darkmatterCard = productsHtml.slice(dmCardIdx, decCardIdx);
   for (const required of [
-    'Use it free on the web or desktop.',
-    'brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter',
+    'Explore the preview for free.',
+    'href="https://abaxistudio.com/">Open ABAXI Studio ↗',
     'locally for free with your agents, without an account or a cloud connection.',
-    '<strong>Darkmatter Pro</strong> is available today for teams sharing a repository:',
+    '<strong>ABAXI Studio Pro</strong> is available today for teams sharing a repository:',
     'The first purchase for each shared repository must include at least one Contributor.',
     '<strong>Observer / Operator</strong> gives read-only organizational visibility into shared work.',
     'href="/#pricing">see Pricing →</a>',
   ]) {
-    assert(darkmatterCard.includes(required), `products.html Darkmatter card missing access or seat terms: ${required}`);
+    assert(darkmatterCard.includes(required), `products.html ABAXI Studio card missing access or seat terms: ${required}`);
   }
 }
 
@@ -349,7 +349,7 @@ function verifyRetainedEvidenceLinkAndRetiredWalkthroughGuards(indexHtml: string
 function verifyNoPublicPricingLeaks(indexHtml: string, productsHtml: string, llmsTxt: string, pricingHtml: string) {
   // Authorized public pricing specification transition (#265 / propodus#930):
   // Keep retired #cloud widget, teamPriceEstimator, public-pricing.json, and non-catalog price leaks forbidden,
-  // while positively verifying authoritative Darkmatter Pro catalog pricing on index.html/#pricing.
+  // while positively verifying authoritative ABAXI Studio Pro catalog pricing on index.html/#pricing.
   const staleOrUnauthorizedPricePattern = /\$(?:12|100|1,104)\/(?:mo(?:nth)?|yr|year)\b/i;
 
   for (const [doc, text] of [['index.html', indexHtml], ['products.html', productsHtml], ['llms.txt', llmsTxt]] as const) {
@@ -368,7 +368,7 @@ function verifyNoPublicPricingLeaks(indexHtml: string, productsHtml: string, llm
     pricingHtml.includes('<meta name="robots" content="noindex,nofollow">') &&
       pricingHtml.includes('<link rel="canonical" href="https://decapodlabs.ai/pricing/">') &&
       pricingHtml.includes('id="dm-estimator-app"'),
-    'pricing.html must remain a canonical noindex handoff to Darkmatter pricing',
+    'pricing.html must remain a canonical noindex handoff to ABAXI Studio pricing',
   );
 }
 
@@ -387,34 +387,33 @@ Deno.test('Hero stays minimal and clear with reachable research and install rout
   const html = await Deno.readTextFile('index.html');
   const hero = html.match(/<section class="hero-stage"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? '';
   const lead = hero.match(/<p\b[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '';
-  assert(lead === 'Decapod and Memoria built in. Free locally.', `hero lead must stay razor-concise (found: "${lead}")`);
+  assert(lead === 'Bring your curiosity. Follow your imagination. Create without confinement.', `hero lead must stay razor-concise (found: "${lead}")`);
   assert(Boolean(html.match(/<nav[^>]*aria-label="Site navigation"[^>]*>([\s\S]*?)<\/nav>/)?.[1]?.includes('href="/research/"')), 'research navigation');
   assert(html.includes('id="installSource" href="https://github.com/DecapodLabs/homebrew-tap"'), 'installer source destination');
 });
 
-Deno.test('#205 Homepage navigation and Darkmatter destinations preserve canonical public links without autoplay', async () => {
+Deno.test('#205 Homepage navigation and ABAXI Studio destinations preserve canonical public links without autoplay', async () => {
   const indexHtml = await Deno.readTextFile('index.html');
   verifyHomepageNavDarkmatterAndNoAutoplay(indexHtml);
 });
 
-Deno.test('#205 Homepage #quickstart exposes Darkmatter Brew first plus standalone Decapod, Memoria, and secondary local install methods cleanly', async () => {
+Deno.test('#205 Homepage #quickstart exposes Decapod Brew first plus Memoria, and secondary local install methods cleanly', async () => {
   const indexHtml = await Deno.readTextFile('index.html');
   verifyHomepageLocalInstallMarkup(indexHtml);
 
   // Wire interactive element stubs to exercise main.js install switcher & copy fallback behavior.
-  const brewBtn = createStubElement('installBrew', 'Darkmatter (Brew)');
-  brewBtn.classList.add('is-active');
-  brewBtn.setAttribute('aria-pressed', 'true');
   const homebrewBtn = createStubElement('installHomebrew', 'Decapod (Brew)');
+  homebrewBtn.classList.add('is-active');
+  homebrewBtn.setAttribute('aria-pressed', 'true');
   const memoriaBtn = createStubElement('installMemoria', 'Memoria (Brew)');
   const binstallBtn = createStubElement('installBinstall', 'Cargo binstall');
   const cargoBtn = createStubElement('installCargo', 'Cargo source');
   const nixBtn = createStubElement('installNix', 'Nix + Cachix');
-  const commandNode = createStubElement('installCommand', 'brew install decapodlabs/tap/darkmatter && darkmatter');
+  const commandNode = createStubElement('installCommand', 'brew install DecapodLabs/tap/decapod');
   const copyBtn = createStubElement('copyBtn', 'Copy');
   const copyStatus = createStubElement(
     'copyStatus',
-    'Free local desktop + web UI (macOS 14+ Apple Silicon, darkmatter v5.2.10). Includes Amnion and Decapod.',
+    'Install Decapod for your coding agents on macOS or Linux. Memoria is included.',
   );
   const sourceLink = createStubElement('installSource', 'Homebrew tap ↗');
   sourceLink.href = 'https://github.com/DecapodLabs/homebrew-tap';
@@ -422,7 +421,6 @@ Deno.test('#205 Homepage #quickstart exposes Darkmatter Brew first plus standalo
   const copied: string[] = [];
   await loadMainRuntime({
     elementsById: {
-      installBrew: brewBtn,
       installHomebrew: homebrewBtn,
       installMemoria: memoriaBtn,
       installBinstall: binstallBtn,
@@ -438,15 +436,15 @@ Deno.test('#205 Homepage #quickstart exposes Darkmatter Brew first plus standalo
     },
   });
 
-  // Default copy button copies Darkmatter Homebrew command immediately without switching tabs.
+  // Default copy button copies Decapod Homebrew command immediately without switching tabs.
   await copyBtn.dispatch('click');
-  assert(copied.length === 1 && copied[0] === 'brew install decapodlabs/tap/darkmatter && darkmatter', 'default copy copies Darkmatter Homebrew command');
+  assert(copied.length === 1 && copied[0] === 'brew install DecapodLabs/tap/decapod', 'default copy copies Decapod Homebrew command');
   assert(copyBtn.textContent === 'Copied ✓', 'default copy shows confirmation');
 
   await homebrewBtn.dispatch('click');
   assert(commandNode.textContent === 'brew install DecapodLabs/tap/decapod', 'homebrew switch updates agent-first Decapod command');
   assert(homebrewBtn.getAttribute('aria-pressed') === 'true' && homebrewBtn.classList.contains('is-active'), 'homebrew button marked active');
-  assert(brewBtn.getAttribute('aria-pressed') === 'false' && !brewBtn.classList.contains('is-active'), 'brew button cleared');
+  assert(!indexHtml.includes('tap/darkmatter'), 'legacy desktop install command must stay out of the studio launch');
   assert(copyStatus.textContent.includes('use decapod in this repo'), 'homebrew switch guides agent-first onboarding');
   assert(copyBtn.textContent === 'Copy', 'switching method resets copy button text');
 
@@ -477,14 +475,14 @@ Deno.test('#205 Homepage #quickstart exposes Darkmatter Brew first plus standalo
   assert(nixBtn.getAttribute('aria-pressed') === 'true', 'nix button pressed');
   assert(sourceLink.href === 'https://app.cachix.org/organization/decapodlabs/cache/decapod#pull', 'nix switch updates source link to Cachix');
 
-  await brewBtn.dispatch('click');
-  assert(commandNode.textContent === 'brew install decapodlabs/tap/darkmatter && darkmatter', 'brew switch restores Darkmatter default command');
-  assert(brewBtn.getAttribute('aria-pressed') === 'true' && brewBtn.classList.contains('is-active'), 'brew button restored active');
+  await homebrewBtn.dispatch('click');
+  assert(commandNode.textContent === 'brew install DecapodLabs/tap/decapod', 'brew switch restores Decapod default command');
+  assert(homebrewBtn.getAttribute('aria-pressed') === 'true' && homebrewBtn.classList.contains('is-active'), 'brew button restored active');
   assert(sourceLink.href === 'https://github.com/DecapodLabs/homebrew-tap', 'brew switch restores Homebrew tap link');
   assert(copyBtn.textContent === 'Copy', 'switching back resets copy button text');
 
   // Verify clipboard-unavailable fallback highlights command node cleanly.
-  const fallbackCmd = createStubElement('installCommand', 'brew install decapodlabs/tap/darkmatter && darkmatter');
+  const fallbackCmd = createStubElement('installCommand', 'brew install DecapodLabs/tap/decapod');
   const fallbackCopy = createStubElement('copyBtn', 'Copy');
   const fallbackStatus = createStubElement('copyStatus', '');
   const fallbackRuntime = await loadMainRuntime({
@@ -500,7 +498,7 @@ Deno.test('#205 Homepage #quickstart exposes Darkmatter Brew first plus standalo
   assert(fallbackRuntime.getSelectedNode() === fallbackCmd && fallbackRuntime.getSelectionRangeCount() === 1, 'clipboard-unavailable fallback selects command text');
 });
 
-Deno.test('#205 Homepage and Products preserve Darkmatter-first billing and free-local vs paid-team-sharing separation', async () => {
+Deno.test('#205 Homepage and Products preserve ABAXI Studio-first billing and free-local vs paid-team-sharing separation', async () => {
   const [indexHtml, productsHtml] = await Promise.all([
     Deno.readTextFile('index.html'),
     Deno.readTextFile('products.html'),
@@ -654,7 +652,7 @@ Deno.test('#207 Pricing estimator helpers validate in-memory synthetic fixtures,
     annual_usd: 108,
     annual_discount_pct: 10,
     default_repositories: 1,
-    application_url: 'https://decapodlabs.ai/darkmatter/',
+    application_url: 'https://decapodlabs.ai/admin/',
   });
 
   assert(helpers.validatePublicPricing(syntheticFixture) === true, 'synthetic fixture passes schema validation');
@@ -718,9 +716,9 @@ Deno.test('#205/#206/#207 Negative controls fail cleanly when a required destina
   ]);
 
   assertThrows(
-    () => verifyHomepageNavDarkmatterAndNoAutoplay(indexHtml.replaceAll('https://decapodlabs.ai/darkmatter/', '/removed')),
-    'https://decapodlabs.ai/darkmatter/',
-    'removed header Darkmatter nav link',
+    () => verifyHomepageNavDarkmatterAndNoAutoplay(indexHtml.replaceAll('https://abaxistudio.com/', '/removed')),
+    'https://abaxistudio.com/',
+    'removed header ABAXI Studio nav link',
   );
 
   assertThrows(
@@ -736,8 +734,8 @@ Deno.test('#205/#206/#207 Negative controls fail cleanly when a required destina
   );
 
   assertThrows(
-    () => verifyHomepageLocalInstallMarkup(indexHtml.replace('id="installBrew"', 'id="removedBtn"')),
-    'id="installBrew"',
+    () => verifyHomepageLocalInstallMarkup(indexHtml.replace('id="installMemoria"', 'id="removedBtn"')),
+    'id="installMemoria"',
     'removed install method button',
   );
 
@@ -765,7 +763,7 @@ Deno.test('#205/#206/#207 Negative controls fail cleanly when a required destina
         indexHtml,
         productsHtml.replace('id="darkmatter"', 'id="TEMP"').replace('id="decapod"', 'id="darkmatter"').replace('id="TEMP"', 'id="decapod"'),
       ),
-    'products.html must order Darkmatter, Decapod, Clack',
+    'products.html must order ABAXI Studio, Decapod, Clack',
     'reordered product cards',
   );
 

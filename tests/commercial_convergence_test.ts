@@ -7,6 +7,15 @@ const assert = (cond: unknown, msg: string) => {
   if (!cond) throw new Error('commercial_convergence_failed: ' + msg);
 };
 
+async function portalContract() {
+  const { asset_release, publication_profile } = JSON.parse(await Deno.readTextFile('cloud-app-manifest.json'));
+  if (asset_release === '20261225-darkmatter-153-pricing-polish' && publication_profile === undefined) {
+    return { path: '/darkmatter/', purchaseContract: 'darkmatter_pro', flowName: 'DecapodCloudFlow', handoffName: 'buildDarkmatterHandoffTarget' } as const;
+  }
+  assert(asset_release === '20261231-abaxi-studio-portal-1' && publication_profile === 'abaxi-identity', 'unrecognized portal contract');
+  return { path: '/admin/', purchaseContract: 'v1', flowName: 'AbaxiCloudFlow', handoffName: 'buildAccountHandoffTarget' } as const;
+}
+
 async function loadScript<T>(path: string, exportName: string, extraGlobals: Record<string, unknown> = {}): Promise<T> {
   const code = await Deno.readTextFile(path);
   const sandbox: Record<string, unknown> = {
@@ -34,6 +43,8 @@ async function loadScript<T>(path: string, exportName: string, extraGlobals: Rec
 }
 
 interface CloudFlowApi {
+  ASSET_RELEASE: string;
+  buildAccountHandoffTarget: CloudFlowApi['buildDarkmatterHandoffTarget'];
   parseSourceParam: (s: string) => { status: string; source: string | null; valid: boolean };
   parseSeatParam: (s: string) => { status: string; seats: number | null; alias?: string; valid: boolean };
   parseObserverParam: (s: string) => { status: string; observers: number | null; alias?: string; valid: boolean };
@@ -73,6 +84,7 @@ interface CloudFlowApi {
 }
 
 interface LegacyHandoffApi {
+  buildAccountHandoffTarget: LegacyHandoffApi['buildDarkmatterHandoffTarget'];
   buildDarkmatterHandoffTarget: (loc: { pathname: string; search: string; hash: string }) => {
     target: string;
     preservedParams: string[];
@@ -119,7 +131,8 @@ interface EstimatorApi {
 }
 
 Deno.test('cloud-flow.js accepts source=desktop plus canonical and legacy desktop purchase-intent parameters seamlessly', async () => {
-  const flow = await loadScript<CloudFlowApi>('cloud-flow.js', 'DecapodCloudFlow');
+  const expected = await portalContract();
+  const flow = await loadScript<CloudFlowApi>('cloud-flow.js', expected.flowName);
 
   // source=desktop, web, pricing, cli, admin, agent all accepted
   for (const src of ['desktop', 'web', 'pricing', 'cli', 'admin', 'agent']) {
@@ -156,7 +169,7 @@ Deno.test('cloud-flow.js accepts source=desktop plus canonical and legacy deskto
   assert(!flow.parseSeatParam('?seats=6&contributors=8').valid, 'conflicting seats vs contributors must fail closed');
   assert(!flow.parseBillingParam('?billing=month&cadence=annual').valid, 'conflicting billing vs cadence must fail closed');
 
-  // buildPurchaseHandoffUrl emits canonical /darkmatter/ purchase contract URL
+  // Keep historical inputs valid while new links stay on the account origin.
   const handoff = flow.buildPurchaseHandoffUrl({
     origin: 'https://decapodlabs.ai',
     source: 'desktop',
@@ -167,9 +180,10 @@ Deno.test('cloud-flow.js accepts source=desktop plus canonical and legacy deskto
     repository: 'acme/core',
   });
   const parsedUrl = new URL(handoff);
-  assert(parsedUrl.pathname === '/darkmatter/', 'purchase handoff targets /darkmatter/');
+  assert(parsedUrl.origin === 'https://decapodlabs.ai' && parsedUrl.pathname === expected.path, 'same-origin account handoff');
   assert(parsedUrl.searchParams.get('intent') === 'onboard', 'handoff sets intent=onboard');
-  assert(parsedUrl.searchParams.get('purchase_contract') === 'darkmatter_pro', 'handoff sets purchase_contract=darkmatter_pro');
+  assert(parsedUrl.searchParams.get('purchase_contract') === expected.purchaseContract, 'release-specific purchase contract');
+  assert(flow.parsePurchaseIntent(parsedUrl.search).purchaseContract === 'darkmatter_pro', 'backend product identifier survives public alias');
   assert(parsedUrl.searchParams.get('seats') === '6', 'handoff canonicalizes contributors -> seats');
   assert(parsedUrl.searchParams.get('billing') === 'year', 'handoff canonicalizes cadence -> billing');
   assert(parsedUrl.searchParams.get('observers') === '2', 'handoff preserves observers');
@@ -179,14 +193,31 @@ Deno.test('cloud-flow.js accepts source=desktop plus canonical and legacy deskto
 
   // Legacy handoff in cloud-flow.js & shared/legacy-handoff.js preserves & canonicalizes desktop intent
   const legacyHandoff = await loadScript<LegacyHandoffApi>('shared/legacy-handoff.js', 'DecapodLegacyHandoff');
+  // Existing desktop clients can still use the earlier API on either publication.
+  const prior = await loadScript<CloudFlowApi>('cloud-flow.js', 'DecapodCloudFlow');
+  assert(prior.ASSET_RELEASE === '20261225-darkmatter-153-pricing-polish', 'retain the historical client release');
+  if (expected.flowName === 'AbaxiCloudFlow') {
+    assert(flow.ASSET_RELEASE === '20261231-abaxi-studio-portal-1', 'new client has a separate runtime release');
+  }
+  const oldOrder = new URL(prior.buildPurchaseHandoffUrl({ source: 'desktop', seats: 6, observers: 2, billing: 'year' }));
+  assert(oldOrder.origin === 'https://decapodlabs.ai' && oldOrder.pathname === '/darkmatter/', 'previous client URL');
+  assert(oldOrder.searchParams.get('purchase_contract') === 'darkmatter_pro', 'previous client contract');
+  const resumed = flow.parsePurchaseIntent(oldOrder.search);
+  assert(resumed.seats === 6 && resumed.observers === 2 && resumed.billing === 'year', 'previous selection remains readable');
+  for (const mod of [prior, legacyHandoff]) {
+    const old = mod.buildDarkmatterHandoffTarget({pathname: '/cloud/', search: '?contributors=6&cadence=annual', hash: ''});
+    const oldUrl = new URL(old.target, 'https://decapodlabs.ai');
+    assert(oldUrl.origin === 'https://decapodlabs.ai' && oldUrl.pathname === '/darkmatter/', 'retained compatibility API');
+    assert(oldUrl.searchParams.get('seats') === '6' && oldUrl.searchParams.get('billing') === 'year', 'retained selection');
+  }
   for (const mod of [flow, legacyHandoff]) {
-    const res = mod.buildDarkmatterHandoffTarget({
+    const res = mod[expected.handoffName]({
       pathname: '/cloud/',
       search: '?source=desktop&contributors=6&cadence=annual&observers=2&repos=5&repository=acme/core&purchase_contract=darkmatter_pro',
       hash: '',
     });
     const t = new URL(res.target, 'https://decapodlabs.ai');
-    assert(t.pathname === '/darkmatter/', 'legacy handoff targets /darkmatter/');
+    assert(t.origin === 'https://decapodlabs.ai' && t.pathname === expected.path, 'same-origin account handoff');
     assert(t.searchParams.get('source') === 'desktop', 'legacy handoff preserves source=desktop');
     assert(t.searchParams.get('seats') === '6', 'legacy handoff canonicalizes contributors -> seats');
     assert(t.searchParams.get('billing') === 'year', 'legacy handoff canonicalizes cadence -> billing');
@@ -223,10 +254,11 @@ Deno.test('cloud-flow.js accepts source=desktop plus canonical and legacy deskto
 
 Deno.test('Public purchasing estimator calculates golden 5x6=30 seats (USD 1,500/mo), uneven mixed-role fleets, annual discount, portable exports, and checkout handoff', async () => {
   const catalog = await loadScript<Record<string, unknown>>('shared/pricing-catalog.js', 'DecapodPricingCatalog');
-  const flow = await loadScript<CloudFlowApi>('cloud-flow.js', 'DecapodCloudFlow');
+  const expected = await portalContract();
+  const flow = await loadScript<CloudFlowApi>('cloud-flow.js', expected.flowName);
   const estimator = await loadScript<EstimatorApi>('pricing.js', 'DecapodPurchasingEstimator', {
     DecapodPricingCatalog: catalog,
-    DecapodCloudFlow: flow,
+    [expected.flowName]: flow,
   });
 
   // Golden scenario: 5 repos x 6 Contributors = 30 seats = USD 1,500.00 gross monthly list
@@ -293,8 +325,9 @@ Deno.test('Public purchasing estimator calculates golden 5x6=30 seats (USD 1,500
 
   // Checkout handoff URL preserves exact selected configuration
   const checkoutUrl = new URL(estimator.buildCheckoutHandoffUrl(mixed, { flow, origin: 'https://decapodlabs.ai' }));
-  assert(checkoutUrl.pathname === '/darkmatter/', 'checkout handoff goes to /darkmatter/');
-  assert(checkoutUrl.searchParams.get('purchase_contract') === 'darkmatter_pro', 'purchase_contract set');
+  assert(checkoutUrl.origin === 'https://decapodlabs.ai' && checkoutUrl.pathname === expected.path, 'same-origin account handoff');
+  assert(checkoutUrl.searchParams.get('purchase_contract') === expected.purchaseContract, 'release-specific purchase contract');
+  assert(flow.parsePurchaseIntent(checkoutUrl.search).purchaseContract === 'darkmatter_pro', 'backend product identifier survives public alias');
   assert(checkoutUrl.searchParams.get('intent') === 'onboard', 'intent=onboard set');
   assert(checkoutUrl.searchParams.get('repos') === '3', 'repos=3');
   assert(checkoutUrl.searchParams.get('seats') === '14', 'seats=14');
@@ -307,11 +340,11 @@ Deno.test('Public purchasing estimator calculates golden 5x6=30 seats (USD 1,500
   assert(hydrated.repos.every(r => r.contributors === 6), '30 seats across 5 repos hydrates to 6 per repo');
 });
 
-Deno.test('All site-owned Darkmatter Pro CTAs carry explicit purchase intent with zero disabled prepaid or Propodus leaks', async () => {
+Deno.test('All site-owned ABAXI Studio Pro CTAs carry explicit purchase intent with zero disabled prepaid or Propodus leaks', async () => {
   const canonicalProHtmlHref =
-    'https://decapodlabs.ai/darkmatter/?intent=onboard&amp;purchase_contract=darkmatter_pro&amp;source=web&amp;seats=1&amp;billing=month';
+    'https://decapodlabs.ai/admin/?intent=onboard&amp;purchase_contract=darkmatter_pro&amp;source=web&amp;seats=1&amp;billing=month';
   const canonicalProJsUrl =
-    'https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=web&seats=1&billing=month';
+    'https://decapodlabs.ai/admin/?intent=onboard&purchase_contract=darkmatter_pro&source=web&seats=1&billing=month';
 
   const [indexHtml, enterpriseHtml, productsHtml, contactHtml, researchHtml, mainJs, adminJs, llmsTxt, pubDoc, checkSiteTs] =
     await Promise.all([
@@ -330,12 +363,12 @@ Deno.test('All site-owned Darkmatter Pro CTAs carry explicit purchase intent wit
   // Homepage #pricing AND .closing-stage Pro CTAs carry explicit purchase intent and relative /pricing/
   const closingSection = indexHtml.match(/<section class="closing-stage"[\s\S]*?<\/section>/)?.[0] ?? '';
   assert(
-    indexHtml.includes('href="' + canonicalProHtmlHref + '">Get Darkmatter Pro'),
-    'index.html #pricing Get Darkmatter Pro CTA must initiate explicit purchase intent',
+    indexHtml.includes('href="' + canonicalProHtmlHref + '">Get ABAXI Studio Pro'),
+    'index.html #pricing Get ABAXI Studio Pro CTA must initiate explicit purchase intent',
   );
   assert(
-    closingSection.includes('href="' + canonicalProHtmlHref + '">Get Darkmatter Pro'),
-    'index.html closing CTA band must include Get Darkmatter Pro with explicit purchase intent',
+    closingSection.includes('href="' + canonicalProHtmlHref + '">Get ABAXI Studio Pro'),
+    'index.html closing CTA band must include Get ABAXI Studio Pro with explicit purchase intent',
   );
   assert(
     closingSection.includes('href="/pricing/">Estimate team cost'),
@@ -346,43 +379,43 @@ Deno.test('All site-owned Darkmatter Pro CTAs carry explicit purchase intent wit
   // Enterprise, Products, Contact, Research Pro CTAs all carry canonical purchase intent
   const fiftyLabel = '$' + '50/mo';
   assert(
-    enterpriseHtml.includes('href="' + canonicalProHtmlHref + '">Start Darkmatter Pro (' + fiftyLabel + ')'),
-    'enterprise/index.html Start Darkmatter Pro CTA must initiate explicit purchase intent',
+    enterpriseHtml.includes('href="' + canonicalProHtmlHref + '">Start ABAXI Studio Pro (' + fiftyLabel + ')'),
+    'enterprise/index.html Start ABAXI Studio Pro CTA must initiate explicit purchase intent',
   );
   assert(
-    productsHtml.includes('href="' + canonicalProHtmlHref + '">Get Darkmatter Pro (' + fiftyLabel + ')') &&
+    productsHtml.includes('href="' + canonicalProHtmlHref + '">Get ABAXI Studio Pro (' + fiftyLabel + ')') &&
       productsHtml.includes('href="/pricing/">Estimate team cost'),
-    'products.html Darkmatter card must expose purchase-first Get Darkmatter Pro and Estimate team cost CTAs',
+    'products.html ABAXI Studio card must expose purchase-first Get ABAXI Studio Pro and Estimate team cost CTAs',
   );
   assert(
-    contactHtml.includes('href="' + canonicalProHtmlHref + '">Start Darkmatter Pro (' + fiftyLabel + ')') &&
-      !contactHtml.includes('href="https://decapodlabs.ai/darkmatter/">Start Darkmatter Pro'),
-    'contact/index.html Start Darkmatter Pro CTA must initiate explicit purchase intent',
+    contactHtml.includes('href="' + canonicalProHtmlHref + '">Start ABAXI Studio Pro (' + fiftyLabel + ')') &&
+      !contactHtml.includes('href="https://abaxistudio.com/">Start ABAXI Studio Pro'),
+    'contact/index.html Start ABAXI Studio Pro CTA must initiate explicit purchase intent',
   );
   assert(
-    researchHtml.includes('href="' + canonicalProHtmlHref + '">Start Darkmatter Pro (' + fiftyLabel + ')') &&
+    researchHtml.includes('href="' + canonicalProHtmlHref + '">Start ABAXI Studio Pro (' + fiftyLabel + ')') &&
       researchHtml.includes('href="/pricing/">Estimate team cost') &&
-      !researchHtml.includes('href="https://decapodlabs.ai/darkmatter/">Start Darkmatter Pro'),
-    'research/index.html Start Darkmatter Pro CTA must initiate explicit purchase intent',
+      !researchHtml.includes('href="https://abaxistudio.com/">Start ABAXI Studio Pro'),
+    'research/index.html Start ABAXI Studio Pro CTA must initiate explicit purchase intent',
   );
 
   // main.js: Talk to us drawer, Cmd+K palette, and mobile nav drawer all use canonical purchase-first URL + /pricing/
   assert(
     mainJs.includes('startPro.href = "' + canonicalProJsUrl + '"'),
-    'main.js Talk to us drawer Start Darkmatter Pro CTA must initiate explicit purchase intent',
+    'main.js Talk to us drawer Start ABAXI Studio Pro CTA must initiate explicit purchase intent',
   );
   assert(
-    (mainJs.includes('title: "Start Darkmatter Pro (' + fiftyLabel + ')"') ||
-      mainJs.includes('title: "Start Darkmatter Pro (" + "$" + "50/mo)"')) &&
+    (mainJs.includes('title: "Start ABAXI Studio Pro (' + fiftyLabel + ')"') ||
+      mainJs.includes('title: "Start ABAXI Studio Pro (" + "$" + "50/mo)"')) &&
       mainJs.includes('href: "' + canonicalProJsUrl + '"') &&
       mainJs.includes('title: "Pricing & Purchasing Estimator"') &&
       mainJs.includes('href: "/pricing/"'),
-    'main.js Cmd+K palette must expose purchase-first Darkmatter Pro checkout and /pricing/ estimator',
+    'main.js Cmd+K palette must expose purchase-first ABAXI Studio Pro checkout and /pricing/ estimator',
   );
   assert(
-    mainJs.includes('href="' + canonicalProHtmlHref + '">Get Darkmatter Pro') &&
+    mainJs.includes('href="' + canonicalProHtmlHref + '">Get ABAXI Studio Pro') &&
       mainJs.includes('href="/pricing/">Estimate team cost'),
-    'main.js mobile nav drawer must expose purchase-first Get Darkmatter Pro and Estimate team cost CTAs',
+    'main.js mobile nav drawer must expose purchase-first Get ABAXI Studio Pro and Estimate team cost CTAs',
   );
 
   // Zero disabled 24-month prepaid claims on marketing surfaces

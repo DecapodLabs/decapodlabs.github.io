@@ -137,8 +137,8 @@ Deno.test('Optical layout rhythm, header obsidian unity, Talk-to-Us focus polish
   assert(
     stylesCss.includes('.dl-talk-drawer:focus') &&
       mainJs.includes('talkDrawer.focus({ preventScroll: true })') &&
-      mainJs.includes('30-min Darkmatter walkthrough'),
-    'Talk-to-Us drawer must focus dialog cleanly and carry direct Darkmatter walkthrough copy',
+      mainJs.includes('30-min ABAXI Studio walkthrough'),
+    'Talk-to-Us drawer must focus dialog cleanly and carry direct ABAXI Studio walkthrough copy',
   );
 
   // Consistent For teams + Research nav links and unified footer tagline across primary pages
@@ -162,7 +162,7 @@ Deno.test('Optical layout rhythm, header obsidian unity, Talk-to-Us focus polish
   // Products page avoids compliance-memo tile header and decapod.html leads with metacognition + built-in/standalone
   assert(!productsHtml.includes('SHARED REPOSITORY CUSTODY'), 'products.html must use SHARED TEAM REPOSITORIES instead of SHARED REPOSITORY CUSTODY');
   assert(
-    decapodHtml.includes('Decapod is the metacognition kernel for coding agents. It ships built into Darkmatter (with Memoria built in) and runs standalone'),
+    decapodHtml.includes('Decapod is the metacognition kernel for coding agents. It works through the local host (with Memoria built in) and runs standalone'),
     'decapod.html hero must lead with metacognition and built-in/standalone packaging',
   );
 });

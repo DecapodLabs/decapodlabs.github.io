@@ -231,7 +231,7 @@
 
   // Deterministic dueling orange-vs-blue amoeba force field confined strictly inside a cursor circle.
   // Warm burnt-orange and electric sapphire-blue lobes push, pull, deform, and wrap around each other
-  // inside radius R centered at (mx, my), painted exclusively inside the Darkmatter glyphs via
+  // inside radius R centered at (mx, my), painted exclusively inside the ABAXI Studio glyphs via
   // background-clip: text + radial circular mask (zero spill outside letters, zero ring or box).
   function computeAmoebaForceField(pointerLocal, timeSec, hoverStrength, reducedMotion) {
     const strength = clamp(Number(hoverStrength) || 0, 0, 1);
@@ -349,7 +349,7 @@
         counts: "Static topology not verified against live JSON fetch",
         commit: "Unverified projection state",
         digestShort: "unverified",
-        digestFull: "Projection JSON could not be loaded or validated; inspect /assets/site-darkmatter-projection.json directly.",
+        digestFull: "Projection JSON could not be loaded or validated; reload the page to retry.",
         sourceUrl: "https://github.com/DecapodLabs/decapodlabs.github.io",
       };
     }
@@ -737,8 +737,8 @@
       projectionStateEl.textContent = view.label;
     }
     if (view.state === "verified" && ds) {
-      if (hudCommitEl) hudCommitEl.textContent = view.commit;
-      if (hudCountEl) hudCountEl.textContent = view.counts;
+      if (hudCommitEl) hudCommitEl.textContent = state.datasetKey === "darkmatter" ? `ABAXI Studio @ ${ds.commit_sha.slice(0, 8)}` : view.commit;
+      if (hudCountEl) hudCountEl.textContent = view.counts.replace(/darkmatter\//i, "Engine ");
       if (hudDigestEl) {
         hudDigestEl.textContent = view.digestShort;
         hudDigestEl.title = view.digestFull;
@@ -755,8 +755,8 @@
         copyExportBtn.textContent = "Copy export cmd";
       }
     } else if (view.state === "failed") {
-      if (hudCommitEl) hudCommitEl.textContent = view.commit;
-      if (hudCountEl) hudCountEl.textContent = view.counts;
+      if (hudCommitEl) hudCommitEl.textContent = state.datasetKey === "darkmatter" ? `ABAXI Studio @ ${ds.commit_sha.slice(0, 8)}` : view.commit;
+      if (hudCountEl) hudCountEl.textContent = view.counts.replace(/darkmatter\//i, "Engine ");
       if (hudDigestEl) {
         hudDigestEl.textContent = view.digestShort;
         hudDigestEl.title = view.digestFull;
@@ -1308,7 +1308,7 @@
     }
     ctx.globalAlpha = 1;
 
-    // 3. Project all real Darkmatter module nodes using exact unit-quaternion orientation
+    // 3. Project all real ABAXI Studio module nodes using exact unit-quaternion orientation
     const activeFocusId = state.selectedId || state.hoveredId;
     const connectedIds = new Set();
     if (activeFocusId) {
@@ -1336,7 +1336,7 @@
       }
     }
 
-    // 4. Draw recorded Darkmatter dependency filaments (exact pre-#347 organic curvature)
+    // 4. Draw recorded ABAXI Studio dependency filaments (exact pre-#347 organic curvature)
     const edgeFieldAlpha = clamp(1 - t * 1.45, 0, 1);
     if (edgeFieldAlpha > 0.01) {
       for (let i = 0; i < state.edges.length; i++) {

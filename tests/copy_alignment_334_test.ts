@@ -3,7 +3,7 @@
 //    truthful qualification badges (local verified vs isolated full-stack qualified / hosted rollout gated).
 // 2. Amnion is accurately described as "Terminal UI for governed agent work" across all site nav
 //    dropdowns, docs templates/pages, main.js Cmd+K/mobile drawer, index.html #components, and llms.txt.
-// 3. Homepage screen-1 preserves monumental Darkmatter plane -> untouched hero conversion panel
+// 3. Homepage screen-1 preserves monumental ABAXI Studio plane -> untouched hero conversion panel
 //    (single verbatim metacognitive autonomy line) -> features -> components -> #swarms -> #memoria.
 // 4. Undated #swarms carousel screenshots and Carbon/Hydrogen or Propodus references are retired in
 //    favor of a versioned public proof strip linking /decapod.html#proof, /gate/, and /research/.
@@ -26,7 +26,7 @@ async function walkHtmlFiles(dir: string, out: string[], skipSet: Set<string>) {
   }
 }
 
-Deno.test('#334-1 decapod.html aligns Darkmatter backend key and truthful qualification status without stale cloud key', async () => {
+Deno.test('#334-1 decapod.html aligns ABAXI Studio enrollment and truthful qualification status without stale cloud key', async () => {
   const [decapodHtml, llmsTxt, stylesCss] = await Promise.all([
     Deno.readTextFile('decapod.html'),
     Deno.readTextFile('llms.txt'),
@@ -35,9 +35,9 @@ Deno.test('#334-1 decapod.html aligns Darkmatter backend key and truthful qualif
 
   assert(!decapodHtml.includes('repo.backend = "cloud"'), 'decapod.html must not contain stale repo.backend = "cloud"');
   assert(decapodHtml.includes('repo.backend = "local"'), 'decapod.html must retain repo.backend = "local"');
-  assert(decapodHtml.includes('repo.backend = "darkmatter"'), 'decapod.html must use canonical repo.backend = "darkmatter"');
+  assert(decapodHtml.includes('Shared cross-machine ABAXI Studio context'), 'show ABAXI Studio as the shared workspace');
   assert(
-    decapodHtml.includes('decapod init --backend darkmatter') &&
+    decapodHtml.includes('Configured by your agent on explicitly enrolled') &&
       decapodHtml.includes('is-local-verified">local verified') &&
       decapodHtml.includes('is-qualified">isolated full-stack qualified') &&
       decapodHtml.includes('is-gated">hosted rollout gated'),
@@ -45,7 +45,7 @@ Deno.test('#334-1 decapod.html aligns Darkmatter backend key and truthful qualif
   );
   assert(!/hosted verified/i.test(decapodHtml), 'decapod.html must never falsely claim hosted verified production parity');
   assert(
-    llmsTxt.includes('repo.backend = "darkmatter"') &&
+    llmsTxt.includes('shared cross-machine ABAXI Studio context on enrolled repositories') &&
       llmsTxt.includes('isolated full-stack qualified') &&
       llmsTxt.includes('hosted rollout gated') &&
       !llmsTxt.includes('shared cross-machine Cloud context `not demonstrated` / `planned`'),
@@ -90,10 +90,10 @@ Deno.test('#334-2 Amnion copy aligns with terminal supervision UI boundary acros
   ]);
 
   assert(
-    indexHtml.includes('TERMINAL UI · BUILT INTO DARKMATTER &amp; STANDALONE') &&
+    indexHtml.includes('TERMINAL UI · LOCAL HOST &amp; STANDALONE') &&
       indexHtml.includes('without running an agent loop or calling a model provider') &&
       indexHtml.includes('https://github.com/DecapodLabs/amnion'),
-    'index.html #components Amnion card must reflect built-into-Darkmatter/standalone terminal supervision UI boundary',
+    'index.html #components Amnion card must reflect local host and standalone terminal supervision UI boundary',
   );
   assert(
     mainJs.includes('sub: "Terminal UI for governed agent work"') &&
@@ -114,7 +114,7 @@ Deno.test('#334-2 Amnion copy aligns with terminal supervision UI boundary acros
   );
 });
 
-Deno.test('#334-3 Homepage preserves screen-1 Darkmatter monumental hero, locked metacognitive sentence, and Memoria ordering', async () => {
+Deno.test('#334-3 Homepage preserves screen-1 ABAXI Studio monumental hero, locked metacognitive sentence, and Memoria ordering', async () => {
   const indexHtml = await Deno.readTextFile('index.html');
   const monumentIdx = indexHtml.indexOf('id="dmMonumentPlane"');
   const heroHeadingIdx = indexHtml.indexOf('id="heroHeading"');
@@ -130,7 +130,7 @@ Deno.test('#334-3 Homepage preserves screen-1 Darkmatter monumental hero, locked
       componentsIdx > featuresIdx &&
       swarmsIdx > componentsIdx &&
       memoriaIdx > swarmsIdx,
-    'index.html must order monumental Darkmatter hero -> features -> components -> public proof (#swarms) -> standalone Memoria',
+    'index.html must order monumental ABAXI Studio hero -> features -> components -> public proof (#swarms) -> standalone Memoria',
   );
   assert(
     (indexHtml.match(/Decapod gives agents metacognitive autonomy\./g) ?? []).length === 1,

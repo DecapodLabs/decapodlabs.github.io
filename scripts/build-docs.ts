@@ -103,7 +103,7 @@ export function renderDecapodSponsor(variant: DecapodSponsorVariant): string {
       <div class="docs-sponsor-head">
         <p class="docs-sponsor-eyebrow">OPEN-SOURCE SUPPORT</p>
         <h2 id="docs-sponsor-heading" class="docs-sponsor-title">Support open-source Decapod</h2>
-        <p class="docs-sponsor-copy">Decapod is free, local-first, and open source. Voluntary sponsorship via GitHub Sponsors supports ongoing maintenance and remains separate from Darkmatter team plans.</p>
+        <p class="docs-sponsor-copy">Decapod is free, local-first, and open source. Voluntary sponsorship via GitHub Sponsors supports ongoing maintenance and remains separate from ABAXI Studio team plans.</p>
       </div>
       <div class="docs-sponsor-frame-wrap docs-sponsor-frame-wrap-card">
         <iframe class="docs-sponsor-frame docs-sponsor-frame-card" src="${DECAPOD_SPONSOR_CARD_SRC}" title="Sponsor DecapodLabs" height="225" width="600" loading="lazy" referrerpolicy="no-referrer"></iframe>
@@ -353,7 +353,14 @@ function renderMarkdown(
       const level = hMatch[1].length;
       const rawText = hMatch[2].trim();
       const plain = stripMarkdown(rawText);
-      const id = uniqueId(slugify(plain));
+      const slug = slugify(routeBase === "/docs/darkmatter/" ? plain.replaceAll('"$LOCAL_HOST"', "darkmatter") : plain);
+      // Keep old bookmarks and mdBook aliases as product labels change.
+      const publishedSlugs: Record<string, string> = {
+        "decapod-local-and-abaxi-studio": "decapod-local-and-darkmatter",
+        "abaxi-studio": "darkmatter",
+        "abaxi-studio-sign-in-and-task-access": "darkmatter-sign-in-and-task-access",
+      };
+      const id = uniqueId(routeBase === "/docs/decapod/" ? publishedSlugs[slug] ?? slug : slug);
       if (level === 2 || level === 3) {
         headings.push({ level, text: plain, id });
       }
@@ -484,9 +491,9 @@ function siteHeader(): string {
             <img class="nav-product-icon" src="/assets/icons/memoria.webp" alt="" width="28" height="28">
             <span class="nav-dropdown-copy"><strong>Memoria</strong><span>Agent-operated Git second brain</span></span>
           </a>
-          <a href="https://decapodlabs.ai/darkmatter/" class="nav-dropdown-item">
-            <img class="nav-product-icon" src="/assets/icons/darkmatter-mark.webp" alt="" width="28" height="28">
-            <span class="nav-dropdown-copy"><strong>Darkmatter</strong><span>Spatial workspace &amp; change provenance</span></span>
+          <a href="https://abaxistudio.com/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/abaxi-studio.svg" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>ABAXI Studio</strong><span>Spatial workspace &amp; change provenance</span></span>
           </a>
           <a href="/decapod.html" class="nav-dropdown-item">
             <img class="nav-product-icon" src="/assets/icons/decapod.webp?v=b130270d" alt="" width="28" height="28">
@@ -520,7 +527,7 @@ function docsSubbar(activeProduct: string, showMobileMenu: boolean): string {
     { id: "hub", label: "Docs Hub", href: "/docs/" },
     { id: "memoria", label: "Memoria", href: "/docs/memoria/" },
     { id: "decapod", label: "Decapod", href: "/docs/decapod/" },
-    { id: "darkmatter", label: "Darkmatter", href: "/docs/darkmatter/" },
+    { id: "darkmatter", label: "ABAXI Studio", href: "/docs/darkmatter/" },
   ];
   const tabHtml = tabs.map((t) => {
     const active = t.id === activeProduct;
@@ -546,14 +553,14 @@ function searchModalHtml(): string {
   return `<div id="docs-search-modal" class="docs-search-modal" role="dialog" aria-modal="true" aria-label="Search Decapod Labs documentation" hidden>
   <div class="docs-search-dialog">
     <div class="docs-search-input-row">
-      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or Darkmatter docs…" autocomplete="off" aria-label="Search documentation">
+      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or ABAXI Studio docs…" autocomplete="off" aria-label="Search documentation">
       <button type="button" id="docs-search-close" class="docs-search-close" aria-label="Close search">Esc</button>
     </div>
     <div class="docs-search-scopes" role="group" aria-label="Filter search by product">
       <button type="button" class="docs-scope-pill" data-docs-scope="all" aria-pressed="true">All Docs</button>
       <button type="button" class="docs-scope-pill" data-docs-scope="memoria" aria-pressed="false">Memoria</button>
       <button type="button" class="docs-scope-pill" data-docs-scope="decapod" aria-pressed="false">Decapod</button>
-      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">Darkmatter</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">ABAXI Studio</button>
     </div>
     <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
   </div>
@@ -572,13 +579,101 @@ function siteFooter(): string {
       <a href="/docs/">Docs Hub</a>
       <a href="/docs/memoria/">Memoria</a>
       <a href="/docs/decapod/">Decapod</a>
-      <a href="/docs/darkmatter/">Darkmatter</a>
+      <a href="/docs/darkmatter/">ABAXI Studio</a>
       <a href="/specs/">Open Specs</a>
       <a href="/status/">Status</a>
       <a href="/trust/index.html">Trust &amp; Privacy</a>
     </nav>
   </div>
 </footer>`;
+}
+
+// Only a clean product link may cross origins. Account pages use explicit
+// same-origin destinations before rendering. Refuse an unknown handoff.
+export function studioDisplay(value: string): string {
+  if (/decapodlabs\.ai\/darkmatter\/[?#]/.test(value)) {
+    throw Error("Review account link before rendering the Studio guides");
+  }
+  return value.replace(/\bDarkmatter\b/g, "ABAXI Studio")
+    .replace(/\bDARKMATTER\b/g, "ABAXI Studio")
+    .replaceAll("Abaxi Studio", "ABAXI Studio")
+    .replaceAll("backend = &quot;darkmatter&quot;", "backend = &quot;cloud&quot;")
+    .replaceAll("decapodlabs.ai/darkmatter/", "abaxistudio.com/");
+}
+
+// The reviewed export also documents the separately distributed local host.
+// Keep its commands and IDs. Never rebrand executable names or invent a Mac app.
+function guideCopy(markdown: string, product: string, slug: string): string {
+  if (product !== "darkmatter") {
+    // Both spellings select the same released backend. Preserve the real command.
+    markdown = markdown
+      .replaceAll('--backend darkmatter', '--backend cloud')
+      .replaceAll('"darkmatter"', '"cloud"')
+      .replaceAll('`darkmatter`', 'the hosted backend');
+  }
+  if (product === "decapod" && slug === "reference/cloud-projects") {
+    return markdown.replaceAll("https://decapodlabs.ai/darkmatter/", "https://abaxistudio.com/#settings");
+  }
+  if (product !== "darkmatter") return markdown;
+  let copy = markdown
+    .replaceAll("`Darkmatter.app` native macOS launcher", "the native macOS launcher")
+    .replaceAll("packaged macOS `Darkmatter.app`", "packaged macOS host")
+    .replaceAll("`Darkmatter.app`", "the macOS launcher")
+    .replaceAll("Darkmatter → Check for Updates", "Check for Updates in the app menu")
+    .replaceAll("Darkmatter desktop app", "local desktop app")
+    .replaceAll("Darkmatter Desktop", "the local desktop app")
+    .replaceAll("Darkmatter's graphical workspace", "The local host’s graphical workspace");
+  if (slug === "") {
+    copy = copy
+      .replace(/^!\[Darkmatter Mesh.*$/m, "Open [ABAXI Studio](https://abaxistudio.com/) to explore a preview. To work on your project, connect an authorized local host and check the repository and revision. Signing in to [your account](https://abaxistudio.com/#settings) is separate from pairing.")
+      .replace(/^1\. \*\*Native Mac app.*$/m, "1. **Local host** (separate Apple silicon package for macOS 14+)")
+      .replace("Install in 30 seconds:", "Open the studio:");
+  } else if (slug === "getting-started") {
+    copy = copy
+      .replace(/^Run Darkmatter natively.*$/m, "Open [ABAXI Studio](https://abaxistudio.com/) in a browser. Explore the preview without signing in. Pair an authorized local host to work on your own project.")
+      .replace(/^## Install the Mac App with Homebrew[\s\S]*?(?=^- By default,)/m,
+        '## Local host on macOS\n\nThe commands below apply to an existing local host on Apple silicon. The browser studio is separate. Its name does not change the installed `darkmatter` command.\n\n')
+      .replace(/^Prefer zero installation\?.*$/m, "Check the repository name and revision after pairing. If the host is unavailable, the preview stays available. Use [your account](https://abaxistudio.com/#settings) for team seats and billing.");
+  } else if (slug === "first-investigation") {
+    copy = copy
+      .replace(/^Both modes watermark.*$/m, 'The browser labels its sample **Disconnected · Exploration Preview**. The local fixture shows `OFFLINE FIXTURE`. Neither mode reports work on your own repository.')
+      .replace(/^- \*\*In your browser:\*\*.*$/m,
+      "- **In your browser:** Open [ABAXI Studio](https://abaxistudio.com/) without signing in and choose **Observatory Core (Preview)**. The named sample repositories and commits below belong to the reference fixtures.");
+  } else if (slug === "teams-and-darkmatter-pro") {
+    copy = copy
+      .replace(/^1\. \*\*Plan seats in Desktop or Web:.*$/m,
+        "1. **Plan seats:** Open [ABAXI Studio Pro checkout](https://decapodlabs.ai/admin/?intent=onboard&purchase_contract=darkmatter_pro&source=web). Review your existing access before placing an order.")
+      .replace(/^3\. \*\*Connect & activate in-app:.*$/m,
+        "3. **Check access:** Return to [your account](https://abaxistudio.com/#settings) and confirm the shared repository and assigned seats. A return from checkout does not establish payment or grant access.");
+  }
+  // Existing installations have a local executable. Documentation uses its
+  // path instead of inventing a new binary or renaming a package in a command.
+  copy = copy
+    .replaceAll("Its name does not change the installed `darkmatter` command.", "The installed host has a separate executable.")
+    .replaceAll("[DecapodLabs/darkmatter-releases]", "[the local host release archive]")
+    .replaceAll("Click **Continue with GitHub** in the browser, or install locally and run", "Connect your local host and choose the project folder, or use")
+    .replace(/^!\[(?:Matrix|Spacetime).*$/gm, "")
+    .replaceAll("`brew upgrade decapodlabs/tap/darkmatter`", "the original package manager")
+    .replace(/^- To upgrade manually via Homebrew:[\s\S]*$/m,
+      "- For a manual update, use the package manager that installed the local host. To roll back, select a previously installed version or reinstall a verified release. Ask your agent to recheck component digests.")
+    .replace(/reinstall or upgrade via Homebrew:\s*`{3}bash\s*brew upgrade decapodlabs\/tap\/darkmatter\s*`{3}/g,
+      "use your original package manager to repair the installation. Recheck the component digests before using the host.")
+    .replace(/\s*\(env: `DARKMATTER_[A-Z_]+`\)/g, "")
+    .replace(/; env: `DARKMATTER_[A-Z_]+`/g, "")
+    .replaceAll(" / `DARKMATTER_CLOUD_SESSION_FILE`", "")
+    .replaceAll("`darkmatter.remote_view.v1`", "remote view")
+    .replaceAll(" (`darkmatter.local_query.v1`)", "")
+    .replaceAll("`darkmatter.flight_path.v1` ", "")
+    .replaceAll("`darkmatter`", "the local host")
+    .replaceAll("| darkmatter tui                 |", "| Local host TUI                 |")
+    .replace(/\bdarkmatter (?=--|tui\b|query\b|amnion\b|flightpath\b|components\b)/g, '"$LOCAL_HOST" ');
+  if (copy.includes("$LOCAL_HOST")) {
+    const instruction = "In command examples, `$LOCAL_HOST` means the full path to the local host executable already installed on your machine. Ask your coding agent to set that variable to the existing executable path before running a local example. The browser preview needs no installation.";
+    copy = slug === "getting-started"
+      ? copy.replace("The installed host has a separate executable.", instruction)
+      : copy.replace(/^(# .+)$/m, (title) => title + "\n\n" + instruction);
+  }
+  return copy;
 }
 
 function wrapHtml(opts: {
@@ -590,7 +685,7 @@ function wrapHtml(opts: {
   body: string;
   jsonLd: Record<string, unknown>;
 }): string {
-  return sanitizeEmDashes(`<!doctype html>
+  return studioDisplay(sanitizeEmDashes(`<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -615,8 +710,9 @@ function wrapHtml(opts: {
 <meta name="twitter:image:alt" content="Decapod Labs: Frontier intelligence lab for computational organization of autonomous intelligence.">
 <link rel="canonical" href="${escapeHtml(opts.canonical)}">
 <link rel="icon" type="image/png" sizes="128x128" href="/assets/favicon.png?v=b130270d">
+${opts.activeProduct === "darkmatter" ? '<link rel="icon" type="image/svg+xml" href="/assets/icons/abaxi-studio.svg">' : ""}
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=b130270d">
-<link rel="stylesheet" href="/styles.css?v=20261225-molecular&amp;mark=b130270d">
+<link rel="stylesheet" href="/styles.css?v=20261225-molecular&amp;mark=b130270d&amp;abaxi=9de6a6d3b9">
 <link rel="stylesheet" href="/docs/docs.css?v=${CSS_VERSION}">
 <script type="application/ld+json">${JSON.stringify(opts.jsonLd)}</script>
 </head>
@@ -630,7 +726,7 @@ ${searchModalHtml()}
 <script src="/docs/docs.js?v=${CSS_VERSION}" defer></script>
 </body>
 </html>
-`);
+`));
 }
 
 async function ensureDir(path: string): Promise<void> {
@@ -836,7 +932,15 @@ export async function buildProduct(
           !editor || !html.includes(editor) || !html.includes(`rel="canonical" href="${SITE_ORIGIN}${route}"`)) {
           throw new Error(`Missing or mismatched published chapter: ${title}`);
         }
-        retained.set(route, records[0]);
+        // Keep published chapter edits and bookmarks while updating their display labels.
+        const display = studioDisplay(html)
+          .replaceAll("/assets/icons/darkmatter-mark.webp", "/assets/icons/abaxi-studio.svg")
+          .replaceAll('mark=b130270d">', 'mark=b130270d&amp;abaxi=9ef65aaaa8">')
+          .replaceAll('href="https://abaxistudio.com/" target="_blank" rel="noopener noreferrer">ABAXI Studio</a> for repository enrollment',
+            'href="https://abaxistudio.com/#settings" target="_blank" rel="noopener noreferrer">ABAXI Studio Settings</a> for repository enrollment');
+        if (display !== html) await io.writeTextFile("." + route + "index.html", display);
+        const text = records[0].text.replaceAll('backend = "darkmatter"', 'backend = "cloud"');
+        retained.set(route, text === records[0].text ? records[0] : { ...records[0], text });
         continue;
       }
       siteFiles.set(chapter.slug, file);
@@ -881,6 +985,7 @@ export async function buildProduct(
     const mdPath = `${repoDir}/${manifest.docs_root}/${page.file}`;
     const siteFile = siteFiles.get(page.slug);
     let rawMd = await io.readTextFile(siteFile ? `scripts/${siteFile}` : mdPath);
+    rawMd = guideCopy(rawMd, manifest.product, page.slug);
     if (manifest.product === "memoria") {
       rawMd = rawMd.replaceAll("DecapodLabs/tap/memoria", "decapodlabs/tap/memoria");
     }
@@ -954,7 +1059,9 @@ ${manifest.sections.map((sec) => `
     const pageTitle = page.slug
       ? `${page.title} · ${manifest.title} Docs | Decapod Labs`
       : `${manifest.title} Documentation · ${manifest.tagline} | Decapod Labs`;
-    const description = page.description || manifest.description;
+    const description = manifest.product === "darkmatter" && page.slug === "getting-started"
+      ? "Open ABAXI Studio in a browser. Explore a preview and pair a local host to use your own repository."
+      : page.description || manifest.description;
     const canonical = `${SITE_ORIGIN}${route}`;
     const outPath = page.slug
       ? `docs/${manifest.product}/${page.slug}/index.html`
@@ -1052,7 +1159,7 @@ export function renderHubCards(
 ): string {
   return products.map((p) => {
     const built = builtProducts.get(p.id);
-    const title = built ? built.manifest.title : p.id.charAt(0).toUpperCase() + p.id.slice(1);
+    const title = studioDisplay(built ? built.manifest.title : p.id.charAt(0).toUpperCase() + p.id.slice(1));
     const badge = built?.manifest.badge || p.badge || (p.id === "memoria" ? "v0.1.0" : "Docs");
     const featured = p.id === "memoria" ? " is-featured" : "";
     const count = built?.pageCount ?? searchIndex.filter((entry) => entry.product === p.id).length;
@@ -1075,7 +1182,7 @@ export function renderHub(cardsHtml: string): string {
     <div class="wrap">
       <p class="docs-eyebrow">DECAPOD LABS DOCUMENTATION</p>
       <h1 id="docsHubHeading">Guides and reference for Decapod Labs tools.</h1>
-      <p class="docs-hub-lead">Lucid guides, workflows, and source-verified technical references for spatial intent, agent metacognition, and fleet coherence across Memoria, Decapod, and Darkmatter, built reproducibly with scoped offline search. <strong>Humans do not interface with Decapod:</strong> Decapod is an industrial-grade agent interface and autonomous governance kernel driver operated by your coding agents. Install the binary (or Darkmatter), tell your agent <code>use decapod in this repo</code>, and inspect outcomes in Darkmatter, Git, and PRs.</p>
+      <p class="docs-hub-lead">Lucid guides, workflows, and source-verified technical references for spatial intent, agent metacognition, and fleet coherence across Memoria, Decapod, and ABAXI Studio, built reproducibly with scoped offline search. <strong>Humans do not interface with Decapod:</strong> Decapod is an industrial-grade agent interface and autonomous governance kernel driver operated by your coding agents. Install Decapod, tell your coding agent <code>use decapod in this repo</code>, and inspect outcomes in ABAXI Studio, Git, and PRs.</p>
       <div class="docs-hub-actions">
         <a class="btn btn-primary" href="/docs/memoria/">Start with Memoria →</a>
         <a class="btn btn-ghost-dark" href="#right-to-leave">The right to leave →</a>
@@ -1110,7 +1217,7 @@ export function renderHub(cardsHtml: string): string {
           </tr>
           <tr>
             <td><strong>Original workspace or authorized service</strong></td>
-            <td>Local <code>.decapod/data/decapod.db</code> leases, active worktrees, or enrolled Darkmatter Pro shared task state</td>
+            <td>Local <code>.decapod/data/decapod.db</code> leases, active worktrees, or enrolled ABAXI Studio Pro shared task state</td>
             <td>Only in that original workspace or explicitly authorized service; never silently transferred by a clean clone.</td>
           </tr>
           <tr>
@@ -1124,9 +1231,9 @@ export function renderHub(cardsHtml: string): string {
     <ul>
       <li><a href="/docs/decapod/workflows/clean-clone-continuity/">Decapod Clean-Clone Continuity Guide →</a> (what ships in Git vs. local runtime state and how replacement agents verify historical commits)</li>
       <li><a href="/docs/memoria/">Memoria Portable Knowledge Guide →</a> (Git-native storage, backup, and migration across interchangeable agent librarians)</li>
-      <li><a href="/docs/darkmatter/first-investigation/">Darkmatter First Investigation →</a> and <a href="/docs/darkmatter/architecture/">Darkmatter Architecture →</a> (read-only local inspection and local vs. hosted boundaries)</li>
+      <li><a href="/docs/darkmatter/first-investigation/">ABAXI Studio First Investigation →</a> and <a href="/docs/darkmatter/architecture/">ABAXI Studio Architecture →</a> (read-only local inspection and local vs. hosted boundaries)</li>
       <li><a href="/research/cases/right-to-leave/">Reproducible Mid-Task Provider-Switch Case Study →</a> (observed clean-clone handoff with tool-free <code>git</code>/<code>jq</code> readback and negative controls)</li>
-      <li><a href="/trust/#procurement-data">Hosted Export &amp; Retention Limits →</a> (what Darkmatter Pro stores, how data is exported, and deletion boundaries)</li>
+      <li><a href="/trust/#procurement-data">Hosted Export &amp; Retention Limits →</a> (what ABAXI Studio Pro stores, how data is exported, and deletion boundaries)</li>
     </ul>
   </section>
 </main>`;
@@ -1182,8 +1289,8 @@ async function main() {
   await Deno.writeTextFile(
     "docs/index.html",
     wrapHtml({
-      title: "Documentation · Memoria, Decapod & Darkmatter | Decapod Labs",
-      description: "Unified product documentation for Decapod Labs: Memoria (Git-native personal knowledge graph), Decapod (agent governance kernel), and Darkmatter (spatial software observatory).",
+      title: "Documentation · Memoria, Decapod & ABAXI Studio | Decapod Labs",
+      description: "Unified product documentation for Decapod Labs: Memoria (Git-native personal knowledge graph), Decapod (agent governance kernel), and ABAXI Studio (spatial software observatory).",
       canonical: `${SITE_ORIGIN}/docs/`,
       activeProduct: "hub",
       showMobileMenu: false,
@@ -1193,13 +1300,13 @@ async function main() {
         "@type": "CollectionPage",
         name: "Decapod Labs Documentation",
         url: `${SITE_ORIGIN}/docs/`,
-        description: "Unified product documentation for Memoria, Decapod, and Darkmatter.",
+        description: "Unified product documentation for Memoria, Decapod, and ABAXI Studio.",
       },
     }),
   );
 
   // Write scoped search index (merge if preserving unbuilt products, or fresh from built products)
-  await Deno.writeTextFile("docs/search-index.json", JSON.stringify(searchIndex, null, 2) + "\n");
+  await Deno.writeTextFile("docs/search-index.json", studioDisplay(JSON.stringify(searchIndex, null, 2)) + "\n");
   console.log(`Wrote docs/index.html and docs/search-index.json (${searchIndex.length} entries).`);
 }
 

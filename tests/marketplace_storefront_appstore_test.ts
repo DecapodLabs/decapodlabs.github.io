@@ -104,7 +104,7 @@ Deno.test('Storefront wires live PKCE GitHub OAuth, Edge account/marketplace end
     },
   });
   assert(edgeNormalized !== null && edgeNormalized.authenticated === true && edgeNormalized.github_login === 'edgebuilder', 'edge normalizer must authenticate verified user');
-  assert(edgeNormalized.darkmatter_pro_active === true && edgeNormalized.pro_discount_pct === 20, 'edge normalizer must recognize active Darkmatter Pro');
+  assert(edgeNormalized.darkmatter_pro_active === true && edgeNormalized.pro_discount_pct === 20, 'edge normalizer must recognize active ABAXI Studio Pro');
   assert(edgeNormalized.owned_count === 2 && edgeNormalized.owned['official.constitution'].status === 'active' && edgeNormalized.owned['official.shattered-box'].held === true, 'edge normalizer must map active and held library entitlements');
   assert(edgeNormalized.offers['official.memory-pack'].net_monthly_cents === 2000, 'edge normalizer must preserve live catalog quotes');
 
@@ -288,7 +288,7 @@ Deno.test('Site-wide public surfaces carry zero stale Prelaunch Marketplace labe
   }
 });
 
-Deno.test('Shattered Box requires Darkmatter Pro and free plugins use Enable (never Buy now)', async () => {
+Deno.test('Shattered Box requires ABAXI Studio Pro and free plugins use Enable (never Buy now)', async () => {
   const [html, indexJsonRaw] = await Promise.all([
     Deno.readTextFile('marketplace/index.html'),
     Deno.readTextFile('marketplace/index.json'),
@@ -298,11 +298,11 @@ Deno.test('Shattered Box requires Darkmatter Pro and free plugins use Enable (ne
   const sbStart = html.indexOf('data-plugin-id="official.shattered-box"');
   const sbCard = html.slice(sbStart, html.indexOf('</article>', sbStart));
   assert(sbCard.includes('data-access="darkmatter-pro"'), 'official.shattered-box card must set data-access="darkmatter-pro"');
-  assert(sbCard.includes('Requires Darkmatter Pro'), 'official.shattered-box card must display Requires Darkmatter Pro');
+  assert(sbCard.includes('Requires ABAXI Studio Pro'), 'official.shattered-box card must display Requires ABAXI Studio Pro');
   assert(!sbCard.includes('Works with Free GitHub Account'), 'official.shattered-box card must not display Works with Free GitHub Account');
 
   const sbIdx = indexJson.informational_modules.find((m: { id: string }) => m.id === 'official.shattered-box');
-  assert(sbIdx && sbIdx.account_requirement === 'Requires Darkmatter Pro', 'marketplace/index.json must mark official.shattered-box as Requires Darkmatter Pro');
+  assert(sbIdx && sbIdx.account_requirement === 'Requires ABAXI Studio Pro', 'marketplace/index.json must mark official.shattered-box as Requires ABAXI Studio Pro');
 
   const starterStart = html.indexOf('data-plugin-id="official.handoff"');
   const starterCard = html.slice(starterStart, html.indexOf('</article>', starterStart));
@@ -339,5 +339,18 @@ Deno.test('Shattered Box requires Darkmatter Pro and free plugins use Enable (ne
     normalizeStorefrontState({ authenticated: true, github_login: 'builder', darkmatter_pro_active: false }),
     [],
   );
-  assert(sbAuthedNoPro && sbAuthedNoPro.requires_pro_upgrade === true, 'official.shattered-box must require Darkmatter Pro when user lacks Pro');
+  assert(sbAuthedNoPro && sbAuthedNoPro.requires_pro_upgrade === true, 'official.shattered-box must require ABAXI Studio Pro when user lacks Pro');
+});
+
+Deno.test('Marketplace opens only unambiguous individual purchases and preserves sign-in callbacks', () => {
+  for (const suffix of ['', '&scope=individual']) {
+    const boot = extractAuthBootstrapParams('?buy=official.memory-pack' + suffix);
+    assert(boot.buy_plugin_id === 'official.memory-pack' && !boot.rejected_buy, 'individual link rejected');
+  }
+  for (const suffix of ['&scope=repo_team', '&scope=org', '&scope=', '&scope=individual&scope=org',
+    '&buy=official.memory-pack', '&scope=individual&scope=individual']) {
+    const boot = extractAuthBootstrapParams('?buy=official.memory-pack' + suffix, '#auth_code=mock_return');
+    assert(!boot.buy_plugin_id && boot.rejected_buy, 'unsupported scope fell back to individual');
+    assert(boot.auth_code === 'mock_return', 'purchase rejection must not erase the OAuth callback');
+  }
 });

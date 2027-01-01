@@ -208,10 +208,10 @@ Deno.test('#235 Open specification pages match site design system, SHA-256 CSS c
 
     // Standard site chrome continuity (Products dropdown order & Trust footer)
     const dropdown = html.match(/<div class="nav-dropdown-menu"[\s\S]*?<\/div>/)?.[0] ?? '';
-    const dmPos = dropdown.indexOf('https://decapodlabs.ai/darkmatter/');
+    const dmPos = dropdown.indexOf('https://abaxistudio.com/');
     const decPos = dropdown.indexOf('/decapod.html');
     const clackPos = dropdown.indexOf('/clack/index.html');
-    assert(dmPos > 0 && decPos > dmPos && clackPos > decPos, `${page.path} Products dropdown must preserve Darkmatter, Decapod, Clack ordering`);
+    assert(dmPos > 0 && decPos > dmPos && clackPos > decPos, `${page.path} Products dropdown must preserve ABAXI Studio, Decapod, Clack ordering`);
     assert(html.includes('/trust/index.html') && html.includes('Trust &amp; Privacy'), `${page.path} footer must link to /trust/index.html`);
 
     // Verify every local href/src resolves to an existing non-empty file and valid fragment target

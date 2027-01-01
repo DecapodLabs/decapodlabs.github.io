@@ -8,16 +8,26 @@ async function sha256Hex(bytes: Uint8Array): Promise<string> {
   return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests and provenance', async () => {
+Deno.test('Published Cloud web bundle requires a clean Git source', async () => {
+  const manifest = JSON.parse(await Deno.readTextFile('cloud-app-manifest.json'));
+  assert(manifest.source_clean === true, 'source_clean === true');
+});
+
+Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests and routes', async () => {
   const manifestRaw = await Deno.readTextFile('cloud-app-manifest.json');
   const manifest = JSON.parse(manifestRaw);
 
   assert(manifest.version === 1, 'manifest version === 1');
   assert(manifest.product === 'decapod-cloud-web', 'manifest product === decapod-cloud-web');
   assert(manifest.contract_version === 1, 'manifest contract_version === 1');
-  assert(manifest.asset_release === '20261225-darkmatter-153-pricing-polish', 'manifest asset_release');
+  const isStudio = manifest.asset_release === '20261231-abaxi-studio-portal-1';
+  assert(isStudio ? manifest.publication_profile === 'abaxi-identity'
+    : manifest.asset_release === '20261225-darkmatter-153-pricing-polish' && manifest.publication_profile === undefined,
+    'expected the reviewed 106-file account bundle for this release');
+  assert(!Object.keys(manifest.files).some(path => path.startsWith('marketplace/')), 'the site owns Marketplace');
+  const accountPath = isStudio ? '/admin/' : '/darkmatter/';
+  const accountCanonical = '<link rel="canonical" href="https://decapodlabs.ai' + accountPath + '">';
   assert(typeof manifest.source_revision === 'string' && /^[a-f0-9]{40}$/.test(manifest.source_revision), 'source_revision 40-char git SHA');
-  assert(manifest.source_clean === true, 'source_clean === true');
   assert(manifest.files && typeof manifest.files === 'object', 'manifest.files object present');
 
   const sharedRoot = 'darkmatter/morphogenesis/';
@@ -160,15 +170,15 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
     assert(new Set(ids).size === ids.length, `${htmlRel} must contain zero duplicate element IDs`);
   }
 
-  // Legacy /cloud/ and /signup/ routes perform parameter-preserving canonical handoff to /darkmatter/
+  // Legacy /cloud/ and /signup/ routes perform parameter-preserving account handoff
   for (const legacyPath of ['cloud/index.html', 'signup/index.html']) {
     const html = await Deno.readTextFile(legacyPath);
     assert(html.includes('<meta name="robots" content="noindex,nofollow">'), `${legacyPath} must declare noindex,nofollow as legacy handoff route`);
-    assert(html.includes('<link rel="canonical" href="https://decapodlabs.ai/darkmatter/">'), `${legacyPath} must declare canonical link to https://decapodlabs.ai/darkmatter/`);
+    assert(html.includes(accountCanonical), `${legacyPath} must use the correct account origin and path`);
     assert(!/<meta[^>]+http-equiv=["']refresh["']/i.test(html), `${legacyPath} must not use meta-refresh redirect (must preserve query/hash via legacy-handoff.js)`);
     assert(html.includes(`/shared/legacy-handoff.js?v=${manifest.asset_release}`), `${legacyPath} must load versioned shared/legacy-handoff.js`);
     assert(html.includes('data-decapod-legacy-handoff="true"'), `${legacyPath} must declare data-decapod-legacy-handoff="true"`);
-    assert(html.includes('href="/darkmatter/index.html"'), `${legacyPath} must expose accessible /darkmatter/index.html fallback link`);
+    assert(html.includes(isStudio ? 'href="https://abaxistudio.com/#settings" rel="noreferrer"' : 'href="/darkmatter/index.html"'), `${legacyPath} must expose an accessible fallback`);
     assert(html.includes('/trust/index.html') && html.includes('Trust &amp; Privacy'), `${legacyPath} must preserve /trust/index.html link`);
     assert(!/UNDER WRAPS|coming soon|opening soon|\$550|\bV10\b/i.test(html), `${legacyPath} must not contain pre-launch placeholders, $550, or V10 references`);
   }
@@ -192,31 +202,57 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   }
   assert(!legacyHandoffJs.includes('\u2014') && !/\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write|localStorage|serviceWorker)\b/.test(legacyHandoffJs), 'shared/legacy-handoff.js must contain zero unsafe DOM sinks, storage, or em-dashes');
 
-  // Canonical /darkmatter/ indexable unified web app + noindex legacy admin aliases
   const dmIndexHtml = await Deno.readTextFile('darkmatter/index.html');
-  assert(!dmIndexHtml.includes('noindex,nofollow'), 'darkmatter/index.html must be indexable (no noindex,nofollow)');
-  assert(dmIndexHtml.includes('<link rel="canonical" href="https://decapodlabs.ai/darkmatter/">'), 'darkmatter/index.html must declare canonical URL https://decapodlabs.ai/darkmatter/');
-  assert(dmIndexHtml.includes('id="dm-preview-access-popover" popover'), 'sign-in has a dismissible workspace popover');
-  assert(dmIndexHtml.includes('id="dm-preview-film-popover" popover') && dmIndexHtml.includes('popovertarget="dm-preview-film-popover"'), 'public preview has a keyboard-accessible film popover with dismiss control');
-  assert(!/<iframe\b/i.test(dmIndexHtml), 'opening the preview does not embed the third-party player');
-  assert(dmIndexHtml.includes(`admin.js?v=${manifest.asset_release}&amp;preview=film-dock`), 'preview pins the changed portal host script');
-  for (const socialMeta of [
-    '<meta property="og:type" content="website">',
-    '<meta property="og:site_name" content="Decapod Labs">',
-    '<meta property="og:url" content="https://decapodlabs.ai/darkmatter/">',
-    '<meta property="og:image" content="https://decapodlabs.ai/assets/darkmatter-v5.0.0-whole-system.webp">',
-    '<meta name="twitter:card" content="summary_large_image">',
-    '<meta name="twitter:image" content="https://decapodlabs.ai/assets/darkmatter-v5.0.0-whole-system.webp">',
-  ]) {
-    const idx = dmIndexHtml.indexOf(socialMeta);
-    const canonicalIdx = dmIndexHtml.indexOf('<link rel="canonical" href="https://decapodlabs.ai/darkmatter/">');
-    assert(idx !== -1 && idx < canonicalIdx, `darkmatter/index.html must include ${socialMeta} before canonical link`);
+  assert(dmIndexHtml.includes('id="dm-preview-access-popover" popover'), 'account sign-in retains a dismissible popover');
+  assert(!/<iframe\b/i.test(dmIndexHtml), 'the account handoff does not embed third-party media');
+  assert(dmIndexHtml.includes(`admin.js?v=${manifest.asset_release}&amp;preview=film-dock`), 'versioned account host');
+  if (isStudio) {
+    assert(dmIndexHtml.includes('<meta name="robots" content="noindex,nofollow">') &&
+      dmIndexHtml.includes('<link rel="canonical" href="https://abaxistudio.com/">') &&
+      dmIndexHtml.includes('href="https://abaxistudio.com/" rel="noreferrer">Open ABAXI Studio</a>') &&
+      !dmIndexHtml.includes('dm-preview-film-popover') && !dmIndexHtml.includes('darkmatter-v5.0.0-whole-system.webp'),
+      'the retired route only supports compatibility and points visitors to ABAXI Studio');
+    const host = await Deno.readTextFile('admin/admin.js');
+    assert(host.includes('studioLaunchTarget(location)') && host.includes('location.replace(launchTarget)'),
+      'the mounted host applies the launch target before opening the account UI');
+    const runtime: Record<string, unknown> = { URL, URLSearchParams, TextEncoder, crypto, setTimeout, clearTimeout };
+    for (const source of [await Deno.readTextFile('cloud-flow.js'), host]) {
+      new Function('globalThis', 'window', 'self', source)(runtime, runtime, runtime);
+    }
+    const { studioLaunchTarget } = runtime.DecapodAdminApp as { studioLaunchTarget: (url: URL) => string | null };
+    const root = 'https://abaxistudio.com/';
+    for (const entry of ['/darkmatter', '/admin']) {
+      for (const ending of ['', '/', '/index.html']) {
+        const url = new URL(entry + ending, 'https://decapodlabs.ai');
+        assert(studioLaunchTarget(url) === (entry === '/admin' ? root + '#settings' : root), 'fixed product or settings destination');
+        for (const suffix of ['?intent=onboard', '?code=sample', '#feature=team-sharing', '#invite=sample', '?org=sample']) {
+          assert(studioLaunchTarget(new URL(url.href + suffix)) === null, 'stateful links must stay on the account origin');
+        }
+      }
+    }
+  } else {
+    assert(!dmIndexHtml.includes('noindex,nofollow'), 'darkmatter/index.html must be indexable (no noindex,nofollow)');
+    assert(dmIndexHtml.includes('<link rel="canonical" href="https://decapodlabs.ai/darkmatter/">'), 'darkmatter/index.html must declare canonical URL https://decapodlabs.ai/darkmatter/');
+    assert(dmIndexHtml.includes('id="dm-preview-film-popover" popover') && dmIndexHtml.includes('popovertarget="dm-preview-film-popover"'), 'public preview has a keyboard-accessible film popover with dismiss control');
+    for (const socialMeta of [
+      '<meta property="og:type" content="website">',
+      '<meta property="og:site_name" content="Decapod Labs">',
+      '<meta property="og:url" content="https://decapodlabs.ai/darkmatter/">',
+      '<meta property="og:image" content="https://decapodlabs.ai/assets/darkmatter-v5.0.0-whole-system.webp">',
+      '<meta name="twitter:card" content="summary_large_image">',
+      '<meta name="twitter:image" content="https://decapodlabs.ai/assets/darkmatter-v5.0.0-whole-system.webp">',
+    ]) {
+      const idx = dmIndexHtml.indexOf(socialMeta);
+      const canonicalIdx = dmIndexHtml.indexOf('<link rel="canonical" href="https://decapodlabs.ai/darkmatter/">');
+      assert(idx !== -1 && idx < canonicalIdx, `darkmatter/index.html must include ${socialMeta} before canonical link`);
+    }
+
   }
 
   for (const legacyAdminPath of ['cloud/admin/index.html', 'admin/index.html']) {
     const html = await Deno.readTextFile(legacyAdminPath);
     assert(html.includes('<meta name="robots" content="noindex,nofollow">'), `${legacyAdminPath} must declare noindex,nofollow`);
-    assert(html.includes('<link rel="canonical" href="https://decapodlabs.ai/darkmatter/">'), `${legacyAdminPath} must declare canonical URL https://decapodlabs.ai/darkmatter/`);
+    assert(html.includes(accountCanonical), `${legacyAdminPath} must use the correct account origin and path`);
   }
 
   for (const appPath of ['darkmatter/index.html', 'cloud/admin/index.html', 'admin/index.html']) {
@@ -436,15 +472,20 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
   const indexHtml = await Deno.readTextFile('index.html');
   assert(indexHtml.includes('id="quickstart"'), 'index.html must preserve Decapod Local account-free #quickstart flow');
   assert(
-    indexHtml.includes('href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>'),
-    'index.html hero and closing CTA must link directly to https://decapodlabs.ai/darkmatter/',
+    indexHtml.includes('href="https://abaxistudio.com/">Open ABAXI Studio <span aria-hidden="true">→</span></a>'),
+    'index.html hero and closing CTA must link directly to https://abaxistudio.com/',
   );
   assert(!indexHtml.includes('https://decapodlabs.ai/pricing') && !indexHtml.includes('https://decapodlabs.ai/cloud/'), 'index.html must retire legacy /pricing and /cloud/ CTAs');
 
   for (const sitePage of ['products.html', 'decapod.html', 'clack/index.html', 'tbop.html', 'tecr.html', 'teea.html', 'trwa.html', 'trust/index.html', 'offerings.html', 'sitemap.xml', 'llms.txt']) {
     const content = await Deno.readTextFile(sitePage);
     assert(!content.includes('https://decapodlabs.ai/pricing.html') && !content.includes('https://decapodlabs.ai/cloud/'), `${sitePage} must not point to legacy /pricing.html or /cloud/`);
-    assert(content.includes('https://decapodlabs.ai/darkmatter/'), `${sitePage} must reference canonical https://decapodlabs.ai/darkmatter/`);
+    assert(!content.includes('https://decapodlabs.ai/darkmatter/'), `${sitePage} links to retired product page`);
+    if (sitePage === 'sitemap.xml') {
+      assert(!content.includes('<loc>https://abaxistudio.com/'), 'Sitemap may only advertise this site');
+    } else {
+      assert(content.includes('https://abaxistudio.com/'), `${sitePage} must link to ABAXI Studio`);
+    }
   }
 
   for (const removedInternalPath of [
@@ -539,7 +580,7 @@ Deno.test('The Cloud renderer name is portable and source locators remain privat
 
   for (const source of ['index.html', 'llms.txt']) {
     const text = await Deno.readTextFile(source);
-    assert(text.includes('https://github.com/DecapodLabs/darkmatter-releases/releases'), 'retain public downloads');
+    assert(text.includes('https://abaxistudio.com/') && text.includes('https://github.com/DecapodLabs/homebrew-tap'), 'retain browser launch and verifiable local tools');
     assert(!containsRendererSourceLocator(text), `${source} contains a source locator`);
   }
   const index = JSON.parse(await Deno.readTextFile('docs/search-index.json'));
@@ -656,7 +697,7 @@ Deno.test('Decapod page explains cross-task evolving context with verified CLI/R
     'is-not-demonstrated">not demonstrated',
     'is-qualified">isolated full-stack qualified',
     'is-gated">hosted rollout gated',
-    'repo.backend = "darkmatter"',
+    'Shared cross-machine ABAXI Studio context',
     'What is shared across tasks',
     'What stays strictly isolated',
     'What happens on contradiction',
@@ -779,4 +820,20 @@ Deno.test('Selective-disclosure boundary controls guard public site surfaces wit
     violations.push(...scanSelectiveDisclosureSurface(rel, text, rel.endsWith('.html')));
   }
   assert(violations.length === 0, `selective-disclosure boundary violation(s): ${violations.join(', ')}`);
+});
+
+Deno.test('Public launches leave referral and account state on the original site', async () => {
+  for (const page of ['index.html', 'products.html', 'marketplace/index.html', 'docs/index.html',
+    'docs/darkmatter/index.html', 'enterprise/index.html', 'contact/index.html',
+    'trust/index.html', 'offerings.html', 'whole-system/index.html']) {
+    const html = await Deno.readTextFile(page);
+    assert(html.includes('<meta name="referrer" content="no-referrer">'), page + ' must suppress the referrer');
+    assert(html.includes('href="https://abaxistudio.com/"') &&
+      !/https:\/\/abaxistudio\.com\/(?!#settings")[?#]/.test(html), page + ' must launch without account or referral data');
+  }
+  const contact = await Deno.readTextFile('contact/index.html');
+  assert(contact.includes('<strong>Pro seats &amp; billing:</strong> <a href="https://abaxistudio.com/#settings">'), 'general settings open in the Studio with no account data');
+  const products = await Deno.readTextFile('products.html');
+  assert(products.includes('/assets/abaxi-studio-preview.png') && products.includes('SAMPLE DATA') &&
+    !products.includes('darkmatter-v5.0.0-whole-system.webp'), 'only a disclosed Studio sample appears on the product card');
 });

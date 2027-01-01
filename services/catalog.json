@@ -29,7 +29,7 @@
       ],
       "exclusions": [
         "Production application code implementation or multi-repository migrations",
-        "Darkmatter Pro software licenses (contracted separately if selected)",
+        "ABAXI Studio Pro software licenses (contracted separately if selected)",
         "Third-party compliance certifications or penetration testing"
       ],
       "acceptance_criteria": [
@@ -63,7 +63,7 @@
       "exclusions": [
         "Direct production patching or ongoing incident response staffing",
         "Formal external SOC 2, ISO 27001, or regulatory certification sign-off",
-        "Darkmatter Pro subscription seats (licensed separately when needed)"
+        "ABAXI Studio Pro subscription seats (licensed separately when needed)"
       ],
       "acceptance_criteria": [
         "Critical repositories, build/CI contracts, and secret/egress boundaries in scope are audited",
@@ -129,7 +129,7 @@
       "exclusions": [
         "Unbounded staff augmentation or feature delivery outside the agreed pilot repositories",
         "Custom model pretraining or proprietary foundation-model hosting",
-        "Optional Darkmatter Pro seats beyond local-first open-source tooling (contracted separately)"
+        "Optional ABAXI Studio Pro seats beyond local-first open-source tooling (contracted separately)"
       ],
       "acceptance_criteria": [
         "Pilot SOW scope (1-3 target repositories and team cohort) executed across all four weekly milestones",

@@ -158,7 +158,7 @@
         timeZone: tz,
         directUrl: null,
         headline: 'Direct calendar availability pending founder slot publication',
-        detail: 'Decapod Labs does not display synthetic or invented time slots. Until the founder-approved scheduling calendar is connected, use GitHub Discussions for guided setup or repository questions, or start free locally and self-serve Darkmatter Pro immediately.',
+        detail: 'Decapod Labs does not display synthetic or invented time slots. Until the founder-approved scheduling calendar is connected, use GitHub Discussions for guided setup or repository questions, or start free locally and self-serve ABAXI Studio Pro immediately.',
       };
     }
     if (cfg.embedBlocked === true) {
@@ -192,7 +192,7 @@
       reason: 'approved',
       timeZone: tz,
       directUrl: check.url,
-      headline: 'Select a time for a 30-minute Darkmatter walkthrough',
+      headline: 'Select a time for a 30-minute ABAXI Studio walkthrough',
       detail: 'Times are shown in your detected timezone (' + tz + '). No Decapod account required; confirmation includes meeting link, cancellation, and rescheduling.',
     };
   }

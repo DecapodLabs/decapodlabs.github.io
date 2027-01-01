@@ -55,12 +55,6 @@
   }
 
   const installMeta = Object.freeze({
-    brew: {
-      command: "brew install decapodlabs/tap/darkmatter && darkmatter",
-      note: "macOS 14+ Apple Silicon workspace (Darkmatter with Decapod, Memoria, Amnion, and Pincher built in). Offline read-only mode: darkmatter --repo . --read-only.",
-      href: "https://github.com/DecapodLabs/homebrew-tap",
-      label: "Homebrew tap ↗"
-    },
     homebrew: {
       command: "brew install DecapodLabs/tap/decapod",
       note: "Installs AI-native Decapod (with Memoria built in) for your coding agents on macOS & Linux. You never run decapod manually; tell your agent: use decapod in this repo",
@@ -100,26 +94,23 @@
   const copyStatus = document.getElementById("copyStatus");
   const commandNode = document.getElementById("installCommand");
   const homebrewButton = document.getElementById("installHomebrew");
-  const brewButton = document.getElementById("installBrew");
   const memoriaButton = document.getElementById("installMemoria");
   const binstallButton = document.getElementById("installBinstall");
   const cargoButton = document.getElementById("installCargo");
   const nixButton = document.getElementById("installNix");
   const sourceLink = document.getElementById("installSource");
-  let selectedInstall = brewButton?.classList?.contains?.("is-active") ? "brew" : "homebrew";
+  let selectedInstall = "homebrew";
 
   function selectInstall(method) {
     if (!Object.prototype.hasOwnProperty.call(installMeta, method)) return;
     selectedInstall = method;
     const item = installMeta[method];
     if (commandNode) commandNode.textContent = item.command;
-    brewButton?.classList.toggle("is-active", method === "brew");
     homebrewButton?.classList.toggle("is-active", method === "homebrew");
     memoriaButton?.classList.toggle("is-active", method === "memoria");
     binstallButton?.classList.toggle("is-active", method === "binstall");
     cargoButton?.classList.toggle("is-active", method === "cargo");
     nixButton?.classList.toggle("is-active", method === "nix");
-    brewButton?.setAttribute("aria-pressed", String(method === "brew"));
     homebrewButton?.setAttribute("aria-pressed", String(method === "homebrew"));
     memoriaButton?.setAttribute("aria-pressed", String(method === "memoria"));
     binstallButton?.setAttribute("aria-pressed", String(method === "binstall"));
@@ -137,7 +128,6 @@
     if (copyStatus) copyStatus.textContent = item.note;
   }
 
-  brewButton?.addEventListener("click", () => selectInstall("brew"));
   homebrewButton?.addEventListener("click", () => selectInstall("homebrew"));
   memoriaButton?.addEventListener("click", () => selectInstall("memoria"));
   binstallButton?.addEventListener("click", () => selectInstall("binstall"));
@@ -155,9 +145,7 @@
       copy.classList?.add?.("is-copied");
       copy.closest?.(".install-shell")?.classList?.add?.("is-copied");
       if (copyStatus) {
-        copyStatus.textContent = selectedInstall === "brew"
-          ? "Copied to clipboard. Paste in your shell to install and open Darkmatter."
-          : "Copied to clipboard. Install once so your coding agents can operate it.";
+        copyStatus.textContent = "Copied to clipboard. Install once so your coding agents can operate it.";
       }
     } catch {
       if (commandNode) {
@@ -536,7 +524,7 @@
       Number.isInteger(data.monthly_usd) && data.monthly_usd > 0 &&
       Number.isInteger(data.annual_usd) && data.annual_usd > 0 &&
       Number.isInteger(data.default_repositories) && data.default_repositories === 1 &&
-      typeof data.application_url === "string" && data.application_url.startsWith("https://decapodlabs.ai/darkmatter/")
+      typeof data.application_url === "string" && data.application_url.startsWith("https://decapodlabs.ai/admin/")
     );
   }
 
@@ -658,7 +646,7 @@
         const p = document.createElement("p");
         p.textContent = tfEvidenceValid
           ? twelveFramesDescriptions[node]
-          : "Twelve Frames evidence JSON could not be verified. Inspect assets/darkmatter-v5.0.0-evidence.json directly.";
+          : "Twelve Frames evidence JSON could not be verified. See the linked evidence file for the recorded change.";
         inspector.replaceChildren(p);
       }
     }
@@ -1372,7 +1360,7 @@
       const title = document.createElement("h2");
       title.id = "dlTalkDrawerTitle";
       title.className = "dl-talk-title";
-      title.textContent = "Talk about Darkmatter";
+      title.textContent = "Talk about ABAXI Studio";
 
       const who = document.createElement("span");
       who.className = "dl-talk-who";
@@ -1384,7 +1372,7 @@
 
       const sub = document.createElement("p");
       sub.className = "dl-talk-sub";
-      sub.textContent = "Darkmatter walkthrough & team rollout";
+      sub.textContent = "ABAXI Studio walkthrough & team rollout";
 
       headText.appendChild(headRow);
       headText.appendChild(sub);
@@ -1401,8 +1389,8 @@
 
       const startPro = document.createElement("a");
       startPro.className = "dl-talk-pro-cta";
-      startPro.href = "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=web&seats=1&billing=month";
-      startPro.textContent = "Start Darkmatter Pro (" + "$" + "50/mo) →";
+      startPro.href = "https://decapodlabs.ai/admin/?intent=onboard&purchase_contract=darkmatter_pro&source=web&seats=1&billing=month";
+      startPro.textContent = "Start ABAXI Studio Pro (" + "$" + "50/mo) →";
 
       const extLink = document.createElement("a");
       extLink.className = "dl-talk-ext";
@@ -1500,7 +1488,7 @@
 
           const footerClip = document.createElement("div");
           footerClip.className = "dl-cal-mask dl-cal-mask-footer";
-          footerClip.innerHTML = "<span>30-min Darkmatter walkthrough · Direct video link sent on confirmation · No repository credentials requested</span>";
+          footerClip.innerHTML = "<span>30-min ABAXI Studio walkthrough · Direct video link sent on confirmation · No repository credentials requested</span>";
 
           iframe.addEventListener("load", () => {
             if (loading) loading.hidden = true;
@@ -1577,7 +1565,7 @@
         '<div class="dl-native-cal-picked" data-picked></div>' +
         '<label>Name<input name="name" required maxlength="120" autocomplete="name" placeholder="Your name"></label>' +
         '<label>Work email<input name="email" type="email" required maxlength="200" autocomplete="email" placeholder="you@company.com"></label>' +
-        '<label>Topic (optional, no credentials)<input name="topic" maxlength="400" placeholder="Multi-agent governance, Darkmatter Pro, architecture"></label>' +
+        '<label>Topic (optional, no credentials)<input name="topic" maxlength="400" placeholder="Multi-agent governance, ABAXI Studio Pro, architecture"></label>' +
         '<div class="dl-native-cal-form-actions"><button type="submit" class="btn btn-dm-blue">Confirm 30-min call →</button><span class="dl-native-cal-status" data-status role="status"></span></div>';
 
       function paint() {
@@ -1641,7 +1629,7 @@
       hostHead.className = "dl-native-cal-host";
       hostHead.innerHTML =
         '<img src="/assets/decapod-labs-mark.png" alt="" width="44" height="44">' +
-        '<div><strong>Decapod Labs · Darkmatter Walkthrough</strong><span>30 min · Live video link sent on confirmation · ' + tz + '</span></div>';
+        '<div><strong>Decapod Labs · ABAXI Studio Walkthrough</strong><span>30 min · Live video link sent on confirmation · ' + tz + '</span></div>';
 
       shell.appendChild(hostHead);
       shell.appendChild(rail);
@@ -1717,20 +1705,19 @@
       const CMD_ITEMS = [
         { title: "Decapod Marketplace", sub: "Signed Official Decapod Plugins · Third-party publishing coming soon", tag: "STORE", href: "/marketplace/" },
         { title: "Decapod Labs Services", sub: "Assessments, 30-day pilot, custom AI engineering & fractional CTO", tag: "SERVICES", href: "/services/" },
-        { title: "Install Darkmatter · Free Local", sub: "brew install decapodlabs/tap/darkmatter && darkmatter", tag: "INSTALL", href: "/#quickstart" },
-        { title: "Start Darkmatter Pro (" + "$" + "50/mo)", sub: "Direct purchase checkout · " + "$" + "50/mo Contributor · " + "$" + "20/mo Observer", tag: "ACTION", href: "https://decapodlabs.ai/darkmatter/?intent=onboard&purchase_contract=darkmatter_pro&source=web&seats=1&billing=month" },
+        { title: "Start ABAXI Studio Pro (" + "$" + "50/mo)", sub: "Direct purchase checkout · " + "$" + "50/mo Contributor · " + "$" + "20/mo Observer", tag: "ACTION", href: "https://decapodlabs.ai/admin/?intent=onboard&purchase_contract=darkmatter_pro&source=web&seats=1&billing=month" },
         { title: "Pricing & Purchasing Estimator", sub: "Model multi-repo seats, annual 8% savings & approval briefs", tag: "PRICING", href: "/pricing/" },
-        { title: "Explore Darkmatter in browser", sub: "Know your software · Live spatial engineering plane", tag: "ACTION", href: "https://decapodlabs.ai/darkmatter/" },
+        { title: "Explore ABAXI Studio in browser", sub: "Know your software · Live spatial engineering plane", tag: "ACTION", href: "https://abaxistudio.com/" },
         { title: "Book 30-min call", sub: "Drop down live scheduling drawer right here", tag: "ACTION", action: "talk" },
         { title: "GATE: Cross-Host Governance Proof", sub: "Founder research essay · Omnigent + Decapod + Memoria", tag: "ESSAY", href: "/gate/" },
-        { title: "Darkmatter", sub: "Spatial workspace & change provenance", tag: "PRODUCT", href: "https://decapodlabs.ai/darkmatter/" },
+        { title: "ABAXI Studio", sub: "Spatial workspace & change provenance", tag: "PRODUCT", href: "https://abaxistudio.com/" },
         { title: "Decapod Kernel", sub: "AI-native governance kernel operated by coding agents", tag: "PRODUCT", href: "/decapod.html" },
         { title: "Clack for macOS", sub: "Playable deep-sea multi-agent workshop", tag: "PRODUCT", href: "/clack/index.html" },
         { title: "Memoria", sub: "AI-native Git second brain operated by your agents", tag: "PRODUCT", href: "/docs/memoria/" },
         { title: "Amnion", sub: "Terminal UI for governed agent work", tag: "PRODUCT", href: "/docs/darkmatter/amnion-and-tui/" },
-        { title: "All Products", sub: "Compare Darkmatter, Decapod, Clack & Memoria", tag: "PAGE", href: "/products.html" },
+        { title: "All Products", sub: "Compare ABAXI Studio, Decapod, Clack & Memoria", tag: "PAGE", href: "/products.html" },
         { title: "For Engineering Teams", sub: "Shared custody rollout & commercial matrix", tag: "PAGE", href: "/enterprise/" },
-        { title: "Documentation Hub", sub: "Guides for Memoria, Decapod & Darkmatter", tag: "DOCS", href: "/docs/" },
+        { title: "Documentation Hub", sub: "Guides for Memoria, Decapod & ABAXI Studio", tag: "DOCS", href: "/docs/" },
         { title: "Research & Essays", sub: "Technical reports, cases & founder thesis", tag: "RESEARCH", href: "/research/" },
         { title: "The Last Rollback", sub: "Synthetic rollback policy study & replay", tag: "RESEARCH", href: "/research/rollback/" },
         { title: "Benchmarks & Evaluations", sub: "Recorded benchmark & verification artifacts", tag: "RESEARCH", href: "/research/benchmarks/" },
@@ -1980,7 +1967,7 @@
             '<div class="dl-mobile-nav-links">' +
               '<a class="dl-mobile-nav-featured" href="/marketplace/">Marketplace</a>' +
               '<a class="dl-mobile-nav-featured" href="/services/">Services</a>' +
-              '<a href="/#quickstart">Install Darkmatter · Free</a>' +
+              '<a href="https://abaxistudio.com/">Open ABAXI Studio</a>' +
               '<a href="/#features">Capabilities</a>' +
               '<a href="/#architecture">Architecture</a>' +
               '<a href="/products.html">All Products</a>' +
@@ -1996,7 +1983,7 @@
           componentsSection.innerHTML =
             '<span class="dl-mobile-nav-eyebrow">COMPONENTS</span>' +
             '<div class="dl-mobile-nav-products">' +
-              '<a href="https://decapodlabs.ai/darkmatter/"><img src="/assets/icons/darkmatter-mark.webp" alt="" width="24" height="24"><span><strong>Darkmatter</strong><small>Spatial workspace &amp; provenance</small></span></a>' +
+              '<a href="https://abaxistudio.com/"><img src="/assets/icons/abaxi-studio.svg" alt="" width="24" height="24"><span><strong>ABAXI Studio</strong><small>Spatial workspace &amp; provenance</small></span></a>' +
               '<a href="/decapod.html"><img src="/assets/icons/decapod.webp?v=b130270d" alt="" width="24" height="24"><span><strong>Decapod</strong><small>Agent-operated governance kernel</small></span></a>' +
               '<a href="/#memoria"><img src="/assets/icons/memoria.webp" alt="" width="24" height="24"><span><strong>Memoria</strong><small>Agent-operated Git second brain</small></span></a>' +
               '<a href="/docs/darkmatter/amnion-and-tui/"><img src="/assets/icons/amnion.webp" alt="" width="24" height="24"><span><strong>Amnion</strong><small>Terminal UI for governed agent work</small></span></a>' +
@@ -2006,9 +1993,9 @@
           const ctaSection = document.createElement("div");
           ctaSection.className = "dl-mobile-nav-cta";
           ctaSection.innerHTML =
-            '<a class="btn btn-dm-blue" href="https://decapodlabs.ai/darkmatter/?intent=onboard&amp;purchase_contract=darkmatter_pro&amp;source=web&amp;seats=1&amp;billing=month">Get Darkmatter Pro →</a>' +
+            '<a class="btn btn-dm-blue" href="https://decapodlabs.ai/admin/?intent=onboard&amp;purchase_contract=darkmatter_pro&amp;source=web&amp;seats=1&amp;billing=month">Get ABAXI Studio Pro →</a>' +
             '<a class="btn btn-ghost-dark" href="/pricing/">Estimate team cost →</a>' +
-            '<a class="btn btn-ghost-dark" href="https://decapodlabs.ai/darkmatter/">Explore in browser →</a>' +
+            '<a class="btn btn-ghost-dark" href="https://abaxistudio.com/">Explore in browser →</a>' +
             '<a class="btn btn-ghost-dark" href="/contact/" data-dl-mobile-talk>Talk to us →</a>';
 
           drawerBody.appendChild(ctaSection);

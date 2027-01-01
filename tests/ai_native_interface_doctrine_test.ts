@@ -1,6 +1,6 @@
 // Regression & negative-control test enforcing the strict Human vs. AI-Native Interface
 // and BYOH/BYOA doctrine across decapodlabs.ai:
-// - Humans work through Darkmatter (with Decapod and Memoria built in), Amnion, Pincher,
+// - Humans work through ABAXI Studio (with Decapod and Memoria on the local host), Amnion, Pincher,
 //   Clack, GitHub PRs, or their own coding harness/agent (Claude Code, Codex, Cursor,
 //   Antigravity, OpenCode).
 // - Under no circumstances do humans run `decapod` or `memoria` commands from a terminal;
@@ -91,11 +91,11 @@ Deno.test('Homepage, Products, Decapod, Enterprise, Assurance, main.js, and llms
 
   // Homepage #features, #quickstart, #components, and #memoria
   assert(
-    indexHtml.includes('Work in Darkmatter (with Decapod and Memoria built in) or your own coding harness (Claude Code, Codex, Cursor, Antigravity, OpenCode). Decapod and Memoria are AI-native substrates operated entirely by your agents, never manually in a terminal.'),
-    'index.html #features must state Darkmatter + BYOH/BYOA for humans and agent-only AI-native framing for Decapod and Memoria',
+    indexHtml.includes('Work in ABAXI Studio (with Decapod and Memoria on the local host) or your own coding harness (Claude Code, Codex, Cursor, Antigravity, OpenCode). Decapod and Memoria are AI-native substrates operated entirely by your agents, never manually in a terminal.'),
+    'index.html #features must state ABAXI Studio + BYOH/BYOA for humans and agent-only AI-native framing for Decapod and Memoria',
   );
   assert(
-    indexHtml.includes('Install Darkmatter or standalone agent substrates') &&
+    indexHtml.includes('Install Decapod or Memoria locally') &&
       indexHtml.includes('keep your own coding harness (Claude Code, Codex, Cursor, Antigravity, OpenCode) and install standalone <strong>Decapod</strong> (with Memoria) or <strong>Memoria</strong>'),
     'index.html #quickstart must clarify installing binaries for agents and BYOH/BYOA compatibility',
   );
@@ -107,8 +107,8 @@ Deno.test('Homepage, Products, Decapod, Enterprise, Assurance, main.js, and llms
 
   // Products page lead, covalent stack, and product cards
   assert(
-    productsHtml.includes('Open <strong>Darkmatter</strong> to steer software and review proof (with <strong>Decapod</strong> and <strong>Memoria</strong> built in), or keep your own coding harness while your agents operate standalone <strong>Decapod</strong> (with Memoria) or <strong>Memoria</strong> directly in any repository. Free locally; paid access is required for hosted team custody.'),
-    'products.html hero lead must frame Darkmatter + BYOH/BYOA for humans and agent-operated Decapod/Memoria',
+    productsHtml.includes('Open <strong>ABAXI Studio</strong> to steer software and review proof (with <strong>Decapod</strong> and <strong>Memoria</strong> on the local host), or keep your own coding harness while your agents operate standalone <strong>Decapod</strong> (with Memoria) or <strong>Memoria</strong> directly in any repository. Local use is free. Teams pay for shared repository access.'),
+    'products.html hero lead must frame ABAXI Studio + BYOH/BYOA for humans and agent-operated Decapod/Memoria',
   );
   assert(
     productsHtml.includes('Humans never run Decapod, Dactyl, or Memoria in a terminal.') &&
@@ -149,7 +149,7 @@ Deno.test('Negative controls fail closed if forbidden human-CLI phrases regress 
     () =>
       verifySurfaceAgainstDoctrine(
         'index.html',
-        '<p>Darkmatter ships with Decapod and Memoria built in, or run Decapod (with Memoria) or Memoria standalone from your terminal.</p>',
+        '<p>ABAXI Studio ships with Decapod and Memoria on the local host, or run Decapod (with Memoria) or Memoria standalone from your terminal.</p>',
       ),
     'from_your_terminal',
     'reintroduced "from your terminal"',
@@ -158,7 +158,7 @@ Deno.test('Negative controls fail closed if forbidden human-CLI phrases regress 
     () =>
       verifySurfaceAgainstDoctrine(
         'products.html',
-        '<p>Darkmatter includes Decapod and Memoria; run Decapod or Memoria standalone too. Both are free to run locally.</p>',
+        '<p>ABAXI Studio includes Decapod and Memoria; run Decapod or Memoria standalone too. Both are free to run locally.</p>',
       ),
     'run_decapod_or_memoria_standalone',
     'reintroduced "run Decapod or Memoria standalone"',

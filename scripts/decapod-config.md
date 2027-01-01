@@ -25,9 +25,9 @@ These settings control what `decapod init` maintains.
 | `detected_surfaces` | list | `[]` | Record detected interfaces such as Cargo or npm. |
 | `external_tracker` | bool | `false` | Require external issue references. |
 | `container_workspaces` | bool | `true` | Use container isolation for worktrees. |
-| `backend` | enum | `"local"` | Select Decapod Local or `"darkmatter"` for shared tasks. The compatibility value `"cloud"` also selects Darkmatter. |
+| `backend` | enum | `"local"` | Select Decapod Local or use the supported `"cloud"` alias for shared tasks in ABAXI Studio. |
 
-Local SQLite works offline without an account. For shared tasks, Decapod derives repository identity from the GitHub origin. See [Darkmatter sign-in and task access](decapod-task-access.md).
+Local SQLite works offline without an account. For shared tasks, Decapod derives repository identity from the GitHub origin. See [ABAXI Studio sign-in and task access](decapod-task-access.md).
 
 ## Schema Versioning
 

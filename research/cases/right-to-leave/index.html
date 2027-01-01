@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07080a">
 <title>Case Study: The Right to Leave (Mid-Task Provider Switch) · Decapod Labs</title>
@@ -25,8 +26,8 @@
 <link rel="describedby" href="/llms.txt" type="text/plain">
 <link rel="icon" type="image/png" sizes="128x128" href="/assets/favicon.png?v=b130270d">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=b130270d">
-<link rel="stylesheet" href="/styles.css?v=20261225-molecular&amp;mark=b130270d">
-<script src="/main.js?v=20261225-molecular&amp;mark=b130270d" defer></script>
+<link rel="stylesheet" href="/styles.css?v=20261225-molecular&amp;mark=b130270d&amp;abaxi=9de6a6d3b9">
+<script src="/main.js?v=20261225-molecular&amp;mark=b130270d&amp;abaxi=e3640245ae" defer></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -60,9 +61,9 @@
             <img class="nav-product-icon" src="/assets/icons/memoria.webp" alt="" width="28" height="28">
             <span class="nav-dropdown-copy"><strong>Memoria</strong><span>Agent-operated Git second brain</span></span>
           </a>
-          <a href="https://decapodlabs.ai/darkmatter/" class="nav-dropdown-item">
-            <img class="nav-product-icon" src="/assets/icons/darkmatter-mark.webp" alt="" width="28" height="28">
-            <span class="nav-dropdown-copy"><strong>Darkmatter</strong><span>Spatial workspace &amp; change provenance</span></span>
+          <a href="https://abaxistudio.com/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/abaxi-studio.svg" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>ABAXI Studio</strong><span>Spatial workspace &amp; change provenance</span></span>
           </a>
           <a href="/decapod.html" class="nav-dropdown-item">
             <img class="nav-product-icon" src="/assets/icons/decapod.webp?v=b130270d" alt="" width="28" height="28">
@@ -86,7 +87,7 @@
     <div class="nav-right-actions">
       <a class="nav-icon-link" href="https://github.com/DecapodLabs/decapod" target="_blank" rel="noopener noreferrer" aria-label="Decapod Labs on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
       <a class="nav-talk" href="/contact/">Talk to us</a>
-      <a class="nav-cta" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter <span aria-hidden="true">→</span></a>
+      <a class="nav-cta" href="https://abaxistudio.com/">Open ABAXI Studio <span aria-hidden="true">→</span></a>
     </div>
   </div>
 </header>
@@ -137,7 +138,7 @@
       <div class="dl-case-prose">
         <section id="roles" aria-labelledby="rolesHeading">
           <h2 id="rolesHeading">Humans set intent and inspect outcomes. Agents operate the kernel.</h2>
-          <p><strong>Humans do not interface with Decapod.</strong> Decapod and Memoria are AI-native substrates operated autonomously by coding agents. In this exercise, the human role is strictly bounded to three actions: stating intent to Provider A, firing Provider A mid-task, and opening Provider B on a clean clone (or inspecting committed Git records directly with standard tools like <code>git</code> and <code>jq</code>, or visually in Darkmatter).</p>
+          <p><strong>Humans do not interface with Decapod.</strong> Decapod and Memoria are AI-native substrates operated autonomously by coding agents. In this exercise, the human role is strictly bounded to three actions: stating intent to Provider A, firing Provider A mid-task, and opening Provider B on a clean clone (or inspecting committed Git records directly with standard tools like <code>git</code> and <code>jq</code>, or visually in ABAXI Studio).</p>
           <p>Every kernel call below was executed by the agent substrate under <code>decapod 0.206.0</code> and <code>memoria 0.5.5</code>, never as a manual human workflow.</p>
         </section>
 
@@ -212,7 +213,7 @@ jq '.sections.trajectory | {run_id, task_id, inspected_files, checks}' .decapod/
           <ul class="dl-clean-list">
             <li><strong>Clean clone (tested here):</strong> Carries only committed Git history, <code>.decapod/governance.json</code>, living specifications, and committed Memoria stores.</li>
             <li><strong>Same local workspace:</strong> Additionally retains local SQLite task leases (<code>.decapod/data/decapod.db</code>) and worktree state on that machine.</li>
-            <li><strong>Hosted Darkmatter Pro:</strong> Synchronizes enrolled shared repository task custody for authorized teammates; export and retention boundaries are published on <a href="/trust/#procurement-data">Trust &amp; Privacy</a>.</li>
+            <li><strong>Hosted ABAXI Studio Pro:</strong> Synchronizes enrolled shared repository task custody for authorized teammates; export and retention boundaries are published on <a href="/trust/#procurement-data">Trust &amp; Privacy</a>.</li>
           </ul>
           <p><strong>What this exercise does not prove:</strong> It is a synthetic single-script local fixture (Tier C) run on released Tier A binaries (<code>decapod 0.206.0</code>, <code>memoria 0.5.5</code>). It does not transfer provider chat transcripts, uncommitted edits, active sessions, or hosted-only history, and it does not claim production customer outcomes.</p>
           <ul class="dl-clean-list">
@@ -239,7 +240,7 @@ jq '.sections.trajectory | {run_id, task_id, inspected_files, checks}' .decapod/
         <h3>Products</h3>
         <ul>
           <li><a href="/products.html">All Products</a></li>
-          <li><a href="https://decapodlabs.ai/darkmatter/">Darkmatter →</a></li>
+          <li><a href="https://abaxistudio.com/">ABAXI Studio →</a></li>
           <li><a href="/decapod.html">Decapod Kernel</a></li>
           <li><a href="/marketplace/">Marketplace</a></li>
           <li><a href="/#memoria">Memoria</a></li>

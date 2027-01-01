@@ -1,5 +1,5 @@
 // Regression & negative-control gate for founder-directed end-user copy surgery,
-// built-in/standalone stack positioning (Darkmatter -> Decapod -> Memoria), and
+// built-in/standalone stack positioning (ABAXI Studio -> Decapod -> Memoria), and
 // P0 footer stacking-context occlusion fix above .dm-field-backdrop.
 
 const assert = (cond: unknown, msg: string) => {
@@ -41,7 +41,7 @@ Deno.test('Homepage removes VC pitch-deck eyebrows, compliance boilerplate, and 
   ]);
 
   const forbiddenHomepageStrings = [
-    'DARKMATTER BY DECAPOD LABS',
+    'ABAXI Studio BY DECAPOD LABS',
     'dm-monument-attribution',
     'dm-monument-tagline',
     'ONE FLAGSHIP EXPERIENCE',
@@ -54,7 +54,7 @@ Deno.test('Homepage removes VC pitch-deck eyebrows, compliance boilerplate, and 
     '01 · RECORDED TEST',
     '02 · INDEPENDENT CHECK',
     'ONE PRODUCT · TWO MODES',
-    'INCLUDED WITH DARKMATTER PRO · FIRST SHARED REPO',
+    'INCLUDED WITH ABAXI Studio PRO · FIRST SHARED REPO',
     'INSTALL &amp; FIRST OUTCOME',
     'INDIVIDUAL COMPONENTS · INDEPENDENT OSS ACCESS',
     'VERIFIED PUBLIC EVIDENCE',
@@ -87,7 +87,7 @@ Deno.test('Homepage removes VC pitch-deck eyebrows, compliance boilerplate, and 
     ['enterprise/index.html', enterpriseHtml],
   ] as const) {
     for (const bad of [
-      'DARKMATTER BY DECAPOD LABS ·',
+      'ABAXI Studio BY DECAPOD LABS ·',
       'One company, one thesis',
       'Authorized shared hosted repository custody',
       'secondary entry, not a separate plan',
@@ -100,27 +100,27 @@ Deno.test('Homepage removes VC pitch-deck eyebrows, compliance boilerplate, and 
     }
   }
 
-  // Talk-to-us drawer & /contact/ sell Darkmatter directly with zero 2027 security remediation or compliance-memo boilerplate
+  // Talk-to-us drawer & /contact/ sell ABAXI Studio directly with zero 2027 security remediation or compliance-memo boilerplate
   assert(
     !mainJs.includes('2027 security remediation') &&
-      mainJs.includes('Talk about Darkmatter') &&
-      mainJs.includes('Darkmatter walkthrough & team rollout'),
-    'main.js Talk-to-us drawer must sell Darkmatter directly without 2027 security remediation copy',
+      mainJs.includes('Talk about ABAXI Studio') &&
+      mainJs.includes('ABAXI Studio walkthrough & team rollout'),
+    'main.js Talk-to-us drawer must sell ABAXI Studio directly without 2027 security remediation copy',
   );
   for (const bad of [
     '2027 security remediation',
     'bounded guided setup',
     'shared repository custody',
-    'INCLUDED WITH DARKMATTER PRO · FIRST SHARED REPO',
+    'INCLUDED WITH ABAXI Studio PRO · FIRST SHARED REPO',
     'no implied SLA',
     'unlimited consulting',
   ]) {
     assert(!contactHtml.includes(bad), `contact/index.html must not contain compliance-memo string: "${bad}"`);
   }
   assert(
-    contactHtml.includes('Talk about Darkmatter') &&
-      contactHtml.includes('Darkmatter walkthrough &amp; team rollout'),
-    'contact/index.html must lead directly with Darkmatter walkthrough and team rollout',
+    contactHtml.includes('Talk about ABAXI Studio') &&
+      contactHtml.includes('ABAXI Studio walkthrough &amp; team rollout'),
+    'contact/index.html must lead directly with ABAXI Studio walkthrough and team rollout',
   );
 
   // Zero U+2014 em-dashes across edited public surfaces
@@ -150,8 +150,8 @@ Deno.test('Homepage & Products clearly present spatial engineering invitation, c
 
   // Crisp Free Local & Pro pricing cards
   for (const required of [
-    'Use Darkmatter and let your coding agents operate Decapod and Memoria free on your own machine across unlimited repositories.',
-    'Everything you need to navigate code spatially and run governed coding agents on your own machine. No account required.',
+    'Use ABAXI Studio and let your coding agents operate Decapod and Memoria free on your own machine across unlimited repositories.',
+    'Give your agents local governance and project memory. No account required.',
     'Shared repository state, multi-engineer agent coordination, and verifiable commit-bound proof across every machine on your team.',
     'Contributor ($50/mo or $552/yr):',
     'Observer / Operator ($20/mo or $220.80/yr):',
@@ -160,24 +160,24 @@ Deno.test('Homepage & Products clearly present spatial engineering invitation, c
     assert(indexHtml.includes(required), `index.html #pricing missing required crisp copy: "${required}"`);
   }
 
-  // Built-in + standalone stack story (Darkmatter includes Decapod & Memoria; Decapod includes Memoria; both also standalone)
+  // Built-in + standalone stack story (ABAXI Studio includes Decapod & Memoria; Decapod includes Memoria; both also standalone)
   assert(
-    indexHtml.includes('DECAPOD · BUILT INTO DARKMATTER &amp; STANDALONE') &&
+    indexHtml.includes('DECAPOD · LOCAL HOST &amp; STANDALONE') &&
       indexHtml.includes('MEMORIA · BUILT INTO DECAPOD &amp; STANDALONE') &&
       indexHtml.includes('BUILT INTO DECAPOD · ALSO STANDALONE') &&
       indexHtml.includes('The metacognition kernel for coding agents.'),
-    'index.html must market Decapod as built into Darkmatter and standalone (leading with metacognition) and Memoria as built into Decapod and standalone',
+    'index.html must market Decapod as available through the local host and standalone (leading with metacognition) and Memoria as built into Decapod and standalone',
   );
 
   assert(
-    productsHtml.includes('BUILT INTO DARKMATTER &amp; STANDALONE') &&
+    productsHtml.includes('LOCAL HOST &amp; STANDALONE') &&
       productsHtml.includes('BUILT INTO DECAPOD &amp; STANDALONE') &&
       productsHtml.includes('The metacognition kernel for coding agents'),
     'products.html must reflect built-in + standalone stack positioning and metacognition lead',
   );
 });
 
-Deno.test('Top-of-page #dmMonumentPlane displays Darkmatter alone without Know your software tagline', async () => {
+Deno.test('Top-of-page #dmMonumentPlane displays ABAXI Studio alone without Know your software tagline', async () => {
   const [indexHtml, stylesCss] = await Promise.all([
     Deno.readTextFile('index.html'),
     Deno.readTextFile('styles.css'),
@@ -189,14 +189,14 @@ Deno.test('Top-of-page #dmMonumentPlane displays Darkmatter alone without Know y
 
   const monumentSlice = indexHtml.slice(monumentIdx, heroInnerIdx);
   assert(
-    monumentSlice.includes('Darkmatter') &&
+    monumentSlice.includes('src="/assets/abaxi-studio-wordmark.svg" alt="ABAXI Studio"') &&
       !monumentSlice.includes('dm-monument-tagline') &&
       !monumentSlice.includes('Know your software.'),
-    '#dmMonumentPlane must render Darkmatter alone with no dm-monument-tagline and no "Know your software."',
+    '#dmMonumentPlane must render ABAXI Studio alone with no dm-monument-tagline and no "Know your software."',
   );
   assert(!stylesCss.includes('.dm-monument-tagline'), 'styles.css must not retain retired .dm-monument-tagline rules');
   assert(
-    indexHtml.includes('<title>Darkmatter by Decapod Labs | Know your software.</title>') &&
+    indexHtml.includes('<title>ABAXI Studio | Build and explore with Decapod Labs</title>') &&
       indexHtml.includes('<h2>Know your software.<br><span>Govern your fleet.</span></h2>'),
     'index.html must keep "Know your software." intact in document metadata and the closing section',
   );
@@ -237,7 +237,7 @@ Deno.test('Homepage hero removes provenance strip, install footnote, shadow boxe
     'data-dl-copy-note',
     'Free, unlimited local repositories and offline inspection',
     'Direct release archive:',
-    'INSTALL DARKMATTER · FREE LOCAL',
+    'INSTALL ABAXI Studio · FREE LOCAL',
     'MACOS APPLE SILICON · v5.2.10',
     'Scroll down to release gravity',
   ]) {

@@ -23,8 +23,9 @@
 <meta name="twitter:image:alt" content="Decapod Labs: Frontier intelligence lab for computational organization of autonomous intelligence.">
 <link rel="canonical" href="https://decapodlabs.ai/docs/memoria/architecture-and-security/">
 <link rel="icon" type="image/png" sizes="128x128" href="/assets/favicon.png?v=b130270d">
+
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=b130270d">
-<link rel="stylesheet" href="/styles.css?v=20261225-molecular&amp;mark=b130270d">
+<link rel="stylesheet" href="/styles.css?v=20261225-molecular&amp;mark=b130270d&amp;abaxi=9de6a6d3b9">
 <link rel="stylesheet" href="/docs/docs.css?v=20261224-docs-sponsors-v1">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Architecture & Security","description":"256-byte datagrams, 14-dimension metadata, Glacier 50M-record scale, and confinement.","url":"https://decapodlabs.ai/docs/memoria/architecture-and-security/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
 </head>
@@ -45,9 +46,9 @@
             <img class="nav-product-icon" src="/assets/icons/memoria.webp" alt="" width="28" height="28">
             <span class="nav-dropdown-copy"><strong>Memoria</strong><span>Agent-operated Git second brain</span></span>
           </a>
-          <a href="https://decapodlabs.ai/darkmatter/" class="nav-dropdown-item">
-            <img class="nav-product-icon" src="/assets/icons/darkmatter-mark.webp" alt="" width="28" height="28">
-            <span class="nav-dropdown-copy"><strong>Darkmatter</strong><span>Spatial workspace &amp; change provenance</span></span>
+          <a href="https://abaxistudio.com/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/abaxi-studio.svg" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>ABAXI Studio</strong><span>Spatial workspace &amp; change provenance</span></span>
           </a>
           <a href="/decapod.html" class="nav-dropdown-item">
             <img class="nav-product-icon" src="/assets/icons/decapod.webp?v=b130270d" alt="" width="28" height="28">
@@ -76,7 +77,7 @@
 </header>
 <div class="docs-subbar" role="region" aria-label="Documentation product switcher">
   <div class="docs-subbar-inner">
-    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab is-active" href="/docs/memoria/" aria-current="page">Memoria</a><a class="docs-switch-tab" href="/docs/decapod/">Decapod</a><a class="docs-switch-tab" href="/docs/darkmatter/">Darkmatter</a></nav>
+    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab is-active" href="/docs/memoria/" aria-current="page">Memoria</a><a class="docs-switch-tab" href="/docs/decapod/">Decapod</a><a class="docs-switch-tab" href="/docs/darkmatter/">ABAXI Studio</a></nav>
     <div class="docs-subbar-actions">
       <button type="button" class="docs-search-btn" data-docs-search-open aria-label="Search documentation">
         <span aria-hidden="true">⌕</span>
@@ -149,7 +150,7 @@
 <h3 id="3-canonical-prism-relevance-opt-in-per-reader-cursors">3. Canonical PRISM Relevance &amp; Opt-In Per-Reader Cursors<a class="docs-anchor" href="#3-canonical-prism-relevance-opt-in-per-reader-cursors" aria-label="Link to 3. Canonical PRISM Relevance &amp; Opt-In Per-Reader Cursors">#</a></h3>
 <ul><li><strong>Canonical relevance persistence (<code>src/relevance.rs</code>, <code>crates/memoria-core/src/prism.rs</code>):</strong> Saved relevance links and evolution snapshots commit canonically under <code>note-data/relevance/&lt;link_id&gt;.json</code> on <code>refs/heads/memoria/relevance</code> (with read fallback to <code>&lt;git-common-dir&gt;/memoria/relevance/</code> for local compatibility), so fresh clones reproduce identical &quot;Why then?&quot;, &quot;Why now?&quot;, and &quot;What changed?&quot; reasoning without copying derived caches.</li><li><strong>Opt-in non-mutating per-reader IBC cursors (<code>crates/memoria-core/src/exchange.rs</code>):</strong> <code>ReaderCursorStore</code> keeps per-reader progress strictly outside <code>note-data/</code> so read-only readers never mutate shared Git state, binds cursors to stable principal IDs (surviving display-name renames while rejecting forged display names/keys), enforces accepted-branch ancestry against decoy branches, and rejects stale cursor acknowledgments.</li></ul>
 <h3 id="4-pluggable-s3-style-storage-backend-cratesmemoria-coresrcstorage-backendrs-config-routingrs">4. Pluggable S3-Style Storage Backend (<code>crates/memoria-core/src/storage_backend.rs</code>, <code>config_routing.rs</code>)<a class="docs-anchor" href="#4-pluggable-s3-style-storage-backend-cratesmemoria-coresrcstorage-backendrs-config-routingrs" aria-label="Link to 4. Pluggable S3-Style Storage Backend (crates/memoria-core/src/storage backend.rs, config routing.rs)">#</a></h3>
-<ul><li><code>MemoriaStorageBackend</code> (<code>memoria.object-store.v1</code>) unifies atomic objects, CAS refs, hash-chained append-only ledgers, and immutable chunked archives across <code>GitFsBackend</code>, <code>InMemoryBackend</code>, and <code>CloudObjectStoreBackend</code>.</li><li><code>.decapod/config.toml</code> <code>[repo].backend</code> routes <code>&quot;local&quot;</code>/<code>&quot;state&quot;</code>/<code>&quot;sidecar&quot;</code> to local Git storage and <code>&quot;cloud&quot;</code>/<code>&quot;darkmatter&quot;</code> to authenticated cloud object storage (fail-closed with <code>CLOUD_AUTH_REQUIRED</code> / <code>CLOUD_TRANSPORT_UNAVAILABLE</code> and zero silent fallback to local Git).</li></ul>
+<ul><li><code>MemoriaStorageBackend</code> (<code>memoria.object-store.v1</code>) unifies atomic objects, CAS refs, hash-chained append-only ledgers, and immutable chunked archives across <code>GitFsBackend</code>, <code>InMemoryBackend</code>, and <code>CloudObjectStoreBackend</code>.</li><li><code>.decapod/config.toml</code> <code>[repo].backend</code> routes <code>&quot;local&quot;</code>/<code>&quot;state&quot;</code>/<code>&quot;sidecar&quot;</code> to local Git storage and <code>&quot;cloud&quot;</code>/<code>&quot;cloud&quot;</code> to authenticated cloud object storage (fail-closed with <code>CLOUD_AUTH_REQUIRED</code> / <code>CLOUD_TRANSPORT_UNAVAILABLE</code> and zero silent fallback to local Git).</li></ul>
 <h3 id="5-native-stdio-mcp-server-srcmcprs">5. Native Stdio MCP Server (<code>src/mcp.rs</code>)<a class="docs-anchor" href="#5-native-stdio-mcp-server-srcmcprs" aria-label="Link to 5. Native Stdio MCP Server (src/mcp.rs)">#</a></h3>
 <ul><li><code>memoria mcp serve</code> and <code>memoria mcp schema</code> expose Memoria directly to MCP clients over stdio (Content-Length and JSONL framing), read-only by default unless <code>--allow-writes</code> is explicitly set.</li></ul>
 <h3 id="disposable-derived-caches-git-common-dir-memoria">Disposable Derived Caches (<code>&lt;git-common-dir&gt;/memoria/</code>)<a class="docs-anchor" href="#disposable-derived-caches-git-common-dir-memoria" aria-label="Link to Disposable Derived Caches (&lt;git-common-dir /memoria/)">#</a></h3>
@@ -190,7 +191,7 @@
       <a href="/docs/">Docs Hub</a>
       <a href="/docs/memoria/">Memoria</a>
       <a href="/docs/decapod/">Decapod</a>
-      <a href="/docs/darkmatter/">Darkmatter</a>
+      <a href="/docs/darkmatter/">ABAXI Studio</a>
       <a href="/specs/">Open Specs</a>
       <a href="/status/">Status</a>
       <a href="/trust/index.html">Trust &amp; Privacy</a>
@@ -200,14 +201,14 @@
 <div id="docs-search-modal" class="docs-search-modal" role="dialog" aria-modal="true" aria-label="Search Decapod Labs documentation" hidden>
   <div class="docs-search-dialog">
     <div class="docs-search-input-row">
-      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or Darkmatter docs…" autocomplete="off" aria-label="Search documentation">
+      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or ABAXI Studio docs…" autocomplete="off" aria-label="Search documentation">
       <button type="button" id="docs-search-close" class="docs-search-close" aria-label="Close search">Esc</button>
     </div>
     <div class="docs-search-scopes" role="group" aria-label="Filter search by product">
       <button type="button" class="docs-scope-pill" data-docs-scope="all" aria-pressed="true">All Docs</button>
       <button type="button" class="docs-scope-pill" data-docs-scope="memoria" aria-pressed="false">Memoria</button>
       <button type="button" class="docs-scope-pill" data-docs-scope="decapod" aria-pressed="false">Decapod</button>
-      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">Darkmatter</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">ABAXI Studio</button>
     </div>
     <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
   </div>

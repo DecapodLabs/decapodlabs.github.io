@@ -23,8 +23,9 @@
 <meta name="twitter:image:alt" content="Decapod Labs: Frontier intelligence lab for computational organization of autonomous intelligence.">
 <link rel="canonical" href="https://decapodlabs.ai/docs/decapod/introduction/">
 <link rel="icon" type="image/png" sizes="128x128" href="/assets/favicon.png?v=b130270d">
+
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=b130270d">
-<link rel="stylesheet" href="/styles.css?v=20261225-molecular&amp;mark=b130270d">
+<link rel="stylesheet" href="/styles.css?v=20261225-molecular&amp;mark=b130270d&amp;abaxi=9de6a6d3b9">
 <link rel="stylesheet" href="/docs/docs.css?v=20261224-docs-sponsors-v1">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Introduction","description":"Why Decapod exists and what problems it solves for autonomous coding agents.","url":"https://decapodlabs.ai/docs/decapod/introduction/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
 </head>
@@ -45,9 +46,9 @@
             <img class="nav-product-icon" src="/assets/icons/memoria.webp" alt="" width="28" height="28">
             <span class="nav-dropdown-copy"><strong>Memoria</strong><span>Agent-operated Git second brain</span></span>
           </a>
-          <a href="https://decapodlabs.ai/darkmatter/" class="nav-dropdown-item">
-            <img class="nav-product-icon" src="/assets/icons/darkmatter-mark.webp" alt="" width="28" height="28">
-            <span class="nav-dropdown-copy"><strong>Darkmatter</strong><span>Spatial workspace &amp; change provenance</span></span>
+          <a href="https://abaxistudio.com/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/abaxi-studio.svg" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>ABAXI Studio</strong><span>Spatial workspace &amp; change provenance</span></span>
           </a>
           <a href="/decapod.html" class="nav-dropdown-item">
             <img class="nav-product-icon" src="/assets/icons/decapod.webp?v=b130270d" alt="" width="28" height="28">
@@ -76,7 +77,7 @@
 </header>
 <div class="docs-subbar" role="region" aria-label="Documentation product switcher">
   <div class="docs-subbar-inner">
-    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab" href="/docs/memoria/">Memoria</a><a class="docs-switch-tab is-active" href="/docs/decapod/" aria-current="page">Decapod</a><a class="docs-switch-tab" href="/docs/darkmatter/">Darkmatter</a></nav>
+    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab" href="/docs/memoria/">Memoria</a><a class="docs-switch-tab is-active" href="/docs/decapod/" aria-current="page">Decapod</a><a class="docs-switch-tab" href="/docs/darkmatter/">ABAXI Studio</a></nav>
     <div class="docs-subbar-actions">
       <button type="button" class="docs-search-btn" data-docs-search-open aria-label="Search documentation">
         <span aria-hidden="true">⌕</span>
@@ -115,7 +116,7 @@
   <div class="docs-nav-group">
     <p class="docs-nav-group-title">Reference</p>
     <ul class="docs-nav-list">
-      <li><a href="/docs/decapod/reference/config-toml/">Config (config.toml)</a></li><li><a href="/docs/decapod/reference/cli/">CLI Reference</a></li><li><a href="/docs/decapod/reference/propodus/">Darkmatter Boundary</a></li><li><a href="/docs/decapod/reference/cloud-projects/">Managed Cloud Projects</a></li><li><a href="/docs/decapod/reference/cloud-todo-recovery/">Cloud Todo Recovery</a></li><li><a href="/docs/decapod/reference/supabase-validation/">Supabase Consumer Validation</a></li><li><a href="/docs/decapod/reference/gatekeeper-context/">Gatekeeper Source Context</a></li><li><a href="/docs/decapod/reference/governance-artifacts/">Governance Artifact Inventory</a></li><li><a href="/docs/decapod/reference/errors/">Error Codes</a></li><li><a href="/docs/decapod/reference/artifacts/">Artifacts</a></li><li><a href="/docs/decapod/reference/extensions/">Extension &amp; Observation Boundary</a></li><li><a href="/docs/decapod/reference/nix/">Nix Packaging</a></li><li><a href="/docs/decapod/contributing/">Contributing</a></li>
+      <li><a href="/docs/decapod/reference/config-toml/">Config (config.toml)</a></li><li><a href="/docs/decapod/reference/cli/">CLI Reference</a></li><li><a href="/docs/decapod/reference/propodus/">ABAXI Studio Boundary</a></li><li><a href="/docs/decapod/reference/cloud-projects/">Managed Cloud Projects</a></li><li><a href="/docs/decapod/reference/cloud-todo-recovery/">Cloud Todo Recovery</a></li><li><a href="/docs/decapod/reference/supabase-validation/">Supabase Consumer Validation</a></li><li><a href="/docs/decapod/reference/gatekeeper-context/">Gatekeeper Source Context</a></li><li><a href="/docs/decapod/reference/governance-artifacts/">Governance Artifact Inventory</a></li><li><a href="/docs/decapod/reference/errors/">Error Codes</a></li><li><a href="/docs/decapod/reference/artifacts/">Artifacts</a></li><li><a href="/docs/decapod/reference/extensions/">Extension &amp; Observation Boundary</a></li><li><a href="/docs/decapod/reference/nix/">Nix Packaging</a></li><li><a href="/docs/decapod/contributing/">Contributing</a></li>
     </ul>
   </div>
 </aside>
@@ -142,7 +143,7 @@ Decapod governs the transition from intent to proof.</code></pre></div>
 <p>See <a href="/docs/decapod/concepts/intent/">Intent</a> for the canonical definition of intent-first engineering and <a href="/docs/decapod/concepts/interoperability/">BYOA &amp; Interoperability</a> for <strong>The right to leave</strong> and the agent discovery/negotiation contract (<code>interop.manifest</code>, <code>interop.negotiate</code>, <code>interop.project</code>).</p>
 <span class="docs-legacy-anchor" id="human--agent--kernel--repository" aria-hidden="true"></span>
 <h2 id="human-agent-kernel-repository">Human → Agent → Kernel → Repository<a class="docs-anchor" href="#human-agent-kernel-repository" aria-label="Link to Human → Agent → Kernel → Repository">#</a></h2>
-<div class="docs-table-wrap"><table><thead><tr><th>Participant</th><th>Responsibility</th></tr></thead><tbody><tr><td><strong>Human</strong></td><td>Expresses engineering intent, supplies judgment at decision gates, and approves meaningful outcomes in Git, PRs, or Darkmatter. Never operates Decapod CLI subcommands.</td></tr><tr><td><strong>Coding Agent</strong></td><td>Interprets the prompt and codebase, performs edits and tests, authors living specs, and invokes Decapod autonomously at decision, workspace, and validation boundaries.</td></tr><tr><td><strong>Decapod Kernel</strong></td><td>Exposes deterministic agent-facing CLI and structured RPC operations for custody, orientation, bounded reflection, policy checks, validation, and publication gates.</td></tr><tr><td><strong>Repository</strong></td><td>Preserves <code>.decapod/</code> governance artifacts, Git history, worktrees, and commit-bound evidence across sessions, models, and agent tools.</td></tr></tbody></table></div>
+<div class="docs-table-wrap"><table><thead><tr><th>Participant</th><th>Responsibility</th></tr></thead><tbody><tr><td><strong>Human</strong></td><td>Expresses engineering intent, supplies judgment at decision gates, and approves meaningful outcomes in Git, PRs, or ABAXI Studio. Never operates Decapod CLI subcommands.</td></tr><tr><td><strong>Coding Agent</strong></td><td>Interprets the prompt and codebase, performs edits and tests, authors living specs, and invokes Decapod autonomously at decision, workspace, and validation boundaries.</td></tr><tr><td><strong>Decapod Kernel</strong></td><td>Exposes deterministic agent-facing CLI and structured RPC operations for custody, orientation, bounded reflection, policy checks, validation, and publication gates.</td></tr><tr><td><strong>Repository</strong></td><td>Preserves <code>.decapod/</code> governance artifacts, Git history, worktrees, and commit-bound evidence across sessions, models, and agent tools.</td></tr></tbody></table></div>
 <p>Like an operating system kernel, Decapod manages resources (task claims, lease generations, isolated Git worktrees, optional containers) and enforces invariants at transition boundaries without taking over user-space work.</p>
 <h2 id="the-metacognitive-decision-time-loop">The metacognitive decision-time loop<a class="docs-anchor" href="#the-metacognitive-decision-time-loop" aria-label="Link to The metacognitive decision-time loop">#</a></h2>
 <p>Natural language alone does not make execution reliable. Transcripts live in transient tool sessions and disappear when an engineer switches agents or hits a failure. Decapod moves that control loop into explicit, decision-time kernel calls executed by the coding agent:</p>
@@ -155,7 +156,7 @@ Decapod governs the transition from intent to proof.</code></pre></div>
 <p>See <a href="/docs/decapod/workflows/multi-agent/">Multi-Agent Workflows</a> for concrete parallel-engineer coordination and conflict boundaries.</p>
 <h2 id="local-and-cloud-parity">Local and Cloud parity<a class="docs-anchor" href="#local-and-cloud-parity" aria-label="Link to Local and Cloud parity">#</a></h2>
 <p>Both storage modes remain <strong>repo-native</strong>:</p>
-<ul><li><strong>Local (<code>repo.backend = &quot;local&quot;</code>):</strong> Keeps local governance state in a sibling Git-native Memoria sidecar + host-local witness store (with safe compatibility for legacy SQLite repositories) alongside Git-tracked <code>.decapod/</code> governance files. Free, offline, and requires no account or network connectivity.</li><li><strong>Cloud (<code>repo.backend = &quot;darkmatter&quot;</code>):</strong> Routes supported task and custody operations through Dactyl to the hosted <strong>Darkmatter</strong> service so engineers and agents on different machines share live task claims and custody, subject to verified repository and organization access (see <a href="/docs/decapod/reference/cloud-projects/">Cloud project routing</a>). Organization owners and admins manage repository enrollment, seat assignments, billing, and teammate access policies in <a href="https://decapodlabs.ai/darkmatter/" target="_blank" rel="noopener noreferrer">Darkmatter</a>.</li></ul>
+<ul><li><strong>Local (<code>repo.backend = &quot;local&quot;</code>):</strong> Keeps local governance state in a sibling Git-native Memoria sidecar + host-local witness store (with safe compatibility for legacy SQLite repositories) alongside Git-tracked <code>.decapod/</code> governance files. Free, offline, and requires no account or network connectivity.</li><li><strong>Cloud (<code>repo.backend = &quot;cloud&quot;</code>):</strong> Routes supported task and custody operations through Dactyl to the hosted <strong>ABAXI Studio</strong> service so engineers and agents on different machines share live task claims and custody, subject to verified repository and organization access (see <a href="/docs/decapod/reference/cloud-projects/">Cloud project routing</a>). Organization owners and admins manage repository enrollment, seat assignments, billing, and teammate access policies in <a href="https://abaxistudio.com/" target="_blank" rel="noopener noreferrer">ABAXI Studio</a>.</li></ul>
 <p>Cloud mode does <strong>not</strong> replace Git, execute agents in a separate remote runtime, or waive worktree isolation and local/CI validation requirements. See <a href="/docs/decapod/reference/propodus/">Cloud sign-in and task access</a> for authorization and failure boundaries.</p>
 <h2 id="where-the-constitution-fits">Where the Constitution fits<a class="docs-anchor" href="#where-the-constitution-fits" aria-label="Link to Where the Constitution fits">#</a></h2>
 <p>Decapod includes an embedded, agent-queryable <strong>Constitution</strong> covering engineering golden paths, architecture, research, and software-business context, open to community PRs. Agents retrieve its guidance and context capsules inside the governed loop. Project rules live separately in <code>.decapod/config.toml</code> and <code>.decapod/OVERRIDE.md</code>, and reading a Constitution entry is never proof of correctness. See <a href="/docs/decapod/concepts/constitution/">Constitution</a>.</p>
@@ -196,7 +197,7 @@ Decapod governs the transition from intent to proof.</code></pre></div>
       <a href="/docs/">Docs Hub</a>
       <a href="/docs/memoria/">Memoria</a>
       <a href="/docs/decapod/">Decapod</a>
-      <a href="/docs/darkmatter/">Darkmatter</a>
+      <a href="/docs/darkmatter/">ABAXI Studio</a>
       <a href="/specs/">Open Specs</a>
       <a href="/status/">Status</a>
       <a href="/trust/index.html">Trust &amp; Privacy</a>
@@ -206,14 +207,14 @@ Decapod governs the transition from intent to proof.</code></pre></div>
 <div id="docs-search-modal" class="docs-search-modal" role="dialog" aria-modal="true" aria-label="Search Decapod Labs documentation" hidden>
   <div class="docs-search-dialog">
     <div class="docs-search-input-row">
-      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or Darkmatter docs…" autocomplete="off" aria-label="Search documentation">
+      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or ABAXI Studio docs…" autocomplete="off" aria-label="Search documentation">
       <button type="button" id="docs-search-close" class="docs-search-close" aria-label="Close search">Esc</button>
     </div>
     <div class="docs-search-scopes" role="group" aria-label="Filter search by product">
       <button type="button" class="docs-scope-pill" data-docs-scope="all" aria-pressed="true">All Docs</button>
       <button type="button" class="docs-scope-pill" data-docs-scope="memoria" aria-pressed="false">Memoria</button>
       <button type="button" class="docs-scope-pill" data-docs-scope="decapod" aria-pressed="false">Decapod</button>
-      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">Darkmatter</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">ABAXI Studio</button>
     </div>
     <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
   </div>
