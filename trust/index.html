@@ -20,7 +20,7 @@
 <link rel="icon" type="image/png" sizes="128x128" href="/assets/favicon.png?v=b130270d">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=b130270d">
 <link rel="stylesheet" href="/styles.css?v=20261225-molecular&amp;mark=b130270d&amp;abaxi=9de6a6d3b9">
-<script src="/main.js?v=20261225-molecular&amp;mark=b130270d&amp;abaxi=e9dd80b711" defer></script>
+<script src="/main.js?v=20261225-molecular&amp;mark=b130270d&amp;abaxi=d1ea5a5fdd" defer></script>
 <link rel="stylesheet" href="/trust/trust.css?v=20261225-molecular&amp;abaxi=a3f13dcfca">
 <script src="/trust/procurement-packet.js?v=20261225-proc&amp;abaxi=d8c91b1c82" defer></script>
 <title>Trust &amp; Privacy Contract | Decapod Labs</title>
@@ -153,7 +153,7 @@
           <p>Opt-in ABAXI Studio processes authenticated identity, repo-scoped task/proof traffic, and billing state.</p>
           <ul>
             <li><strong>Declared endpoints:</strong> GitHub OAuth &amp; API (optional GitLab), Supabase Auth/PostgREST/Edge Functions, Stripe API, and our Cloudflare Worker gateway.</li>
-            <li>Zero third-party analytics SDKs, ad networks, or tracking pixels on the website, Signup, or Admin.</li>
+            <li>We prohibit third-party analytics SDKs, ad networks and tracking pixels on the website, including signup and account settings in ABAXI Studio.</li>
             <li>Operational diagnostics scrub credentials, tokens, emails, and DSNs before logging.</li>
           </ul>
         </article>
@@ -178,7 +178,7 @@
         </article>
       </div>
       <div class="trust-limitations" role="note" aria-label="Material trust boundaries">
-        <strong>Material boundaries:</strong> Your model provider sees the context you permit; exploring the Studio preview needs no account, while access to a shared repository requires authorization; public website, docs, Signup, and Admin carry zero analytics or pixels.
+        <strong>Material boundaries:</strong> Your model provider sees the context you permit. You can explore the ABAXI Studio preview without an account. Access to a shared repository requires authorization. The same ban on analytics and tracking pixels applies to the public website, docs and account pages.
       </div>
     </div>
   </section>
@@ -187,7 +187,7 @@
     <div class="wrap">
       <div class="trust-section-heading">
         <h2 id="website-privacy-heading">Public website and hosting</h2>
-        <p>Public pages, docs, Signup, and Admin load without analytics or pixels, and hosting disables automatic analytics injection.</p>
+        <p>On decapodlabs.ai the hosting rule disables automatic Cloudflare Web Analytics on the account pages, docs and most public pages. Cloudflare still inserts its analytics script on the Clack website (<code>/clack</code> and <code>/clack/*</code>). That script conflicts with the website-wide guarantee above. The Clack macOS app has separate controls.</p>
         <p>Cloudflare may emit Network Error Logging headers for browser connectivity diagnostics, separate from analytics and ABAXI Studio API logs.</p>
         <a class="text-link" href="https://github.com/DecapodLabs/decapodlabs.github.io/blob/main/docs/website-egress-inventory.md">Read the website egress inventory</a>
       </div>
@@ -199,7 +199,7 @@
       <div class="trust-section-heading">
         <p class="trust-eyebrow">WHAT ABAXI Studio TRANSMITS</p>
         <h2 id="endpoints-heading">Declared outbound destinations and consent rules.</h2>
-        <p>The ABAXI Studio film on the homepage uses YouTube's privacy-enhanced player; when loaded, your browser contacts YouTube for playback, captions, and fullscreen controls.</p>
+        <p>The homepage serves video directly. Account pages embed no video player. The film gallery uses YouTube's privacy-enhanced player. When a frame loads, your browser contacts YouTube for playback, captions and fullscreen controls.</p>
         <p>Automated build and test gates fail if undocumented analytics, tracking beacons, or undeclared outbound origins appear. Paid overages remain OFF by default (<code>$0</code> automatic overage spend).</p>
       </div>
       <details class="trust-details" open>
@@ -235,7 +235,7 @@
               </tr>
               <tr>
                 <td><code>https://api.decapodlabs.ai</code> &amp; Supabase project origin</td>
-                <td>Hosted CLI commands, ABAXI Studio Signup, ABAXI Studio Admin</td>
+                <td>Hosted CLI commands, signup and account settings in ABAXI Studio</td>
                 <td>JWT / RFC 9449 DPoP proof, repo-scoped task/event/proof state, billing status</td>
                 <td>Stateless Worker relay; strict tenant RLS &amp; DPoP replay protection in backend</td>
               </tr>
@@ -440,7 +440,7 @@
           <h3>Disclosure &amp; Revocation</h3>
           <ul>
             <li><strong>Advisories:</strong> Submit private reports via <a href="https://github.com/DecapodLabs/decapod/security/advisories/new">GitHub Security Advisories ↗</a> or public questions on <a href="https://github.com/DecapodLabs/decapod/issues">DecapodLabs/decapod ↗</a>.</li>
-            <li><strong>Self-Service Revocation:</strong> Revoke device keys and active sessions immediately in <a href="https://abaxistudio.com/">ABAXI Studio</a> or via CLI.</li>
+            <li><strong>Self-Service Revocation:</strong> To revoke device keys or active sessions immediately, open your account from <a href="https://abaxistudio.com/#settings" rel="noreferrer">ABAXI Studio settings</a> or use the CLI.</li>
             <li><strong>Response:</strong> Token or egress anomalies trigger immediate key rotation, fail-closed fencing, and commit-bound verification.</li>
           </ul>
         </div>

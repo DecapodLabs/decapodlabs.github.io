@@ -213,19 +213,26 @@ Deno.test('Published Cloud web bundle matches cloud-app-manifest.json digests an
       !dmIndexHtml.includes('dm-preview-film-popover') && !dmIndexHtml.includes('darkmatter-v5.0.0-whole-system.webp'),
       'the retired route only supports compatibility and points visitors to ABAXI Studio');
     const host = await Deno.readTextFile('admin/admin.js');
-    assert(host.includes('studioLaunchTarget(location)') && host.includes('location.replace(launchTarget)'),
+    assert(host.includes('studioLaunchTarget(location, root.history && root.history.state)') && host.includes('location.replace(launchTarget)'),
       'the mounted host applies the launch target before opening the account UI');
     const runtime: Record<string, unknown> = { URL, URLSearchParams, TextEncoder, crypto, setTimeout, clearTimeout };
     for (const source of [await Deno.readTextFile('cloud-flow.js'), host]) {
       new Function('globalThis', 'window', 'self', source)(runtime, runtime, runtime);
     }
-    const { studioLaunchTarget } = runtime.DecapodAdminApp as { studioLaunchTarget: (url: URL) => string | null };
+    const { studioLaunchTarget } = runtime.DecapodAdminApp as { studioLaunchTarget: (url: URL, history?: unknown) => string | null };
     const root = 'https://abaxistudio.com/';
     for (const entry of ['/darkmatter', '/admin']) {
       for (const ending of ['', '/', '/index.html']) {
         const url = new URL(entry + ending, 'https://decapodlabs.ai');
         assert(studioLaunchTarget(url) === (entry === '/admin' ? root + '#settings' : root), 'fixed product or settings destination');
-        for (const suffix of ['?intent=onboard', '?code=sample', '#feature=team-sharing', '#invite=sample', '?org=sample']) {
+        const fresh = entry === '/admin' ? root + '#settings' : root;
+        for (const state of [null, {}, { abaxiAccount: false }, { abaxiAccount: 'true' }]) {
+          assert(studioLaunchTarget(url, state) === fresh, 'unrelated history must preserve plain entry behavior');
+        }
+        assert(studioLaunchTarget(url, { abaxiAccount: true }) === (url.pathname === '/admin/' ? null : fresh),
+          'only the scrubbed first-party account history entry can retain its active workflow on reload');
+        for (const suffix of ['?intent=onboard', '?code=sample', '#feature=team-sharing', '#invite=sample', '?org=sample',
+          '?checkout=canceled', '?checkout=returned', '#invitation_secret=fixture', '?purchase_contract=v1']) {
           assert(studioLaunchTarget(new URL(url.href + suffix)) === null, 'stateful links must stay on the account origin');
         }
       }

@@ -1970,6 +1970,13 @@
   color: var(--ds-accent-ink);
 }
 
+/* Preserve the spelling of ABAXI Studio when a heading includes the product. */
+#dm-purchase-eyebrow,
+#dm-onboard-eyebrow,
+#dm-onboard-guided-entitlement .admin-setup-eyebrow {
+  text-transform: none;
+}
+
 .admin-page .ds-table thead th {
   font-size: 10.5px;
   font-weight: 600;
@@ -4137,6 +4144,46 @@ body.dm-unified-app[data-theme="light"] .dm-auth-overlay {
   margin: 0;
 }
 
+/* Protected account links need their own visible sign-in prompt, even if
+   the workspace renderer is unavailable. No account detail appears here. */
+#dm-preview-access-popover[data-account-entry] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+  padding: 1.25rem;
+  max-block-size: calc(100dvh - 6rem);
+  inline-size: min(24rem, calc(100vw - 2rem));
+}
+
+#dm-preview-access-popover[data-account-entry] .dm-access-intro {
+  grid-area: 1 / 1;
+}
+
+#dm-preview-access-popover[data-account-entry] .dm-access-intro h1 {
+  position: static;
+  inline-size: auto;
+  block-size: auto;
+  clip-path: none;
+}
+
+#dm-preview-access-popover[data-account-entry] :is(.dm-access-tagline, #dm-preview-access-return-demo-btn) {
+  display: none;
+}
+
+#dm-preview-access-popover[data-account-entry] .dm-access-note {
+  grid-area: 2 / 1;
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+#dm-preview-access-popover[data-account-entry] .dm-access-actions {
+  grid-area: 3 / 1;
+}
+
+#dm-preview-access-popover[data-account-entry] .dm-access-links {
+  grid-area: 4 / 1;
+  justify-content: space-between;
+}
+
 #dm-preview-access-popover .dm-access-intro a {
   display: inline-flex;
   align-items: center;
@@ -5982,4 +6029,9 @@ body.dm-unified-app[data-theme="light"] .dm-purchase-validation {
     width: 100%;
     min-height: 44px;
   }
+}
+
+/* Reuse the site's shipped backdrop in the renderer's dark 2D fallback. */
+.dm-stage-host .workspace-app:not([data-theme="light"]) .dm-render-fallback::before {
+  background-image: url("/assets/art/obsidian-relief-1600.webp");
 }

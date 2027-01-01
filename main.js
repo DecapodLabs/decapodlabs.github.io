@@ -1389,7 +1389,7 @@
 
       const startPro = document.createElement("a");
       startPro.className = "dl-talk-pro-cta";
-      startPro.href = "https://decapodlabs.ai/admin/?intent=onboard&purchase_contract=darkmatter_pro&source=web&seats=1&billing=month";
+      startPro.href = "https://decapodlabs.ai/admin/?intent=onboard&purchase_contract=v1&source=web&seats=1&billing=month";
       startPro.textContent = "Start ABAXI Studio Pro (" + "$" + "50/mo) →";
 
       const extLink = document.createElement("a");
@@ -1705,7 +1705,7 @@
       const CMD_ITEMS = [
         { title: "Decapod Marketplace", sub: "Signed Official Decapod Plugins · Third-party publishing coming soon", tag: "STORE", href: "/marketplace/" },
         { title: "Decapod Labs Services", sub: "Assessments, 30-day pilot, custom AI engineering & fractional CTO", tag: "SERVICES", href: "/services/" },
-        { title: "Start ABAXI Studio Pro (" + "$" + "50/mo)", sub: "Direct purchase checkout · " + "$" + "50/mo Contributor · " + "$" + "20/mo Observer", tag: "ACTION", href: "https://decapodlabs.ai/admin/?intent=onboard&purchase_contract=darkmatter_pro&source=web&seats=1&billing=month" },
+        { title: "Start ABAXI Studio Pro (" + "$" + "50/mo)", sub: "Direct purchase checkout · " + "$" + "50/mo Contributor · " + "$" + "20/mo Observer", tag: "ACTION", href: "https://decapodlabs.ai/admin/?intent=onboard&purchase_contract=v1&source=web&seats=1&billing=month" },
         { title: "Pricing & Purchasing Estimator", sub: "Model multi-repo seats, annual 8% savings & approval briefs", tag: "PRICING", href: "/pricing/" },
         { title: "Explore ABAXI Studio in browser", sub: "Know your software · Live spatial engineering plane", tag: "ACTION", href: "https://abaxistudio.com/" },
         { title: "Book 30-min call", sub: "Drop down live scheduling drawer right here", tag: "ACTION", action: "talk" },
@@ -1993,7 +1993,7 @@
           const ctaSection = document.createElement("div");
           ctaSection.className = "dl-mobile-nav-cta";
           ctaSection.innerHTML =
-            '<a class="btn btn-dm-blue" href="https://decapodlabs.ai/admin/?intent=onboard&amp;purchase_contract=darkmatter_pro&amp;source=web&amp;seats=1&amp;billing=month">Get ABAXI Studio Pro →</a>' +
+            '<a class="btn btn-dm-blue" href="https://decapodlabs.ai/admin/?intent=onboard&amp;purchase_contract=v1&amp;source=web&amp;seats=1&amp;billing=month">Get ABAXI Studio Pro →</a>' +
             '<a class="btn btn-ghost-dark" href="/pricing/">Estimate team cost →</a>' +
             '<a class="btn btn-ghost-dark" href="https://abaxistudio.com/">Explore in browser →</a>' +
             '<a class="btn btn-ghost-dark" href="/contact/" data-dl-mobile-talk>Talk to us →</a>';

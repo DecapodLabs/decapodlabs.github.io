@@ -6,7 +6,7 @@ Visitors opening the current guide links and Markdown downloads see ABAXI Studio
 
 ## ABAXI Studio on the company website
 
-Visitors can open the ABAXI Studio preview without signing in, see a dependency cycle in the sample and understand when a local host is required. People arriving to manage team access or buy seats stay on the existing account origin. The website launch leaves all existing customer records, billing, roles and payment processing intact. Committed evidence and specifications remain independently readable in Git. A clone excludes hosted history and separate local stores.
+Visitors can open the ABAXI Studio preview without signing in, see a dependency cycle in the sample and understand when a local host is required. People open Settings inside ABAXI Studio. Existing bookmarks lead to the same product. People returning from checkout, accepting an invitation or choosing a plan keep their account context on the original origin, including after a same-tab refresh. The website launch leaves all existing customer records, billing, roles and payment processing intact. Committed evidence and specifications remain independently readable in Git. A clone excludes hosted history and separate local stores.
 
 ## Storefront Checkout Hardening: Pro Quote Preservation, Marketplace Sale Eligibility & Free Base Constitution, and Services Verified Assessment Checkout (`code_01mb5ev8xvm5bpqs`)
 
@@ -810,7 +810,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a79b6a21f16549950830f3411b509259ad98f095082844ab0f975bb6cdb27e83`
+- Repository signal fingerprint: `32d61de2ed567e999e90fb21e22ef6b639c738a33a079db118d04805998c71f3`
 - Significant implementation surfaces: `.github/` (4 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (40 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

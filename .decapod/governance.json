@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "e42097fe533c4cc25228d13669e8b5772f736d9f",
+    "accepted_commit": "09333f067e060456b4eb7b073cd1702eda5e88b2",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -175,34 +175,34 @@
     }
   },
   "change": {
-    "id": "change_01MB89D26TRFXMXYAXH9JQ7AP7",
-    "base_commit": "e42097fe533c4cc25228d13669e8b5772f736d9f",
+    "id": "change_01MB8ME04TV854BBV88GBRKTA3",
+    "base_commit": "09333f067e060456b4eb7b073cd1702eda5e88b2",
     "target_base": "origin/main"
   },
   "claims": {
-    "studio-guide-addresses": {
-      "statement": "New website guide links use the ABAXI Studio canonical addresses and all previous guide and brief links still resolve.",
-      "falsifier": "Any original guide link loses its fragment target, the evaluation file diverges or a current link points at a legacy guide.",
+    "account-profile": {
+      "statement": "All 106 source digests match. Only fresh, state-free entries switch product origins. Same-tab pending orders and team disclosures survive reload. Existing structured order links remain accepted. The Marketplace is unchanged.",
+      "falsifier": "A destination digest differs, an invitation or purchase field crosses origins, or an existing order fails first-party routing.",
       "status": "supported",
       "proof_refs": [
-        "tests/docs_portal_test.ts",
-        "tests/procurement_packet_test.ts"
+        "tests/commercial_convergence_test.ts",
+        "tests/publication_provenance_test.ts"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "public-guide-links",
-      "summary": "Publish ABAXI Studio guides and the evaluation brief under stable addresses with compatibility for previous bookmarks.",
-      "input_digest": "sha256:9206ae7816f93ee64e29ec5a58f724bf280ad5b66fe703c2c04d5706048f045d",
+      "id": "account-release",
+      "summary": "Publish the complete verified ABAXI Studio account release, preserve existing handoffs and direct fresh account visits to Settings.",
+      "input_digest": "sha256:38dd0e139e2c7d7312c7ceab7bb6a342241f85cd7ae6cdb1c0675a28056c0ccd",
       "proof_refs": [
-        "tests/docs_portal_test.ts",
-        "tests/procurement_packet_test.ts"
+        "tests/commercial_convergence_test.ts",
+        "tests/publication_provenance_test.ts"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MB89D26TRFXMXYAXH9JQ7AP7": {
+    "intent:change_01MB8ME04TV854BBV88GBRKTA3": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -212,14 +212,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB89D26TRFXMXYAXH9JQ7AP7",
+      "id": "intent:change_01MB8ME04TV854BBV88GBRKTA3",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish neutral ABAXI Studio guide and evaluation URLs\n\nUse the public product name in guide links, search, sitemap and downloads, preserving accepted export ownership and working legacy links including anchors. Do not modify any pinned account files.",
-      "refined_intent": "Publish neutral ABAXI Studio guide and evaluation URLs\n\nUse the public product name in guide links, search, sitemap and downloads, preserving accepted export ownership and working legacy links including anchors. Do not modify any pinned account files.",
+      "raw_intent": "Deliver verified ABAXI Studio account settings and compatible order handoffs\n\nUse only a complete approved account publication. Preserve existing account, invitation and payment links and retain same-origin state on reload. Keep the Marketplace unchanged. Verify live, browser, and publication evidence.",
+      "refined_intent": "Deliver verified ABAXI Studio account settings and compatible order handoffs\n\nUse only a complete approved account publication. Preserve existing account, invitation and payment links and retain same-origin state on reload. Keep the Marketplace unchanged. Verify live, browser, and publication evidence.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -229,28 +229,30 @@
       "constraints": {
         "file_touch_budget": null,
         "forbidden_paths": [
-          "cloud-app-manifest.json"
+          "marketplace/index.html",
+          "marketplace/storefront.mjs",
+          "marketplace/storefront.css"
         ]
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Link to product-named docs and an evaluation brief from the site, search and sitemap. Preserve all bookmarks and fragment targets, operational account and billing boundaries, original reviewed documentation export and generator provenance. Maintain download, clipboard and no-JavaScript access.",
+      "intent": "Publish all 106 externally maintained website files from a clean, accepted release. Route only state-free visits to the Studio or Settings. Preserve account access, first-party checkout, invitations, callback state, team sharing, historical purchase links and scoped Marketplace handoffs. Use the Studio Settings label for account actions and retain the existing Trust contract. Do not infer payment or authorization from navigation, and do not access real customer sessions.",
       "phases": [],
       "proof_hooks": [
         "decapod validate",
         "deno test --no-remote --no-npm --allow-read=. tests",
-        "Verify canonical and compatibility URLs and their accessibility under Chrome, then independently check hosted publication."
+        "Check exactly 106 release digests and no Marketplace mutations. Exercise guest navigation and both order generations in clean browsers and verify the served profile."
       ],
       "reflection": {
-        "custody_digest": "sha256:737dc6ad42508f83b7582ca7e454d66b025650a3c1adef13bd08be8104c3adc3",
+        "custody_digest": "sha256:bd80fe2f010a919a653ae2c2aed9455d4bad16d147342b274ee2340684df0f21",
         "receipts": [
           {
             "evidence": [],
-            "input_digest": "sha256:375b76443b00a616d7f831c6a572809b961941743ae7ff5534444d27e88c30e4",
+            "input_digest": "sha256:924f629edabbbcd19b65eb4757d3e131db8ad2cf7ffe71b23836dd1fe3df42da",
             "outcome": {
               "challenge": null,
               "completion_proven": false,
-              "context_digest": "sha256:866ecc716ece3dd18e18533ba6cfbd9fd9f4a3ddfef1b5bf87a777e000b3dda1",
+              "context_digest": "sha256:d6cd9b4959141066ce787792b731c960b94c2f3afb68f9eb7adfaf394ed7bf6c",
               "disposition": "proceed",
               "execution_blocked": false,
               "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
@@ -260,113 +262,126 @@
               "round": 1,
               "schema_version": "decapod.reflection.v1",
               "terminal": false,
-              "token": "sha256:e3d094f34044b9ed90b6fb921d11d5e1c4af6063b4d2b6b67613a8ca8de4e131"
+              "token": "sha256:e1927eb64d9b66ac8a035086e6eb10b604e3dda9ed85bf95026aba428d3e0a98"
             },
             "pending_ids": [],
             "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
             "resolved_ids": [],
-            "submission_id": "studio-guide-aliases",
+            "submission_id": "approved-profile",
             "touched_paths": [
+              "admin/index.html",
+              "cloud-app-manifest.json",
+              "docs/website-egress-inventory.md",
               "index.html",
+              "pricing.html",
               "scripts/build-docs.ts",
-              "sitemap.xml",
-              "tests/docs_portal_test.ts",
-              "trust/procurement-packet.js"
+              "tests/commercial_convergence_test.ts",
+              "tests/publication_provenance_test.ts",
+              "trust/index.html"
             ]
           },
           {
             "evidence": [],
-            "input_digest": "sha256:fc8c82d24b0c8123c9daf5711f3a71753d156330ac1c57fa5c951da86865f389",
+            "input_digest": "sha256:c47c0a800c2f38af8bc9f586714c0c57545f5610b673c6e8757525ce64e92e03",
             "outcome": {
               "challenge": null,
               "completion_proven": false,
-              "context_digest": "sha256:6a050d2f1bf0d126831309ea274bdcef92018c4d10e6c588e742b3bd5363e0e4",
+              "context_digest": "sha256:5a835a6a34a92e13d84e817488db1ff7e54c0a55efae665d6a0172c7fa4e505c",
               "disposition": "proceed",
               "execution_blocked": false,
               "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
-              "progress": "narrowed_scope",
+              "progress": "stagnant",
               "reason": "no_outstanding_reflective_gap",
               "remaining_rounds": 1,
               "round": 2,
               "schema_version": "decapod.reflection.v1",
               "terminal": false,
-              "token": "sha256:1c496a210ced1eecb7be16248f66591020fb01ead0dcb5a7066f573ab39c19fe"
+              "token": "sha256:d401239279a1e539935b849ef73447398d87c424cb9fd47d4149e4b3bd611d1a"
             },
             "pending_ids": [],
             "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
             "resolved_ids": [],
-            "submission_id": "guide-review",
+            "submission_id": "account-review",
             "touched_paths": [
+              "admin/admin.js",
+              "cloud-app-manifest.json",
               "scripts/build-docs.ts",
-              "sitemap.xml",
-              "tests/docs_portal_test.ts",
-              "trust/procurement-packet.js"
+              "tests/publication_provenance_test.ts",
+              "trust/index.html"
             ]
           }
         ],
-        "task_id": "fend_01mb899y3pg4bqgm"
+        "task_id": "code_01mb8mckg35z7tkq"
       },
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "A single verified renderer writes canonical guides plus equivalent bookmark pages. Public paths are separate from source identity.",
-          "reviewed_code_fingerprint": "a79b6a21f16549950830f3411b509259ad98f095082844ab0f975bb6cdb27e83",
-          "reviewed_diff_fingerprint": "3c6927d2c0a25cf1a123c1a1da701f242b9d5f5d71361d496a0fcc50e4adc667",
-          "spec_material_hash": "2bf7f2eeb74cc15e1ac62494967efb85eb09e88dbe89f74689bbb3fed561679d"
+          "reason": "A complete release owns the 106 verified account files. Launch selection uses the current URL and entry-specific browser history. The storefront retains independent authority.",
+          "reviewed_code_fingerprint": "32d61de2ed567e999e90fb21e22ef6b639c738a33a079db118d04805998c71f3",
+          "reviewed_diff_fingerprint": "b029b7c08c676d53a801ff7db6d95be242c618751e25960b5d5ce8f882ae4c3b",
+          "spec_material_hash": "3b975379c94f625fc8728da5bda94592fc5b894f395bbcb50c1d83dec1899a8e"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "New guide and brief links preserve old heading IDs, compatibility addresses and the local copy action.",
-          "reviewed_code_fingerprint": "a79b6a21f16549950830f3411b509259ad98f095082844ab0f975bb6cdb27e83",
-          "reviewed_diff_fingerprint": "3c6927d2c0a25cf1a123c1a1da701f242b9d5f5d71361d496a0fcc50e4adc667",
-          "spec_material_hash": "3e8ba5e4e283b13b6cdf03f848ce756268512e5eae61ac04fc6c96ce70b05307"
+          "reason": "Fresh product and account links have fixed destinations. Pro links use the current handoff while both order generations, shared seats and independent Marketplace contracts remain covered.",
+          "reviewed_code_fingerprint": "32d61de2ed567e999e90fb21e22ef6b639c738a33a079db118d04805998c71f3",
+          "reviewed_diff_fingerprint": "b029b7c08c676d53a801ff7db6d95be242c618751e25960b5d5ce8f882ae4c3b",
+          "spec_material_hash": "85cf1487faa493be6785abd4d0f49181dff33ae7687032d42f46ec409ea77695"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The pinned guide build, static site publication, read-only smoke and prior revision rollback are unchanged.",
-          "reviewed_code_fingerprint": "a79b6a21f16549950830f3411b509259ad98f095082844ab0f975bb6cdb27e83",
-          "reviewed_diff_fingerprint": "3c6927d2c0a25cf1a123c1a1da701f242b9d5f5d71361d496a0fcc50e4adc667",
-          "spec_material_hash": "59c161899f0029c2407deba302763bd37e3e02350a8d29cbcac5263124a6f41e"
+          "reason": "Review the served manifest, matching 106 digests, cache and indexing controls, protected reloads and rollback to the predecessor together. Separate browser evidence from actual account and payment evidence.",
+          "reviewed_code_fingerprint": "32d61de2ed567e999e90fb21e22ef6b639c738a33a079db118d04805998c71f3",
+          "reviewed_diff_fingerprint": "b029b7c08c676d53a801ff7db6d95be242c618751e25960b5d5ce8f882ae4c3b",
+          "spec_material_hash": "07d6d0591800177004b3e9cd46db49c5d04b5e066ff840d185c63d2adfa3a485"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The same-origin brief stays a local static Markdown file. No provider, login, callback, payment or account surface changes.",
-          "reviewed_code_fingerprint": "a79b6a21f16549950830f3411b509259ad98f095082844ab0f975bb6cdb27e83",
-          "reviewed_diff_fingerprint": "3c6927d2c0a25cf1a123c1a1da701f242b9d5f5d71361d496a0fcc50e4adc667",
-          "spec_material_hash": "45e73b6d8c5444b606df16c4f39edf6581e96bf65e164a55ff346f994a9e5d62"
+          "reason": "Only fresh state-free entries launch the product. Protected URL data does not leave its origin. Account access and settlement require service verification. The Trust contract retains all nine guarantees.",
+          "reviewed_code_fingerprint": "32d61de2ed567e999e90fb21e22ef6b639c738a33a079db118d04805998c71f3",
+          "reviewed_diff_fingerprint": "b029b7c08c676d53a801ff7db6d95be242c618751e25960b5d5ce8f882ae4c3b",
+          "spec_material_hash": "4f84ea9f057e7971fab008bc8002f4a802ba729c736f34d6f0bb139bfa3d5abe"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Publish canonical ABAXI Studio guide addresses and brief",
+      "title": "Receive existing account links and open ABAXI Studio for guest visits",
       "todo_ids": [
-        "fend_01mb899y3pg4bqgm"
+        "code_01mb8mckg35z7tkq"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798796375Z"
+      "updated_at": "1798808981Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:f012eb0be325ceb6725bcf9799b60afa4d9ea225dca4780909c57f119f53af61",
+      "artifact_hash": "sha256:0003ac08068df55734d8ad30fa0db9b92293b86588cae44b66eadb58b56eebb5",
       "checks": [
         {
-          "name": "customer_files",
+          "name": "account_profile",
           "status": "passed"
         },
         {
-          "name": "guide_links",
+          "name": "compatibility",
+          "status": "passed"
+        },
+        {
+          "name": "mobile_reload",
           "status": "passed"
         },
         {
           "name": "site_tests",
+          "status": "passed"
+        },
+        {
+          "name": "storefront_custody",
           "status": "passed"
         }
       ],
@@ -375,20 +390,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB89D26TRFXMXYAXH9JQ7AP7",
+            "intent_id": "intent:change_01MB8ME04TV854BBV88GBRKTA3",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB89D26TRFXMXYAXH9JQ7AP7",
+            "intent_id": "intent:change_01MB8ME04TV854BBV88GBRKTA3",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB89D2C7ADQD2FNGFYYZGA6E",
+            "detail": "trajectory:branch_01MB8ME082GBJW30E42T5ZBH69",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB89D26TRFXMXYAXH9JQ7AP7",
+            "intent_id": "intent:change_01MB8ME04TV854BBV88GBRKTA3",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -397,36 +412,42 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB89D2C7ADQD2FNGFYYZGA6E": {
+          "branch_01MB8ME082GBJW30E42T5ZBH69": {
             "evidence_only": true,
-            "id": "branch_01MB89D2C7ADQD2FNGFYYZGA6E",
-            "intent_id": "intent:change_01MB89D26TRFXMXYAXH9JQ7AP7",
+            "id": "branch_01MB8ME082GBJW30E42T5ZBH69",
+            "intent_id": "intent:change_01MB8ME04TV854BBV88GBRKTA3",
             "steps": [
               {
                 "action": "trajectory.record",
                 "command": "deno test --no-remote --no-npm --allow-read=. tests",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "docs/sources.json",
-                  "scripts/docs-export.ts",
+                  ".decapod/config.toml",
+                  ".decapod/managed/Dockerfile.decapod",
+                  "docs/cloud-app-publication.md",
+                  "tests/publication_provenance_test.ts",
                   "cloud-app-manifest.json",
+                  "admin/admin.js",
+                  "main.js",
                   "scripts/build-docs.ts",
-                  "tests/docs_portal_test.ts",
-                  "trust/procurement-packet.js",
-                  "sitemap.xml",
-                  "All 174 offline tests passed with the accepted account files intact. All 955 existing HTML IDs on the 60 previous documentation pages still exist. Tested browser navigation at phone and desktop widths, including previous bookmarks, search and both copy controls. All 106 account digests matched."
+                  "tests/commercial_convergence_test.ts",
+                  "tests/publication_provenance_test.ts",
+                  "trust/index.html",
+                  "175 tests passed on the prior account inventory and 176 on the replacement. The verified export, installed files and previous rollback inventory each match their 106 digests. New and older order links, canceled checkout, team disclosure, settings and narrow and desktop viewports were checked in isolated browsers. The alternate account mirror still renders a preview on a fresh visit and requires a follow-up release. No live credentials, payments or account mutations."
                 ],
                 "proof_refs": [
                   "site_tests",
-                  "guide_links",
-                  "customer_files"
+                  "account_profile",
+                  "compatibility",
+                  "mobile_reload",
+                  "storefront_custody"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
                 "validation_findings": [
-                  "An alias must remain readable without scripts. Current search results use public guide URLs and preserve protected product contracts."
+                  "Never replace the independent storefront with a full-site export. Keep callbacks on the first-party receiver. Browser navigation cannot prove customer access or provider settlement."
                 ]
               }
             ]
@@ -438,19 +459,23 @@
       ],
       "destination": "pull request",
       "evidence": [
-        "All 174 offline tests passed with the accepted account files intact. All 955 existing HTML IDs on the 60 previous documentation pages still exist. Tested browser navigation at phone and desktop widths, including previous bookmarks, search and both copy controls. All 106 account digests matched."
+        "175 tests passed on the prior account inventory and 176 on the replacement. The verified export, installed files and previous rollback inventory each match their 106 digests. New and older order links, canceled checkout, team disclosure, settings and narrow and desktop viewports were checked in isolated browsers. The alternate account mirror still renders a preview on a fresh visit and requires a follow-up release. No live credentials, payments or account mutations."
       ],
       "inspected_files": [
-        "cloud-app-manifest.json",
-        "docs/sources.json",
-        "scripts/docs-export.ts"
+        ".decapod/config.toml",
+        ".decapod/managed/Dockerfile.decapod",
+        "docs/cloud-app-publication.md",
+        "tests/publication_provenance_test.ts"
       ],
-      "intent_id": "intent:change_01MB89D26TRFXMXYAXH9JQ7AP7",
+      "intent_id": "intent:change_01MB8ME04TV854BBV88GBRKTA3",
       "modified_files": [
+        "admin/admin.js",
+        "cloud-app-manifest.json",
+        "main.js",
         "scripts/build-docs.ts",
-        "sitemap.xml",
-        "tests/docs_portal_test.ts",
-        "trust/procurement-packet.js"
+        "tests/commercial_convergence_test.ts",
+        "tests/publication_provenance_test.ts",
+        "trust/index.html"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -458,12 +483,12 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MB89D2C7ADQD2FNGFYYZGA6E",
+      "run_id": "branch_01MB8ME082GBJW30E42T5ZBH69",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [
-        "An alias must remain readable without scripts. Current search results use public guide URLs and preserve protected product contracts."
+        "Never replace the independent storefront with a full-site export. Keep callbacks on the first-party receiver. Browser navigation cannot prove customer access or provider settlement."
       ],
-      "task_id": "fend_01mb899y3pg4bqgm",
+      "task_id": "code_01mb8mckg35z7tkq",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

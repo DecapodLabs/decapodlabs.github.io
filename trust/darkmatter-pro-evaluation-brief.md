@@ -82,9 +82,10 @@ Every outbound destination is documented in `/trust/#egress-table` and enforced 
 
 ### Zero Covert Collection & Telemetry Boundary
 
-- **Zero Third-Party Analytics or Tracking:** Zero analytics SDKs, zero ad networks, zero tracking pixels, and zero browser fingerprinting across `decapodlabs.ai`, documentation, Signup, Admin, Decapod Local CLI, ABAXI Studio, Dactyl, and Clack.
+- **Zero Third-Party Analytics or Tracking:** Zero analytics SDKs, zero ad networks, zero tracking pixels, and zero browser fingerprinting across `decapodlabs.ai`, documentation, Decapod Local CLI, Dactyl, Clack, and ABAXI Studio. This guarantee covers signup and account settings in ABAXI Studio.
+- **Delivery discrepancy.** Cloudflare still inserts its Web Analytics script on the Clack website (`/clack` and `/clack/*`) despite the website guarantee. See [website hosting details](https://decapodlabs.ai/trust/#website-privacy).
 - **Local CLI Default:** Decapod Local CLI has no background daemon, no heartbeat, no crash reporter, and no default usage telemetry.
-- **Embedded Media Disclosure:** The ABAXI Studio overview film on the public homepage uses YouTube's privacy-enhanced player (`youtube-nocookie.com`); when loaded, the visitor's browser contacts YouTube solely for playback, captions, and fullscreen controls.
+- **Embedded Media Disclosure:** The homepage serves video directly and account pages embed no video player. The film gallery uses YouTube's privacy-enhanced player (`youtube-nocookie.com`). When a frame loads, the browser contacts YouTube for playback, captions and fullscreen controls.
 
 ---
 

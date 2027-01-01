@@ -73,4 +73,4 @@ Public pages use canonical `https://decapodlabs.ai` URLs. `sitemap.xml` lists se
 
 `llms.txt` is a concise public agent navigation index, discoverable from the homepage footer and `rel="describedby"` metadata on website-owned public pages. It grants no account authority and makes no indexing or ranking promise. Cloudflare Search for Agents and any content conversion are managed zone features whose operation must be verified independently; no search backend or claim of availability is added by these static files.
 
-SEO changes to `pricing.html`, `pricing/index.html`, Signup, Admin, or other files listed in `cloud-app-manifest.json` must be authored and republished from the hosted web portal source. Preserve their published bytes and provenance here.
+SEO changes to `pricing.html`, `pricing/index.html`, signup and account settings in ABAXI Studio, or other files listed in `cloud-app-manifest.json` must be authored and republished from the hosted web portal source. Preserve their published bytes and provenance here.

@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  var ASSET_RELEASE = "20261225-darkmatter-153-pricing-polish";
+  var ASSET_RELEASE = "20261231-abaxi-studio-portal-1";
   var SCHEMA_VERSION = "darkmatter.public_estimate.v1";
   function getCatalog() {
     var cat = root && root.DecapodPricingCatalog;
@@ -191,9 +191,9 @@
 
   function formatEstimateMarkdown(est) {
     var lines = [
-      "# Darkmatter Pro Purchasing Estimate",
+      "# ABAXI Studio Pro Purchasing Estimate",
       "",
-      "- **Product:** Darkmatter Pro (shared team custody)",
+      "- **Product:** ABAXI Studio Pro (shared team custody)",
       "- **Billing Cadence:** " + est.cadenceLabel,
       "- **Repositories:** " + String(est.repoCount),
       "- **Total Contributor Seats:** " + String(est.totalContributors) + " ($50/mo or $552/yr per seat per repo)",
@@ -232,7 +232,7 @@
 
   function formatEstimatePlainText(est) {
     var lines = [
-      "DARKMATTER PRO PURCHASING ESTIMATE",
+      "ABAXI Studio Pro purchasing estimate",
       "==================================",
       "Billing Cadence: " + est.cadenceLabel,
       "Repositories: " + String(est.repoCount),
@@ -268,7 +268,7 @@
 
   function buildCheckoutHandoffUrl(est, options) {
     var opts = options || {};
-    var flow = opts.flow || (typeof root.DecapodCloudFlow !== "undefined" ? root.DecapodCloudFlow : null);
+    var flow = opts.flow || (typeof root.AbaxiCloudFlow !== "undefined" ? root.AbaxiCloudFlow : null);
     var origin = opts.origin || "https://decapodlabs.ai";
     var singleRepoSlug = null;
     if (est.repoCount === 1 && est.repos[0] && flow && typeof flow.parseRepoSlug === "function") {
@@ -287,9 +287,9 @@
     if (flow && typeof flow.buildPurchaseHandoffUrl === "function") {
       return flow.buildPurchaseHandoffUrl(payload);
     }
-    var url = new URL("/darkmatter/", origin);
+    var url = new URL("/admin/", origin);
     url.searchParams.set("intent", "onboard");
-    url.searchParams.set("purchase_contract", "darkmatter_pro");
+    url.searchParams.set("purchase_contract", "v1");
     if (payload.repo) url.searchParams.set("repo", payload.repo);
     url.searchParams.set("repos", String(payload.repos));
     url.searchParams.set("seats", String(payload.seats));
@@ -371,7 +371,7 @@
     var rootEl = document.getElementById("dm-estimator-app");
     if (!rootEl) return;
 
-    var flow = typeof root.DecapodCloudFlow !== "undefined" ? root.DecapodCloudFlow : null;
+    var flow = typeof root.AbaxiCloudFlow !== "undefined" ? root.AbaxiCloudFlow : null;
     var repoCountInput = document.getElementById("est-repo-count");
     var uniformContribInput = document.getElementById("est-uniform-contributors");
     var uniformObsInput = document.getElementById("est-uniform-observers");
@@ -403,7 +403,7 @@
       var incomingIntent = flow.parsePurchaseIntent(location.search);
       if (incomingIntent && incomingIntent.present && incomingNoticeEl) {
         incomingNoticeEl.textContent = incomingIntent.source === "desktop"
-          ? "Pre-filled from Darkmatter Desktop. Review or adjust seats below before continuing to checkout."
+          ? "Pre-filled from the desktop app. Review or adjust seats below before continuing to checkout."
           : "Pre-filled from your link parameters. Adjust repositories or seats below before checkout.";
         incomingNoticeEl.hidden = false;
       }
@@ -720,12 +720,12 @@
           var href = URL.createObjectURL(blob);
           var link = document.createElement("a");
           link.href = href;
-          link.download = "darkmatter-pro-estimate.json";
+          link.download = "abaxi-studio-pro-estimate.json";
           document.body.appendChild(link);
           link.click();
           document.body.removeChild(link);
           setTimeout(function () { URL.revokeObjectURL(href); }, 1000);
-          setExportStatus("Downloaded darkmatter-pro-estimate.json.");
+          setExportStatus("Downloaded abaxi-studio-pro-estimate.json.");
         } catch (_) {
           setExportStatus("Download unavailable in this browser.");
         }

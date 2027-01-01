@@ -19,7 +19,7 @@
   const MISSING_SEMANTICS_NULL_NEVER_ZERO = 'null_never_zero';
 
   const HOSTED_CAPABILITY_BOUNDARY = 'Read-only Cloud observation; local agent execution unavailable in hosted browser.';
-  const INVESTIGATION_AUTHORITY_BOUNDARY = 'Darkmatter investigation snapshot is read-only observation memory; Decapod alone adjudicates governance.';
+  const INVESTIGATION_AUTHORITY_BOUNDARY = 'ABAXI Studio investigation snapshot is read-only observation memory; Decapod alone adjudicates governance.';
   const ADJUDICATOR_BOUNDARY = 'Read-only Cloud observation; local agent execution unavailable in hosted browser. Decapod alone adjudicates governance.';
 
   const REASONING_MAX_DEPTH = 8;
@@ -2657,7 +2657,7 @@
       pinned_head_sha: headSha,
       total_governed_commits: slices.length,
       coverage: 'bounded_sampled',
-      coverage_disclosure: 'Cloud Architectural Spacetime observes authorized post-merge published structural projections only (shallow/deep local git history, raw diffs, and symbol-level AST extraction are unavailable in Darkmatter on the web).',
+      coverage_disclosure: 'Cloud Architectural Spacetime observes authorized post-merge published structural projections only (shallow/deep local git history, raw diffs, and symbol-level AST extraction are unavailable in ABAXI Studio on the web).',
       observed_event_commits: slices.length,
       total_matching_commits: slices.length,
       neighborhood_depth: 0,

@@ -1,5 +1,9 @@
 # Security
 
+## First-party account receiver
+
+`tests/publication_provenance_test.ts` requires a clean account release and checks that the two fresh entry routes have fixed Studio destinations. Query and fragment state stay at the original origin. The typed history marker on the normalized account path prevents dropping a pending action on refresh. Browser state cannot authorize a purchase, repository or team grant. `tests/trust_privacy_contract_test.ts` retains the existing nine guarantees and distinguishes an observed Clack website delivery discrepancy from account behavior.
+
 ## Omnigent evidence
 
 The evidence checker reads files under the website root and never fetches document links. It skips hidden files and symlinks. Public CI uses read-only contents permission without persisted checkout credentials. The historical exceptions in tests/support/portable-links.ts require exact paths and content digests. They preserve provenance without treating an unavailable reference as proof.
@@ -392,7 +396,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a79b6a21f16549950830f3411b509259ad98f095082844ab0f975bb6cdb27e83`
+- Repository signal fingerprint: `32d61de2ed567e999e90fb21e22ef6b639c738a33a079db118d04805998c71f3`
 - Significant implementation surfaces: `.github/` (4 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (40 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

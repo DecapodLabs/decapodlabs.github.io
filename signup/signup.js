@@ -44,7 +44,7 @@
 
   function createSignupController(deps) {
     var d = deps || {};
-    var flow = Object.prototype.hasOwnProperty.call(d, "flow") ? d.flow : root.DecapodCloudFlow;
+    var flow = Object.prototype.hasOwnProperty.call(d, "flow") ? d.flow : root.AbaxiCloudFlow;
     var doc = d.document || root.document;
     var winLocation = d.location || root.location;
     var winHistory = d.history || (typeof history !== "undefined" ? history : null);
@@ -125,7 +125,7 @@
           onSkew: function () {
             skewBlocked = true;
             skewReason = "multi_tab_release_skew";
-            invalidateSessionState("A newer release of Darkmatter is active in another tab. Please reload this page.", true, false);
+            invalidateSessionState("A newer release of ABAXI Studio is active in another tab. Please reload this page.", true, false);
           },
           onAuthInvalidated: function (msg) {
             if (msg && msg.projectOrigin && profile && msg.projectOrigin !== profile.projectOrigin) return;
@@ -736,14 +736,14 @@
       showFailClosedState(
         "backend_unavailable",
         "Connection issue",
-        "Could not reach Darkmatter",
+        "Could not reach ABAXI Studio",
         "Your session is intact and no payment was started. Please check your connection and try again.",
         ref,
         allowRetry !== false,
         true,
         false
       );
-      setStatus("Could not reach Darkmatter." + (ref ? " " + ref : ""), true);
+      setStatus("Could not reach ABAXI Studio." + (ref ? " " + ref : ""), true);
     }
 
     async function apiRequest(url, body, bearer, method, reqOpts) {
@@ -1335,8 +1335,8 @@
       if (rRepo) rRepo.textContent = resolvedProject;
       if (rPlan) {
         rPlan.textContent = lastReadyMeta.cadence === "year"
-          ? "Darkmatter · Annual"
-          : (lastReadyMeta.cadence === "month" ? "Darkmatter · Monthly" : "Darkmatter");
+          ? "ABAXI Studio · Annual"
+          : (lastReadyMeta.cadence === "month" ? "ABAXI Studio · Monthly" : "ABAXI Studio");
       }
       if (rSeats) {
         var seatCount = Number.isSafeInteger(lastReadyMeta.quantity) && lastReadyMeta.quantity > 0
@@ -1353,8 +1353,8 @@
         }
       }
       if (cliInstruction && resolvedProject) {
-        cliInstruction.textContent = "Return to your terminal. Any waiting decapod init session for " +
-          resolvedProject + " activates automatically with no manual Admin setup.";
+        cliInstruction.textContent = "Any waiting decapod init session for " +
+          resolvedProject + " activates automatically.";
       }
       renderReadyAllocations(lastReadyMeta);
 
@@ -1373,7 +1373,7 @@
           (orgObj && typeof flow.formatOrganizationDisplayName === "function" ? flow.formatOrganizationDisplayName(orgObj) : "") ||
           (orgObj && orgObj.cloud_org_id) ||
           null;
-        adminLink.href = orgSlug ? ("/darkmatter/?org=" + encodeURIComponent(orgSlug)) : "/darkmatter/";
+        adminLink.href = orgSlug ? ("/admin/?org=" + encodeURIComponent(orgSlug)) : "/admin/";
       }
 
       card.hidden = false;
@@ -1561,7 +1561,7 @@
         "pending_fulfillment",
         "Finalizing subscription",
         "Confirming your subscription…",
-        "We are verifying your payment and activating Darkmatter for " + (repoLabel || "your repository") + ".",
+        "We are verifying your payment and activating ABAXI Studio for " + (repoLabel || "your repository") + ".",
         "Checking payment confirmation…",
         true,
         false,
@@ -1686,8 +1686,8 @@
         showFailClosedState(
           "organization_already_enrolled",
           "Already enrolled",
-          "Organization already active on Darkmatter",
-          "This GitHub organization already has a Darkmatter account under another administrator. Ask an administrator to invite you.",
+          "Organization already active on ABAXI Studio",
+          "This GitHub organization already has an ABAXI Studio account under another administrator. Ask an administrator to invite you.",
           "",
           false,
           true,
@@ -1724,7 +1724,7 @@
           "paid_pending_activation",
           "Payment confirmed",
           "Payment received -- activation in progress",
-          "Your billing payment is confirmed. Darkmatter is finishing provisioning and repository authorization. Do not pay again; select Check status to resume.",
+          "Your billing payment is confirmed. ABAXI Studio is finishing provisioning and repository authorization. Do not pay again; select Check status to resume.",
           stageDetail,
           true,
           false,
@@ -1810,7 +1810,7 @@
         }
         repoEl.textContent = repoLabel;
       }
-      if (planEl) planEl.textContent = cadence === "year" ? "Darkmatter · Annual" : "Darkmatter · Monthly";
+      if (planEl) planEl.textContent = cadence === "year" ? "ABAXI Studio · Annual" : "ABAXI Studio · Monthly";
       if (seatsEl) seatsEl.textContent = String(totalSeats) + (totalSeats === 1 ? " seat" : " seats");
       var priorTotal = totalExistingSeats();
       if (existingRow && existingVal) {
@@ -2594,7 +2594,7 @@
         showFailClosedState(
           "organization_already_enrolled",
           "Already enrolled",
-          "Organization already active on Darkmatter",
+          "Organization already active on ABAXI Studio",
           "This GitHub organization is already managed by another administrator. Ask them to invite you and assign a seat.",
           "",
           false,
@@ -2819,8 +2819,8 @@
           showFailClosedState(
             "activation_requires_operator",
             "Operator activation required",
-            "Repository requires Darkmatter operator approval",
-            "This repository needs a Darkmatter operator to approve access before activation. Contact Darkmatter support or choose another repository.",
+            "Repository requires ABAXI Studio operator approval",
+            "This repository needs an ABAXI Studio operator to approve access before activation. Contact ABAXI Studio support or choose another repository.",
             "",
             false,
             true,
@@ -2832,8 +2832,8 @@
           showFailClosedState(
             "organization_already_enrolled",
             "Already enrolled",
-            "Organization already active on Darkmatter",
-            "Another administrator already manages " + primaryParsed.owner + " on Darkmatter. Request an invitation or seat assignment from them.",
+            "Organization already active on ABAXI Studio",
+            "Another administrator already manages " + primaryParsed.owner + " on ABAXI Studio. Request an invitation or seat assignment from them.",
             "",
             false,
             true,
@@ -3153,7 +3153,7 @@
           storeRemove("checkout_pending");
           storeRemove("checkout_req");
           storeRemove("quote_req");
-          var consoleDest = siteOrigin() + "/darkmatter/" + (orgSlug ? ("?org=" + encodeURIComponent(orgSlug)) : "");
+          var consoleDest = siteOrigin() + "/admin/" + (orgSlug ? ("?org=" + encodeURIComponent(orgSlug)) : "");
           navigateFn(consoleDest);
           return;
         }
@@ -3406,8 +3406,8 @@
             if (typeof savedCheckoutIntent.source === "string" && ["desktop", "web", "cli", "agent", "pricing", "admin"].includes(savedCheckoutIntent.source)) {
               sourceMode = savedCheckoutIntent.source;
             }
-            if (savedCheckoutIntent.purchaseContract === "v1") {
-              purchaseContractVersion = "v1";
+            if (savedCheckoutIntent.purchaseContract === "v1" || savedCheckoutIntent.purchaseContract === "darkmatter_pro") {
+              purchaseContractVersion = "darkmatter_pro";
             }
             if (savedCheckoutIntent.originRepo) {
               var parsedOrig = flow.parseRepoSlug(savedCheckoutIntent.originRepo);
@@ -3529,8 +3529,8 @@
               : (dStatus === "incompatible"
                 ? "Please reload this page to continue with the latest version." + (dRef ? " " + dRef : "")
                 : (dStatus === "invalid"
-                  ? "Darkmatter returned malformed configuration. Please reload shortly." + (dRef ? " " + dRef : "")
-                  : "Darkmatter is currently unavailable. Please try again shortly." + (dRef ? " " + dRef : ""))),
+                  ? "ABAXI Studio returned malformed configuration. Please reload shortly." + (dRef ? " " + dRef : "")
+                  : "ABAXI Studio is currently unavailable. Please try again shortly." + (dRef ? " " + dRef : ""))),
             true
           );
           return;
@@ -3881,7 +3881,7 @@
         selfServeActivateBtn.onclick = async function () {
           if (!activeProjectId || !profile || profile.selfServeActivationEnabled !== true) return;
           selfServeActivateBtn.disabled = true;
-          setStatus("Activating repository for Darkmatter…", false);
+          setStatus("Activating repository for ABAXI Studio…", false);
           try {
             var act = await edgePost("account-activate", { project_id: activeProjectId }, { sessionEpoch: sessionEpoch });
             if (act && act.backend_authorized === true) {
@@ -3891,7 +3891,7 @@
             }
           } catch (err) {
             if (err && err.message === "activation_requires_operator") {
-              setStatus("This repository needs a Darkmatter operator to approve access. Contact Darkmatter support for activation.", true);
+              setStatus("This repository needs an ABAXI Studio operator to approve access. Contact ABAXI Studio support for activation.", true);
             } else {
               setStatus("Unable to activate repository: " + (err && err.message ? err.message : "activation_failed"), true);
             }

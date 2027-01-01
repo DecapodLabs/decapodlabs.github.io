@@ -55,7 +55,7 @@
     var webglActive = o.webglActive !== false;
     var parity = root.DarkmatterCloudParity;
     var boundary = (parity && parity.HOSTED_CAPABILITY_BOUNDARY) ||
-      "Darkmatter on the web provides source-free structural and governance inspection only; local execution, filesystem access, and provider model runs remain in local Darkmatter.";
+      "ABAXI Studio on the web provides source-free structural and governance inspection only; local execution, filesystem access, and provider model runs remain in a local workspace.";
     return {
       contract_version: PRESENTATION_CONTRACT_VERSION,
       version: VERSION,
@@ -686,10 +686,10 @@
       : 0;
     var historicalNote = hasManifold
       ? ("This projection covers " + revCount + " published accepted " + (revCount === 1 ? "revision" : "revisions") +
-         "; full commit-by-commit tree history & symbol-level inspection run locally in Darkmatter Desktop.")
+         "; full commit-by-commit tree history & symbol-level inspection run locally in the desktop app.")
       : "Source-free structural projection not yet published for this repository; showing live governance topology.";
     var fallbackNotice = !hasManifold
-      ? "Source-free structural projection not yet published for this repository. Switch to a published repository or run local Darkmatter to inspect source geometry."
+      ? "Source-free structural projection not yet published for this repository. Switch to a published repository or run a local workspace to inspect source geometry."
       : "";
     return {
       schema_version: "darkmatter.scene.v1",
@@ -826,7 +826,7 @@
       initialOptions: Object.assign({
         theme: opts.theme === "light" ? "light" : "dark",
         mode: opts.mode || "cloud",
-        title: opts.title || "Darkmatter",
+        title: opts.title || "ABAXI Studio",
         selectedRepoId: opts.selectedRepoId || "",
         repositories: Array.isArray(opts.repositories) ? opts.repositories : []
       }, opts.initialOptions || {})
