@@ -87,7 +87,7 @@ const OFFICIAL_PLUGIN_CATALOG = Object.freeze({
     hudPills: ['KMS KEY ROTATION', 'SPLIT QUORUM', 'FINGERPRINT ATTESTED'],
     categoryLabel: 'Security · KMS Signing',
     access: 'darkmatter-pro',
-    accessLabel: 'Requires Darkmatter Pro',
+    accessLabel: 'Requires ABAXI Studio Pro',
     pricing: 'paid',
     summary: 'Rotating KMS signing keys and split-authority threshold attestation for cryptographic fingerprint checksums, verifiable offline against pinned role keys with zero single-key compromise.',
     highlights: [
@@ -125,7 +125,7 @@ const OFFICIAL_PLUGIN_CATALOG = Object.freeze({
     hudPills: ['CROSS-REPO MEMORIA', 'SEMANTIC RECALL', 'COMMIT-BOUND'],
     categoryLabel: 'Scale & Memory',
     access: 'darkmatter-pro',
-    accessLabel: 'Requires Darkmatter Pro',
+    accessLabel: 'Requires ABAXI Studio Pro',
     pricing: 'paid',
     summary: 'Compound institutional recall across repositories with extended shared Memoria indexing and citation-backed retrieval.',
     highlights: [
@@ -163,7 +163,7 @@ const OFFICIAL_PLUGIN_CATALOG = Object.freeze({
     hudPills: ['SWARM LEASES', 'REPLAY TELEMETRY', 'COHERENT'],
     categoryLabel: 'Scale & Memory · Coordination',
     access: 'darkmatter-pro',
-    accessLabel: 'Requires Darkmatter Pro',
+    accessLabel: 'Requires ABAXI Studio Pro',
     pricing: 'paid',
     summary: 'Coordinate multi-agent swarms cleanly with distributed task leases, collision avoidance, and deterministic replay telemetry.',
     highlights: [
@@ -182,7 +182,7 @@ const OFFICIAL_PLUGIN_CATALOG = Object.freeze({
     hudPills: ['OFFLINE PROOF', 'SHA-256 SEALED', 'LEDGER'],
     categoryLabel: 'Security · Compliance',
     access: 'darkmatter-pro',
-    accessLabel: 'Requires Darkmatter Pro',
+    accessLabel: 'Requires ABAXI Studio Pro',
     pricing: 'paid',
     summary: 'Seal tamper-evident compliance proof bundles, cryptographic export ledgers, and deterministic audit trails bound to every commit.',
     highlights: [
@@ -222,11 +222,11 @@ const OFFICIAL_PLUGIN_CATALOG = Object.freeze({
     access: 'free-github',
     accessLabel: 'Works with Free GitHub Account',
     pricing: 'paid',
-    summary: 'Unlock every paid Official Decapod Plugin under one subscription with signed releases available through Decapod and 20% Darkmatter Pro savings.',
+    summary: 'Unlock every paid Official Decapod Plugin under one subscription with signed releases available through Decapod and 20% ABAXI Studio Pro savings.',
     highlights: [
       'Covers every Official Decapod Plugin under one unified GitHub entitlement',
       'Restore each eligible plugin on another device with Decapod',
-      'Darkmatter Pro subscribers receive automatic 20% off monthly billing',
+      'ABAXI Studio Pro subscribers receive automatic 20% off monthly billing',
     ],
     chips: ['All Official plugins', 'decapod marketplace', '20% off with Pro', 'grants_readiness: false'],
   }),
@@ -359,7 +359,14 @@ export function extractAuthBootstrapParams(search = '', hash = '') {
   const loginNonce = PKCE_HASH_PATTERN.test(rawNonce) ? rawNonce : '';
   const oauthError = (queryParams.get('error') || hashParams.get('error') || '').trim();
   const buyRaw = (queryParams.get('buy') || '').trim();
-  const buyPluginId = /^[a-z0-9][a-z0-9._-]{1,63}$/.test(buyRaw) ? buyRaw : '';
+  // Only an individual offer can be reviewed in this storefront.
+  const scopes = queryParams.getAll('scope');
+  const rejectedBuy = queryParams.has('buy') && (
+    queryParams.getAll('buy').length !== 1 ||
+    (scopes.length !== 0 && (scopes.length !== 1 || scopes[0] !== 'individual')) ||
+    !/^[a-z0-9][a-z0-9._-]{1,63}$/.test(buyRaw)
+  );
+  const buyPluginId = rejectedBuy ? '' : buyRaw;
   const pluginHash = (!rawHash.includes('=') && Object.hasOwn(OFFICIAL_PLUGIN_CATALOG, rawHash)) ? rawHash : '';
 
   return Object.freeze({
@@ -368,6 +375,7 @@ export function extractAuthBootstrapParams(search = '', hash = '') {
     login_nonce: loginNonce,
     oauth_error: oauthError,
     buy_plugin_id: buyPluginId,
+    rejected_buy: rejectedBuy,
     plugin_hash: pluginHash,
     had_auth_fragment: Boolean(hashAuthCode || hashParams.has('error') || hashParams.has('access_token')),
     had_auth_query: Boolean(queryAuthCode || queryPkceCode || queryParams.has('login_nonce') || queryParams.has('error')),
@@ -851,8 +859,8 @@ export function resolvePluginCardActionState(pluginId, storefrontState, catalogL
   const netFormatted = offer ? formatUsdCents(offer.net_monthly_cents) : null;
   const listFormatted = offer ? formatUsdCents(offer.list_monthly_cents) : null;
   let priceLabel = proActive
-    ? '20% Darkmatter Pro discount'
-    : '20% off with Darkmatter Pro';
+    ? '20% ABAXI Studio Pro discount'
+    : '20% off with ABAXI Studio Pro';
   let hasQuote = false;
   if (netFormatted) {
     hasQuote = true;
@@ -1460,7 +1468,7 @@ function mountStorefront() {
           return;
         }
         const netText = formatUsdCents(data.net_monthly_cents) || 'authoritative rate';
-        const discSuffix = data.pro_discount_cents > 0 ? ' (includes 20% Darkmatter Pro savings)' : '';
+        const discSuffix = data.pro_discount_cents > 0 ? ' (includes 20% ABAXI Studio Pro savings)' : '';
         showDrawerFeedback('Authoritative quote verified: ' + netText + discSuffix + '. Live billing activates once sales open.');
         return;
       }
@@ -1485,7 +1493,7 @@ function mountStorefront() {
       }
       if (resp.status === 402 || errCode === 'DARKMATTER_PRO_REQUIRED') {
         if (drawerUpgradeProLink) drawerUpgradeProLink.hidden = false;
-        showDrawerFeedback('Darkmatter Pro is required for this plugin (includes shared Memoria + 20% off Official plugins).', true);
+        showDrawerFeedback('ABAXI Studio Pro is required for this plugin (includes shared Memoria + 20% off Official plugins).', true);
         return;
       }
       if (resp.status === 403 || errCode === 'release_held') {
@@ -1517,7 +1525,7 @@ function mountStorefront() {
       if (accountHandle) accountHandle.textContent = '@' + storefrontState.github_login;
       if (accountTierPill) {
         accountTierPill.textContent = storefrontState.darkmatter_pro_active
-          ? 'Darkmatter Pro · 20% off'
+          ? 'ABAXI Studio Pro · 20% off'
           : 'Free GitHub';
         accountTierPill.classList.toggle('is-pro', storefrontState.darkmatter_pro_active);
       }
@@ -1607,7 +1615,7 @@ function mountStorefront() {
               : (action.mode === 'free'
                 ? 'Included free starter'
                 : (OFFICIAL_PLUGIN_CATALOG[id] && OFFICIAL_PLUGIN_CATALOG[id].access === 'darkmatter-pro'
-                  ? 'Darkmatter Pro · 20% off'
+                  ? 'ABAXI Studio Pro · 20% off'
                   : 'Free GitHub · 20% Pro off'))));
         priceEl.classList.toggle('has-quote', action.has_quote);
       }
@@ -1656,7 +1664,7 @@ function mountStorefront() {
       } else if (action.mode === 'owned_held') {
         spotlightStatus.textContent = 'Purchased · Temporarily held';
       } else {
-        const shortAccess = meta.access === 'darkmatter-pro' ? 'Darkmatter Pro' : 'Free GitHub';
+        const shortAccess = meta.access === 'darkmatter-pro' ? 'ABAXI Studio Pro' : 'Free GitHub';
         spotlightStatus.textContent = action.has_quote
           ? action.price_label + ' · ' + shortAccess
           : shortAccess + ' · 20% off with Pro';
@@ -1727,7 +1735,7 @@ function mountStorefront() {
       emptyFilterState.hidden = visibleCount > 0;
       if (visibleCount === 0 && purchasedOnly && !authed) {
         if (emptyFilterHeading) emptyFilterHeading.textContent = 'Sign in with GitHub to view your purchased plugins';
-        if (emptyFilterBody) emptyFilterBody.textContent = 'Connect your GitHub account to sync Purchased entitlements and automatic 20% Darkmatter Pro savings.';
+        if (emptyFilterBody) emptyFilterBody.textContent = 'Connect your GitHub account to sync Purchased entitlements and automatic 20% ABAXI Studio Pro savings.';
         if (emptyFilterSignIn) emptyFilterSignIn.hidden = false;
       } else if (visibleCount === 0 && purchasedOnly && authed) {
         if (emptyFilterHeading) emptyFilterHeading.textContent = 'No purchased plugins yet';
@@ -1868,8 +1876,8 @@ function mountStorefront() {
       command('Check installed operations', guide.discover);
       command('Try sample data in a POSIX shell', guide.run);
     }
-    const dm = element('a', 'Darkmatter');
-    dm.href = '/darkmatter/';
+    const dm = element('a', 'ABAXI Studio');
+    dm.href = 'https://abaxistudio.com/';
     const inspect = element('p');
     inspect.append('In ', dm, ', open Shop with the same GitHub account to review the installation and project settings. Use Decapod to verify the receipt from a run.');
     const help = element('a', 'Get help with ' + guide.service + ' →');
@@ -1951,8 +1959,8 @@ function mountStorefront() {
       if (meta.pricing === 'free' || action.mode === 'free') {
         if (drawerActionCopy) {
           drawerActionCopy.textContent = meta.id === 'official.constitution'
-            ? 'Included free with Decapod. Install through Decapod and inspect the release in Darkmatter without purchase.'
-            : 'Included free with any GitHub account. Install through Decapod and inspect the release in Darkmatter.';
+            ? 'Included free with Decapod. Install through Decapod and inspect the release in ABAXI Studio without purchase.'
+            : 'Included free with any GitHub account. Install through Decapod and inspect the release in ABAXI Studio.';
         }
         if (drawerGithubBtn) {
           drawerGithubBtn.href = buildGithubStartUrl('');
@@ -1963,7 +1971,7 @@ function mountStorefront() {
         }
       } else if (action.sale_eligible) {
         if (drawerActionCopy) {
-          drawerActionCopy.textContent = 'Install through Decapod and inspect the release in Darkmatter. Darkmatter Pro members save 20% automatically.';
+          drawerActionCopy.textContent = 'Install through Decapod and inspect the release in ABAXI Studio. ABAXI Studio Pro members save 20% automatically.';
         }
         if (drawerGithubBtn) {
           drawerGithubBtn.href = buildGithubStartUrl(meta.id);
@@ -1995,7 +2003,7 @@ function mountStorefront() {
       }
     } else if (action.requires_pro_upgrade) {
       if (drawerActionCopy) {
-        drawerActionCopy.textContent = 'Signed in as @' + storefrontState.github_login + '. This plugin builds on shared Memoria and Darkmatter Pro (includes automatic 20% off Official plugins).';
+        drawerActionCopy.textContent = 'Signed in as @' + storefrontState.github_login + '. This plugin builds on shared Memoria and ABAXI Studio Pro (includes automatic 20% off Official plugins).';
       }
       if (drawerUpgradeProLink) drawerUpgradeProLink.hidden = false;
     } else if (!action.can_checkout_live) {
@@ -2009,8 +2017,8 @@ function mountStorefront() {
     } else {
       if (drawerActionCopy) {
         drawerActionCopy.textContent = storefrontState.darkmatter_pro_active
-          ? 'Signed in as @' + storefrontState.github_login + ' with Darkmatter Pro (20% discount applied automatically).'
-          : 'Signed in as @' + storefrontState.github_login + '. Use the same account in Decapod and Darkmatter.';
+          ? 'Signed in as @' + storefrontState.github_login + ' with ABAXI Studio Pro (20% discount applied automatically).'
+          : 'Signed in as @' + storefrontState.github_login + '. Use the same account in Decapod and ABAXI Studio.';
       }
       if (drawerCheckoutBtn) {
         drawerCheckoutBtn.hidden = false;
@@ -2331,7 +2339,7 @@ function mountStorefront() {
     const boot = extractAuthBootstrapParams(window.location.search, window.location.hash);
     const pendingFlow = safeSessionGet(PKCE_FLOW_STORAGE_KEY);
 
-    if (boot.had_auth_fragment || boot.had_auth_query || boot.buy_plugin_id) {
+    if (boot.had_auth_fragment || boot.had_auth_query || boot.buy_plugin_id || boot.rejected_buy) {
       try {
         window.history.replaceState({}, document.title, window.location.pathname);
       } catch {
@@ -2341,7 +2349,10 @@ function mountStorefront() {
 
     const buyTarget = boot.buy_plugin_id ||
       (pendingFlow && typeof pendingFlow.buy_plugin_id === 'string' && OFFICIAL_PLUGIN_CATALOG[pendingFlow.buy_plugin_id] ? pendingFlow.buy_plugin_id : '');
-    if (buyTarget && OFFICIAL_PLUGIN_CATALOG[buyTarget]) {
+    if (boot.rejected_buy) {
+      const notice = document.querySelector('#purchaseScopeNotice');
+      if (notice) notice.hidden = false;
+    } else if (buyTarget && Object.hasOwn(OFFICIAL_PLUGIN_CATALOG, buyTarget)) {
       openPluginDrawer(buyTarget);
     } else {
       checkHashNavigation();

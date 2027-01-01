@@ -107,16 +107,16 @@ Deno.test('/marketplace/ and /marketplace/creator/ preserve the full global Deca
     assert(
       header.includes('class="nav-icon-link" href="https://github.com/DecapodLabs/decapod"') &&
         header.includes('class="nav-talk" href="/contact/"') &&
-        header.includes('class="nav-cta" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter') &&
+        header.includes('class="nav-cta" href="https://abaxistudio.com/">Open ABAXI Studio') &&
         header.includes('class="dl-noscript-menu"') &&
         header.includes('class="dl-noscript-drawer"'),
-      route + ' global header must include GitHub icon, Talk to us, Open Darkmatter CTA, and zero-JS mobile menu drawer',
+      route + ' global header must include GitHub icon, Talk to us, Open ABAXI Studio CTA, and zero-JS mobile menu drawer',
     );
 
     // Products dropdown in global header on Marketplace pages has 5 products and zero duplicate Marketplace.
     const dropdown = header.match(/<div class="nav-dropdown-menu"[\s\S]*?<\/div>/)?.[0] ?? '';
     assert(dropdown.length > 0 && !dropdown.includes('/marketplace/'), route + ' Products dropdown must omit duplicate Marketplace');
-    for (const product of ['Memoria', 'Darkmatter', 'Decapod', 'Clack', 'Amnion']) {
+    for (const product of ['Memoria', 'ABAXI Studio', 'Decapod', 'Clack', 'Amnion']) {
       assert(dropdown.includes('<strong>' + product + '</strong>'), route + ' Products dropdown missing ' + product);
     }
 

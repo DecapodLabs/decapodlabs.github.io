@@ -1,5 +1,9 @@
 # Intent
 
+## ABAXI Studio on the company website
+
+Visitors can open the ABAXI Studio preview without signing in, see a dependency cycle in the sample and understand when a local host is required. People arriving to manage team access or buy seats stay on the existing account origin. The website launch leaves all existing customer records, billing, roles and payment processing intact. Committed evidence and specifications remain independently readable in Git. A clone excludes hosted history and separate local stores.
+
 ## Storefront Checkout Hardening: Pro Quote Preservation, Marketplace Sale Eligibility & Free Base Constitution, and Services Verified Assessment Checkout (`code_01mb5ev8xvm5bpqs`)
 
 Harden all three public `decapodlabs.ai` storefront purchase entry points while preserving offline fail-closed safety, zero `U+2014` em-dashes, zero private identifiers, exact SHA-384 SRI pins, and all 106 SHA-256-pinned portal files in `cloud-app-manifest.json`:
@@ -802,7 +806,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `537d8590f87115fa811dcbf5fa6e100ba2e308c1079d697cfca2b3a2eed362f5`
+- Repository signal fingerprint: `04863e15c646000474e99b32611b624b967b6e1aebde142bd8e0136e5483910f`
 - Significant implementation surfaces: `.github/` (4 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (40 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

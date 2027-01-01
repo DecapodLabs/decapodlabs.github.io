@@ -268,12 +268,19 @@ Deno.test('All site-owned HTML pages ship complete, mascot-free 1200x630 frontie
   const siltwickStat = await Deno.stat('clack/siltwick.webp');
   assert(siltwickStat.isFile && siltwickStat.size > 0, 'clack/siltwick.webp must remain on disk for products.html');
 
-  // Portal-owned darkmatter/index.html exception remains intact.
+  // Compare the account portal against its published release.
   const dmHtml = await Deno.readTextFile('darkmatter/index.html');
-  assert(
-    dmHtml.includes('https://decapodlabs.ai/assets/darkmatter-v5.0.0-whole-system.webp'),
-    'portal-owned darkmatter/index.html must remain untouched',
-  );
+  const release = JSON.parse(await Deno.readTextFile('cloud-app-manifest.json')).asset_release;
+  if (release === '20261231-abaxi-studio-portal-1') {
+    assert(dmHtml.includes('<link rel="canonical" href="https://abaxistudio.com/">') &&
+      dmHtml.includes('<meta name="robots" content="noindex,nofollow">') &&
+      !extractMeta(dmHtml, 'property', 'og:image') && !extractMeta(dmHtml, 'name', 'twitter:image'),
+      'retired product entry must not compete with the new launch page or publish stale social artwork');
+  } else {
+    assert(release === '20261225-darkmatter-153-pricing-polish' &&
+      dmHtml.includes('https://decapodlabs.ai/assets/darkmatter-v5.0.0-whole-system.webp'),
+      'the legacy launch card must match its known portal release');
+  }
 });
 
 Deno.test('Negative controls reject mascot OG URLs, crab alt text, missing social tags, missing cache-busting, and wrong PNG dimensions', () => {

@@ -1,6 +1,6 @@
 # Decapod
 
-**Humans do not interface with Decapod.** Keep project rules, task ownership, and commit-bound verification in Git through an industrial-grade agent interface and autonomous governance kernel driver. You install the binary (or open Darkmatter), describe a change to your coding agent, and your agent autonomously claims the task in an isolated Git worktree, verifies the candidate commit against repository rules, and leaves evidence you can inspect in [Darkmatter](/darkmatter/), Git, or your pull request.
+**Humans do not interface with Decapod.** Keep project rules, task ownership, and commit-bound verification in Git through an industrial-grade agent interface and autonomous governance kernel driver. You install Decapod, describe a change to your coding agent, and your agent autonomously claims the task in an isolated Git worktree, verifies the candidate commit against repository rules, and leaves evidence you can inspect in [ABAXI Studio](https://abaxistudio.com/), Git, or your pull request.
 
 [The right to leave](/docs/#right-to-leave) explains which records travel with a Git clone, which require the original workspace or authorized service, and what a provider switch cannot recover.
 
@@ -32,15 +32,15 @@ An agent can generate code quickly and still miss a decision from an earlier ses
 2. **Bounded reflection & custody:** Your agent checks its plan against repository rules ([closed-loop convergence](/docs/decapod/concepts/convergence/)) and records decisions, changes, and checks in the [governance record](/docs/decapod/reference/governance-artifacts/) so any replacement agent can follow the work.
 3. **Commit-bound proof:** Your agent validates the exact candidate commit against the accepted target base. A later commit requires fresh evidence. The [proof guide](/docs/decapod/concepts/proof/) explains validation receipts, stale evidence, and recovery.
 
-## Decapod Local and Darkmatter
+## Decapod Local and ABAXI Studio
 
 ### Decapod Local
 
-One engineer can use Decapod and Darkmatter locally for free with multiple agents. The default `backend = "local"` uses SQLite and Git, works offline, and requires no account. Local projects include the Constitution, governed plans, isolated worktrees, and proof gates.
+One engineer can use Decapod and ABAXI Studio locally for free with multiple agents. The default `backend = "local"` uses SQLite and Git, works offline, and requires no account. Local projects include the Constitution, governed plans, isolated worktrees, and proof gates.
 
-### Darkmatter
+### ABAXI Studio
 
-Choose paid team sharing when people and agents on separate machines need the same repository record. With `backend = "darkmatter"`, Darkmatter manages shared task custody and repository access. Manage organization seats, enrollment, billing, and access policies in [Darkmatter](/darkmatter/). See [shared project setup](reference/cloud-projects.md) or [explore a codebase](/docs/darkmatter/).
+Choose paid team sharing when people and agents on separate machines need the same repository record. With `backend = "darkmatter"`, ABAXI Studio manages shared task custody and repository access. Manage organization seats, enrollment, billing, and access policies in [your account](https://abaxistudio.com/#settings). See [shared project setup](reference/cloud-projects.md) or [explore a codebase](/docs/darkmatter/).
 
 ## Core documentation
 

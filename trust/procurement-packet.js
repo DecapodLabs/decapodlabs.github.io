@@ -121,7 +121,7 @@
               copyBtn.textContent = "Copied Markdown ✓";
               copyBtn.classList.add("is-copied");
               if (statusEl) {
-                statusEl.textContent = "Copied Darkmatter Pro Evaluation Brief (Markdown) to your clipboard.";
+                statusEl.textContent = "Copied ABAXI Studio Pro Evaluation Brief (Markdown) to your clipboard.";
               }
               if (resetTimer) clearTimeout(resetTimer);
               resetTimer = setTimeout(() => {

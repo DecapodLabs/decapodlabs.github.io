@@ -192,7 +192,7 @@ Deno.test('#315/#318 Original art assets stay within performance budgets and pre
   ]);
 
   assert(indexHtml.includes('Decapod gives agents metacognitive autonomy.'), 'homepage must preserve required metacognitive autonomy line');
-  assert(indexHtml.includes('Know your software.'), 'homepage must preserve #259 Darkmatter tagline');
+  assert(indexHtml.includes('Know your software.'), 'homepage must preserve #259 ABAXI Studio tagline');
   assert(indexHtml.includes('$50/mo') && indexHtml.includes('$552/yr') && indexHtml.includes('$20/mo') && indexHtml.includes('$220.80/yr'), 'homepage must preserve approved commercial catalog prices');
   assert(indexHtml.includes('/assets/art/hero-observatory-1920.webp'), 'homepage must load original commissioned WebP hero artwork');
   assert(enterpriseHtml.includes('/assets/art/strata-architecture-1600.webp'), 'enterprise page must load original commissioned WebP architecture plate');
@@ -256,7 +256,10 @@ Deno.test('Site-wide sleek machined copy bars and products.html obsidian gallery
   assert(stylesCss.includes('.dl-copybar-glider') && mainJs.includes('createSpring'), 'damped spring motion & gliding copybar tabs must be present');
   assert(docsCss.includes('.docs-code-block.is-copied') && docsJs.includes('CHECK_SVG'), 'docs copy blocks must use machined icon-to-check feedback');
 
-  for (const icon of ['darkmatter-mark', 'decapod', 'clack', 'memoria', 'amnion']) {
+  const symbol = await Deno.readTextFile('assets/icons/abaxi-studio.svg');
+  assert(productsHtml.includes('/assets/icons/abaxi-studio.svg') && symbol.includes('viewBox="0 0 128 128"') &&
+    symbol.length < 30000 && !/<script|href=/i.test(symbol), 'ABAXI Studio uses its self-contained symbol');
+  for (const icon of ['decapod', 'clack', 'memoria', 'amnion']) {
     const webp = await Deno.stat(`assets/icons/${icon}.webp`);
     const png = await Deno.stat(`assets/icons/${icon}.png`);
     assert(webp.isFile && webp.size > 0 && webp.size < 30_000, `assets/icons/${icon}.webp must exist and stay under 30 KB`);
@@ -268,7 +271,7 @@ Deno.test('Site-wide sleek machined copy bars and products.html obsidian gallery
       productsHtml.includes('<span class="tier-rate"><strong>$20/mo</strong> Observer</span>') &&
       stylesCss.includes('.product-tier-price-pro .tier-rate') &&
       stylesCss.includes('white-space: nowrap;'),
-    'Darkmatter Pro seat pricing must keep $20/mo Observer on a single indivisible line',
+    'ABAXI Studio Pro seat pricing must keep $20/mo Observer on a single indivisible line',
   );
   assert(
     stylesCss.includes('.dl-panel a:not(.dl-btn)') &&
@@ -276,7 +279,7 @@ Deno.test('Site-wide sleek machined copy bars and products.html obsidian gallery
       mainJs.includes('2L9E96tMC2EVGoQR8') &&
       productsHtml.includes('products-dock-pill is-blue') &&
       productsHtml.includes('products-dock-pill is-orange'),
-    'Enterprise CTA contrast fix, in-place Talk to us Google Calendar drawer, and Darkmatter-blue/Decapod-orange brand colors must be active',
+    'Enterprise CTA contrast fix, in-place Talk to us Google Calendar drawer, and ABAXI Studio-blue/Decapod-orange brand colors must be active',
   );
   const clackHtml = await Deno.readTextFile('clack/index.html');
   assert(clackHtml.includes('/docs/darkmatter/amnion-and-tui/') && clackHtml.includes('<strong>Amnion</strong>'), 'Clack page Products dropdown must include Amnion');
@@ -346,8 +349,8 @@ Deno.test('Compact zero-scroll Talk to us calendar drawer and /contact/ booking 
   );
   assert(
     mainJs.includes('syncTalkFrameScale') &&
-      mainJs.includes('Talk about Darkmatter') &&
-      mainJs.includes('Darkmatter walkthrough & team rollout') &&
+      mainJs.includes('Talk about ABAXI Studio') &&
+      mainJs.includes('ABAXI Studio walkthrough & team rollout') &&
       !mainJs.includes('2027 security remediation') &&
       mainJs.includes('dl-cal-mask-host') &&
       mainJs.includes('/assets/decapod-labs-mark.png') &&
@@ -400,7 +403,7 @@ interface DarkmatterStageApi {
   ) => { state: string; label: string; digestFull: string | null };
 }
 
-Deno.test('Darkmatter by Decapod Labs interactive 3D entrance, falsifiable v5.2.10 projection, cosmic expansion, component map, and mobile drawer hold', async () => {
+Deno.test('ABAXI Studio by Decapod Labs interactive 3D entrance, falsifiable v5.2.10 projection, cosmic expansion, component map, and mobile drawer hold', async () => {
   const [stageApi, projRaw, indexHtml, stylesCss, mainJs] = await Promise.all([
     loadBrowserScript<DarkmatterStageApi>('darkmatter-stage.js', 'DecapodDarkmatterStage'),
     Deno.readTextFile('assets/site-darkmatter-projection.json'),
@@ -439,21 +442,21 @@ Deno.test('Darkmatter by Decapod Labs interactive 3D entrance, falsifiable v5.2.
   const reduced = stageApi.computeExpansionTransform(fgPoint, 0.45, true);
   assert(Math.hypot(reduced.sx, reduced.sy) < Math.hypot(mid.sx, mid.sy), 'prefers-reduced-motion must attenuate cosmic radial motion');
 
-  // Header hidden inside Darkmatter viewport at y=0, glides in once scrolled past gravity release
+  // Header hidden inside ABAXI Studio viewport at y=0, glides in once scrolled past gravity release
   const topState = stageApi.computeHeaderRevealState(0, 900);
-  assert(topState.headerVisible === false && topState.interactiveGravity === true, 'header must stay hidden while inside Darkmatter at y=0');
+  assert(topState.headerVisible === false && topState.interactiveGravity === true, 'header must stay hidden while inside ABAXI Studio at y=0');
   const pastState = stageApi.computeHeaderRevealState(720, 900);
-  assert(pastState.headerVisible === true && pastState.interactiveGravity === false, 'header must reveal once scrolled past Darkmatter');
+  assert(pastState.headerVisible === true && pastState.interactiveGravity === false, 'header must reveal once scrolled past ABAXI Studio');
 
   // Homepage structure: falsifiable entry -> features -> components map -> standalone Memoria below
   const entryIdx = indexHtml.indexOf('id="darkmatter-entry"');
   const featuresIdx = indexHtml.indexOf('id="features"');
   const componentsIdx = indexHtml.indexOf('id="components"');
   const memoriaIdx = indexHtml.indexOf('id="memoria"');
-  assert(entryIdx > 0 && featuresIdx > entryIdx && componentsIdx > featuresIdx && memoriaIdx > componentsIdx, 'index.html must order Darkmatter entrance -> features -> individual components -> standalone Memoria');
+  assert(entryIdx > 0 && featuresIdx > entryIdx && componentsIdx > featuresIdx && memoriaIdx > componentsIdx, 'index.html must order ABAXI Studio entrance -> features -> individual components -> standalone Memoria');
 
   const compSlice = indexHtml.slice(componentsIdx, memoriaIdx);
-  for (const name of ['Darkmatter', 'Decapod', 'Memoria', 'Amnion', 'Pincher', 'Clack']) {
+  for (const name of ['ABAXI Studio', 'Decapod', 'Memoria', 'Amnion', 'Pincher', 'Clack']) {
     assert(compSlice.includes(`<h3>${name}</h3>`), `#components must explicitly map out ${name}`);
   }
 
@@ -469,7 +472,7 @@ Deno.test('Darkmatter by Decapod Labs interactive 3D entrance, falsifiable v5.2.
   );
 });
 
-Deno.test('#315/#317 Monumental gravitational Darkmatter title plane and exact static-vs-JSON projection parity hold', async () => {
+Deno.test('#315/#317 Monumental gravitational ABAXI Studio title plane and exact static-vs-JSON projection parity hold', async () => {
   const [stageApi, projRaw, indexHtml, stylesCss] = await Promise.all([
     loadBrowserScript<DarkmatterStageApi>('darkmatter-stage.js', 'DecapodDarkmatterStage'),
     Deno.readTextFile('assets/site-darkmatter-projection.json'),
@@ -497,7 +500,7 @@ Deno.test('#315/#317 Monumental gravitational Darkmatter title plane and exact s
     'standalone center-bottom #dmScrollCue must be separated cleanly after #dmInspectHint',
   );
 
-  // Monumental Darkmatter title plane: liberated from .dm-hero-inner, Darkmatter alone, luminous ivory, untouched conversion panel
+  // Monumental ABAXI Studio title plane: liberated from .dm-hero-inner, ABAXI Studio alone, luminous ivory, untouched conversion panel
   const monumentIdx = indexHtml.indexOf('id="dmMonumentPlane"');
   const heroInnerIdx = indexHtml.indexOf('class="wrap hero-inner dm-hero-inner"');
   const heroHeadingIdx = indexHtml.indexOf('id="heroHeading"');
@@ -506,16 +509,16 @@ Deno.test('#315/#317 Monumental gravitational Darkmatter title plane and exact s
   const monumentSlice = indexHtml.slice(monumentIdx, heroInnerIdx);
   assert(!/<p\b/i.test(monumentSlice), 'monumental title plane must not place any <p> ahead of .hero-body');
   assert(
-    !monumentSlice.includes('DARKMATTER BY DECAPOD LABS') &&
+    !monumentSlice.includes('ABAXI Studio BY DECAPOD LABS') &&
       !monumentSlice.includes('dm-monument-attribution') &&
       !monumentSlice.includes('dm-monument-tagline') &&
       !monumentSlice.includes('Know your software.') &&
-      monumentSlice.includes('Darkmatter'),
-    'monumental title plane must present Darkmatter alone with no attribution, no dm-monument-tagline, and no "Know your software."',
+      monumentSlice.includes('src="/assets/abaxi-studio-wordmark.svg" alt="ABAXI Studio"'),
+    'monumental title plane must present ABAXI Studio alone with no attribution, no dm-monument-tagline, and no "Know your software."',
   );
   assert(
     stylesCss.includes('.dm-monument-word-base') &&
-      stylesCss.includes('#f8f6ef') &&
+      (await Deno.readTextFile('assets/abaxi-studio-wordmark.svg')).includes('#f0e8d7') &&
       stylesCss.includes('.dm-monument-word-specular') &&
       !stylesCss.includes('.dm-monument-tagline'),
     'monumental title must use high-luminance ivory tokens with pointer-responsive specular layer and omit retired .dm-monument-tagline styles',

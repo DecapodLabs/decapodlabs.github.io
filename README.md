@@ -29,7 +29,7 @@ The page uses plain HTML/CSS/JavaScript. No package manager, runtime backend, Sa
 
 ## Design and product intent
 
-Decapod Labs is an engineering infrastructure company. Decapod is an industrial-grade, local-first, daemonless, repo-native **governance kernel and agent interface** invoked autonomously by AI coding agents, never a manual human CLI workflow. Humans install the binary (or Darkmatter), state intent to their coding agent (`"use decapod in this repo"`), and review outcomes in Darkmatter, Git, and PRs. The homepage emphasizes metacognitive reflection, durable project state, governed scope/authority, and evidence attached to the specific work being delivered.
+Decapod Labs is an engineering infrastructure company. Decapod is an industrial-grade, local-first, daemonless, repo-native **governance kernel and agent interface** invoked autonomously by AI coding agents, never a manual human CLI workflow. People install the binary, state intent to their coding agent (`"use decapod in this repo"`), and review outcomes in ABAXI Studio, Git, and PRs. The homepage emphasizes metacognitive reflection, durable project state, governed scope/authority, and evidence attached to the specific work being delivered.
 
 **The right to leave (`/#right-to-leave`):** A team must be able to replace its AI provider mid-task, or stop using Decapod Labs tools altogether, without losing committed knowledge, governance records, or audit history. Committed `.decapod/governance.json`, living specifications, Git history, and portable Memoria stores stay readable with standard tools (`git`, `jq`, plain text), while uncommitted edits, chat transcripts, active sessions, and hosted-only history remain explicitly bounded and switching providers never transfers write authority. Future site edits must preserve `/#right-to-leave`, `/docs/#right-to-leave`, `/research/cases/right-to-leave/`, and `/trust/#procurement-data`.
 
@@ -49,11 +49,11 @@ publishing workflow.
 ## Distribution
 
 - **Homebrew (primary, macOS Apple Silicon/Intel & Linux ARM64/x86_64):**
-  - Decapod: `brew install decapodlabs/tap/decapod && decapod init`
+  - Decapod: `brew install DecapodLabs/tap/decapod`
   - Memoria: `brew install decapodlabs/tap/memoria`
-  - Darkmatter (macOS 14+ Apple Silicon): `brew install decapodlabs/tap/darkmatter && darkmatter`
   - Tap repository: [DecapodLabs/homebrew-tap](https://github.com/DecapodLabs/homebrew-tap)
-- **Cargo (secondary):** `cargo binstall decapod && decapod init` or `cargo install decapod --locked && decapod init`
+- **ABAXI Studio** opens at [abaxistudio.com](https://abaxistudio.com/). Pair an authorized local host for your repository. Use [account settings](https://abaxistudio.com/#settings) for shared access.
+- **Cargo (secondary):** `cargo binstall decapod` or `cargo install decapod --locked`
 - **Nix (secondary):** [supported flake](https://github.com/DecapodLabs/decapod/blob/master/flake.nix) with Cachix (`decapod`)
 
 ## Governing development record

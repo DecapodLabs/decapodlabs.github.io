@@ -1,4 +1,4 @@
-// Regression checks for Issue #201 (Canonical Darkmatter discovery, public link hygiene,
+// Regression checks for Issue #201 (Canonical ABAXI Studio discovery, public link hygiene,
 // index-safe legacy compatibility) and Issue #141 (strict edge HTML transform provenance).
 
 const assert = (cond: unknown, msg: string) => {
@@ -38,7 +38,7 @@ function stripExactEdgeSearchDiscovery(html: string): { stripped: string; transf
   return { stripped: html.slice(0, idx) + html.slice(end), transformed: true };
 }
 
-Deno.test('#201 Canonical public pages declare unique metadata, valid social images, structured data, and Darkmatter-first navigation', async () => {
+Deno.test('#201 Canonical public pages declare unique metadata, valid social images, structured data, and ABAXI Studio-first navigation', async () => {
   const canonicalPages = [
     { path: 'index.html', canonical: 'https://decapodlabs.ai/' },
     { path: 'products.html', canonical: 'https://decapodlabs.ai/products.html' },
@@ -77,16 +77,16 @@ Deno.test('#201 Canonical public pages declare unique metadata, valid social ima
     const stat = await Deno.stat(ogImg!);
     assert(stat.isFile && stat.size > 0, `${page.path} og:image asset missing: ${ogImg}`);
 
-    // Nav Products dropdown lists Darkmatter first across canonical pages.
+    // Nav Products dropdown lists ABAXI Studio first across canonical pages.
     const dropdown = html.match(/<div class="nav-dropdown-menu"[\s\S]*?<\/div>/)?.[0] ?? '';
     assert(dropdown.length > 0, `${page.path} missing Products dropdown`);
-    const dmPos = dropdown.indexOf('https://decapodlabs.ai/darkmatter/');
+    const dmPos = dropdown.indexOf('https://abaxistudio.com/');
     const decPos = dropdown.indexOf('/decapod.html');
     const clackPos = dropdown.indexOf('/clack/index.html');
-    assert(dmPos > 0 && decPos > dmPos && clackPos > decPos, `${page.path} Products dropdown must order Darkmatter, Decapod, Clack`);
+    assert(dmPos > 0 && decPos > dmPos && clackPos > decPos, `${page.path} Products dropdown must order ABAXI Studio, Decapod, Clack`);
   }
 
-  // Homepage JSON-LD links Organization, Darkmatter, Decapod, and Clack coherently.
+  // Homepage JSON-LD links Organization, ABAXI Studio, Decapod, and Clack coherently.
   const indexHtml = await Deno.readTextFile('index.html');
   const ldJson = JSON.parse(indexHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]);
   const ids = ldJson['@graph'].map((node: { '@id'?: string }) => node['@id']);
@@ -103,11 +103,11 @@ Deno.test('#201 Canonical public pages declare unique metadata, valid social ima
 
 Deno.test('#201 Legacy compatibility, redirect stubs, preview fixtures, sitemap, robots, and llms.txt remain index-safe and coherent', async () => {
   const noindexRedirects = [
-    { path: 'offerings.html', canonical: 'https://decapodlabs.ai/darkmatter/' },
+    { path: 'offerings.html', canonical: 'https://abaxistudio.com/' },
     { path: 'proof.html', canonical: 'https://decapodlabs.ai/decapod.html#proof' },
     { path: 'research/engineering-attention.html', canonical: 'https://decapodlabs.ai/teea.html' },
     { path: 'writing/index.html', canonical: 'https://decapodlabs.ai/decapod.html#research' },
-    { path: 'whole-system/index.html', canonical: 'https://decapodlabs.ai/darkmatter/' },
+    { path: 'whole-system/index.html', canonical: 'https://abaxistudio.com/' },
   ];
   for (const stub of noindexRedirects) {
     const html = await Deno.readTextFile(stub.path);
@@ -148,7 +148,6 @@ Deno.test('#201 Legacy compatibility, redirect stubs, preview fixtures, sitemap,
     'https://decapodlabs.ai/contact/',
     'https://decapodlabs.ai/docs/',
     'https://decapodlabs.ai/research/',
-    'https://decapodlabs.ai/darkmatter/',
     'https://decapodlabs.ai/decapod.html',
     'https://decapodlabs.ai/clack/',
     'https://decapodlabs.ai/trust/',
@@ -157,32 +156,32 @@ Deno.test('#201 Legacy compatibility, redirect stubs, preview fixtures, sitemap,
   ]) {
     assert(sitemap.includes(`<loc>${requiredUrl}</loc>`), `sitemap.xml missing canonical URL ${requiredUrl}`);
   }
-  for (const excluded of ['/pricing.html', '/signup', '/admin', '/cloud/', '/whole-system']) {
+  for (const excluded of ['/pricing.html', '/signup', '/admin', '/cloud/', '/whole-system', 'https://decapodlabs.ai/darkmatter/', 'https://abaxistudio.com/']) {
     assert(!sitemap.includes(excluded), `sitemap.xml must exclude legacy/private path ${excluded}`);
   }
   assert(robots.includes('Sitemap: https://decapodlabs.ai/sitemap.xml'), 'robots.txt declares root sitemap');
   assert(llms.includes('https://decapodlabs.ai/docs/decapod/quickstart/'), 'llms.txt points to the unified quickstart');
-  assert(!robots.includes('Disallow: /darkmatter'), 'robots.txt must not block canonical /darkmatter/');
+  assert(llms.includes('https://abaxistudio.com/') && !llms.includes('https://decapodlabs.ai/darkmatter/'), 'llms.txt uses the new studio origin');
   assert(!llms.includes('#explore-change'), 'llms.txt omits removed #explore-change walkthrough');
-  assert(llms.includes('/#darkmatter-film') && llms.includes('/#architecture') && llms.includes('/#features'), 'llms.txt indexes Darkmatter film, architecture, and features');
-  assert(llms.includes('Hub for Darkmatter') && llms.includes('Decapod') && llms.includes('Clack'), 'llms.txt Products hub reconciles Darkmatter, Decapod, and Clack');
+  assert(llms.includes('/#darkmatter-film') && llms.includes('/#architecture') && llms.includes('/#features'), 'llms.txt indexes ABAXI Studio film, architecture, and features');
+  assert(llms.includes('Hub for ABAXI Studio') && llms.includes('Decapod') && llms.includes('Clack'), 'llms.txt Products hub reconciles ABAXI Studio, Decapod, and Clack');
   assert(!llms.includes('Redirects to the public Decapod documentation'), 'llms.txt must describe /docs/ as the Unified Docs Hub rather than a redirect');
   assert(llms.includes('https://decapodlabs.ai/docs/') && llms.includes('Unified Docs Hub'), 'llms.txt indexes Unified Docs Hub at /docs/');
   assert(llms.includes('https://decapodlabs.ai/assurance/'), 'llms.txt indexes /assurance/');
   assert(llms.includes('https://decapodlabs.ai/contact/'), 'llms.txt indexes /contact/');
   assert(llms.includes('https://decapodlabs.ai/#pricing'), 'llms.txt indexes /#pricing');
 
-  // #272: Commercial subpages align top-nav Products dropdown with index.html (Memoria, Darkmatter, Decapod, Clack).
+  // #272: Commercial subpages align top-nav Products dropdown with index.html (Memoria, ABAXI Studio, Decapod, Clack).
   for (const commercialPath of ['products.html', 'assurance/index.html', 'contact/index.html']) {
     const html = await Deno.readTextFile(commercialPath);
     const dropdown = html.match(/<div class="nav-dropdown-menu"[\s\S]*?<\/div>/)?.[0] ?? '';
     const memPos = dropdown.indexOf('/#memoria');
-    const dmPos = dropdown.indexOf('https://decapodlabs.ai/darkmatter/');
+    const dmPos = dropdown.indexOf('https://abaxistudio.com/');
     const decPos = dropdown.indexOf('/decapod.html');
     const clackPos = dropdown.indexOf('/clack/index.html');
     assert(
       memPos > 0 && dmPos > memPos && decPos > dmPos && clackPos > decPos,
-      `${commercialPath} Products dropdown must align with index.html (Memoria, Darkmatter, Decapod, Clack)`,
+      `${commercialPath} Products dropdown must align with index.html (Memoria, ABAXI Studio, Decapod, Clack)`,
     );
   }
 });

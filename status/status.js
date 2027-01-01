@@ -78,7 +78,7 @@
       },
       {
         id: 'local_cli',
-        name: 'Decapod & Darkmatter Local (Offline)',
+        name: 'Decapod & ABAXI Studio Local (Offline)',
         state: 'local_independent',
         detail: 'Runs locally on your machine; independent of hosted cloud availability.',
       },

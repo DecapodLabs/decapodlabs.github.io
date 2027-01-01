@@ -1,6 +1,6 @@
 # Supabase consumer validation
 
-Select `repo.backend = "local"` for offline use or `"darkmatter"` for hosted tasks. Follow [Darkmatter sign-in and task access](decapod-task-access.md) to verify repository access. Project setup needs no database URL or copied credential.
+Select `repo.backend = "local"` for offline use or `"darkmatter"` for hosted tasks. Follow [ABAXI Studio sign-in and task access](decapod-task-access.md) to verify repository access. Project setup needs no database URL or copied credential.
 
 ## Package and implementation prerequisites
 

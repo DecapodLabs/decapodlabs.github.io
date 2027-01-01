@@ -75,12 +75,12 @@ Deno.test('Unified unibody navigation bar and uniform styles.css cache-buster ho
       `${page} header must enforce exact unified link order: Marketplace -> Services -> Features -> Architecture -> Products -> For teams -> Research -> Docs -> Pricing`,
     );
 
-    // Cohesive right-side action cluster: GitHub icon + Talk to us + Open Darkmatter
+    // Cohesive right-side action cluster: GitHub icon + Talk to us + Open ABAXI Studio
     assert(
       header.includes('class="nav-icon-link" href="https://github.com/DecapodLabs/decapod"') &&
         header.includes('class="nav-talk" href="/contact/"') &&
-        header.includes('class="nav-cta" href="https://decapodlabs.ai/darkmatter/">Open Darkmatter'),
-      `${page} header must use unified right-side GitHub icon + Talk to us + Open Darkmatter cluster`,
+        header.includes('class="nav-cta" href="https://abaxistudio.com/">Open ABAXI Studio'),
+      `${page} header must use unified right-side GitHub icon + Talk to us + Open ABAXI Studio cluster`,
     );
 
     assert(!html.includes('\u2014'), `${page} must contain zero U+2014 em-dashes`);
@@ -143,12 +143,12 @@ Deno.test('Homepage HUD cleanup, collision-free constellation labels, diffused b
   const hud = indexHtml.match(/<div class="dm-hud-bar"[\s\S]*?<\/div>\s*<div class="dm-monument-plane"/i)?.[0] ?? '';
   assert(hud.length > 0, 'index.html must preserve #dmHudBar');
   assert(
-    !hud.includes('dm-hud-attribution') && !hud.includes('Darkmatter by Decapod Labs'),
-    'top-left HUD bar must remove "Darkmatter by Decapod Labs" attribution span',
+    !hud.includes('dm-hud-attribution') && !hud.includes('ABAXI Studio by Decapod Labs'),
+    'top-left HUD bar must remove "ABAXI Studio by Decapod Labs" attribution span',
   );
   assert(
-    !hud.includes('Darkmatter v5.2.10') && hud.includes('data-dm-dataset="darkmatter" aria-pressed="false">Darkmatter</button>'),
-    'hero HUD dataset toggle must replace stale "Darkmatter v5.2.10" with calm evergreen "Darkmatter"',
+    !hud.includes('ABAXI Studio v5.2.10') && hud.includes('data-dm-dataset="darkmatter" aria-pressed="false">ABAXI Studio</button>'),
+    'hero HUD dataset toggle must replace stale "ABAXI Studio v5.2.10" with calm evergreen "ABAXI Studio"',
   );
 
   // Constellation label collision-free top pass
@@ -211,12 +211,12 @@ Deno.test('Material DNA palette discipline, Covalent Stack human-vs-agent bounda
       productsHtml.includes('HUMAN SURFACES · DIRECT INTERFACE') &&
       productsHtml.includes('AGENT SUBSTRATE · OPERATED BY HARNESSES') &&
       productsHtml.includes('Dactyl'),
-    'products.html must present the covalent bond between direct human surfaces (Darkmatter, Amnion, Pincher, Clack) and agent-operated substrate (Decapod, Dactyl, Memoria)',
+    'products.html must present the covalent bond between direct human surfaces (ABAXI Studio, Amnion, Pincher, Clack) and agent-operated substrate (Decapod, Dactyl, Memoria)',
   );
 
   // /decapod.html human-vs-agent & BYOH/BYOA boundary
   assert(
-    decapodHtml.includes('Coding agents and harnesses operate Decapod and Memoria directly (never humans in a terminal); humans oversee intent, living specs, and commit-bound proof through Darkmatter, Amnion, Pincher, Clack, their own coding harness (Claude Code, Codex, Cursor, Antigravity, OpenCode), and GitHub PRs.'),
+    decapodHtml.includes('Coding agents and harnesses operate Decapod and Memoria directly (never humans in a terminal); humans oversee intent, living specs, and commit-bound proof through ABAXI Studio, Amnion, Pincher, Clack, their own coding harness (Claude Code, Codex, Cursor, Antigravity, OpenCode), and GitHub PRs.'),
     'decapod.html must explicitly articulate the human vs agent & BYOH/BYOA interface boundary',
   );
 
@@ -259,7 +259,7 @@ function verifyMarketplaceHygiene(html: string, js: string) {
   assert(!/\b(?:innerHTML|outerHTML|insertAdjacentHTML|document\.write)\b/.test(js), 'marketplace/storefront.mjs must not use unsafe DOM sinks');
 }
 
-Deno.test('Marketplace lists all 7 Official Decapod Plugins with exact Free GitHub vs Darkmatter Pro requirement badges', async () => {
+Deno.test('Marketplace lists all 7 Official Decapod Plugins with exact Free GitHub vs ABAXI Studio Pro requirement badges', async () => {
   const html = await Deno.readTextFile('marketplace/index.html');
 
   const freeGithubPlugins = [
@@ -279,19 +279,19 @@ Deno.test('Marketplace lists all 7 Official Decapod Plugins with exact Free GitH
     const card = extractPluginCard(html, id);
     assert(card.includes(title), `${id} card missing title ${title}`);
     assert(card.includes('Works with Free GitHub Account'), `${id} must display Works with Free GitHub Account badge`);
-    assert(!card.includes('Requires Darkmatter Pro'), `${id} must not display Requires Darkmatter Pro badge`);
+    assert(!card.includes('Requires ABAXI Studio Pro'), `${id} must not display Requires ABAXI Studio Pro badge`);
   }
 
   for (const [id, title] of darkmatterProPlugins) {
     const card = extractPluginCard(html, id);
     assert(card.includes(title), `${id} card missing title ${title}`);
-    assert(card.includes('Requires Darkmatter Pro'), `${id} must display Requires Darkmatter Pro badge`);
+    assert(card.includes('Requires ABAXI Studio Pro'), `${id} must display Requires ABAXI Studio Pro badge`);
     assert(!card.includes('Works with Free GitHub Account'), `${id} must not display Works with Free GitHub Account badge`);
   }
 
   assert(html.includes('Official All-Access'), 'marketplace/index.html must include Official All-Access');
-  assert(html.includes('20% off'), 'marketplace/index.html must mention 20% off monthly plugin subscriptions for Darkmatter Pro');
-  assert(html.includes('shared Memoria'), 'marketplace/index.html must mention shared Memoria for Darkmatter Pro');
+  assert(html.includes('20% off'), 'marketplace/index.html must mention 20% off monthly plugin subscriptions for ABAXI Studio Pro');
+  assert(html.includes('shared Memoria'), 'marketplace/index.html must mention shared Memoria for ABAXI Studio Pro');
   assert(html.includes('GitHub account'), 'marketplace/index.html must state GitHub account sign-in requirement');
   assert(html.includes('decapod ext'), 'marketplace/index.html must mention decapod ext binary resolution');
 });

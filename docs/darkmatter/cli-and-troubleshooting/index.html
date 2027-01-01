@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#07080a">
 <meta name="referrer" content="no-referrer">
-<title>CLI Reference &amp; Troubleshooting · Darkmatter Docs | Decapod Labs</title>
+<title>CLI Reference &amp; Troubleshooting · ABAXI Studio Docs | Decapod Labs</title>
 <meta name="description" content="CLI flags, subcommands, component verification, updates, and troubleshooting.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Decapod Labs">
-<meta property="og:title" content="CLI Reference &amp; Troubleshooting · Darkmatter Docs | Decapod Labs">
+<meta property="og:title" content="CLI Reference &amp; Troubleshooting · ABAXI Studio Docs | Decapod Labs">
 <meta property="og:description" content="CLI flags, subcommands, component verification, updates, and troubleshooting.">
 <meta property="og:url" content="https://decapodlabs.ai/docs/darkmatter/cli-and-troubleshooting/">
 <meta property="og:image" content="https://decapodlabs.ai/assets/social-preview.png?v=20261229-lab">
@@ -17,14 +17,15 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Decapod Labs: Frontier intelligence lab for computational organization of autonomous intelligence.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="CLI Reference &amp; Troubleshooting · Darkmatter Docs | Decapod Labs">
+<meta name="twitter:title" content="CLI Reference &amp; Troubleshooting · ABAXI Studio Docs | Decapod Labs">
 <meta name="twitter:description" content="CLI flags, subcommands, component verification, updates, and troubleshooting.">
 <meta name="twitter:image" content="https://decapodlabs.ai/assets/social-preview.png?v=20261229-lab">
 <meta name="twitter:image:alt" content="Decapod Labs: Frontier intelligence lab for computational organization of autonomous intelligence.">
 <link rel="canonical" href="https://decapodlabs.ai/docs/darkmatter/cli-and-troubleshooting/">
 <link rel="icon" type="image/png" sizes="128x128" href="/assets/favicon.png?v=b130270d">
+<link rel="icon" type="image/svg+xml" href="/assets/icons/abaxi-studio.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=b130270d">
-<link rel="stylesheet" href="/styles.css?v=20261225-molecular&amp;mark=b130270d">
+<link rel="stylesheet" href="/styles.css?v=20261225-molecular&amp;mark=b130270d&amp;abaxi=9de6a6d3b9">
 <link rel="stylesheet" href="/docs/docs.css?v=20261224-docs-sponsors-v1">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"CLI Reference & Troubleshooting","description":"CLI flags, subcommands, component verification, updates, and troubleshooting.","url":"https://decapodlabs.ai/docs/darkmatter/cli-and-troubleshooting/","isPartOf":{"@type":"WebSite","name":"Decapod Labs Documentation","url":"https://decapodlabs.ai/docs/"}}</script>
 </head>
@@ -45,9 +46,9 @@
             <img class="nav-product-icon" src="/assets/icons/memoria.webp" alt="" width="28" height="28">
             <span class="nav-dropdown-copy"><strong>Memoria</strong><span>Agent-operated Git second brain</span></span>
           </a>
-          <a href="https://decapodlabs.ai/darkmatter/" class="nav-dropdown-item">
-            <img class="nav-product-icon" src="/assets/icons/darkmatter-mark.webp" alt="" width="28" height="28">
-            <span class="nav-dropdown-copy"><strong>Darkmatter</strong><span>Spatial workspace &amp; change provenance</span></span>
+          <a href="https://abaxistudio.com/" class="nav-dropdown-item">
+            <img class="nav-product-icon" src="/assets/icons/abaxi-studio.svg" alt="" width="28" height="28">
+            <span class="nav-dropdown-copy"><strong>ABAXI Studio</strong><span>Spatial workspace &amp; change provenance</span></span>
           </a>
           <a href="/decapod.html" class="nav-dropdown-item">
             <img class="nav-product-icon" src="/assets/icons/decapod.webp?v=b130270d" alt="" width="28" height="28">
@@ -76,7 +77,7 @@
 </header>
 <div class="docs-subbar" role="region" aria-label="Documentation product switcher">
   <div class="docs-subbar-inner">
-    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab" href="/docs/memoria/">Memoria</a><a class="docs-switch-tab" href="/docs/decapod/">Decapod</a><a class="docs-switch-tab is-active" href="/docs/darkmatter/" aria-current="page">Darkmatter</a></nav>
+    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab" href="/docs/memoria/">Memoria</a><a class="docs-switch-tab" href="/docs/decapod/">Decapod</a><a class="docs-switch-tab is-active" href="/docs/darkmatter/" aria-current="page">ABAXI Studio</a></nav>
     <div class="docs-subbar-actions">
       <button type="button" class="docs-search-btn" data-docs-search-open aria-label="Search documentation">
         <span aria-hidden="true">⌕</span>
@@ -88,9 +89,9 @@
   </div>
 </div>
 <main id="main" class="docs-shell">
-  <aside id="docs-sidebar" class="docs-sidebar" aria-label="Darkmatter navigation">
+  <aside id="docs-sidebar" class="docs-sidebar" aria-label="ABAXI Studio navigation">
   <div class="docs-sidebar-head">
-    <p class="docs-sidebar-title"><span>Darkmatter</span><span class="docs-badge docs-badge-accent">macOS + Web + TUI</span></p>
+    <p class="docs-sidebar-title"><span>ABAXI Studio</span><span class="docs-badge docs-badge-accent">macOS + Web + TUI</span></p>
     <p class="docs-sidebar-tagline">Map your codebase in 3D. Rewind a change. See what your agents proved.</p>
   </div>
 
@@ -101,9 +102,9 @@
     </ul>
   </div>
   <div class="docs-nav-group">
-    <p class="docs-nav-group-title">Using Darkmatter</p>
+    <p class="docs-nav-group-title">Using ABAXI Studio</p>
     <ul class="docs-nav-list">
-      <li><a href="/docs/darkmatter/views-and-navigation/">Views &amp; 3D Navigation</a></li><li><a href="/docs/darkmatter/new-project/">Start a Local Project</a></li><li><a href="/docs/darkmatter/amnion-and-tui/">Amnion &amp; Terminal Workspace (TUI)</a></li><li><a href="/docs/darkmatter/teams-and-darkmatter-pro/">Local vs. Darkmatter Pro Teams</a></li>
+      <li><a href="/docs/darkmatter/views-and-navigation/">Views &amp; 3D Navigation</a></li><li><a href="/docs/darkmatter/new-project/">Start a Local Project</a></li><li><a href="/docs/darkmatter/amnion-and-tui/">Amnion &amp; Terminal Workspace (TUI)</a></li><li><a href="/docs/darkmatter/teams-and-darkmatter-pro/">Local vs. ABAXI Studio Pro Teams</a></li>
     </ul>
   </div>
   <div class="docs-nav-group">
@@ -117,73 +118,73 @@
     <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
       <a href="/docs/">Docs</a>
       <span aria-hidden="true">/</span>
-      <a href="/docs/darkmatter/">Darkmatter</a>
+      <a href="/docs/darkmatter/">ABAXI Studio</a>
       <span aria-hidden="true">/</span><span>Reference</span>
     </nav>
     <div class="docs-prose">
       <h1 id="cli-reference-troubleshooting">CLI Reference &amp; Troubleshooting</h1>
+<p>In command examples, <code>$LOCAL_HOST</code> means the full path to the local host executable already installed on your machine. Ask your coding agent to set that variable to the existing executable path before running a local example. The browser preview needs no installation.</p>
 <h2 id="primary-cli-flags">Primary CLI Flags<a class="docs-anchor" href="#primary-cli-flags" aria-label="Link to Primary CLI Flags">#</a></h2>
-<div class="docs-table-wrap"><table><thead><tr><th>Flag</th><th>Description</th></tr></thead><tbody><tr><td><code>--repo &lt;path&gt;</code></td><td>Focus a specific local repository checkout.</td></tr><tr><td><code>--repos &lt;csv&gt;</code></td><td>Comma-separated list of local repository paths to inspect together.</td></tr><tr><td><code>--scan &lt;dir&gt;</code></td><td>Scan immediate child directories for Git checkouts (defaults to the saved Mac project folder or <code>~/src</code>).</td></tr><tr><td><code>--scan-dirs &lt;csv&gt;</code></td><td>Comma-separated directories to scan (env: <code>DARKMATTER_SCAN_DIRS</code>).</td></tr><tr><td><code>--fixture</code></td><td>Serve the built-in deterministic demonstration fixture (watermarked <code>OFFLINE FIXTURE</code>).</td></tr><tr><td><code>--snapshot &lt;file&gt;</code></td><td>Replay a saved read-only JSON snapshot file (env: <code>DARKMATTER_SNAPSHOT</code>).</td></tr><tr><td><code>--read-only</code></td><td>Disable the scoped local Amnion/Pincher action boundary and serve strictly read-only observation.</td></tr><tr><td><code>--air-gap</code></td><td>Enforce Sovereign Air-Gap mode (zero external network egress, disables online cloud connectors and update checks; env: <code>DARKMATTER_AIR_GAP</code>).</td></tr><tr><td><code>--air-gap-bundle &lt;path&gt;</code></td><td>Path to an offline sync archive/manifest for SHA-256 verification in air-gap mode (env: <code>DARKMATTER_AIR_GAP_BUNDLE</code>).</td></tr><tr><td><code>--sovereign-region &lt;id&gt;</code></td><td>Explicit regional residency badge for Sovereign Air-Gap mode (env: <code>DARKMATTER_SOVEREIGN_REGION</code>).</td></tr><tr><td><code>--group &lt;file&gt;</code></td><td>Path to a <code>decapod.federation.group.v1</code> JSON manifest for Company Constellation view (env: <code>DARKMATTER_GROUP_MANIFEST</code>).</td></tr><tr><td><code>--remote-view-config &lt;file&gt;</code></td><td>Path to a <code>darkmatter.remote_view.v1</code> JSON config enabling opt-in fail-closed remote authenticated read-only view.</td></tr><tr><td><code>--addr &lt;host:port&gt;</code></td><td>Loopback listen address (default <code>127.0.0.1:3000</code>). Non-loopback binds are refused unless enabled by <code>--remote-view-config</code>.</td></tr><tr><td><code>--port &lt;n&gt;</code></td><td>Loopback port override (binds <code>127.0.0.1:&lt;n&gt;</code>).</td></tr><tr><td><code>--browser</code></td><td>Open the loopback URL in the default browser instead of the native macOS desktop window.</td></tr><tr><td><code>--no-open</code></td><td>Serve loopback HTTP only without launching the native desktop window or browser.</td></tr><tr><td><code>--export-projection</code></td><td>Compute a composable structural projection bundle JSON for accepted HEAD to stdout and exit (strictly read-only, no server).</td></tr><tr><td><code>--rev &lt;sha&gt;</code></td><td>Target accepted Git revision for <code>--export-projection</code> (defaults to accepted default-branch HEAD).</td></tr><tr><td><code>--version</code></td><td>Print the installed Darkmatter version and bundled component provenance, then exit.</td></tr></tbody></table></div>
+<div class="docs-table-wrap"><table><thead><tr><th>Flag</th><th>Description</th></tr></thead><tbody><tr><td><code>--repo &lt;path&gt;</code></td><td>Focus a specific local repository checkout.</td></tr><tr><td><code>--repos &lt;csv&gt;</code></td><td>Comma-separated list of local repository paths to inspect together.</td></tr><tr><td><code>--scan &lt;dir&gt;</code></td><td>Scan immediate child directories for Git checkouts (defaults to the saved Mac project folder or <code>~/src</code>).</td></tr><tr><td><code>--scan-dirs &lt;csv&gt;</code></td><td>Comma-separated directories to scan.</td></tr><tr><td><code>--fixture</code></td><td>Serve the built-in deterministic demonstration fixture (watermarked <code>OFFLINE FIXTURE</code>).</td></tr><tr><td><code>--snapshot &lt;file&gt;</code></td><td>Replay a saved read-only JSON snapshot file.</td></tr><tr><td><code>--read-only</code></td><td>Disable the scoped local Amnion/Pincher action boundary and serve strictly read-only observation.</td></tr><tr><td><code>--air-gap</code></td><td>Enforce Sovereign Air-Gap mode (zero external network egress, disables online cloud connectors and update checks).</td></tr><tr><td><code>--air-gap-bundle &lt;path&gt;</code></td><td>Path to an offline sync archive/manifest for SHA-256 verification in air-gap mode.</td></tr><tr><td><code>--sovereign-region &lt;id&gt;</code></td><td>Explicit regional residency badge for Sovereign Air-Gap mode.</td></tr><tr><td><code>--group &lt;file&gt;</code></td><td>Path to a <code>decapod.federation.group.v1</code> JSON manifest for Company Constellation view.</td></tr><tr><td><code>--remote-view-config &lt;file&gt;</code></td><td>Path to a remote view JSON config enabling opt-in fail-closed remote authenticated read-only view.</td></tr><tr><td><code>--addr &lt;host:port&gt;</code></td><td>Loopback listen address (default <code>127.0.0.1:3000</code>). Non-loopback binds are refused unless enabled by <code>--remote-view-config</code>.</td></tr><tr><td><code>--port &lt;n&gt;</code></td><td>Loopback port override (binds <code>127.0.0.1:&lt;n&gt;</code>).</td></tr><tr><td><code>--browser</code></td><td>Open the loopback URL in the default browser instead of the native macOS desktop window.</td></tr><tr><td><code>--no-open</code></td><td>Serve loopback HTTP only without launching the native desktop window or browser.</td></tr><tr><td><code>--export-projection</code></td><td>Compute a composable structural projection bundle JSON for accepted HEAD to stdout and exit (strictly read-only, no server).</td></tr><tr><td><code>--rev &lt;sha&gt;</code></td><td>Target accepted Git revision for <code>--export-projection</code> (defaults to accepted default-branch HEAD).</td></tr><tr><td><code>--version</code></td><td>Print the installed ABAXI Studio version and bundled component provenance, then exit.</td></tr></tbody></table></div>
 <hr>
 <h2 id="subcommands">Subcommands<a class="docs-anchor" href="#subcommands" aria-label="Link to Subcommands">#</a></h2>
-<h3 id="darkmatter-components-json"><code>darkmatter components [--json]</code><a class="docs-anchor" href="#darkmatter-components-json" aria-label="Link to darkmatter components [--json]">#</a></h3>
+<h3 id="local-host-components-json"><code>&quot;$LOCAL_HOST&quot; components [--json]</code><a class="docs-anchor" href="#local-host-components-json" aria-label="Link to &quot;$LOCAL HOST&quot; components [--json]">#</a></h3>
 <p>Inspect bundled <code>Pincher</code>, <code>Amnion</code>, and <code>Decapod</code> availability, versions, licenses, and SHA-256 verification status.</p>
-<h3 id="darkmatter-amnion-repo-path"><code>darkmatter amnion [--repo &lt;path&gt;]</code><a class="docs-anchor" href="#darkmatter-amnion-repo-path" aria-label="Link to darkmatter amnion [--repo &lt;path ]">#</a></h3>
+<h3 id="local-host-amnion-repo-path"><code>&quot;$LOCAL_HOST&quot; amnion [--repo &lt;path&gt;]</code><a class="docs-anchor" href="#local-host-amnion-repo-path" aria-label="Link to &quot;$LOCAL HOST&quot; amnion [--repo &lt;path ]">#</a></h3>
 <p>Launch the bundled Amnion terminal interface scoped to a local repository checkout.</p>
-<h3 id="darkmatter-tui-flags"><code>darkmatter tui [flags]</code><a class="docs-anchor" href="#darkmatter-tui-flags" aria-label="Link to darkmatter tui [flags]">#</a></h3>
+<h3 id="local-host-tui-flags"><code>&quot;$LOCAL_HOST&quot; tui [flags]</code><a class="docs-anchor" href="#local-host-tui-flags" aria-label="Link to &quot;$LOCAL HOST&quot; tui [flags]">#</a></h3>
 <p>Open the read-only terminal workspace. Accepts at most one source flag (<code>--repo &lt;path&gt;</code>, <code>--fixture</code>, or <code>--snapshot &lt;file&gt;</code>), plus:</p>
 <ul><li><code>--view &lt;name|1-6&gt;</code>: Initial view (<code>overview</code>, <code>capsules</code>, <code>agents</code>, <code>blockers</code>, <code>specs</code>, or <code>proofs</code>).</li><li><code>--once</code>: Render a single deterministic frame to stdout and exit.</li><li><code>--width &lt;n&gt;</code> / <code>--height &lt;n&gt;</code>: Override terminal dimensions for deterministic rendering.</li></ul>
-<h3 id="darkmatter-query-flags"><code>darkmatter query [flags]</code><a class="docs-anchor" href="#darkmatter-query-flags" aria-label="Link to darkmatter query [flags]">#</a></h3>
-<p>Run a strictly read-only local repository or fixture observation query with deterministic machine-readable JSON (<code>darkmatter.local_query.v1</code>) on <code>stdout</code> and all diagnostics/warnings separated onto <code>stderr</code>. Works offline even on plain Git checkouts without Decapod configuration, makes zero network requests, and never modifies the checkout.</p>
-<ul><li><code>--repo &lt;path&gt;</code>: Local Git checkout to inspect (mutually exclusive with <code>--fixture</code>).</li><li><code>--fixture</code>: Query the built-in synthetic demonstration fixture (explicitly marked <code>&quot;fixture&quot;: true</code>).</li><li><code>--rev &lt;sha&gt;</code>: Explicit Git revision (defaults to accepted default-branch <code>HEAD</code>; resolves to full 40-hex commit and tree SHAs).</li><li><code>--view &lt;name&gt;</code>: Observation slice: <code>summary</code>, <code>components</code>, <code>dependencies</code>, <code>governance</code>, <code>proofs</code>, or <code>all</code> (default <code>all</code>).</li><li><code>--component &lt;id&gt;</code>: For a local repository, pass an exact local ID or its canonical ID from the same revision. Either form selects the same incoming and outgoing dependency records. An unknown ID exits with code 4 and an ambiguous one exits with code 2.</li><li><code>--limit &lt;n&gt;</code>: Bound each returned collection (<code>1..200</code>, default <code>50</code>), reporting exact totals and truncation flags.</li><li><code>--require-session</code>: Require a valid local GitHub sign-in session (<code>--session-file</code> / <code>DARKMATTER_CLOUD_SESSION_FILE</code>). Fresh unauthenticated sessions exit with code <code>5</code> and emit zero project data.</li></ul>
+<h3 id="local-host-query-flags"><code>&quot;$LOCAL_HOST&quot; query [flags]</code><a class="docs-anchor" href="#local-host-query-flags" aria-label="Link to &quot;$LOCAL HOST&quot; query [flags]">#</a></h3>
+<p>Run a strictly read-only local repository or fixture observation query with deterministic machine-readable JSON on <code>stdout</code> and all diagnostics/warnings separated onto <code>stderr</code>. Works offline even on plain Git checkouts without Decapod configuration, makes zero network requests, and never modifies the checkout.</p>
+<ul><li><code>--repo &lt;path&gt;</code>: Local Git checkout to inspect (mutually exclusive with <code>--fixture</code>).</li><li><code>--fixture</code>: Query the built-in synthetic demonstration fixture (explicitly marked <code>&quot;fixture&quot;: true</code>).</li><li><code>--rev &lt;sha&gt;</code>: Explicit Git revision (defaults to accepted default-branch <code>HEAD</code>; resolves to full 40-hex commit and tree SHAs).</li><li><code>--view &lt;name&gt;</code>: Observation slice: <code>summary</code>, <code>components</code>, <code>dependencies</code>, <code>governance</code>, <code>proofs</code>, or <code>all</code> (default <code>all</code>).</li><li><code>--component &lt;id&gt;</code>: For a local repository, pass an exact local ID or its canonical ID from the same revision. Either form selects the same incoming and outgoing dependency records. An unknown ID exits with code 4 and an ambiguous one exits with code 2.</li><li><code>--limit &lt;n&gt;</code>: Bound each returned collection (<code>1..200</code>, default <code>50</code>), reporting exact totals and truncation flags.</li><li><code>--require-session</code>: Require a valid local GitHub sign-in session (<code>--session-file</code>). Fresh unauthenticated sessions exit with code <code>5</code> and emit zero project data.</li></ul>
 <p><strong>Exit codes:</strong> <code>0</code> success, <code>1</code> read error, <code>2</code> invalid flags/path/revision syntax, <code>3</code> ambiguous revision abbreviation, <code>4</code> revision or component not found, <code>5</code> unauthenticated session (<code>--require-session</code>).</p>
 <div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code># Offline query on a checkout with or without .decapod/
-darkmatter query --repo /path/to/repo --rev HEAD --limit 50
+&quot;$LOCAL_HOST&quot; query --repo /path/to/repo --rev HEAD --limit 50
 
 # Synthetic fixture query (structured JSON on stdout, fixture notice on stderr)
-darkmatter query --fixture --view proofs --limit 20</code></pre></div>
-<h3 id="darkmatter-flightpath-subcommand-flags"><code>darkmatter flightpath &lt;subcommand&gt; [flags]</code><a class="docs-anchor" href="#darkmatter-flightpath-subcommand-flags" aria-label="Link to darkmatter flightpath &lt;subcommand [flags]">#</a></h3>
-<p>Create, validate and revise portable <code>darkmatter.flight_path.v1</code> architecture tours from the terminal. Inspect a pinned local checkout or use <code>--fixture</code> offline. Discovery reads the repository without running its code. Commands return JSON on <code>stdout</code> by default and diagnostics on <code>stderr</code>. Use <code>--out</code> with <code>compose</code> to save the route to a file.</p>
+&quot;$LOCAL_HOST&quot; query --fixture --view proofs --limit 20</code></pre></div>
+<h3 id="local-host-flightpath-subcommand-flags"><code>&quot;$LOCAL_HOST&quot; flightpath &lt;subcommand&gt; [flags]</code><a class="docs-anchor" href="#local-host-flightpath-subcommand-flags" aria-label="Link to &quot;$LOCAL HOST&quot; flightpath &lt;subcommand [flags]">#</a></h3>
+<p>Create, validate and revise portable architecture tours from the terminal. Inspect a pinned local checkout or use <code>--fixture</code> offline. Discovery reads the repository without running its code. Commands return JSON on <code>stdout</code> by default and diagnostics on <code>stderr</code>. Use <code>--out</code> with <code>compose</code> to save the route to a file.</p>
 <ul><li><code>discover</code> lists modules, static connections, files, symbols and test definitions at a pinned revision. Static connections do not establish cause.</li><li><code>compose</code> creates an editable, validated route and shot list from <code>--request &lt;file.json&gt;</code>. Use <code>--generate</code> for the built-in tour generator.</li><li><code>stop-insert</code>, <code>stop-update</code>, <code>stop-move</code> and <code>stop-remove</code> edit stops while preserving stable IDs and hand-edited <code>human_note</code> fields.</li><li><code>validate</code> checks size, nesting, duration, coordinates, permissions and pinned Git objects. It rejects executable payloads.</li><li><code>outline</code> prints the shot list as JSON (<code>--format json</code>) or plain text (<code>--format text</code>) before playback.</li><li><code>revise</code> applies structured operations (<code>--ops</code>) or a natural-language request such as <code>--directive &quot;Keep my second stop, show the test first and give that line five more seconds&quot;</code>.</li></ul>
 <p>Try the built-in fixture offline.</p>
-<div class="docs-code-block"><div class="docs-code-head"><span>sh</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>darkmatter flightpath discover --fixture --limit 10</code></pre></div>
+<div class="docs-code-block"><div class="docs-code-head"><span>sh</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>&quot;$LOCAL_HOST&quot; flightpath discover --fixture --limit 10</code></pre></div>
 <p><strong>Exit codes:</strong> <code>0</code> success, <code>1</code> I/O or internal error, <code>2</code> invalid input or validation rejection, <code>3</code> partial draft (budget exceeded or unobserved gaps), <code>4</code> repository, revision or stop not found, <code>5</code> forbidden target.</p>
 <hr>
 <h2 id="fixture-replay-release-verification">Fixture Replay &amp; Release Verification<a class="docs-anchor" href="#fixture-replay-release-verification" aria-label="Link to Fixture Replay &amp; Release Verification">#</a></h2>
 <h3 id="deterministic-offline-fixture-replay">Deterministic Offline Fixture Replay<a class="docs-anchor" href="#deterministic-offline-fixture-replay" aria-label="Link to Deterministic Offline Fixture Replay">#</a></h3>
-<p>Run Darkmatter against its built-in synthetic dataset without touching any local repository or making network requests:</p>
+<p>Run ABAXI Studio against its built-in synthetic dataset without touching any local repository or making network requests:</p>
 <div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code># Interactive synthetic workspace (watermarked OFFLINE FIXTURE):
-darkmatter --fixture
+&quot;$LOCAL_HOST&quot; --fixture
 
 # Single deterministic terminal frame to stdout:
-darkmatter tui --fixture --once --view proofs --width 120 --height 40
+&quot;$LOCAL_HOST&quot; tui --fixture --once --view proofs --width 120 --height 40
 
 # Structured JSON fixture query on stdout:
-darkmatter query --fixture --view proofs --limit 20</code></pre></div>
+&quot;$LOCAL_HOST&quot; query --fixture --view proofs --limit 20</code></pre></div>
 <p>All fixture records remain explicitly marked (<code>&quot;fixture&quot;: true</code>) so synthetic demonstration outputs are never confused with live repository truth.</p>
 <h3 id="installed-release-component-verification">Installed Release &amp; Component Verification<a class="docs-anchor" href="#installed-release-component-verification" aria-label="Link to Installed Release &amp; Component Verification">#</a></h3>
 <p>Verify the installed binary version and confirm that bundled <code>Pincher</code>, <code>Amnion</code>, and <code>Decapod</code> components match their embedded SHA-256 digests:</p>
-<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>darkmatter --version
-darkmatter components --json</code></pre></div>
-<p>Signed release archives and <code>SHA256SUMS</code> checksums are published at <a href="https://github.com/DecapodLabs/darkmatter-releases/releases" target="_blank" rel="noopener noreferrer">DecapodLabs/darkmatter-releases</a>.</p>
+<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>&quot;$LOCAL_HOST&quot; --version
+&quot;$LOCAL_HOST&quot; components --json</code></pre></div>
+<p>Signed release archives and <code>SHA256SUMS</code> checksums are published at <a href="https://github.com/DecapodLabs/darkmatter-releases/releases" target="_blank" rel="noopener noreferrer">the local host release archive</a>.</p>
 <hr>
 <h2 id="troubleshooting-recovery-paths">Troubleshooting &amp; Recovery Paths<a class="docs-anchor" href="#troubleshooting-recovery-paths" aria-label="Link to Troubleshooting &amp; Recovery Paths">#</a></h2>
 <h3 id="missing-or-unverified-bundled-components">Missing or unverified bundled components<a class="docs-anchor" href="#missing-or-unverified-bundled-components" aria-label="Link to Missing or unverified bundled components">#</a></h3>
-<p>Run <code>darkmatter components --json</code> and confirm <code>Pincher</code>, <code>Amnion</code>, and <code>Decapod</code> each report <code>available</code> and <code>verified</code>. If an upgrade was interrupted, reinstall or upgrade via Homebrew:</p>
-<div class="docs-code-block"><div class="docs-code-head"><span>bash</span><button type="button" class="docs-copy-btn" aria-label="Copy code example">Copy</button></div><pre><code>brew upgrade decapodlabs/tap/darkmatter</code></pre></div>
+<p>Run <code>&quot;$LOCAL_HOST&quot; components --json</code> and confirm <code>Pincher</code>, <code>Amnion</code>, and <code>Decapod</code> each report <code>available</code> and <code>verified</code>. If an upgrade was interrupted, use your original package manager to repair the installation. Recheck the component digests before using the host.</p>
 <h3 id="offline-expired-session-or-revoked-remote-scope">Offline, expired session, or revoked remote scope<a class="docs-anchor" href="#offline-expired-session-or-revoked-remote-scope" aria-label="Link to Offline, expired session, or revoked remote scope">#</a></h3>
-<ul><li><strong>Local repositories:</strong> Local Git and Decapod project inspection continues working completely offline (<code>--air-gap</code> blocks external cloud routes with HTTP <code>403 unsupported_in_air_gap</code> while keeping local snapshots, diffs, and cross-harness read-only inspection functional).</li><li><strong>Expired or revoked hosted/remote-view token:</strong> Darkmatter fails closed (<code>401</code> on expired/revoked tokens, <code>403</code> on out-of-scope repositories) and never falls back to stale cached authority or exposes other repositories. Re-authenticate via <strong>Settings -&gt; Darkmatter Pro &amp; Billing</strong> (or replace the <code>--remote-view-config</code> bearer token) to recover access cleanly.</li><li><strong>Restart or OS reboot continuity:</strong> After restarting Darkmatter, prior workstation session tokens return <code>401</code> until the UI mints a fresh loopback session token. Previously running terminal sessions reconcile truthfully as <code>interrupted</code> (or <code>killed_after_reboot</code> when <code>kern.boottime</code> changes) with <code>implicit_rerun_blocked: true</code>; open a fresh shell explicitly rather than expecting automatic command re-execution.</li></ul>
+<ul><li><strong>Local repositories:</strong> Local Git and Decapod project inspection continues working completely offline (<code>--air-gap</code> blocks external cloud routes with HTTP <code>403 unsupported_in_air_gap</code> while keeping local snapshots, diffs, and cross-harness read-only inspection functional).</li><li><strong>Expired or revoked hosted/remote-view token:</strong> ABAXI Studio fails closed (<code>401</code> on expired/revoked tokens, <code>403</code> on out-of-scope repositories) and never falls back to stale cached authority or exposes other repositories. Re-authenticate via <strong>Settings -&gt; ABAXI Studio Pro &amp; Billing</strong> (or replace the <code>--remote-view-config</code> bearer token) to recover access cleanly.</li><li><strong>Restart or OS reboot continuity:</strong> After restarting ABAXI Studio, prior workstation session tokens return <code>401</code> until the UI mints a fresh loopback session token. Previously running terminal sessions reconcile truthfully as <code>interrupted</code> (or <code>killed_after_reboot</code> when <code>kern.boottime</code> changes) with <code>implicit_rerun_blocked: true</code>; open a fresh shell explicitly rather than expecting automatic command re-execution.</li></ul>
 <h3 id="wrong-project-directory-scanned-on-launch">Wrong project directory scanned on launch<a class="docs-anchor" href="#wrong-project-directory-scanned-on-launch" aria-label="Link to Wrong project directory scanned on launch">#</a></h3>
-<p>Click the top-right gear icon (or press <code>⌘,</code>), choose <strong>Choose project folder…</strong>, and select your preferred source directory, or launch explicitly with <code>darkmatter --repo /path/to/repo</code>.</p>
+<p>Click the top-right gear icon (or press <code>⌘,</code>), choose <strong>Choose project folder…</strong>, and select your preferred source directory, or launch explicitly with <code>&quot;$LOCAL_HOST&quot; --repo /path/to/repo</code>.</p>
 <h3 id="loopback-bind-refused">Loopback bind refused<a class="docs-anchor" href="#loopback-bind-refused" aria-label="Link to Loopback bind refused">#</a></h3>
-<p>Darkmatter binds strictly to <code>127.0.0.1</code>, <code>localhost</code>, or <code>::1</code> by default. Pass <code>--addr 127.0.0.1:&lt;port&gt;</code> or <code>--port &lt;port&gt;</code>, or configure an explicit <code>--remote-view-config</code> if you intend to expose an authenticated read-only view.</p>
+<p>ABAXI Studio binds strictly to <code>127.0.0.1</code>, <code>localhost</code>, or <code>::1</code> by default. Pass <code>--addr 127.0.0.1:&lt;port&gt;</code> or <code>--port &lt;port&gt;</code>, or configure an explicit <code>--remote-view-config</code> if you intend to expose an authenticated read-only view.</p>
 <h3 id="air-gapped-or-custom-launches-skip-updates">Air-gapped or custom launches skip updates<a class="docs-anchor" href="#air-gapped-or-custom-launches-skip-updates" aria-label="Link to Air-gapped or custom launches skip updates">#</a></h3>
-<p>Automatic update checks are intentionally disabled when running with <code>--air-gap</code>, custom builds, or fixed-port launches. Upgrade manually with <code>brew upgrade decapodlabs/tap/darkmatter</code>.</p>
+<p>Automatic update checks are intentionally disabled when running with <code>--air-gap</code>, custom builds, or fixed-port launches. Upgrade manually with the original package manager.</p>
 <h3 id="reporting-a-bug">Reporting a Bug<a class="docs-anchor" href="#reporting-a-bug" aria-label="Link to Reporting a Bug">#</a></h3>
 <p>Keep private project data out of your report. Include the following details.</p>
-<ul><li>Your <code>darkmatter --version</code> output</li><li>Active view (<code>Mesh</code>, <code>Matrix</code>, <code>Spacetime</code>, <code>Source</code>, <code>Custody</code>, or <code>TUI</code>)</li><li>Window/viewport size</li><li>A minimal reproduction, preferably using <code>--fixture</code></li></ul>
+<ul><li>Your <code>&quot;$LOCAL_HOST&quot; --version</code> output</li><li>Active view (<code>Mesh</code>, <code>Matrix</code>, <code>Spacetime</code>, <code>Source</code>, <code>Custody</code>, or <code>TUI</code>)</li><li>Window/viewport size</li><li>A minimal reproduction, preferably using <code>--fixture</code></li></ul>
 <h2 id="project-state-coverage">Project state coverage<a class="docs-anchor" href="#project-state-coverage" aria-label="Link to Project state coverage">#</a></h2>
-<p>Use <code>darkmatter components --verify-runtime</code> to identify a bundled runtime. Read a known task with <code>darkmatter query --repo /path/to/project --view governance</code> to check actual state access. Version strings alone cannot establish access. A live read needs a compatible Decapod component supporting <code>state inspect</code>. Without that capability Darkmatter can still inspect Git history. It leaves prior stores untouched.</p>
+<p>Use <code>&quot;$LOCAL_HOST&quot; components --verify-runtime</code> to identify a bundled runtime. Read a known task with <code>&quot;$LOCAL_HOST&quot; query --repo /path/to/project --view governance</code> to check actual state access. Version strings alone cannot establish access. A live read needs a compatible Decapod component supporting <code>state inspect</code>. Without that capability ABAXI Studio can still inspect Git history. It leaves prior stores untouched.</p>
 <p>If a known task is missing, check whether the project opened at the intended revision. An unavailable runtime or incomplete page can leave tasks unobserved. Preserve the existing project and sidecar while you check the runtime. Avoid initializing a new store to make the message disappear.</p>
     </div>
     <nav class="docs-pager" aria-label="Page navigation">
@@ -194,7 +195,7 @@ darkmatter components --json</code></pre></div>
   <aside class="docs-toc" aria-label="On this page">
   <p class="docs-toc-title">On this page</p>
   <ul class="docs-toc-list">
-    <li class="is-h2"><a href="#primary-cli-flags">Primary CLI Flags</a></li><li class="is-h2"><a href="#subcommands">Subcommands</a></li><li class="is-h3"><a href="#darkmatter-components-json">darkmatter components [--json]</a></li><li class="is-h3"><a href="#darkmatter-amnion-repo-path">darkmatter amnion [--repo &lt;path ]</a></li><li class="is-h3"><a href="#darkmatter-tui-flags">darkmatter tui [flags]</a></li><li class="is-h3"><a href="#darkmatter-query-flags">darkmatter query [flags]</a></li><li class="is-h3"><a href="#darkmatter-flightpath-subcommand-flags">darkmatter flightpath &lt;subcommand [flags]</a></li><li class="is-h2"><a href="#fixture-replay-release-verification">Fixture Replay &amp; Release Verification</a></li><li class="is-h3"><a href="#deterministic-offline-fixture-replay">Deterministic Offline Fixture Replay</a></li><li class="is-h3"><a href="#installed-release-component-verification">Installed Release &amp; Component Verification</a></li><li class="is-h2"><a href="#troubleshooting-recovery-paths">Troubleshooting &amp; Recovery Paths</a></li><li class="is-h3"><a href="#missing-or-unverified-bundled-components">Missing or unverified bundled components</a></li><li class="is-h3"><a href="#offline-expired-session-or-revoked-remote-scope">Offline, expired session, or revoked remote scope</a></li><li class="is-h3"><a href="#wrong-project-directory-scanned-on-launch">Wrong project directory scanned on launch</a></li><li class="is-h3"><a href="#loopback-bind-refused">Loopback bind refused</a></li><li class="is-h3"><a href="#air-gapped-or-custom-launches-skip-updates">Air-gapped or custom launches skip updates</a></li><li class="is-h3"><a href="#reporting-a-bug">Reporting a Bug</a></li><li class="is-h2"><a href="#project-state-coverage">Project state coverage</a></li>
+    <li class="is-h2"><a href="#primary-cli-flags">Primary CLI Flags</a></li><li class="is-h2"><a href="#subcommands">Subcommands</a></li><li class="is-h3"><a href="#local-host-components-json">&quot;$LOCAL HOST&quot; components [--json]</a></li><li class="is-h3"><a href="#local-host-amnion-repo-path">&quot;$LOCAL HOST&quot; amnion [--repo &lt;path ]</a></li><li class="is-h3"><a href="#local-host-tui-flags">&quot;$LOCAL HOST&quot; tui [flags]</a></li><li class="is-h3"><a href="#local-host-query-flags">&quot;$LOCAL HOST&quot; query [flags]</a></li><li class="is-h3"><a href="#local-host-flightpath-subcommand-flags">&quot;$LOCAL HOST&quot; flightpath &lt;subcommand [flags]</a></li><li class="is-h2"><a href="#fixture-replay-release-verification">Fixture Replay &amp; Release Verification</a></li><li class="is-h3"><a href="#deterministic-offline-fixture-replay">Deterministic Offline Fixture Replay</a></li><li class="is-h3"><a href="#installed-release-component-verification">Installed Release &amp; Component Verification</a></li><li class="is-h2"><a href="#troubleshooting-recovery-paths">Troubleshooting &amp; Recovery Paths</a></li><li class="is-h3"><a href="#missing-or-unverified-bundled-components">Missing or unverified bundled components</a></li><li class="is-h3"><a href="#offline-expired-session-or-revoked-remote-scope">Offline, expired session, or revoked remote scope</a></li><li class="is-h3"><a href="#wrong-project-directory-scanned-on-launch">Wrong project directory scanned on launch</a></li><li class="is-h3"><a href="#loopback-bind-refused">Loopback bind refused</a></li><li class="is-h3"><a href="#air-gapped-or-custom-launches-skip-updates">Air-gapped or custom launches skip updates</a></li><li class="is-h3"><a href="#reporting-a-bug">Reporting a Bug</a></li><li class="is-h2"><a href="#project-state-coverage">Project state coverage</a></li>
   </ul>
 </aside>
 </main>
@@ -209,7 +210,7 @@ darkmatter components --json</code></pre></div>
       <a href="/docs/">Docs Hub</a>
       <a href="/docs/memoria/">Memoria</a>
       <a href="/docs/decapod/">Decapod</a>
-      <a href="/docs/darkmatter/">Darkmatter</a>
+      <a href="/docs/darkmatter/">ABAXI Studio</a>
       <a href="/specs/">Open Specs</a>
       <a href="/status/">Status</a>
       <a href="/trust/index.html">Trust &amp; Privacy</a>
@@ -219,14 +220,14 @@ darkmatter components --json</code></pre></div>
 <div id="docs-search-modal" class="docs-search-modal" role="dialog" aria-modal="true" aria-label="Search Decapod Labs documentation" hidden>
   <div class="docs-search-dialog">
     <div class="docs-search-input-row">
-      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or Darkmatter docs…" autocomplete="off" aria-label="Search documentation">
+      <input id="docs-search-input" class="docs-search-input" type="search" placeholder="Search Memoria, Decapod, or ABAXI Studio docs…" autocomplete="off" aria-label="Search documentation">
       <button type="button" id="docs-search-close" class="docs-search-close" aria-label="Close search">Esc</button>
     </div>
     <div class="docs-search-scopes" role="group" aria-label="Filter search by product">
       <button type="button" class="docs-scope-pill" data-docs-scope="all" aria-pressed="true">All Docs</button>
       <button type="button" class="docs-scope-pill" data-docs-scope="memoria" aria-pressed="false">Memoria</button>
       <button type="button" class="docs-scope-pill" data-docs-scope="decapod" aria-pressed="false">Decapod</button>
-      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">Darkmatter</button>
+      <button type="button" class="docs-scope-pill" data-docs-scope="darkmatter" aria-pressed="false">ABAXI Studio</button>
     </div>
     <div id="docs-search-results" class="docs-search-results" role="region" aria-live="polite"></div>
   </div>

@@ -64,7 +64,7 @@ Deno.test('/trust/index.html specifies versioned contract metadata, product scop
     'Local CLI',
     'Default-local, no default telemetry or analytics.',
     'security-assurance-matrix.md',
-    'Darkmatter',
+    'ABAXI Studio',
     'https://github.com',
     'https://api.github.com',
     'https://api.stripe.com',

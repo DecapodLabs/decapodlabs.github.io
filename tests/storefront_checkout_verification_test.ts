@@ -64,10 +64,10 @@ Deno.test('Pro checkout preserves signed-out mixed-seat quote (1 repo x 2 Contri
     Deno.readTextFile('admin/admin.js'),
   ]);
 
-  // 1. Homepage Get Darkmatter Pro links directly into /darkmatter/ purchase-first contract.
+  // 1. Homepage Get ABAXI Studio Pro links directly into /admin/ purchase-first contract.
   assert(
-    indexHtml.includes('href="https://decapodlabs.ai/darkmatter/?intent=onboard&amp;purchase_contract=darkmatter_pro&amp;source=web&amp;seats=1&amp;billing=month">Get Darkmatter Pro'),
-    'homepage Get Darkmatter Pro CTA must target /darkmatter/ purchase-first onboarding',
+    indexHtml.includes('href="https://decapodlabs.ai/admin/?intent=onboard&amp;purchase_contract=darkmatter_pro&amp;source=web&amp;seats=1&amp;billing=month">Get ABAXI Studio Pro'),
+    'homepage Get ABAXI Studio Pro CTA must target /admin/ purchase-first onboarding',
   );
 
   // 2. Evaluate embedded catalog, cloud-flow, and estimator in an isolated sandbox.

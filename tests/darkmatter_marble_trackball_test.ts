@@ -1,7 +1,7 @@
 // Mathematical, physical, visual, and product-catalog contract tests for the restored
-// original-dimensions 3D Darkmatter constellation with gimbal-lock-free unit-quaternion
+// original-dimensions 3D ABAXI Studio constellation with gimbal-lock-free unit-quaternion
 // omni-directional trackball & ballistic flick/toss physics, zero background box/ring behind
-// "Darkmatter", dueling orange/blue amoeba letter hover spotlight, 5-step vertical hero stack,
+// "ABAXI Studio", dueling orange/blue amoeba letter hover spotlight, 5-step vertical hero stack,
 // and Amnion built-in + Pincher 6-card symmetric 3x2 grid.
 
 const assert = (cond: unknown, msg: string) => {
@@ -259,7 +259,7 @@ Deno.test('Restored pre-#347 constellation dimensions, dueling orange/blue amoeb
     'darkmatter-stage.js must omit artificial marble globe shell and latitude/longitude wireframe graticule',
   );
 
-  // 2. Zero background box/ring/canvas behind "Darkmatter"
+  // 2. Zero background box/ring/canvas behind "ABAXI Studio"
   assert(!indexHtml.includes('dmTitleGravityCanvas') && !stylesCss.includes('.dm-monument-lens-canvas') && !stageJs.includes('dmTitleGravityCanvas'), 'background #dmTitleGravityCanvas ring/box canvas must be completely removed');
 
   // 3. Dueling orange/blue amoeba force field confined strictly inside cursor circle, deforms over time, freezes under reducedMotion
@@ -284,14 +284,14 @@ Deno.test('Restored pre-#347 constellation dimensions, dueling orange/blue amoeb
     'prefers-reduced-motion must freeze amoeba hover field at a calm static snapshot',
   );
   assert(
-    stylesCss.includes('mask-image: radial-gradient(') &&
-      stylesCss.includes('-webkit-background-clip: text') &&
+    stylesCss.includes('mask: url("/assets/abaxi-studio-wordmark.svg") center / contain no-repeat;') &&
+      stylesCss.includes('-webkit-mask: url("/assets/abaxi-studio-wordmark.svg")') &&
       stylesCss.includes('rgba(255, 106, 43') &&
       stylesCss.includes('rgba(56, 189, 248'),
     'styles.css must clip the confined circular orange/blue amoeba strictly to .dm-monument-word-specular letterforms',
   );
 
-  // 4. Exact 5-step vertical hero order + 3-button row with WCAG AA >= 5:1 deep burnt-orange Darkmatter Pro CTA
+  // 4. Exact 5-step vertical hero order + 2-button row with WCAG AA >= 5:1 deep burnt-orange ABAXI Studio Pro CTA
   const hero = indexHtml.match(/<section\b[^>]*\bid="darkmatter-entry"[^>]*>[\s\S]*?<\/section>/)?.[0] ?? '';
   const idxMonument = hero.indexOf('id="dmMonumentPlane"');
   const idxCopybar = hero.indexOf('dm-hero-copybar');
@@ -300,16 +300,16 @@ Deno.test('Restored pre-#347 constellation dimensions, dueling orange/blue amoeb
   const idxScrollCue = hero.indexOf('id="dmScrollCue"');
   assert(
     idxMonument > 0 && idxCopybar > idxMonument && idxHeading > idxCopybar && idxActions > idxHeading && idxScrollCue > idxActions,
-    'hero must follow exact 5-step vertical flow: Darkmatter -> copybar -> heading/body -> 3-button row -> scroll arrow',
+    'hero must follow exact 5-step vertical flow: ABAXI Studio -> copybar -> heading/body -> 2-button row -> scroll arrow',
   );
   const actionsSlice = hero.match(/<div class="hero-actions dm-hero-actions">([\s\S]*?)<\/div>/)?.[1] ?? '';
   const actionLinks = [...actionsSlice.matchAll(/<a\b[^>]*>/g)];
-  assert(actionLinks.length === 3, `hero CTA row must contain exactly 3 clean buttons (found ${actionLinks.length})`);
-  assert(!actionsSlice.includes('Install Darkmatter'), 'hero CTA row must not duplicate Install Darkmatter button');
+  assert(hero.includes('href="https://abaxistudio.com/">Open ABAXI Studio') && actionLinks.length === 2, `hero CTA row must contain exactly 2 controls in addition to the studio launch link (found ${actionLinks.length})`);
+  assert(!actionsSlice.includes('Install ABAXI Studio'), 'hero CTA row must not duplicate Install ABAXI Studio button');
   const proBtnBg = stylesCss.match(/\.btn-dm-pro\s*\{[^}]*background:\s*(#[0-9a-fA-F]{6})/)?.[1] ?? '';
   assert(proBtnBg.length === 7 && wcagContrast('#ffffff', proBtnBg) >= 5.0, `.btn-dm-pro (${proBtnBg}) with #ffffff ink must pass WCAG AA >= 5:1`);
 
-  // 5. Amnion built into Darkmatter & standalone + Pincher with official claw icon in 6-card 3x2 grid & products.html
+  // 5. Amnion available through the local host & standalone + Pincher with official claw icon in 6-card 3x2 grid & products.html
   for (const icon of ['assets/icons/pincher.png', 'assets/icons/pincher.webp']) {
     const stat = await Deno.stat(icon);
     assert(stat.isFile && stat.size > 1000, `official Pincher claw icon must exist and be non-empty: ${icon}`);
@@ -318,8 +318,8 @@ Deno.test('Restored pre-#347 constellation dimensions, dueling orange/blue amoeb
   const compCards = [...compSection.matchAll(/<article class="dm-component-card/g)];
   assert(compCards.length === 6, `#components must render 6 cards in a symmetric 3x2 desktop grid (found ${compCards.length})`);
   assert(
-    compSection.includes('TERMINAL UI · BUILT INTO DARKMATTER &amp; STANDALONE') &&
-      compSection.includes('AGENT RUNTIME · BUILT INTO DARKMATTER &amp; STANDALONE') &&
+    compSection.includes('TERMINAL UI · LOCAL HOST &amp; STANDALONE') &&
+      compSection.includes('AGENT RUNTIME · LOCAL HOST &amp; STANDALONE') &&
       compSection.includes('/assets/icons/pincher.webp') &&
       compSection.includes('/assets/icons/pincher.png') &&
       compSection.includes('cargo install pincher') &&
@@ -329,8 +329,8 @@ Deno.test('Restored pre-#347 constellation dimensions, dueling orange/blue amoeb
   assert(
     productsHtml.includes('id="amnion"') &&
       productsHtml.includes('id="pincher"') &&
-      productsHtml.includes('TERMINAL UI · BUILT INTO DARKMATTER &amp; STANDALONE') &&
-      productsHtml.includes('AGENT RUNTIME · BUILT INTO DARKMATTER &amp; STANDALONE') &&
+      productsHtml.includes('TERMINAL UI · LOCAL HOST &amp; STANDALONE') &&
+      productsHtml.includes('AGENT RUNTIME · LOCAL HOST &amp; STANDALONE') &&
       productsHtml.includes('/assets/icons/pincher.webp') &&
       productsHtml.includes('/assets/icons/pincher.png'),
     'products.html must include Amnion built-in/standalone and Pincher with official claw icon',

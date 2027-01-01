@@ -177,7 +177,7 @@ if (!robots.includes('Sitemap: https://decapodlabs.ai/sitemap.xml') || !robots.i
 
 // Authorized public pricing specification transition:
 // Keep retired #cloud widget, public-pricing.json, stale $100/$1,104 figures, and #explore-change forbidden,
-// while positively verifying authoritative Darkmatter Pro catalog pricing, hero single-sentence contract,
+// while positively verifying authoritative ABAXI Studio Pro catalog pricing, hero single-sentence contract,
 // and /assurance/ + /contact/ routes.
 try {
   await Deno.stat('assets/public-pricing.json');
@@ -195,6 +195,14 @@ for (const doc of ['index.html', 'products.html', 'llms.txt']) {
   }
 }
 const homeHtml = await Deno.readTextFile('index.html');
+for (const surface of ['index.html', 'products.html', 'assurance/index.html', 'marketplace/index.html']) {
+  const text = await Deno.readTextFile(surface);
+  if (/\bDarkmatter\b|\bDARKMATTER\b|tap\/darkmatter\b|href="(?:https:\/\/decapodlabs\.ai)?\/darkmatter\//.test(text)) {
+    throw Error(`retired_product_identity:${surface}`);
+  }
+  if (!text.includes('href="https://abaxistudio.com/"')) throw Error(`missing_studio_launch:${surface}`);
+}
+if (!homeHtml.includes('src="/assets/abaxi-studio-wordmark.svg"')) throw Error('missing_studio_wordmark');
 const metacogMatches = homeHtml.match(/Decapod gives agents metacognitive autonomy\./g) || [];
 if (metacogMatches.length !== 1) {
   throw Error(`hero_metacog_sentence_count_mismatch:${metacogMatches.length}`);
@@ -289,6 +297,7 @@ for (const req of [
   'official.audit-vault',
   'official.shattered-box',
   'Works with Free GitHub Account',
+  'Requires ABAXI Studio Pro',
   'Official All-Access',
   '20% off',
   'decapod ext',

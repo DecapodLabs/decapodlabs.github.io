@@ -280,7 +280,10 @@ Deno.test('#312/#315/#317 Docs parity, editorial source-backed claims, and YouTu
   assert(!productsHtml.includes('METACOGNITIVE KERNEL · LOCAL + DARKMATTER'), 'products.html Decapod badge must lead with plain-English capability');
 
   // Docs portal parity: 5 product icons including Amnion, For teams, Talk to us, footer wordmark, capability-first intros.
-  for (const icon of ['memoria', 'darkmatter-mark', 'decapod', 'clack', 'amnion']) {
+  for (const page of [docsHubHtml, docsDecapodHtml]) {
+    assert(page.includes('/assets/icons/abaxi-studio.svg'), 'Docs dropdown must show the ABAXI Studio symbol');
+  }
+  for (const icon of ['memoria', 'decapod', 'clack', 'amnion']) {
     assert(docsHubHtml.includes(`/assets/icons/${icon}.webp`), `docs/index.html missing ${icon}.webp in Products dropdown`);
     assert(docsDecapodHtml.includes(`/assets/icons/${icon}.webp`), `docs/decapod/index.html missing ${icon}.webp in Products dropdown`);
   }
@@ -359,7 +362,7 @@ Deno.test('#312/#315/#317 Docs parity, editorial source-backed claims, and YouTu
   }
 });
 
-Deno.test('#317/#318 All portal-owned routes enforce official Decapod Labs wordmarks and Darkmatter product icons with zero improvised CSS marks or mascot leaks', async () => {
+Deno.test('#317/#318 All portal-owned routes enforce official Decapod Labs wordmarks and release-specific studio identity with zero improvised CSS marks or mascot leaks', async () => {
   const [
     notFoundHtml,
     metricsHtml,
@@ -416,7 +419,12 @@ Deno.test('#317/#318 All portal-owned routes enforce official Decapod Labs wordm
     'metrics/metrics.css must define .site-wordmark/.gate-wordmark and contain zero improvised .mark or .gate-mark rules',
   );
 
-  // Darkmatter unified portal routes (/darkmatter/, /admin/, /cloud/admin/): official /assets/icons/darkmatter-mark.webp and zero /assets/mascot.png.
+  const isStudio = JSON.parse(cloudManifestRaw).asset_release === '20261231-abaxi-studio-portal-1';
+  const studioSymbol = (await Deno.readTextFile('assets/icons/abaxi-studio.svg')).trim()
+    .replace('role="img" aria-label="Abaxi Studio"', 'width="32" height="32" aria-hidden="true" focusable="false"');
+  const hasStudioIdentity = (html: string) =>
+    html.includes('ABAXI Studio') && !html.includes('darkmatter-mark.webp') && !/\bDarkmatter\b/.test(html);
+  // Legacy icon remains in the digest inventory for older clients only.
   for (const [route, html] of [
     ['admin/index.html', adminHtml],
     ['cloud/admin/index.html', cloudAdminHtml],
@@ -424,14 +432,16 @@ Deno.test('#317/#318 All portal-owned routes enforce official Decapod Labs wordm
   ] as const) {
     assert(
       html.includes('id="admin-brand-link"') &&
-        html.includes('src="/assets/icons/darkmatter-mark.webp"') &&
+        (!isStudio || (html.includes('href="https://abaxistudio.com/" rel="noreferrer" class="ds-brand" id="admin-brand-link" aria-label="ABAXI Studio"') &&
+          html.match(/<a [^>]*id="admin-brand-link"[^>]*>([\s\S]*?)<\/a>/)?.[1].trim() === studioSymbol)) &&
+        (isStudio ? hasStudioIdentity(html) : html.includes('src="/assets/icons/darkmatter-mark.webp"')) &&
         !html.includes('mascot.png') &&
         !/class="(?:[^"]*\s)?(?:mark|gate-mark)(?:\s[^"]*)?"/i.test(html),
-      `${route} must use official /assets/icons/darkmatter-mark.webp with zero mascot.png or improvised CSS marks`,
+      `${route} must use approved product identity with zero mascot.png or improvised CSS marks`,
     );
   }
 
-  // Legacy handoff portal routes (/cloud/, /pricing, /pricing/, /signup/): official darkmatter-mark.webp + logo-b.png, zero mascot.png.
+  // Handoff and pricing pages keep their company wordmark.
   for (const [route, html] of [
     ['cloud/index.html', cloudHandoffHtml],
     ['pricing.html', pricingHtml],
@@ -439,10 +449,10 @@ Deno.test('#317/#318 All portal-owned routes enforce official Decapod Labs wordm
     ['signup/index.html', signupHtml],
   ] as const) {
     assert(
-      html.includes('src="/assets/icons/darkmatter-mark.webp"') &&
+      (isStudio ? hasStudioIdentity(html) : html.includes('src="/assets/icons/darkmatter-mark.webp"')) &&
         html.includes('src="/assets/logo-b.png"') &&
         !html.includes('mascot.png'),
-      `${route} must use official /assets/icons/darkmatter-mark.webp and /assets/logo-b.png with zero mascot.png`,
+      `${route} must use approved product identity and /assets/logo-b.png with zero mascot.png`,
     );
   }
 

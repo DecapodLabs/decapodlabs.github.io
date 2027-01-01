@@ -1,8 +1,8 @@
 // Source-backed verification for Issue #187, reconciled with the Obsidian & Gallery Paper
 // redesign in Issue #246:
-// - Retired design choice: legacy `#cloud` comparison/pricing section and its `<h3>Darkmatter</h3>`
+// - Retired design choice: legacy `#cloud` comparison/pricing section and its `<h3>ABAXI Studio</h3>`
 //   heading on index.html (intentionally removed in facb1a0 and guarded by scripts/check-site.ts).
-// - Retained promises & current destinations: Darkmatter navigation entry, local install path
+// - Retained promises & current destinations: ABAXI Studio navigation entry, local install path
 //   (#quickstart), free-local vs paid-team-sharing separation (hero console footer and #architecture
 //   LOCAL AND TEAM ACCESS), standalone CLI v0.183.0 vs released embedded Rust API disclosures,
 //   host execution/credential/enforcement boundaries, assurance CSS primitives, decapod.html
@@ -40,12 +40,12 @@ function verifyHomepageNavInstallAndIds(home: string) {
   assert(header, 'index.html has <header> navigation');
   assert(
     header!.includes('href="/#pricing">Pricing</a>') &&
-      header!.includes('href="https://decapodlabs.ai/darkmatter/"'),
-    'Pricing and Darkmatter navigation entries preserved in <header>',
+      header!.includes('href="https://abaxistudio.com/"'),
+    'Pricing and ABAXI Studio navigation entries preserved in <header>',
   );
   const install = home.match(/<div\b[^>]*\bid="quickstart"[^>]*>[\s\S]*?<code\b[^>]*id="installCommand"[^>]*>([^<]+)<\/code>/);
-  assert(install?.[1] === 'brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter',
-    'Darkmatter Homebrew primary local install path preserved under #quickstart');
+  assert(install?.[1] === 'brew install DecapodLabs/tap/decapod',
+    'Decapod Homebrew primary local install path preserved under #quickstart');
   assert(home.includes('id="installHomebrew"') && home.includes('id="installMemoria"'),
     'Independent Decapod and Memoria local install methods preserved under #quickstart');
   const homeIds = [...home.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
@@ -58,7 +58,7 @@ function verifyHomepageLocalVsTeamSeparation(home: string) {
 
   // Current Local-free vs Paid-team-sharing separation in hero console footer.
   assert(
-    home.includes('Use Darkmatter and agent-operated Decapod <strong>free locally</strong> with multiple agents.') &&
+    home.includes('Use Decapod and Memoria <strong>free locally</strong> with multiple agents.') &&
       home.includes('Paid team access lets people and their agents share the same repository record.'),
     'hero console footer preserves free-local vs paid-team separation',
   );
@@ -69,11 +69,11 @@ function verifyHomepageLocalVsTeamSeparation(home: string) {
   for (const required of [
     'LOCAL AND TEAM ACCESS',
     'Free local use.',
-    'brew install decapodlabs/tap/darkmatter &amp;&amp; darkmatter',
+    'href="https://abaxistudio.com/">ABAXI Studio</a> in your browser',
     'brew install DecapodLabs/tap/decapod',
     'Unlimited local repositories and multiple agents offline with no account or signup.',
-    'Darkmatter Pro for shared team custody.',
-    'href="/#pricing">Darkmatter Pro</a>',
+    'ABAXI Studio Pro for shared team custody.',
+    'href="/#pricing">ABAXI Studio Pro</a>',
   ]) {
     assert(arch!.includes(required), `index.html#architecture missing local/team separation text: ${required}`);
   }
@@ -241,7 +241,7 @@ function verifyCrossSurfaceAssuranceConsistency(trust: string, proof: string, ll
   }
 }
 
-Deno.test('#187 Homepage preserves Darkmatter navigation, local install path, and unique element IDs', async () => {
+Deno.test('#187 Homepage preserves ABAXI Studio navigation, local install path, and unique element IDs', async () => {
   const home = await Deno.readTextFile('index.html');
   verifyHomepageNavInstallAndIds(home);
 });
@@ -301,7 +301,7 @@ Deno.test('#187 Negative controls fail cleanly when required destinations, discl
   // Removing Pricing nav destination fails cleanly.
   assertThrows(
     () => verifyHomepageNavInstallAndIds(home.replace('href="/#pricing">Pricing</a>', '')),
-    'Pricing and Darkmatter navigation entries preserved',
+    'Pricing and ABAXI Studio navigation entries preserved',
     'removed Pricing nav link',
   );
 

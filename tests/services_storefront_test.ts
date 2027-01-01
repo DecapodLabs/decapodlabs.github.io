@@ -310,7 +310,7 @@ Deno.test('Services hub covers buyer problems, procurement FAQ, BYOA/BYOH, local
     'air-gapped',
     '100% ownership',
     'Decapod and Memoria remain free',
-    'Darkmatter Pro',
+    'ABAXI Studio Pro',
     'Alex H. Raber',
     'prior engineering leadership experience',
     'never fabricates customer logos',
