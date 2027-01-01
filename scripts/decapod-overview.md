@@ -40,7 +40,7 @@ One engineer can use Decapod and ABAXI Studio locally for free with multiple age
 
 ### ABAXI Studio
 
-Choose paid team sharing when people and agents on separate machines need the same repository record. With `backend = "darkmatter"`, ABAXI Studio manages shared task custody and repository access. Manage organization seats, enrollment, billing, and access policies in [your account](https://abaxistudio.com/#settings). See [shared project setup](reference/cloud-projects.md) or [explore a codebase](/docs/darkmatter/).
+Choose paid team sharing when people and agents on separate machines need the same repository record. With `backend = "darkmatter"`, ABAXI Studio manages shared task custody and repository access. Manage organization seats, enrollment, billing, and access policies in [your account](https://abaxistudio.com/#settings). See [shared project setup](reference/cloud-projects.md) or [explore a codebase](/docs/abaxi-studio/).
 
 ## Core documentation
 

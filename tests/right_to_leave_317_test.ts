@@ -40,7 +40,7 @@ Deno.test("Products, Enterprise, README, Trust, Docs, and Search Index preserve 
   assert(
     docsIndexHtml.includes('href="/docs/decapod/workflows/clean-clone-continuity/"') &&
       docsIndexHtml.includes('href="/docs/memoria/"') &&
-      docsIndexHtml.includes('href="/docs/darkmatter/first-investigation/"') &&
+      docsIndexHtml.includes('href="/docs/abaxi-studio/first-investigation/"') &&
       docsIndexHtml.includes('href="/research/cases/right-to-leave/"') &&
       docsIndexHtml.includes('href="/trust/#procurement-data"'),
     "docs/index.html #right-to-leave must link to Decapod, Memoria, Darkmatter, case study, and Trust routes",

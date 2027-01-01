@@ -38,9 +38,9 @@ async function loadProcurementScript(): Promise<ProcurementPacketApi> {
   return exported as ProcurementPacketApi;
 }
 
-Deno.test('Downloadable /trust/darkmatter-pro-evaluation-brief.md matches authoritative pricing, terms, subprocessors, role separation, and honest enterprise-review posture', async () => {
+Deno.test('Downloadable /trust/abaxi-studio-pro-evaluation-brief.md matches authoritative pricing, terms, subprocessors, role separation, and honest enterprise-review posture', async () => {
   const [brief, trustHtml, enterpriseHtml] = await Promise.all([
-    Deno.readTextFile('trust/darkmatter-pro-evaluation-brief.md'),
+    Deno.readTextFile('trust/abaxi-studio-pro-evaluation-brief.md'),
     Deno.readTextFile('trust/index.html'),
     Deno.readTextFile('enterprise/index.html'),
   ]);
@@ -163,12 +163,12 @@ Deno.test('/trust/index.html, /enterprise/index.html, and /contact/index.html ex
     assert(html.includes('id="procurement-packet"'), `${doc} must expose #procurement-packet landmark`);
     assert(html.includes('data-procurement-packet'), `${doc} must mark packet container with data-procurement-packet`);
     assert(
-      html.includes('href="/trust/darkmatter-pro-evaluation-brief.md" download="darkmatter-pro-evaluation-brief.md"'),
+      html.includes('href="/trust/abaxi-studio-pro-evaluation-brief.md" download="abaxi-studio-pro-evaluation-brief.md"'),
       `${doc} must expose Download Evaluation Brief (.md) link with download attribute`,
     );
     assert(
-      html.includes('data-packet-copy') && html.includes('data-packet-src="/trust/darkmatter-pro-evaluation-brief.md"'),
-      `${doc} must expose Copy Brief (Markdown) button wired to /trust/darkmatter-pro-evaluation-brief.md`,
+      html.includes('data-packet-copy') && html.includes('data-packet-src="/trust/abaxi-studio-pro-evaluation-brief.md"'),
+      `${doc} must expose Copy Brief (Markdown) button wired to /trust/abaxi-studio-pro-evaluation-brief.md`,
     );
     assert(html.includes('data-packet-print'), `${doc} must expose Print / Save as PDF button`);
     assert(
@@ -176,7 +176,7 @@ Deno.test('/trust/index.html, /enterprise/index.html, and /contact/index.html ex
       `${doc} must include accessible live status region for packet actions`,
     );
     assert(
-      html.includes('<script src="/trust/procurement-packet.js?v=20261225-proc&amp;abaxi=590a55ebeb" defer></script>'),
+      html.includes('<script src="/trust/procurement-packet.js?v=20261225-proc&amp;abaxi=d8c91b1c82" defer></script>'),
       `${doc} must load same-origin /trust/procurement-packet.js via defer script tag`,
     );
     assert(!/\bonclick\s*=/i.test(html), `${doc} must not use inline onclick handlers (CSP hygiene)`);
@@ -184,7 +184,7 @@ Deno.test('/trust/index.html, /enterprise/index.html, and /contact/index.html ex
 
   // Contact page exposes direct brief download link and shares print/focus stylesheet
   assert(
-    contactHtml.includes('href="/trust/darkmatter-pro-evaluation-brief.md" download="darkmatter-pro-evaluation-brief.md"'),
+    contactHtml.includes('href="/trust/abaxi-studio-pro-evaluation-brief.md" download="abaxi-studio-pro-evaluation-brief.md"'),
     'contact/index.html must link downloadable evaluation brief',
   );
   for (const [doc, html] of [
@@ -193,7 +193,7 @@ Deno.test('/trust/index.html, /enterprise/index.html, and /contact/index.html ex
     ['contact/index.html', contactHtml],
   ] as const) {
     assert(
-      html.includes('href="/trust/procurement-packet.css?v=20261225-proc"'),
+      html.includes('href="/trust/procurement-packet.css?v=20261225-proc&amp;abaxi=6029ca4516"'),
       `${doc} must include scoped print/focus stylesheet /trust/procurement-packet.css`,
     );
   }
@@ -212,7 +212,10 @@ Deno.test('trust/procurement-packet.js enforces safe same-origin paths, clipboar
   const api = await loadProcurementScript();
 
   // Path allowlist positive & negative controls
-  assert(api.isSafeSameOriginBriefPath('/trust/darkmatter-pro-evaluation-brief.md'), 'canonical brief path allowed');
+  assert(api.isSafeSameOriginBriefPath('/trust/abaxi-studio-pro-evaluation-brief.md'), 'canonical brief path allowed');
+  const oldBrief = await Deno.readTextFile('trust/darkmatter-pro-evaluation-brief.md');
+  const currentBrief = await Deno.readTextFile('trust/abaxi-studio-pro-evaluation-brief.md');
+  assert(oldBrief === currentBrief, 'all bookmarks must serve the same evaluation brief');
   assert(!api.isSafeSameOriginBriefPath('https://evil.invalid/brief.md'), 'external URL rejected');
   assert(!api.isSafeSameOriginBriefPath('//evil.invalid/brief.md'), 'protocol-relative URL rejected');
   assert(!api.isSafeSameOriginBriefPath('/trust/../secret.md'), 'path traversal rejected');

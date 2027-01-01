@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const BRIEF_DEFAULT_PATH = "/trust/darkmatter-pro-evaluation-brief.md";
+  const BRIEF_DEFAULT_PATH = "/trust/abaxi-studio-pro-evaluation-brief.md";
   const briefCache = new Map();
 
   function isSafeSameOriginBriefPath(path) {

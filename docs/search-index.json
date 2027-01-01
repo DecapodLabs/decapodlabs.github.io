@@ -926,7 +926,7 @@
     "product_label": "ABAXI Studio",
     "title": "Overview",
     "description": "Understand what ABAXI Studio shows you across code, time, and agent proof.",
-    "url": "/docs/darkmatter/",
+    "url": "/docs/abaxi-studio/",
     "headings": [
       "What Git and Decapod Each Show You",
       "Core Views at a Glance",
@@ -940,7 +940,7 @@
     "product_label": "ABAXI Studio",
     "title": "Installation & Quick Start",
     "description": "Open ABAXI Studio in a browser. Explore a preview and pair a local host to use your own repository.",
-    "url": "/docs/darkmatter/getting-started/",
+    "url": "/docs/abaxi-studio/getting-started/",
     "headings": [
       "Local host on macOS",
       "Open in Your Browser",
@@ -956,7 +956,7 @@
     "product_label": "ABAXI Studio",
     "title": "First Investigation",
     "description": "Follow a visible change from the demo to its repository, commit, and verification evidence—including how incomplete proof appears.",
-    "url": "/docs/darkmatter/first-investigation/",
+    "url": "/docs/abaxi-studio/first-investigation/",
     "headings": [
       "Step 1: Open the Demo",
       "Step 2: Follow One Visible Change to Its Repository and Commit",
@@ -976,7 +976,7 @@
     "product_label": "ABAXI Studio",
     "title": "Views & 3D Navigation",
     "description": "Fly through Mesh, Matrix, Spacetime, Source, and Custody with keyboard and trackpad controls.",
-    "url": "/docs/darkmatter/views-and-navigation/",
+    "url": "/docs/abaxi-studio/views-and-navigation/",
     "headings": [
       "Flying Through the 3D Mesh",
       "Matrix (2) and Spacetime (3)",
@@ -993,7 +993,7 @@
     "product_label": "ABAXI Studio",
     "title": "Start a Local Project",
     "description": "Compare two designs, review your destination, and follow the first attempt.",
-    "url": "/docs/darkmatter/new-project/",
+    "url": "/docs/abaxi-studio/new-project/",
     "headings": [
       "Agent selection",
       "Compare two options offline"
@@ -1006,7 +1006,7 @@
     "product_label": "ABAXI Studio",
     "title": "Amnion & Terminal Workspace (TUI)",
     "description": "Ask Amnion by text or voice and investigate repositories directly in your terminal.",
-    "url": "/docs/darkmatter/amnion-and-tui/",
+    "url": "/docs/abaxi-studio/amnion-and-tui/",
     "headings": [
       "Asking Amnion",
       "Terminal Workspace (\"$LOCAL HOST\" tui)",
@@ -1020,7 +1020,7 @@
     "product_label": "ABAXI Studio",
     "title": "Local vs. ABAXI Studio Pro Teams",
     "description": "How local Git/Decapod work differs from shared team repositories with Observer and Contributor seats.",
-    "url": "/docs/darkmatter/teams-and-darkmatter-pro/",
+    "url": "/docs/abaxi-studio/teams-and-pro/",
     "headings": [
       "Published Pricing",
       "Free Local Mode",
@@ -1035,7 +1035,7 @@
     "product_label": "ABAXI Studio",
     "title": "Architecture",
     "description": "Loopback Go server, embedded browser workspace, scoped project observations, and bundled runtime verification.",
-    "url": "/docs/darkmatter/architecture/",
+    "url": "/docs/abaxi-studio/architecture/",
     "headings": [
       "System Overview",
       "Core Components",
@@ -1054,7 +1054,7 @@
     "product_label": "ABAXI Studio",
     "title": "CLI Reference & Troubleshooting",
     "description": "CLI flags, subcommands, component verification, updates, and troubleshooting.",
-    "url": "/docs/darkmatter/cli-and-troubleshooting/",
+    "url": "/docs/abaxi-studio/cli-and-troubleshooting/",
     "headings": [
       "Primary CLI Flags",
       "Subcommands",

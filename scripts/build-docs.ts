@@ -360,7 +360,11 @@ function renderMarkdown(
         "abaxi-studio": "darkmatter",
         "abaxi-studio-sign-in-and-task-access": "darkmatter-sign-in-and-task-access",
       };
-      const id = uniqueId(routeBase === "/docs/decapod/" ? publishedSlugs[slug] ?? slug : slug);
+      const previous = routeBase === "/docs/decapod/" ? publishedSlugs[slug] ?? slug : slug;
+      const id = uniqueId(previous.replaceAll("darkmatter", "abaxi-studio"));
+      if (previous !== id && !usedIds.has(previous)) {
+        out.push(`<span class="docs-legacy-anchor" id="${uniqueId(previous)}" aria-hidden="true"></span>`);
+      }
       if (level === 2 || level === 3) {
         headings.push({ level, text: plain, id });
       }
@@ -374,7 +378,7 @@ function renderMarkdown(
         };
         const legacy = plain.toLowerCase().replace(/[^a-z0-9 -]/g, "").replaceAll(" ", "-");
         const short = slugify(plain.split(" (alias:")[0]);
-        for (const alias of new Set([aliases[id], legacy, short])) {
+        for (const alias of new Set([aliases[previous], legacy, short])) {
           if (alias && !usedIds.has(alias)) {
             out.push(`<span class="docs-legacy-anchor" id="${uniqueId(alias)}" aria-hidden="true"></span>`);
           }
@@ -503,7 +507,7 @@ function siteHeader(): string {
             <img class="nav-product-icon" src="/assets/icons/clack.webp" alt="" width="28" height="28">
             <span class="nav-dropdown-copy"><strong>Clack</strong><span>Native macOS agent workspace</span></span>
           </a>
-          <a href="/docs/darkmatter/amnion-and-tui/" class="nav-dropdown-item">
+          <a href="/docs/abaxi-studio/amnion-and-tui/" class="nav-dropdown-item">
             <img class="nav-product-icon" src="/assets/icons/amnion.webp" alt="" width="28" height="28">
             <span class="nav-dropdown-copy"><strong>Amnion</strong><span>Terminal UI for governed agent work</span></span>
           </a>
@@ -527,7 +531,7 @@ function docsSubbar(activeProduct: string, showMobileMenu: boolean): string {
     { id: "hub", label: "Docs Hub", href: "/docs/" },
     { id: "memoria", label: "Memoria", href: "/docs/memoria/" },
     { id: "decapod", label: "Decapod", href: "/docs/decapod/" },
-    { id: "darkmatter", label: "ABAXI Studio", href: "/docs/darkmatter/" },
+    { id: "darkmatter", label: "ABAXI Studio", href: "/docs/abaxi-studio/" },
   ];
   const tabHtml = tabs.map((t) => {
     const active = t.id === activeProduct;
@@ -579,7 +583,7 @@ function siteFooter(): string {
       <a href="/docs/">Docs Hub</a>
       <a href="/docs/memoria/">Memoria</a>
       <a href="/docs/decapod/">Decapod</a>
-      <a href="/docs/darkmatter/">ABAXI Studio</a>
+      <a href="/docs/abaxi-studio/">ABAXI Studio</a>
       <a href="/specs/">Open Specs</a>
       <a href="/status/">Status</a>
       <a href="/trust/index.html">Trust &amp; Privacy</a>
@@ -588,13 +592,20 @@ function siteFooter(): string {
 </footer>`;
 }
 
+// The reviewed documentation export keeps its original ID, slugs and asset paths.
+// Project only published guides onto their public URLs, leaving source pins intact.
+function studioGuideUrls(value: string): string {
+  return value.replaceAll("/docs/darkmatter/teams-and-darkmatter-pro/", "/docs/abaxi-studio/teams-and-pro/")
+    .replace(/\/docs\/darkmatter\/(?!assets\/)/g, "/docs/abaxi-studio/");
+}
+
 // Only a clean product link may cross origins. Account pages use explicit
 // same-origin destinations before rendering. Refuse an unknown handoff.
 export function studioDisplay(value: string): string {
   if (/decapodlabs\.ai\/darkmatter\/[?#]/.test(value)) {
     throw Error("Review account link before rendering the Studio guides");
   }
-  return value.replace(/\bDarkmatter\b/g, "ABAXI Studio")
+  return studioGuideUrls(value).replace(/\bDarkmatter\b/g, "ABAXI Studio")
     .replace(/\bDARKMATTER\b/g, "ABAXI Studio")
     .replaceAll("Abaxi Studio", "ABAXI Studio")
     .replaceAll("backend = &quot;darkmatter&quot;", "backend = &quot;cloud&quot;")
@@ -1030,8 +1041,8 @@ ${manifest.sections.map((sec) => `
 
     const pagerHtml = (prev || next)
       ? `<nav class="docs-pager" aria-label="Page navigation">
-  ${prev ? `<a class="docs-pager-card" href="${prev.route}"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">${escapeHtml(prev.page.title)}</span></a>` : ""}
-  ${next ? `<a class="docs-pager-card is-next" href="${next.route}"><span class="docs-pager-label">Next →</span><span class="docs-pager-title">${escapeHtml(next.page.title)}</span></a>` : ""}
+${prev ? `  <a class="docs-pager-card" href="${prev.route}"><span class="docs-pager-label">← Previous</span><span class="docs-pager-title">${escapeHtml(prev.page.title)}</span></a>` : ""}
+${next ? `  <a class="docs-pager-card is-next" href="${next.route}"><span class="docs-pager-label">Next →</span><span class="docs-pager-title">${escapeHtml(next.page.title)}</span></a>` : ""}
 </nav>`
       : "";
 
@@ -1046,7 +1057,7 @@ ${manifest.sections.map((sec) => `
       <a href="/docs/">Docs</a>
       <span aria-hidden="true">/</span>
       <a href="${manifest.route_base}">${escapeHtml(manifest.title)}</a>
-      ${page.slug ? `<span aria-hidden="true">/</span><span>${escapeHtml(section)}</span>` : ""}
+${page.slug ? `      <span aria-hidden="true">/</span><span>${escapeHtml(section)}</span>` : ""}
     </nav>
     <div class="docs-prose">
       ${contentHtml}
@@ -1067,29 +1078,36 @@ ${manifest.sections.map((sec) => `
       ? `docs/${manifest.product}/${page.slug}/index.html`
       : `docs/${manifest.product}/index.html`;
 
-    await io.writeTextFile(
-      outPath,
-      wrapHtml({
-        title: pageTitle,
+    const rendered = wrapHtml({
+      title: pageTitle,
+      description,
+      canonical,
+      activeProduct: manifest.product,
+      showMobileMenu: true,
+      body,
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        headline: page.title,
         description,
-        canonical,
-        activeProduct: manifest.product,
-        showMobileMenu: true,
-        body,
-        jsonLd: {
-          "@context": "https://schema.org",
-          "@type": "TechArticle",
-          headline: page.title,
-          description,
-          url: canonical,
-          isPartOf: {
-            "@type": "WebSite",
-            name: "Decapod Labs Documentation",
-            url: `${SITE_ORIGIN}/docs/`,
-          },
+        url: canonical,
+        isPartOf: {
+          "@type": "WebSite",
+          name: "Decapod Labs Documentation",
+          url: `${SITE_ORIGIN}/docs/`,
         },
-      }),
-    );
+      },
+    });
+    const publicPath = studioGuideUrls("/" + outPath).slice(1);
+    await io.writeTextFile(publicPath, rendered);
+    if (outPath !== publicPath) {
+      // Static mirrors keep old bookmarks and fragments usable without scripts.
+      // Section permalinks also use the primary address. Keep the skip link in-page.
+      const alias = rendered
+        .replace("<head>", '<head>\n<meta name="robots" content="noindex,follow">')
+        .replace(/href="#(?!main")/g, 'href="' + studioGuideUrls(route) + '#');
+      await io.writeTextFile(outPath, alias);
+    }
 
     const plainText = stripMarkdown(rawMd);
     searchIndex.push({
@@ -1097,7 +1115,7 @@ ${manifest.sections.map((sec) => `
       product_label: manifest.title,
       title: page.title,
       description,
-      url: route,
+      url: studioGuideUrls(route),
       headings: headings.map((h) => h.text),
       text: book ? plainText : plainText.slice(0, 2800),
       snippet: plainText.slice(0, 180),
@@ -1164,7 +1182,7 @@ export function renderHubCards(
     const featured = p.id === "memoria" ? " is-featured" : "";
     const count = built?.pageCount ?? searchIndex.filter((entry) => entry.product === p.id).length;
     const pagesNote = count ? `${count} guides` : "Product docs";
-    return `<a class="docs-product-card${featured}" href="${p.route}">
+    return `<a class="docs-product-card${featured}" href="${studioGuideUrls(p.route)}">
       <div class="docs-card-top">
         <span class="docs-badge docs-badge-accent">${escapeHtml(badge)}</span>
         <span class="docs-badge">${escapeHtml(pagesNote)}</span>
@@ -1231,7 +1249,7 @@ export function renderHub(cardsHtml: string): string {
     <ul>
       <li><a href="/docs/decapod/workflows/clean-clone-continuity/">Decapod Clean-Clone Continuity Guide →</a> (what ships in Git vs. local runtime state and how replacement agents verify historical commits)</li>
       <li><a href="/docs/memoria/">Memoria Portable Knowledge Guide →</a> (Git-native storage, backup, and migration across interchangeable agent librarians)</li>
-      <li><a href="/docs/darkmatter/first-investigation/">ABAXI Studio First Investigation →</a> and <a href="/docs/darkmatter/architecture/">ABAXI Studio Architecture →</a> (read-only local inspection and local vs. hosted boundaries)</li>
+      <li><a href="/docs/abaxi-studio/first-investigation/">ABAXI Studio First Investigation →</a> and <a href="/docs/abaxi-studio/architecture/">ABAXI Studio Architecture →</a> (read-only local inspection and local vs. hosted boundaries)</li>
       <li><a href="/research/cases/right-to-leave/">Reproducible Mid-Task Provider-Switch Case Study →</a> (observed clean-clone handoff with tool-free <code>git</code>/<code>jq</code> readback and negative controls)</li>
       <li><a href="/trust/#procurement-data">Hosted Export &amp; Retention Limits →</a> (what ABAXI Studio Pro stores, how data is exported, and deletion boundaries)</li>
     </ul>

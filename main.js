@@ -1714,7 +1714,7 @@
         { title: "Decapod Kernel", sub: "AI-native governance kernel operated by coding agents", tag: "PRODUCT", href: "/decapod.html" },
         { title: "Clack for macOS", sub: "Playable deep-sea multi-agent workshop", tag: "PRODUCT", href: "/clack/index.html" },
         { title: "Memoria", sub: "AI-native Git second brain operated by your agents", tag: "PRODUCT", href: "/docs/memoria/" },
-        { title: "Amnion", sub: "Terminal UI for governed agent work", tag: "PRODUCT", href: "/docs/darkmatter/amnion-and-tui/" },
+        { title: "Amnion", sub: "Terminal UI for governed agent work", tag: "PRODUCT", href: "/docs/abaxi-studio/amnion-and-tui/" },
         { title: "All Products", sub: "Compare ABAXI Studio, Decapod, Clack & Memoria", tag: "PAGE", href: "/products.html" },
         { title: "For Engineering Teams", sub: "Shared custody rollout & commercial matrix", tag: "PAGE", href: "/enterprise/" },
         { title: "Documentation Hub", sub: "Guides for Memoria, Decapod & ABAXI Studio", tag: "DOCS", href: "/docs/" },
@@ -1986,7 +1986,7 @@
               '<a href="https://abaxistudio.com/"><img src="/assets/icons/abaxi-studio.svg" alt="" width="24" height="24"><span><strong>ABAXI Studio</strong><small>Spatial workspace &amp; provenance</small></span></a>' +
               '<a href="/decapod.html"><img src="/assets/icons/decapod.webp?v=b130270d" alt="" width="24" height="24"><span><strong>Decapod</strong><small>Agent-operated governance kernel</small></span></a>' +
               '<a href="/#memoria"><img src="/assets/icons/memoria.webp" alt="" width="24" height="24"><span><strong>Memoria</strong><small>Agent-operated Git second brain</small></span></a>' +
-              '<a href="/docs/darkmatter/amnion-and-tui/"><img src="/assets/icons/amnion.webp" alt="" width="24" height="24"><span><strong>Amnion</strong><small>Terminal UI for governed agent work</small></span></a>' +
+              '<a href="/docs/abaxi-studio/amnion-and-tui/"><img src="/assets/icons/amnion.webp" alt="" width="24" height="24"><span><strong>Amnion</strong><small>Terminal UI for governed agent work</small></span></a>' +
               '<a href="/clack/index.html"><img src="/assets/icons/clack.webp" alt="" width="24" height="24"><span><strong>Clack</strong><small>Native macOS workshop</small></span></a>' +
             '</div>';
 

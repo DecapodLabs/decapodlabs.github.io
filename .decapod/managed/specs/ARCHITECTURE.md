@@ -1,5 +1,9 @@
 # Architecture
 
+## Public guide addresses
+
+The docs renderer projects the approved export onto /docs/abaxi-studio/. The upstream export identity, reviewed digest and asset custody are unchanged. The same rendering supplies the former bookmarks with noindex and a canonical reference. Only primary guides enter search.
+
 ## ABAXI Studio on the company website
 
 The homepage and Products page share an approved Studio symbol, stacked wordmark and disconnected sample screenshot. Public links use the fixed product origin. The site still owns `marketplace/index.html` and its storefront modules. `scripts/build-docs.ts` applies `guideCopy` only after the selected product input has been loaded and verified, then renders pages and scoped search from the same copy. The display layer preserves existing page IDs and aliases while keeping the native command and repository names intact. The 106-entry manifest remains an independent, clean-source account release. No site script synthesizes account pages or changes their hashes.
@@ -726,7 +730,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `04863e15c646000474e99b32611b624b967b6e1aebde142bd8e0136e5483910f`
+- Repository signal fingerprint: `a79b6a21f16549950830f3411b509259ad98f095082844ab0f975bb6cdb27e83`
 - Significant implementation surfaces: `.github/` (4 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (40 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -47,6 +47,7 @@ Deno.test("unified docs hub and Memoria routes exist with canonical metadata and
     "docs/memoria/limitations-and-troubleshooting/index.html",
     "docs/decapod/index.html",
     "docs/darkmatter/index.html",
+    "docs/abaxi-studio/index.html",
   ];
 
   for (const path of requiredPages) {
@@ -680,7 +681,7 @@ Deno.test("Published studio documentation keeps onboarding on the account origin
       throw new Error("Stale studio launch link in " + path);
     }
   }
-  const team = await Deno.readTextFile("docs/darkmatter/teams-and-darkmatter-pro/index.html");
+  const team = await Deno.readTextFile("docs/abaxi-studio/teams-and-pro/index.html");
   if (!team.includes('href="https://decapodlabs.ai/admin/?intent=onboard&amp;purchase_contract=darkmatter_pro&amp;source=web"') ||
       !team.includes(">ABAXI Studio Pro checkout</a>") || team.includes("https://abaxistudio.com/?intent=")) {
     throw new Error("Account handoff must stay on the existing account origin");
@@ -710,7 +711,7 @@ Deno.test("Studio publication rejects stateful handoffs and preserves browser an
     if (/darkmatter|abaxi studio/i.test([title, snippet, text, ...headings, ...labels, body].join(" ").replaceAll("ABAXI Studio", ""))) {
       throw Error("Retired or incorrectly capitalized Studio identity in " + url);
     }
-    if (url.startsWith("/docs/darkmatter/") && !html.includes('rel="icon" type="image/svg+xml" href="/assets/icons/abaxi-studio.svg"')) {
+    if (url.startsWith("/docs/abaxi-studio/") && !html.includes('rel="icon" type="image/svg+xml" href="/assets/icons/abaxi-studio.svg"')) {
       throw Error("Missing Studio icon in " + url);
     }
     if (/ABAXI Studio\.app|brew install decapodlabs\/tap\/darkmatter|href="\/darkmatter\/|abaxistudio\.com\/(?!#settings")[?#]/.test(html)) {
@@ -720,5 +721,32 @@ Deno.test("Studio publication rejects stateful handoffs and preserves browser an
   const gettingStarted = await Deno.readTextFile("docs/darkmatter/getting-started/index.html");
   if (!gettingStarted.includes("Pair an authorized local host") || !gettingStarted.includes("$LOCAL_HOST") || !gettingStarted.includes("components --json")) {
     throw Error("The paired host and its actual command must stay distinct");
+  }
+});
+
+Deno.test("Studio search advertises only canonical guides while all original bookmarks remain readable", async () => {
+  const entries: { product: string; url: string }[] = JSON.parse(await Deno.readTextFile("docs/search-index.json"));
+  const guides = entries.filter(({ product }) => product === "darkmatter");
+  const routes = new Set(guides.map(({ url }) => url));
+  if (guides.length !== 9 || routes.size !== 9 || !routes.has("/docs/abaxi-studio/teams-and-pro/")) {
+    throw Error("Expected the complete nine-guide export at the public addresses");
+  }
+  for (const route of routes) {
+    if (!route.startsWith("/docs/abaxi-studio/") || route.includes("darkmatter")) throw Error("Unexpected guide URL " + route);
+    const original = route.replace("/docs/abaxi-studio/", "/docs/darkmatter/").replace("/teams-and-pro/", "/teams-and-darkmatter-pro/");
+    const primary = await Deno.readTextFile("." + route + "index.html");
+    const alias = await Deno.readTextFile("." + original + "index.html");
+    const exclude = '<meta name="robots" content="noindex,follow">\n';
+    if (!primary.includes('<link rel="canonical" href="https://decapodlabs.ai' + route + '">') ||
+        primary.includes("noindex") || !alias.includes(exclude) ||
+        alias.replace(exclude, "") !== primary.replace(/href="#(?!main")/g, 'href="' + route + '#')) {
+      throw Error("Archived bookmark differs from canonical document " + original);
+    }
+  }
+  for (const { url } of [...entries, { url: "/docs/" }]) {
+    const html = await Deno.readTextFile("." + url + "index.html");
+    if (/href="[^"]*(\/docs\/darkmatter\/|teams-and-darkmatter-pro|#[^"]*darkmatter)/.test(html)) {
+      throw Error("Retired address still advertised by " + url);
+    }
   }
 });
