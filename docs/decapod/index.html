@@ -58,7 +58,7 @@
             <img class="nav-product-icon" src="/assets/icons/clack.webp" alt="" width="28" height="28">
             <span class="nav-dropdown-copy"><strong>Clack</strong><span>Native macOS agent workspace</span></span>
           </a>
-          <a href="/docs/darkmatter/amnion-and-tui/" class="nav-dropdown-item">
+          <a href="/docs/abaxi-studio/amnion-and-tui/" class="nav-dropdown-item">
             <img class="nav-product-icon" src="/assets/icons/amnion.webp" alt="" width="28" height="28">
             <span class="nav-dropdown-copy"><strong>Amnion</strong><span>Terminal UI for governed agent work</span></span>
           </a>
@@ -77,7 +77,7 @@
 </header>
 <div class="docs-subbar" role="region" aria-label="Documentation product switcher">
   <div class="docs-subbar-inner">
-    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab" href="/docs/memoria/">Memoria</a><a class="docs-switch-tab is-active" href="/docs/decapod/" aria-current="page">Decapod</a><a class="docs-switch-tab" href="/docs/darkmatter/">ABAXI Studio</a></nav>
+    <nav class="docs-switcher" aria-label="Product documentation"><a class="docs-switch-tab" href="/docs/">Docs Hub</a><a class="docs-switch-tab" href="/docs/memoria/">Memoria</a><a class="docs-switch-tab is-active" href="/docs/decapod/" aria-current="page">Decapod</a><a class="docs-switch-tab" href="/docs/abaxi-studio/">ABAXI Studio</a></nav>
     <div class="docs-subbar-actions">
       <button type="button" class="docs-search-btn" data-docs-search-open aria-label="Search documentation">
         <span aria-hidden="true">⌕</span>
@@ -125,7 +125,7 @@
       <a href="/docs/">Docs</a>
       <span aria-hidden="true">/</span>
       <a href="/docs/decapod/">Decapod</a>
-      
+
     </nav>
     <div class="docs-prose">
       <span class="docs-legacy-anchor" id="metacognition-for-coding-agents" aria-hidden="true"></span>
@@ -144,15 +144,15 @@
 <h2 id="why-metacognition">Why metacognition?<a class="docs-anchor" href="#why-metacognition" aria-label="Link to Why metacognition?">#</a></h2>
 <p>An agent can generate code quickly and still miss a decision from an earlier session. Decapod gives coding agents, including custom clients, an autonomous kernel driver to check their assumptions before editing and verify evidence before shipping.</p>
 <ol><li><strong>Orientation before edits:</strong> Your agent queries the kernel to recover the task, embedded <a href="/docs/decapod/concepts/constitution/">Constitution</a>, and living specifications before modifying source files.</li><li><strong>Bounded reflection &amp; custody:</strong> Your agent checks its plan against repository rules (<a href="/docs/decapod/concepts/convergence/">closed-loop convergence</a>) and records decisions, changes, and checks in the <a href="/docs/decapod/reference/governance-artifacts/">governance record</a> so any replacement agent can follow the work.</li><li><strong>Commit-bound proof:</strong> Your agent validates the exact candidate commit against the accepted target base. A later commit requires fresh evidence. The <a href="/docs/decapod/concepts/proof/">proof guide</a> explains validation receipts, stale evidence, and recovery.</li></ol>
+<span class="docs-legacy-anchor" id="decapod-local-and-darkmatter" aria-hidden="true"></span>
 <span class="docs-legacy-anchor" id="decapod-offerings-heading" aria-hidden="true"></span>
-<span class="docs-legacy-anchor" id="decapod-local-and-abaxi-studio" aria-hidden="true"></span>
-<h2 id="decapod-local-and-darkmatter">Decapod Local and ABAXI Studio<a class="docs-anchor" href="#decapod-local-and-darkmatter" aria-label="Link to Decapod Local and ABAXI Studio">#</a></h2>
+<h2 id="decapod-local-and-abaxi-studio">Decapod Local and ABAXI Studio<a class="docs-anchor" href="#decapod-local-and-abaxi-studio" aria-label="Link to Decapod Local and ABAXI Studio">#</a></h2>
 <h3 id="decapod-local">Decapod Local<a class="docs-anchor" href="#decapod-local" aria-label="Link to Decapod Local">#</a></h3>
 <p>One engineer can use Decapod and ABAXI Studio locally for free with multiple agents. The default <code>backend = &quot;local&quot;</code> uses SQLite and Git, works offline, and requires no account. Local projects include the Constitution, governed plans, isolated worktrees, and proof gates.</p>
+<span class="docs-legacy-anchor" id="darkmatter" aria-hidden="true"></span>
 <span class="docs-legacy-anchor" id="darkmatterknow-your-software" aria-hidden="true"></span>
-<span class="docs-legacy-anchor" id="abaxi-studio" aria-hidden="true"></span>
-<h3 id="darkmatter">ABAXI Studio<a class="docs-anchor" href="#darkmatter" aria-label="Link to ABAXI Studio">#</a></h3>
-<p>Choose paid team sharing when people and agents on separate machines need the same repository record. With <code>backend = &quot;cloud&quot;</code>, ABAXI Studio manages shared task custody and repository access. Manage organization seats, enrollment, billing, and access policies in <a href="https://abaxistudio.com/#settings" target="_blank" rel="noopener noreferrer">your account</a>. See <a href="/docs/decapod/reference/cloud-projects/">shared project setup</a> or <a href="/docs/darkmatter/">explore a codebase</a>.</p>
+<h3 id="abaxi-studio">ABAXI Studio<a class="docs-anchor" href="#abaxi-studio" aria-label="Link to ABAXI Studio">#</a></h3>
+<p>Choose paid team sharing when people and agents on separate machines need the same repository record. With <code>backend = &quot;cloud&quot;</code>, ABAXI Studio manages shared task custody and repository access. Manage organization seats, enrollment, billing, and access policies in <a href="https://abaxistudio.com/#settings" target="_blank" rel="noopener noreferrer">your account</a>. See <a href="/docs/decapod/reference/cloud-projects/">shared project setup</a> or <a href="/docs/abaxi-studio/">explore a codebase</a>.</p>
 <h2 id="core-documentation">Core documentation<a class="docs-anchor" href="#core-documentation" aria-label="Link to Core documentation">#</a></h2>
 <ul><li><a href="/docs/decapod/introduction/">Introduction</a> and <a href="/docs/decapod/mental-model/">mental model</a> explain the responsibilities of the human, agent, kernel, and repository, including the limits of validation.</li><li><a href="/docs/decapod/workflows/multi-agent/">Multi-agent workflows</a> cover leases, <code>todo fleet</code>, and <a href="/docs/decapod/workflows/workspace-isolation/">workspace isolation</a>. <a href="/docs/decapod/workflows/external-trackers/">External trackers</a> connect issues to tasks.</li><li><a href="/docs/decapod/reference/cli/">CLI reference</a>, <a href="/docs/decapod/configuration/">configuration</a>, and <a href="/docs/decapod/reference/config-toml/">config.toml</a> cover command contracts, <code>.decapod/config.toml</code>, and upgrades from earlier versions.</li><li><a href="/docs/decapod/reference/errors/">Errors and recovery</a> explains what to do when a check fails.</li><li><a href="/docs/decapod/contributing/">Contributing</a> covers PR rules, local tooling, and voluntary open-source support.</li></ul>
     </div>
@@ -172,14 +172,14 @@
       <a class="docs-edit-link" href="https://github.com/DecapodLabs/decapodlabs.github.io/edit/main/scripts/decapod-overview.md" target="_blank" rel="noopener noreferrer">Edit this page on GitHub ↗</a>
     </div>
     <nav class="docs-pager" aria-label="Page navigation">
-  
+
   <a class="docs-pager-card is-next" href="/docs/decapod/introduction/"><span class="docs-pager-label">Next →</span><span class="docs-pager-title">Introduction</span></a>
 </nav>
   </article>
   <aside class="docs-toc" aria-label="On this page">
   <p class="docs-toc-title">On this page</p>
   <ul class="docs-toc-list">
-    <li class="is-h2"><a href="#quick-install">Quick install</a></li><li class="is-h2"><a href="#choose-your-path">Choose your path</a></li><li class="is-h2"><a href="#why-metacognition">Why metacognition?</a></li><li class="is-h2"><a href="#decapod-local-and-darkmatter">Decapod Local and ABAXI Studio</a></li><li class="is-h3"><a href="#decapod-local">Decapod Local</a></li><li class="is-h3"><a href="#darkmatter">ABAXI Studio</a></li><li class="is-h2"><a href="#core-documentation">Core documentation</a></li>
+    <li class="is-h2"><a href="#quick-install">Quick install</a></li><li class="is-h2"><a href="#choose-your-path">Choose your path</a></li><li class="is-h2"><a href="#why-metacognition">Why metacognition?</a></li><li class="is-h2"><a href="#decapod-local-and-abaxi-studio">Decapod Local and ABAXI Studio</a></li><li class="is-h3"><a href="#decapod-local">Decapod Local</a></li><li class="is-h3"><a href="#abaxi-studio">ABAXI Studio</a></li><li class="is-h2"><a href="#core-documentation">Core documentation</a></li>
   </ul>
 </aside>
 </main>
@@ -194,7 +194,7 @@
       <a href="/docs/">Docs Hub</a>
       <a href="/docs/memoria/">Memoria</a>
       <a href="/docs/decapod/">Decapod</a>
-      <a href="/docs/darkmatter/">ABAXI Studio</a>
+      <a href="/docs/abaxi-studio/">ABAXI Studio</a>
       <a href="/specs/">Open Specs</a>
       <a href="/status/">Status</a>
       <a href="/trust/index.html">Trust &amp; Privacy</a>

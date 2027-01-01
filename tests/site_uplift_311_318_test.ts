@@ -282,7 +282,7 @@ Deno.test('Site-wide sleek machined copy bars and products.html obsidian gallery
     'Enterprise CTA contrast fix, in-place Talk to us Google Calendar drawer, and ABAXI Studio-blue/Decapod-orange brand colors must be active',
   );
   const clackHtml = await Deno.readTextFile('clack/index.html');
-  assert(clackHtml.includes('/docs/darkmatter/amnion-and-tui/') && clackHtml.includes('<strong>Amnion</strong>'), 'Clack page Products dropdown must include Amnion');
+  assert(clackHtml.includes('/docs/abaxi-studio/amnion-and-tui/') && clackHtml.includes('<strong>Amnion</strong>'), 'Clack page Products dropdown must include Amnion');
 });
 
 Deno.test('Site-wide editorial craft, anti-slop numbering, Cmd+K palette, and reading progress invariants hold', async () => {

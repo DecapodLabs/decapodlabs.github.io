@@ -1,5 +1,9 @@
 # Interfaces
 
+## Public guide addresses
+
+Use /docs/abaxi-studio/teams-and-pro/ for the team guide and /trust/abaxi-studio-pro-evaluation-brief.md for the evaluation packet. The original Markdown location stays byte-identical. Print and copy controls refer to the public name. No account path or purchase contract changes in this revision.
+
 ## ABAXI Studio on the company website
 
 `https://abaxistudio.com/` opens sample exploration without URL state. `https://decapodlabs.ai/admin/` remains on the account origin for sign-in, access and Pro checkout. The current account release receives `purchase_contract=darkmatter_pro` with validated plan fields. Existing entry routes, callbacks and invitation fragments remain usable on the original origin. `marketplace/storefront.mjs` rejects repeated or unsupported purchase scopes without falling back to an individual sale or erasing a valid sign-in return. `tests/marketplace_storefront_appstore_test.ts` exercises that boundary. `tests/docs_portal_test.ts` checks old bookmarks, account links and the local host distinction.
@@ -936,7 +940,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `04863e15c646000474e99b32611b624b967b6e1aebde142bd8e0136e5483910f`
+- Repository signal fingerprint: `a79b6a21f16549950830f3411b509259ad98f095082844ab0f975bb6cdb27e83`
 - Significant implementation surfaces: `.github/` (4 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (40 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "5fc2509566f00bb23e1337f7fbb19c20f65e3bca",
+    "accepted_commit": "e42097fe533c4cc25228d13669e8b5772f736d9f",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -175,52 +175,34 @@
     }
   },
   "change": {
-    "id": "change_01MB87M102PX4Q1HZ6T6N8Y83K",
-    "base_commit": "5fc2509566f00bb23e1337f7fbb19c20f65e3bca",
+    "id": "change_01MB89D26TRFXMXYAXH9JQ7AP7",
+    "base_commit": "e42097fe533c4cc25228d13669e8b5772f736d9f",
     "target_base": "origin/main"
   },
   "claims": {
-    "public-studio-launch": {
-      "statement": "Public Studio launches send visitors to the clean product URL and all 106 account files retain their accepted digests.",
-      "falsifier": "Any site-owned product CTA sends URL state or an account file changes.",
+    "studio-guide-addresses": {
+      "statement": "New website guide links use the ABAXI Studio canonical addresses and all previous guide and brief links still resolve.",
+      "falsifier": "Any original guide link loses its fragment target, the evaluation file diverges or a current link points at a legacy guide.",
       "status": "supported",
       "proof_refs": [
-        "tests/commercial_convergence_test.ts",
-        "tests/publication_provenance_test.ts"
+        "tests/docs_portal_test.ts",
+        "tests/procurement_packet_test.ts"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "open-studio",
-      "summary": "Launch the Studio preview, maintain guide aliases, keep Pro links on the signed-out account origin and protect Marketplace access.",
-      "input_digest": "sha256:0ae82ff2956569101c47dcd7069409b76d873e7e0b42d83fd0a7e10fc987aed5",
+      "id": "public-guide-links",
+      "summary": "Publish ABAXI Studio guides and the evaluation brief under stable addresses with compatibility for previous bookmarks.",
+      "input_digest": "sha256:9206ae7816f93ee64e29ec5a58f724bf280ad5b66fe703c2c04d5706048f045d",
       "proof_refs": [
-        "tests/marketplace_access_test.ts",
-        "tests/publication_provenance_test.ts"
-      ]
-    },
-    {
-      "id": "keep-capability-title",
-      "summary": "Restore the accepted Decapod capability title and retain the short setup prompt for first-time users.",
-      "input_digest": "sha256:a12232210dc3d520d29458d5451b6bf9d4d8e82651cbc5e454eb0ff5a94f4ad9",
-      "proof_refs": [
-        "index.html",
-        "scripts/check-site.ts"
-      ]
-    },
-    {
-      "id": "reviewed-homepage",
-      "summary": "Reconcile the approved specification reviews with the restored Decapod heading and verified first-use instructions.",
-      "input_digest": "sha256:bed209f6f465852d9aa95ad1f04ba282028a1eafdcfcb58cefca7f7495eb4204",
-      "proof_refs": [
-        "index.html",
-        "scripts/check-site.ts"
+        "tests/docs_portal_test.ts",
+        "tests/procurement_packet_test.ts"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MB87M102PX4Q1HZ6T6N8Y83K": {
+    "intent:change_01MB89D26TRFXMXYAXH9JQ7AP7": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -230,14 +212,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB87M102PX4Q1HZ6T6N8Y83K",
+      "id": "intent:change_01MB89D26TRFXMXYAXH9JQ7AP7",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Publish ABAXI Studio on decapodlabs.ai with verified Marketplace eligibility\n\nLaunch ABAXI Studio from the Decapod Labs site, route plain settings into Studio and retain same-origin protected checkout and historic customer sessions. Preserve the existing account release, storefront and independently verified source.",
-      "refined_intent": "Publish ABAXI Studio on decapodlabs.ai with verified Marketplace eligibility\n\nLaunch ABAXI Studio from the Decapod Labs site, route plain settings into Studio and retain same-origin protected checkout and historic customer sessions. Preserve the existing account release, storefront and independently verified source.",
+      "raw_intent": "Publish neutral ABAXI Studio guide and evaluation URLs\n\nUse the public product name in guide links, search, sitemap and downloads, preserving accepted export ownership and working legacy links including anchors. Do not modify any pinned account files.",
+      "refined_intent": "Publish neutral ABAXI Studio guide and evaluation URLs\n\nUse the public product name in guide links, search, sitemap and downloads, preserving accepted export ownership and working legacy links including anchors. Do not modify any pinned account files.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -252,23 +234,23 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Launch a fixed clean studio URL with a disconnected sample, send only plain settings links to the fixed Studio Settings pane, distinguish local project connection from optional sign-in, retain older guide paths, and keep existing storefront and customer account access. Verify rendered pages, clean launch, search, signed-out offer selection, and live publication. No customer account writes.",
+      "intent": "Link to product-named docs and an evaluation brief from the site, search and sitemap. Preserve all bookmarks and fragment targets, operational account and billing boundaries, original reviewed documentation export and generator provenance. Maintain download, clipboard and no-JavaScript access.",
       "phases": [],
       "proof_hooks": [
         "decapod validate",
         "deno test --no-remote --no-npm --allow-read=. tests",
-        "Inspect the deployed site and compare all 106 account files with their manifest."
+        "Verify canonical and compatibility URLs and their accessibility under Chrome, then independently check hosted publication."
       ],
       "reflection": {
-        "custody_digest": "sha256:8ccdcd9f42ee8d8b058e616cfbc0f1732220c9d78d0805222108f728349eb313",
+        "custody_digest": "sha256:737dc6ad42508f83b7582ca7e454d66b025650a3c1adef13bd08be8104c3adc3",
         "receipts": [
           {
             "evidence": [],
-            "input_digest": "sha256:225a6558a4af90ceeb123c44a3602c4dcd0fa043990f2e8b3490dc4055844aa0",
+            "input_digest": "sha256:375b76443b00a616d7f831c6a572809b961941743ae7ff5534444d27e88c30e4",
             "outcome": {
               "challenge": null,
               "completion_proven": false,
-              "context_digest": "sha256:5753110a29a2a9b47323dba52680ff6be2086183ebc02b906fa4c6ddc8bbca46",
+              "context_digest": "sha256:866ecc716ece3dd18e18533ba6cfbd9fd9f4a3ddfef1b5bf87a777e000b3dda1",
               "disposition": "proceed",
               "execution_blocked": false,
               "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
@@ -278,157 +260,109 @@
               "round": 1,
               "schema_version": "decapod.reflection.v1",
               "terminal": false,
-              "token": "sha256:96baa87da9be5089fd898270808205de03c01581532ce865b805020808daa226"
+              "token": "sha256:e3d094f34044b9ed90b6fb921d11d5e1c4af6063b4d2b6b67613a8ca8de4e131"
             },
             "pending_ids": [],
             "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
             "resolved_ids": [],
-            "submission_id": "website-release",
+            "submission_id": "studio-guide-aliases",
             "touched_paths": [
               "index.html",
-              "marketplace/storefront.mjs",
-              "products.html",
               "scripts/build-docs.ts",
-              "scripts/check-site.ts",
-              "tests/publication_provenance_test.ts"
+              "sitemap.xml",
+              "tests/docs_portal_test.ts",
+              "trust/procurement-packet.js"
             ]
           },
           {
             "evidence": [],
-            "input_digest": "sha256:cadfd6c4f1f02f146401a4ea5f669d1023184f4d62cbdff381847a74fc8bea18",
+            "input_digest": "sha256:fc8c82d24b0c8123c9daf5711f3a71753d156330ac1c57fa5c951da86865f389",
             "outcome": {
               "challenge": null,
               "completion_proven": false,
-              "context_digest": "sha256:7858e752d8813c369495e588dd5791672c178585c44b950e63765ea11bb9adce",
+              "context_digest": "sha256:6a050d2f1bf0d126831309ea274bdcef92018c4d10e6c588e742b3bd5363e0e4",
               "disposition": "proceed",
               "execution_blocked": false,
               "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
-              "progress": "stagnant",
+              "progress": "narrowed_scope",
               "reason": "no_outstanding_reflective_gap",
               "remaining_rounds": 1,
               "round": 2,
               "schema_version": "decapod.reflection.v1",
               "terminal": false,
-              "token": "sha256:dd437bb2843b63eecd13c82b8a3f388e22f7dbf32e3124323bb07853563490a2"
+              "token": "sha256:1c496a210ced1eecb7be16248f66591020fb01ead0dcb5a7066f573ab39c19fe"
             },
             "pending_ids": [],
             "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
             "resolved_ids": [],
-            "submission_id": "release-reviewed",
+            "submission_id": "guide-review",
             "touched_paths": [
-              "index.html",
-              "marketplace/storefront.mjs",
-              "products.html",
-              "scripts/check-site.ts",
-              "tests/marketplace_access_test.ts"
-            ]
-          },
-          {
-            "evidence": [],
-            "input_digest": "sha256:5bb7dad1d1fe235f21a408dbf22f46f31da5abba6dd35cdb33147658d1b156a4",
-            "outcome": {
-              "challenge": null,
-              "completion_proven": false,
-              "context_digest": "sha256:206569371f11ffdcceff46a326406308facb9c44f6f368861e23e790414218a8",
-              "disposition": "proceed",
-              "execution_blocked": false,
-              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
-              "progress": "stagnant",
-              "reason": "no_outstanding_reflective_gap",
-              "remaining_rounds": 0,
-              "round": 3,
-              "schema_version": "decapod.reflection.v1",
-              "terminal": false,
-              "token": "sha256:eb99ae828964d2b7b95a626c4bd1ca796093fd48d2ef28e2e1b44b32e03dc200"
-            },
-            "pending_ids": [],
-            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-            "resolved_ids": [],
-            "submission_id": "release-restored-title",
-            "touched_paths": [
-              "index.html",
-              "marketplace/storefront.mjs",
-              "products.html",
-              "scripts/check-site.ts",
-              "tests/marketplace_access_test.ts"
+              "scripts/build-docs.ts",
+              "sitemap.xml",
+              "tests/docs_portal_test.ts",
+              "trust/procurement-packet.js"
             ]
           }
         ],
-        "task_id": "code_01mb86ykjn2nfkyz"
+        "task_id": "fend_01mb899y3pg4bqgm"
       },
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Retains the Decapod capability heading above the practical setup prompt and identifies the preview, stable documentation aliases and separately owned account bundle. Current Marketplace checks apply to all listings.",
-          "reviewed_code_fingerprint": "04863e15c646000474e99b32611b624b967b6e1aebde142bd8e0136e5483910f",
-          "reviewed_diff_fingerprint": "8512a6892b3197da54cc068420242fdae91320085e876e505f55bd684bb5307f",
-          "spec_material_hash": "290ac5a4e04d284040d2f59c5296d3f4b6c72c5c3f6fb7a7d0ac84eb2123b747"
+          "reason": "A single verified renderer writes canonical guides plus equivalent bookmark pages. Public paths are separate from source identity.",
+          "reviewed_code_fingerprint": "a79b6a21f16549950830f3411b509259ad98f095082844ab0f975bb6cdb27e83",
+          "reviewed_diff_fingerprint": "3c6927d2c0a25cf1a123c1a1da701f242b9d5f5d71361d496a0fcc50e4adc667",
+          "spec_material_hash": "2bf7f2eeb74cc15e1ac62494967efb85eb09e88dbe89f74689bbb3fed561679d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The restored heading is display copy with no changes to links or entitlement handling. Separates public launch and account origin. Protects the existing purchase contract and explicit Marketplace scope.",
-          "reviewed_code_fingerprint": "04863e15c646000474e99b32611b624b967b6e1aebde142bd8e0136e5483910f",
-          "reviewed_diff_fingerprint": "8512a6892b3197da54cc068420242fdae91320085e876e505f55bd684bb5307f",
-          "spec_material_hash": "7ba5a017d01afeb0945e5ef6abce550ce9becb9fffa2a63cbe5a51a43d2c6079"
+          "reason": "New guide and brief links preserve old heading IDs, compatibility addresses and the local copy action.",
+          "reviewed_code_fingerprint": "a79b6a21f16549950830f3411b509259ad98f095082844ab0f975bb6cdb27e83",
+          "reviewed_diff_fingerprint": "3c6927d2c0a25cf1a123c1a1da701f242b9d5f5d71361d496a0fcc50e4adc667",
+          "spec_material_hash": "3e8ba5e4e283b13b6cdf03f848ce756268512e5eae61ac04fc6c96ce70b05307"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Existing documentation rebuild, static verification, Pages deploy, live smoke and rollback procedure remain applicable.",
-          "reviewed_code_fingerprint": "04863e15c646000474e99b32611b624b967b6e1aebde142bd8e0136e5483910f",
-          "reviewed_diff_fingerprint": "8512a6892b3197da54cc068420242fdae91320085e876e505f55bd684bb5307f",
+          "reason": "The pinned guide build, static site publication, read-only smoke and prior revision rollback are unchanged.",
+          "reviewed_code_fingerprint": "a79b6a21f16549950830f3411b509259ad98f095082844ab0f975bb6cdb27e83",
+          "reviewed_diff_fingerprint": "3c6927d2c0a25cf1a123c1a1da701f242b9d5f5d71361d496a0fcc50e4adc667",
           "spec_material_hash": "59c161899f0029c2407deba302763bd37e3e02350a8d29cbcac5263124a6f41e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Product links suppress referral state. Existing CSP and SRI enforcement, trusted origin, provider allowlists and signed-out access boundaries are preserved.",
-          "reviewed_code_fingerprint": "04863e15c646000474e99b32611b624b967b6e1aebde142bd8e0136e5483910f",
-          "reviewed_diff_fingerprint": "8512a6892b3197da54cc068420242fdae91320085e876e505f55bd684bb5307f",
+          "reason": "The same-origin brief stays a local static Markdown file. No provider, login, callback, payment or account surface changes.",
+          "reviewed_code_fingerprint": "a79b6a21f16549950830f3411b509259ad98f095082844ab0f975bb6cdb27e83",
+          "reviewed_diff_fingerprint": "3c6927d2c0a25cf1a123c1a1da701f242b9d5f5d71361d496a0fcc50e4adc667",
           "spec_material_hash": "45e73b6d8c5444b606df16c4f39edf6581e96bf65e164a55ff346f994a9e5d62"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Open ABAXI Studio from the company website",
+      "title": "Publish canonical ABAXI Studio guide addresses and brief",
       "todo_ids": [
-        "code_01mb86ykjn2nfkyz"
+        "fend_01mb899y3pg4bqgm"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798795053Z"
+      "updated_at": "1798796375Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:c49b1c830159aab2f19669e8261126bd3db30e6236bc447cb4dbb4721580b122",
+      "artifact_hash": "sha256:f012eb0be325ceb6725bcf9799b60afa4d9ea225dca4780909c57f119f53af61",
       "checks": [
         {
-          "name": "account_digests",
+          "name": "customer_files",
           "status": "passed"
         },
         {
-          "name": "corrected_homepage_chrome",
-          "status": "passed"
-        },
-        {
-          "name": "initial_accepted_verifier",
-          "status": "failed"
-        },
-        {
-          "name": "js_disabled_keyboard",
-          "status": "passed"
-        },
-        {
-          "name": "phone_desktop",
-          "status": "passed"
-        },
-        {
-          "name": "restored_heading",
+          "name": "guide_links",
           "status": "passed"
         },
         {
@@ -441,89 +375,58 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB87M102PX4Q1HZ6T6N8Y83K",
+            "intent_id": "intent:change_01MB89D26TRFXMXYAXH9JQ7AP7",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB87M102PX4Q1HZ6T6N8Y83K",
+            "intent_id": "intent:change_01MB89D26TRFXMXYAXH9JQ7AP7",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB87M1A0PXGYASW98JGXWPWF",
+            "detail": "trajectory:branch_01MB89D2C7ADQD2FNGFYYZGA6E",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB87M102PX4Q1HZ6T6N8Y83K",
+            "intent_id": "intent:change_01MB89D26TRFXMXYAXH9JQ7AP7",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MB87M1A0PXGYASW98JGXWPWF",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MB87M102PX4Q1HZ6T6N8Y83K",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB87M1A0PXGYASW98JGXWPWF": {
+          "branch_01MB89D2C7ADQD2FNGFYYZGA6E": {
             "evidence_only": true,
-            "id": "branch_01MB87M1A0PXGYASW98JGXWPWF",
-            "intent_id": "intent:change_01MB87M102PX4Q1HZ6T6N8Y83K",
+            "id": "branch_01MB89D2C7ADQD2FNGFYYZGA6E",
+            "intent_id": "intent:change_01MB89D26TRFXMXYAXH9JQ7AP7",
             "steps": [
               {
                 "action": "trajectory.record",
                 "command": "deno test --no-remote --no-npm --allow-read=. tests",
                 "custody_event_id": "event:4",
                 "observations": [
+                  "docs/sources.json",
+                  "scripts/docs-export.ts",
                   "cloud-app-manifest.json",
-                  "marketplace/index.html",
-                  ".decapod/config.toml",
-                  "index.html",
-                  "products.html",
-                  "scripts/check-site.ts",
                   "scripts/build-docs.ts",
-                  "marketplace/storefront.mjs",
-                  "Refreshed the earlier website proposal after acceptance of the Marketplace access verifier. All 173 offline tests passed. HTML and accessibility labels were checked on 107 site-owned pages. At widths 390 and 1280 the 18 sampled site views have no retired labels or horizontal overflow. Chrome sent the exact Studio URL without a referrer. Six views per width also passed signed out with scripting disabled. All 106 account source digests matched."
+                  "tests/docs_portal_test.ts",
+                  "trust/procurement-packet.js",
+                  "sitemap.xml",
+                  "All 174 offline tests passed with the accepted account files intact. All 955 existing HTML IDs on the 60 previous documentation pages still exist. Tested browser navigation at phone and desktop widths, including previous bookmarks, search and both copy controls. All 106 account digests matched."
                 ],
                 "proof_refs": [
                   "site_tests",
-                  "phone_desktop",
-                  "js_disabled_keyboard",
-                  "account_digests"
+                  "guide_links",
+                  "customer_files"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
                 "validation_findings": [
-                  "A preview does not authorize a repository. An account link does not grant access or submit a payment. Protected customer journeys remain unverified."
-                ]
-              },
-              {
-                "action": "trajectory.record",
-                "command": "decapod validate --format json",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "scripts/check-site.ts",
-                  "index.html",
-                  "Decapod rejected the first candidate at the accepted static-source check. The previous title Fleet Coherence & Accountable Execution is required. Restored it and kept the practical coding-agent guidance immediately below. The accepted verifier and its required phrases are unchanged. Rechecked the corrected homepage at 390 and 1280 pixels with no state or referrer on the launch request."
-                ],
-                "proof_refs": [
-                  "initial_accepted_verifier",
-                  "restored_heading",
-                  "corrected_homepage_chrome"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": [
-                  "Run a fresh Decapod validation on the corrected commit before publication."
+                  "An alias must remain readable without scripts. Current search results use public guide URLs and preserve protected product contracts."
                 ]
               }
             ]
@@ -531,27 +434,23 @@
         }
       },
       "declared_commands": [
-        "decapod validate --format json",
         "deno test --no-remote --no-npm --allow-read=. tests"
       ],
       "destination": "pull request",
       "evidence": [
-        "Decapod rejected the first candidate at the accepted static-source check. The previous title Fleet Coherence & Accountable Execution is required. Restored it and kept the practical coding-agent guidance immediately below. The accepted verifier and its required phrases are unchanged. Rechecked the corrected homepage at 390 and 1280 pixels with no state or referrer on the launch request.",
-        "Refreshed the earlier website proposal after acceptance of the Marketplace access verifier. All 173 offline tests passed. HTML and accessibility labels were checked on 107 site-owned pages. At widths 390 and 1280 the 18 sampled site views have no retired labels or horizontal overflow. Chrome sent the exact Studio URL without a referrer. Six views per width also passed signed out with scripting disabled. All 106 account source digests matched."
+        "All 174 offline tests passed with the accepted account files intact. All 955 existing HTML IDs on the 60 previous documentation pages still exist. Tested browser navigation at phone and desktop widths, including previous bookmarks, search and both copy controls. All 106 account digests matched."
       ],
       "inspected_files": [
-        ".decapod/config.toml",
         "cloud-app-manifest.json",
-        "marketplace/index.html",
-        "scripts/check-site.ts"
+        "docs/sources.json",
+        "scripts/docs-export.ts"
       ],
-      "intent_id": "intent:change_01MB87M102PX4Q1HZ6T6N8Y83K",
+      "intent_id": "intent:change_01MB89D26TRFXMXYAXH9JQ7AP7",
       "modified_files": [
-        "index.html",
-        "marketplace/storefront.mjs",
-        "products.html",
         "scripts/build-docs.ts",
-        "scripts/check-site.ts"
+        "sitemap.xml",
+        "tests/docs_portal_test.ts",
+        "trust/procurement-packet.js"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -559,13 +458,12 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MB87M1A0PXGYASW98JGXWPWF",
+      "run_id": "branch_01MB89D2C7ADQD2FNGFYYZGA6E",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [
-        "A preview does not authorize a repository. An account link does not grant access or submit a payment. Protected customer journeys remain unverified.",
-        "Run a fresh Decapod validation on the corrected commit before publication."
+        "An alias must remain readable without scripts. Current search results use public guide URLs and preserve protected product contracts."
       ],
-      "task_id": "code_01mb86ykjn2nfkyz",
+      "task_id": "fend_01mb899y3pg4bqgm",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

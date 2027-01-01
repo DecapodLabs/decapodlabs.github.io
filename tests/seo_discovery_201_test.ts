@@ -93,7 +93,7 @@ Deno.test('#201 Canonical public pages declare unique metadata, valid social ima
   for (const requiredId of [
     'https://decapodlabs.ai/#organization',
     'https://decapodlabs.ai/#website',
-    'https://decapodlabs.ai/#darkmatter',
+    'https://decapodlabs.ai/#abaxi-studio',
     'https://decapodlabs.ai/#decapod',
     'https://decapodlabs.ai/#clack',
   ]) {
@@ -131,7 +131,7 @@ Deno.test('#201 Legacy compatibility, redirect stubs, preview fixtures, sitemap,
   assert(docsOgStat.isFile && docsOgStat.size > 0, `docs/index.html og:image asset missing: ${docsOgImg}`);
   const docsLd = JSON.parse(docsHub.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)![1]);
   assert(docsLd['@type'] === 'CollectionPage' && docsLd.url === 'https://decapodlabs.ai/docs/', 'docs/index.html JSON-LD must describe the CollectionPage at https://decapodlabs.ai/docs/');
-  for (const docsRoute of ['/docs/memoria/', '/docs/decapod/', '/docs/darkmatter/']) {
+  for (const docsRoute of ['/docs/memoria/', '/docs/decapod/', '/docs/abaxi-studio/']) {
     assert(docsHub.includes(`href="${docsRoute}"`), `docs/index.html must link to ${docsRoute}`);
   }
 
@@ -163,7 +163,7 @@ Deno.test('#201 Legacy compatibility, redirect stubs, preview fixtures, sitemap,
   assert(llms.includes('https://decapodlabs.ai/docs/decapod/quickstart/'), 'llms.txt points to the unified quickstart');
   assert(llms.includes('https://abaxistudio.com/') && !llms.includes('https://decapodlabs.ai/darkmatter/'), 'llms.txt uses the new studio origin');
   assert(!llms.includes('#explore-change'), 'llms.txt omits removed #explore-change walkthrough');
-  assert(llms.includes('/#darkmatter-film') && llms.includes('/#architecture') && llms.includes('/#features'), 'llms.txt indexes ABAXI Studio film, architecture, and features');
+  assert(llms.includes('/#abaxi-studio-example') && llms.includes('/#architecture') && llms.includes('/#features'), 'llms.txt indexes ABAXI Studio film, architecture, and features');
   assert(llms.includes('Hub for ABAXI Studio') && llms.includes('Decapod') && llms.includes('Clack'), 'llms.txt Products hub reconciles ABAXI Studio, Decapod, and Clack');
   assert(!llms.includes('Redirects to the public Decapod documentation'), 'llms.txt must describe /docs/ as the Unified Docs Hub rather than a redirect');
   assert(llms.includes('https://decapodlabs.ai/docs/') && llms.includes('Unified Docs Hub'), 'llms.txt indexes Unified Docs Hub at /docs/');
