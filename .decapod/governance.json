@@ -208,6 +208,15 @@
         "index.html",
         "scripts/check-site.ts"
       ]
+    },
+    {
+      "id": "reviewed-homepage",
+      "summary": "Reconcile the approved specification reviews with the restored Decapod heading and verified first-use instructions.",
+      "input_digest": "sha256:bed209f6f465852d9aa95ad1f04ba282028a1eafdcfcb58cefca7f7495eb4204",
+      "proof_refs": [
+        "index.html",
+        "scripts/check-site.ts"
+      ]
     }
   ],
   "intents": {
@@ -313,6 +322,36 @@
               "scripts/check-site.ts",
               "tests/marketplace_access_test.ts"
             ]
+          },
+          {
+            "evidence": [],
+            "input_digest": "sha256:5bb7dad1d1fe235f21a408dbf22f46f31da5abba6dd35cdb33147658d1b156a4",
+            "outcome": {
+              "challenge": null,
+              "completion_proven": false,
+              "context_digest": "sha256:206569371f11ffdcceff46a326406308facb9c44f6f368861e23e790414218a8",
+              "disposition": "proceed",
+              "execution_blocked": false,
+              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
+              "progress": "stagnant",
+              "reason": "no_outstanding_reflective_gap",
+              "remaining_rounds": 0,
+              "round": 3,
+              "schema_version": "decapod.reflection.v1",
+              "terminal": false,
+              "token": "sha256:eb99ae828964d2b7b95a626c4bd1ca796093fd48d2ef28e2e1b44b32e03dc200"
+            },
+            "pending_ids": [],
+            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "resolved_ids": [],
+            "submission_id": "release-restored-title",
+            "touched_paths": [
+              "index.html",
+              "marketplace/storefront.mjs",
+              "products.html",
+              "scripts/check-site.ts",
+              "tests/marketplace_access_test.ts"
+            ]
           }
         ],
         "task_id": "code_01mb86ykjn2nfkyz"
@@ -322,17 +361,17 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Identifies the preview, stable documentation aliases and separately owned account bundle. Current Marketplace checks apply to all listings.",
+          "reason": "Retains the Decapod capability heading above the practical setup prompt and identifies the preview, stable documentation aliases and separately owned account bundle. Current Marketplace checks apply to all listings.",
           "reviewed_code_fingerprint": "04863e15c646000474e99b32611b624b967b6e1aebde142bd8e0136e5483910f",
-          "reviewed_diff_fingerprint": "d53890a6a38d6c7ba228c1e84f5c3b8a041148337d51831c7072a5f681ac41c4",
+          "reviewed_diff_fingerprint": "8512a6892b3197da54cc068420242fdae91320085e876e505f55bd684bb5307f",
           "spec_material_hash": "290ac5a4e04d284040d2f59c5296d3f4b6c72c5c3f6fb7a7d0ac84eb2123b747"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Separates public launch and account origin. Protects the existing purchase contract and explicit Marketplace scope.",
+          "reason": "The restored heading is display copy with no changes to links or entitlement handling. Separates public launch and account origin. Protects the existing purchase contract and explicit Marketplace scope.",
           "reviewed_code_fingerprint": "04863e15c646000474e99b32611b624b967b6e1aebde142bd8e0136e5483910f",
-          "reviewed_diff_fingerprint": "d53890a6a38d6c7ba228c1e84f5c3b8a041148337d51831c7072a5f681ac41c4",
+          "reviewed_diff_fingerprint": "8512a6892b3197da54cc068420242fdae91320085e876e505f55bd684bb5307f",
           "spec_material_hash": "7ba5a017d01afeb0945e5ef6abce550ce9becb9fffa2a63cbe5a51a43d2c6079"
         },
         {
@@ -340,7 +379,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Existing documentation rebuild, static verification, Pages deploy, live smoke and rollback procedure remain applicable.",
           "reviewed_code_fingerprint": "04863e15c646000474e99b32611b624b967b6e1aebde142bd8e0136e5483910f",
-          "reviewed_diff_fingerprint": "d53890a6a38d6c7ba228c1e84f5c3b8a041148337d51831c7072a5f681ac41c4",
+          "reviewed_diff_fingerprint": "8512a6892b3197da54cc068420242fdae91320085e876e505f55bd684bb5307f",
           "spec_material_hash": "59c161899f0029c2407deba302763bd37e3e02350a8d29cbcac5263124a6f41e"
         },
         {
@@ -348,7 +387,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Product links suppress referral state. Existing CSP and SRI enforcement, trusted origin, provider allowlists and signed-out access boundaries are preserved.",
           "reviewed_code_fingerprint": "04863e15c646000474e99b32611b624b967b6e1aebde142bd8e0136e5483910f",
-          "reviewed_diff_fingerprint": "d53890a6a38d6c7ba228c1e84f5c3b8a041148337d51831c7072a5f681ac41c4",
+          "reviewed_diff_fingerprint": "8512a6892b3197da54cc068420242fdae91320085e876e505f55bd684bb5307f",
           "spec_material_hash": "45e73b6d8c5444b606df16c4f39edf6581e96bf65e164a55ff346f994a9e5d62"
         }
       ],
@@ -360,7 +399,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798794430Z"
+      "updated_at": "1798795053Z"
     },
     "trajectory": {
       "active_boundaries": [
