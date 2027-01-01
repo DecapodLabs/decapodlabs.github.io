@@ -691,6 +691,35 @@ Deno.test("Published studio documentation keeps onboarding on the account origin
   }
 });
 
+Deno.test("First Investigation separates browser metadata, local examples and committed evidence", async () => {
+  const route = "/docs/abaxi-studio/first-investigation/";
+  const entries: { url: string; text: string }[] = JSON.parse(await Deno.readTextFile("docs/search-index.json"));
+  const entry = entries.find(({ url }) => url === route);
+  if (!entry) throw Error("Missing First Investigation in search");
+  for (const url of [route, "/docs/darkmatter/first-investigation/"]) {
+    const html = await Deno.readTextFile("." + url + "index.html");
+    for (const text of [html, entry.text]) {
+      for (const label of [
+        "Observatory Core (Preview)", "E02", "20000000", "E03", "30000000", "Return to HEAD",
+        "Metadata view", "Dependencies unavailable", "2 missing", "incomplete", "Inspect Governance",
+      ]) {
+        if (!text.includes(label)) throw Error("Missing sample boundary " + label + " at " + url);
+      }
+      if (/exact files, imports|apply to that exact revision|same chain|Pinpoint the exact commit/.test(text)) {
+        throw Error("Browser sample promises unavailable evidence at " + url);
+      }
+    }
+    for (const label of [
+      'href="https://abaxistudio.com/"', 'id="the-right-to-leave"', "$LOCAL_HOST", "--repo . --read-only",
+      "1000001", "2000002", "3000003", "5000005", "arch_01dm_topo01", "8f4c2a1d3493", "842cb988339a",
+      "GitHub", "git log -n 5 --oneline", "git show", ".decapod/governance.json", "deployment record",
+    ]) {
+      if (!html.includes(label)) throw Error("Missing inspection or evidence boundary " + label + " at " + url);
+    }
+    if (html.includes("<td>None.</td><td>None.</td>")) throw Error("Unconditional desktop access at " + url);
+  }
+});
+
 Deno.test("Studio publication rejects stateful handoffs and preserves browser and local boundaries", async () => {
   for (const suffix of ["?code=sample", "#invite=sample", "?intent=onboard"]) {
     let rejected = false;

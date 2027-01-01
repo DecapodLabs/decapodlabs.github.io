@@ -614,6 +614,61 @@ export function studioDisplay(value: string): string {
     .replaceAll("decapodlabs.ai/darkmatter/", "abaxistudio.com/");
 }
 
+// Adapt the older walkthrough while that reviewed export is still pinned.
+// A newer product guide owns its steps and the published fixture identifiers.
+function firstInvestigationCopy(markdown: string): string {
+  if (!markdown.includes("Use the public demo to answer")) return markdown;
+  const localCommands = markdown.match(/^- \*\*Locally[\s\S]*?(?=^Both modes watermark)/m)?.[0];
+  if (!localCommands) throw Error("Review the First Investigation local commands");
+  return markdown
+    .replace(/^Use the public demo to answer[\s\S]*?(?=^---)/m,
+      "Compare two revisions of a sample project in ABAXI Studio without signing in. You’ll see what changed in the module count and where the evidence stops. Then use Git to check a change in your own checkout.\n\n")
+    .replace(/^Choose either entry point:[\s\S]*?(?=^---)/m,
+      "Open [ABAXI Studio](https://abaxistudio.com/) and look for **Disconnected · Exploration Preview** and **Observatory Core (Preview)**. Leave the local host disconnected for this walkthrough.\n\n")
+    .replace(/^In \*\*Observatory Core \(Preview\)\*\*:[\s\S]*?(?=^- \*\*Repository & branch)/m,
+      [
+        "1. In **Mesh**, the latest revision (HEAD) is `50000000`. The summary shows **12 modules** and **2 in cycles**.",
+        "2. Open **Spacetime** and select **E02**. Check the selection label **E02 · 2026-02-04 · 20000000**. In **Source**, look for **Metadata view** and **8 modules · 20000000**.",
+        "3. Open **Custody**. Record **Proof 1/3 (2 missing · incomplete)**, **1 stale** and **12 unverified**.",
+        "4. Choose **Return to HEAD**, then open **Spacetime** again. You can also select **HEAD** on the Spacetime timeline.",
+        "5. Select **E03** and check **E03 · 2026-03-18 · 30000000**. **Source** now shows **10 modules · 30000000**. Open **Custody** and compare its counts with E02.",
+        "6. Choose **Return to HEAD** again. In **Custody**, select **Inspect Governance** to open **Reference Observatory Convergence Plan**. Look for one plan, two claims and three leases.",
+        "",
+        "The sample grew from eight modules to ten. Both historical views say **Dependencies unavailable**, so you cannot tell when the cycle began. In Source, look for “File contents, symbols and patches are available in Desktop.”",
+        "",
+        "Custody shows the same incomplete summary at E02, E03 and HEAD. Those counts alone cannot tell you which checks passed for a particular commit or whether it shipped.",
+        "",
+        "The separate reference graph fixture uses the short IDs `1000001`, `2000002`, `3000003` and `5000005`. Use the selection labels above for the browser walkthrough.",
+        "",
+        "**Optional local example.** The local sample labeled `OFFLINE FIXTURE` has its own repository and task.",
+        "",
+        localCommands.trimEnd(),
+        "",
+        "Open **Custody** in that fixture or select **Proofs** in the terminal viewer.",
+        "",
+        "",
+      ].join("\n"))
+    .replace(/^Darkmatter never hides.*$/m,
+      "These are examples of evidence you may encounter in repository or fixture records. Check the recorded revision and the scope of each result.")
+    .replace(/^\| Dimension \| Public Demo[\s\S]*?(?=^\x60{3}bash)/m,
+      [
+        "| What to check | Browser sample | Your checkout |",
+        "|---|---|---|",
+        "| Project | Observatory Core (Preview) | Choose **Connect Local Host**, authorize the project folder and check the repository and revision. |",
+        "| Access | Explore without signing in. | Pairing and account sign-in are separate. The desktop viewer may check your access. You can read committed files locally with Git. |",
+        "| Evidence | Sample metadata and incomplete proof counts. | Compare the commit with its recorded checks and deployment record. |",
+        "",
+        "To inspect your checkout locally with the desktop viewer in read-only mode, use the installed host.",
+        "",
+        "",
+      ].join("\n"))
+    .replace(/^Or in your terminal:$/m, "The terminal viewer has a separate command.")
+    .replace("## The right to leave\n", "## The right to leave\n\n" +
+      "On a real checkout, the local desktop viewer in version 5.6.0 may ask you to sign in with GitHub and check your access before opening Spacetime or Custody. You can still read committed records with Git and a text editor.\n")
+    .replace(/^   Or in your terminal:[\s\S]*?^   Select the commit in \*\*Spacetime.*$/m,
+      "   If you have access, select the commit in **Spacetime** and compare the revision in **Custody** with the failed check. If the viewer cannot show it, continue with Git.");
+}
+
 // The reviewed export also documents the separately distributed local host.
 // Keep its commands and IDs. Never rebrand executable names or invent a Mac app.
 function guideCopy(markdown: string, product: string, slug: string): string {
@@ -648,10 +703,7 @@ function guideCopy(markdown: string, product: string, slug: string): string {
         '## Local host on macOS\n\nThe commands below apply to an existing local host on Apple silicon. The browser studio is separate. Its name does not change the installed `darkmatter` command.\n\n')
       .replace(/^Prefer zero installation\?.*$/m, "Check the repository name and revision after pairing. If the host is unavailable, the preview stays available. Use [your account](https://abaxistudio.com/#settings) for team seats and billing.");
   } else if (slug === "first-investigation") {
-    copy = copy
-      .replace(/^Both modes watermark.*$/m, 'The browser labels its sample **Disconnected · Exploration Preview**. The local fixture shows `OFFLINE FIXTURE`. Neither mode reports work on your own repository.')
-      .replace(/^- \*\*In your browser:\*\*.*$/m,
-      "- **In your browser:** Open [ABAXI Studio](https://abaxistudio.com/) without signing in and choose **Observatory Core (Preview)**. The named sample repositories and commits below belong to the reference fixtures.");
+    copy = firstInvestigationCopy(copy);
   } else if (slug === "teams-and-darkmatter-pro") {
     copy = copy
       .replace(/^1\. \*\*Plan seats in Desktop or Web:.*$/m,
@@ -684,6 +736,8 @@ function guideCopy(markdown: string, product: string, slug: string): string {
     const instruction = "In command examples, `$LOCAL_HOST` means the full path to the local host executable already installed on your machine. Ask your coding agent to set that variable to the existing executable path before running a local example. The browser preview needs no installation.";
     copy = slug === "getting-started"
       ? copy.replace("The installed host has a separate executable.", instruction)
+      : copy.includes("**Optional local example.**")
+      ? copy.replace(/^- \*\*Locally/m, instruction + "\n\n- **Locally")
       : copy.replace(/^(# .+)$/m, (title) => title + "\n\n" + instruction);
   }
   return copy;
@@ -1078,6 +1132,8 @@ ${page.slug ? `      <span aria-hidden="true">/</span><span>${escapeHtml(section
       : `${manifest.title} Documentation · ${manifest.tagline} | Decapod Labs`;
     const description = manifest.product === "darkmatter" && page.slug === "getting-started"
       ? "Open ABAXI Studio in a browser. Explore a preview and pair a local host to use your own repository."
+      : manifest.product === "darkmatter" && page.slug === "first-investigation"
+      ? "Compare E02 and E03 in the ABAXI Studio sample. Read module metadata, recognize missing proof and check a real commit in Git."
       : page.description || manifest.description;
     const canonical = `${SITE_ORIGIN}${route}`;
     const outPath = page.slug

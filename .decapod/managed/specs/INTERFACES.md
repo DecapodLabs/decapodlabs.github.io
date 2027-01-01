@@ -1,5 +1,9 @@
 # Interfaces
 
+## First Investigation
+
+Both First Investigation addresses and their section links stay usable. Explain the selected revision, module metadata, missing historical dependencies and incomplete proof in the browser. Distinguish local viewer access from reading committed files with Git.
+
 ## Shared social preview
 
 Website pages using `/assets/social-preview.png` identify the image by the first 12 hexadecimal characters of its reviewed SHA-256 in the `v` query field. Open Graph, Twitter and structured data agree. Keep the unversioned path usable by existing consumers. Separate covers retain their own versions. The Decapod guide index at `docs/decapod/llms.txt` applies the same product name as the rendered manual and search index while preserving real chapter URLs.
@@ -944,7 +948,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `656def71eb79b45a7c30d14ad47091e781bcc4e595aee3fe1cafc526fa9bcd87`
+- Repository signal fingerprint: `f0716d86786b4e0c3b07812961490fb89b786285aab6145002d98dbcafb78fa7`
 - Significant implementation surfaces: `.github/` (4 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (40 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
