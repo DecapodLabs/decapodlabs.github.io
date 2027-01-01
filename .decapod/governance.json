@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "e6cc9c5ebebe702061a549e4ee55e9c19df83e64",
+    "accepted_commit": "1f9a2fa1337fba05f86bd82958f9d524e0e27035",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -175,41 +175,65 @@
     }
   },
   "change": {
-    "id": "pr_storefront_checkout",
-    "base_commit": "e6cc9c5ebebe702061a549e4ee55e9c19df83e64",
+    "id": "change_01MB85QR95WJ3ZTFYZ6B3D4J12",
+    "base_commit": "1f9a2fa1337fba05f86bd82958f9d524e0e27035",
     "target_base": "origin/main"
+  },
+  "claims": {
+    "offer-membership": {
+      "statement": "The offline site verifier binds every plugin access tag and advertised discount to the same homepage membership, preserving current eligibility.",
+      "falsifier": "A mixed tier, missing access restriction, or changed discount is accepted.",
+      "status": "supported",
+      "proof_refs": [
+        "tests/marketplace_access_test.ts"
+      ]
+    }
   },
   "checkpoints": [
     {
-      "id": "cp_storefront_checkout_final",
-      "summary": "Hardened Pro quote preservation, Marketplace sale-eligibility and free base Constitution, and Services verified assessment checkout atop origin/main",
-      "input_digest": "sha256:ba235b1a428490a957b48dd359ab28c8d2a48d7c513da5ff09b3ed70a971a79e"
+      "id": "verify-marketplace-offers",
+      "summary": "Verify individual plugin membership restrictions and discounts against a single plan. Website output unchanged.",
+      "input_digest": "sha256:ee9d6a1e99bd50d1a800b98874bb65981b3ebd8104e4aab2ef0df3c4b73360f1",
+      "proof_refs": [
+        "tests/marketplace_access_test.ts"
+      ]
     },
     {
-      "id": "cp_storefront_checkout_pass1_compat",
-      "summary": "Preserved Pass 1 check-site.ts compatibility while keeping official.constitution strictly free in index.json, index.html, readPublicIndex, and storefront.mjs; all Deno tests pass",
-      "input_digest": "sha256:76ec1db1c1d91670728c8f84f9d60c0a568c201a51717273dc872d3b79b5260c"
+      "id": "offers-verified-profile",
+      "summary": "Bind the managed projection to the reviewed static source inventory refreshed by Decapod.",
+      "input_digest": "sha256:ef2c07a88e1897245ba3575bce92ef4bf46a0058bbd46fdcb050f7f5d985deef",
+      "proof_refs": [
+        "tests/marketplace_access_test.ts"
+      ]
+    },
+    {
+      "id": "verify-offer-spelling",
+      "summary": "Require exact ABAXI Studio membership naming. Recheck 168 tests with 16 negative controls.",
+      "input_digest": "sha256:30b39a7f8aec44f0a42645e76e28429c84f6581810a257e78bd90121ec27db17",
+      "proof_refs": [
+        "tests/marketplace_access_test.ts"
+      ]
     }
   ],
   "intents": {
-    "intent:run_code_01mb5ev8xvm5bpqs": {
+    "intent:change_01MB85QR95WJ3ZTFYZ6B3D4J12": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Public website repository only; zero private identifiers, zero mutations to root checkout or cloud-app-manifest.json"
+        "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "marketplace/,services/,scripts/check-site.ts,tests/,.decapod/managed/specs/"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:run_code_01mb5ev8xvm5bpqs",
+      "id": "intent:change_01MB85QR95WJ3ZTFYZ6B3D4J12",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Harden Pro checkout quote preservation, Marketplace sale-eligibility and free base Constitution guard, and Services verified assessment checkout",
-      "refined_intent": "Verify Pro mixed-seat quote preservation, remove Marketplace fallback purchase links and enforce free base Constitution, and wire Services assessment checkout to authenticated server Checkout/invoice with idempotency",
+      "raw_intent": "Verify current and successor Marketplace offer identities before publication\n\nStrengthen the static-source check of each membership tier and discount. Reject mixed, missing and wrong offer names. Keep the current published website byte-identical.",
+      "refined_intent": "Verify current and successor Marketplace offer identities before publication\n\nStrengthen the static-source check of each membership tier and discount. Reject mixed, missing and wrong offer names. Keep the current published website byte-identical.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -217,166 +241,287 @@
   "sections": {
     "plan": {
       "constraints": {
-        "file_touch_budget": null,
-        "forbidden_paths": []
+        "file_touch_budget": 30,
+        "forbidden_paths": [
+          "cloud-app-manifest.json"
+        ]
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Verify Pro mixed-seat quote preservation, remove Marketplace fallback purchase links and enforce free base Constitution, and wire Services assessment checkout to authenticated server Checkout/invoice with idempotency",
+      "intent": "Strengthen the offline storefront check for every current Pro and free offer. Match the homepage membership and reject mixed names, scope changes and altered discounts. No live website or account changes.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "decapod validate",
+        "deno test --no-remote --no-npm --allow-read=. tests"
       ],
+      "reflection": {
+        "custody_digest": "sha256:2a8b2a0ca01f11be4a408e51c566b6a06e3cd0e1c2274a42b6b7e777a7a23777",
+        "receipts": [
+          {
+            "evidence": [],
+            "input_digest": "sha256:619f266fe7e28d4b670931796105b5eec2a3e2136b9d07edf537ad742d9c0e7c",
+            "outcome": {
+              "challenge": null,
+              "completion_proven": false,
+              "context_digest": "sha256:7f23620f3cbf8f98b86a0e6594721146274e175b72e2244de5d4c1ab616cb75c",
+              "disposition": "proceed",
+              "execution_blocked": false,
+              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
+              "progress": "initial",
+              "reason": "no_outstanding_reflective_gap",
+              "remaining_rounds": 2,
+              "round": 1,
+              "schema_version": "decapod.reflection.v1",
+              "terminal": false,
+              "token": "sha256:27c94ee458d46857e1582a984bbc6bb92316a92dbdf1daba9bd121f4a3b806ae"
+            },
+            "pending_ids": [],
+            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "resolved_ids": [],
+            "submission_id": "offer-verification",
+            "touched_paths": [
+              ".decapod/managed/specs/validation.md",
+              "scripts/check-site.ts"
+            ]
+          },
+          {
+            "evidence": [],
+            "input_digest": "sha256:2709e4a775ac7588d0ae4be3a05eb41bd8c8514bb93f13a809c189b7878f8a33",
+            "outcome": {
+              "challenge": null,
+              "completion_proven": false,
+              "context_digest": "sha256:b61721a0dbf44232e0e571edba4ff4eeb164f65b9a73b9f5afc791bf09e20c50",
+              "disposition": "proceed",
+              "execution_blocked": false,
+              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
+              "progress": "stagnant",
+              "reason": "no_outstanding_reflective_gap",
+              "remaining_rounds": 1,
+              "round": 2,
+              "schema_version": "decapod.reflection.v1",
+              "terminal": false,
+              "token": "sha256:135a225b452b5d98faeda8033c5acd8d6af282e4976e9518b5e73b5a1b1f6966"
+            },
+            "pending_ids": [],
+            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "resolved_ids": [],
+            "submission_id": "offer-reviewed",
+            "touched_paths": [
+              "scripts/check-site.ts",
+              "tests/marketplace_access_test.ts",
+              "tests/support/marketplace-access.ts"
+            ]
+          },
+          {
+            "evidence": [],
+            "input_digest": "sha256:0c4c6a2be5758d55a1397a9d9b04ed80b59889c1f336e206670392602c96d88a",
+            "outcome": {
+              "challenge": null,
+              "completion_proven": false,
+              "context_digest": "sha256:56365f80436913884e86f38d91e5abfca31b70627e94f6ff41d5cc51a44238d0",
+              "disposition": "proceed",
+              "execution_blocked": false,
+              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
+              "progress": "stagnant",
+              "reason": "no_outstanding_reflective_gap",
+              "remaining_rounds": 0,
+              "round": 3,
+              "schema_version": "decapod.reflection.v1",
+              "terminal": false,
+              "token": "sha256:4ac4349e43c4e83686e5a90944e8edf8a640c887e3f4f71f89e910b34149903d"
+            },
+            "pending_ids": [],
+            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "resolved_ids": [],
+            "submission_id": "offer-casing-reviewed",
+            "touched_paths": [
+              "scripts/check-site.ts",
+              "tests/marketplace_access_test.ts",
+              "tests/support/marketplace-access.ts"
+            ]
+          }
+        ],
+        "task_id": "code_01mb85n2xt293yqa"
+      },
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md with Marketplace sale-eligibility evaluator, free base Constitution isolation, Services PKCE and idempotent checkout controller, and SRI updates (Pass 1 check-site.ts compatible).",
-          "reviewed_code_fingerprint": "024fd342d82ae8d2db9a0fe61b5399bfdd38cac8d3052a3f7ec2986ad667a015",
-          "reviewed_diff_fingerprint": "e8546c39ff73aad9aa91caf7728beffce0c95fd8a6f87fc9cd22214cdabf64d2",
-          "spec_material_hash": "0b1246df6b2f9c1c458e42772a62e50157e70cc817ace0ae9831fc8418119921"
+          "reason": "Documents the per-card access checker, homepage identity and stable eligibility inputs.",
+          "reviewed_code_fingerprint": "537d8590f87115fa811dcbf5fa6e100ba2e308c1079d697cfca2b3a2eed362f5",
+          "reviewed_diff_fingerprint": "872e51eeeb6947d08e2620489bdbe148ac9ce66e484d5298b1aa52c809d0caf9",
+          "spec_material_hash": "d5a105fb0136d39e34dac582b73f71e3e34e1bdbcb1ec96b456c944cb9da54ec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md with exported Marketplace and Services checkout helpers, endpoints, SRI pins, and Deno verification surface (Pass 1 check-site.ts compatible).",
-          "reviewed_code_fingerprint": "024fd342d82ae8d2db9a0fe61b5399bfdd38cac8d3052a3f7ec2986ad667a015",
-          "reviewed_diff_fingerprint": "e8546c39ff73aad9aa91caf7728beffce0c95fd8a6f87fc9cd22214cdabf64d2",
-          "spec_material_hash": "859306146703a4e4209e59d9cb3508d867efce92890af795b5665d0d87af2aa9"
+          "reason": "Binds the plan heading to each membership label without changing account or catalog contracts.",
+          "reviewed_code_fingerprint": "537d8590f87115fa811dcbf5fa6e100ba2e308c1079d697cfca2b3a2eed362f5",
+          "reviewed_diff_fingerprint": "872e51eeeb6947d08e2620489bdbe148ac9ce66e484d5298b1aa52c809d0caf9",
+          "spec_material_hash": "3ee4da426d1970e83f505eb8262251b104796422ef651a29f2978aee8ca88cd3"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed OPERATIONS.md: static site build, Deno proof contract, and GitHub Pages deployment topology are unchanged.",
-          "reviewed_code_fingerprint": "024fd342d82ae8d2db9a0fe61b5399bfdd38cac8d3052a3f7ec2986ad667a015",
-          "reviewed_diff_fingerprint": "e8546c39ff73aad9aa91caf7728beffce0c95fd8a6f87fc9cd22214cdabf64d2",
+          "reason": "The required static-source invocation, Deno suite and live Marketplace operation are unchanged.",
+          "reviewed_code_fingerprint": "537d8590f87115fa811dcbf5fa6e100ba2e308c1079d697cfca2b3a2eed362f5",
+          "reviewed_diff_fingerprint": "872e51eeeb6947d08e2620489bdbe148ac9ce66e484d5298b1aa52c809d0caf9",
           "spec_material_hash": "59c161899f0029c2407deba302763bd37e3e02350a8d29cbcac5263124a6f41e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md: storefront changes preserve strict CSP, exact SHA-384 SRI pins, zero unsafe DOM sinks, HTTPS provider checkout allowlists, fail-closed offline refusal, and zero private disclosures.",
-          "reviewed_code_fingerprint": "024fd342d82ae8d2db9a0fe61b5399bfdd38cac8d3052a3f7ec2986ad667a015",
-          "reviewed_diff_fingerprint": "e8546c39ff73aad9aa91caf7728beffce0c95fd8a6f87fc9cd22214cdabf64d2",
+          "reason": "The verifier reads static HTML locally. No runtime files, authorization, SRI, CSP or credentials change.",
+          "reviewed_code_fingerprint": "537d8590f87115fa811dcbf5fa6e100ba2e308c1079d697cfca2b3a2eed362f5",
+          "reviewed_diff_fingerprint": "872e51eeeb6947d08e2620489bdbe148ac9ce66e484d5298b1aa52c809d0caf9",
           "spec_material_hash": "45e73b6d8c5444b606df16c4f39edf6581e96bf65e164a55ff346f994a9e5d62"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Harden Pro quote preservation, Marketplace sale-eligibility and free base Constitution, and Services verified assessment checkout",
+      "title": "Bind Marketplace access labels to the published plan",
       "todo_ids": [
-        "code_01mb5ev8xvm5bpqs"
+        "code_01mb85n2xt293yqa"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798706852Z"
+      "updated_at": "1798793159Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Public website repository only; zero private identifiers, zero mutations to root checkout or cloud-app-manifest.json"
+        "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:323667e22958efe7a62636efd58ee4830c129984401e9513fa02a4036117f6b4",
+      "artifact_hash": "sha256:2813614e8bdfdbd713f5899758c47fcba09343ce8c884b81d64364d3667468c0",
       "checks": [
         {
-          "name": "deno-test",
-          "status": "passed"
-        },
-        {
-          "name": "static-source",
+          "name": "site_tests",
           "status": "passed"
         }
       ],
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:run_code_01mb5ev8xvm5bpqs",
+            "intent_id": "intent:change_01MB85QR95WJ3ZTFYZ6B3D4J12",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:run_code_01mb5ev8xvm5bpqs",
+            "intent_id": "intent:change_01MB85QR95WJ3ZTFYZ6B3D4J12",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:run_code_01mb5ev8xvm5bpqs",
+            "detail": "trajectory:branch_01MB85QRDAW3K61NF44VCFZKAB",
             "event_id": "event:4",
-            "intent_id": "intent:run_code_01mb5ev8xvm5bpqs",
+            "intent_id": "intent:change_01MB85QR95WJ3ZTFYZ6B3D4J12",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MB85QRDAW3K61NF44VCFZKAB",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MB85QR95WJ3ZTFYZ6B3D4J12",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "run_code_01mb5ev8xvm5bpqs": {
+          "branch_01MB85QRDAW3K61NF44VCFZKAB": {
             "evidence_only": true,
-            "id": "run_code_01mb5ev8xvm5bpqs",
-            "intent_id": "intent:run_code_01mb5ev8xvm5bpqs",
+            "id": "branch_01MB85QRDAW3K61NF44VCFZKAB",
+            "intent_id": "intent:change_01MB85QR95WJ3ZTFYZ6B3D4J12",
             "steps": [
               {
                 "action": "trajectory.record",
+                "command": "deno test --no-remote --no-npm --allow-read=. tests",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "cloud-flow.js",
-                  "admin/admin.js",
-                  "pricing.js",
-                  "marketplace/storefront.mjs",
-                  "services/storefront.mjs",
-                  "marketplace/storefront.mjs",
-                  "marketplace/catalog.mjs",
+                  "index.html",
                   "marketplace/index.html",
-                  "marketplace/index.json",
-                  "services/storefront.mjs",
-                  "services/catalog.mjs",
+                  ".decapod/config.toml",
                   "scripts/check-site.ts",
-                  "tests/storefront_checkout_verification_test.ts"
+                  "tests/marketplace_access_test.ts",
+                  "tests/support/marketplace-access.ts",
+                  "168 tests passed with the unchanged homepage and eight storefront cards. Both plan names and fourteen negative controls are exercised by tests/marketplace_access_test.ts."
                 ],
                 "proof_refs": [
-                  "static-source",
-                  "deno-test"
+                  "site_tests"
                 ],
                 "scope": [
-                  "marketplace/,services/,scripts/check-site.ts,tests/,.decapod/managed/specs/"
+                  "root"
                 ],
                 "sequence": 4,
-                "validation_findings": []
+                "validation_findings": [
+                  "A single global text match cannot prove each card uses the right access tier. Keep the verification on each card."
+                ]
+              },
+              {
+                "action": "trajectory.record",
+                "command": "deno test --no-remote --no-npm --allow-read=. tests",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "index.html",
+                  "marketplace/index.html",
+                  ".decapod/config.toml",
+                  "scripts/check-site.ts",
+                  "tests/marketplace_access_test.ts",
+                  "tests/support/marketplace-access.ts",
+                  "168 tests passed with the unchanged homepage and eight storefront cards. Both plan names and sixteen negative controls are exercised by tests/marketplace_access_test.ts."
+                ],
+                "proof_refs": [
+                  "site_tests"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": [
+                  "The approved product spelling is ABAXI Studio. Reject any other capitalization in the customer-facing offer names."
+                ]
               }
             ]
           }
         }
       },
-      "declared_commands": [],
-      "evidence": [],
-      "inspected_files": [
-        "admin/admin.js",
-        "cloud-flow.js",
-        "marketplace/storefront.mjs",
-        "pricing.js",
-        "services/storefront.mjs"
+      "declared_commands": [
+        "deno test --no-remote --no-npm --allow-read=. tests"
       ],
-      "intent_id": "intent:run_code_01mb5ev8xvm5bpqs",
+      "destination": "pull request",
+      "evidence": [
+        "168 tests passed with the unchanged homepage and eight storefront cards. Both plan names and fourteen negative controls are exercised by tests/marketplace_access_test.ts.",
+        "168 tests passed with the unchanged homepage and eight storefront cards. Both plan names and sixteen negative controls are exercised by tests/marketplace_access_test.ts."
+      ],
+      "inspected_files": [
+        ".decapod/config.toml",
+        "index.html",
+        "marketplace/index.html"
+      ],
+      "intent_id": "intent:change_01MB85QR95WJ3ZTFYZ6B3D4J12",
       "modified_files": [
-        "marketplace/catalog.mjs",
-        "marketplace/index.html",
-        "marketplace/index.json",
-        "marketplace/storefront.mjs",
         "scripts/check-site.ts",
-        "services/catalog.mjs",
-        "services/storefront.mjs",
-        "tests/storefront_checkout_verification_test.ts"
+        "tests/marketplace_access_test.ts",
+        "tests/support/marketplace-access.ts"
+      ],
+      "next_transitions": [
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "marketplace/,services/,scripts/check-site.ts,tests/,.decapod/managed/specs/"
+        "root"
       ],
-      "run_id": "run_code_01mb5ev8xvm5bpqs",
+      "run_id": "branch_01MB85QRDAW3K61NF44VCFZKAB",
       "schema_version": "1.1.0",
-      "shortcut_risk_signals": [],
-      "task_id": "code_01mb5ev8xvm5bpqs",
+      "shortcut_risk_signals": [
+        "A single global text match cannot prove each card uses the right access tier. Keep the verification on each card.",
+        "The approved product spelling is ABAXI Studio. Reject any other capitalization in the customer-facing offer names."
+      ],
+      "task_id": "code_01mb85n2xt293yqa",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

@@ -18,6 +18,7 @@ import {
 import { verifyLaunch } from './check-launch.ts';
 import { checkDocsInputs } from '../tests/support/docs-export.ts';
 import { checkPublicLinks } from '../tests/support/portable-links.ts';
+import { checkMarketplaceAccess } from '../tests/support/marketplace-access.ts';
 await checkDocsInputs();
 const publicLinks = await checkPublicLinks();
 const origin = 'https://site.invalid';
@@ -277,6 +278,7 @@ for (const doc of marketplaceNavDocs) {
   }
 }
 const marketplaceHtml = await Deno.readTextFile('marketplace/index.html');
+checkMarketplaceAccess(homeHtml, marketplaceHtml);
 for (const req of [
   'Official Decapod Plugins',
   'official.handoff',
@@ -287,7 +289,6 @@ for (const req of [
   'official.audit-vault',
   'official.shattered-box',
   'Works with Free GitHub Account',
-  'Requires Darkmatter Pro',
   'Official All-Access',
   '20% off',
   'decapod ext',
