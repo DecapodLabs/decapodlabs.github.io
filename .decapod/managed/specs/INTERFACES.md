@@ -1,5 +1,9 @@
 # Interfaces
 
+## Shared social preview
+
+Website pages using `/assets/social-preview.png` identify the image by the first 12 hexadecimal characters of its reviewed SHA-256 in the `v` query field. Open Graph, Twitter and structured data agree. Keep the unversioned path usable by existing consumers. Separate covers retain their own versions. The Decapod guide index at `docs/decapod/llms.txt` applies the same product name as the rendered manual and search index while preserving real chapter URLs.
+
 ## Public guide addresses
 
 Use /docs/abaxi-studio/teams-and-pro/ for the team guide and /trust/abaxi-studio-pro-evaluation-brief.md for the evaluation packet. The original Markdown location stays byte-identical. Print and copy controls refer to the public name.
@@ -35,13 +39,13 @@ The stable entry point /research/#omnigent-reproduction links the reproduction g
 ## Open Graph, Twitter Card & Social Preview Surface (`cicd_01mb24p8wt3hkcc6`)
 
 - **Generated `1200x630` PNG Social Card Endpoints (`scripts/generate-social.py`, `scripts/render-essay-bookplates.py`):**
-  - `GET /assets/social-preview.png?v=20261229-lab`: Universal canonical frontier intelligence lab card referenced across `/`, `/decapod.html`, `/products.html`, `/enterprise/`, `/assurance/`, `/trust/`, `/contact/`, `/films/`, `/status/`, `/specs/**`, `/research/benchmarks/`, `/research/cases/**`, and all `/docs/**` pages.
+  - `GET /assets/social-preview.png?v=77be5fde439e`: Universal canonical frontier intelligence lab card referenced across `/`, `/decapod.html`, `/products.html`, `/enterprise/`, `/assurance/`, `/trust/`, `/contact/`, `/films/`, `/status/`, `/specs/**`, `/research/benchmarks/`, `/research/cases/**`, and all `/docs/**` pages.
   - `GET /assets/covers/research-social.png?v=20261229-lab`: Dedicated `/research/` card featuring the 5-tier Evidence Classification Ladder schematic.
   - `GET /assets/covers/clack-social.png?v=20261229-lab`: Dedicated mascot-free `/clack/` card replacing `clack/siltwick.webp` in `og:image`, `twitter:image`, and JSON-LD `image` on `clack/index.html`.
   - `GET /assets/covers/marketplace-social.png?v=20261229-lab`: Dedicated signed-plugin Marketplace card wired into newly added `og:*` and `twitter:*` tags on `/marketplace/` and `/marketplace/creator/` (preserving zero-egress CSP and SHA-384 SRI hashes).
   - `GET /assets/tbop-social.png?v=20261229-lab`, `/assets/tecr-social.png?v=20261229-lab`, `/assets/covers/ltaw-social.png?v=20261229-lab`, `/assets/covers/tiai-social.png?v=20261229-lab`, `/assets/covers/trwa-social.png?v=20261229-lab`, `/assets/covers/teea-social.png?v=20261229-lab`: Unified Obsidian founder-essay monograph cards bound to `/tbop.html`, `/tecr.html`, `/ltaw/`, `/tiai.html`, `/trwa.html`, and `/teea.html`.
   - Preserved custom `1200x630` cards: `GET /gate/gate-social.png` (`/gate/`) and `GET /research/rollback/rollback-social-1200x630.png` (`/research/rollback/` and `/research/rollback/brand/`).
-- **Documentation Generator Contract (`scripts/build-docs.ts`):** `wrapHtml()` emits `og:image` and `twitter:image` pointing to `https://decapodlabs.ai/assets/social-preview.png?v=20261229-lab` with `og:image:width="1200"`, `og:image:height="630"`, `og:image:alt`, and `twitter:image:alt`.
+- **Documentation Generator Contract (`scripts/build-docs.ts`):** `wrapHtml()` emits `og:image` and `twitter:image` pointing to `https://decapodlabs.ai/assets/social-preview.png?v=77be5fde439e` with `og:image:width="1200"`, `og:image:height="630"`, `og:image:alt`, and `twitter:image:alt`.
 - **Verification Surface (`tests/og_social_brand_test.ts`):** Exports `parsePngDimensions` and `auditPageSocialMetadata` and enforces complete `og:*`/`twitter:*` coverage, exact `1200x630` PNG headers, `?v=20261229-lab` cache-busting, removal of unreferenced `ltaw/clack.jpg`, retention of `clack/siltwick.webp` on disk for `products.html`, untouched `cloud-app-manifest.json` portal HTML, and fail-closed negative controls.
 
 ## Unified Global Navigation, Services Storefront & Marketplace Header/Footer Interface (`code_01mb2efaxx6pzgj1`)
@@ -940,7 +944,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `32d61de2ed567e999e90fb21e22ef6b639c738a33a079db118d04805998c71f3`
+- Repository signal fingerprint: `656def71eb79b45a7c30d14ad47091e781bcc4e595aee3fe1cafc526fa9bcd87`
 - Significant implementation surfaces: `.github/` (4 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (40 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

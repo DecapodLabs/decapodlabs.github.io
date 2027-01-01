@@ -1,5 +1,9 @@
 # Architecture
 
+## Shared social preview
+
+The shared PNG comes from `render_universal_card` in `scripts/generate-social.py` using the two verified company assets. The renderer changes the product line in the footer. `scripts/build-docs.ts` applies the same shared card and alt text to new pages and to the published Quickstart and two workflow chapters, preserving their bodies, search entries and bookmarks.
+
 ## Public guide addresses
 
 The docs renderer projects the approved export onto /docs/abaxi-studio/. The upstream export identity, reviewed digest and asset custody are unchanged. The same rendering supplies the former bookmarks with noindex and a canonical reference. Only primary guides enter search.
@@ -29,7 +33,7 @@ The research card, founder essay and llms.txt cite immutable repository objects 
 ## Deterministic Frontier-Lab Open Graph Rendering & Social Metadata Architecture (`cicd_01mb24p8wt3hkcc6`)
 
 - **2x Supersampled Architectural Vector Pipeline (`scripts/generate-social.py`, `scripts/render-essay-bookplates.py`):** Verifies exact SHA-256 digests of canonical `assets/logo-b.png` (`59ffd1da...`) and `assets/decapod-labs-mark.png` (`d0616553...`) against both pinned script constants and `assets/brand-provenance.json` before rendering. Draws Obsidian architectural frames, precision corner reticles, coordinate grids, orbital lattices, 5-tier evidence strata, macOS diff-custody schematics, signed extension capsule matrices, and bespoke essay geometric motifs at 2x resolution (`2400x1260`) downsampled via Lanczos onto `1200x630` RGB PNG canvases, paired with hinted FreeType typography (`assets/fonts/Lato-*.ttf` and system/DejaVu monospace fallback) and zero substitute `draw.text("DECAPOD LABS")` wordmarks. Visual inspection confirmed `assets/icons/clack.png` depicts an illustrated crab, so `assets/covers/clack-social.png` composes canonical `logo-b.png` + `decapod-labs-mark.png` + an architectural macOS multi-agent diff-review workstation panel while leaving `assets/icons/clack.png` and `clack/siltwick.webp` untouched on disk.
-- **Unified Site & Docs Metadata Projection (`scripts/build-docs.ts`, 88 site-owned HTML documents, `ltaw/clack.jpg`):** Extends `wrapHtml()` in `scripts/build-docs.ts` to emit `og:image:width="1200"`, `og:image:height="630"`, `og:image:alt`, `twitter:image`, and `twitter:image:alt` pinned to `?v=20261229-lab`, mirrors those exact tags across all 59 checked-in `docs/**/*.html` pages, wires dedicated cards to `/research/`, `/clack/`, `/marketplace/`, `/marketplace/creator/`, `/ltaw/`, `/tbop.html`, `/tecr.html`, `/tiai.html`, `/trwa.html`, `/teea.html`, `/research/rollback/brand/`, and `/films/`, removes unreferenced `ltaw/clack.jpg`, and preserves all 106 SHA-256-pinned portal files in `cloud-app-manifest.json` untouched.
+- **Unified Site & Docs Metadata Projection (`scripts/build-docs.ts`, 88 site-owned HTML documents, `ltaw/clack.jpg`):** Extends `wrapHtml()` in `scripts/build-docs.ts` to emit `og:image:width="1200"`, `og:image:height="630"`, `og:image:alt`, `twitter:image`, and `twitter:image:alt` bound to the reviewed shared preview, mirrors those exact tags across all checked-in `docs/**/*.html` pages, wires dedicated cards to `/research/`, `/clack/`, `/marketplace/`, `/marketplace/creator/`, `/ltaw/`, `/tbop.html`, `/tecr.html`, `/tiai.html`, `/trwa.html`, `/teea.html`, `/research/rollback/brand/`, and `/films/`, removes unreferenced `ltaw/clack.jpg`, and preserves all 106 SHA-256-pinned portal files in `cloud-app-manifest.json` untouched.
 - **Permanent Binary-Header & Metadata Verification (`tests/og_social_brand_test.ts`):** Walks all non-portal, non-stub site HTML documents, parses PNG magic bytes and IHDR width/height (`1200x630`) directly via `parsePngDimensions()`, audits OG/Twitter/JSON-LD references via `auditPageSocialMetadata()`, enforces zero legacy mascot URLs or crab/mascot alt text, and exercises negative controls against mascot URLs, missing tags, unversioned updated cards, and wrong/non-PNG image headers.
 
 ## Unified Services Storefront & Institutional Navigation Architecture (`code_01mb2efaxx6pzgj1`)
@@ -730,7 +734,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `32d61de2ed567e999e90fb21e22ef6b639c738a33a079db118d04805998c71f3`
+- Repository signal fingerprint: `656def71eb79b45a7c30d14ad47091e781bcc4e595aee3fe1cafc526fa9bcd87`
 - Significant implementation surfaces: `.github/` (4 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (40 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

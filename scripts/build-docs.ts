@@ -82,6 +82,8 @@ interface SearchEntry {
 
 const CSS_VERSION = "20261224-docs-sponsors-v1";
 const SITE_ORIGIN = "https://decapodlabs.ai";
+const SHARED_CARD_URL = `${SITE_ORIGIN}/assets/social-preview.png?v=77be5fde439e`;
+const SHARED_CARD_ALT = "Decapod Labs presents ABAXI Studio, Decapod, Memoria and research.";
 export const DECAPOD_SPONSOR_URL = "https://github.com/sponsors/DecapodLabs";
 export const DECAPOD_SPONSOR_BUTTON_SRC = "https://github.com/sponsors/DecapodLabs/button";
 export const DECAPOD_SPONSOR_CARD_SRC = "https://github.com/sponsors/DecapodLabs/card";
@@ -710,15 +712,15 @@ function wrapHtml(opts: {
 <meta property="og:title" content="${escapeHtml(opts.title)}">
 <meta property="og:description" content="${escapeHtml(opts.description)}">
 <meta property="og:url" content="${escapeHtml(opts.canonical)}">
-<meta property="og:image" content="${SITE_ORIGIN}/assets/social-preview.png?v=20261229-lab">
+<meta property="og:image" content="${SHARED_CARD_URL}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Decapod Labs: Frontier intelligence lab for computational organization of autonomous intelligence.">
+<meta property="og:image:alt" content="${SHARED_CARD_ALT}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${escapeHtml(opts.title)}">
 <meta name="twitter:description" content="${escapeHtml(opts.description)}">
-<meta name="twitter:image" content="${SITE_ORIGIN}/assets/social-preview.png?v=20261229-lab">
-<meta name="twitter:image:alt" content="Decapod Labs: Frontier intelligence lab for computational organization of autonomous intelligence.">
+<meta name="twitter:image" content="${SHARED_CARD_URL}">
+<meta name="twitter:image:alt" content="${SHARED_CARD_ALT}">
 <link rel="canonical" href="${escapeHtml(opts.canonical)}">
 <link rel="icon" type="image/png" sizes="128x128" href="/assets/favicon.png?v=b130270d">
 ${opts.activeProduct === "darkmatter" ? '<link rel="icon" type="image/svg+xml" href="/assets/icons/abaxi-studio.svg">' : ""}
@@ -945,6 +947,10 @@ export async function buildProduct(
         }
         // Keep published chapter edits and bookmarks while updating their display labels.
         const display = studioDisplay(html)
+          .replaceAll(`image" content="${SITE_ORIGIN}/assets/social-preview.png?v=20261229-lab"`,
+            `image" content="${SHARED_CARD_URL}"`)
+          .replaceAll('image:alt" content="Decapod Labs: Frontier intelligence lab for computational organization of autonomous intelligence."',
+            `image:alt" content="${SHARED_CARD_ALT}"`)
           .replaceAll("/assets/icons/darkmatter-mark.webp", "/assets/icons/abaxi-studio.svg")
           .replaceAll('mark=b130270d">', 'mark=b130270d&amp;abaxi=9ef65aaaa8">')
           .replaceAll('href="https://abaxistudio.com/" target="_blank" rel="noopener noreferrer">ABAXI Studio</a> for repository enrollment',
@@ -1127,7 +1133,7 @@ ${page.slug ? `      <span aria-hidden="true">/</span><span>${escapeHtml(section
       `- [${page.title}](${SITE_ORIGIN}${route})${page.description ? ": " + page.description : ""}`
     );
     await io.writeTextFile("docs/decapod/llms.txt",
-      `# Decapod documentation\n\n> ${manifest.description}\n\n${chapters.join("\n")}\n`);
+      studioDisplay(`# Decapod documentation\n\n> ${manifest.description}\n\n${chapters.join("\n")}\n`));
   }
   return { manifest, pageCount: flatPages.length };
 }

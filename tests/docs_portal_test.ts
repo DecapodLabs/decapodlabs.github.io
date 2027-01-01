@@ -124,6 +124,9 @@ Deno.test("Decapod chapters render as articles with working routes and fragments
   const chapters = entries.filter((entry) => entry.product === "decapod");
   const pages = new Map<string, string>();
   const agentIndex = await Deno.readTextFile("docs/decapod/llms.txt");
+  if (!agentIndex.includes("ABAXI Studio") || /\bdarkmatter\b/i.test(agentIndex)) {
+    throw new Error("The Decapod discovery index must use the same product name as the rendered manual");
+  }
   const origin = "https://decapodlabs.ai";
   for (const { url, text } of chapters) {
     const html = await Deno.readTextFile(url.slice(1) + "index.html");
