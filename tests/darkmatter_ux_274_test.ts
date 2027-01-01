@@ -1,6 +1,6 @@
 // Regression tests for DecapodLabs/decapodlabs.github.io#274:
-// Orient first-time visitors on /darkmatter/ without reducing estate-scale fidelity,
-// plus optional read-only #97 concrete investigation route backed by verified public evidence.
+// Keep the reviewed investigation evidence and reference estate available to older clients.
+// Fresh product visits now open ABAXI Studio. Account requests stay on the original origin.
 // Note: Automated contract and real-browser checks verify DOM/interaction behavior only;
 // human comprehension outcomes require actual human participants.
 
@@ -8,7 +8,7 @@ const assert = (cond: unknown, msg: string) => {
   if (!cond) throw new Error('darkmatter_ux_274_failed: ' + msg);
 };
 
-Deno.test('#274: /darkmatter/ provides unified native HUD estate switcher and optional #97 investigation route without reducing estate fidelity', async () => {
+Deno.test('#274: the receiver retains verified estate data and the optional #97 investigation without activating the public demo on account returns', async () => {
   const html = await Deno.readTextFile('darkmatter/index.html');
   const css = await Deno.readTextFile('admin/admin.css');
   const js = await Deno.readTextFile('admin/admin.js');
@@ -26,10 +26,13 @@ Deno.test('#274: /darkmatter/ provides unified native HUD estate switcher and op
   ]) {
     assert(!html.includes(`id="${retiredId}"`), `retired loose floating dock #${retiredId} must stay absent for Local == Webapp HUD parity`);
   }
-  assert(
-    html.includes('<meta name="darkmatter-public-preview" content="decapodlabs-estate">'),
-    'defaults to the Decapod Labs public engineering estate',
-  );
+  const manifest = JSON.parse(await Deno.readTextFile('cloud-app-manifest.json'));
+  if (manifest.asset_release === '20270101-abaxi-studio-portal-2') {
+    assert(!html.includes('darkmatter-public-preview'), 'the compatibility receiver must not opt into a public demo');
+  } else {
+    assert(html.includes('<meta name="darkmatter-public-preview" content="decapodlabs-estate">'),
+      'original releases default to the Decapod Labs public engineering estate');
+  }
   assert(
     js.includes('function buildHostedEstateSwitchers()') &&
       js.includes('Decapod Labs Public Estate · 9 repos') &&
@@ -60,9 +63,8 @@ Deno.test('#274: /darkmatter/ provides unified native HUD estate switcher and op
   assert(html.includes('id="dm-preview-investigation-own-btn"') && html.includes('Start with a single repository'), 'offers direct path to single-repo onboarding');
 
   // 3. Full 9-repo Decapod Labs public estate + 2 governed DecapodLabs snapshots + constellation + 16 OSS repos preserved in cloud-app-manifest.json
-  const manifest = JSON.parse(await Deno.readTextFile('cloud-app-manifest.json'));
   const previewSnapshots = Object.keys(manifest.files).filter((p) => p.startsWith('darkmatter/preview/') && p.endsWith('.json'));
-  assert(previewSnapshots.length === 28, `expected 28 live public estate snapshots (9 Decapod Labs default estate + 2 governed + constellation + 16 OSS), got ${previewSnapshots.length}`);
+  assert(previewSnapshots.length === 28, `expected 28 live public estate snapshots (9 Decapod Labs repositories + 2 governed + constellation + 16 OSS), got ${previewSnapshots.length}`);
   for (const requiredSnapshot of [
     'darkmatter/preview/decapodlabs-darkmatter.json',
     'darkmatter/preview/decapodlabs-decapod.json',

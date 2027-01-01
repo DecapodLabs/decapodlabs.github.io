@@ -419,7 +419,7 @@ Deno.test('#317/#318 All portal-owned routes enforce official Decapod Labs wordm
     'metrics/metrics.css must define .site-wordmark/.gate-wordmark and contain zero improvised .mark or .gate-mark rules',
   );
 
-  const isStudio = JSON.parse(cloudManifestRaw).asset_release === '20261231-abaxi-studio-portal-1';
+  const isStudio = ['20261231-abaxi-studio-portal-1', '20270101-abaxi-studio-portal-2'].includes(JSON.parse(cloudManifestRaw).asset_release);
   const studioSymbol = (await Deno.readTextFile('assets/icons/abaxi-studio.svg')).trim()
     .replace('role="img" aria-label="Abaxi Studio"', 'width="32" height="32" aria-hidden="true" focusable="false"');
   const hasStudioIdentity = (html: string) =>

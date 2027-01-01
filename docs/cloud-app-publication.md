@@ -2,7 +2,7 @@
 
 Public Studio links open `https://abaxistudio.com/` without carrying the current query, fragment or referral. The sample in `assets/abaxi-studio-preview.png` shows the disconnected Observatory Core preview. A local host and repository authorization are separate from account sign-in.
 
-Fresh visits to the former product and account URLs open [ABAXI Studio](https://abaxistudio.com/) and [Settings](https://abaxistudio.com/#settings), respectively. The account receiver handles checkout, callbacks and invitations on `https://decapodlabs.ai/`. A same-tab reload can resume an account flow after the browser clears the URL. A blanket host redirect would discard that state. A link or checkout return grants no access.
+Fresh visits to the former product entry open [ABAXI Studio](https://abaxistudio.com/). Both the account entry and its older cloud alias open [Settings](https://abaxistudio.com/#settings) on a fresh visit. A protected request at any of these addresses must not start the public demo. The account receiver handles checkout, callbacks and invitations on `https://decapodlabs.ai/`. A same-tab reload can resume an account flow after the browser clears the URL. A blanket host redirect would discard that state. A link or checkout return grants no access.
 
 New Pro links use `/admin/?intent=onboard&purchase_contract=v1&source=web`. Keep the original Pro reader for saved links and the independent Marketplace contract for plugin purchases. The [seat estimator](https://decapodlabs.ai/pricing/) shows the public quote. Only the account service can confirm a purchase.
 

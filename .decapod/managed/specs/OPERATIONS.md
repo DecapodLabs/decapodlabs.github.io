@@ -10,7 +10,7 @@ Use the same Pillow version as `.github/workflows/site-bootstrap.yml`, with Deja
 
 ## ABAXI Studio account release
 
-Use `docs/cloud-app-publication.md` for the 106-file release and rollback sequence. Preserve the current storefront and historic versioned files. Check the public manifest and each served digest, browser reloads, same-origin callback routes and protected cache and indexing headers. Record anonymous browser evidence separately from authenticated account access and provider settlement. The public site alone cannot verify either of the latter.
+Use `docs/cloud-app-publication.md` for the 106-file release and rollback sequence. Preserve the current storefront and historic versioned files. Check the public manifest and each served digest, browser reloads, same-origin callback routes and protected cache and indexing headers. Verify clean product, account and cloud addresses separately from isolated checkout, invitation and disclosure recovery. Keep real repository evidence checks in place even when the old public demo opt-in is absent. Record anonymous browser evidence separately from authenticated account access and provider settlement. The public site alone cannot verify either of the latter.
 
 ## Omnigent evidence
 
@@ -285,7 +285,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `f0716d86786b4e0c3b07812961490fb89b786285aab6145002d98dbcafb78fa7`
+- Repository signal fingerprint: `df0e617e55cbbc7d86d76cd40239ecaa42425c4bc6bd832981b23d84cfb85d14`
 - Significant implementation surfaces: `.github/` (4 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (40 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

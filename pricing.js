@@ -1,7 +1,7 @@
 (function (root) {
   "use strict";
 
-  var ASSET_RELEASE = "20261231-abaxi-studio-portal-1";
+  var ASSET_RELEASE = "20270101-abaxi-studio-portal-2";
   var SCHEMA_VERSION = "darkmatter.public_estimate.v1";
   function getCatalog() {
     var cat = root && root.DecapodPricingCatalog;
