@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "derived_from": "https://github.com/DecapodLabs/research/blob/main/registry/publications.json",
-  "updated_at_utc": "2026-12-30T02:55:00Z",
+  "updated_at_utc": "2027-01-01T23:30:25Z",
   "peer_review_notice": "Preprints and technical reports are not peer-reviewed journal or conference publications unless explicitly marked peer_reviewed: true.",
   "studies": [
     {
@@ -220,6 +220,41 @@
         "manifest_url": "https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-006-independent-authority-host-conformance/MANIFEST.json",
         "citation_cff_url": "https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-006-independent-authority-host-conformance/CITATION.cff",
         "reproducibility_manifest_url": null
+      },
+      "archival_predecessors": []
+    },
+    {
+      "study_id": "DL-RES-008",
+      "slug": "governance-is-all-you-need",
+      "kind": "formal_study",
+      "title": "Governance Is All You Need",
+      "authors": [
+        "Alex H. Raber"
+      ],
+      "affiliation": "Decapod Labs",
+      "version": "1.0.0-preprint-candidate",
+      "status": "ready_for_author_review",
+      "status_label": "Preprint Candidate (Ready for Author Review)",
+      "peer_reviewed": false,
+      "date": "2027-01-01",
+      "abstract": "Organizations lose operational control over software engineering whenever governing rules, task custody, and verification state reside inside a transient AI provider, coding harness, or individual session. We present Decapod (v0.208.0, Rust, MIT), an open-source, repository-native governance kernel, together with Memoria (v0.6.0, Rust, MIT), a companion knowledge substrate, that locate policy, custody, and revision-bound evidence with the repository rather than its executors. We separate judgment (human intent and policy), intelligence (proposal and execution), and authority (admission and protected effects), and formalize executor substitution as preservation of a declared observation vector under equivalent current authority and identical subsequent inputs. Under fixed-scope prerequisite-ordered checks, the minimum exact progress state equals the order-ideal lattice size |J(P)|: twelve independent checks require 4,096 distinguishable states whereas a serial chain requires 13. We establish sharp width bounds, prove a weighted conservative codebook objective generalizing uniform one-bit verdict optimality and exhibiting non-uniform workloads where verdict-only summaries are strictly suboptimal, and verify every theorem against independent exhaustive oracles across 5,231 partial orders and 4,140 set partitions. We formalize coupled repository estates, prove component factorization and noninterference alongside a minimal counterexample where naive products of locally minimized monitors fail congruence, and establish conditional soundness for dependency-sensitive evidence reuse, joint-scope intersection across contexts, multi-layer policy overrides, linearized epoch revocation, and partition indistinguishability for revocation-sensitive shared acceptance. Controlled Git experiments confirm that branch-local checks do not compose (two branches each satisfy 4,950 invoice cases while both clean merges fail 1,230) and that commit-only restoration misclassifies two of four dirty/clean snapshots. Executable local controls on released Decapod v0.208.0 and Memoria v0.6.0 verify Ed25519-signed organization overlays, CLI/JSON-RPC handoff fencing, host-mediated causal witnesses, and separation of advisory recall from validation readiness, alongside re-examined archived Omnigent 0.27.0 records. Every guarantee applies strictly to the specified mediated decision boundary, not to model competence, agent completion, or unmediated bypasses.",
+      "doi": null,
+      "alphaxiv_url": null,
+      "alphaxiv_receipt_id": null,
+      "pdf_sha256": "067dd63671f438cc62698873445f8ba2f354a3586c8d97f12124cc908f6e3fec",
+      "pdf_pages": 18,
+      "bibtex": "@techreport{raber2027governance,\n  author = {Alex H. Raber},\n  title = {Governance Is All You Need},\n  institution = {Decapod Labs},\n  number = {DL-RES-008},\n  year = {2027},\n  note = {Preprint candidate, version 1.0.0},\n  url = {https://github.com/DecapodLabs/research/tree/main/studies/DL-RES-008-governance-is-all-you-need}\n}",
+      "evidence_tier": "Formal proofs, independent finite oracles, synthetic scaling, controlled Git replay, released-binary local controls, and archived observations",
+      "links": {
+        "corpus_url": "https://github.com/DecapodLabs/research/tree/main/studies/DL-RES-008-governance-is-all-you-need",
+        "source_repository": "https://github.com/DecapodLabs/research",
+        "alphaxiv_url": null,
+        "pdf_url": "https://raw.githubusercontent.com/DecapodLabs/research/main/studies/DL-RES-008-governance-is-all-you-need/Governance_Is_All_You_Need.pdf",
+        "tex_url": "https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-008-governance-is-all-you-need/Governance_Is_All_You_Need.tex",
+        "bib_url": "https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-008-governance-is-all-you-need/references.bib",
+        "manifest_url": "https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-008-governance-is-all-you-need/MANIFEST.json",
+        "citation_cff_url": "https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-008-governance-is-all-you-need/CITATION.cff",
+        "reproducibility_manifest_url": "https://github.com/DecapodLabs/research/blob/main/studies/DL-RES-008-governance-is-all-you-need/REPRODUCIBILITY_MANIFEST.json"
       },
       "archival_predecessors": []
     }

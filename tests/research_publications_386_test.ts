@@ -81,9 +81,9 @@ export function validatePublicationsRegistry(rawText: string): PublicationsRegis
     typeof reg.peer_review_notice === 'string' && /not peer-reviewed/i.test(reg.peer_review_notice),
     'peer_review_notice must state preprints/technical reports are not peer-reviewed',
   );
-  assert(Array.isArray(reg.studies) && reg.studies.length === 6, 'registry must contain all 6 canonical studies');
+  assert(Array.isArray(reg.studies) && reg.studies.length === 7, 'registry must contain all 7 canonical studies');
 
-  const expectedIds = ['DL-RES-001', 'DL-RES-002', 'DL-RES-003', 'DL-RES-004', 'DL-RES-005', 'DL-RES-006'];
+  const expectedIds = ['DL-RES-001', 'DL-RES-002', 'DL-RES-003', 'DL-RES-004', 'DL-RES-005', 'DL-RES-006', 'DL-RES-008'];
   const actualIds = reg.studies.map((s) => s.study_id);
   assert(actualIds.join(',') === expectedIds.join(','), `study IDs mismatch: ${actualIds.join(',')}`);
 
@@ -188,6 +188,17 @@ Deno.test('#386 Positive controls: research/publications.json matches canonical 
   const s6 = byId.get('DL-RES-006')!;
   assert(s6.status === 'planned_not_executed' && s6.status_label === 'Protocol / Planned (Not Executed)', 'DL-RES-006 must stay planned_not_executed');
   assert(s6.peer_reviewed === false && s6.doi === null && s6.alphaxiv_url === null, 'DL-RES-006 honesty invariants failed');
+
+  // DL-RES-008: Governance Is All You Need (first public preprint)
+  const s8 = byId.get('DL-RES-008')!;
+  assert(s8.title === 'Governance Is All You Need', 'DL-RES-008 title mismatch');
+  assert(s8.date === '2027-01-01', 'DL-RES-008 date mismatch');
+  assert(s8.status === 'ready_for_author_review' && s8.peer_reviewed === false, 'DL-RES-008 status/peer_reviewed mismatch');
+  assert(s8.doi === null && s8.alphaxiv_url === null, 'DL-RES-008 doi and alphaxiv_url must stay null');
+  assert(s8.pdf_sha256 === '067dd63671f438cc62698873445f8ba2f354a3586c8d97f12124cc908f6e3fec', 'DL-RES-008 PDF SHA-256 mismatch');
+  assert(s8.pdf_pages === 18, 'DL-RES-008 page count must be 18');
+  assert(typeof s8.bibtex === 'string' && s8.bibtex.includes('@techreport{raber2027governance,'), 'DL-RES-008 BibTeX missing');
+  assert(Array.isArray(s8.archival_predecessors) && s8.archival_predecessors.length === 0, 'DL-RES-008 first public preprint must have zero archival predecessors');
 });
 
 Deno.test('#386 Positive controls: research/index.html, decapod.html, and llms.txt surface canonical monographs, corpus, archival v1, and honest boundaries', async () => {
@@ -254,6 +265,13 @@ Deno.test('#386 Positive controls: research/index.html, decapod.html, and llms.t
     'DL-RES-004',
     'DL-RES-005',
     'DL-RES-006',
+    'DL-RES-008',
+    'Governance Is All You Need',
+    '18 pages',
+    'Read PDF (18 pp)',
+    '067dd63671f438cc62698873445f8ba2f354a3586c8d97f12124cc908f6e3fec',
+    'https://raw.githubusercontent.com/DecapodLabs/research/main/studies/DL-RES-008-governance-is-all-you-need/Governance_Is_All_You_Need.pdf',
+    'https://github.com/DecapodLabs/research/tree/main/studies/DL-RES-008-governance-is-all-you-need',
     'Protocol / Planned (Not Executed)',
     'planned_not_executed',
     'peer_reviewed: false',
@@ -268,16 +286,17 @@ Deno.test('#386 Positive controls: research/index.html, decapod.html, and llms.t
   assert(
     researchHtml.indexOf('id="flagship-publications"') > 0 &&
       researchHtml.indexOf('id="dl-res-001"') < researchHtml.indexOf('id="dl-res-002"') &&
-      researchHtml.indexOf('id="dl-res-002"') < researchHtml.indexOf('id="evidence-ladder"'),
-    'research/index.html must lead with DL-RES-001 and DL-RES-002 ahead of #evidence-ladder',
+      researchHtml.indexOf('id="dl-res-002"') < researchHtml.indexOf('id="dl-res-008"') &&
+      researchHtml.indexOf('id="dl-res-008"') < researchHtml.indexOf('id="evidence-ladder"'),
+    'research/index.html must lead with DL-RES-001, DL-RES-002, and DL-RES-008 ahead of #evidence-ladder',
   );
 
-  // Schema.org JSON-LD includes ScholarlyArticle entries for DL-RES-001 & DL-RES-002 with zero fake DOIs
+  // Schema.org JSON-LD includes ScholarlyArticle entries for DL-RES-001, DL-RES-002 & DL-RES-008 with zero fake DOIs
   const ldRaw = researchHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] ?? '';
   const ld = JSON.parse(ldRaw);
-  assert(Array.isArray(ld.hasPart) && ld.hasPart.length >= 2, 'research/index.html JSON-LD must list flagship ScholarlyArticle parts');
+  assert(Array.isArray(ld.hasPart) && ld.hasPart.length >= 3, 'research/index.html JSON-LD must list flagship ScholarlyArticle parts');
   const partIds = ld.hasPart.map((p: { identifier?: string }) => p.identifier);
-  assert(partIds.includes('DL-RES-001') && partIds.includes('DL-RES-002'), 'research/index.html JSON-LD missing DL-RES-001 or DL-RES-002');
+  assert(partIds.includes('DL-RES-001') && partIds.includes('DL-RES-002') && partIds.includes('DL-RES-008'), 'research/index.html JSON-LD missing DL-RES-001, DL-RES-002, or DL-RES-008');
   for (const part of ld.hasPart) {
     assert(part['@type'] === 'ScholarlyArticle', 'research/index.html JSON-LD hasPart entries must be ScholarlyArticle');
     assert(!('sameAs' in part && typeof part.sameAs === 'string' && /doi\.org|alphaxiv\.org/i.test(part.sameAs)), 'JSON-LD must not contain placeholder DOI or alphaXiv URLs');
@@ -296,6 +315,11 @@ Deno.test('#386 Positive controls: research/index.html, decapod.html, and llms.t
     '27 pages',
     'Read PDF (27 pp)',
     '0b64dfee747ae00c7afcec37b8375d89ba891117fbd66a698905ca6411492166',
+    'DL-RES-008',
+    'Governance Is All You Need',
+    '18 pages',
+    'Read PDF (18 pp)',
+    '067dd63671f438cc62698873445f8ba2f354a3586c8d97f12124cc908f6e3fec',
     'https://github.com/DecapodLabs/research',
     '/research/publications.json',
     'https://decapodlabs.ai/accountable-agentic-execution/',
@@ -317,6 +341,9 @@ Deno.test('#386 Positive controls: research/index.html, decapod.html, and llms.t
     'Authority Is Not Intelligence (DL-RES-002)',
     '27 pages',
     '0b64dfee747ae00c7afcec37b8375d89ba891117fbd66a698905ca6411492166',
+    'Governance Is All You Need (DL-RES-008)',
+    '18 pages',
+    '067dd63671f438cc62698873445f8ba2f354a3586c8d97f12124cc908f6e3fec',
     'https://decapodlabs.ai/accountable-agentic-execution/',
     'archive/v1-accountable-agentic-execution',
     'planned_not_executed',

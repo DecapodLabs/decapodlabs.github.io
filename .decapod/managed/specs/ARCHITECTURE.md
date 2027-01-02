@@ -1,5 +1,11 @@
 # Architecture
 
+## DL-RES-008 Research Publication Synchronization (`code_01mb9sk6cxkk0ac6`, `#412`)
+
+`research/publications.json` mirrors the validated output of `DecapodLabs/research/scripts/export_site_registry.py` (`schema_version: "1.0.0"`, 7 studies: `DL-RES-001`..`DL-RES-006` and `DL-RES-008`) without mutating any prior study entry. `research/index.html` reuses the static `.monograph-card` template (`#dl-res-008`) in chronological order after `#dl-res-002` and ahead of `#evidence-ladder`, adds a third `ScholarlyArticle` entry to Schema.org JSON-LD `hasPart` with zero fake DOIs, and aligns `decapod.html#research` (`#governance-is-all-you-need`) and `llms.txt` (`
+
+## Research and applications`) to the exact 18-page PDF SHA-256 digest (`067dd63671f438cc62698873445f8ba2f354a3586c8d97f12124cc908f6e3fec`) and honest `not_run` disclosure boundaries. `tests/research_publications_386_test.ts` verifies the 7-study registry schema, exact `DL-RES-008` metadata and zero archival predecessors, cross-surface presence, and all existing fail-closed negative controls.
+
 ## First Investigation
 
 The signed-out walkthrough, gesture instructions, fixture identifiers and Git commands come from the reviewed documentation export. The renderer checks the revision and digest before it adds the Mac package prerequisites and a note for readers landing directly on the portability section. Both browser addresses and search share one source.
@@ -738,7 +744,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5925023eb76f1b93b8d4bfd3b5a722a18596244db45eadf14d5d65eefad23232`
+- Repository signal fingerprint: `8e65a4d588ca2c3ff1f1e4b534818594cd090cb581bbd2dcd8b9b37ceb6e0633`
 - Significant implementation surfaces: `.github/` (4 files), `README.md/` (1 files), `admin/` (6 files), `cloud-flow.js/` (1 files), `contact/` (1 files), `darkmatter/` (340 files), `darkmatter-stage.js/` (1 files), `docs/` (1 files), `evidence/` (4 files), `main.js/` (1 files), `media/` (6 files), `metrics/` (1 files), `orbit.js/` (1 files), `pricing.js/` (1 files), `scripts/` (11 files), `services/` (17 files), `shared/` (2 files), `signup/` (1 files), `status/` (1 files), `tests/` (40 files), `trust/` (1 files), `whole-system/` (2 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

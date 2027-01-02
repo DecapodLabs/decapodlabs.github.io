@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "7a6e810f503da9e6bd580488733e597936ebcc45",
+    "accepted_commit": "a14cc0808977ddb37bcfd11fa91892a852094b88",
     "unresolved": {
       "claim:clack-download-latest": {
         "falsifier": "The page embeds a release version, either link fails signed out, the checksum or digest disagrees with the source stable build, or a newer published mirror requires editing the page.",
@@ -175,34 +175,55 @@
     }
   },
   "change": {
-    "id": "change_01MB9EAZ09XZMESRWY7MTTHJD6",
-    "base_commit": "7a6e810f503da9e6bd580488733e597936ebcc45",
+    "id": "change_01MB9SN7WYFBEG465RZ1FRR4MS",
+    "base_commit": "a14cc0808977ddb37bcfd11fa91892a852094b88",
     "target_base": "origin/main"
   },
   "claims": {
-    "reviewed-guide": {
-      "statement": "Both published addresses and indexed search follow the reviewed signed-out example. Local inspection prerequisites and Git access remain distinct. The approved document paths, evidence and account files are intact.",
-      "falsifier": "An export digest or browser label differs, a previous section disappears, an account is required to inspect committed Git files, or account and storefront ownership changes.",
+    "claim-dl-res-008-site-412": {
+      "statement": "DL-RES-008 Governance Is All You Need (18 pages, PDF SHA-256 067dd63671f438cc62698873445f8ba2f354a3586c8d97f12124cc908f6e3fec) is published consistently across research/publications.json, research/index.html, decapod.html, llms.txt, and tests/research_publications_386_test.ts as a first preprint with zero em-dashes, zero edition framing, untouched portal bundle, and passing decapod validate.",
+      "falsifier": "Any failure in scripts/check-site.ts, tests/research_publications_386_test.ts, tests/publication_provenance_test.ts, tests/portable_links_test.ts, or decapod validate.",
       "status": "supported",
       "proof_refs": [
-        "tests/docs_portal_test.ts",
-        "tests/publication_provenance_test.ts"
+        "scripts/check-site.ts",
+        "tests/publication_provenance_test.ts",
+        "tests/research_publications_386_test.ts"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "reviewed-guide",
-      "summary": "Use the approved First Investigation chapter, require the correct Mac package for local examples and retain bookmarks and Git inspection.",
-      "input_digest": "sha256:c76eccb6e35b0a421f05156036de4c51a45cf6db6fd8124bf95ba557a5e2c0e0",
+      "id": "chk-dl-res-008-412-specs",
+      "summary": "Record explicit spec reviews for INTENT, ARCHITECTURE, and INTERFACES (#412)",
+      "input_digest": "sha256:51abf9295ab959f41cc0b6c1906f3dfeb8269cf1ae6b4675718fa166f8702a63",
       "proof_refs": [
-        "tests/docs_portal_test.ts",
-        "tests/publication_provenance_test.ts"
+        "scripts/check-site.ts",
+        "tests/research_publications_386_test.ts"
+      ]
+    },
+    {
+      "id": "chk-dl-res-008-412-complete",
+      "summary": "Complete spec reviews (SECURITY, OPERATIONS) and branch trajectory record for DL-RES-008 publication (#412)",
+      "input_digest": "sha256:9327a896415647e5370270a0e6e223dbe17b3321a6138df7e58b5147a900ee17",
+      "proof_refs": [
+        "scripts/check-site.ts",
+        "tests/research_publications_386_test.ts"
+      ]
+    },
+    {
+      "id": "chk-dl-res-008-412-publish",
+      "summary": "Publish DL-RES-008 Governance Is All You Need across research surfaces with approved plan and canonical spec reviews (#412)",
+      "input_digest": "sha256:17ef9250298b2d2c9d7f1296710e031a5cc710eaee078660df46de1bb99616cb",
+      "proof_refs": [
+        "scripts/check-site.ts",
+        "tests/portable_links_test.ts",
+        "tests/publication_provenance_test.ts",
+        "tests/research_publications_386_test.ts"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MB9EAZ09XZMESRWY7MTTHJD6": {
+    "intent:change_01MB9SN7WYFBEG465RZ1FRR4MS": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -212,14 +233,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MB9EAZ09XZMESRWY7MTTHJD6",
+      "id": "intent:change_01MB9SN7WYFBEG465RZ1FRR4MS",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Adopt the reviewed First Investigation guide\n\nVerify the reviewed chapter against the deployed Studio preview and the previous pinned documentation. Preserve both guide URLs, all section links, asset custody, sign-in boundaries, and the read-only Git path. Clarify local installation requirements while removing obsolete presentation code only after parity. Rebuild and check live search and browser behavior.",
-      "refined_intent": "Adopt the reviewed First Investigation guide\n\nVerify the reviewed chapter against the deployed Studio preview and the previous pinned documentation. Preserve both guide URLs, all section links, asset custody, sign-in boundaries, and the read-only Git path. Clarify local installation requirements while removing obsolete presentation code only after parity. Rebuild and check live search and browser behavior.",
+      "raw_intent": "Publish DL-RES-008 Governance Is All You Need through governed site delivery (#412)",
+      "refined_intent": "Publish DL-RES-008 Governance Is All You Need through governed site delivery (#412)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -228,165 +249,80 @@
     "plan": {
       "constraints": {
         "file_touch_budget": null,
-        "forbidden_paths": [
-          "marketplace",
-          "cloud-app-manifest.json"
-        ]
+        "forbidden_paths": []
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Accept only the reviewed fourteen-file guide package with its exact new pin. Verify heading and navigation parity at both addresses before removing transitional copy. Clarify the packaged host requirements and the separate right to inspect committed records with Git. Rebuild the index, test and verify actual published content. Preserve the account profile and Marketplace.",
+      "intent": "Publish DL-RES-008 Governance Is All You Need through governed site delivery (#412)",
       "phases": [],
       "proof_hooks": [
-        "decapod validate",
-        "deno test --no-remote --no-npm --allow-read=. tests",
-        "Check all pin and export hashes, prior sections, public page bodies and browser interactions."
+        "decapod validate"
       ],
-      "reflection": {
-        "custody_digest": "sha256:76e0c18b389a550953a8ab7876d9b1468802a62e9e806522fead8e74f23e578c",
-        "receipts": [
-          {
-            "evidence": [],
-            "input_digest": "sha256:36026f0b392889ffed87d348c6ba332303874d7d4309df6c746564e0abe326d6",
-            "outcome": {
-              "challenge": null,
-              "completion_proven": false,
-              "context_digest": "sha256:4932b935a3acd6cba92cb103639363ad7132d266680c1c86db518693a9af8de3",
-              "disposition": "proceed",
-              "execution_blocked": false,
-              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
-              "progress": "initial",
-              "reason": "no_outstanding_reflective_gap",
-              "remaining_rounds": 2,
-              "round": 1,
-              "schema_version": "decapod.reflection.v1",
-              "terminal": false,
-              "token": "sha256:b4130fdf43ace46f68acf8410f14d393e6f4941205c3b767fc00207b12e26d4e"
-            },
-            "pending_ids": [],
-            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-            "resolved_ids": [],
-            "submission_id": "reviewed-guide",
-            "touched_paths": [
-              "docs-inputs/darkmatter/docs/first-investigation.md",
-              "docs-inputs/darkmatter/portal-docs-export.manifest.json",
-              "docs/abaxi-studio/first-investigation/index.html",
-              "docs/darkmatter/first-investigation/index.html",
-              "docs/search-index.json",
-              "docs/sources.json",
-              "scripts/build-docs.ts",
-              "tests/docs_portal_test.ts"
-            ]
-          },
-          {
-            "evidence": [],
-            "input_digest": "sha256:91384621762eb80dd5f7c1cfe8ea1181e0b88b7309f4cace7cc0f2b6b6b1b1f5",
-            "outcome": {
-              "challenge": null,
-              "completion_proven": false,
-              "context_digest": "sha256:e2a4304e1ddc1ffe4139242be3d1ee9cf90e2bfe4f8f629428a6aba32bdd14cf",
-              "disposition": "proceed",
-              "execution_blocked": false,
-              "next_action": "Reflection has no current gap. Check existing plan approval, custody, scope and execution gates; implement and independently validate before claiming completion.",
-              "progress": "stagnant",
-              "reason": "no_outstanding_reflective_gap",
-              "remaining_rounds": 1,
-              "round": 2,
-              "schema_version": "decapod.reflection.v1",
-              "terminal": false,
-              "token": "sha256:54356e7af7ba0ea90395cf3d1d1090f98f11532ba0e52d7f73424962e202512c"
-            },
-            "pending_ids": [],
-            "progress_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-            "resolved_ids": [],
-            "submission_id": "adopt-reviewed-guide",
-            "touched_paths": [
-              "docs-inputs/darkmatter/docs/first-investigation.md",
-              "docs-inputs/darkmatter/portal-docs-export.manifest.json",
-              "docs/abaxi-studio/first-investigation/index.html",
-              "docs/darkmatter/first-investigation/index.html",
-              "docs/search-index.json",
-              "docs/sources.json",
-              "scripts/build-docs.ts",
-              "tests/docs_portal_test.ts"
-            ]
-          }
-        ],
-        "task_id": "fend_01mb9e9hdh2q2emj"
-      },
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The independently verified fourteen-file publication now supplies the full walkthrough. Retire the interim replacement and keep only package and command guidance in the renderer.",
-          "reviewed_code_fingerprint": "5925023eb76f1b93b8d4bfd3b5a722a18596244db45eadf14d5d65eefad23232",
-          "reviewed_diff_fingerprint": "5f3933aba31c6191146b6dcdfe96a0bbb40f7b6430118a946e20aabd132d272f",
-          "spec_material_hash": "c1d5d30cacdcf33befc0a04f4bd2f98175d2669f05be7be0bb9924cef58c71bd"
+          "reason": "Documented static registry sync, monograph card, JSON-LD, and Deno test updates for DL-RES-008 (#412)",
+          "reviewed_code_fingerprint": "8e65a4d588ca2c3ff1f1e4b534818594cd090cb581bbd2dcd8b9b37ceb6e0633",
+          "reviewed_diff_fingerprint": "3f74b3a579fc68411d2202df9ac03aeadff132e7d305ca5f4a2af37c1a578319",
+          "spec_material_hash": "be6c553d5a7499ae9b179c32abb931732059e7832e6515553acbc83c397e89a1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserve all ten heading anchors, both guide addresses and canonical search. Keep Git inspection accessible without viewer activation.",
-          "reviewed_code_fingerprint": "5925023eb76f1b93b8d4bfd3b5a722a18596244db45eadf14d5d65eefad23232",
-          "reviewed_diff_fingerprint": "5f3933aba31c6191146b6dcdfe96a0bbb40f7b6430118a946e20aabd132d272f",
-          "spec_material_hash": "5489425713e585668f432e44d3346d50046594caded97777a5fce87be323c5db"
+          "reason": "Documented /research/publications.json, /research/#dl-res-008, /decapod.html#governance-is-all-you-need, and /llms.txt DL-RES-008 endpoints (#412)",
+          "reviewed_code_fingerprint": "8e65a4d588ca2c3ff1f1e4b534818594cd090cb581bbd2dcd8b9b37ceb6e0633",
+          "reviewed_diff_fingerprint": "3f74b3a579fc68411d2202df9ac03aeadff132e7d305ca5f4a2af37c1a578319",
+          "spec_material_hash": "7c2760f073293053d50dd4fa7a1b58f30f6d147b8329b13b6c81ca8cb0887070"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Document independent package digest and rendering checks, closed-session inspection and public mobile and redirect verification before release.",
-          "reviewed_code_fingerprint": "5925023eb76f1b93b8d4bfd3b5a722a18596244db45eadf14d5d65eefad23232",
-          "reviewed_diff_fingerprint": "5f3933aba31c6191146b6dcdfe96a0bbb40f7b6430118a946e20aabd132d272f",
+          "reason": "Reviewed OPERATIONS.md: editorial research index update adds no new workflows, endpoints, or operational procedures; uses existing Deno static-source and public-evidence CI.",
+          "reviewed_code_fingerprint": "8e65a4d588ca2c3ff1f1e4b534818594cd090cb581bbd2dcd8b9b37ceb6e0633",
+          "reviewed_diff_fingerprint": "3f74b3a579fc68411d2202df9ac03aeadff132e7d305ca5f4a2af37c1a578319",
           "spec_material_hash": "3583fca14c24dbdb7c5706c3ee1b2c609d3f4881a2ed9fbbe80fc8b8576d5bf0"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The import retains the reviewed offline format and full redaction checks. No public editor links, account access, credentials, provider state or authorization changed.",
-          "reviewed_code_fingerprint": "5925023eb76f1b93b8d4bfd3b5a722a18596244db45eadf14d5d65eefad23232",
-          "reviewed_diff_fingerprint": "5f3933aba31c6191146b6dcdfe96a0bbb40f7b6430118a946e20aabd132d272f",
+          "reason": "Reviewed SECURITY.md: static HTML/JSON research listing introduces zero auth, CSP, SRI, secret, or egress changes; verified zero U+2014, zero private markers, and untouched cloud-app-manifest.json.",
+          "reviewed_code_fingerprint": "8e65a4d588ca2c3ff1f1e4b534818594cd090cb581bbd2dcd8b9b37ceb6e0633",
+          "reviewed_diff_fingerprint": "3f74b3a579fc68411d2202df9ac03aeadff132e7d305ca5f4a2af37c1a578319",
           "spec_material_hash": "490fc1f0832d166f73dd3db79303d9c09af7de22f7a30d6e7fc12696ca36e87a"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Use the reviewed ABAXI Studio investigation guide",
+      "title": "Publish DL-RES-008 Governance Is All You Need through governed site delivery (#412)",
       "todo_ids": [
-        "fend_01mb9e9hdh2q2emj"
+        "code_01mb9sk6cxkk0ac6"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798834869Z"
+      "updated_at": "1798847187Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:eed4816d1df5da6bc38b0b7e89dff214ae559960efc3984708d7a6b39cc9395d",
+      "artifact_hash": "sha256:685b581526904c8b1ea6594a383fc2653230aa2eff63a5a18ed550b05a606eb8",
       "checks": [
         {
-          "name": "account_custody",
+          "name": "portable-links",
           "status": "passed"
         },
         {
-          "name": "export_digests",
+          "name": "publication-provenance",
           "status": "passed"
         },
         {
-          "name": "git_inspection",
+          "name": "research-publications-386",
           "status": "passed"
         },
         {
-          "name": "phone_swipes",
-          "status": "passed"
-        },
-        {
-          "name": "section_parity",
-          "status": "passed"
-        },
-        {
-          "name": "site_tests",
+          "name": "static-source",
           "status": "passed"
         }
       ],
@@ -395,20 +331,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MB9EAZ09XZMESRWY7MTTHJD6",
+            "intent_id": "intent:change_01MB9SN7WYFBEG465RZ1FRR4MS",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MB9EAZ09XZMESRWY7MTTHJD6",
+            "intent_id": "intent:change_01MB9SN7WYFBEG465RZ1FRR4MS",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MB9EAZ3HZ95CCBWV1RVAEVKN",
+            "detail": "trajectory:branch_01MB9SN891RJ5840JVZWC1Q3QY",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MB9EAZ09XZMESRWY7MTTHJD6",
+            "intent_id": "intent:change_01MB9SN7WYFBEG465RZ1FRR4MS",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -417,86 +353,59 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MB9EAZ3HZ95CCBWV1RVAEVKN": {
+          "branch_01MB9SN891RJ5840JVZWC1Q3QY": {
             "evidence_only": true,
-            "id": "branch_01MB9EAZ3HZ95CCBWV1RVAEVKN",
-            "intent_id": "intent:change_01MB9EAZ09XZMESRWY7MTTHJD6",
+            "id": "branch_01MB9SN891RJ5840JVZWC1Q3QY",
+            "intent_id": "intent:change_01MB9SN7WYFBEG465RZ1FRR4MS",
             "steps": [
               {
                 "action": "trajectory.record",
-                "command": "deno run --no-remote --no-npm scripts/build-docs.ts using reviewed source pins",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".decapod/config.toml",
-                  "scripts/docs-export.ts",
-                  "cloud-app-manifest.json",
-                  "docs/sources.json",
-                  "docs-inputs/darkmatter/docs/first-investigation.md",
-                  "docs-inputs/darkmatter/portal-docs-export.manifest.json",
-                  "scripts/build-docs.ts",
-                  "docs/abaxi-studio/first-investigation/index.html",
-                  "docs/darkmatter/first-investigation/index.html",
-                  "docs/search-index.json",
-                  "tests/docs_portal_test.ts",
-                  "Both approved packages match all fourteen files and exact aggregate digests, with just the chapter and its manifest changed. Verified the new input against the prior renderer first. All 178 tests pass before and after retiring the interim copy. Both published paths retain ten headings, seventeen identifiers and all existing links. Two builds reproduced the same outputs with only the chapter changing in the 59-entry search index. Checked 24 local Chrome views, the 26-touch signed-out phone sequence on the live sample and Git inspection of the accepted governance document and eight spec entries. The 106 published account files and Marketplace stay unchanged."
+                  "research/publications.json",
+                  "research/index.html",
+                  "decapod.html",
+                  "llms.txt",
+                  "tests/research_publications_386_test.ts"
                 ],
                 "proof_refs": [
-                  "export_digests",
-                  "section_parity",
-                  "site_tests",
-                  "account_custody",
-                  "phone_swipes",
-                  "git_inspection"
+                  "static-source",
+                  "research-publications-386",
+                  "publication-provenance",
+                  "portable-links"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
-                "validation_findings": [
-                  "Read-only local commands cannot establish account access. The public browser sample cannot verify a deployment. Check navigation and actual served digests separately after publication."
-                ]
+                "validation_findings": []
               }
             ]
           }
         }
       },
-      "declared_commands": [
-        "deno run --no-remote --no-npm scripts/build-docs.ts using reviewed source pins",
-        "deno test --no-remote --no-npm --allow-read=. tests",
-        "git ls-tree -r 7a6e810f503da9e6bd580488733e597936ebcc45 -- .decapod/managed/specs"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "Both approved packages match all fourteen files and exact aggregate digests, with just the chapter and its manifest changed. Verified the new input against the prior renderer first. All 178 tests pass before and after retiring the interim copy. Both published paths retain ten headings, seventeen identifiers and all existing links. Two builds reproduced the same outputs with only the chapter changing in the 59-entry search index. Checked 24 local Chrome views, the 26-touch signed-out phone sequence on the live sample and Git inspection of the accepted governance document and eight spec entries. The 106 published account files and Marketplace stay unchanged."
-      ],
+      "evidence": [],
       "inspected_files": [
-        ".decapod/config.toml",
-        "cloud-app-manifest.json",
-        "scripts/docs-export.ts"
+        "decapod.html",
+        "llms.txt",
+        "research/index.html",
+        "research/publications.json",
+        "tests/research_publications_386_test.ts"
       ],
-      "intent_id": "intent:change_01MB9EAZ09XZMESRWY7MTTHJD6",
-      "modified_files": [
-        "docs-inputs/darkmatter/docs/first-investigation.md",
-        "docs-inputs/darkmatter/portal-docs-export.manifest.json",
-        "docs/abaxi-studio/first-investigation/index.html",
-        "docs/darkmatter/first-investigation/index.html",
-        "docs/search-index.json",
-        "docs/sources.json",
-        "scripts/build-docs.ts",
-        "tests/docs_portal_test.ts"
-      ],
+      "intent_id": "intent:change_01MB9SN7WYFBEG465RZ1FRR4MS",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MB9EAZ3HZ95CCBWV1RVAEVKN",
+      "run_id": "branch_01MB9SN891RJ5840JVZWC1Q3QY",
       "schema_version": "1.1.0",
-      "shortcut_risk_signals": [
-        "Read-only local commands cannot establish account access. The public browser sample cannot verify a deployment. Check navigation and actual served digests separately after publication."
-      ],
-      "task_id": "fend_01mb9e9hdh2q2emj",
+      "shortcut_risk_signals": [],
+      "task_id": "code_01mb9sk6cxkk0ac6",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
